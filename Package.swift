@@ -1,0 +1,72 @@
+// swift-tools-version:6.2
+import PackageDescription
+
+// Layout follows the PRD's split (§11): a language-neutral core, one language
+// profile per ecosystem, and the `revid` CLI on top. The profile is linked in
+// as a library for now; §11 asks for a separate executable speaking a versioned
+// JSON protocol, which comes once the operations it carries are settled.
+//
+// Swift 6 language mode everywhere, nonisolated by default: the core drives
+// builds, subprocesses and AST work off the main actor.
+let swiftSettings: [SwiftSetting] = [
+    .swiftLanguageMode(.v6),
+    .enableUpcomingFeature("MemberImportVisibility")
+]
+
+let package = Package(
+    name: "Revid",
+    platforms: [
+        // SW-25: macOS first (M1). Linux is SW-26 (M3).
+        .macOS(.v15)
+    ],
+    products: [
+        .executable(name: "revid", targets: ["revid"]),
+        .library(name: "RevidCore", targets: ["RevidCore"]),
+        .library(name: "RevidSwiftProfile", targets: ["RevidSwiftProfile"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.0"),
+        // 604 matches the Swift 6.4 toolchain, the only one supported in M1 (§12.8).
+        .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
+        // SHA-256 for body hashes (SW-13) and synthetic tree keys (IN-2);
+        // forwards to CryptoKit on Apple platforms and keeps Linux (M3) open.
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0")
+    ],
+    targets: [
+        .target(
+            name: "RevidCore",
+            dependencies: [
+                .product(name: "Crypto", package: "swift-crypto")
+            ],
+            swiftSettings: swiftSettings
+        ),
+        .target(
+            name: "RevidSwiftProfile",
+            dependencies: [
+                "RevidCore",
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftParser", package: "swift-syntax")
+            ],
+            swiftSettings: swiftSettings
+        ),
+        .executableTarget(
+            name: "revid",
+            dependencies: [
+                "RevidCore",
+                "RevidSwiftProfile",
+                .product(name: "ArgumentParser", package: "swift-argument-parser")
+            ],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "RevidCoreTests",
+            dependencies: ["RevidCore"],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "RevidSwiftProfileTests",
+            dependencies: ["RevidSwiftProfile", "RevidCore"],
+            swiftSettings: swiftSettings
+        )
+    ]
+)

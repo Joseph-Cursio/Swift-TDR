@@ -1,0 +1,9 @@
+.DS_Store
+/.build
+/.swiftpm
+/Packages
+DerivedData/
+xcuserdata/
+*.xcresult/
+# revid's own per-arm worktrees and artifacts (NFR-4, NFR-7)
+/.revid/

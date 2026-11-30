@@ -1,0 +1,11 @@
+/// Flags a row can carry beside its class.
+public enum RowFlag: String, Hashable, Sendable, Codable {
+    /// The key collided once location was removed; the file path is the tie-breaker (ID-3).
+    case locationDependent = "location-dependent"
+    /// Under conditional compilation or platform guards (CL-6).
+    case configDependent = "config-dependent"
+    /// A "structural" edit whose versions disagreed on the same code (CL-8).
+    case classifierContradiction = "classifier-contradiction"
+    /// The test body reaches a property check that draws inputs at random (§11.2).
+    case randomisedInputs = "randomised-inputs"
+}
