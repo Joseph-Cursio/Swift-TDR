@@ -1,0 +1,38 @@
+/// What the profile extracted from one test body for CL-3's comparison.
+public struct BodyFacts: Hashable, Sendable, Codable {
+    /// Assertions in source order.
+    public var assertions: [AssertionFact]
+    /// `try?` expressions outside assertion arguments (SW-16a).
+    public var tryOptionalCount: Int
+    /// `return` statements (including `guard … else { return }`) that come before the
+    /// last assertion, outside closures and nested functions (SW-16a).
+    public var earlyExitCount: Int
+    /// Literal tokens in source order, excluding expected values and assertion
+    /// messages (D13).
+    public var inputLiterals: [String]
+    /// `count:` of each `propertyCheck` call, `nil` when absent or not an integer literal (D16).
+    public var trialBudgets: [Int?]
+    /// The body did not parse cleanly; comparisons involving it are `unknown` (D12).
+    public var hasSyntaxErrors: Bool
+    /// Local bindings that subjects, expected values and input literals refer to by
+    /// `⟨id⟩` placeholder (D12).
+    public var bindings: [LocalBindingFact]
+
+    public init(
+        assertions: [AssertionFact] = [],
+        tryOptionalCount: Int = 0,
+        earlyExitCount: Int = 0,
+        inputLiterals: [String] = [],
+        trialBudgets: [Int?] = [],
+        hasSyntaxErrors: Bool = false,
+        bindings: [LocalBindingFact] = []
+    ) {
+        self.assertions = assertions
+        self.tryOptionalCount = tryOptionalCount
+        self.earlyExitCount = earlyExitCount
+        self.inputLiterals = inputLiterals
+        self.trialBudgets = trialBudgets
+        self.hasSyntaxErrors = hasSyntaxErrors
+        self.bindings = bindings
+    }
+}

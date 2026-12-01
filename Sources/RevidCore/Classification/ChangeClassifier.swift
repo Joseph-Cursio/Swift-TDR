@@ -1,0 +1,181 @@
+/// The result of classifying every test between two revisions.
+public struct ClassificationResult: Hashable, Sendable, Codable {
+    /// Sorted by key. Exactly one row per distinct identity in base ∪ head (CL-1).
+    public var rows: [ClassifiedRow]
+    /// Every changed path with its class, sorted by path (IN-6).
+    public var changedPaths: [ChangedPath]
+    /// Header disclosure lines about classification (RP-1, NFR-23), in a fixed order.
+    public var disclosures: [String]
+    /// Warnings, e.g. unclassified paths (IN-6) or unresolved key collisions.
+    public var warnings: [String]
+
+    public init(rows: [ClassifiedRow], changedPaths: [ChangedPath], disclosures: [String], warnings: [String]) {
+        self.rows = rows
+        self.changedPaths = changedPaths
+        self.disclosures = disclosures
+        self.warnings = warnings
+    }
+
+    /// Rows per class, in `ChangeClass.allCases` order, omitting zero counts.
+    public var classCounts: [(ChangeClass, Int)] {
+        ChangeClass.allCases.compactMap { changeClass in
+            let count = rows.count { $0.changeClass == changeClass }
+            return count == 0 ? nil : (changeClass, count)
+        }
+    }
+}
+
+/// Assigns each test exactly one change class, base → head (CL-1).
+///
+/// Language-neutral: the profile supplies the inventories, the changed paths with
+/// their classes, and the body comparison (``BodyComparator``).
+public struct ChangeClassifier: Sendable {
+    public let comparator: any BodyComparator
+
+    public init(comparator: any BodyComparator) {
+        self.comparator = comparator
+    }
+
+    /// CL-1: one row per distinct identity after matching (ID-3, ID-5, ID-6, D1, D2, D6), each
+    /// with exactly one class under the D3 precedence: Silenced > Modified-* >
+    /// Support-affected > Unchanged. Unmatched base tests are Dropped, unmatched head
+    /// tests New. Output is sorted throughout (NFR-1).
+    public func classify(
+        base: InventorySnapshot,
+        head: InventorySnapshot,
+        changedPaths: [ChangedPath]
+    ) -> ClassificationResult {
+        let matching = TestMatcher(base: base, head: head)
+        let support = SupportAnalysis(base: base, head: head, changedPaths: changedPaths)
+        var rows = matching.pairs.map { row(for: $0, support: support) }
+        rows += matching.noLongerDiscoverable.map { Self.noLongerDiscoverableRow($0, support: support) }
+        rows += matching.dropped.map { Self.unmatchedRow($0, changeClass: .dropped) }
+        rows += matching.added.map { Self.unmatchedRow($0, changeClass: .new) }
+        // Stable: rows that tie on key, file and class keep the matcher's total order (NFR-1).
+        rows = rows.enumerated()
+            .sorted { lhs, rhs in
+                if Self.rowPrecedes(lhs.element, rhs.element) { return true }
+                return !Self.rowPrecedes(rhs.element, lhs.element) && lhs.offset < rhs.offset
+            }
+            .map(\.element)
+
+        let entries = base.entries + head.entries
+        let disclosures = ClassificationDisclosures.lines(
+            changedPaths: changedPaths,
+            rows: rows,
+            anyParameterised: entries.contains(where: \.isParameterized),
+            callsPropertyLaws: entries.contains(where: ClassificationDisclosures.callsPropertyLaws),
+            notes: base.notes + head.notes
+        )
+        return ClassificationResult(
+            rows: rows,
+            changedPaths: changedPaths.sorted(by: Self.pathPrecedes),
+            disclosures: disclosures,
+            warnings: ClassificationDisclosures.warnings(
+                changedPaths: changedPaths,
+                base: matching.resolvedBase,
+                head: matching.resolvedHead
+            )
+        )
+    }
+
+    /// A test present at both revisions (D3, D4, D7, D8, CL-3).
+    private func row(for pair: TestMatcher.Pair, support: SupportAnalysis) -> ClassifiedRow {
+        let base = pair.base
+        let head = pair.head
+        var row = ClassifiedRow(
+            key: head.key,
+            baseKey: base.key,
+            headKey: head.key,
+            changeClass: .unchanged,
+            framework: head.framework,
+            file: head.file,
+            match: pair.match,
+            supportCauses: support.causes(
+                module: head.key.module,
+                trait: SupportAnalysis.traitCause(base: base, head: head)
+            ),
+            caseDelta: StaticCaseDelta.between(base: base.arguments, head: head.arguments),
+            flags: base.flags.union(head.flags),
+            trialBudgets: head.body.trialBudgets
+        )
+        // D4: only markers added at head count, as a multiset; a removed marker is not Silenced.
+        let addedMarkers = head.silenceMarkers.removingOccurrences(of: base.silenceMarkers).sorted()
+        if !addedMarkers.isEmpty {
+            row.changeClass = .silenced
+            row.silenceMarkers = addedMarkers
+        } else if base.bodyHash != head.bodyHash || base.arguments?.text != head.arguments?.text {
+            apply(comparator.compare(base: base, head: head), to: &row)
+        } else if !row.supportCauses.isEmpty {
+            row.changeClass = .supportAffected
+        }
+        return row
+    }
+
+    /// CL-3, D12, D13: the comparator's kind picks the modified class; an assertive
+    /// result without a direction reads `unknown`.
+    private func apply(_ comparison: BodyComparison, to row: inout ClassifiedRow) {
+        switch comparison.kind {
+        case .structural:
+            row.changeClass = .modifiedStructural
+
+        case .assertive:
+            row.changeClass = .modifiedAssertive
+            row.direction = comparison.direction ?? .unknown
+
+        case .input:
+            row.changeClass = .modifiedInput
+        }
+        row.reasons = comparison.reasons
+    }
+
+    /// D6, CL-5: the test's function is still in head but the runner no longer finds it.
+    private static func noLongerDiscoverableRow(_ base: InventoryEntry, support: SupportAnalysis) -> ClassifiedRow {
+        ClassifiedRow(
+            key: base.key,
+            baseKey: base.key,
+            headKey: nil,
+            changeClass: .silenced,
+            framework: base.framework,
+            file: base.file,
+            silenceMarkers: [noLongerDiscoverableMarker],
+            supportCauses: support.causes(module: base.key.module),
+            flags: base.flags,
+            trialBudgets: base.body.trialBudgets
+        )
+    }
+
+    /// ID-6, D2: a test nothing matched, with any `possible-split` links.
+    private static func unmatchedRow(_ unmatched: TestMatcher.Unmatched, changeClass: ChangeClass) -> ClassifiedRow {
+        let entry = unmatched.entry
+        let isBase = changeClass == .dropped
+        return ClassifiedRow(
+            key: entry.key,
+            baseKey: isBase ? entry.key : nil,
+            headKey: isBase ? nil : entry.key,
+            changeClass: changeClass,
+            framework: entry.framework,
+            file: entry.file,
+            links: unmatched.links,
+            flags: entry.flags,
+            trialBudgets: entry.body.trialBudgets
+        )
+    }
+
+    /// Rows sort by key; file and class break ties between keys that still collide (ID-3).
+    private static func rowPrecedes(_ lhs: ClassifiedRow, _ rhs: ClassifiedRow) -> Bool {
+        if lhs.key != rhs.key { return TestMatcher.keyPrecedes(lhs.key, rhs.key) }
+        if lhs.file != rhs.file { return lhs.file < rhs.file }
+        return lhs.changeClass.rawValue < rhs.changeClass.rawValue
+    }
+
+    /// IN-6: changed paths sort by path; change and class break ties.
+    private static func pathPrecedes(_ lhs: ChangedPath, _ rhs: ChangedPath) -> Bool {
+        if lhs.path != rhs.path { return lhs.path < rhs.path }
+        if lhs.change != rhs.change { return lhs.change.rawValue < rhs.change.rawValue }
+        return lhs.pathClass.rawValue < rhs.pathClass.rawValue
+    }
+
+    /// D6: the marker on a Silenced row whose function is no longer discoverable.
+    private static let noLongerDiscoverableMarker = "no-longer-discoverable"
+}

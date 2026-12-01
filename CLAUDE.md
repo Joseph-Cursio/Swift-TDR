@@ -27,4 +27,32 @@ swift build
 swift test
 swiftlint lint
 swift run revid inventory --package-path <pkg>
+swift run revid classify --package-path <pkg>             # base: merge-base of HEAD and the default branch
+swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D24)
+swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
 ```
+
+`classify` reads committed trees only (`git ls-tree` / `cat-file`, NFR-4). With the default
+`--head` it exits 2 on a dirty tracked tree (D17); git and usage errors exit 2 (RP-8), and so
+does a package path with no `Package.swift` at either revision (D23). A bad `--base` / `--head`
+throws `InvalidRevisionError` (names the option, git's message on a second line); an empty one
+fails `ClassifyCommand.validate()`.
+
+Text layout (D24) lives in `ClassificationRowLayout`: rows by class, support-affected rows
+collapsed per test target with the cause list once; `--all` affects text only. The IN-6 warning
+is shortened only in the renderer (`ClassificationDisclosures.unclassifiedWarning(_:shownPaths:)`);
+`ClassificationResult.warnings` and the JSON keep the full list. The same-commit warning comes
+from `ClassificationDisclosures.selectionWarnings(_:)`, added by the CLI. D9's out-of-reach
+support items (types missing at the other revision, private items of one-side files) are
+filtered in `SupportItemReach`. `Revid.main()` maps
+ArgumentParser's usage exit (64) to 2; `--help` / `--version` still exit 0.
+
+Each revision's targets come from `SwiftPackageLayout.parse(manifest:paths:manifestName:)`, a
+SwiftSyntax read of the manifest `ManifestSelection` picks for Swift 6.4 (a
+`Package@swift-<version>.swift`, else `Package.swift`) that never runs it (D19, NFR-8); a
+non-static manifest falls back to the SwiftPM convention with a header disclosure, and
+`SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
+with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
+`GitRepository.tree(at:under:)` expands directory links (D20) and spells non-UTF-8 paths with
+octal escapes (`PathSpelling`, D22).
+`docs/classification-decisions.md` (D1–D24) is binding for classification behaviour.

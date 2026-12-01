@@ -1,0 +1,203 @@
+import RevidCore
+
+/// Which target each path of a SwiftPM package belongs to (IN-6, SW-10, D19).
+///
+/// Built from a syntactic read of `Package.swift` (never executed, NFR-8), or by SwiftPM
+/// convention when the manifest is missing or not static. Paths are relative to the
+/// package root.
+public struct SwiftPackageLayout: Hashable, Sendable {
+    /// One target as the layout knows it.
+    public typealias Target = SwiftPackageTarget
+
+    /// D19: the header line when the targets come from `Package.swift`.
+    public static let staticManifestDisclosure = "targets read from Package.swift without running it (D19)"
+    /// D19: the header line when `Package.swift` is not static and the convention is used.
+    public static let conventionFallbackDisclosure = """
+        targets mapped by SwiftPM convention; Package.swift is not static, so custom path:/exclude: \
+        and test-support targets (SW-10) are not honoured (D19)
+        """
+    /// D19: the header line when the revision has no manifest.
+    public static let noManifestDisclosure = "targets mapped by SwiftPM convention; no Package.swift (D19)"
+    /// D19, SW-10: no product names a target and no executable target uses one, so the code
+    /// under test cannot be told from test helpers.
+    public static let testSupportNotInferredDisclosure = """
+        no product or executable target identifies the code under test, so test-support targets \
+        (SW-10) are not inferred (D19)
+        """
+    /// D19, SW-10: `products:` is not static (or the manifest touches `.products`).
+    public static let productsNotStaticDisclosure = """
+        products: is not static, so test-support targets (SW-10) are not inferred (D19)
+        """
+
+    /// D19: the header line when the targets come from the manifest file `name`.
+    public static func staticManifestDisclosure(for name: String) -> String {
+        "targets read from \(name) without running it (D19)"
+    }
+
+    /// D19: the header line when the manifest file `name` is not static and the convention is used.
+    public static func conventionFallbackDisclosure(for name: String) -> String {
+        "targets mapped by SwiftPM convention; \(name) is not static, so custom path:/exclude: "
+            + "and test-support targets (SW-10) are not honoured (D19)"
+    }
+
+    /// SwiftPM convention: `Tests/<Target>/` is a test target; `Sources/`, `Source/`, `src/`,
+    /// `srcs/` and `Plugins/` are production.
+    public static let conventional = Self(targets: nil, disclosures: [])
+
+    /// Provider configuration files (IN-6, CF-1). Matched by file name at any depth,
+    /// because SwiftLint and both formatters also read nested copies.
+    private static let nestedProviderConfigNames: Set<String> = [
+        ".swiftlint.yml", ".swift-format", ".swiftformat",
+    ]
+
+    /// Provider configuration files read only at the package root.
+    private static let rootProviderConfigNames: Set<String> = [
+        ".swiftprojectlint.yml", ".revid.yml",
+    ]
+
+    /// Finding 19: SwiftPM's predefined source directories, plus `Plugins`.
+    private static let conventionalProductionRoots = Set(LayoutBuilder.sourceDirectories + ["Plugins"])
+
+    /// `nil` for the convention layout.
+    public var targets: [Target]?
+    /// Header lines describing how the layout was obtained (D19), in a fixed order.
+    public var disclosures: [String]
+
+    public init(targets: [Target]?, disclosures: [String]) {
+        self.targets = targets
+        self.disclosures = disclosures
+    }
+
+    /// The layout described by a manifest's source text; `.conventional` (with a disclosure)
+    /// when it is `nil` or not static (D19).
+    ///
+    /// `paths` are the revision's package-relative file paths. A target without `path:` is
+    /// rooted in the first of SwiftPM's predefined directories that exists among them
+    /// (`Sources`, `Source`, `src`, `srcs`; `Tests` first for test targets; `Plugins` for
+    /// plugins), else the first of the list. `manifestName` is the file the text came from
+    /// (``ManifestSelection``), named in the disclosure.
+    public static func parse(manifest: String?, paths: [String] = [], manifestName: String = "Package.swift") -> Self {
+        guard let manifest else {
+            return Self(targets: nil, disclosures: [noManifestDisclosure])
+        }
+        guard let declared = ManifestReader.read(manifest) else {
+            return Self(targets: nil, disclosures: [conventionFallbackDisclosure(for: manifestName)])
+        }
+        let mapped = LayoutBuilder.targets(from: declared, paths: paths)
+        let lines = [staticManifestDisclosure(for: manifestName)] + mapped.disclosures
+        return Self(targets: mapped.targets, disclosures: lines)
+    }
+
+    /// The test target module for a Swift file, or `nil` when the file is not in a test
+    /// target (or is excluded). Used by the inventory.
+    public func testModule(forSwiftFile path: String) -> String? {
+        let classified = classify(path)
+        return classified.pathClass == .test ? classified.module : nil
+    }
+
+    /// IN-6: the class of one package-relative path, its target module (for `test`,
+    /// `test-support` and `resource/snapshot` paths) and, for `test-support`, the test
+    /// targets that depend on its target (SW-10, D19).
+    ///
+    /// First match wins:
+    /// - `Package.swift`, `Package@swift-*.swift`, `Package.resolved` at the root: `manifest`.
+    /// - `.swiftlint.yml`, `.swift-format`, `.swiftformat` (any depth), `.swiftprojectlint.yml`,
+    ///   `.revid.yml` (root) and anything under `.swiftlint/`: `provider config`.
+    /// - Convention layout: `Sources/**`, `Source/**`, `src/**`, `srcs/**`, `Plugins/**` are
+    ///   `production`; `Tests/<Target>/**.swift` is `test` and any other file under
+    ///   `Tests/<Target>/` is `resource/snapshot` (D10), module `<Target>`.
+    /// - Manifest layout (the target with the longest root containing the path): under a test
+    ///   target, an excluded path or one under a `resources:` rule is `resource/snapshot` of
+    ///   that target (never inventoried), any other `.swift` file is `test` and anything else
+    ///   `resource/snapshot`; an excluded path of any other target is `other`; under a
+    ///   test-support target, `test-support`; under any other target, `production`.
+    /// - Everything else: `other`.
+    public func classify(_ path: String) -> SwiftPathClassification {
+        let components = Self.normalisedComponents(of: path)
+        guard let first = components.first, let last = components.last else {
+            return SwiftPathClassification(pathClass: .other)
+        }
+        if components.count == 1, Self.isManifest(first) {
+            return SwiftPathClassification(pathClass: .manifest)
+        }
+        if Self.nestedProviderConfigNames.contains(last)
+            || (components.count == 1 && Self.rootProviderConfigNames.contains(first))
+            || (components.count > 1 && first == ".swiftlint") {
+            return SwiftPathClassification(pathClass: .providerConfig)
+        }
+        guard let targets else {
+            return Self.conventionalClass(components)
+        }
+        return Self.manifestClass(components.joined(separator: "/"), targets: targets)
+    }
+
+    // MARK: - Rules
+
+    private static func conventionalClass(_ components: [String]) -> SwiftPathClassification {
+        guard let first = components.first, let last = components.last else {
+            return SwiftPathClassification(pathClass: .other)
+        }
+        if components.count > 1, conventionalProductionRoots.contains(first) {
+            return SwiftPathClassification(pathClass: .production)
+        }
+        if components.count > 2, first == "Tests" {
+            let pathClass: PathClass = last.hasSuffix(".swift") ? .test : .resourceOrSnapshot
+            return SwiftPathClassification(pathClass: pathClass, module: components[1])
+        }
+        return SwiftPathClassification(pathClass: .other)
+    }
+
+    private static func manifestClass(_ path: String, targets: [Target]) -> SwiftPathClassification {
+        let owner = targets
+            .filter { isPath(path, under: $0.root) }
+            .max { ($0.root.count, $1.name) < ($1.root.count, $0.name) }
+        guard let owner else {
+            return SwiftPathClassification(pathClass: .other)
+        }
+        func covers(_ entries: [String]) -> Bool {
+            entries.contains { path == $0 || isPath(path, under: $0) }
+        }
+        // D19: excluded and resource paths of a test target are its resources or snapshots;
+        // an excluded path of any other target belongs to no target.
+        let isExcluded = covers(owner.excluded)
+        guard owner.kind == .test || !isExcluded else {
+            return SwiftPathClassification(pathClass: .other)
+        }
+        switch owner.kind {
+        case .test:
+            let isSource = path.hasSuffix(".swift") && !isExcluded && !covers(owner.resources)
+            return SwiftPathClassification(pathClass: isSource ? .test : .resourceOrSnapshot, module: owner.name)
+
+        case .testSupport:
+            return SwiftPathClassification(
+                pathClass: .testSupport,
+                module: owner.name,
+                dependentTestModules: owner.dependentTestModules
+            )
+
+        case .regular, .executable, .macro, .plugin:
+            return SwiftPathClassification(pathClass: .production)
+        }
+    }
+
+    /// Whether `path` lies inside the directory `root` (`""` is the package root).
+    private static func isPath(_ path: String, under root: String) -> Bool {
+        root.isEmpty || path.hasPrefix(root + "/")
+    }
+
+    /// `Package.swift`, a version-specific `Package@swift-<version>.swift`, or `Package.resolved`.
+    private static func isManifest(_ name: String) -> Bool {
+        name == "Package.swift"
+            || name == "Package.resolved"
+            || (name.hasPrefix("Package@swift-") && name.hasSuffix(".swift"))
+    }
+
+    /// Path components with any leading `./` and empty components removed.
+    private static func normalisedComponents(of path: String) -> [String] {
+        Array(
+            path.split(separator: "/", omittingEmptySubsequences: true)
+                .map(String.init)
+                .drop { $0 == "." }
+        )
+    }
+}

@@ -1,0 +1,53 @@
+import RevidCore
+import RevidSwiftProfile
+import Testing
+
+/// Classifies two in-memory revisions of a package's test files, without git: the
+/// snapshots come from ``SwiftTestInventory/snapshot(of:)``, the changed paths from
+/// ``SwiftClassification/changedPaths(base:head:packagePrefix:)``, and the rows from the
+/// core classifier with ``SwiftBodyComparator``.
+enum RevisionPairFixture {
+    /// Every row, by key, for `base` → `head` (`[path: contents]`).
+    static func classify(base: [String: String], head: [String: String]) -> ClassificationResult {
+        let baseSnapshot = SwiftTestInventory.snapshot(of: files(base))
+        let headSnapshot = SwiftTestInventory.snapshot(of: files(head))
+        let paths = SwiftClassification.changedPaths(
+            base: base.mapValues { ContentHash.sha256($0) },
+            head: head.mapValues { ContentHash.sha256($0) },
+            packagePrefix: ""
+        )
+        return ChangeClassifier(comparator: SwiftBodyComparator()).classify(
+            base: baseSnapshot,
+            head: headSnapshot,
+            changedPaths: paths
+        )
+    }
+
+    /// The row whose key description is `key`.
+    static func row(
+        _ key: String,
+        in result: ClassificationResult,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) throws -> ClassifiedRow {
+        let rows = result.rows.filter { $0.key.description == key }
+        try #require(
+            rows.count == 1,
+            "expected one row \(key), rows: \(result.rows.map(\.key.description))",
+            sourceLocation: sourceLocation
+        )
+        return try #require(rows.first, sourceLocation: sourceLocation)
+    }
+
+    /// One file as a revision.
+    static func classifyFile(
+        _ path: String,
+        base: String,
+        head: String
+    ) -> ClassificationResult {
+        classify(base: [path: base], head: [path: head])
+    }
+
+    private static func files(_ contents: [String: String]) -> [SourceFile] {
+        contents.keys.sorted().map { SourceFile(path: $0, contents: contents[$0] ?? "") }
+    }
+}

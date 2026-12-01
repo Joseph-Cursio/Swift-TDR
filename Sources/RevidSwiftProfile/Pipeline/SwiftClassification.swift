@@ -1,0 +1,179 @@
+import Foundation
+import RevidCore
+
+/// The Swift profile's classification pipeline for one package between two commits
+/// (§6.4, §7.2–7.3): changed paths with their IN-6 classes, both static inventories,
+/// and one change class per test (CL-1).
+///
+/// Everything is read from committed objects, never the checkout (NFR-4, D17), and
+/// nothing from the repository is executed: no build, no manifest evaluation (NFR-8).
+public enum SwiftClassification {
+    /// Classifies every test in the package at `packagePrefix` between `base` and `head`.
+    ///
+    /// Each side's layout comes from a syntactic read of the manifest SwiftPM would select at
+    /// that side (``ManifestSelection``: a `Package@swift-<version>.swift` for Swift 6.4, else
+    /// `Package.swift`; D19). A changed path is classified with the head layout unless it was
+    /// deleted, then with the base layout. Both layouts' disclosures are appended to the
+    /// result's (``layoutDisclosures(base:head:)``).
+    ///
+    /// - Parameters:
+    ///   - repository: The repository holding both commits.
+    ///   - base: Full SHA of the base commit.
+    ///   - head: Full SHA of the head commit.
+    ///   - packagePrefix: The package directory relative to the repository root; `""` for the root.
+    /// - Returns: The classifier's result, with warnings appended for unresolved symbolic links
+    ///   (D20), paths that are not UTF-8 (D22) and test sources that are not UTF-8.
+    /// - Throws: ``MissingManifestError`` when neither commit has `Package.swift` at the
+    ///   prefix (D23); ``GitError`` when git fails.
+    public static func classify(
+        repository: GitRepository,
+        base: String,
+        head: String,
+        packagePrefix: String
+    ) throws -> ClassificationResult {
+        let prefix = ChangedPathDiff.normalisedPrefix(packagePrefix)
+        let baseTree = try repository.tree(at: base, under: prefix)
+        let headTree = try repository.tree(at: head, under: prefix)
+        let (baseLayout, headLayout) = try layouts(
+            repository: repository,
+            base: baseTree,
+            head: headTree,
+            packagePrefix: prefix
+        )
+
+        let undecodable = Set(baseTree.undecodablePaths + headTree.undecodablePaths)
+        let paths = changedPaths(
+            base: baseTree.blobs,
+            head: headTree.blobs,
+            packagePrefix: prefix,
+            baseLayout: baseLayout,
+            headLayout: headLayout,
+            undecodablePaths: Set(undecodable.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) })
+        )
+        let sources = try SwiftTestSources.load(
+            from: repository,
+            base: baseTree.blobs,
+            head: headTree.blobs,
+            packagePrefix: prefix,
+            baseLayout: baseLayout,
+            headLayout: headLayout,
+            undecodablePaths: undecodable
+        )
+
+        var result = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
+            base: SwiftTestInventory.snapshot(of: sources.base, layout: baseLayout),
+            head: SwiftTestInventory.snapshot(of: sources.head, layout: headLayout),
+            changedPaths: paths
+        )
+        result.disclosures += layoutDisclosures(base: baseLayout.disclosures, head: headLayout.disclosures)
+        result.warnings += treeWarnings(base: baseTree, head: headTree, packagePrefix: prefix)
+        result.warnings += sources.warnings
+        return result
+    }
+
+    /// D19: each side's layout, read from the manifest SwiftPM would select at that side for
+    /// Swift 6.4 (``ManifestSelection``), with one `git cat-file --batch` call.
+    ///
+    /// - Throws: ``MissingManifestError`` when neither side has `Package.swift` (D23).
+    static func layouts(
+        repository: GitRepository,
+        base: TreeListing,
+        head: TreeListing,
+        packagePrefix prefix: String
+    ) throws -> (base: SwiftPackageLayout, head: SwiftPackageLayout) {
+        func packagePaths(_ tree: TreeListing) -> [String] {
+            tree.blobs.keys.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
+        }
+        let basePaths = packagePaths(base)
+        let headPaths = packagePaths(head)
+        let baseName = ManifestSelection.manifestName(among: basePaths)
+        let headName = ManifestSelection.manifestName(among: headPaths)
+        guard baseName != nil || headName != nil else {
+            throw MissingManifestError(packagePrefix: prefix)
+        }
+        func manifestSHA(_ name: String?, tree: TreeListing) -> String? {
+            name.flatMap { tree.blobs[prefix.isEmpty ? $0 : "\(prefix)/\($0)"] }
+        }
+        let baseSHA = manifestSHA(baseName, tree: base)
+        let headSHA = manifestSHA(headName, tree: head)
+        let manifests = try repository.contents(ofBlobs: [baseSHA, headSHA].compactMap(\.self))
+        func layout(_ sha: String?, name: String?, paths: [String]) -> SwiftPackageLayout {
+            // A manifest that is not UTF-8 reads as empty text, which is not static (D19).
+            let text = sha.flatMap { manifests[$0] }.map { String(bytes: $0, encoding: .utf8) ?? "" }
+            return SwiftPackageLayout.parse(manifest: text, paths: paths, manifestName: name ?? "Package.swift")
+        }
+        return (layout(baseSHA, name: baseName, paths: basePaths), layout(headSHA, name: headName, paths: headPaths))
+    }
+
+    /// IN-6: every path that differs between the two blob maps, with its class, module and
+    /// dependent test modules, relative to the package root and sorted by path.
+    ///
+    /// D19: an added or modified path is classified with `headLayout`, a deleted one with
+    /// `baseLayout`. D22: a path in `undecodablePaths` (package-relative) is `other`.
+    public static func changedPaths(
+        base: [String: String],
+        head: [String: String],
+        packagePrefix: String,
+        baseLayout: SwiftPackageLayout = .conventional,
+        headLayout: SwiftPackageLayout = .conventional,
+        undecodablePaths: Set<String> = []
+    ) -> [ChangedPath] {
+        ChangedPathDiff.changes(base: base, head: head, packagePrefix: packagePrefix).map { change in
+            guard !undecodablePaths.contains(change.path) else {
+                return ChangedPath(path: change.path, change: change.change, pathClass: .other, module: nil)
+            }
+            let layout = change.change == .deleted ? baseLayout : headLayout
+            let classified = layout.classify(change.path)
+            return ChangedPath(
+                path: change.path,
+                change: change.change,
+                pathClass: classified.pathClass,
+                module: classified.module,
+                dependentTestModules: classified.dependentTestModules
+            )
+        }
+    }
+
+    /// D19: both revisions' layout disclosures. A line both sides give is shown once, as is;
+    /// a line only one side gives is prefixed `base: ` or `head: `. Shared lines come first in
+    /// head order, then base-only lines, then head-only lines, each in their side's order.
+    static func layoutDisclosures(base: [String], head: [String]) -> [String] {
+        let shared = head.filter(base.contains)
+        let baseOnly = base.filter { !head.contains($0) }.map { "base: " + $0 }
+        let headOnly = head.filter { !base.contains($0) }.map { "head: " + $0 }
+        var seen: Set<String> = []
+        return (shared + baseOnly + headOnly).filter { seen.insert($0).inserted }
+    }
+
+    /// D20 and D22: one warning each for symbolic links that could not be resolved, links to an
+    /// enclosing directory (never followed), and paths that are not UTF-8, on either side,
+    /// package-relative and sorted.
+    static func treeWarnings(base: TreeListing, head: TreeListing, packagePrefix: String) -> [String] {
+        func relative(_ paths: [String]) -> [String] {
+            Set(paths.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: packagePrefix) }).sorted()
+        }
+        var warnings: [String] = []
+        let links = relative(base.unresolvedSymlinks + head.unresolvedSymlinks)
+        if !links.isEmpty {
+            warnings.append(
+                "\(links.count) symbolic link(s) could not be resolved within the commit and were skipped (D20): "
+                    + links.joined(separator: ", ")
+            )
+        }
+        let enclosing = relative(base.enclosingSymlinks + head.enclosingSymlinks)
+        if !enclosing.isEmpty {
+            warnings.append(
+                "\(enclosing.count) symbolic link(s) to an enclosing directory were not followed (D20): "
+                    + enclosing.joined(separator: ", ")
+            )
+        }
+        let undecodable = relative(base.undecodablePaths + head.undecodablePaths)
+        if !undecodable.isEmpty {
+            warnings.append(
+                "\(undecodable.count) path(s) not valid UTF-8, shown with octal escapes, classed other "
+                    + "and not inventoried (D22): " + undecodable.joined(separator: ", ")
+            )
+        }
+        return warnings
+    }
+}

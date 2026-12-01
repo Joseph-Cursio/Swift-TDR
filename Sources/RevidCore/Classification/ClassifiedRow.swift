@@ -1,0 +1,85 @@
+/// One test row after classification (CL-1): exactly one class, plus flags.
+public struct ClassifiedRow: Hashable, Sendable, Codable {
+    /// The row's identity: the head key when the test exists at head, else the base key.
+    public var key: TestKey
+    public var baseKey: TestKey?
+    public var headKey: TestKey?
+    public var changeClass: ChangeClass
+    /// For `modified-assertive` only.
+    public var direction: AssertionDirection?
+    /// Why the comparator chose the class (CL-3), e.g. `operator == → <=`.
+    public var reasons: [String]
+    /// How base and head were paired; `nil` for New and Dropped (ID-6, D1).
+    public var match: TestMatch?
+    /// Newly added silence markers, for Silenced rows (SW-15).
+    public var silenceMarkers: [String]
+    /// What made the row Support-affected; also kept on Modified rows (D3, NZ-1).
+    public var supportCauses: [SupportCause]
+    public var caseDelta: CaseDelta?
+    public var links: [RowLink]
+    public var framework: String
+    /// The head file when present, else the base file.
+    public var file: String
+    public var flags: Set<RowFlag>
+    /// `count:` budgets of the head version's property checks, else the base version's (D16).
+    public var trialBudgets: [Int?]
+
+    public init(
+        key: TestKey,
+        baseKey: TestKey?,
+        headKey: TestKey?,
+        changeClass: ChangeClass,
+        framework: String,
+        file: String,
+        direction: AssertionDirection? = nil,
+        reasons: [String] = [],
+        match: TestMatch? = nil,
+        silenceMarkers: [String] = [],
+        supportCauses: [SupportCause] = [],
+        caseDelta: CaseDelta? = nil,
+        links: [RowLink] = [],
+        flags: Set<RowFlag> = [],
+        trialBudgets: [Int?] = []
+    ) {
+        self.key = key
+        self.baseKey = baseKey
+        self.headKey = headKey
+        self.changeClass = changeClass
+        self.direction = direction
+        self.reasons = reasons
+        self.match = match
+        self.silenceMarkers = silenceMarkers
+        self.supportCauses = supportCauses
+        self.caseDelta = caseDelta
+        self.links = links
+        self.framework = framework
+        self.file = file
+        self.flags = flags
+        self.trialBudgets = trialBudgets
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case key, baseKey, headKey, changeClass = "class", direction, reasons, match, silenceMarkers
+        case supportCauses, caseDelta, links, framework, file, flags, trialBudgets
+    }
+
+    // Explicit so `flags` encodes in a fixed order (NFR-1).
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(key, forKey: .key)
+        try container.encodeIfPresent(baseKey, forKey: .baseKey)
+        try container.encodeIfPresent(headKey, forKey: .headKey)
+        try container.encode(changeClass, forKey: .changeClass)
+        try container.encodeIfPresent(direction, forKey: .direction)
+        try container.encode(reasons, forKey: .reasons)
+        try container.encodeIfPresent(match, forKey: .match)
+        try container.encode(silenceMarkers, forKey: .silenceMarkers)
+        try container.encode(supportCauses, forKey: .supportCauses)
+        try container.encodeIfPresent(caseDelta, forKey: .caseDelta)
+        try container.encode(links, forKey: .links)
+        try container.encode(framework, forKey: .framework)
+        try container.encode(file, forKey: .file)
+        try container.encode(flags.map(\.rawValue).sorted(), forKey: .flags)
+        try container.encode(trialBudgets, forKey: .trialBudgets)
+    }
+}

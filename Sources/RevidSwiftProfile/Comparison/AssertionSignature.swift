@@ -1,0 +1,40 @@
+import RevidCore
+
+/// D12: what makes two assertions equivalent: strength, relation, expected literals,
+/// tolerance, condition depth, and whether the assertion is swallowed. For a comparison with
+/// an expected literal the subject operand is left out, so renaming a local is structural
+/// (CL-3). For a relation with no expected literal (`truth`, `nil`, `throws`, a comparison of
+/// two non-literals, …) the subject is the oracle and joins the signature, with its local
+/// placeholders already rewritten by D12's binding pairing (``LocalBindingPairing``): a paired
+/// local reads the same on both sides, an unpaired one as its definition. Expected values are
+/// canonical (trailing commas, numeric values, string content) and orientation is canonical
+/// (`5 < x` reads `x > 5`), both done at extraction. An opaque assertion's whole canonical
+/// text is its identity, so any other change to it reads `unknown`.
+struct AssertionSignature: Hashable {
+    var strength: AssertionFact.Strength
+    var relation: String
+    var expected: [String]
+    var tolerance: String?
+    /// D12: how many conditions enclose the assertion.
+    var conditionDepth: Int
+    var isSwallowed: Bool
+    /// The canonical subject, for relations with no expected literal; the full call text
+    /// for opaque assertions.
+    var subject: String?
+
+    init(_ fact: AssertionFact) {
+        strength = fact.strength
+        relation = fact.relation
+        expected = fact.expected
+        tolerance = fact.tolerance
+        conditionDepth = fact.conditionDepth
+        isSwallowed = fact.isSwallowed
+        subject = Self.subjectIsOracle(fact) ? fact.subject : nil
+    }
+
+    /// D12: the subject joins the signature when there is no expected literal, and is the
+    /// identity of an opaque assertion.
+    static func subjectIsOracle(_ fact: AssertionFact) -> Bool {
+        fact.relation == AssertionPairComparison.opaqueRelation || fact.expected.isEmpty
+    }
+}

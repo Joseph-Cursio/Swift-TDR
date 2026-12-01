@@ -1,30 +1,46 @@
 import RevidCore
 import SwiftSyntax
 
-/// Walks one source file and collects test declarations (SW-12).
+/// Walks one source file and collects test declarations (SW-12), undiscovered
+/// candidates (D6) and support items (D9), using what the whole test target declares
+/// (``ModuleTypeIndex``).
 ///
-/// Finds `@Test` functions at file scope and inside types (including
-/// extensions, where the extended type supplies the suite path), and `test*`
-/// methods on classes that inherit directly from `XCTestCase`.
+/// Finds `@Test` functions at file scope and inside types (including extensions, where
+/// the extended type supplies the suite path), and `test*` methods on XCTest classes and
+/// their extensions (D21). Suite markers and `@available` come from the type's primary
+/// declaration in any file of the target (D4, D15); setUp markers from the type and its
+/// ancestors (D4). Inherited `test*` methods are added afterwards from ``xctestMethods``
+/// (SW-7, ``InheritedXCTestEntries``).
 ///
-/// Not yet handled: XCTest inheritance across files (a subclass of a shared
-/// base test case), and `test*` methods added in an extension of an XCTest
-/// class declared in another file. Both need a module-wide pass.
+/// Not handled: an extension of a typealias (`extension Alias {}`); classes whose
+/// superclass chain leaves the target are XCTest classes only by D21's assumption.
 final class TestDeclarationVisitor: SyntaxVisitor {
     private struct TypeScope {
         var names: [String]
-        var isXCTestCase: Bool
+        var isXCTestCase = false
+        /// D6: the type has `@Test` members or an `@Suite` attribute, in any file of the target.
+        var isTestContext = false
+        /// D15: this type or an enclosing one has `@available`.
+        var hasAvailability = false
     }
 
     private let module: String
     private let file: String
+    private let index: ModuleTypeIndex
     private let converter: SourceLocationConverter
     private var scopes: [TypeScope] = []
+    /// D4, D7, D9: the `#if` clauses enclosing the current declaration, outermost first.
+    private var ifConfigClauses: [EnclosingIfClause] = []
     private(set) var entries: [InventoryEntry] = []
+    private(set) var undiscovered: [UndiscoveredFunction] = []
+    private(set) var supportItems: [SupportItem] = []
+    /// SW-7: every XCTest method found, for one identity per subclass that inherits it.
+    private(set) var xctestMethods: [XCTestMethodRecord] = []
 
-    init(module: String, file: String, tree: SourceFileSyntax) {
+    init(module: String, file: String, tree: SourceFileSyntax, index: ModuleTypeIndex) {
         self.module = module
         self.file = file
+        self.index = index
         self.converter = SourceLocationConverter(fileName: file, tree: tree)
         super.init(viewMode: .sourceAccurate)
     }
@@ -32,69 +48,134 @@ final class TestDeclarationVisitor: SyntaxVisitor {
     // MARK: Type scopes
 
     override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
-        push(node.name.text)
+        pushType(node, names: [node.name.text])
     }
 
     override func visitPost(_: StructDeclSyntax) { pop() }
 
     override func visit(_ node: ClassDeclSyntax) -> SyntaxVisitorContinueKind {
-        let inheritsXCTestCase = node.inheritanceClause?.inheritedTypes.contains { inherited in
-            let name = inherited.type.trimmedDescription
-            return name == "XCTestCase" || name == "XCTest.XCTestCase"
-        } ?? false
-        return push(node.name.text, isXCTestCase: inheritsXCTestCase)
+        pushType(node, names: [node.name.text])
     }
 
     override func visitPost(_: ClassDeclSyntax) { pop() }
 
     override func visit(_ node: EnumDeclSyntax) -> SyntaxVisitorContinueKind {
-        push(node.name.text)
+        pushType(node, names: [node.name.text])
     }
 
     override func visitPost(_: EnumDeclSyntax) { pop() }
 
     override func visit(_ node: ActorDeclSyntax) -> SyntaxVisitorContinueKind {
-        push(node.name.text)
+        pushType(node, names: [node.name.text])
     }
 
     override func visitPost(_: ActorDeclSyntax) { pop() }
 
     override func visit(_ node: ExtensionDeclSyntax) -> SyntaxVisitorContinueKind {
-        let path = node.extendedType.trimmedDescription.split(separator: ".").map(String.init)
-        scopes.append(TypeScope(names: path, isXCTestCase: false))
-        return .visitChildren
+        pushType(node, names: TestSyntax.extendedPath(node))
     }
 
     override func visitPost(_: ExtensionDeclSyntax) { pop() }
 
-    // Tests cannot live in protocols; skip them so a requirement is never read as a test.
-    override func visit(_: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind { .skipChildren }
+    // MARK: Conditional compilation
+
+    override func visit(_ node: IfConfigClauseSyntax) -> SyntaxVisitorContinueKind {
+        // The clause and every clause before it, so `#else` keeps the condition it negates.
+        ifConfigClauses.append(EnclosingIfClause(node))
+        return .visitChildren
+    }
+
+    override func visitPost(_: IfConfigClauseSyntax) {
+        ifConfigClauses.removeLast()
+    }
 
     // MARK: Functions
 
     override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
-        if let body = node.body {
-            if let testAttribute = testAttribute(of: node) {
-                record(
-                    node,
-                    body: body,
-                    framework: "swift-testing",
-                    name: labelledName(node),
-                    attribute: testAttribute
-                )
-            } else if isXCTestMethod(node) {
-                // SW-7: XCTest identity is `Module.Class/testMethod`, without labels.
-                record(node, body: body, framework: "xctest", name: node.name.text, attribute: nil)
-            }
+        guard let body = node.body else {
+            addSupportItem(node)
+            return .skipChildren
+        }
+        if let testAttribute = TestSyntax.testAttribute(of: node) {
+            record(node, body: body, framework: "swift-testing", name: labelledName(node), attribute: testAttribute)
+        } else if isXCTestMethod(node) {
+            // SW-7: XCTest identity is `Module.Class/testMethod`, without labels.
+            record(node, body: body, framework: "xctest", name: node.name.text, attribute: nil)
+            xctestMethods.append(XCTestMethodRecord(
+                classPath: ModuleTypeIndex.key(suitePath),
+                name: node.name.text,
+                function: node,
+                body: body,
+                file: file,
+                span: span(of: node),
+                enclosingClauses: ifConfigClauses,
+                hasLexicalAvailability: scopes.last?.hasAvailability == true
+            ))
+        } else {
+            addSupportItem(node)
+            addCandidateIfUndiscovered(node, body: body)
         }
         // Local functions and types inside a body are never tests.
         return .skipChildren
     }
 
+    // MARK: Support items (D9)
+
+    // Tests cannot live in protocols; the whole protocol is one support item, so a
+    // requirement is never read as a test.
+    override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_: ImportDeclSyntax) -> SyntaxVisitorContinueKind { .skipChildren }
+
+    override func visit(_ node: VariableDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: InitializerDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: DeinitializerDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: SubscriptDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: TypeAliasDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: EnumCaseDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: OperatorDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: PrecedenceGroupDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: MacroDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: MacroExpansionDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+
+    override func visit(_ node: CodeBlockItemSyntax) -> SyntaxVisitorContinueKind {
+        // File-scope statements and expressions (top-level code) are non-test code too.
+        if case .decl = node.item {
+            return .visitChildren
+        }
+        return support(node)
+    }
+
     // MARK: Helpers
 
-    private func push(_ name: String, isXCTestCase: Bool = false) -> SyntaxVisitorContinueKind {
-        scopes.append(TypeScope(names: [name], isXCTestCase: isXCTestCase))
+    private func pushType(_ node: some DeclGroupSyntax, names: [String]) -> SyntaxVisitorContinueKind {
+        let parent = scopes.last
+        let path = suitePath + names
+        scopes.append(TypeScope(
+            names: names,
+            isXCTestCase: index.isXCTestClass(path),
+            isTestContext: index.isTestContext(path),
+            hasAvailability: parent?.hasAvailability == true
+                || TestSyntax.hasAvailability(node.attributes)
+                || index.hasAvailability(path)
+        ))
+        // D9: the suite's attribute list and inheritance clause, when it has either.
+        let parts = [Syntax(node.attributes), node.inheritanceClause.map(Syntax.init)]
+            .compactMap(\.self)
+            .map { BodyHasher.normalisedText($0) }
+            .filter { !$0.isEmpty }
+        if !parts.isEmpty {
+            appendSupportItem(kind: .suiteAttributes, text: parts.joined(separator: " "))
+        }
         return .visitChildren
     }
 
@@ -106,23 +187,57 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         scopes.flatMap(\.names)
     }
 
-    private func testAttribute(of node: FunctionDeclSyntax) -> AttributeSyntax? {
-        node.attributes.lazy
-            .compactMap { $0.as(AttributeSyntax.self) }
-            .first { attribute in
-                let name = attribute.attributeName.trimmedDescription
-                return name == "Test" || name == "Testing.Test"
+    private func support(_ node: some SyntaxProtocol) -> SyntaxVisitorContinueKind {
+        addSupportItem(node)
+        return .skipChildren
+    }
+
+    private func addSupportItem(_ node: some SyntaxProtocol) {
+        appendSupportItem(kind: .declaration, text: BodyHasher.normalisedText(node))
+    }
+
+    private func appendSupportItem(kind: SupportItem.Kind, text: String) {
+        let fullText = (ifConfigClauses.map(\.supportText) + [text]).joined(separator: " ")
+        supportItems.append(SupportItem(module: module, file: file, kind: kind, suitePath: suitePath, text: fullText))
+    }
+
+    /// D6: a function the runner would not discover but that looks like a test.
+    private func addCandidateIfUndiscovered(_ node: FunctionDeclSyntax, body: CodeBlockSyntax) {
+        guard let scope = scopes.last else {
+            return
+        }
+        let name: String
+        if scope.isXCTestCase {
+            let isOverride = node.modifiers.contains { $0.name.tokenKind == .keyword(.override) }
+            guard !TestSyntax.isStatic(node),
+                  !isOverride,
+                  node.signature.parameterClause.parameters.isEmpty,
+                  !node.name.text.hasPrefix("test"),
+                  !TestSyntax.lifecycleMethods.contains(node.name.text) else {
+                return
             }
+            name = node.name.text
+        } else if scope.isTestContext {
+            name = labelledName(node)
+        } else {
+            return
+        }
+        undiscovered.append(UndiscoveredFunction(
+            key: TestKey(module: module, suitePath: suitePath, name: name),
+            file: file,
+            bodyHash: BodyHasher.hash(body),
+            isEmptyBody: TestEntryFactory.isEmpty(body)
+        ))
     }
 
     private func isXCTestMethod(_ node: FunctionDeclSyntax) -> Bool {
-        guard scopes.last?.isXCTestCase == true else { return false }
-        let isStatic = node.modifiers.contains { modifier in
-            modifier.name.tokenKind == .keyword(.static) || modifier.name.tokenKind == .keyword(.class)
-        }
-        return node.name.text.hasPrefix("test")
-            && node.signature.parameterClause.parameters.isEmpty
-            && !isStatic
+        scopes.last?.isXCTestCase == true && TestSyntax.hasXCTestMethodShape(node)
+    }
+
+    private func span(of node: some SyntaxProtocol) -> LineSpan {
+        let start = converter.location(for: node.positionAfterSkippingLeadingTrivia).line
+        let end = converter.location(for: node.endPositionBeforeTrailingTrivia).line
+        return LineSpan(start: start, end: end)
     }
 
     /// `name(first:_:)`, the form the Swift Testing runner uses.
@@ -138,37 +253,16 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         name: String,
         attribute: AttributeSyntax?
     ) {
-        let (traits, isParameterized) = traitsAndParameterization(of: attribute)
-        let start = converter.location(for: node.positionAfterSkippingLeadingTrivia).line
-        let end = converter.location(for: node.endPositionBeforeTrailingTrivia).line
-        entries.append(InventoryEntry(
+        let context = TestDeclarationContext(
             key: TestKey(module: module, suitePath: suitePath, name: name),
             file: file,
-            span: LineSpan(start: start, end: end),
+            span: span(of: node),
             framework: framework,
-            bodyHash: BodyHasher.hash(body),
-            traits: traits,
-            isParameterized: isParameterized
-        ))
-    }
-
-    /// Splits `@Test("name", .trait, arguments: xs, ys)` into its traits and
-    /// whether it is parameterised. The display-name string is not a trait.
-    private func traitsAndParameterization(of attribute: AttributeSyntax?) -> ([String], Bool) {
-        guard let arguments = attribute?.arguments?.as(LabeledExprListSyntax.self) else {
-            return ([], false)
-        }
-        var traits: [String] = []
-        for argument in arguments {
-            if argument.label?.text == "arguments" {
-                // Everything from `arguments:` on is argument collections, not traits.
-                return (traits, true)
-            }
-            if argument.label == nil, argument.expression.is(StringLiteralExprSyntax.self) {
-                continue
-            }
-            traits.append(BodyHasher.displayText(argument.expression))
-        }
-        return (traits, false)
+            suiteMarkers: index.suiteMarkers(for: suitePath),
+            setUpMarkers: index.setUpMarkers(for: suitePath),
+            enclosingClauses: ifConfigClauses,
+            isConfigDependentByPlacement: !ifConfigClauses.isEmpty || scopes.last?.hasAvailability == true
+        )
+        entries.append(TestEntryFactory.entry(for: node, body: body, attribute: attribute, context: context))
     }
 }

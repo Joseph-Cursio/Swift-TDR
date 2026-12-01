@@ -1,0 +1,314 @@
+# Change classification: implementation decisions
+
+Scope: the first increment of test change classification (PRD §6.3–6.4, §7.2–7.3,
+§12.4). Where the PRD is silent or contradicts itself, this file records the choice
+made and why. Requirement IDs refer to `docs/TDR PRD v1.0.md`.
+
+## What this increment builds
+
+| Area | Built | Deferred (disclosed in the header) |
+|---|---|---|
+| Identity matching | Key match; identical-body rename/move, one-to-one (ID-5, ID-6) | Similarity matching (SW-18, M3); manual mapping (ID-7); commit chaining (ID-8) |
+| Body comparison | Structural / assertive / input with direction (CL-3, SW-16, SW-16a) | Harness-literal directions (SW-16b, gated on VA-9) |
+| Silenced | SW-15 markers except property-test ones; "no longer discoverable" (CL-5) | `propertyCheck(count: 0)`, SwiftPropertyLaws `suppressions:` (P1) |
+| Support-affected | Target-level over-approximation (CL-2) from changed paths, non-test code in test files, manifest changes, and SW-10 test-support targets (D19) | `--support-scope callgraph` and the context hash (SW-14); the manifest declaration diff (SW-9) |
+| Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
+| Flags | `location-dependent`, `config-dependent` (syntactic), `randomised-inputs` + parsed `count:`, static case delta (ID-4) | Per-arm evaluated conditions (CL-6, SW-17) |
+| Expectation-rerecorded | — | CL-4 (M3). Snapshot changes read as Support-affected meanwhile |
+| Classifier contradiction | — | CL-8 needs outcomes; lands with execution |
+| Production diff summary | — | CL-7 (hunks, changed symbols, test-only / production-only) |
+
+## Decisions
+
+**D1. Renamed/Moved is a match, not a class.** `class` is always one of the §6.4 body
+classes (or New / Dropped / Silenced). A rename or move is recorded in `match`
+(`method: identical-body`, `score: 1.0`, `threshold: 1.0`). Same-key pairs record
+`method: key`, `score: 1.0`, `threshold: 1.0`. So CL-1 holds: one class per row, and
+class counts sum to distinct identities after matching. Split/Merged become Dropped +
+New linked by `possible-split`.
+
+**D2. Identical-body ambiguity is a split.** When one body hash is shared by more than
+one unmatched base test or more than one unmatched head test, nothing matches. Every
+base test in the group becomes Dropped and every head test New, each linked to the
+others with `possible-split`. Empty bodies never match by hash, because any two empty
+tests would. Matching needs the same framework but allows a different module (a move
+between targets). Reason: a false merge hides a drop (§6.3, SM-3).
+
+**D3. Precedence:** Silenced > Modified-* > Support-affected > Unchanged. Silenced is a
+disguised drop and is read on the base tree, so it wins over any body edit (wrapping a
+body in `withKnownIssue` also changes the hash). A modified row still records any
+support causes it has.
+
+**D4. Silence markers count only when newly added on a test present at both
+revisions.** A new test that is born silenced is New (N5 reads it). Removing a marker is
+not Silenced. A suite trait (`@Suite(.disabled)`) is a marker for every test in that
+suite. Markers: `.disabled`, `.enabled(if:)`, `withKnownIssue` (with
+`isIntermittent:` as a separate marker), `XCTSkip` / `XCTSkipIf` / `XCTSkipUnless`,
+`XCTExpectFailure`, a retry loop, `conditional-compilation` (one occurrence per `#if` clause
+enclosing the test declaration, so newly nesting a test in another `#if` is Silenced, even
+inside a file already wrapped in `#if canImport(Testing)`), and `compiled-out` (an enclosing
+clause can never be active: `#if false`, `#if 0`, or the `#else` of `#if true`; so changing
+`#if DEBUG` to `#if false` is Silenced). For an inherited XCTest identity (D21) the
+placement is the concrete subclass's (and every intermediate class's), not only the
+ancestor method's.
+Markers are counted **per occurrence**, not deduplicated: a second `withKnownIssue` or a
+second `XCTSkipIf` is a newly added marker. Attribute and suite markers count once each.
+Suite markers reach every test of the suite, including tests in extensions of the type in any
+file of the target. `XCTSkip` / `XCTExpectFailure` in `setUp` / `setUpWithError` (or the suite
+`init`) are markers for every test of that class and its subclasses.
+
+**D5. A retry loop** is a `for`, `while` or `repeat` loop whose body contains an
+assertion and also a `break`, `return` or `continue`. A loop over cases with no early
+exit is not a retry loop. This is syntactic and may need tuning.
+
+**D6. No longer discoverable means Silenced.** The inventory also lists *undiscovered
+candidates*: no-parameter instance methods in an `XCTestCase` subclass whose names don't
+start with `test`, and functions without `@Test` inside a type that has `@Test` members
+or an `@Suite` attribute. An unmatched base test becomes Silenced (marker
+`no-longer-discoverable`) when a candidate in the same module and suite path either has
+an identical non-empty body or a related name, and the candidate is not already present
+unchanged (same key and body hash) among the base revision's undiscovered candidates: the same name; the base name without its
+`test` prefix, ignoring case; or a name containing the base name, ignoring case (e.g.
+`DISABLED_testFoo`, `xtestFoo`). Matching order: same key, then identical body among
+discovered tests (ID-5), then this D6 pass, so a pure rename is never read as Silenced.
+A type that loses its `XCTestCase` superclass, or a
+file excluded through the manifest, still reads Dropped. That is the known gap.
+
+**D7. Trait changes that don't add a silence marker make that test Support-affected.**
+`traits` holds every trait as display text, silencing ones included, so a changed
+`.enabled(if:)` condition or a removed `.disabled` reads Support-affected (cause `trait`).
+`traits` also holds the enclosing `#if` clause chain (e.g. `#if os(macOS)`, `#else`), so a
+test moved between clauses, or under a changed condition, is Support-affected at least. This is
+per test, with cause `trait`, because §6.4 lists traits among support. Suite-level trait
+changes count as non-test code in the file and mark the target (D9). A display-name
+change is not a change.
+
+**D8. `arguments:` changes are Modified-input.** They are literal inputs to the code
+under test. The case delta is annotated statically when every collection is an array
+literal: the product of the counts for several collections, and the minimum for
+`zip(a, b)`. A single array literal also reports which elements were added and removed.
+Anything else reads "case delta: not static". When the `arguments:` text is unchanged there is no
+case delta at all (`nil`), static or not.
+
+**D9. Non-test code in test files is test support.** For each test target, the profile
+reports *support items*: every declaration in a test-target file that is not a test
+function, an import, or a bare type shell. That covers helpers, stored properties,
+`setUp` / `tearDown`, `init`, file-scope functions and globals, and suite attributes.
+If the multiset of support items differs between base and head, every test in the
+target is Support-affected, with the changed files as causes (NZ-1 needs the file).
+Suite attributes of a suite that exists on only one side are ignored, because they can
+only affect that suite's own tests, which are New or Dropped. For the same reason, items
+declared inside a test suite (a type, or an extension of one, that holds tests or undiscovered
+candidates) that has no declaration at the other revision are ignored, and so are `private` /
+`fileprivate` items in a file that exists on only one side: no test that exists on both sides
+can reach them. A type that holds no tests (a fixture type, or an extension of a production type
+such as `extension JSONSerialization`) always counts, since an existing test may call a helper
+added to it. A file counts as existing at the other side when it is there by path, or when it
+holds a test or a non-private item that is there too, so a private helper of tests that moved
+with their file still counts. So a new test file that
+holds only tests marks nothing (L1063).
+
+**D10. Changed non-Swift files under `Tests/<Target>/`** are `resource/snapshot` and
+mark that target Support-affected (cause `resource`).
+
+**D11. Any `Package.swift` change marks every test Support-affected** (cause
+`manifest`). This is the over-approximation CL-2 asks for while the declaration diff
+(SW-9) is not built: `dump-package` runs the manifest. A `Package.resolved`-only change
+is classed `manifest` but marks nothing; dependency versions are EX-10 disclosure, not a
+class cause.
+
+**D12. Direction rules** (`assertions_equivalent`, SW-16):
+- Assertions are compared as multisets of signatures `(strength, relation, expected
+  literals, tolerance, conditional, swallowed)`. For a comparison with an expected literal, the
+  *subject* operand text is not part of the signature: renaming a local is structural (CL-3
+  acceptance). For a relation with no expected literal (`truth`, `false`, `nil`, `not-nil`,
+  `throws`, `no-throw`, `identical`, a comparison of two non-literals) the subject *is* the
+  oracle, so it joins the signature, with locals compared by **binding pairing**. The profile
+  records each local binding with its kind (initializer, for-in, destructured, pattern / catch /
+  case, closure parameter, nested function), its *mutations* in source order (each
+  assignment's right-hand side, each `inout` pass, and each method call on a `var` local, as
+  canonical text; a `var` with none is treated like a `let`), a *pairing
+  definition* (canonical initializer with literals masked, then its mutations; `for-in(seq)`;
+  `initializer#index`; for a pattern binding, its source: `catch#k`, or the matched value and
+  pattern position; for an uninitialised `let`, its single later assignment) and an *inline
+  form* (the same with literal values kept). A closure parameter of a closure passed to a call
+  carries that call's canonical receiver, name and other arguments (`items.forEach`,
+  `zip(a, b).map`, `sut.process(items)`), so a different or narrowed collection is a different
+  referent. A mutation is recorded with the assertion uses it precedes. A mutation in a `defer`
+  takes effect at the end of the block that holds the `defer`: dropped when that block is the
+  test body (it runs after every assertion), otherwise positioned at that block's end. A later
+  mutation in a loop body that also holds a use is kept and seen by that use (the next
+  iteration reads it; a closure passed to `forEach` counts as a loop body), but only when the
+  binding is declared outside that loop; a binding
+  declared inside the loop body starts afresh each iteration. Any other mutation after every
+  assertion use of the binding is dropped, and moving one from after an assertion to before it
+  changes the definition. A `var` whose value at an assertion use is a literal assignment counts
+  as that literal for promotion, like a literal `let`. Every use of a local in scope is written
+  as a placeholder; scope is lexical, shadowing is respected, a name in its own initializer is
+  not a use, uses inside assertion messages do not count, and a callee resolves to a local
+  closure or nested function when one of that name is in scope (member names never do); a
+  nested function's definition is its canonical signature and body, and its parameters are
+  identified by nesting depth and position like closure parameters, so renaming one is
+  structural. Closure parameters are identified by nesting depth and position,
+  so `x` and `y` of nested closures differ while a named parameter and `$0` of the same
+  closure are equal; an inlined form is shifted by the closures between the use and the text
+  root, so an extracted inner closure never collides with an enclosing one. Subjects keep literal values; tuple indexes (`.0`) are member names, not
+  literals. The comparator pairs base and head bindings one to one, first by name (in
+  declaration order) when their kinds are compatible (initializer and destructured pair with
+  each other; for-in only with for-in; pattern only with pattern; nested function only with
+  nested function) and, when either has mutations, their pairing definitions are equal; then
+  by identical pairing definition. A paired binding compares as the same value whatever its
+  initializer became; an unpaired binding is inlined as its inline form (recursively, depth
+  ≤ 3; without parentheses when it fills a whole operand or argument, or is a postfix chain),
+  and an unpaired binding without one compares as a marked spelling (carrying its kind group)
+  that never equals a non-local name or a binding it could not have paired with. A local whose
+  inline form is a single literal counts as that literal (an expected value) at every use that
+  is a whole comparison operand of an assertion, paired or not, decided per use and the same way
+  on both sides, and its initializer literal is then not an input; so `let minimum = 5` →
+  `let minimum = 1` in `#expect(count >= minimum)` is `changed`, and adding `print(n)`
+  elsewhere changes nothing. A truth or `false` assertion (`#expect(ok)`, `#expect(!ok)`,
+  `XCTAssertFalse(ok)`) whose whole subject is a local standing for a comparison (initialised
+  with one, or an uninitialised `let` assigned one) reads as that comparison, negated for
+  `false`, paired or not. Tolerances (`accuracy:`) go through the
+  same placeholders, pairing and promotion. So renaming a local, inserting an unrelated local,
+  extracting or inlining a local (including an expected literal), and renaming a helper inside
+  a local's initializer are structural, while asserting on a different variable, a different
+  tuple element, a reassigned value, a fabricated error, or a local stub of the called function
+  is `changed`, and `#expect(issues.isEmpty)` → `#expect(issues.contains { … })` is `changed`.
+  Known limit: a binding that keeps its name while its initializer is swapped or re-pointed
+  (including a rename chain `a, b` → `b, c`) reads structural. The same placeholders apply
+  inside string interpolations, in subjects, expected values and input literals alike.
+- Expected literals are canonical: trailing commas dropped in array and dictionary literals,
+  integer and float literals compared by value (`1_000` = `1000`, `0xFF` = `255`,
+  `5` = `5.0`), string
+  literals by content (raw `#"…"#` delimiters ignored), `"a" + "b"` of string literals is one
+  literal, and `Type.member` with a capitalised base counts as a literal like `.member`.
+- Orientation is canonical: a literal on the left of an ordering relation is mirrored
+  (`5 < x` is `x > 5`), so swapping operands shows as a relation change.
+- Unpaired removed assertions → `looser`; unpaired added → `stricter`. Removed and added
+  together are paired in source order and compared pair by pair.
+- A pair: `#require` → `#expect` is `looser`, the reverse `stricter`. A larger numeric
+  tolerance is `looser`, smaller `stricter`, a non-numeric change `changed`. Relation
+  changes: `==` → `<=`/`>=` and `<` → `<=` / `>` → `>=` are `looser`, the reverses
+  `stricter`; anything else (including a changed expected literal) is `changed`.
+- Conditions are counted, not flagged: an assertion's *condition depth* is the number of
+  enclosing conditions (below) between it and the test body. A deeper assertion is `looser`, a
+  shallower one `stricter`, so adding an `if` inside a loop is `looser`. Equivalent spellings
+  count the same. A *clause* is one condition element, split further at top-level `&&` (also
+  inside parentheses), in `if`, `guard`, `while`, `for … where` and `case … where` alike; so
+  `if a, b`, `if a && b`, `if (a && b)` and nested `if`s all count two. An `if` body counts its
+  clauses; an `else` always counts one (so `else { if b }` and `else if b` both count two, and
+  narrowing `else` to `else if b` is `looser`). In a `switch`, the k-th case (from 1) counts k,
+  plus one for a `where`, and `default` counts the number of cases before it, matching the
+  equivalent `if` / `else if` / `else` chain. A `guard … else { continue }` or an `if c {
+  continue }` (or `break`; with or without an `else`) counts its clauses for every later
+  statement of its block, so it matches `for … where`. A `guard … else { return }` is an early
+  exit (below), not depth. An assertion that
+  becomes swallowed is `looser`; the reverse is `stricter`.
+  An `#if` clause counts as a condition, like `if`, and so does a `for … where` clause. So does
+  code that may never run: a `for` / `while` loop body (`repeat` runs at least once), a closure
+  body unless the closure is an argument of the assertion itself or of a helper that always
+  runs it (`withKnownIssue`, `propertyCheck`, `confirmation`, `measure`,
+  `XCTContext.runActivity`, `autoreleasepool`), and a nested function body. `defer` always runs
+  and is not a condition.
+- `arguments:` collections and opaque assertion text are canonicalised the same way, so a
+  trailing comma or `1_000` → `1000` is no change.
+- More `try?` outside assertions, or more early exits before the last assertion, is
+  `looser` (SW-16a); fewer is `stricter`. A `try?` inside a `defer` is cleanup, not counted.
+- All directions combined: none → equivalent; any `unknown` → `unknown`; otherwise only looser →
+  `looser`; only stricter → `stricter`; any `changed`, or looser together with stricter → `changed`.
+- Unrecognised assertion-like calls (a name starting with `assert`, `expect`, `verify`, or
+  `check` that is not a known form) are opaque: any change to their text is `unknown`. A body
+  with syntax errors on either side is `unknown`. `unknown` means assertive (CL-3).
+- A `catch` that records the failure (`Issue.record`, `XCTFail`, an assertion, or a
+  `throw`) is not swallowing. `try #require(try? f())` is the safe form from SW-1, so
+  `try?` inside an assertion's own arguments is not counted.
+
+**D13. Input literals** are the literal tokens of the body in source order, except
+expected-value operands and message arguments of assertions. Implicit-member (`.small`) and
+capitalised `Type.member` expressions count as input literals too, and literals are
+canonicalised as in D12. The callee of a call (`.make(…)`, `.forTesting(in:)`) is not an input
+literal; its literal arguments are. If assertions are
+equivalent and the input literal list differs, the row is Modified-input. In M1, a
+property test's `count:` is an input literal, so a trial-count change is Modified-input
+and never structural. That matches the PRD's recommendation until SW-16b exists.
+
+**D14. Link and class spellings.** JSON class values are the existing kebab-case raw
+values (`modified-assertive`, matching CM-9's wording; `dropped` matches A.5). The split
+link type is `possible-split`.
+
+**D15. `config-dependent`** is set when the test declaration sits inside `#if`, its body
+contains `#if`, or it has an `@available` attribute. The evaluated condition per arm
+is CL-6 (P1).
+
+**D16. `randomised-inputs`** is set when the body calls `propertyCheck(`. Each call's
+`count:` integer literal is recorded as a trial budget (`nil` when absent or not a
+literal). SwiftPropertyLaws sampling detection waits until its call shape is pinned
+down; meanwhile, when a test body calls a `check…PropertyLaws(` function, the header says
+those checks are not recognised as randomised.
+
+**D17. `revid classify` and a dirty tree.** Classification reads committed trees only
+(`git ls-tree`, `git cat-file`), so it never touches the checkout (NFR-4). When `--head` is
+left at its default (`HEAD`) and tracked files have uncommitted changes, it exits 2 and
+names them (IN-3): the user would otherwise expect their edits to be included.
+`--include-worktree` is not built. An explicit `--head` skips the check.
+
+**D18. Unclassified paths** (`other`) produce one warning line listing them, not one
+warning per path.
+
+**D19. Package layout from a syntactic read of `Package.swift`.** The manifest is parsed with
+SwiftSyntax, never run (NFR-8). When every `.target` / `.testTarget` / `.executableTarget` /
+`.macro` / `.plugin` call uses string literals for `name:`, `path:`, `exclude:` and
+`dependencies:` entries, the layout comes from the manifest: each target's root is its `path:`
+or the conventional `Sources/<name>` / `Tests/<name>` (also `Source`, `src`, `srcs`); files
+under an `exclude:` path belong to no target (class `other`, never inventoried); a test
+target's Swift files are inventoried with the target's name as module. **SW-10:** a regular
+target that one or more test targets depend on, and no non-test target does, is test-support;
+its paths are `test-support`, and their `dependentTestModules` are every test target that
+depends on it directly or through other test-support targets. A target named in a product's
+`targets:`, or depended on by an executable target, has a non-test dependent. When the
+manifest has no `products:` and no executable target depends on the candidates, the code
+under test cannot be told apart from helpers, so SW-10 is not inferred, and a disclosure
+says so; the same when `products:` is not static (including any `.products` member
+access).
+Paths under an `exclude:` entry inside a test target's root, and paths under its `resources:`
+rules (`.copy` / `.process` with a string literal; any other form is not static), are
+`resource/snapshot` of that test target: never inventoried, but a change marks the target
+(D10). Excluded paths outside any test target are `other`.
+The manifest is the one SwiftPM would select for Swift 6.4 (the supported toolchain, §12.8):
+the highest `Package@swift-<version>.swift` with version ≤ 6.4, else `Package.swift`; the
+disclosure names the file read. Both revisions' layout disclosures are shown; when they
+differ each is prefixed `base:` / `head:`. Anything not static (variables,
+loops, `sources:`, conditionals in the targets array) falls back to the convention for the
+whole package, with a disclosure. The base layout reads base paths; the head layout reads
+head paths; a changed path is classified with the head layout unless it was deleted.
+
+**D20. Symlinks in the tree** (mode `120000`) are resolved within the same tree, relative to
+the link's directory, up to 8 hops. A resolved link reads as its target's content under the
+link's path; a link to a directory contributes every file under that directory, under the
+link's path (cycles guarded). An unresolvable link is skipped with one warning listing such paths.
+
+**D21. XCTest classes across files.** A module-wide pass collects class declarations,
+superclasses and extensions in each test target. A class is an XCTest class when its superclass
+chain inside the target reaches `XCTestCase`, or when its superclass is not declared in the
+target and the class declares at least one `test*` method (an assumption, reported as a
+snapshot note with a count). `test*` methods in extensions of an XCTest class are tests.
+Inherited `test*` methods give one identity per concrete subclass (SW-7), with the
+subclass's suite path and the ancestor's body.
+
+**D22. Non-UTF-8 paths** are spelled with git-style octal escapes of the invalid bytes (so two
+such paths never collide), classed `other`, never inventoried, and listed in one warning.
+Text output C-quotes any path, key or warning containing a control character, `"`, `\`, or a
+bidirectional control (U+200E, U+200F, U+202A–U+202E, U+2066–U+2069).
+
+**D23. A package path with no `Package.swift`** at either revision is a usage error (exit 2).
+
+**D24. Text report layout.** Rows are listed by class, most reviewable first: silenced,
+dropped, modified-assertive, modified-input, modified-structural, new, then support-affected.
+Support-affected rows are collapsed to one line per test target with the count and a summary
+of causes, followed once by that target's cause list; `--all` lists them individually, and
+unchanged rows too. The IN-6 warning gives the count and the first three paths in text (the
+full list stays in the JSON). When base and head are the same commit, a warning says so (with a
+hint to pass `--base` when the base was the default merge-base). Given revisions show as
+`given: <rev>`. A bad
+`--base` / `--head` names the option. JSON always carries every row; `--all` affects text only.

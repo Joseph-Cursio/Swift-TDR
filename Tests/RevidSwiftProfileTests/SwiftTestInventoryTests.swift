@@ -74,7 +74,9 @@ struct SwiftTestInventoryTests {
         """)
 
         let silenced = try #require(entries.first)
+        // ID-1, D7: a silencing trait is a trait (display text) and a silence marker (SW-15).
         #expect(silenced.traits == [#".disabled("flaky on CI")"#, ".tags(.ledger)"])
+        #expect(silenced.silenceMarkers == ["disabled"])
         #expect(!silenced.isParameterized)
 
         let parameterised = try #require(entries.last)

@@ -10,7 +10,7 @@ that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
 | Target | Role | PRD |
 |---|---|---|
 | `RevidCore` | Language-neutral model: outcomes, change classes, arms and tiers, verdict levels, test identity, the FI-9 deny-list | §6, §7, §9 |
-| `RevidSwiftProfile` | The Swift profile: runner-ID parsing and the SwiftSyntax test inventory | §11, §12 |
+| `RevidSwiftProfile` | The Swift profile: runner-ID parsing, the package layout read from `Package.swift`, and the SwiftSyntax test inventory | §11, §12 |
 | `revid` | The CLI | §9 |
 
 ## Build and test
@@ -30,3 +30,44 @@ swift run revid inventory --format json
 
 `inventory` lists the tests a SwiftPM package declares, with their location-free keys
 (ID-2), body hashes (SW-13), traits, and collision flags (ID-3). No arm is built or run yet.
+
+```bash
+swift run revid classify --package-path ../SomePackage
+swift run revid classify --base main~3 --head HEAD --all
+swift run revid classify --format json
+```
+
+`classify` gives every test between two commits exactly one change class (§6.4): unchanged,
+support-affected, modified-structural / -assertive / -input, new, dropped or silenced, and
+lists every changed path with its class (IN-6). `--head` defaults to `HEAD`; `--base` defaults
+to the merge-base of the head and the default branch, and the header says which was used
+(IN-1), with a warning when the two are the same commit. It reads committed trees only, so
+with the default head a working tree with uncommitted tracked changes is refused (exit 2, IN-3).
+Nothing is built or run.
+
+The text report lists rows by class, most reviewable first: silenced, dropped,
+modified-assertive, modified-input, modified-structural, new, then support-affected (D24).
+Support-affected rows are collapsed to one line per test target, with the count and a summary of
+causes, followed once by that target's cause list; other rows in that target name its causes by
+count instead of repeating them. The IN-6 warning names the first three unclassified paths.
+`--all` affects the text report only: it lists support-affected rows one by one and adds the
+unchanged rows. The JSON report always carries every row and the full warning text.
+
+Targets come from each revision's manifest, parsed with SwiftSyntax and never run (D19): the
+`Package@swift-<version>.swift` SwiftPM would pick for Swift 6.4, else `Package.swift`, named
+in the header. A test target's `path:`, `exclude:` and `resources:` (`.copy` / `.process`) are
+honoured: excluded and resource paths inside it are its resources or snapshots, never
+inventoried, and a change to one marks the target. A regular target only test targets depend
+on (and no product names) is test-support (SW-10); when no product or executable target
+identifies the code under test, or `products:` is not static, that is not inferred and the
+header says so. When the manifest is not static (variables, `sources:`, computed target lists),
+the SwiftPM convention is used and the header says so; both revisions' layout lines are shown,
+prefixed `base:` / `head:` when they differ. Symbolic links, including links to directories,
+are followed within the commit (D20); paths that are not UTF-8 are spelled with octal escapes,
+listed, and never inventoried (D22). The text header starts with the tool and profile versions
+(RP-1).
+
+Exit codes (RP-8): 0 when the report was written, whatever it found; 2 for a usage error
+(including a `--base` / `--head` that is empty or names no commit; the message names the
+option), a git error, a dirty tree with the default head, or a package path with no
+`Package.swift` at either revision (D23). `--help` and `--version` exit 0.

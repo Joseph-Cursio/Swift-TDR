@@ -5,12 +5,12 @@ import SwiftSyntax
 
 /// The Swift profile's static `inventory(tree)` operation (§11.1, ID-1).
 public enum SwiftTestInventory {
-    /// Tests declared in one source file, before collision handling.
+    /// Tests declared in one source file, before collision handling. The file is read as a
+    /// whole test target of its own, so its declarations see each other (suite markers on
+    /// extensions, XCTest subclasses and extensions: D4, D21); declaration order, then
+    /// inherited XCTest identities (SW-7).
     public static func entries(inSource source: String, file: String, module: String) -> [InventoryEntry] {
-        let tree = Parser.parse(source: source)
-        let visitor = TestDeclarationVisitor(module: module, file: file, tree: tree)
-        visitor.walk(tree)
-        return visitor.entries
+        ModuleInventory(module: module, files: [(file, Parser.parse(source: source))]).entries
     }
 
     /// Tests in a SwiftPM package that uses the conventional layout:
@@ -20,6 +20,12 @@ public enum SwiftTestInventory {
     /// SW-9), which executes `Package.swift` and so is an untrusted step (NFR-8).
     /// That mapping is not built yet.
     public static func entries(inPackageAt root: URL) throws -> [InventoryEntry] {
+        try snapshot(ofPackageAt: root).entries
+    }
+
+    /// The full inventory (``snapshot(of:)``) of the Swift files under `Tests/<Target>/`
+    /// in a package checkout.
+    public static func snapshot(ofPackageAt root: URL) throws -> InventorySnapshot {
         let fileManager = FileManager.default
         let testsRoot = root.appendingPathComponent("Tests", isDirectory: true)
         let targets = try fileManager.contentsOfDirectory(
@@ -30,15 +36,14 @@ public enum SwiftTestInventory {
         .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
-        var entries: [InventoryEntry] = []
+        var files: [SourceFile] = []
         for target in targets {
             for file in try swiftFiles(under: target) {
                 let source = try String(contentsOf: file, encoding: .utf8)
-                let relative = relativePath(of: file, from: root)
-                entries += Self.entries(inSource: source, file: relative, module: target.lastPathComponent)
+                files.append(SourceFile(path: relativePath(of: file, from: root), contents: source))
             }
         }
-        return IdentityResolver.resolveCollisions(entries)
+        return snapshot(of: files)
     }
 
     private static func swiftFiles(under directory: URL) throws -> [URL] {
@@ -55,10 +60,16 @@ public enum SwiftTestInventory {
             .sorted { $0.path < $1.path }
     }
 
+    /// The path of `file` below `root`. Symlinks are resolved when the plain paths
+    /// disagree (`/var` versus `/private/var`), so the result always starts `Tests/`.
     private static func relativePath(of file: URL, from root: URL) -> String {
-        let rootPath = root.standardizedFileURL.path
-        let filePath = file.standardizedFileURL.path
-        guard filePath.hasPrefix(rootPath) else { return filePath }
-        return String(filePath.dropFirst(rootPath.count).drop { $0 == "/" })
+        let candidates = [
+            (root.standardizedFileURL.path, file.standardizedFileURL.path),
+            (root.resolvingSymlinksInPath().path, file.resolvingSymlinksInPath().path),
+        ]
+        for (rootPath, filePath) in candidates where filePath.hasPrefix(rootPath + "/") {
+            return String(filePath.dropFirst(rootPath.count).drop { $0 == "/" })
+        }
+        return file.standardizedFileURL.path
     }
 }

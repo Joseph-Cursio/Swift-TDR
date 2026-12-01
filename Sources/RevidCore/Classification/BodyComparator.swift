@@ -1,0 +1,30 @@
+/// The result of the profile's `assertions_equivalent(a, b)` and literal-input
+/// comparison for one matched test (§11.1, CL-3).
+public struct BodyComparison: Hashable, Sendable, Codable {
+    public enum Kind: String, Hashable, Sendable, Codable {
+        /// Assertions, control flow and inputs equivalent; only structure changed.
+        case structural
+        /// Assertions or the control flow around them changed, or the answer is unknown.
+        case assertive
+        /// Assertions equivalent, literal inputs (or `arguments:`) changed.
+        case input
+    }
+
+    public var kind: Kind
+    /// Set for `assertive` only: `stricter`, `looser`, `changed` or `unknown`.
+    public var direction: AssertionDirection?
+    /// Human-readable reasons, e.g. `#require → #expect`, `new try?`. Shown in reports.
+    public var reasons: [String]
+
+    public init(kind: Kind, direction: AssertionDirection?, reasons: [String]) {
+        self.kind = kind
+        self.direction = direction
+        self.reasons = reasons
+    }
+}
+
+/// The profile operation that compares the base and head versions of one test.
+/// Called only when the body hash or the `arguments:` text differs.
+public protocol BodyComparator: Sendable {
+    func compare(base: InventoryEntry, head: InventoryEntry) -> BodyComparison
+}
