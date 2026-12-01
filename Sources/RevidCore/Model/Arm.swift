@@ -5,7 +5,7 @@ public enum Revision: String, Hashable, Sendable, Codable {
 }
 
 /// One cell column of the run matrix (§6.6): production code × test tree.
-public enum Arm: String, CaseIterable, Hashable, Sendable, Codable {
+public enum Arm: String, CaseIterable, Hashable, Sendable, Codable, Comparable {
     /// Old code, old tests: the baseline.
     case r00 = "R00"
     /// Old code, new tests: can the new spec tell old code from new?
@@ -40,5 +40,11 @@ public enum Arm: String, CaseIterable, Hashable, Sendable, Codable {
         case (.head, .base): self = .r10
         case (.head, .head): self = .r11
         }
+    }
+
+    /// R00, R01, R10, R11: the order of `allCases`.
+    public static func < (lhs: Self, rhs: Self) -> Bool {
+        let order = allCases
+        return (order.firstIndex(of: lhs) ?? 0) < (order.firstIndex(of: rhs) ?? 0)
     }
 }

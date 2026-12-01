@@ -1,0 +1,132 @@
+import RevidCore
+import Testing
+
+/// §6.6, FI-10, EX-3, EX-5, EX-6: the matrix with the hybrid arms.
+@Suite("Matrix with hybrid arms: pairs per class, cell precedence, selection cells, repeat requests")
+struct MatrixHybridTests {
+    private static func key(_ name: String) -> TestKey {
+        TestKey(module: "M", suitePath: ["S"], name: name)
+    }
+
+    private static func classified(_ name: String, _ changeClass: ChangeClass) -> ClassifiedRow {
+        let key = key(name)
+        return ClassifiedRow(
+            key: key,
+            baseKey: changeClass == .new ? nil : key,
+            headKey: [.dropped].contains(changeClass) ? nil : key,
+            changeClass: changeClass,
+            framework: "swift-testing",
+            file: "Tests/M/S.swift"
+        )
+    }
+
+    private static func result(_ name: String, _ outcome: Outcome) -> TestRunResult {
+        TestRunResult(
+            key: key(name), runnerID: "M.S/\(name)", file: "Tests/M/S.swift", cell: CellResult(outcome: outcome)
+        )
+    }
+
+    private static func arm(
+        _ arm: Arm,
+        _ cells: [String: Outcome],
+        selection: SelectionSummary? = nil,
+        selected: [String: Outcome] = [:]
+    ) -> ArmResult {
+        ArmResult(
+            arm: arm, status: .ran, tests: cells.map { result($0.key, $0.value) }, selection: selection,
+            selectionTests: selected.map { result($0.key, $0.value) }
+        )
+    }
+
+    private static func rows(_ classified: [ClassifiedRow], tier: Tier, arms: [ArmResult]) -> [MatrixRow] {
+        MatrixBuilder(tier: tier, arms: arms).rows(
+            for: ClassificationResult(rows: classified, changedPaths: [], disclosures: [], warnings: [])
+        )
+    }
+
+    @Test("FI-10 pairs: New R01/R11, Dropped R00/R10, Modified either pair, only arms in the tier")
+    func pairs() {
+        #expect(ComparisonPairs.pairs(for: .new, tier: .one) == [ArmPair(old: .r01, new: .r11)])
+        #expect(ComparisonPairs.pairs(for: .new, tier: .zero).isEmpty)
+        #expect(ComparisonPairs.pairs(for: .dropped, tier: .one).isEmpty)
+        #expect(ComparisonPairs.pairs(for: .silenced, tier: .two) == [ArmPair(old: .r00, new: .r10)])
+        #expect(ComparisonPairs.pairs(for: .modifiedInput, tier: .two)
+            == [ArmPair(old: .r00, new: .r10), ArmPair(old: .r01, new: .r11)])
+        #expect(ComparisonPairs.partner(of: .r01) == .r11)
+        #expect(ComparisonPairs.partner(of: .r10) == .r00)
+        #expect(MatrixBuilder.meaningful(.expectationRerecorded, in: .r01))
+    }
+
+    @Test("FI-10 at Tier 2: an N row R01 P / R11 R counts; M4 counts once; a dropped row with R10 FLAKY does not")
+    func membership() {
+        let rows = Self.rows([
+            Self.classified("n()", .new), Self.classified("m()", .modifiedAssertive),
+            Self.classified("d()", .dropped), Self.classified("u()", .unchanged),
+        ], tier: .two, arms: [
+            Self.arm(.r00, ["m()": .pass, "d()": .pass, "u()": .pass]),
+            Self.arm(.r01, ["n()": .pass, "m()": .pass]),
+            Self.arm(.r10, ["m()": .fail(site: .assertion), "d()": .flaky(failures: 1, runs: 3)]),
+            Self.arm(.r11, ["n()": .fail(site: .assertion), "m()": .fail(site: .assertion), "u()": .pass]),
+        ])
+        #expect(rows.filter(\.changesOutcome).map(\.key.name).sorted() == ["m()", "n()"])
+    }
+
+    @Test("Cell precedence: HARNESS-INCOMPATIBLE arm, not-run arm, a build-failed arm's own cell before DNC(target)")
+    func precedence() {
+        let classified = [Self.classified("n()", .new)]
+        let incompatible = ArmResult(arm: .r01, status: .harnessIncompatible, statusDetail: "package-level")
+        #expect(Self.rows(classified, tier: .one, arms: [incompatible])[0].outcome(.r01)
+            == .harnessIncompatible(reason: "package-level"))
+        let skipped = ArmResult(arm: .r01, status: .notRun, statusDetail: "base broken")
+        #expect(Self.rows(classified, tier: .one, arms: [skipped])[0].outcome(.r01) == .notMeaningful)
+        let failed = ArmResult(arm: .r11, status: .buildFailed, tests: [Self.result("n()", .dncUnit)])
+        #expect(Self.rows(classified, tier: .one, arms: [failed])[0].outcome(.r11) == .dncUnit)
+        let bare = ArmResult(arm: .r11, status: .buildFailed)
+        #expect(Self.rows(classified, tier: .one, arms: [bare])[0].outcome(.r11) == .dncTarget)
+    }
+
+    @Test("EX-6: a pure cell of a selected row comes from the selection run, the differing full run kept beside it")
+    func selectionCells() {
+        let selection = SelectionSummary(hybrid: .r01, keys: [Self.key("n()")], isFull: false)
+        let rows = Self.rows([Self.classified("n()", .new), Self.classified("u()", .unchanged)], tier: .one, arms: [
+            Self.arm(.r00, ["u()": .pass]),
+            Self.arm(.r01, ["n()": .pass]),
+            Self.arm(
+                .r11, ["n()": .fail(site: .assertion), "u()": .pass], selection: selection, selected: ["n()": .pass]
+            ),
+        ])
+        let new = rows[0]
+        let r11 = new.cells.first { $0.arm == .r11 }
+        #expect(r11?.run == .selection)
+        #expect(r11?.cell.outcome == .pass)
+        #expect(r11?.fullRunCell?.outcome == .fail(site: .assertion))
+        #expect(new.selectionDependent)
+        #expect(!new.changesOutcome)
+        #expect(rows[1].cells.first { $0.arm == .r11 }?.run == .full)
+    }
+
+    @Test("EX-5: a differing pair's cells and a hybrid cell beside a red cell (with its partner) are requested")
+    func repeatRequests() {
+        let rows = Self.rows([
+            Self.classified("n()", .new), Self.classified("s()", .supportAffected), Self.classified("h()", .unchanged),
+        ], tier: .two, arms: [
+            Self.arm(.r00, ["s()": .pass, "h()": .pass]),
+            Self.arm(.r01, ["n()": .pass, "s()": .fail(site: .assertion)]),
+            Self.arm(.r10, ["s()": .pass]),
+            Self.arm(.r11, ["n()": .fail(site: .assertion), "s()": .pass, "h()": .pass]),
+        ])
+        let requests = MatrixBuilder(tier: .two, arms: []).repeatRequests(rows)
+        #expect(requests == [
+            RepeatRequest(row: Self.key("n()"), arms: [.r01, .r11]),
+            RepeatRequest(row: Self.key("s()"), arms: [.r00, .r01, .r10, .r11]),
+        ])
+    }
+
+    @Test("B1: a base that needed compile repair is broken")
+    func repairedBase() {
+        let round = RepairRound(number: 1, target: nil, excluded: ["Tests/M/S.swift"], diagnostics: 1)
+        let repair = RepairReport(rounds: [round])
+        let builder = MatrixBuilder(tier: .two, arms: [ArmResult(arm: .r00, status: .ran, repair: repair)])
+        #expect(builder.baseBroken([])?.hasPrefix("the base tests needed compile repair") == true)
+    }
+}

@@ -1,0 +1,137 @@
+import Foundation
+import RevidCore
+import Testing
+
+/// EX-2–EX-4, EX-6, SW-8, SW-9, SW-11 on a real package: the hybrid arms. Builds both commits
+/// and swaps test trees, so each test takes about a minute; runs only with `REVID_E2E=1`.
+@Suite(
+    "revid pr hybrid arms end to end (REVID_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    .serialized
+)
+struct PRCommandHybridEndToEndTests {
+    static func manifest(tools: String = "6.0", extra: Bool = false) -> String {
+        let extraTarget = extra ? "\n        .testTarget(name: \"ExtraTests\")," : ""
+        return """
+        // swift-tools-version: \(tools)
+        import PackageDescription
+        let package = Package(
+            name: "Calc",
+            products: [.library(name: "Calc", targets: ["Calc"])],
+            targets: [
+                .target(name: "Calc"),
+                .target(name: "CalcSupport", dependencies: ["Calc"]),
+                .testTarget(name: "CalcTests", dependencies: ["Calc", "CalcSupport"]),
+                .testTarget(name: "CalcXCTests", dependencies: ["Calc"]),\(extraTarget)
+            ]
+        )
+        """
+    }
+
+    static let baseCode = """
+        public enum Calc {
+            public static func add(_ a: Int, _ b: Int) -> Int { a + b }
+            public static func half(_ a: Int) -> Int { a / 2 }
+        }
+        """
+
+    /// Head rounds halves up and adds `double`.
+    static let headCode = """
+        public enum Calc {
+            public static func add(_ a: Int, _ b: Int) -> Int { a + b }
+            public static func half(_ a: Int) -> Int { (a + 1) / 2 }
+            public static func double(_ a: Int) -> Int { a * 2 }
+        }
+        """
+
+    static let usesHelper = """
+        import Calc
+        import CalcSupport
+        import Testing
+
+        @Test func usesHelper() { #expect(Calc.half(four()) == 2) }
+        @Test func neighbour() { #expect(Calc.add(1, 1) == 2) }
+        """
+
+    static let xctests = """
+        import Calc
+        import XCTest
+
+        final class CalcXCTests: XCTestCase {
+            func testAdds() { XCTAssertEqual(Calc.add(1, 1), 2) }
+        }
+        """
+
+    private static func base(_ fixture: GitFixture) throws -> String {
+        try fixture.write("Package.swift", manifest())
+        try fixture.write("Sources/Calc/Calc.swift", baseCode)
+        try fixture.write("Sources/CalcSupport/Fixtures.swift", "public func four() -> Int { 4 }\n")
+        try fixture.write("Tests/CalcTests/UsesHelper.swift", usesHelper)
+        try fixture.write("Tests/CalcTests/Plain.swift", """
+            import Calc
+            import Testing
+
+            @Test func plain() { #expect(Calc.half(4) == 2) }
+            @Test func dropped() { #expect(Calc.half(8) == 4) }
+            """)
+        try fixture.write("Tests/CalcXCTests/CalcXCTests.swift", xctests)
+        return try fixture.commit("base")
+    }
+
+    private static func rows(_ output: String) -> [String] {
+        output.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
+    }
+
+    @Test("A shared helper using a new API: DNC(unit) and DNC(collateral) in R01; a new test tells old code from new")
+    func sharedHelperAndNewTest() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try Self.base(fixture)
+        try fixture.write("Package.swift", Self.manifest(extra: true))
+        try fixture.write("Sources/Calc/Calc.swift", Self.headCode)
+        let helper = "import Calc\npublic func four() -> Int { Calc.double(2) }\n"
+        try fixture.write("Sources/CalcSupport/Fixtures.swift", helper)
+        try fixture.write("Tests/CalcTests/Plain.swift", """
+            import Calc
+            import Testing
+
+            @Test func plain() { #expect(Calc.half(4) == 2) }
+            @Test func halvesOddUp() { #expect(Calc.half(3) == 2) }
+            """)
+        try fixture.write("Tests/ExtraTests/Extra.swift", "import Testing\n@Test func extra() {}\n")
+        let head = try fixture.commit("head")
+
+        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        let rows = Self.rows(run.stdout)
+        #expect(run.stdout.hasPrefix("1 of 7 tests change outcome between old and new code\n"))
+        #expect(rows.contains("CalcTests/halvesOddUp() (repeated) new — FAIL@A — PASS"))
+        #expect(rows.contains("CalcTests/usesHelper() support-affected PASS DNC(unit) PASS PASS"))
+        #expect(rows.contains("CalcTests/neighbour() support-affected PASS DNC(collateral) PASS PASS"))
+        #expect(rows.contains("CalcTests/dropped() dropped PASS — PASS —"))
+        #expect(rows.contains { $0.hasPrefix("ExtraTests/extra() new — HARNESS-INCOMPATIBLE") })
+        #expect(run.stdout.contains("repair round 1 (whole build) excluded Sources/CalcSupport/Fixtures.swift"))
+        #expect(run.stdout.contains("repair round 2 (CalcTests alone) excluded Tests/CalcTests/UsesHelper.swift"))
+        #expect(run.stdout.contains("    HARNESS-INCOMPATIBLE: ExtraTests (target-missing)"))
+        #expect(run.stdout.contains("R11 ran the same selection"))
+        #expect(!run.stdout.contains("revid-arms/"))
+    }
+
+    @Test("SW-9: a tools-version bump makes both hybrid arms HARNESS-INCOMPATIBLE, and the pure arms still run")
+    func packageLevelDrift() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try Self.base(fixture)
+        try fixture.write("Package.swift", Self.manifest(tools: "6.1"))
+        try fixture.write("Sources/Calc/Calc.swift", Self.headCode)
+        try fixture.write("Tests/CalcTests/Later.swift", "import Testing\n@Test func later() {}\n")
+        let head = try fixture.commit("head")
+
+        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        let status = "harness-incompatible (package-level manifest difference (SW-9): tools version)"
+        #expect(run.stdout.contains("  R01: \(status)"))
+        #expect(run.stdout.contains("  R10: \(status)"))
+        #expect(Self.rows(run.stdout).contains { $0.hasPrefix("CalcTests/later() new — HARNESS-INCOMPATIBLE") })
+    }
+}

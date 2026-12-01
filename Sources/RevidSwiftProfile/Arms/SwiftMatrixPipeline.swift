@@ -3,21 +3,18 @@ import RevidCore
 
 /// `revid pr`: classifies the package between two commits, builds and runs the tier's arms in
 /// scratch workspaces, repeats the cells that flipped and joins everything into the matrix
-/// (EX-1, EX-5, EX-9, EX-10, EX-13, NFR-4, NFR-7).
+/// (EX-1–EX-6, EX-9, EX-10, EX-13, SW-8, SW-9, SW-11, NFR-4, NFR-7).
 ///
-/// Only Tier 0 (R00 + R11) is built: the hybrid arms come next.
+/// One workspace per production revision hosts its pure arm, then its hybrid (SW-8).
 public enum SwiftMatrixPipeline {
     /// FI-10: XCTest under SwiftPM reads a skip and an expected failure as a pass.
     static let lossyFrameworks: Set<String> = [SwiftArmRunner.xctest]
 
     /// Classifies, runs the tier's arms, repeats what flipped and builds the report.
     ///
-    /// - Throws: ``UnsupportedTierError`` for Tier 1 or 2; ``UnsupportedToolchainError`` when the
-    ///   toolchain has no supported stream version; the classification's git and manifest errors.
+    /// - Throws: ``UnsupportedToolchainError`` when the toolchain has no supported stream
+    ///   version; the classification's git and manifest errors.
     public static func run(_ request: MatrixRequest) throws -> MatrixReport {
-        guard request.tier == .zero else {
-            throw UnsupportedTierError(tier: request.tier)
-        }
         let selection = request.selection
         let analysis = try SwiftClassification.analyze(
             repository: request.repository, base: selection.base, head: selection.head,
@@ -44,32 +41,43 @@ public enum SwiftMatrixPipeline {
         }
 
         var context = ArmContext(
-            scratch: scratch, analysis: analysis, streamVersion: streamVersion, toolchain: toolchain
+            scratch: scratch, analysis: analysis, streamVersion: streamVersion, toolchain: toolchain, request: request
         )
-        let scrubber = RunPathScrubber(scratch: scratch)
-        let arms = comparability(runArms(request, context: &context)).map(scrubber.scrub)
-        let builder = MatrixBuilder(tier: request.tier, arms: arms, lossyFrameworks: lossyFrameworks)
-        var rows = builder.rows(for: analysis.result)
-        var flipped = MatrixBuilder.rowsToRepeat(rows)
-        if request.settings.repetitions > 1, !flipped.isEmpty {
-            rows = repeatCells(
-                rows, flipped: flipped, arms: arms, runners: &context.runners, settings: request.settings
-            ).map(scrubber.scrub)
-        } else {
-            flipped = []
-        }
+        runPure(.base, context: &context)
+        runPure(.head, context: &context)
+        let pureBuilder = MatrixBuilder(tier: .zero, arms: Array(context.results.values))
+        let pureRows = pureBuilder.rows(for: analysis.result)
+        let baseBroken = pureBuilder.baseBroken(pureRows)
+        runHybrids(pureRows, context: &context)
 
-        return report(request, context: context, arms: arms, rows: rows, repeatedRows: flipped.count)
+        let scrubber = RunPathScrubber(scratch: scratch)
+        let arms = comparability(request.tier.arms.compactMap { context.results[$0] }).map(scrubber.scrub)
+        for arm in arms {
+            context.results[arm.arm] = arm
+        }
+        let builder = MatrixBuilder(tier: request.tier, arms: arms, lossyFrameworks: lossyFrameworks)
+            .decidingBaseBroken(baseBroken)
+        var rows = builder.rows(for: analysis.result)
+        let requests = builder.repeatRequests(rows)
+        let settings = request.settings
+        let repeating = !requests.isEmpty && max(settings.repetitions, settings.hybridRepetitions) > 1
+        if repeating {
+            rows = repeatCells(rows, requests: requests, context: &context).map(scrubber.scrub)
+        }
+        return report(
+            request, context: context, builder: builder, rows: rows, repeatedRows: rows.count(where: \.repeated)
+        )
     }
 
     /// RP-1–RP-3: the report for the rows and arms.
     static func report(
         _ request: MatrixRequest,
         context: ArmContext,
-        arms: [ArmResult],
+        builder: MatrixBuilder,
         rows: [MatrixRow],
         repeatedRows: Int
     ) -> MatrixReport {
+        let arms = request.tier.arms.compactMap { builder.arms[$0] }
         let selection = request.selection
         let analysis = context.analysis
         let header = ClassificationHeader(
@@ -83,61 +91,19 @@ public enum SwiftMatrixPipeline {
         return MatrixReport(
             header: header,
             tier: request.tier,
-            headline: MatrixBuilder(tier: request.tier, arms: arms, lossyFrameworks: lossyFrameworks).headline(rows),
+            headline: builder.headline(rows),
             rows: rows,
             arms: arms,
-            repetition: RepetitionProtocol(runs: request.settings.repetitions, repeatedRows: repeatedRows),
+            repetition: RepetitionProtocol(
+                runs: request.settings.repetitions, repeatedRows: repeatedRows,
+                hybridRuns: request.settings.hybridRepetitions
+            ),
             controls: SwiftDeterminismControls.controls,
             changedPaths: analysis.result.changedPaths,
             disclosures: analysis.result.disclosures + context.disclosures
                 + runDisclosures(tier: request.tier, arms: arms, analysis: analysis),
             warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings + armWarnings
         )
-    }
-
-    /// Writes each arm's workspace and runs it (EX-5 phase 1).
-    static func runArms(_ request: MatrixRequest, context: inout ArmContext) -> [ArmResult] {
-        var arms: [ArmResult] = []
-        for arm in request.tier.arms {
-            let revision = arm.production
-            let commit = revision == .base ? request.selection.base : request.selection.head
-            let workDirectory = FilePath.join(context.scratch, arm.rawValue)
-            let workspace = FilePath.join(workDirectory, "workspace")
-            let packageRoot = FilePath.join(workspace, request.packagePrefix)
-            let export: ExportReport
-            do {
-                export = try request.repository.export(commit, to: workspace)
-            } catch {
-                let detail = "could not write the workspace: \(error)"
-                arms.append(ArmResult(arm: arm, status: .infra, statusDetail: detail))
-                continue
-            }
-            context.disclosures += exportDisclosures(export, arm: arm, revision: revision)
-            if !FileManager.default.fileExists(atPath: FilePath.join(packageRoot, "Package.resolved")) {
-                context.disclosures.append("\(revision.rawValue) has no committed Package.resolved: "
-                    + "\(arm.rawValue) resolved dependencies to the newest versions its manifest allows "
-                    + "(EX-10's date cutoff is not built)")
-            }
-            var runner = SwiftArmRunner(
-                arm: arm,
-                packageRoot: packageRoot,
-                side: context.analysis.side(arm.tests),
-                workDirectory: workDirectory,
-                settings: request.settings,
-                streamVersion: context.streamVersion,
-                toolchainLine: context.toolchain
-            )
-            var result = runner.run()
-            if result.status == .buildFailed, !export.missingSubmodules.isEmpty {
-                // E13: the workspace lacks a submodule, so the failure says nothing of the revision.
-                result.status = .infra
-                result.statusDetail = "the build failed and submodule(s) "
-                    + export.missingSubmodules.joined(separator: ", ") + " could not be written"
-            }
-            arms.append(result)
-            context.runners[arm] = runner
-        }
-        return arms
     }
 
     /// NFR-7: SwiftPM's lock files for the run's workspaces, in the system temporary directory.
@@ -182,55 +148,19 @@ public enum SwiftMatrixPipeline {
         }
     }
 
-    /// EX-5 phase 2: reruns the flipped rows' cells `repetitions − 1` more times in fresh
-    /// processes and folds each cell with its repeats.
-    static func repeatCells(
-        _ rows: [MatrixRow],
-        flipped: [MatrixRow],
-        arms: [ArmResult],
-        runners: inout [Arm: SwiftArmRunner],
-        settings: ArmSettings
-    ) -> [MatrixRow] {
-        var repeats: [Arm: [[TestRunResult]]] = [:]
-        for (arm, var runner) in runners {
-            let firstRun = arms.first { $0.arm == arm }?.tests ?? []
-            let tests = flipped.compactMap { $0.key(in: arm) }.compactMap { key in
-                MatrixBuilder.reading(for: key, in: firstRun).map(PendingTest.init)
-            }
-            repeats[arm] = runner.repeated(tests, times: settings.repetitions - 1)
-            runners[arm] = runner
-        }
-        let flippedKeys = Set(flipped.map(\.key))
-        return rows.map { row in
-            guard flippedKeys.contains(row.key) else {
-                return row
-            }
-            var updated = row
-            updated.cells = row.cells.map { armCell in
-                guard let runs = repeats[armCell.arm] else {
-                    return armCell
-                }
-                guard let key = row.key(in: armCell.arm) else {
-                    return armCell
-                }
-                let cells = runs.compactMap { MatrixBuilder.reading(for: key, in: $0)?.cell }
-                return ArmCell(arm: armCell.arm, cell: RepetitionProtocol.combine(armCell.cell, repeats: cells))
-            }
-            updated.repeated = true
-            updated.changesOutcome = MatrixBuilder.changesOutcome(updated)
-            return updated
-        }
-    }
-
     /// RP-1: what the tier leaves out and how the channels read.
     static func runDisclosures(tier: Tier, arms: [ArmResult], analysis: SwiftRevisionAnalysis) -> [String] {
         var lines: [String] = []
-        let skipped = Arm.allCases.filter { !tier.arms.contains($0) }.map(\.rawValue)
-        if !skipped.isEmpty {
-            lines.append("tier \(tier.rawValue): \(skipped.joined(separator: " and ")) not run, so nothing that reads "
-                + "them is shown: whether new and modified tests tell old code from new, and whether the new code "
-                + "meets the old tests (EX-1)")
+        if !tier.arms.contains(.r01) {
+            lines.append("tier \(tier.rawValue): R01 not run, so whether new and modified tests tell old code "
+                + "from new is not shown (EX-1)")
         }
+        if !tier.arms.contains(.r10) {
+            lines.append("tier \(tier.rawValue): R10 not run, so whether the new code meets the old tests "
+                + "(dropped, silenced and support-affected rows) is not shown (EX-1)")
+        }
+        lines += selectionDisclosures(arms)
+        lines += repairDisclosures(arms)
         let entries = analysis.base.snapshot.entries + analysis.head.snapshot.entries
         if entries.contains(where: { $0.framework == SwiftArmRunner.xctest }) {
             lines.append("XCTest rows are read from --parallel xUnit: an XCTSkip or an expected failure reads PASS "
@@ -239,6 +169,37 @@ public enum SwiftMatrixPipeline {
         if arms.contains(where: \.unreproducedCrash) {
             lines.append("a test process crashed and no test crashed when run alone (CR1): a concurrency defect, "
                 + "or harness instability")
+        }
+        return lines
+    }
+
+    /// EX-6: which selection each hybrid was compared on.
+    static func selectionDisclosures(_ arms: [ArmResult]) -> [String] {
+        arms.filter(\.arm.isHybrid).compactMap { arm in
+            guard let selection = arm.selection, let partner = ComparisonPairs.partner(of: arm.arm) else {
+                return nil
+            }
+            let scope = selection.isFull ? "the whole test tree (--hybrid-full)" : "the rows meaningful in it (EX-2)"
+            return "\(arm.arm.rawValue) ran \(selection.keys.count) test(s), \(scope); \(partner.rawValue) ran the "
+                + "same selection, and those rows compare its selection cells (EX-6)"
+        }
+    }
+
+    /// EX-4, NO-5: what repair does, and that swiftbuild reports failing files a few at a time.
+    static func repairDisclosures(_ arms: [ArmResult]) -> [String] {
+        let repairs = arms.compactMap(\.repair).filter(\.repaired)
+        guard !repairs.isEmpty else {
+            return []
+        }
+        var lines = [
+            "files that do not compile in an arm are emptied in its workspace and their tests read DNC; "
+                + "no test is edited, stubbed or generated (EX-4, NO-5)",
+        ]
+        lines.append("a file is emptied after the first build that names its errors, so a test whose own error "
+            + "the compiler had not yet reported reads DNC(collateral), not DNC(unit) (EX-4)")
+        if repairs.contains(where: { $0.rounds.count > 1 }) {
+            lines.append("Swift 6.4's build system reports a few failing files per build, and which ones varies "
+                + "between runs, so the rounds and their exclusions may differ between runs (EX-4)")
         }
         return lines
     }

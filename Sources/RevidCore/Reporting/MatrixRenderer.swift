@@ -47,9 +47,14 @@ public enum MatrixRenderer {
         return lines
     }
 
+    /// RP-3: a row collapses only when it is neutral: Unchanged or Support-affected, not
+    /// repeated, PASS in R00 and R11, and PASS in every other cell that ran (a hybrid's DNC or
+    /// HARNESS-INCOMPATIBLE cell keeps the row in the table).
     static func isHeld(_ row: MatrixRow) -> Bool {
-        [.unchanged, .supportAffected].contains(row.changeClass) && !row.repeated
+        let ran = row.cells.filter { ![.notMeaningful, .absent].contains($0.cell.outcome) }
+        return [.unchanged, .supportAffected].contains(row.changeClass) && !row.repeated
             && row.outcome(.r00) == .pass && row.outcome(.r11) == .pass
+            && ran.allSatisfy { $0.cell.outcome == .pass }
     }
 
     /// Rows that change outcome first, then by class (D24's order), then by key.
@@ -67,7 +72,11 @@ public enum MatrixRenderer {
         let header = ["test", "class"] + Arm.allCases.map(\.rawValue)
         let body = rows.map { row in
             [row.key.description + (row.repeated ? " (repeated)" : ""), row.changeClass.rawValue]
-                + Arm.allCases.map { row.outcome($0)?.label ?? "·" }
+                + Arm.allCases.map { arm in
+                    let armCell = row.cells.first { $0.arm == arm }
+                    let label = armCell?.cell.outcome.label ?? "·"
+                    return armCell?.fullRunCell.map { "\(label) (full run: \($0.outcome.label))" } ?? label
+                }
         }
         let all = [header] + body
         let widths = header.indices.map { column in all.map { $0[column].count }.max() ?? 0 }
@@ -113,6 +122,7 @@ public enum MatrixRenderer {
             lines += arm.buildDiagnostics.prefix(5).map { issue in
                 "    " + (issue.location.map { "\($0.description): " } ?? "") + issue.message
             }
+            lines += armDetailLines(arm)
         }
         lines += fingerprintLines(report.arms)
         lines.append(repetitionLine(report.repetition))
@@ -144,13 +154,39 @@ public enum MatrixRenderer {
         return lines
     }
 
-    /// EX-5's protocol as run: only Unchanged rows are compared on R00 and R11 at Tier 0.
+    /// EX-5's protocol as run.
     static func repetitionLine(_ repetition: RepetitionProtocol) -> String {
-        guard repetition.runs > 1 else {
+        guard max(repetition.runs, repetition.hybridRuns) > 1 else {
             return "  repetitions: none (--repeat \(repetition.runs)): no cell is rerun, so FLAKY cannot be read (EX-5)"
         }
-        return "  repetitions: unchanged rows whose R00 and R11 differ are run \(repetition.runs) times, "
-            + "each run alone in a fresh process (\(repetition.repeatedRows) rows); \(repetition.detectionPower); "
-            + "other rows are not rerun (EX-5)"
+        let hybrid = repetition.hybridRuns == repetition.runs ? "" : " (hybrid cells \(repetition.hybridRuns) times)"
+        return "  repetitions: cells whose old- and new-code outcomes differ, and hybrid cells beside a red cell, are "
+            + "run \(repetition.runs) times\(hybrid), each run alone in a fresh process "
+            + "(\(repetition.repeatedRows) rows); \(repetition.detectionPower); P→P on both sides is not rerun (EX-5)"
+    }
+
+    /// EX-3, EX-4, EX-6: an arm's overlay, its selection and its repair rounds.
+    static func armDetailLines(_ arm: ArmResult) -> [String] {
+        var lines: [String] = []
+        if let overlay = arm.overlay {
+            let swapped = overlay.swapped.isEmpty ? "none" : overlay.swapped.joined(separator: ", ")
+            let loose = overlay.loosePaths > 0 ? " and \(overlay.loosePaths) loose test file(s)" : ""
+            lines.append("    tests swapped in: \(swapped)\(loose)")
+            if !overlay.emptied.isEmpty {
+                lines.append("    emptied: " + overlay.emptied.joined(separator: ", "))
+            }
+            lines += overlay.gated.map { "    HARNESS-INCOMPATIBLE: \($0.name) (\($0.reason))" }
+        }
+        if let selection = arm.selection, !arm.arm.isHybrid {
+            lines.append("    selection run for \(selection.hybrid.rawValue): \(selection.keys.count) test(s) (EX-6)")
+        }
+        for round in arm.repair?.rounds ?? [] {
+            let build = round.target.map { "\($0) alone" } ?? "whole build"
+            let excluded = round.excluded.joined(separator: ", ")
+            lines.append("    repair round \(round.number) (\(build)) excluded \(excluded) "
+                + "(\(round.diagnostics) diagnostic(s), EX-4)")
+        }
+        lines += (arm.repair?.failedTargets ?? []).map { "    \($0.target): DNC(target) (\($0.reason))" }
+        return lines
     }
 }

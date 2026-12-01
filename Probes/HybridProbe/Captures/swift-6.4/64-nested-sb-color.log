@@ -1,0 +1,107 @@
+Building for debugging...
+[Pre-planning 1 / 124]
+[Planning deferred tasks]
+[5 / 28] Prod
+[14 / 35] Prod
+[21 / 37] TestSupport
+[25 / 39] SwiftTests-product
+[32 / 46] SwiftTests-product
+[33 / 49] XCTests-product
+[35 / 49] SwiftTests-product
+error: SwiftCompile normal arm64 /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Nested.swift failed with a nonzero exit code. Command line:     cd /private/tmp/revid-hybrid-probe
+    builtin-SwiftPerFileCompile Nested.swift
+macro expansion #require:2:3: [1;31merror: [1;39mcall can throw, but it is not marked with 'try' and the error is not handled[0;0m
+`- /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Nested.swift:6:38: [1;39mnote: [1;39mexpanded code originates here[0;0m
+ [0;36m4 |[0;0m 
+ [0;36m5 |[0;0m @Test func nestedRequire() {
+ [0;36m6 |[0;0m     [4;39m#expect(try #require(opt()) == 1)[0;0m
+   [0;36m|[0;0m     `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m   +--- [0;0mmacro expansion #expect [0;36m----------------------------------------[0;0m
+[0;36m   |[0;0m[0;36m1 |[0;0m Testing.__checkValue(try [4;39m#require(opt())[0;0m == 1,expression: .__fromSyntaxNode("try #require(opt()) == 1"),comments: [],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m   |[0;0m  [0;36m|[0;0m                          `- [1;39mnote: [1;39min expansion of macro 'require' here[0;0m
+[0;36m   |  +--- [0;0mmacro expansion #require [0;36m------------------------------------[0;0m
+[0;36m   |  |[0;0m[0;36m1 |[0;0m Testing.__checkFunctionCall((),calling: { _ in
+[0;36m   |  |[0;0m[0;36m2 |[0;0m   opt()
+[0;36m   |  |[0;0m  [0;36m|[0;0m   `- [1;31merror: [1;39mcall can throw, but it is not marked with 'try' and the error is not handled[0;0m
+[0;36m   |  |[0;0m[0;36m3 |[0;0m },expression: .__fromFunctionCall(nil,"opt"),comments: [],isRequired: true,sourceLocation: Testing.SourceLocation.__here()).__required()
+[0;36m   |  +-----------------------------[0;0m[0;36m------------------------------------[0;0m
+[0;36m   +----------------------------[0;0m[0;36m----------------------------------------[0;0m
+ [0;36m7 |[0;0m }
+ [0;36m8 |[0;0m 
+
+macro expansion #expect:1:22: [1;31merror: [1;39merrors thrown from here are not handled[0;0m
+`- /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Nested.swift:6:38: [1;39mnote: [1;39mexpanded code originates here[0;0m
+ [0;36m4 |[0;0m 
+ [0;36m5 |[0;0m @Test func nestedRequire() {
+ [0;36m6 |[0;0m     [4;39m#expect(try #require(opt()) == 1)[0;0m
+   [0;36m|[0;0m     `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m   +--- [0;0mmacro expansion #expect [0;36m----------------------------------------[0;0m
+[0;36m   |[0;0m[0;36m1 |[0;0m Testing.__checkValue(try #require(opt()) == 1,expression: .__fromSyntaxNode("try #require(opt()) == 1"),comments: [],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m   |[0;0m  [0;36m|[0;0m                      `- [1;31merror: [1;39merrors thrown from here are not handled[0;0m
+[0;36m   +----------------------------[0;0m[0;36m----------------------------------------[0;0m
+ [0;36m7 |[0;0m }
+ [0;36m8 |[0;0m 
+
+macro expansion #require:1:1: [1;31merror: [1;39mcall can throw, but it is not marked with 'try' and the error is not handled[0;0m
+`- /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Nested.swift:10:39: [1;39mnote: [1;39mexpanded code originates here[0;0m
+ [0;36m8 |[0;0m 
+ [0;36m9 |[0;0m @Test func nestedAsync() {
+[0;36m10 |[0;0m     [4;39m#expect(#require(asyncOpt()) == 1)[0;0m
+   [0;36m|[0;0m     `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m   +--- [0;0mmacro expansion #expect [0;36m----------------------------------------[0;0m
+[0;36m   |[0;0m[0;36m1 |[0;0m Testing.__checkBinaryOperation([4;39m#require(asyncOpt())[0;0m,{ $0 == $1() },1,expression: .__fromBinaryOperation(.__fromSyntaxNode("#require(asyncOpt())"),"==",.__fromSyntaxNode("1")),comments: [],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m   |[0;0m  [0;36m|[0;0m                                `- [1;39mnote: [1;39min expansion of macro 'require' here[0;0m
+[0;36m   |  +--- [0;0mmacro expansion #require [0;36m------------------------------------[0;0m
+[0;36m   |  |[0;0m[0;36m1 |[0;0m Testing.__checkFunctionCall((),calling: { _ in
+[0;36m   |  |[0;0m  [0;36m|[0;0m `- [1;31merror: [1;39mcall can throw, but it is not marked with 'try' and the error is not handled[0;0m
+[0;36m   |  |[0;0m[0;36m2 |[0;0m   asyncOpt()
+[0;36m   |  |[0;0m[0;36m3 |[0;0m },expression: .__fromFunctionCall(nil,"asyncOpt"),comments: [],isRequired: true,sourceLocation: Testing.SourceLocation.__here()).__required()
+[0;36m   |  +-----------------------------[0;0m[0;36m------------------------------------[0;0m
+[0;36m   +----------------------------[0;0m[0;36m----------------------------------------[0;0m
+[0;36m11 |[0;0m }
+[0;36m12 |[0;0m 
+
+macro expansion #require:2:3: [1;31merror: [1;39m'async' call in a function that does not support concurrency[0;0m
+`- /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Nested.swift:10:39: [1;39mnote: [1;39mexpanded code originates here[0;0m
+ [0;36m8 |[0;0m 
+ [0;36m9 |[0;0m @Test func nestedAsync() {
+[0;36m10 |[0;0m     [4;39m#expect(#require(asyncOpt()) == 1)[0;0m
+   [0;36m|[0;0m     `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m   +--- [0;0mmacro expansion #expect [0;36m----------------------------------------[0;0m
+[0;36m   |[0;0m[0;36m1 |[0;0m Testing.__checkBinaryOperation([4;39m#require(asyncOpt())[0;0m,{ $0 == $1() },1,expression: .__fromBinaryOperation(.__fromSyntaxNode("#require(asyncOpt())"),"==",.__fromSyntaxNode("1")),comments: [],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m   |[0;0m  [0;36m|[0;0m                                `- [1;39mnote: [1;39min expansion of macro 'require' here[0;0m
+[0;36m   |  +--- [0;0mmacro expansion #require [0;36m------------------------------------[0;0m
+[0;36m   |  |[0;0m[0;36m1 |[0;0m Testing.__checkFunctionCall((),calling: { _ in
+[0;36m   |  |[0;0m[0;36m2 |[0;0m   asyncOpt()
+[0;36m   |  |[0;0m  [0;36m|[0;0m   `- [1;31merror: [1;39m'async' call in a function that does not support concurrency[0;0m
+[0;36m   |  |[0;0m[0;36m3 |[0;0m },expression: .__fromFunctionCall(nil,"asyncOpt"),comments: [],isRequired: true,sourceLocation: Testing.SourceLocation.__here()).__required()
+[0;36m   |  +-----------------------------[0;0m[0;36m------------------------------------[0;0m
+[0;36m   +----------------------------[0;0m[0;36m----------------------------------------[0;0m
+[0;36m11 |[0;0m }
+[0;36m12 |[0;0m 
+
+macro expansion #expect:1:32: [1;31merror: [1;39m'async' call in a function that does not support concurrency[0;0m
+`- /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Nested.swift:17:9: [1;39mnote: [1;39mexpanded code originates here[0;0m
+[0;36m12 |[0;0m 
+[0;36m13 |[0;0m @Test func expectInsideRequireClosure() throws {
+[0;36m14 |[0;0m     _ = try [4;39m#require({ () -> Int? in[0;0m
+   [0;36m|[0;0m             `- [1;39mnote: [1;39min expansion of macro 'require' here[0;0m
+[0;36m15 |[0;0m         #expect(asyncOpt() == 1)
+[0;36m16 |[0;0m         return 1
+[0;36m17 |[0;0m     }())
+[0;36m   +--- [0;0mmacro expansion #require [0;36m---------------------------------------[0;0m
+[0;36m   |[0;0m[0;36m1 |[0;0m Testing.__checkValue({ () -> Int? in
+[0;36m   |[0;0m[0;36m2 |[0;0m         [4;39m#expect(asyncOpt() == 1)[0;0m
+[0;36m   |[0;0m  [0;36m|[0;0m         `- [1;39mnote: [1;39min expansion of macro 'expect' here[0;0m
+[0;36m   |  +--- [0;0mmacro expansion #expect [0;36m-------------------------------------[0;0m
+[0;36m   |  |[0;0m[0;36m1 |[0;0m Testing.__checkBinaryOperation(asyncOpt(),{ $0 == $1() },1,expression: .__fromBinaryOperation(.__fromSyntaxNode("asyncOpt()"),"==",.__fromSyntaxNode("1")),comments: [],isRequired: false,sourceLocation: Testing.SourceLocation.__here()).__expected()
+[0;36m   |  |[0;0m  [0;36m|[0;0m                                `- [1;31merror: [1;39m'async' call in a function that does not support concurrency[0;0m
+[0;36m   |  +----------------------------[0;0m[0;36m-------------------------------------[0;0m
+[0;36m   |[0;0m[0;36m3 |[0;0m         return 1
+[0;36m   |[0;0m[0;36m4 |[0;0m     }(),expression: .__fromSyntaxNode("{ () -> Int? in\n        #expect(asyncOpt() == 1)\n        return 1\n    }()"),comments: [],isRequired: true,sourceLocation: Testing.SourceLocation.__here()).__required()
+[0;36m   +-----------------------------[0;0m[0;36m---------------------------------------[0;0m
+[0;36m18 |[0;0m }
+[0;36m19 |[0;0m 
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/DerivedSources/test_entry_point.swift /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/AddTests.swift /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Helpers.swift /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/MulTests.swift -primary-file /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/Nested.swift /private/tmp/revid-hybrid-probe/pkg/Tests/SwiftTests/SupportTests.swift -emit-dependencies-path /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/Nested.d -emit-const-values-path /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/Nested.swiftconstvalues -emit-reference-dependencies-path /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/Nested.swiftdeps -serialize-diagnostics-path /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/Nested.dia -target arm64-apple-macos14.0 -module-can-import-version Testing 2084 0 -module-can-import-version XCTest 25228 0 -disable-cross-import-overlay-search -swift-module-cross-import Testing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/AppKit.swiftoverlay -swift-module-cross-import Testing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreGraphics.swiftoverlay -swift-module-cross-import Testing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreImage.swiftoverlay -swift-module-cross-import Testing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/CoreTransferable.swiftoverlay -swift-module-cross-import Testing /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Modules/Testing.swiftcrossimport/Foundation.swiftoverlay -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing/libTestingMacros.dylib\#\#TestingMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/SwiftTests-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -I /private/tmp/revid-hybrid-probe/pkg/.build/out/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /private/tmp/revid-hybrid-probe/pkg/.build/out/Products/Debug/PackageFrameworks -F /private/tmp/revid-hybrid-probe/pkg/.build/out/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -module-cache-path /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/SwiftExplicitPrecompiledModules -color-diagnostics -Xcc -fcolor-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -swift-version 6 -Onone -D SWIFT_PACKAGE -D DEBUG -D Xcode -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /private/tmp/revid-hybrid-probe/pkg/.build/out/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /private/tmp/revid-hybrid-probe -enable-anonymous-context-mangled-names -file-compilation-dir /private/tmp/revid-hybrid-probe -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /private/tmp/revid-hybrid-probe/pkg/.build/out/SDKStatCaches.noindex/macosx27.0-26A425-80c5bbf1d171475443272936d42f90a37231f6df4def33e022ae2eb8f782df1a.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -I/private/tmp/revid-hybrid-probe/pkg/.build/out/Products/Debug/include -Xcc -I/private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/DerivedSources-normal/arm64 -Xcc -I/private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/DerivedSources/arm64 -Xcc -I/private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name SwiftTests -package-name pkg -const-gather-protocols-file /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/SwiftTests_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-macos27.0 -target-sdk-version 27.0 -target-sdk-name macosx27.0 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -parse-as-library -o /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/Nested.o -debug-module-path /private/tmp/revid-hybrid-probe/pkg/.build/out/Intermediates.noindex/Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/SwiftTests.swiftmodule -index-unit-output-path /Pkg.build/Debug/SwiftTests-p.build/Objects-normal/arm64/Nested.o -index-store-path /private/tmp/revid-hybrid-probe/pkg/.build/out -index-system-modules
+error: Build failed

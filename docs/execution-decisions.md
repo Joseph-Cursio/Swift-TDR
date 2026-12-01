@@ -248,23 +248,23 @@ XCTest test when the run produced no xUnit file, is rerun alone the same way; a 
 fails before reporting the test (a constructor that aborts, say) is CRASH for both frameworks.
 At most 100 tests are rerun alone; the rest are UNATTRIBUTED with a warning.
 
-**E18. Cells per class (§6.6).** At Tier 0 a row has an R00 cell when its class is not New and
-an R11 cell when it is neither Dropped nor Silenced; a missing test reads `—` (ABSENT), a cell
+**E18. Cells per class (§6.6).** A row has an R00 cell when its class is not New and an R11
+cell when it is neither Dropped nor Silenced (R01 and R10 per §6.6, E30); a missing test reads `—` (ABSENT), a cell
 the class does not use and R01 / R10 read `·`. A test the inventory has and the run does not
 report reads NOT-RUN. A run result is joined to its row by module, suite path and name, and by
 file when the key carries ID-3's tie-breaker. When several results still match (overloads in
 one file share a key) and their outcomes differ, the cell is INFRA naming the collision rather
 than one of them picked.
 
-**E19. Tier 0's change outcomes (FI-10).** Only Unchanged rows compare R00 with R11: every other
-class's pair of cells includes R01 or R10, so at Tier 0 it never counts. A row counts when both
+**E19. Change outcomes (FI-10).** At Tier 0 only Unchanged rows compare R00 with R11: every other
+class's pair of cells includes R01 or R10, so at Tier 0 it never counts (Tiers 1 and 2: E30). A row counts when both
 cells are determinate (P or R) and differ; n counts every row; held counts Unchanged and
 Support-affected rows that passed on both sides, and those read from XCTest, whose channel
 cannot tell a pass from a skip, are counted as "passed-or-skipped" in the held line. With no
 rules built, k is not broken down by level, and the header says R01 and R10 did not run.
 
-**E20. EX-5 at Tier 0.** Rows that change outcome are rerun in both arms `--repeat − 1` more
-times (default 3 runs). Each repeat runs one test alone in a fresh process, selected as in E17,
+**E20. EX-5.** The cells E31 requests are rerun `--repeat − 1` more times (default 3 runs;
+hybrid cells `--repeat-hybrid`). Each repeat runs one test alone in a fresh process, selected as in E17,
 so one row's crash cannot take another row's repeat with it, and a crash or timeout counts as a
 red run. A cell whose repeats read a different rule symbol (P vs R) becomes FLAKY(red/runs),
 which never counts (§6.7); repeats without a behavioural outcome are left out. The header states
@@ -279,8 +279,8 @@ The channels are recorded per arm and may differ (an arm without XCTest tests ru
 A revision without a committed `Package.resolved` resolves to the newest allowed versions, and
 the header says EX-10's date cutoff is not built.
 
-**E22. `--tier` defaults to 0 for now.** EX-1's default is Tier 2, but its arms are not built;
-`--tier 1` and `--tier 2` exit 2 naming them. The default moves to 2 when they land.
+**E22. `--tier` defaults to 2 (EX-1).** Superseded: Tier 0 was the default while the hybrid arms
+were not built.
 
 **E23. Report layout and stable bytes (RP-1–RP-3, NO-2, NFR-1).** The terminal prints the
 headline first; the versions, commits and package open the provenance block at the end (RP-2).
@@ -291,3 +291,146 @@ ANSI colours and terminal links removed; they are the DNC cells' issues and the 
 shown under the arm's status. Every path under the run's scratch directory reads `<run>/…` in
 details, logs and evidence, so two runs of the same commits print the same JSON. A line
 SwiftPM or a test writes with a timestamp still differs between runs, as E11's logs do.
+
+## Tiers 1 and 2: the hybrid arms R01 and R10
+
+The third increment adds the hybrid arms (EX-1–EX-6, SW-8–SW-11, NO-5). The design came from
+four probes on Swift 6.4 (scratch packages, recorded below) and a judged panel of three designs.
+
+| Area | Built | Deferred |
+|---|---|---|
+| Workspaces | One per production revision, test trees swapped in place (SW-8) | Cached workspaces across runs |
+| Manifest drift | Static per-target and package-level comparison (SW-9, D19) | `dump-package` for non-static manifests |
+| Repair | File exclusion, whole build then per target, DNC(unit/collateral/target) (EX-4, SW-11) | A finer `exclude_granularity` |
+| Selection | EX-2 selection, the partner run on the same patterns (EX-6), `--hybrid-full` | EX-7 serial confirmation (P1) |
+| Matrix | FI-10 pairs for every class, cell precedence, EX-5 requests per cell | The §7.7 rules and levels |
+
+### M0 findings (Swift 6.4, macOS 27.3)
+
+- **Swapping test trees is incremental; moving a workspace is not.** Swapping the test and
+  test-support directories and rebuilding took 2.5–3.3 s whatever the production size (300 s
+  clean on the large fixture); production stayed up to date. A copy of a built workspace at a
+  new path rebuilt almost fully (267 s).
+- **The incremental build compares modification times only.** A changed file whose time matched
+  the recorded one was not recompiled and the stale test passed. `git checkout-index` writes
+  fresh times; nothing restores old ones.
+- **`swift test --skip-build` runs whatever bundles exist,** even after a failed build, exit 0.
+- **One build does not report every failing file** under the default `swiftbuild` system (the
+  PRD's SW-11 premise holds for the deprecated native system): a few files per build, varying
+  between identical runs, even with `--jobs 1`. Building one target (`--target T`) isolates it.
+- **Excluding by truncation** keeps an explicit `sources:` list valid; deleting warns.
+- **After an exclusion, callers keep stale objects** and fail at link time unless touched.
+- **A macro-expansion error** (`macro expansion #expect:2:3: error:`) is followed by
+  `` `- path:l:c: note: expanded code originates here `` (28 of 28 cases).
+- **A filter that matches nothing exits 0** with an empty stream; a selected test that is
+  absent is therefore never inferred from the exit code.
+- **One alternation `--filter '^A$|^B$'`** selects the same set as repeated `--filter`s and is
+  cheaper at thousands of tests; a 1.2 MB argument list fails before `swift` runs.
+
+### Decisions
+
+**E24. One workspace per production revision (SW-8).** `<run>/base/workspace` hosts R00, then
+R01; `<run>/head/workspace` hosts R11, then R10 (`SwiftWorkspace`). The hybrid's workspace is
+the pure one with the other revision's test tree swapped in: production is never rebuilt. A
+pure arm whose production does not build takes its hybrid with it (same status). Workspaces
+are never cloned (a copy rebuilds fully).
+
+**E25. The swap (EX-3, `OverlayPlan`, `HybridOverlay`).** Swapped: the roots of test and
+test-support targets (SW-10) both revisions declare alike and that are not gated, plus files
+under `Tests/` in no target. Each is deleted, then written from the test revision with
+`git checkout-index` (fresh times; `GitRepository.export(_:to:paths:)`). Gated targets the
+production manifest declares, and its test targets the test revision lacks, have the `.swift`
+files they own emptied (resources stay; a file under a longer root of another target, such as a
+production target nested in the root, is not theirs), so no production-revision test builds
+into a hybrid. Declared roots and resource paths are created when missing. Manifests and
+`Package.resolved` are never touched. Nothing is deleted or emptied through a symbolic link: a
+path reached through a linked directory is replaced by the link, which is swapped as an entry. A
+gitlink under a swapped path at either revision makes the hybrid HARNESS-INCOMPATIBLE before
+the workspace is touched (`GitRepository.gitlinks`), so the pure arm's tree stays whole.
+Returning a workspace to its own tests deletes and re-exports the swapped paths and writes the
+emptied files over, from the production commit.
+
+**E26. Every build passes `--build-system swiftbuild --no-color-diagnostics`, and bundles are
+deleted first.** One flag set per workspace keeps builds incremental; colour codes are still
+stripped. The `.xctest` bundles in the bin path are deleted before every build, so a bundle
+present after a successful build was linked by it; tests run only after a build exits 0.
+
+**E27. Manifest drift is read statically (SW-9, D19).** `ManifestDigest` reads each selected
+manifest's syntax: the tools version (spacing and trailing `.0` ignored), the `Package(...)`
+arguments other than `name`, `products`, `dependencies` and `targets`, each target call's tokens
+(trivia stripped, trailing commas dropped, `Target.testTarget` read as `.testTarget`, `path:`
+left to the layout's root comparison, `plugins: []` dropped) and every token outside the call.
+The tools-version line is read up to any line break (CRLF manifests). A difference in the first two or the last, or a manifest that is not
+static or uses the identifier `FileManager`, `ProcessInfo` or `Context` (string contents do not count),
+makes both hybrid arms
+HARNESS-INCOMPATIBLE (package-level). Otherwise a test or test-support target is gated when it
+exists at one revision only (`target-missing`), its kind or call differs (`target-declaration`),
+its root differs (`root`) or its root overlaps a production root (`overlay`); gating propagates
+to the test targets depending on a gated support target over both revisions' graphs, and to a
+support target all of whose test targets are gated (`support-declaration`). Package dependency requirements and production declarations do not
+gate. Departure from the PRD: `dump-package` is not run, so a non-static manifest gets no hybrid
+cells; the judged design proposed it as a fallback, deferred.
+
+**E28. Compile repair in every arm (EX-4, SW-11, `SwiftWorkspace.repair`).** Round 1 is one
+`swift build --build-tests`. Then each test target in the repair scope (a pure arm: every test
+target; a hybrid: the swapped ones) builds alone (`--target T`) until it succeeds. A located
+error in a `.swift` file under a scope root empties that file (a unit) and counts a round for
+the target; an exclusion in a test-support file requeues its settled dependents. A target that
+fails with no new located error (a link error, no location) or reaches `--repair-rounds` (default
+5) is given up: its files are emptied and its tests read DNC(target); errors it hit in a
+test-support file are still excluded, so other targets and the final build do not meet them. Before each per-target
+build the remaining sources are touched (stale objects). A final whole build must succeed. A
+located error outside the scope means the code does not build: a pure arm is build-failed, a
+hybrid HARNESS-INCOMPATIBLE. Errors are read by `SwiftBuildLogParser`: located errors,
+macro-expansion errors charged to their origin note, link errors, and unlocated errors (job and
+summary lines skipped). Rounds and exclusions are reported per arm; since swiftbuild reports
+failing files a few at a time and not deterministically, the header says rounds may differ
+between runs (the PRD's "one build reports every failing file" is not true of swiftbuild).
+
+**E29. DNC kinds (EX-4).** A test in an emptied file is DNC(unit) when a diagnostic of any round
+falls in its declaration (attributes included) or its context, else DNC(collateral)
+(`DNCAssignment`). Context (`DNCContextFinder`) is the innermost enclosing type's header and
+attributes, stored instance properties (not computed or static ones), initialisers and XCTest
+`setUp` methods, and for a test in an extension the same of the extended type's declaration in
+that file; helper methods and sibling tests are not. A file is emptied after the first build
+that names its errors, so an error the compiler had not yet reported (a body error behind a
+declaration error) is never seen: such a test reads DNC(collateral), and the header says so. A test in a given-up target is DNC(target). These cells are assigned
+before the run and the tests are not run. Nothing is stubbed or generated (NO-5). B1 also fires
+when R00 needed any repair (the base's tests do not load as written).
+
+**E30. Cells and change outcomes at Tiers 1 and 2.** Cell precedence: not in the tier or not
+meaningful (`·` / `—`); arm INFRA; arm HARNESS-INCOMPATIBLE (its reason); arm not run (`·`, the
+status says why: B1 skips the hybrids); a build-failed arm's own cell, else DNC(target); the
+run's cell, else NOT-RUN. FI-10 pairs (`ComparisonPairs`): Unchanged R00/R11; Support-affected,
+Dropped and Silenced R00/R10; New R01/R11; Modified and expectation-rerecorded R00/R10 or
+R01/R11, counted once. Expectation-rerecorded rows are meaningful in R01 (§6.4). Held stays E19.
+B1 is decided once, from the pure arms' first runs, before the hybrids run; the hybrids'
+selection runs and EX-5 repeats cannot change it (R00's full-run cell counts, not a selection
+cell).
+
+**E31. Selection and like with like (EX-2, EX-6).** A hybrid runs the rows meaningful in it
+(every row of its test tree with `--hybrid-full`), less the tests repair or the overlay gave a
+cell. Swift Testing tests are selected by the whole runner ID the partner's full run reported
+(R01 shares R11's test tree, R10 shares R00's), else by key prefix; XCTest by `Module.Class/method`.
+Patterns are joined into sorted alternations of at most 256 KiB, one `--filter` each; an empty
+selection runs nothing (never the whole tree). The partner then runs the same patterns in its
+own state (the base workspace returns to its own tests for R00's run). For those rows the
+partner's column shows the selection cell; when the full run read differently, it is kept in
+the JSON (`fullRunCell`), the table shows `(full run: X)` and the row is `selectionDependent`.
+Selection results are path-scrubbed like the full run's (NFR-1).
+
+**E32. EX-5 per cell.** `MatrixBuilder.repeatRequests`: both cells of every FI-10 pair that
+differs, and, where a behavioural hybrid cell sits with a behavioural red meaningful cell, the
+hybrid cells and their partners. P→P is never rerun; nothing is under B1. Repeats are grouped
+by workspace: the test tree on disk first, then one more swap; a re-entry applies its recorded
+exclusions and must rebuild, or the arm's cells stay unrepeated with a disclosure. Each repeat
+runs one test alone in a fresh process (E20), from the run its cell came from. The header's
+repeated-row count is the rows actually repeated.
+
+**E33. Report.** Each hybrid's provenance lists the roots swapped in, the emptied roots and the
+gated targets with their codes; each arm its repair rounds and given-up targets; a pure arm the
+selection it ran for its hybrid. The header says which selection each hybrid was compared on,
+that excluded files are emptied and no test is edited, stubbed or generated, and (when rounds
+went past one) that rounds may differ between runs. RP-3's collapse now needs every cell that ran
+to be PASS, so a support-affected row with a DNC hybrid cell stays in the table.
+

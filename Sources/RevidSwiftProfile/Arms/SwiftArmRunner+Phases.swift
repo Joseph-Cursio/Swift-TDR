@@ -11,8 +11,10 @@ extension SwiftArmRunner {
 
     /// Swift Testing: one in-process parallel run, then EX-9 for the tests a dead or stopped
     /// process left unresolved.
-    mutating func runSwiftTesting() -> ChannelPhase {
-        let run = swiftTestingRun(filters: [])
+    /// `filter` is one batch of a selection (EX-2), or `nil` for the whole tree; `candidates`
+    /// are the entries the run may report, rerun alone when it produced no reading.
+    mutating func runSwiftTesting(filter: String?, candidates: [InventoryEntry]) -> ChannelPhase {
+        let run = swiftTestingRun(filters: filter.map { [$0] } ?? [])
         var phase = ChannelPhase(warnings: run.warnings)
         let pending: [PendingTest]
         if let reading = run.reading {
@@ -20,7 +22,7 @@ extension SwiftArmRunner {
             pending = reading.unresolved.map(PendingTest.init)
         } else {
             phase.warnings.append("no Swift Testing results: every Swift Testing test is rerun alone")
-            pending = entries(Self.swiftTesting).map(PendingTest.init)
+            pending = candidates.map(PendingTest.init)
         }
         guard !pending.isEmpty else {
             return phase
@@ -72,8 +74,8 @@ extension SwiftArmRunner {
 
     /// XCTest: one `--parallel` run (each test in its own process, so a trap is attributed
     /// already), then EX-9 for what the watchdog stopped or what has no xUnit result.
-    mutating func runXCTest() -> ChannelPhase {
-        let run = xctestRun(filters: [])
+    mutating func runXCTest(filter: String?, candidates: [InventoryEntry]) -> ChannelPhase {
+        let run = xctestRun(filters: filter.map { [$0] } ?? [])
         var phase = ChannelPhase(warnings: run.warnings)
         var pending: [PendingTest] = []
         if let reading = run.reading {
@@ -89,7 +91,7 @@ extension SwiftArmRunner {
             }
         } else {
             phase.warnings.append("no XCTest results: every XCTest test is rerun alone")
-            pending = entries(Self.xctest).map(PendingTest.init)
+            pending = candidates.map(PendingTest.init)
         }
         for test in pending.prefix(settings.isolatedRerunLimit) {
             phase.reruns += 1

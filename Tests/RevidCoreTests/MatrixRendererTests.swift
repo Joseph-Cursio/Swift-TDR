@@ -22,7 +22,7 @@ struct MatrixRendererTests {
             key: key, baseKey: key, headKey: key, changeClass: changeClass, framework: "swift-testing",
             file: "Tests/M/S.swift", cells: cells
         )
-        row.changesOutcome = MatrixBuilder.changesOutcome(row)
+        row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: .zero)
         return row
     }
 
@@ -80,7 +80,10 @@ struct MatrixRendererTests {
         #expect(text.contains(
             "  toolchain: Swift 6.4\n  R00 channels: stream 6.4\n  R11 channels: stream 6.4; xctest-xunit\n"
         ))
-        #expect(text.contains("  repetitions: unchanged rows whose R00 and R11 differ are run 3 times, each run alone"))
+        #expect(text.contains(
+            "  repetitions: cells whose old- and new-code outcomes differ, and hybrid cells beside a red cell, "
+                + "are run 3 times"
+        ))
         #expect(text.contains("    SWIFT_DETERMINISTIC_HASHING=1: may mask order"))
         #expect(text.hasSuffix("warning: w\n"))
         #expect(MatrixRenderer.text(Self.report([Self.row("held()", .unchanged, r00: .pass, r11: .pass)]), all: true)

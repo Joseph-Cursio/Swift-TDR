@@ -1,4 +1,4 @@
-/// Joins the classification with the arms' runs into matrix rows (§6.6, EX-1, EX-13, FI-10).
+/// Joins the classification with the arms' runs into matrix rows (§6.6, EX-1, EX-6, EX-13, FI-10).
 public struct MatrixBuilder: Sendable {
     /// EX-13: more than this share of red R00 cells makes the base broken.
     public static let brokenBaseShare = 0.2
@@ -8,6 +8,9 @@ public struct MatrixBuilder: Sendable {
     /// Frameworks whose channel cannot tell a pass from a skip or an expected failure: their
     /// held rows read "passed-or-skipped" (FI-10).
     public var lossyFrameworks: Set<String>
+    /// EX-13: B1 decided once from the arms' first runs (``decidingBaseBroken(_:)``), so the
+    /// hybrids' selection runs and EX-5 repeats cannot change it afterwards.
+    private var decidedBaseBroken: String??
 
     public init(tier: Tier, arms: [ArmResult], lossyFrameworks: Set<String> = []) {
         self.tier = tier
@@ -15,7 +18,15 @@ public struct MatrixBuilder: Sendable {
         self.lossyFrameworks = lossyFrameworks
     }
 
-    /// §6.6: which arms a class is meaningful in. The rest read `·`.
+    /// This builder with B1 fixed to `reason` (`nil`: the base is not broken).
+    public func decidingBaseBroken(_ reason: String?) -> Self {
+        var fixed = self
+        fixed.decidedBaseBroken = .some(reason)
+        return fixed
+    }
+
+    /// §6.6: which arms a class is meaningful in. The rest read `·`. Expectation-rerecorded
+    /// rows are treated as Modified-assertive (§6.4).
     public static func meaningful(_ changeClass: ChangeClass, in arm: Arm) -> Bool {
         switch arm {
         case .r00:
@@ -25,7 +36,10 @@ public struct MatrixBuilder: Sendable {
             ![.dropped, .silenced].contains(changeClass)
 
         case .r01:
-            [.supportAffected, .modifiedStructural, .modifiedAssertive, .modifiedInput, .new].contains(changeClass)
+            [
+                .supportAffected, .modifiedStructural, .modifiedAssertive, .modifiedInput,
+                .expectationRerecorded, .new,
+            ].contains(changeClass)
 
         case .r10:
             changeClass != .new && changeClass != .unchanged
@@ -36,9 +50,7 @@ public struct MatrixBuilder: Sendable {
     /// Indeterminate(base broken) (EX-13).
     public func rows(for classification: ClassificationResult) -> [MatrixRow] {
         let rows = classification.rows.map { classified in
-            let cells = Arm.allCases.map { arm in
-                ArmCell(arm: arm, cell: cell(for: classified, in: arm))
-            }
+            let cells = Arm.allCases.map { arm in armCell(for: classified, in: arm) }
             var row = MatrixRow(
                 key: classified.key,
                 baseKey: classified.baseKey,
@@ -48,7 +60,10 @@ public struct MatrixBuilder: Sendable {
                 file: classified.file,
                 cells: cells
             )
-            row.changesOutcome = Self.changesOutcome(row)
+            row.changesOutcome = Self.changesOutcome(row, tier: tier)
+            row.selectionDependent = cells.contains { armCell in
+                armCell.fullRunCell.map { $0.outcome.ruleSymbol != armCell.cell.outcome.ruleSymbol } ?? false
+            }
             return row
         }
         guard baseBroken(rows) != nil else {
@@ -61,15 +76,20 @@ public struct MatrixBuilder: Sendable {
         }
     }
 
-    /// FI-10 membership for the arms built so far: an Unchanged row whose R00 and R11 cells are
-    /// both determinate (P or R) and differ. Other classes compare cells of R01 or R10.
-    public static func changesOutcome(_ row: MatrixRow) -> Bool {
-        guard row.changeClass == .unchanged,
-              let old = row.outcome(.r00), let new = row.outcome(.r11),
-              old.isBehavioural, new.isBehavioural else {
-            return false
+    /// FI-10 membership: some pair of the row's class (``ComparisonPairs``) has two
+    /// determinate cells (P or R) that differ. A Modified row counts once however many differ.
+    public static func changesOutcome(_ row: MatrixRow, tier: Tier) -> Bool {
+        !differingPairs(row, tier: tier).isEmpty
+    }
+
+    static func differingPairs(_ row: MatrixRow, tier: Tier) -> [ArmPair] {
+        ComparisonPairs.pairs(for: row.changeClass, tier: tier).filter { pair in
+            guard let old = row.outcome(pair.old), let new = row.outcome(pair.new),
+                  old.isBehavioural, new.isBehavioural else {
+                return false
+            }
+            return old.ruleSymbol != new.ruleSymbol
         }
-        return old.ruleSymbol != new.ruleSymbol
     }
 
     /// RP-2 items 1, 2 and 4.
@@ -88,13 +108,25 @@ public struct MatrixBuilder: Sendable {
         )
     }
 
-    /// EX-13: the base build failed, or more than ``brokenBaseShare`` of the R00 cells that ran
-    /// are red.
-    func baseBroken(_ rows: [MatrixRow]) -> String? {
+    /// EX-13: the base build failed or needed compile repair, or more than
+    /// ``brokenBaseShare`` of the R00 cells that ran are red.
+    public func baseBroken(_ rows: [MatrixRow]) -> String? {
+        if let decidedBaseBroken {
+            return decidedBaseBroken
+        }
         if arms[.r00]?.status == .buildFailed {
             return "the base does not build"
         }
-        let ran = rows.compactMap { $0.outcome(.r00) }.filter(\.isBehavioural)
+        if let repair = arms[.r00]?.repair, repair.repaired {
+            return "the base tests needed compile repair (EX-4): \(repair.excluded.count) file(s) excluded, "
+                + "\(repair.failedTargets.count) target(s) not loaded"
+        }
+        // R00's own run: a selection cell's full-run counterpart when it has one.
+        let outcomes = rows.compactMap { row -> Outcome? in
+            let armCell = row.cells.first { $0.arm == .r00 }
+            return (armCell?.fullRunCell ?? armCell?.cell)?.outcome
+        }
+        let ran = outcomes.filter(\.isBehavioural)
         let red = ran.count { $0.group == .red }
         guard !ran.isEmpty, Double(red) / Double(ran.count) > Self.brokenBaseShare else {
             return nil
@@ -103,38 +135,81 @@ public struct MatrixBuilder: Sendable {
         return "\(red) of \(ran.count) tests are red on the base (more than \(percent)%)"
     }
 
-    /// EX-5: the rows whose rule-relevant cells differ, to be rerun.
-    public static func rowsToRepeat(_ rows: [MatrixRow]) -> [MatrixRow] {
-        rows.filter(\.changesOutcome)
+    /// EX-5: the cells to rerun. (a) Both cells of every FI-10 pair that differs. (b) Where a
+    /// behavioural hybrid cell sits with a behavioural red meaningful cell, the hybrid cells
+    /// and their EX-6 partners. P→P on both sides is never rerun; nothing is under B1.
+    public func repeatRequests(_ rows: [MatrixRow]) -> [RepeatRequest] {
+        guard baseBroken(rows) == nil else {
+            return []
+        }
+        return rows.compactMap { row in
+            var wanted = Set(Self.differingPairs(row, tier: tier).flatMap { [$0.old, $0.new] })
+            let behavioural = tier.arms.filter { arm in
+                Self.meaningful(row.changeClass, in: arm) && row.outcome(arm)?.isBehavioural == true
+            }
+            let hybrids = behavioural.filter(\.isHybrid)
+            if !hybrids.isEmpty, behavioural.contains(where: { row.outcome($0)?.group == .red }) {
+                for hybrid in hybrids {
+                    wanted.insert(hybrid)
+                    if let partner = ComparisonPairs.partner(of: hybrid),
+                       row.outcome(partner)?.isBehavioural == true {
+                        wanted.insert(partner)
+                    }
+                }
+            }
+            return wanted.isEmpty ? nil : RepeatRequest(row: row.key, arms: Array(wanted))
+        }
     }
 
-    private func cell(for row: ClassifiedRow, in arm: Arm) -> CellResult {
+    private func armCell(for row: ClassifiedRow, in arm: Arm) -> ArmCell {
         guard tier.arms.contains(arm), Self.meaningful(row.changeClass, in: arm) else {
             let absent = (arm.tests == .base ? row.baseKey : row.headKey) == nil && tier.arms.contains(arm)
-            return CellResult(outcome: absent ? .absent : .notMeaningful)
+            return ArmCell(arm: arm, cell: CellResult(outcome: absent ? .absent : .notMeaningful))
         }
         guard let key = arm.tests == .base ? row.baseKey : row.headKey else {
-            return CellResult(outcome: .absent)
+            return ArmCell(arm: arm, cell: CellResult(outcome: .absent))
         }
         guard let result = arms[arm] else {
-            return CellResult(outcome: .notMeaningful)
+            return ArmCell(arm: arm, cell: CellResult(outcome: .notMeaningful))
         }
         switch result.status {
-        case .buildFailed:
-            return CellResult(outcome: .dncTarget, issues: result.buildDiagnostics, log: result.buildLog)
-
         case .infra:
-            return CellResult(outcome: .infra(raw: result.statusDetail))
+            return ArmCell(arm: arm, cell: CellResult(outcome: .infra(raw: result.statusDetail)))
+
+        case .harnessIncompatible:
+            let reason = result.statusDetail ?? "the hybrid workspace cannot be built"
+            return ArmCell(arm: arm, cell: CellResult(outcome: .harnessIncompatible(reason: reason)))
 
         case .notRun:
-            return CellResult(outcome: .notMeaningful)
+            return ArmCell(arm: arm, cell: CellResult(outcome: .notMeaningful))
+
+        case .buildFailed:
+            let cell = Self.reading(for: key, in: result.tests)?.cell
+                ?? CellResult(outcome: .dncTarget, issues: result.buildDiagnostics, log: result.buildLog)
+            return ArmCell(arm: arm, cell: cell)
 
         case .ran:
-            guard let reading = Self.reading(for: key, in: result.tests) else {
-                return CellResult(outcome: .notRun)
-            }
-            return reading.cell ?? CellResult(outcome: .unattributed)
+            return ranCell(key: key, result: result, arm: arm)
         }
+    }
+
+    /// EX-6: a pure arm's cell for a row its hybrid partner ran comes from the selection run;
+    /// the full run's cell is kept beside it when the two read differently.
+    private func ranCell(key: TestKey, result: ArmResult, arm: Arm) -> ArmCell {
+        let full = Self.cell(for: key, in: result.tests)
+        guard !arm.isHybrid, let selection = result.selection, selection.contains(key),
+              let hybrid = arms[selection.hybrid], tier.arms.contains(selection.hybrid),
+              hybrid.status == .ran else {
+            return ArmCell(arm: arm, cell: full ?? CellResult(outcome: .notRun))
+        }
+        let selected = Self.cell(for: key, in: result.selectionTests) ?? CellResult(outcome: .notRun)
+        let differs = full.map { $0.outcome != selected.outcome } ?? false
+        return ArmCell(arm: arm, cell: selected, run: .selection, fullRunCell: differs ? full : nil)
+    }
+
+    /// The cell of `key`'s result: UNATTRIBUTED when the run reported it without an outcome.
+    private static func cell(for key: TestKey, in tests: [TestRunResult]) -> CellResult? {
+        reading(for: key, in: tests).map { $0.cell ?? CellResult(outcome: .unattributed) }
     }
 
     /// The run result of the test `key`: matched on module, suite path and name, and on the

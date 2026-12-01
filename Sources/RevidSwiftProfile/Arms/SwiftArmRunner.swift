@@ -59,76 +59,39 @@ struct SwiftArmRunner {
         return names
     }
 
-    /// Builds the arm and runs every test once (EX-5 phase 1), with EX-9's isolated reruns.
-    mutating func run() -> ArmResult {
+    /// EX-10: the arm's fingerprint.
+    func fingerprint() -> EnvironmentFingerprint {
         let probe = SwiftDeterminismControls.testEnvironment(home: path("probe/home"), temporary: path("probe/tmp"))
-        let fingerprint = SwiftToolchain.fingerprint(
+        return SwiftToolchain.fingerprint(
             versionLine: toolchainLine, channels: channels, appleLocale: SwiftToolchain.appleLocale(environment: probe)
-        )
-        if let failed = build(fingerprint: fingerprint) {
-            return failed
-        }
-        var tests: [TestRunResult] = []
-        var warnings: [String] = []
-        var reruns = 0
-        var unreproducedCrash = false
-        if !entries(Self.swiftTesting).isEmpty {
-            let phase = runSwiftTesting()
-            tests += phase.tests
-            warnings += phase.warnings
-            reruns += phase.reruns
-            unreproducedCrash = unreproducedCrash || phase.unreproducedCrash
-        }
-        if !entries(Self.xctest).isEmpty {
-            let phase = runXCTest()
-            tests += phase.tests
-            warnings += phase.warnings
-            reruns += phase.reruns
-        }
-        return ArmResult(
-            arm: arm,
-            status: .ran,
-            tests: tests,
-            channels: channels,
-            fingerprint: fingerprint,
-            isolatedReruns: reruns,
-            unreproducedCrash: unreproducedCrash,
-            warnings: warnings
         )
     }
 
-    /// Builds the arm: `nil` when it built, else the arm's result. EX-4's repair is not built,
-    /// so a failed build makes every cell of the arm DNC(target).
-    private func build(fingerprint: EnvironmentFingerprint) -> ArmResult? {
-        let build: ProcessOutcome
-        do {
-            build = try SupervisedProcess.run(ProcessRequest(
-                executable: "swift",
-                arguments: ["build", "--build-tests"],
-                environment: ProcessInfo.processInfo.environment,
-                directory: packageRoot,
-                logPath: path("build.log"),
-                inactivityTimeout: settings.buildInactivity
-            ))
-        } catch {
-            let detail = error.localizedDescription
-            return ArmResult(arm: arm, status: .infra, statusDetail: detail, fingerprint: fingerprint)
+    /// Runs the arm's tests once (EX-5 phase 1) with EX-9's isolated reruns: the whole tree, or
+    /// only `selection` (EX-2). Tests in `preassigned` already have a cell (DNC, HARNESS-
+    /// INCOMPATIBLE) and are never run.
+    mutating func run(selection: TestSelection?, preassigned: Set<TestKey>) -> ChannelPhase {
+        var total = ChannelPhase()
+        let allEntries = side.snapshot.entries
+        let candidates = { (framework: String) in
+            allEntries.filter { entry in
+                let key = PendingTest(entry).key
+                return entry.framework == framework && !preassigned.contains(key) && (selection?.contains(key) ?? true)
+            }
         }
-        guard build.termination.succeeded, !build.timedOut else {
-            let detail = build.timedOut
-                ? "the build printed nothing for \(Int(settings.buildInactivity)) s and was stopped"
-                : "swift build --build-tests failed"
-            let text = BuildDiagnostics.plain(read(build.logPath))
-            return ArmResult(
-                arm: arm,
-                status: .buildFailed,
-                statusDetail: detail,
-                fingerprint: fingerprint,
-                buildLog: CellResult.boundedLog(paths.scrub(text)),
-                buildDiagnostics: BuildDiagnostics.errors(in: text, paths: paths)
-            )
+        let swiftTestingBatches: [String?] = selection.map { SwiftTestFilter.batches($0.swiftTesting) } ?? [nil]
+        if !entries(Self.swiftTesting).isEmpty {
+            for batch in swiftTestingBatches {
+                total.absorb(runSwiftTesting(filter: batch, candidates: candidates(Self.swiftTesting)))
+            }
         }
-        return nil
+        let xctestBatches: [String?] = selection.map { SwiftTestFilter.batches($0.xctest) } ?? [nil]
+        if !entries(Self.xctest).isEmpty {
+            for batch in xctestBatches {
+                total.absorb(runXCTest(filter: batch, candidates: candidates(Self.xctest)))
+            }
+        }
+        return total
     }
 
     /// EX-5 phase 2: runs each of `tests` alone `times` more times, each run in a fresh process
@@ -164,7 +127,8 @@ struct SwiftArmRunner {
         let log = FilePath.join(directory, "console.txt")
         let request = ProcessRequest(
             executable: "swift",
-            arguments: ["test", "--skip-build"] + arguments.map { $0 == Self.channelPlaceholder ? channel : $0 },
+            arguments: ["test", "--skip-build"] + SwiftWorkspace.buildSystem
+                + arguments.map { $0 == Self.channelPlaceholder ? channel : $0 },
             environment: SwiftDeterminismControls.testEnvironment(home: home, temporary: temporary),
             directory: packageRoot,
             logPath: log,

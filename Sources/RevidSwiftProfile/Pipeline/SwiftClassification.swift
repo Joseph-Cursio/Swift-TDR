@@ -45,12 +45,8 @@ public enum SwiftClassification {
         let prefix = ChangedPathDiff.normalisedPrefix(packagePrefix)
         let baseTree = try repository.tree(at: base, under: prefix)
         let headTree = try repository.tree(at: head, under: prefix)
-        let (baseLayout, headLayout) = try layouts(
-            repository: repository,
-            base: baseTree,
-            head: headTree,
-            packagePrefix: prefix
-        )
+        let packages = try packageSides(repository: repository, base: baseTree, head: headTree, packagePrefix: prefix)
+        let (baseLayout, headLayout) = (packages.base.layout, packages.head.layout)
 
         let undecodable = Set(baseTree.undecodablePaths + headTree.undecodablePaths)
         let paths = changedPaths(
@@ -83,8 +79,8 @@ public enum SwiftClassification {
         result.warnings += sources.warnings
         return SwiftRevisionAnalysis(
             result: result,
-            base: SwiftRevisionAnalysis.Side(snapshot: baseSnapshot, sources: sources.base),
-            head: SwiftRevisionAnalysis.Side(snapshot: headSnapshot, sources: sources.head)
+            base: SwiftRevisionAnalysis.Side(snapshot: baseSnapshot, sources: sources.base, package: packages.base),
+            head: SwiftRevisionAnalysis.Side(snapshot: headSnapshot, sources: sources.head, package: packages.head)
         )
     }
 
@@ -98,6 +94,17 @@ public enum SwiftClassification {
         head: TreeListing,
         packagePrefix prefix: String
     ) throws -> (base: SwiftPackageLayout, head: SwiftPackageLayout) {
+        let sides = try packageSides(repository: repository, base: base, head: head, packagePrefix: prefix)
+        return (sides.base.layout, sides.head.layout)
+    }
+
+    /// D19: each side's selected manifest, its layout and its package-relative paths.
+    static func packageSides(
+        repository: GitRepository,
+        base: TreeListing,
+        head: TreeListing,
+        packagePrefix prefix: String
+    ) throws -> (base: SwiftPackageSide, head: SwiftPackageSide) {
         func packagePaths(_ tree: TreeListing) -> [String] {
             tree.blobs.keys.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
         }
@@ -114,12 +121,18 @@ public enum SwiftClassification {
         let baseSHA = manifestSHA(baseName, tree: base)
         let headSHA = manifestSHA(headName, tree: head)
         let manifests = try repository.contents(ofBlobs: [baseSHA, headSHA].compactMap(\.self))
-        func layout(_ sha: String?, name: String?, paths: [String]) -> SwiftPackageLayout {
+        func side(_ sha: String?, name: String?, paths: [String]) -> SwiftPackageSide {
             // A manifest that is not UTF-8 reads as empty text, which is not static (D19).
             let text = sha.flatMap { manifests[$0] }.map { String(bytes: $0, encoding: .utf8) ?? "" }
-            return SwiftPackageLayout.parse(manifest: text, paths: paths, manifestName: name ?? "Package.swift")
+            let manifestName = name ?? "Package.swift"
+            return SwiftPackageSide(
+                layout: SwiftPackageLayout.parse(manifest: text, paths: paths, manifestName: manifestName),
+                manifest: text,
+                manifestName: manifestName,
+                paths: paths
+            )
         }
-        return (layout(baseSHA, name: baseName, paths: basePaths), layout(headSHA, name: headName, paths: headPaths))
+        return (side(baseSHA, name: baseName, paths: basePaths), side(headSHA, name: headName, paths: headPaths))
     }
 
     /// IN-6: every path that differs between the two blob maps, with its class, module and

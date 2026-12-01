@@ -6,10 +6,13 @@ public struct SwiftRevisionAnalysis: Sendable {
     public struct Side: Sendable {
         public var snapshot: InventorySnapshot
         public var sources: [SourceFile]
+        /// The side's manifest, layout and paths (SW-8, SW-9).
+        public var package: SwiftPackageSide
 
-        public init(snapshot: InventorySnapshot, sources: [SourceFile]) {
+        public init(snapshot: InventorySnapshot, sources: [SourceFile], package: SwiftPackageSide) {
             self.snapshot = snapshot
             self.sources = sources
+            self.package = package
         }
 
         /// NO-3: failure sites for this side's runs.

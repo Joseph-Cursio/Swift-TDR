@@ -11,6 +11,12 @@ public struct ArmSettings: Hashable, Sendable {
     /// Where workspaces, homes and logs go; removed afterwards unless ``keepWorkspaces``.
     public var scratchRoot: String
     public var keepWorkspaces: Bool
+    /// EX-5: runs per repeated hybrid cell (`--repeat-hybrid`, default the same as ``repetitions``).
+    public var hybridRepetitions: Int
+    /// EX-4: repair rounds per test target (default 5).
+    public var repairRounds: Int
+    /// EX-2: `--hybrid-full` runs the hybrids on the whole test tree.
+    public var hybridFull: Bool
 
     public init(
         scratchRoot: String,
@@ -18,7 +24,10 @@ public struct ArmSettings: Hashable, Sendable {
         buildInactivity: Double = 900,
         repetitions: Int = 3,
         isolatedRerunLimit: Int = 100,
-        keepWorkspaces: Bool = false
+        keepWorkspaces: Bool = false,
+        hybridRepetitions: Int? = nil,
+        repairRounds: Int = 5,
+        hybridFull: Bool = false
     ) {
         self.watchdog = watchdog
         self.buildInactivity = buildInactivity
@@ -26,5 +35,8 @@ public struct ArmSettings: Hashable, Sendable {
         self.isolatedRerunLimit = isolatedRerunLimit
         self.scratchRoot = scratchRoot
         self.keepWorkspaces = keepWorkspaces
+        self.hybridRepetitions = hybridRepetitions ?? repetitions
+        self.repairRounds = repairRounds
+        self.hybridFull = hybridFull
     }
 }

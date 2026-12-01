@@ -96,4 +96,42 @@ struct GitExportTests {
         let util = try String(contentsOf: target.appendingPathComponent("deps/Util/Package.swift"), encoding: .utf8)
         #expect(util == "// util")
     }
+
+    @Test("SW-8: a path-limited export writes only the requested subtrees with fresh times and reports gitlinks")
+    func pathExport() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        try fixture.write("Sources/A.swift", "prod")
+        try fixture.write("Tests/T/B.swift", "test")
+        try fixture.write("Tests/Other/C.swift", "other")
+        try fixture.commit("tree")
+        let gitlink = "160000,\(String(repeating: "2", count: 40)),Tests/T/Sub"
+        try fixture.git("update-index", "--add", "--cacheinfo", gitlink)
+        let commit = try fixture.commitIndex("gitlink")
+        let target = FileManager.default.temporaryDirectory.appendingPathComponent("revid-paths-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: target) }
+        let before = Date().addingTimeInterval(-1)
+        let result = try fixture.repository.export(commit, to: target.path, paths: ["Tests/T"])
+        #expect(result.written == ["Tests/T/B.swift"])
+        #expect(result.gitlinks == ["Tests/T/Sub"])
+        #expect(!FileManager.default.fileExists(atPath: target.appendingPathComponent("Sources/A.swift").path))
+        #expect(!FileManager.default.fileExists(atPath: target.appendingPathComponent("Tests/Other/C.swift").path))
+        let written = target.appendingPathComponent("Tests/T/B.swift").path
+        let modified = try FileManager.default.attributesOfItem(atPath: written)[.modificationDate] as? Date
+        #expect((modified ?? .distantPast) >= before)
+    }
+
+    @Test("EX-3: gitlinks under given prefixes are listed without touching anything")
+    func gitlinks() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        try fixture.write("Tests/T/A.swift", "a")
+        try fixture.commit("tree")
+        let sha = String(repeating: "3", count: 40)
+        try fixture.git("update-index", "--add", "--cacheinfo", "160000,\(sha),Tests/T/Vendor")
+        try fixture.git("update-index", "--add", "--cacheinfo", "160000,\(sha),Deps/Other")
+        let commit = try fixture.commitIndex("links")
+        #expect(try fixture.repository.gitlinks(commit, under: ["Tests/T"]) == ["Tests/T/Vendor"])
+        #expect(try fixture.repository.gitlinks(commit, under: ["Sources"]).isEmpty)
+    }
 }

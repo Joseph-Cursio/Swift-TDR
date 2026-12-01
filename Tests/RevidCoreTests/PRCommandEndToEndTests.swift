@@ -4,7 +4,11 @@ import Testing
 
 /// EX-1, EX-5, EX-9, FI-10 on a real package: builds and runs both commits, so it takes about
 /// a minute and runs only with `REVID_E2E=1`.
-@Suite("revid pr end to end (REVID_E2E=1)", .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"))
+@Suite(
+    "revid pr end to end (REVID_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    .serialized
+)
 struct PRCommandEndToEndTests {
     static let manifest = """
         // swift-tools-version: 6.0
@@ -84,7 +88,8 @@ struct PRCommandEndToEndTests {
         #expect(rows.contains("CalcTests.CalcTests/adds() (repeated) unchanged PASS · · FAIL@A"))
         #expect(rows.contains("CalcTests.CalcTests/risky() (repeated) unchanged PASS · · CRASH"))
         #expect(rows.contains("CalcXCTests.CalcXCTests/testAdds (repeated) unchanged PASS · · FAIL@A"))
-        #expect(rows.contains("CalcTests/doubles() new — · · PASS"))
+        // The new test calls an API only head has: in R01 its file does not compile (EX-4).
+        #expect(rows.contains("CalcTests/doubles() new — DNC(unit) — PASS"))
         #expect(!run.stdout.contains(fixture.root.path))
         #expect(!run.stdout.contains("revid-arms/"))
         #expect(!run.stdout.contains("R11: R11:"))

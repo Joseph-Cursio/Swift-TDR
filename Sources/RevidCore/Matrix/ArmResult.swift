@@ -20,6 +20,15 @@ public struct ArmResult: Hashable, Sendable, Codable {
     public var unreproducedCrash: Bool
     /// Sorted.
     public var warnings: [String]
+    /// EX-2, EX-6: the selection this arm ran for a hybrid (a hybrid arm's own selection, or
+    /// the selection a pure arm ran for its hybrid partner).
+    public var selection: SelectionSummary?
+    /// A pure arm's results of its selection run, sorted; a hybrid arm's results are ``tests``.
+    public var selectionTests: [TestRunResult]
+    /// EX-4: what load-failure repair did.
+    public var repair: RepairReport?
+    /// EX-3: how a hybrid arm's workspace was made.
+    public var overlay: OverlaySummary?
 
     public init(
         arm: Arm,
@@ -32,7 +41,11 @@ public struct ArmResult: Hashable, Sendable, Codable {
         buildDiagnostics: [IssueEvidence] = [],
         isolatedReruns: Int = 0,
         unreproducedCrash: Bool = false,
-        warnings: [String] = []
+        warnings: [String] = [],
+        selection: SelectionSummary? = nil,
+        selectionTests: [TestRunResult] = [],
+        repair: RepairReport? = nil,
+        overlay: OverlaySummary? = nil
     ) {
         self.arm = arm
         self.status = status
@@ -45,5 +58,9 @@ public struct ArmResult: Hashable, Sendable, Codable {
         self.isolatedReruns = isolatedReruns
         self.unreproducedCrash = unreproducedCrash
         self.warnings = warnings.sorted()
+        self.selection = selection
+        self.selectionTests = selectionTests.sorted(by: TestRunResult.precedes)
+        self.repair = repair
+        self.overlay = overlay
     }
 }

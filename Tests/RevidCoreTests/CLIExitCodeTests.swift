@@ -184,17 +184,19 @@ struct CLIExitCodeTests {
         #expect(run.stdout.isEmpty)
     }
 
-    @Test("revid pr --tier 1 names the missing hybrid arms and exits 2")
-    func prHybridTierNotBuilt() throws {
+    @Test("revid pr refuses a tier outside 0–2 and fewer than one repair round, exit 2")
+    func prBadTierAndRounds() throws {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         try fixture.write("Package.swift", "let package = Package(name: \"P\", targets: [])")
         try fixture.commit("init")
-        let run = try CLIRun.revid([
-            "pr", "--package-path", fixture.root.path, "--base", "HEAD", "--head", "HEAD", "--tier", "1",
-        ])
-        #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
-        #expect(run.stderr.contains("hybrid arms R01 / R10, which are not built yet; pass --tier 0"))
+        let common = ["pr", "--package-path", fixture.root.path, "--base", "HEAD", "--head", "HEAD"]
+        let tier = try CLIRun.revid(common + ["--tier", "3"])
+        #expect(tier.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(tier.stderr.contains("--tier must be 0, 1 or 2"))
+        let rounds = try CLIRun.revid(common + ["--repair-rounds", "0"])
+        #expect(rounds.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(rounds.stderr.contains("--repair-rounds must be at least 1"))
     }
 
     @Test("revid clean exits 0 and says how many run directories it removed (NFR-7)")

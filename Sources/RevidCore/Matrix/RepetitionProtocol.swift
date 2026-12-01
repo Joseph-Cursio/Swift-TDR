@@ -6,10 +6,13 @@ public struct RepetitionProtocol: Hashable, Sendable, Codable {
     public var runs: Int
     /// Rows whose cells were repeated.
     public var repeatedRows: Int
+    /// Runs per repeated hybrid cell (`--repeat-hybrid`).
+    public var hybridRuns: Int
 
-    public init(runs: Int, repeatedRows: Int) {
+    public init(runs: Int, repeatedRows: Int, hybridRuns: Int? = nil) {
         self.runs = runs
         self.repeatedRows = repeatedRows
+        self.hybridRuns = hybridRuns ?? runs
     }
 
     /// EX-5's header line: "a test failing 10% of runs passes 3/3 about 73% of the time".

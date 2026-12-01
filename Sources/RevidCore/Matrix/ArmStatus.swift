@@ -1,11 +1,14 @@
 /// How far an arm got (RP-1's arm status).
 public enum ArmStatus: String, Hashable, Sendable, Codable {
-    /// Built, and its tests ran.
+    /// Built (after any compile repair, EX-4), and its tests ran.
     case ran
-    /// The build failed: every cell of the arm is DNC(target) (EX-4's repair is not built).
+    /// The production code did not build: every cell without a cell of its own is DNC(target).
     case buildFailed = "build-failed"
+    /// A hybrid arm that cannot be built for structural reasons (EX-3, SW-9): its cells are
+    /// HARNESS-INCOMPATIBLE with the status detail as the reason.
+    case harnessIncompatible = "harness-incompatible"
     /// The arm could not be built or read for a reason outside the code: its cells are INFRA.
     case infra
-    /// Not part of the tier that ran.
+    /// Not run: outside the tier, or skipped (the status detail says why).
     case notRun = "not-run"
 }

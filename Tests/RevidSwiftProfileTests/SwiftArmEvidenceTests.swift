@@ -68,7 +68,7 @@ struct SwiftArmEvidenceTests {
         let text = BuildDiagnostics.plain(log)
         let issues = BuildDiagnostics.errors(in: text, paths: PackagePaths(root: "/ws/pkg"))
         #expect(issues.map(\.message) == [
-            "cannot convert value [#Doc]",
+            "cannot convert value",
             "the package manifest at 'deps/Util/Package.swift' cannot be accessed",
         ])
         #expect(issues.first?.location == IssueLocation(path: "Sources/Lib/Lib.swift", line: 1, column: 30))

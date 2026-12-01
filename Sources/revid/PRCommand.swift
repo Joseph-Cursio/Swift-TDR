@@ -28,14 +28,26 @@ struct PRCommand: ParsableCommand {
     @Option(name: .long, help: "Root of the SwiftPM package.")
     var packagePath: String = "."
 
-    @Option(name: .long, help: "Arms to run: 0 = R00 + R11. Tiers 1 and 2 (the hybrid arms) are not built yet.")
-    var tier: Int = 0
+    @Option(
+        name: .long,
+        help: "Arms to run: 0 = R00 + R11; 1 adds R01 (new tests on old code); 2 adds R10 (old tests on new code)."
+    )
+    var tier: Int = 2
 
     @Option(name: .long, help: "Seconds a test run may print nothing before it is stopped (SW-20).")
     var watchdog: Double = 120
 
     @Option(name: .long, help: "Runs of each cell that flips, the first included (EX-5).")
     var `repeat`: Int = 3
+
+    @Option(name: .long, help: "Runs of each repeated hybrid cell (EX-5). Default: --repeat.")
+    var repeatHybrid: Int?
+
+    @Option(name: .long, help: "Compile-repair rounds per test target before it reads DNC(target) (EX-4).")
+    var repairRounds: Int = 5
+
+    @Flag(name: .long, help: "Run the hybrid arms on the whole test tree, not only the rows meaningful in them (EX-2).")
+    var hybridFull = false
 
     @Option(name: .long, help: "Output format: \(Format.allCases.map(\.rawValue).joined(separator: ", ")).")
     var format: Format = .text
@@ -56,8 +68,11 @@ struct PRCommand: ParsableCommand {
         guard watchdog > 0 else {
             throw ValidationError("--watchdog must be positive")
         }
-        guard `repeat` >= 1 else {
-            throw ValidationError("--repeat must be at least 1")
+        guard `repeat` >= 1, (repeatHybrid ?? 1) >= 1 else {
+            throw ValidationError("--repeat and --repeat-hybrid must be at least 1")
+        }
+        guard repairRounds >= 1 else {
+            throw ValidationError("--repair-rounds must be at least 1")
         }
     }
 
@@ -71,8 +86,6 @@ struct PRCommand: ParsableCommand {
             throw Self.usageError(error.description)
         } catch let error as InvalidRevisionError {
             throw Self.usageError(error.description)
-        } catch let error as UnsupportedTierError {
-            throw Self.usageError(error.localizedDescription)
         } catch let error as UnsupportedToolchainError {
             throw Self.usageError(error.localizedDescription)
         }
@@ -106,7 +119,10 @@ struct PRCommand: ParsableCommand {
             scratchRoot: CleanCommand.scratchRoot,
             watchdog: watchdog,
             repetitions: `repeat`,
-            keepWorkspaces: keepWorkspaces
+            keepWorkspaces: keepWorkspaces,
+            hybridRepetitions: repeatHybrid,
+            repairRounds: repairRounds,
+            hybridFull: hybridFull
         )
         if keepWorkspaces {
             FileHandle.standardError.write(Data("workspaces are kept under \(CleanCommand.scratchRoot)\n".utf8))

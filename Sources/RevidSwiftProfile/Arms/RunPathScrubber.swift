@@ -22,18 +22,25 @@ struct RunPathScrubber {
         scrubbed.statusDetail = arm.statusDetail.map(scrub)
         scrubbed.buildLog = arm.buildLog.map(scrub)
         scrubbed.buildDiagnostics = arm.buildDiagnostics.map(scrub)
-        scrubbed.tests = arm.tests.map { test in
+        let scrubResult = { (test: TestRunResult) -> TestRunResult in
             var result = test
             result.cell = test.cell.map(scrub)
             return result
         }
+        scrubbed.tests = arm.tests.map(scrubResult)
+        scrubbed.selectionTests = arm.selectionTests.map(scrubResult)
         scrubbed.warnings = arm.warnings.map(scrub)
         return scrubbed
     }
 
     func scrub(_ row: MatrixRow) -> MatrixRow {
         var scrubbed = row
-        scrubbed.cells = row.cells.map { ArmCell(arm: $0.arm, cell: scrub($0.cell)) }
+        scrubbed.cells = row.cells.map { armCell in
+            var cell = armCell
+            cell.cell = scrub(armCell.cell)
+            cell.fullRunCell = armCell.fullRunCell.map(scrub)
+            return cell
+        }
         return scrubbed
     }
 

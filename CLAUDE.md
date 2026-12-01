@@ -30,9 +30,9 @@ swift run revid inventory --package-path <pkg>
 swift run revid classify --package-path <pkg>             # base: merge-base of HEAD and the default branch
 swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D24)
 swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
-swift run revid pr --base <rev> --head <rev>                # Tier 0: builds and runs R00 + R11
+swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
 swift run revid clean                                       # removes leftover arm workspaces
-REVID_E2E=1 swift test --filter PRCommandEndToEndTests      # the ~1 min end-to-end run
+REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
 ```
 
 `classify` reads committed trees only (`git ls-tree` / `cat-file`, NFR-4). With the default
@@ -68,13 +68,16 @@ sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and 
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
 a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures.
 
-`revid pr` (Tier 0, E13–E23) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, a workspace per
-arm written by `GitRepository.export` (never the checkout), `SwiftArmRunner` (build, one Swift Testing
-and one `--parallel` XCTest invocation, EX-9 reruns by whole runner ID), then `MatrixBuilder` (RevidCore)
-and EX-5 repetition (each repeat one test alone); `MatrixRenderer` prints it, headline first. Every command
-runs under `SupervisedProcess`: its own session (`ProcessSession` kills descendants in other process groups
-and orphans), an activity watchdog (log, event stream, or the session's processes changing; `swift test`
-buffers its console), and `CleanupRegistry` for SIGINT/SIGTERM. Test processes get only
-`SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and UserDefaults; E15).
-Report paths under the run's scratch directory read `<run>` (`RunPathScrubber`). Hybrid arms (Tier 1/2)
-are not built: `--tier` defaults to 0.
+`revid pr` (E13–E33) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, then one `SwiftWorkspace` per
+production revision written by `GitRepository.export` (never the checkout). Each hosts its pure arm, then
+its hybrid: `OverlayPlan`/`HybridOverlay` swap the other revision's test and test-support roots in (SW-8),
+`ManifestDrift` gates targets whose declarations differ (static, SW-9), and `SwiftWorkspace.repair` empties
+files that do not compile (whole build, then `--target T` rounds; `SwiftBuildLogParser`, `DNCContextFinder`,
+EX-4). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invocation (a hybrid only its
+selection, which the pure partner reruns, EX-2/EX-6), with EX-9 reruns by whole runner ID; `MatrixBuilder`
+(RevidCore) applies FI-10 pairs per class and EX-5 repeat requests; `MatrixRenderer` prints it, headline
+first. Every command runs under `SupervisedProcess`: its own session (`ProcessSession` kills descendants in
+other process groups and orphans), an activity watchdog, and `CleanupRegistry` for SIGINT/SIGTERM. Test
+processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and
+UserDefaults; E15). Report paths under the run's scratch directory read `<run>` (`RunPathScrubber`).
+Build-log captures for the parser tests are in `Probes/HybridProbe/Captures/swift-6.4/`.

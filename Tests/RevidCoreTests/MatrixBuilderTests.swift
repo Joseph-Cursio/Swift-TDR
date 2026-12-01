@@ -131,7 +131,7 @@ struct MatrixBuilderTests {
         ])
         let gated = both.rows(for: Self.classification(rows))
         #expect(gated.allSatisfy { !$0.changesOutcome })
-        #expect(MatrixBuilder.rowsToRepeat(gated).isEmpty)
+        #expect(both.repeatRequests(gated).isEmpty)
 
         let oneRed = (0..<5).map { Self.result("t\($0)()", $0 < 1 ? .fail(site: .assertion) : .pass) }
         let fine = MatrixBuilder(tier: .zero, arms: [ArmResult(arm: .r00, status: .ran, tests: oneRed)])

@@ -35,6 +35,29 @@ enum SwiftTestFilter {
         return parts.count >= 3 && parts.suffix(2).allSatisfy { Int($0) != nil }
     }
 
+    /// The most bytes one joined pattern may have: well under ARG_MAX, which the environment
+    /// shares (M0 finding: a 1.2 MB argument list fails before `swift` runs).
+    static let batchLimit = 262_144
+
+    /// EX-2: per-test patterns joined into alternations of at most ``batchLimit`` bytes, in
+    /// sorted order: one `--filter` each. Each alternative keeps its own anchors. Never returns
+    /// an empty batch: an empty selection gives no batches, so nothing runs.
+    static func batches(_ patterns: [String], limit: Int = batchLimit) -> [String] {
+        var batches: [String] = []
+        var current = ""
+        for pattern in Array(Set(patterns)).sorted() {
+            if !current.isEmpty, current.utf8.count + 1 + pattern.utf8.count > limit {
+                batches.append(current)
+                current = ""
+            }
+            current += current.isEmpty ? pattern : "|" + pattern
+        }
+        if !current.isEmpty {
+            batches.append(current)
+        }
+        return batches
+    }
+
     private static func escape(_ text: String) -> String {
         NSRegularExpression.escapedPattern(for: text)
     }

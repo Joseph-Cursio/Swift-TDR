@@ -13,6 +13,8 @@ public struct MatrixRow: Hashable, Sendable, Codable {
     public var changesOutcome: Bool
     /// The row's cells were rerun in fresh processes (EX-5).
     public var repeated: Bool
+    /// EX-6: a pure cell's selection run and full run read different rule symbols.
+    public var selectionDependent: Bool
 
     public init(
         key: TestKey,
@@ -23,7 +25,8 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         file: String,
         cells: [ArmCell],
         changesOutcome: Bool = false,
-        repeated: Bool = false
+        repeated: Bool = false,
+        selectionDependent: Bool = false
     ) {
         self.key = key
         self.baseKey = baseKey
@@ -34,6 +37,7 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         self.cells = cells
         self.changesOutcome = changesOutcome
         self.repeated = repeated
+        self.selectionDependent = selectionDependent
     }
 
     /// The key the test has in `arm`'s test tree.
