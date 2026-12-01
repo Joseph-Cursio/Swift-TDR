@@ -25,7 +25,13 @@ public struct XCTestResultReader: Sendable {
     private var paths: PackagePaths
 
     public init(packageRoot: String?, locator: FailureSiteLocator?) {
-        self.paths = PackagePaths(root: packageRoot)
+        self.init(packageRoot: packageRoot, locator: locator, run: nil)
+    }
+
+    /// NFR-1, E89: `run` scrubs the run's scratch directory from a crash log before it is
+    /// bounded (NO-2).
+    init(packageRoot: String?, locator: FailureSiteLocator?, run: RunPathScrubber?) {
+        self.paths = PackagePaths(root: packageRoot, run: run)
         self.locator = locator
     }
 

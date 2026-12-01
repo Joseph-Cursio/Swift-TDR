@@ -22,6 +22,8 @@ struct SwiftArmRunner {
     let settings: ArmSettings
     let streamVersion: String
     let toolchainLine: String
+    /// NFR-1, E89: the run's scratch scrub, applied before a console is bounded (NO-2).
+    let scrubber: RunPathScrubber?
     private(set) var invocations = 0
 
     init(
@@ -31,7 +33,8 @@ struct SwiftArmRunner {
         workDirectory: String,
         settings: ArmSettings,
         streamVersion: String,
-        toolchainLine: String
+        toolchainLine: String,
+        scrubber: RunPathScrubber? = nil
     ) {
         self.arm = arm
         self.packageRoot = packageRoot
@@ -40,9 +43,10 @@ struct SwiftArmRunner {
         self.settings = settings
         self.streamVersion = streamVersion
         self.toolchainLine = toolchainLine
+        self.scrubber = scrubber
     }
 
-    var paths: PackagePaths { PackagePaths(root: packageRoot) }
+    var paths: PackagePaths { PackagePaths(root: packageRoot, run: scrubber) }
 
     func entries(_ framework: String) -> [InventoryEntry] {
         side.snapshot.entries.filter { $0.framework == framework }
@@ -183,7 +187,7 @@ struct SwiftArmRunner {
         var reading: RunReading?
         if let data = FileManager.default.contents(atPath: channel) {
             do {
-                reading = try XCTestResultReader(packageRoot: packageRoot, locator: side.locator)
+                reading = try XCTestResultReader(packageRoot: packageRoot, locator: side.locator, run: scrubber)
                     .read(xunit: data, console: console)
                 warnings += reading?.warnings ?? []
             } catch {

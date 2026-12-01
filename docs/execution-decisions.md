@@ -369,8 +369,10 @@ exists at one revision only (`target-missing`), its kind or call differs (`targe
 its root differs (`root`) or its root overlaps a production root (`overlay`); gating propagates
 to the test targets depending on a gated support target over both revisions' graphs, and to a
 support target all of whose test targets are gated (`support-declaration`). Package dependency requirements and production declarations do not
-gate. Departure from the PRD: `dump-package` is not run, so a non-static manifest gets no hybrid
-cells; the judged design proposed it as a fallback, deferred.
+gate. Departure from the PRD: `dump-package` is not run, so a non-static manifest that changed gets no
+hybrid cells (since E86 an unchanged one that reads no files sets no package-level reason, and its
+targets are gated on the convention layout); the judged design proposed it as a fallback,
+deferred.
 
 **E28. Compile repair in every arm (EX-4, SW-11, `SwiftWorkspace.repair`).** Round 1 is one
 `swift build --build-tests`. Then each test target in the repair scope (a pure arm: every test
@@ -536,7 +538,9 @@ change). A hunk's ID is `path:start-end` of its changed lines (post-image, or pr
 deletion, which is marked `(removed)` so it never equals a post-image span with the same
 numbers). Changed symbols are the innermost named
 declarations around changed lines on each side (SwiftSyntax): an init is named by its type,
-accessors by their property, a line between members by the type, file scope by nothing.
+accessors by their property, a line between members by the type, file scope by nothing; a line
+holding only comments or whitespace by nothing, unless a comment delimiter made an unchanged line
+code at one revision only (E87).
 
 **E45. `[static]` linkage (WL-1).** A test version's referenced names come from its body, its
 DNC context and the helpers it reaches by name, transitively, in its test target and SW-10
@@ -1237,3 +1241,121 @@ into UC-5a–d); any other unresolved
 reference is fixed where it is written. An entry that matches nothing is itself a violation, so a
 fixed reference takes its entry with it; the entry's own declaration names its ID without using it.
 `FR`, v0.1's prefix, is a retired family: any FR reference is unknown unless allowlisted.
+
+## Real-repository run (M0)
+
+`revid pr` was run on 20 merged PRs of ten public SwiftPM packages (apple/swift-algorithms,
+swift-argument-parser, swift-numerics, swift-system, swift-async-algorithms, swift-log,
+swift-http-types, swift-server/swift-service-lifecycle, pointfreeco/swift-custom-dump and
+swift-case-paths). Fourteen of the eighteen runs that reached the hybrids had R01 and R10 gated
+off by manifests that had not changed; each defect below was reproduced from the run's JSON and the
+code, and each fix has a fixture of the real-world shape (no test reads a clone). The runs, their
+cost and the M0 probe measurements are reported in `docs/m0-real-repo-run.md`.
+
+### Decisions
+
+**E84. Manifest selection follows SwiftPM's `findManifest` (D19, §12.8).** For Swift 6.4, SwiftPM
+reads `Package@swift-6.4.0.swift`, `Package@swift-6.4.swift` or `Package@swift-6.swift` (first found)
+without reading any tools version. Otherwise it takes the highest `Package@swift-<v>.swift` with
+v ≤ 6.4 and reads it only when its declared `swift-tools-version` is above `Package.swift`'s (a
+candidate named below 4.0, and a `Package.swift` with no specification, count as 3.1) or when
+`Package.swift`'s is unsupported (below 4.0 or above 6.4); otherwise, equal versions included, it
+reads `Package.swift`. swift-async-algorithms (`Package.swift` 6.2 beside `Package@swift-5.8.swift`)
+and swift-case-paths (6.0 beside 5.9) read `Package.swift` under Swift 6.4, and revid had read the
+older file, losing a test target. `ManifestToolsVersion` reads a specification as SwiftPM's
+`ToolsVersionParser` does: the first non-whitespace line, label in any case, `<major>.<minor>[.<patch>]`
+with optional `-`/`+` suffixes up to `;` or the line's end; below 5.4 only line feeds before it, one
+space after `//` and none after the label; if the first line is not a specification, the first
+well-formed later line counts when it declares 6.0 or later (below 6.0 is an error).
+`ManifestSelection.manifestName(among:text:)` reads the exact-key manifest, or `Package.swift` and the
+candidate (both sides in the one `cat-file --batch` call). Where SwiftPM stops with an error (a
+malformed specification in either file, or none in the candidate), the package does not load, and
+revid keeps the candidate. Among candidates of equal version (`5` and `5.0`) SwiftPM keeps whichever
+its directory listing gives last; revid takes the longer spelling, then the name. Amends D19's
+selection sentence.
+
+**E85. Settings loops and top-level appends keep a manifest static (D19).** Most Apple and SSWG
+manifests end with `for target in package.targets { … target.swiftSettings = settings }`, which
+cannot add, remove or re-root a target. `PackageCallFinder` accepts a `for x in <name>.targets` loop
+when `SettingsLoop` finds the loop variable used only as `x.swiftSettings`, `cSettings`,
+`cxxSettings` or `linkerSettings` (any use) or `x.type` / `x.name` only where they can only be read
+(`SettingsLoop.isRead`): a call or subscript argument without `&`, an interpolated value, a `switch`
+subject, an initializer value (`let t = x.type`, `if case .test = x.type`), an array element, or a
+sequence operand whose neighbouring operators are comparisons, `~=`, `&&`, `||`, `??`, `+` or a
+ternary (`=` or `+=` may stand on its left). Anywhere else (an assignment target, a tuple element
+such as `(x.name, y) = …`, a prefix, postfix or custom operator's operand, which may be `inout`, the
+receiver of a member access or call) the loop is not static; `#if` blocks in the body are not
+evaluated. A top-level `<name>.targets.append(<target call>)` or
+`append(contentsOf: [<target calls>])`, inside file-scope `#if` blocks or not (swift-argument-parser's
+`#if os(macOS)` examples; CL-6), adds its calls to the targets the reader checks like the `targets:`
+array; inside a function or a run-time `if` it stays not static, and a repeated name makes the
+manifest not static. The loop and the appends sit outside `Package(...)`, so a change to them is
+E27's "code outside Package(...)" and gates both hybrids. Amends D19's "loops" clause.
+
+**E86. An unchanged manifest that is not static gates per target (SW-9, EX-3; amends E27).** SW-9 gates a
+target whose declaration differs between the revisions; the same manifest text declares the same
+targets at both, read or not. When both selected manifests are byte-identical and neither names a
+file-reading API, which could make the targets follow the swapped tree (`FileReadFinder`: any use of
+`FileManager`, or a `contentsOf:` / `contentsOfFile:` argument of an initializer such as
+`String(contentsOf:)`, `Data.init(contentsOf:)` or `.init(contentsOfFile:)`; the same label on a
+method, `append(contentsOf:)` or `insert(contentsOf:at:)`, reads nothing), `ManifestDrift` sets no
+package-level reason and runs its per-target gates on the
+convention layout both sides share (`PackageTargets`), so a `Tests/<T>` directory at one revision
+only is still `target-missing`; reading the environment (`ProcessInfo`, `Context`) is the same for
+every arm of a run. The overlay swaps the convention test roots and every file under `Tests/`, and a
+`.revid.yml` support target (E59) is swapped too: under the fallback, production roots are the
+convention `<source dir>/<Name>` directories other than declared support ones, so a support root
+no longer reads as overlapping production. No manifest says which test targets depend on a declared
+support target, so every convention test target does, as in the classification (D19's convention,
+`conventionTestModules`): a gated one (`target-missing` when its directory exists at one revision only,
+`root` when the source directory changes) gates every test target `support-declaration`, and a repair
+exclusion in it requeues them all. A test-support target outside `Tests/` that is not
+declared stays at the production revision, consistent with the classification, which already calls
+its paths production; the header says so ("the manifest is not static but is the same at both
+revisions …"). The status detail says "package-level manifest difference (SW-9)" only for a
+difference: a changed manifest that is not static reads "the manifest is not static (D19) and changed,
+so its declarations cannot be compared", and an unchanged one reading files "manifest not comparable
+(SW-9): the manifest reads files, …" (`ManifestDrift.packageLevelDetail`).
+
+**E87. A trivia-only changed line maps to no symbol (CL-7, WL-1; amends E44).** A doc comment on a
+member sits outside the member's span, so editing it mapped to the enclosing type and linked every
+test naming the type (swift-argument-parser #933, swift-service-lifecycle #250, swift-http-types
+#155), while the same edit above a file-scope type mapped to nothing. `SwiftDeclarationIndex` now
+records the lines that hold part of a token in that revision's parse (every line of a multi-line
+string literal included; a line inside a block comment is not one). Symbols are computed per run of
+changes (`LineHunk.runs`, each `LineRun` placed on both sides): a changed line holding only comments
+or whitespace maps to nothing, and a run with no code line on either side maps nothing, so such a
+hunk stays in the hunk view, unlinked. A run with code on one side only maps the other side through
+its insertion point, so code replaced by a comment (`validate()` → `// validate()`), or a comment by
+code, maps on both sides as a pure deletion or insertion would. A comment delimiter can also change
+unchanged lines: `/*` and `*/` lines added around code, or removed from it, change no code line
+themselves, so every unchanged line that is code at one revision only maps on both sides to the
+innermost declaration holding it there, and counts for the hunks before and after it (both, when the
+delimiters fall in two hunks). A block comment's own lines, edited or added whole (a `/** … */` doc
+block), still map to nothing. `SwiftChangedSymbols.symbols(of:base:head:)` therefore takes a file's
+hunks together.
+
+**E88. A hybrid with nothing to run is not swapped in (EX-2, SW-8).** When no row is meaningful in a
+hybrid (a production-only PR: every row Unchanged), `enter` records the arm as ran with no tests and
+the detail "no row is meaningful in R01, so its test tree was not swapped in (EX-2)", without the
+swap, the repair build or an overlay summary; the partner's selection run then finds its own tree on
+disk and does not rebuild (swift-service-lifecycle #265 spent two extra incremental builds).
+
+**E89. SwiftPM's temporary paths are scrubbed (NFR-1).** A manifest that does not compile makes
+SwiftPM print `'<package>': Invalid manifest (compiled with: [...])`, the whole compile command with
+a fresh `TemporaryDirectory.XXXXXX` per run; two runs of swift-custom-dump #166 differed in 221 lines.
+`SwiftBuildLogParser` drops the `(compiled with: …)` part (the manifest's located errors carry the
+evidence), and `RunPathScrubber` rewrites SwiftPM's directory component, `/TemporaryDirectory.` plus
+the six letters or digits SwiftPM's `createTemporaryDirectory` draws, to `/TemporaryDirectory.<tmp>`
+in everything it scrubs. A name of another shape keeps its spelling: a helper file
+`TemporaryDirectory.swift`, `TemporaryDirectory.Helper.swift`, or an identifier such as
+`TemporaryDirectory.create()` (no `/` before it). Both scrubs, the run's `<run>` and this one, run
+before a log is bounded (NO-2's 4 KiB tail): `PackagePaths` carries the run's scrubber in
+`SwiftWorkspace`'s failure logs, `SwiftArmRunner`'s console and `XCTestResultReader`'s crash logs, so
+a cut never starts inside a per-run path and leaves a fragment no later scrub can match.
+
+Recorded, not changed: under the D19 convention fallback a non-Swift file under `Sources/<T>` (swift-system's
+manifest-excluded `CMakeLists.txt`) is production and gets an unlinked hunk, since a fallback cannot
+read `exclude:`; a head that does not build (R11 build-failed) has no run-level finding of its own,
+since §7.7 has no rule for it (only B1 for the base), so its rows are Indeterminate and the arm status
+says why.

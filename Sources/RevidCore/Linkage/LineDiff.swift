@@ -91,15 +91,20 @@ public enum LineDiff {
     }
 
     /// One run of changes as a hunk of its own.
-    private static func changeRun(_ run: ArraySlice<LineEdit>) -> LineHunk {
-        let deleted = run.filter { $0.kind == .delete }.map(\.oldLine)
-        let added = run.filter { $0.kind == .insert }.map(\.newLine)
-        let first = run[run.startIndex]
+    private static func changeRun(_ edits: ArraySlice<LineEdit>) -> LineHunk {
+        let first = edits[edits.startIndex]
+        let run = LineRun(
+            oldBefore: first.oldLine - 1,
+            newBefore: first.newLine - 1,
+            deletedCount: edits.count { $0.kind == .delete },
+            addedCount: edits.count { $0.kind == .insert }
+        )
         return LineHunk(
-            deletedLines: deleted.isEmpty ? [] : [LineSpan(start: deleted[0], end: deleted[deleted.count - 1])],
-            addedLines: added.isEmpty ? [] : [LineSpan(start: added[0], end: added[added.count - 1])],
-            oldInsertionPoints: deleted.isEmpty ? [first.oldLine - 1] : [],
-            newInsertionPoints: added.isEmpty ? [first.newLine - 1] : []
+            deletedLines: run.deleted.map { [$0] } ?? [],
+            addedLines: run.added.map { [$0] } ?? [],
+            oldInsertionPoints: run.deleted == nil ? [run.oldBefore] : [],
+            newInsertionPoints: run.added == nil ? [run.newBefore] : [],
+            runs: [run]
         )
     }
 

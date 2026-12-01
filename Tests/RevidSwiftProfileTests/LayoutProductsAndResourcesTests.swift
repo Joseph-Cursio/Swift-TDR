@@ -152,19 +152,7 @@ struct LayoutProductsAndResourcesTests {
 
     // MARK: - N5: version-specific manifests
 
-    @Test("N5: SwiftPM's pick for Swift 6.4: the highest Package@swift-<v>.swift with v <= 6.4, else Package.swift",
-          arguments: [
-              (["Package.swift"], "Package.swift"),
-              (["Package.swift", "Package@swift-5.9.swift", "Package@swift-6.0.swift"], "Package@swift-6.0.swift"),
-              (["Package.swift", "Package@swift-6.swift", "Package@swift-6.4.0.swift"], "Package@swift-6.4.0.swift"),
-              (["Package.swift", "Package@swift-6.4.1.swift", "Package@swift-7.swift"], "Package.swift"),
-              (["Package.swift", "Package@swift-6.3.swift", "Package@swift-6.10.swift"], "Package@swift-6.3.swift"),
-              (["Package.swift", "Package@swift-x.swift", "Package@swift-.swift"], "Package.swift"),
-              (["Package@swift-6.0.swift"], nil),
-          ])
-    func selection(files: [String], expected: String?) {
-        #expect(ManifestSelection.manifestName(among: files + ["Sources/Lib/Package@swift-5.swift"]) == expected)
-    }
+    // Which manifest file is read (N5, E84): ManifestSelectionTests.
 
     @Test("N5: the disclosure names the manifest file that was read")
     func disclosureNamesFile() {

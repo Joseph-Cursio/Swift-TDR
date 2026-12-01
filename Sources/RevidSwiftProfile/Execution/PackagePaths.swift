@@ -5,8 +5,12 @@ import Foundation
 struct PackagePaths: Sendable {
     /// The package root as the runner spells it, without a trailing slash; `nil` keeps paths.
     var root: String?
+    /// NFR-1, E89: the run's scratch scrub, applied by ``scrub(_:)`` after the root, so a log is
+    /// scrubbed before it is bounded (NO-2). `nil` still rewrites SwiftPM's temporary directories.
+    var run: RunPathScrubber?
 
-    init(root: String?) {
+    init(root: String?, run: RunPathScrubber? = nil) {
+        self.run = run
         var trimmed = root
         while let value = trimmed, value.count > 1, value.hasSuffix("/") {
             trimmed = String(value.dropLast())
@@ -26,16 +30,17 @@ struct PackagePaths: Sendable {
     }
 
     /// `text` with every `<root>/` removed, so a crash line or log names package paths
-    /// relative to the root (E10).
+    /// relative to the root (E10); then the run's scratch directory and SwiftPM's temporary
+    /// directories are scrubbed (``run``, E89), so ``CellResult/boundedLog(_:)`` never cuts
+    /// inside a per-run path.
     func scrub(_ text: String) -> String {
-        guard let root else {
-            return text
-        }
         var scrubbed = text
-        for spelling in Self.spellings(of: root).sorted(by: { $0.count > $1.count }) {
-            scrubbed = scrubbed.replacingOccurrences(of: spelling + "/", with: "")
+        if let root {
+            for spelling in Self.spellings(of: root).sorted(by: { $0.count > $1.count }) {
+                scrubbed = scrubbed.replacingOccurrences(of: spelling + "/", with: "")
+            }
         }
-        return scrubbed
+        return run.map { $0.scrub(scrubbed) } ?? RunPathScrubber.temporaryDirectories(in: scrubbed)
     }
 
     /// macOS reports `/tmp` and `/var` under `/private`; accept either spelling.

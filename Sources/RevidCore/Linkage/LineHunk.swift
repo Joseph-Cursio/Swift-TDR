@@ -11,18 +11,23 @@ public struct LineHunk: Hashable, Sendable {
     /// For each run of changes in the hunk that inserts nothing: how many new lines come before
     /// it. In order.
     public var newInsertionPoints: [Int]
+    /// E87: the hunk's runs of changes, placed on both sides, in order (empty when the hunk was
+    /// built without them).
+    public var runs: [LineRun]
 
     /// A hunk from its parts.
     public init(
         deletedLines: [LineSpan],
         addedLines: [LineSpan],
         oldInsertionPoints: [Int] = [],
-        newInsertionPoints: [Int] = []
+        newInsertionPoints: [Int] = [],
+        runs: [LineRun] = []
     ) {
         self.deletedLines = deletedLines
         self.addedLines = addedLines
         self.oldInsertionPoints = oldInsertionPoints
         self.newInsertionPoints = newInsertionPoints
+        self.runs = runs
     }
 
     /// The old lines from the first deleted to the last; `nil` for a pure insertion.
@@ -55,5 +60,6 @@ public struct LineHunk: Hashable, Sendable {
         addedLines += later.addedLines
         oldInsertionPoints += later.oldInsertionPoints
         newInsertionPoints += later.newInsertionPoints
+        runs += later.runs
     }
 }

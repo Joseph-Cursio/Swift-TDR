@@ -47,13 +47,23 @@ enum SwiftBuildLogParser {
                 guard message != summary, !noise.contains(where: message.contains) else {
                     continue
                 }
-                reading.unlocated.append(paths.scrub(message))
+                reading.unlocated.append(paths.scrub(withoutCompileCommand(message)))
             } else if line.contains(": error: "), !noise.contains(where: line.contains) {
                 // `<root>/Package.swift: Target-product: clang: error: …` and other prefixed errors.
                 reading.unlocated.append(paths.scrub(line))
             }
         }
         return reading
+    }
+
+    /// NFR-1, E89: SwiftPM's `'<package>': Invalid manifest (compiled with: [...])` names the
+    /// manifest compiler's whole command line, with a fresh temporary directory per run; the
+    /// command is left out, and the manifest's own located errors carry the evidence.
+    static func withoutCompileCommand(_ message: String) -> String {
+        guard let range = message.firstRange(of: /\s*\(compiled with: \[.*\]\)\s*$/) else {
+            return message
+        }
+        return String(message[..<range.lowerBound])
     }
 
     private static func append(_ error: BuildError, to reading: inout BuildLogReading, seen: inout Set<BuildError>) {

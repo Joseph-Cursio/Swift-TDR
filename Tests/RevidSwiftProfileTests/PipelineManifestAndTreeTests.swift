@@ -53,7 +53,8 @@ struct PipelineManifestAndTreeTests {
         let fixture = try PackageRepositoryFixture()
         defer { fixture.remove() }
         let target = #".testTarget(name: "FooTests", dependencies: ["Lib"], path: "UnitTests")"#
-        try fixture.write("Package.swift", RoundTwoPackage.staticManifest(target) + "\nfor t in package.targets {}\n")
+        let rooted = "\nfor t in package.targets { t.path = nil }\n"
+        try fixture.write("Package.swift", RoundTwoPackage.staticManifest(target) + rooted)
         try fixture.write("Sources/Lib/Lib.swift", "public let one = 1")
         try fixture.write("UnitTests/FooTests.swift", RoundTwoPackage.fooTests)
         let base = try fixture.commit("base")
@@ -135,6 +136,33 @@ struct PipelineManifestAndTreeTests {
         ])
         #expect(result.rows.map(\.key) == [TestKey(module: "FooTests", suitePath: ["FooTests"], name: "testA()")])
         #expect(result.disclosures.contains("targets read from Package@swift-6.0.swift without running it (D19)"))
+    }
+
+    @Test("E84: each side compares its own Package.swift and candidate tools versions")
+    func toolsVersionsPerSide() throws {
+        // swift-async-algorithms' shape: Package.swift declares a test target that the older
+        // Package@swift-5.8.swift lacks. At base Package.swift declares 5.7, so the candidate is
+        // read; at head it declares 6.2, so Package.swift is read.
+        let fixture = try PackageRepositoryFixture()
+        defer { fixture.remove() }
+        let foo = #".testTarget(name: "FooTests", dependencies: ["Lib"])"#
+        let both = foo + ",\n" + #".testTarget(name: "AsyncTests", dependencies: ["Lib"])"#
+        let older = "// swift-tools-version:5.8\n" + RoundTwoPackage.staticManifest(foo)
+        try fixture.write("Package@swift-5.8.swift", older)
+        try fixture.write("Package.swift", "// swift-tools-version:5.7\n" + RoundTwoPackage.staticManifest(both))
+        try fixture.write("Sources/Lib/Lib.swift", "public let one = 1")
+        try fixture.write("Tests/FooTests/FooTests.swift", RoundTwoPackage.fooTests)
+        let asyncTests = RoundTwoPackage.fooTests.replacingOccurrences(of: "FooTests", with: "AsyncTests")
+        try fixture.write("Tests/AsyncTests/AsyncTests.swift", asyncTests)
+        let base = try fixture.commit("base")
+        try fixture.write("Package.swift", "// swift-tools-version:6.2\n" + RoundTwoPackage.staticManifest(both))
+        let head = try fixture.commit("head")
+
+        let result = try Self.classify(fixture, base, head)
+        let asyncKey = TestKey(module: "AsyncTests", suitePath: ["AsyncTests"], name: "testA()")
+        #expect(result.rows.map(\.key).contains(asyncKey))
+        #expect(result.disclosures.contains("base: targets read from Package@swift-5.8.swift without running it (D19)"))
+        #expect(result.disclosures.contains("head: targets read from Package.swift without running it (D19)"))
     }
 
     @Test("N4: a fixture under a test target's .copy resource is not inventoried; its edit marks the target")

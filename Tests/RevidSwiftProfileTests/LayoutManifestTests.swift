@@ -241,7 +241,8 @@ struct LayoutManifestTests {
               #"let package = Package(name: "P", targets: [makeTarget("A")])"#,
               #"let package = Package(name: "P", targets: [.target(name: "A")] + extra)"#,
               "let package = Package(name: \"P\", targets: [.target(name: \"A\")])\npackage.targets.append(x)",
-              "let package = Package(name: \"P\", targets: [.target(name: \"A\")])\nfor t in package.targets {}",
+              "let package = Package(name: \"P\", targets: [.target(name: \"A\")])\n"
+                  + "for t in package.targets { t.path = \"B\" }",
               #"let a = Package(name: "A", targets: []); let b = Package(name: "B", targets: [])"#,
               #"let package = Package(name: "P", targets: [.target(name: "A"""#,
               "// no Package call at all",

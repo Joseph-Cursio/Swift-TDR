@@ -3,9 +3,13 @@ import RevidCore
 
 /// NFR-1: replaces the run's scratch directory (`$TMPDIR/revid-arms/<uuid>`, in either of
 /// macOS's spellings) with `<run>` in everything the report carries, so two runs of the same
-/// commits print the same bytes.
-struct RunPathScrubber {
+/// commits print the same bytes. E89: a SwiftPM temporary directory's random suffix
+/// (`TemporaryDirectory.1dGFzO`) reads `TemporaryDirectory.<tmp>` (``temporaryDirectories(in:)``).
+/// `PackagePaths` applies the same scrub before a log is bounded (NO-2), so a cut never leaves a
+/// per-run fragment.
+struct RunPathScrubber: Sendable {
     static let placeholder = "<run>"
+    static let temporaryPlaceholder = "TemporaryDirectory.<tmp>"
     private let spellings: [String]
 
     init(scratch: String) {
@@ -14,7 +18,21 @@ struct RunPathScrubber {
     }
 
     func scrub(_ text: String) -> String {
-        spellings.reduce(text) { $0.replacingOccurrences(of: $1, with: Self.placeholder) }
+        let scratchFree = spellings.reduce(text) { $0.replacingOccurrences(of: $1, with: Self.placeholder) }
+        return Self.temporaryDirectories(in: scratchFree)
+    }
+
+    /// E89: `text` with each SwiftPM temporary directory's random suffix replaced. SwiftPM's
+    /// `createTemporaryDirectory` names the directory `TemporaryDirectory.` plus six letters or
+    /// digits, so only a path component of that shape matches: a file `TemporaryDirectory.swift`
+    /// (five letters), `TemporaryDirectory.Helper.swift`, an identifier such as
+    /// `TemporaryDirectory.create()` or `MyTemporaryDirectory.cleanup` (no `/` before it) keep
+    /// their spelling.
+    static func temporaryDirectories(in text: String) -> String {
+        text.replacing(
+            /\/TemporaryDirectory\.[A-Za-z0-9]{6}(?![A-Za-z0-9_]|\.[A-Za-z0-9])/,
+            with: "/" + temporaryPlaceholder
+        )
     }
 
     func scrub(_ arm: ArmResult) -> ArmResult {

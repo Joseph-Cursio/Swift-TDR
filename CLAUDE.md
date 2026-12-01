@@ -63,8 +63,11 @@ filtered in `SupportItemReach`. `Revid.main()` maps
 ArgumentParser's usage exit (64) to 2; `--help` / `--version` still exit 0.
 
 Each revision's targets come from `SwiftPackageLayout.parse(manifest:paths:manifestName:)`, a
-SwiftSyntax read of the manifest `ManifestSelection` picks for Swift 6.4 (a
-`Package@swift-<version>.swift`, else `Package.swift`) that never runs it (D19, NFR-8); a
+SwiftSyntax read of the manifest `ManifestSelection` picks for Swift 6.4 (SwiftPM's `findManifest`:
+an exact `Package@swift-6.4.0/6.4/6.swift`, else the highest `Package@swift-<version>.swift` unless
+`Package.swift`'s supported tools version is at least its, read by `ManifestToolsVersion`, E84) that
+never runs it (D19, NFR-8); a settings-only `for target in package.targets` loop and a
+top-level `package.targets.append` stay static (`SettingsLoop`, E85); any other
 non-static manifest falls back to the SwiftPM convention with a header disclosure, and
 `SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
@@ -88,7 +91,8 @@ a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures.
 `revid pr` (E13–E33) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, then one `SwiftWorkspace` per
 production revision written by `GitRepository.export` (never the checkout). Each hosts its pure arm, then
 its hybrid: `OverlayPlan`/`HybridOverlay` swap the other revision's test and test-support roots in (SW-8),
-`ManifestDrift` gates targets whose declarations differ (static, SW-9), and `SwiftWorkspace.repair` empties
+`ManifestDrift` gates targets whose declarations differ (static, SW-9; an unchanged non-static manifest
+that reads no files gates per target on the convention layout, E86), and `SwiftWorkspace.repair` empties
 files that do not compile (whole build, then `--target T` rounds; `SwiftBuildLogParser`, `DNCContextFinder`,
 EX-4). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invocation (a hybrid only its
 selection, which the pure partner reruns, EX-2/EX-6), with EX-9 reruns by whole runner ID; `MatrixBuilder`
@@ -96,7 +100,8 @@ selection, which the pure partner reruns, EX-2/EX-6), with EX-9 reruns by whole 
 first. Every command runs under `SupervisedProcess`: its own session (`ProcessSession` kills descendants in
 other process groups and orphans), an activity watchdog, and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and
-UserDefaults; E15). Report paths under the run's scratch directory read `<run>` (`RunPathScrubber`).
+UserDefaults; E15). Report paths under the run's scratch directory read `<run>` and SwiftPM's
+`/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89); `PackagePaths` applies it before a log is bounded.
 A production revision with no committed `Package.resolved` resolves under EX-10's cutoff in its workspace
 (`CutoffResolution`, E81) before the first build, so its hybrid inherits the pins (SW-9).
 Build-log captures for the parser tests are in `Probes/HybridProbe/Captures/swift-6.4/`.

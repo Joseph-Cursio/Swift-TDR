@@ -1,22 +1,49 @@
 /// SW-9: which hybrid cells the two manifests allow. v1 never splices declarations: a
 /// difference gates the targets it can reach.
+///
+/// E86: a manifest that is not static but is the same text at both revisions declares the
+/// same targets at both, so it gates nothing at package level; its targets are compared on the
+/// convention layout both revisions share (``PackageTargets``), so a test directory present at
+/// one revision only is still `target-missing`, and a gated declared support target gates every
+/// convention test target. A manifest that reads files (``FileReadFinder``) may declare targets
+/// from the swapped tree, so every hybrid cell is gated even then.
 struct ManifestDrift: Hashable, Sendable {
     /// Reasons every hybrid cell is HARNESS-INCOMPATIBLE (package-level differences, or a
-    /// manifest whose targets cannot be read statically), sorted. Empty when none.
+    /// manifest whose targets cannot be compared), sorted. Empty when none.
     var packageLevel: [String]
+    /// The arms' status detail when ``packageLevel`` is not empty: "package-level manifest
+    /// difference" only for a difference.
+    var packageLevelDetail: String?
     /// Test and test-support targets whose hybrid cells are HARNESS-INCOMPATIBLE, with why.
     var gated: [String: String]
+    /// E86: the manifest is not static and the same at both revisions, so the targets were
+    /// compared on the convention layout.
+    var unreadButUnchanged = false
+
+    /// E86: the reason when a manifest that is not static changed.
+    static let changedDynamic = "the manifest is not static (D19) and changed, so its declarations cannot be compared"
+    /// E86: the reason when an unchanged manifest reads files.
+    static let readsFiles = "the manifest reads files, so its targets may follow the swapped tree (D19)"
 
     init(base: SwiftPackageSide, head: SwiftPackageSide) {
         packageLevel = []
         gated = [:]
         guard let baseText = base.manifest, let headText = head.manifest else {
-            packageLevel = ["a revision has no manifest"]
+            setPackageLevel(["a revision has no manifest"], difference: true)
             return
         }
         let (old, new) = (ManifestDigest(baseText), ManifestDigest(headText))
         guard old.isStatic, new.isStatic else {
-            packageLevel = ["the manifest is not static (D19), so the targets' roots are unknown"]
+            guard baseText == headText else {
+                setPackageLevel([Self.changedDynamic], difference: true)
+                return
+            }
+            guard !old.readsFiles else {
+                setPackageLevel([Self.readsFiles], difference: false)
+                return
+            }
+            unreadButUnchanged = true
+            gated = Self.targetGates(old: old, new: new, base: PackageTargets(base), head: PackageTargets(head))
             return
         }
         var reasons: [String] = []
@@ -28,11 +55,21 @@ struct ManifestDrift: Hashable, Sendable {
         if old.outside != new.outside {
             reasons.append("code outside Package(...)")
         }
-        packageLevel = reasons
         guard reasons.isEmpty else {
+            setPackageLevel(reasons, difference: true)
             return
         }
         gated = Self.targetGates(old: old, new: new, base: PackageTargets(base), head: PackageTargets(head))
+    }
+
+    /// Every hybrid cell is HARNESS-INCOMPATIBLE for `reasons`; `difference` says whether they
+    /// are differences between the manifests (SW-9) or a manifest revid cannot compare.
+    private mutating func setPackageLevel(_ reasons: [String], difference: Bool) {
+        packageLevel = reasons
+        let joined = reasons.joined(separator: ", ")
+        packageLevelDetail = difference
+            ? "package-level manifest difference (SW-9): " + joined
+            : "manifest not comparable (SW-9): " + joined
     }
 
     /// Per-target gates, then propagation along test-support edges of both revisions.

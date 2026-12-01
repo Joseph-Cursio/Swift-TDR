@@ -44,7 +44,7 @@ public enum SwiftMatrixPipeline {
         let baseBroken = pureBuilder.baseBroken(pureRows)
         runHybrids(pureRows, context: &context)
 
-        let scrubber = RunPathScrubber(scratch: scratch)
+        let scrubber = context.scrubber
         let tool = Self.header(request).versionLine
         let arms = comparability(request.tier.arms.compactMap { context.results[$0] }).map(scrubber.scrub)
             .map { keyed($0, analysis: analysis, tool: tool) }

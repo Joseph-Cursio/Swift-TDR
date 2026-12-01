@@ -20,12 +20,14 @@ extension SwiftMatrixPipeline {
             return
         }
         let drift = ManifestDrift(base: context.analysis.base.package, head: context.analysis.head.package)
-        if !drift.packageLevel.isEmpty {
-            let detail = "package-level manifest difference (SW-9): " + drift.packageLevel.joined(separator: ", ")
+        if let detail = drift.packageLevelDetail {
             for hybrid in hybrids {
                 context.results[hybrid] = ArmResult(arm: hybrid, status: .harnessIncompatible, statusDetail: detail)
             }
             return
+        }
+        if drift.unreadButUnchanged {
+            context.disclosures.append(Self.unchangedManifestDisclosure)
         }
         for hybrid in hybrids {
             enter(hybrid, rows: rows, gated: drift.gated, context: &context)
@@ -35,6 +37,11 @@ extension SwiftMatrixPipeline {
         }
     }
 
+    /// E86: the header line when a manifest that is not static is the same at both revisions.
+    static let unchangedManifestDisclosure = "the manifest is not static but is the same at both revisions, so no "
+        + "target declaration differs (SW-9); the hybrids swap the test roots found by SwiftPM convention, and "
+        + "test-support targets outside Tests/ stay at the production revision unless .revid.yml declares them (D19)"
+
     /// Swaps `hybrid`'s test tree into its production workspace, repairs and runs its selection.
     static func enter(_ hybrid: Arm, rows: [MatrixRow], gated: [String: String], context: inout ArmContext) {
         let production = hybrid.production
@@ -43,9 +50,7 @@ extension SwiftMatrixPipeline {
             return
         }
         guard pure.status == .ran else {
-            let status: ArmStatus = pure.status == .buildFailed ? .buildFailed : .infra
-            let detail = "\(pure.arm.rawValue) is \(pure.status.rawValue), and \(hybrid.rawValue) uses its workspace"
-            context.results[hybrid] = ArmResult(arm: hybrid, status: status, statusDetail: detail)
+            context.results[hybrid] = blocked(hybrid, by: pure)
             return
         }
         let testSide = context.analysis.side(hybrid.tests)
@@ -53,6 +58,7 @@ extension SwiftMatrixPipeline {
             production: context.analysis.side(production).package, tests: testSide.package, gated: gated
         )
         context.plans[hybrid] = plan
+        guard !skipSwap(hybrid, rows: rows, packageRoot: workspace.packageRoot, context: &context) else { return }
         guard !submoduleInOverlay(plan, context: context), swap(&workspace, to: hybrid, context: context) else {
             context.workspaces[production] = workspace
             context.results[hybrid] = ArmResult(
@@ -87,6 +93,34 @@ extension SwiftMatrixPipeline {
             warnings: phase.warnings, selection: summary(selection, hybrid: hybrid, context: context),
             repair: state.report, overlay: plan.summary
         )
+    }
+
+    /// A hybrid whose pure arm did not run: it shares that arm's workspace.
+    static func blocked(_ hybrid: Arm, by pure: ArmResult) -> ArmResult {
+        let status: ArmStatus = pure.status == .buildFailed ? .buildFailed : .infra
+        let detail = "\(pure.arm.rawValue) is \(pure.status.rawValue), and \(hybrid.rawValue) uses its workspace"
+        return ArmResult(arm: hybrid, status: status, statusDetail: detail)
+    }
+
+    /// E88: a hybrid with no row to run is recorded as ran with no tests; its tree is not swapped
+    /// in or built, so the partner's selection run finds its own tree on disk. `false` when some
+    /// row is meaningful in it.
+    static func skipSwap(_ hybrid: Arm, rows: [MatrixRow], packageRoot: String, context: inout ArmContext) -> Bool {
+        let hybridFull = context.request.settings.hybridFull
+        guard selectedRows(rows, hybrid: hybrid, preassigned: [], hybridFull: hybridFull).isEmpty else {
+            return false
+        }
+        let runner = runner(for: hybrid, packageRoot: packageRoot, context: context)
+        let selection = TestSelection(rowKeys: [], swiftTesting: [], xctest: [])
+        context.selections[hybrid] = selection
+        context.runners[hybrid] = runner
+        context.results[hybrid] = ArmResult(
+            arm: hybrid, status: .ran,
+            statusDetail: "no row is meaningful in \(hybrid.rawValue), so its test tree was not swapped in (EX-2)",
+            channels: runner.channels, fingerprint: runner.fingerprint(),
+            selection: summary(selection, hybrid: hybrid, context: context)
+        )
+        return true
     }
 
     /// EX-6: the pure partner runs the hybrid's selection, in its own test tree's state.

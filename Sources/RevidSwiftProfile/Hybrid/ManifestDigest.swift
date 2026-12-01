@@ -13,6 +13,8 @@ struct ManifestDigest: Hashable, Sendable {
     var toolsVersion: String
     /// The manifest is static (D19) and reads nothing but its own text.
     var isStatic: Bool
+    /// E86: the manifest names a file-reading API (``FileReadFinder``).
+    var readsFiles: Bool
     /// Compared `Package(...)` arguments by label, as token text.
     var packageArguments: [String: String]
     /// Each target call by name, canonical: `path:` left out (roots are compared from the
@@ -33,6 +35,7 @@ struct ManifestDigest: Hashable, Sendable {
             return nil
         }
         isStatic = ManifestReader.read(manifest) != nil && Self.dynamicIdentifiers.isDisjoint(with: identifiers)
+        readsFiles = FileReadFinder.readsFiles(tree)
         var arguments: [String: String] = [:]
         var calls: [String: String] = [:]
         for argument in call?.arguments ?? [] {

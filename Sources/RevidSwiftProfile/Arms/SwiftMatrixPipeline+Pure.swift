@@ -33,7 +33,8 @@ extension SwiftMatrixPipeline {
         let side = context.analysis.side(revision)
         var workspace = SwiftWorkspace(
             production: revision, workspaceRoot: workspaceRoot, packageRoot: packageRoot,
-            logDirectory: FilePath.join(context.scratch, revision.rawValue), settings: request.settings
+            logDirectory: FilePath.join(context.scratch, revision.rawValue), settings: request.settings,
+            scrubber: context.scrubber
         )
         let state = workspace.repair(RepairScope(PackageTargets(side.package)))
         workspace.states[revision] = state
@@ -65,7 +66,8 @@ extension SwiftMatrixPipeline {
             workDirectory: FilePath.join(context.scratch, arm.rawValue),
             settings: context.request.settings,
             streamVersion: context.streamVersion,
-            toolchainLine: context.toolchain
+            toolchainLine: context.toolchain,
+            scrubber: context.scrubber
         )
     }
 

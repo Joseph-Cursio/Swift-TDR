@@ -38,6 +38,10 @@ struct ArmContext {
         self.request = request
     }
 
+    /// NFR-1, E89: the run's scratch scrub. Workspaces and runners apply it before a log is
+    /// bounded; the pipeline applies it to every arm and row.
+    var scrubber: RunPathScrubber { RunPathScrubber(scratch: scratch) }
+
     func commit(_ revision: Revision) -> String {
         revision == .base ? request.selection.base : request.selection.head
     }

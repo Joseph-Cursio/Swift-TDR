@@ -31,14 +31,16 @@ enum SwiftProductionDiff {
         let isSwift = changed.path.hasSuffix(".swift")
         let baseIndex = isSwift ? base.map(SwiftDeclarationIndex.init(source:)) : nil
         let headIndex = isSwift ? head.map(SwiftDeclarationIndex.init(source:)) : nil
-        return LineDiff.hunks(edits).map { hunk in
+        let hunks = LineDiff.hunks(edits)
+        let symbols = SwiftChangedSymbols.symbols(of: hunks, base: baseIndex, head: headIndex)
+        return zip(hunks, symbols).map { hunk, symbols in
             ProductionHunk(
                 id: hunk.id(path: changed.path),
                 path: changed.path,
                 module: module,
                 change: changed.change,
                 spans: hunk.spans,
-                symbols: SwiftChangedSymbols.symbols(of: hunk, base: baseIndex, head: headIndex)
+                symbols: symbols
             )
         }
     }

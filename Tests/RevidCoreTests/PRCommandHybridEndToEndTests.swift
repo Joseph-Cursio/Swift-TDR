@@ -174,4 +174,57 @@ struct PRCommandHybridEndToEndTests {
         #expect(grouped.hasPrefix("indeterminate CalcTests/later() +5 more new — HARNESS-INCOMPATIBLE"))
         #expect(grouped.contains("×6 R01 HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9)"))
     }
+    @Test("E86: an unchanged manifest that is not static still gets hybrid cells; a new test tells old code from new")
+    func unchangedDynamicManifest() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        // swift-numerics' shape: a top-level constant used as exclude: makes the manifest not static.
+        let dynamic = Self.manifest()
+            .replacingOccurrences(of: "let package", with: "let excluded: [String] = []\nlet package")
+            .replacingOccurrences(of: ".target(name: \"Calc\")", with: ".target(name: \"Calc\", exclude: excluded)")
+        try fixture.write("Package.swift", dynamic)
+        try fixture.write("Sources/Calc/Calc.swift", Self.baseCode)
+        try fixture.write("Sources/CalcSupport/Fixtures.swift", "public func four() -> Int { 4 }\n")
+        try fixture.write("Tests/CalcTests/UsesHelper.swift", Self.usesHelper)
+        try fixture.write("Tests/CalcXCTests/CalcXCTests.swift", Self.xctests)
+        let base = try fixture.commit("base")
+        try fixture.write("Sources/Calc/Calc.swift", Self.headCode)
+        try fixture.write("Tests/CalcTests/Odd.swift", """
+            import Calc
+            import Testing
+
+            @Test func halvesOddUp() { #expect(Calc.half(3) == 2) }
+            """)
+        let head = try fixture.commit("head")
+
+        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        #expect(run.stdout.contains("Package.swift is not static"))
+        #expect(run.stdout.contains("the manifest is not static but is the same at both revisions"))
+        #expect(!run.stdout.contains("package-level manifest difference"))
+        #expect(Self.rows(run.stdout).contains {
+            $0.hasPrefix("expected CalcTests/halvesOddUp() (repeated) new — FAIL@A — PASS N1 Demonstrates change")
+        })
+    }
+
+    @Test("E88: with no row meaningful in a hybrid, its tree is not swapped in or built")
+    func emptySelectionSkipsSwap() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try Self.base(fixture)
+        let sameHalf = Self.headCode.replacingOccurrences(of: "(a + 1) / 2", with: "a / 2")
+        try fixture.write("Sources/Calc/Calc.swift", sameHalf)
+        let head = try fixture.commit("head")
+
+        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        #expect(run.stdout.contains(
+            "  R01: ran, 0 tests read (no row is meaningful in R01, so its test tree was not swapped in (EX-2))"
+        ))
+        #expect(run.stdout.contains(
+            "  R10: ran, 0 tests read (no row is meaningful in R10, so its test tree was not swapped in (EX-2))"
+        ))
+        #expect(!run.stdout.contains("swapped in: "))
+        #expect(!run.stdout.contains("repair round"))
+    }
 }

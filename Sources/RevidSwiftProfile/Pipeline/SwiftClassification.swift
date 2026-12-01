@@ -11,8 +11,10 @@ public enum SwiftClassification {
     /// Classifies every test in the package at `packagePrefix` between `base` and `head`.
     ///
     /// Each side's layout comes from a syntactic read of the manifest SwiftPM would select at
-    /// that side (``ManifestSelection``: a `Package@swift-<version>.swift` for Swift 6.4, else
-    /// `Package.swift`; D19). A changed path is classified with the head layout unless it was
+    /// that side (``ManifestSelection``: SwiftPM's pick for Swift 6.4, an exact-key
+    /// `Package@swift-6.4.0/6.4/6.swift`, else the highest `Package@swift-<version>.swift` when
+    /// its tools version is above `Package.swift`'s, else `Package.swift`; D19, E84).
+    /// A changed path is classified with the head layout unless it was
     /// deleted, then with the base layout. Both layouts' disclosures are appended to the
     /// result's (``layoutDisclosures(base:head:)``).
     ///
@@ -156,20 +158,27 @@ public enum SwiftClassification {
         }
         let basePaths = packagePaths(base)
         let headPaths = packagePaths(head)
-        let baseName = ManifestSelection.manifestName(among: basePaths)
-        let headName = ManifestSelection.manifestName(among: headPaths)
-        guard baseName != nil || headName != nil else {
+        guard basePaths.contains("Package.swift") || headPaths.contains("Package.swift") else {
             throw MissingManifestError(packagePrefix: prefix)
         }
         func manifestSHA(_ name: String?, tree: TreeListing) -> String? {
             name.flatMap { tree.blobs[prefix.isEmpty ? $0 : "\(prefix)/\($0)"] }
         }
+        // E84: each side's exact-key manifest, or `Package.swift` and the version-specific
+        // candidate, in one call; the pick compares the latter two's tools versions.
+        let candidates = ManifestSelection.manifestsToRead(among: basePaths).compactMap { manifestSHA($0, tree: base) }
+            + ManifestSelection.manifestsToRead(among: headPaths).compactMap { manifestSHA($0, tree: head) }
+        let manifests = try repository.contents(ofBlobs: candidates)
+        func manifestText(_ sha: String?) -> String? {
+            // A manifest that is not UTF-8 reads as empty text, which is not static (D19).
+            sha.flatMap { manifests[$0] }.map { String(bytes: $0, encoding: .utf8) ?? "" }
+        }
+        let baseName = ManifestSelection.manifestName(among: basePaths) { manifestText(manifestSHA($0, tree: base)) }
+        let headName = ManifestSelection.manifestName(among: headPaths) { manifestText(manifestSHA($0, tree: head)) }
         let baseSHA = manifestSHA(baseName, tree: base)
         let headSHA = manifestSHA(headName, tree: head)
-        let manifests = try repository.contents(ofBlobs: [baseSHA, headSHA].compactMap(\.self))
         func side(_ sha: String?, name: String?, paths: [String]) -> SwiftPackageSide {
-            // A manifest that is not UTF-8 reads as empty text, which is not static (D19).
-            let text = sha.flatMap { manifests[$0] }.map { String(bytes: $0, encoding: .utf8) ?? "" }
+            let text = manifestText(sha)
             let manifestName = name ?? "Package.swift"
             return SwiftPackageSide(
                 layout: SwiftPackageLayout.parse(

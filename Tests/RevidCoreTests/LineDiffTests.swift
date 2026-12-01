@@ -66,6 +66,11 @@ struct LineDiffTests {
         #expect(joined.count == 1)
         #expect(joined.first?.addedLines == [LineSpan(start: 1, end: 1), LineSpan(start: 8, end: 8)])
         #expect(joined.first?.id(path: "F.swift") == HunkID(path: "F.swift", start: 1, end: 8))
+        // E87: each run placed on both sides, so the unchanged lines between them pair up.
+        #expect(joined.first?.runs == [
+            LineRun(oldBefore: 0, newBefore: 0, deletedCount: 1, addedCount: 1),
+            LineRun(oldBefore: 7, newBefore: 7, deletedCount: 1, addedCount: 1),
+        ])
 
         var sevenApart = old
         sevenApart[0] = "changed 1"
@@ -83,12 +88,17 @@ struct LineDiffTests {
         #expect(insertion.postImage == LineSpan(start: 3, end: 4))
         #expect(insertion.oldInsertionPoints == [2])
         #expect(insertion.newInsertionPoints.isEmpty)
+        #expect(insertion.runs == [LineRun(oldBefore: 2, newBefore: 2, deletedCount: 0, addedCount: 2)])
+        #expect(insertion.runs.first?.added == LineSpan(start: 3, end: 4))
+        #expect(insertion.runs.first?.deleted == nil)
 
         let deleted = LineDiff.hunks(LineDiff.edits(old: ["a", "b", "c", "d"], new: ["a", "d"]))
         let deletion = try #require(deleted.first)
         #expect(deletion.id(path: "F.swift") == HunkID(path: "F.swift", start: 2, end: 3, removed: true))
         #expect(deletion.newInsertionPoints == [1])
         #expect(deletion.oldInsertionPoints.isEmpty)
+        #expect(deletion.runs.map(\.deleted) == [LineSpan(start: 2, end: 3)])
+        #expect(deletion.runs.map(\.newEnd) == [1])
     }
 
     private static func text(_ lines: [String]) -> String {

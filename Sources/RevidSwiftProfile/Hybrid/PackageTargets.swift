@@ -23,6 +23,9 @@ struct PackageTargets: Hashable, Sendable {
             }
             self.tests = found
             // CF-1 (E59): a declared support target is `<source dir>/<Name>`, the first that exists.
+            // E86: no manifest says which test targets depend on it, so every convention test
+            // target does, as in the classification (`SwiftPackageLayout.conventionTestModules`).
+            let everyTest = found.keys.sorted()
             var declared: [String: SwiftPackageTarget] = [:]
             for name in side.layout.declarations.testSupport {
                 let roots = LayoutBuilder.sourceDirectories.map { "\($0)/\(name)" }
@@ -30,11 +33,21 @@ struct PackageTargets: Hashable, Sendable {
                     continue
                 }
                 declared[name] = SwiftPackageTarget(
-                    name: name, kind: .testSupport, root: root, excluded: [], dependentTestModules: []
+                    name: name, kind: .testSupport, root: root, excluded: [], dependentTestModules: everyTest
                 )
             }
             self.support = declared
-            self.productionRoots = LayoutBuilder.sourceDirectories.sorted()
+            // E86: each convention target `<source dir>/<Name>` other than a declared support
+            // target, so a declared support root does not read as overlapping production.
+            let supportRoots = Set(declared.values.map(\.root))
+            let directories = Set(LayoutBuilder.sourceDirectories + LayoutBuilder.pluginDirectories)
+            let roots = side.paths.compactMap { path -> String? in
+                let parts = path.split(separator: "/", omittingEmptySubsequences: true)
+                guard parts.count > 2, directories.contains(String(parts[0])) else { return nil }
+                let root = "\(parts[0])/\(parts[1])"
+                return supportRoots.contains(root) ? nil : root
+            }
+            self.productionRoots = Set(roots).sorted()
             return
         }
         tests = Dictionary(targets.filter { $0.kind == .test }.map { ($0.name, $0) }) { first, _ in first }

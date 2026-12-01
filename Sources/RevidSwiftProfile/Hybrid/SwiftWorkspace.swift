@@ -15,6 +15,8 @@ struct SwiftWorkspace {
     /// Where build logs go.
     let logDirectory: String
     let settings: ArmSettings
+    /// NFR-1, E89: the run's scratch scrub, applied before a failure log is bounded (NO-2).
+    let scrubber: RunPathScrubber?
     /// Which revision's test tree is on disk.
     var testsOnDisk: Revision
     /// Repair state per test tree, once entered.
@@ -27,17 +29,19 @@ struct SwiftWorkspace {
         workspaceRoot: String,
         packageRoot: String,
         logDirectory: String,
-        settings: ArmSettings
+        settings: ArmSettings,
+        scrubber: RunPathScrubber? = nil
     ) {
         self.production = production
         self.workspaceRoot = workspaceRoot
         self.packageRoot = packageRoot
         self.logDirectory = logDirectory
         self.settings = settings
+        self.scrubber = scrubber
         self.testsOnDisk = production
     }
 
-    var paths: PackagePaths { PackagePaths(root: packageRoot) }
+    var paths: PackagePaths { PackagePaths(root: packageRoot, run: scrubber) }
 
     // MARK: - Builds
 

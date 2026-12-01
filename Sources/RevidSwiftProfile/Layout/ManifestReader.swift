@@ -11,7 +11,9 @@ import SwiftSyntax
 /// `exclude:`, and `dependencies:` entries that are string literals, `.target(name: "…")`,
 /// `.byName(name: "…")` or `.product(…)`, and `resources:` entries that are `.copy("…")` or
 /// `.process("…")` with a string literal. No `sources:` argument, no syntax errors, and no
-/// other reference to a package's `.targets` (such as `package.targets.append(…)`).
+/// other reference to a package's `.targets` (such as `package.targets.removeAll()`), except
+/// (E85) a settings loop (``SettingsLoop``) and a top-level `<package>.targets.append(…)` /
+/// `append(contentsOf: […])` whose targets pass the same checks; target names stay unique.
 ///
 /// `products:` is read too, for SW-10: each product's `targets:` string literals. Products
 /// are not static (`productTargets` is `nil`) when an entry is anything else, or when the
@@ -27,13 +29,16 @@ enum ManifestReader {
             return nil
         }
         var targets: [DeclaredTarget] = []
+        var expressions: [ExprSyntax] = []
         if let targetsArgument = call.arguments.first(where: { $0.label?.text == "targets" }) {
             guard let array = targetsArgument.expression.as(ArrayExprSyntax.self) else { return nil }
-            for element in array.elements {
-                guard let target = declaredTarget(element.expression) else { return nil }
-                targets.append(target)
-            }
+            expressions = array.elements.map(\.expression)
         }
+        for expression in expressions + finder.appendedTargets {
+            guard let target = declaredTarget(expression) else { return nil }
+            targets.append(target)
+        }
+        guard Set(targets.map(\.name)).count == targets.count else { return nil }
         let productsArgument = call.arguments.first { $0.label?.text == "products" }
         let products = finder.touchesProductsMember
             ? nil

@@ -68,7 +68,7 @@ collapsed, groups by cause, at most 50 entries), and the hunk view (`WHERE TO LO
 production hunk with the tests linked to it, their levels and their old → new cells). The table
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise
 the hunk view does, and the `lead:` line says why. The evidence and a provenance block follow.
-`--format json` writes a versioned document (`schema_version` 1.0) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.2) whose JSON Schema is
 [docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 `--format markdown` writes the PR comment: the headline, at most five suspicious-or-above
@@ -96,7 +96,9 @@ pinned:                      # extra variables set in every test process (EX-11)
 Command-line options win over the file, and the file over revid's defaults; the report's
 provenance shows where each value came from. Unknown keys are an error.
 Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
-Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E81 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint). The PRD's use cases
+Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E81 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint).
+The M0 real-repository run (20 PRs of ten packages, cost, the §12 [U] probe results, and the defects
+fixed as E84–E89): [docs/m0-real-repo-run.md](docs/m0-real-repo-run.md). The PRD's use cases
 (bug fix, refactor, behaviour change, suspicious PR) each run as a real PR in
 `REVID_E2E=1 swift test --filter UseCaseAcceptance`.
 

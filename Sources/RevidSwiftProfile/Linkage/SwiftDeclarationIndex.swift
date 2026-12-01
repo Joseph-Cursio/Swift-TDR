@@ -9,16 +9,45 @@ import SwiftSyntax
 struct SwiftDeclarationIndex: Hashable, Sendable {
     /// In source order.
     var declarations: [SwiftDeclaration]
-
-    init(declarations: [SwiftDeclaration]) {
-        self.declarations = declarations
-    }
+    /// E87: the lines holding part of a token (code, not only comments or whitespace, so a line
+    /// inside a block comment is not one).
+    var codeLines: Set<Int>
 
     init(source: String) {
         let tree = Parser.parse(source: source)
-        let visitor = SwiftDeclarationVisitor(converter: SourceLocationConverter(fileName: "", tree: tree))
+        let converter = SourceLocationConverter(fileName: "", tree: tree)
+        let visitor = SwiftDeclarationVisitor(converter: converter)
         visitor.walk(tree)
         declarations = visitor.declarations
+        var lines: Set<Int> = []
+        var openQuote: Int?
+        for token in tree.tokens(viewMode: .sourceAccurate) where token.trimmedLength.utf8Length > 0 {
+            let start = token.positionAfterSkippingLeadingTrivia
+            // The last byte of the token's text: a multi-line string segment ends with its newline.
+            let last = AbsolutePosition(utf8Offset: token.endPositionBeforeTrailingTrivia.utf8Offset - 1)
+            let first = converter.location(for: start).line
+            lines.formUnion(first...max(first, converter.location(for: last).line))
+            // Every line of a multi-line string literal is code, blank ones included.
+            if token.tokenKind == .multilineStringQuote {
+                if let opened = openQuote {
+                    lines.formUnion(opened...max(opened, first))
+                    openQuote = nil
+                } else {
+                    openQuote = first
+                }
+            }
+        }
+        codeLines = lines
+    }
+
+    /// E87: whether `line` holds only comments or whitespace.
+    func isTriviaOnly(_ line: Int) -> Bool {
+        !codeLines.contains(line)
+    }
+
+    /// E87: the lines of `span` that hold code, in order; none for `nil`.
+    func codeLines(in span: LineSpan?) -> [Int] {
+        span.map { ($0.start...$0.end).filter(codeLines.contains) } ?? []
     }
 
     /// E44: the innermost declarations whose span holds `line`. A line between members is

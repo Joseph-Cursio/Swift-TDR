@@ -276,11 +276,14 @@ rules (`.copy` / `.process` with a string literal; any other form is not static)
 `resource/snapshot` of that test target: never inventoried, but a change marks the target
 (D10). Excluded paths outside any test target are `other`.
 The manifest is the one SwiftPM would select for Swift 6.4 (the supported toolchain, §12.8):
-the highest `Package@swift-<version>.swift` with version ≤ 6.4, else `Package.swift`; the
+`Package@swift-6.4.0.swift`, `Package@swift-6.4.swift` or `Package@swift-6.swift` if present, else
+the highest `Package@swift-<version>.swift` with version ≤ 6.4 when its tools version is above
+`Package.swift`'s or `Package.swift`'s is unsupported (E84), else `Package.swift`; the
 disclosure names the file read. Both revisions' layout disclosures are shown; when they
 differ each is prefixed `base:` / `head:`. Anything not static (variables,
 loops, `sources:`, conditionals in the targets array) falls back to the convention for the
-whole package, with a disclosure. The base layout reads base paths; the head layout reads
+whole package, with a disclosure; a loop that only changes build settings and a top-level
+`package.targets.append` of static target calls are static (E85). The base layout reads base paths; the head layout reads
 head paths; a changed path is classified with the head layout unless it was deleted.
 
 **D20. Symlinks in the tree** (mode `120000`) are resolved within the same tree, relative to
