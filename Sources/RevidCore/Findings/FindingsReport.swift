@@ -14,8 +14,10 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var heldPassedOrSkipped: Int
     /// Neutral primaries other than U1 (U4, U9, M1, M2s).
     public var otherNeutral: Int
-    /// New or modified rows matching N1, M3, M5 or M10 (TQ-6, next increment).
+    /// New or modified rows in TQ-1's discriminate bucket (N1, M3, M5, M10), as TQ-6 counts them.
     public var discriminating: Int
+    /// TQ-6: which of the table and the hunk view leads, and why.
+    public var lead: LeadOrder
     public var testQuality: TestQualityBlock
     public var groups: [FindingGroup]
     public var runFindings: [RunFinding]
@@ -43,6 +45,7 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         heldPassedOrSkipped = headline.heldPassedOrSkipped
         otherNeutral = headline.otherNeutral
         discriminating = headline.discriminating
+        lead = LeadOrder(rows: [], baseBroken: headline.changed == nil)
         self.testQuality = testQuality
         self.groups = groups
         self.runFindings = runFindings

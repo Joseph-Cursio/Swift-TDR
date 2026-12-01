@@ -2,9 +2,8 @@ import Foundation
 @testable import RevidCore
 import Testing
 
-/// Appendix A, M1 variant: the headline, the test-quality block and the table of `ledger-pr42`
-/// (FI-10, TQ-1, TQ-4, RP-2, RP-3). The TQ-6 `lead:` line and the WL-4 hunk view are the next
-/// increment, so they are not part of this golden.
+/// Appendix A, M1 variant: the headline, the test-quality block, TQ-6's lead line, the table and
+/// WL-4's hunk view of `ledger-pr42` (FI-10, TQ-1, TQ-4, TQ-6, RP-2, RP-3, WL-4).
 @Suite("Appendix A ledger-pr42 (M1 variant)")
 struct LedgerGoldenTests {
     static func report() throws -> MatrixReport {
@@ -38,6 +37,7 @@ struct LedgerGoldenTests {
             "Test quality: new/modified tests: 1 of 4 discriminate (N1) · 2 pass on old code too (N3, M2) · "
                 + "1 no before-evidence (N2) · guarantees removed: 1 (X1r)",
             "              mutation: not run (test strength on changed lines unknown)",
+            "lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first",
         ])
     }
 
@@ -67,6 +67,36 @@ struct LedgerGoldenTests {
             "expected LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero() new · FAIL@A · PASS N1 Demonstrates "
                 + "change · unconfirmed (parallel) Money.swift:41-58 [static]",
         ])
+    }
+
+    @Test("The hunk view: A.1's hunks in its order, each with its symbol and its linked rows' behavior lines")
+    func hunkView() throws {
+        #expect(HunkViewRenderer.lines(try Self.report(), all: false) == [
+            "WHERE TO LOOK",
+            "Formatter.swift:88-95  formatAmount(_:)",
+            "  behavior  suspicious     U2 LedgerTests.FormatterTests/formatsZeroAmount()  PASS → FAIL@A  [static]",
+            "Money.swift:12-19  total(of:)",
+            "  behavior  suspicious     M2 LedgerTests.MoneyTests/totalOfEmptyIsZero()  PASS / PASS → PASS / PASS  "
+                + "[static]",
+            "Money.swift:41-58  rounded()",
+            "  behavior  suspicious     X1r LedgerTests.LegacyTests/testTruncatesNegative()  PASS → FAIL@A  [static]",
+            "            expected       N1 LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()  FAIL@A → PASS  "
+                + "[static]",
+            "Exchange.swift:1-30  convert(_:rate:)  (new file)",
+            "  behavior  uninformative  N2 LedgerTests.ExchangeTests/convertsWithRate(rate:)  DNC → PASS  [static]",
+            "Money.swift:102-110  formatted(locale:)",
+            "  behavior  no test row links it",
+        ])
+    }
+
+    @Test("TQ-6: the table leads, so the report reads headline, table, hunk view, provenance (RP-2, RP-3)")
+    func sectionOrder() throws {
+        // Whole lines only: the table's header row also ends in a WHERE TO LOOK column.
+        let lines = MatrixRenderer.text(try Self.report(), all: false).components(separatedBy: "\n")
+        let headings = lines.filter { ["Tests (215):", "WHERE TO LOOK", "Provenance:"].contains($0) }
+        #expect(headings == ["Tests (215):", "WHERE TO LOOK", "Provenance:"])
+        let blank = try #require(lines.firstIndex(of: ""))
+        #expect(lines[blank - 1].hasPrefix("lead: "))
     }
 
     @Test("The X1r finding links its replacement (FI-6)")

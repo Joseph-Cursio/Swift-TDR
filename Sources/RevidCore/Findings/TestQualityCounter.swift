@@ -7,12 +7,9 @@ public enum TestQualityCounter {
         var members: [TestQualityBucket: [MatrixRow]] = [:]
         var reasons: [TestQualityBucket: Set<String>] = [:]
         for row in population {
-            let bucketed = (row.verdict?.findings ?? [])
-                .compactMap { finding in bucket(of: finding.rule).map { (finding, $0) } }
-                .min { Finding.precedes($0.0, $1.0) }
-            if let (finding, bucket) = bucketed {
+            if let (rule, bucket) = bucketed(row) {
                 members[bucket, default: []].append(row)
-                reasons[bucket, default: []].insert(finding.rule.rawValue)
+                reasons[bucket, default: []].insert(rule.rawValue)
             } else {
                 members[.indeterminate, default: []].append(row)
                 let primary = row.verdict?.primary ?? .gate
@@ -28,6 +25,14 @@ public enum TestQualityCounter {
             )
         }
         return TestQualityBlock(population: population.count, buckets: buckets, removed: removed(rows))
+    }
+
+    /// TQ-1: the row's most severe matched bucketed rule and its bucket; `nil` when none matched.
+    static func bucketed(_ row: MatrixRow) -> (rule: RuleID, bucket: TestQualityBucket)? {
+        (row.verdict?.findings ?? [])
+            .compactMap { finding in bucket(of: finding.rule).map { (finding, $0) } }
+            .min { Finding.precedes($0.0, $1.0) }
+            .map { ($0.0.rule, $0.1) }
     }
 
     /// The bucket of `rule`, from TQ-1's lists.

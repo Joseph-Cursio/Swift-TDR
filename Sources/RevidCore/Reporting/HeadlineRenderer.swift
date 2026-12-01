@@ -1,5 +1,6 @@
 /// RP-2 items 1–5 after the findings engine (FI-10, E41, E49): B1, k with its breakdown by
-/// level, the level counts with held, the test-quality block and the run-level findings.
+/// level, the level counts with held, the test-quality block, the run-level findings and TQ-6's
+/// lead line.
 public enum HeadlineRenderer {
     /// RP-2: the headline lines, B1 first when the base is broken.
     public static func lines(_ findings: FindingsReport, baseBroken: String?) -> [String] {
@@ -16,6 +17,7 @@ public enum HeadlineRenderer {
         if !findings.runFindings.isEmpty {
             lines.append("Run: " + findings.runFindings.map(\.line).joined(separator: " · "))
         }
+        lines.append(findings.lead.line)
         return lines
     }
 

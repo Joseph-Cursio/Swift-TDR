@@ -615,3 +615,75 @@ shared one link set; subscripts never linked; an NFC → NFD edit gave no hunk; 
 Swift-specific; the deleted-test-target line was missing; and `revid pr` still said CL-7 and CL-8
 were not built.
 
+
+## Hunk view and lead order (WL-4, TQ-6)
+
+The fifth increment adds the hunk-centric view and the evidence-driven lead order to `revid pr`'s
+terminal report. Appendix A's golden now covers A.1's M1 variant in full, down to the hunk view.
+RP-4's Markdown comment and RP-5's schema are still to come; both will reuse the model below.
+
+### Decisions
+
+**E51. The hunk view (WL-4, RP-3).** `HunkView` builds one entry per CL-7 production hunk;
+`HunkViewRenderer` prints it under `WHERE TO LOOK`.
+- *Header:* the hunk's short path (RP-3's `ShortPath`) and lines, then its changed symbols'
+  display names: head side, else base side, deduplicated, at most three, then `+n more`.
+  `(new file)` or `(file deleted)` marks a whole-file change; a pure deletion keeps its
+  `(removed)` lines. In a modified file, a head symbol with no base symbol of the same name and
+  container reads `convert(_:rate:) (new function)`, after its kind (A.1's "(new function)"); a
+  renamed function therefore reads as new.
+- *Links:* a row links a hunk through WL-1's `[static]` or `[stack]` links (`RowVerdict.links`)
+  and through the hunks X3's diagnostics name (`[diagnostic]`). Links come from the row, not the
+  primary finding, so a gated row still shows under its hunks.
+- *Lines:* one `behavior` line per linked row: the level word (RP-9), the rule ID, the test, the
+  old code's cells → the new code's cells (R00/R01 → R10/R11, two arms a side joined by `/`, one
+  side named by arm, labels as in the table), and the link methods. A gated row reads its reason
+  instead of a rule and cells. Rows are in the table's order (`FindingTableRenderer.precedes`). The instrument label `behavior` is
+  there for TK-7's fixed instrument order from M2.
+- *Collapsing:* linked rows that collapse in the table (neutral, no annotation) are counted, not
+  listed (`n rows link it (--all lists them)`). An NZ-1 group's rows under one hunk show once
+  (`+n more`). More than 10 lines under one hunk are counted (`+n more linked rows (--all)`). A
+  hunk no row links reads `no test row links it`. `--all` lifts all three.
+- *Order and cap:* hunks go by the most severe linked primary level, neutral included, then by
+  hunk ID (TK-7's order); unlinked hunks come last. NZ-2's cap of 50 applies to hunks, with
+  `… n more hunks (--all)`.
+- *Empty states:* `static linkage not built (<reason>)`, or `no production hunks`. Without the
+  findings engine there is no section.
+
+**E52. Lead order (TQ-6, RP-3).** `LeadOrder` is computed by the findings engine and kept in
+`FindingsReport.lead`, so the JSON carries the decision.
+- *Discriminating* rows are new or modified rows in TQ-1's discriminate bucket (their most severe
+  matched bucketed rule is N1, M3, M5 or M10), the same population TQ-1's "1 of 4 discriminate"
+  counts. `FindingsReport.discriminating` now uses this definition too. *Flipped* rows are the
+  other rows counted in FI-10's k after the gate (E41).
+- The table leads when either count is non-zero:
+  `lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first`, with each list
+  holding distinct rules in table order. Otherwise the hunk view leads:
+  `lead: no discriminating or flipped tests: hunk view first`, or under B1
+  `lead: base broken (B1), no change of outcome counted: hunk view first`.
+- A gated row can still count in k (E41: an unnamed D cell elsewhere stops a more severe rule, and
+  E37's ceiling makes the primary the gate finding). Its rule is listed as `gated`, as TQ-1 lists
+  it, never by the internal `gate` ID.
+- The line ends the headline block (A.1). The two sections follow in that order, then the Evidence
+  block and the provenance.
+
+### Departures and questions for the PRD
+
+- A.1's behaviour lines are illustrative and differ from line to line ("(assertion looser)", "(3/3)",
+  rows joined by ` · `). E51 uses one line per row with the level word and the cells, and leaves
+  repetition counts and annotations to the table.
+- The B1 lead line is not in TQ-6; it states the deciding condition the way TQ-6 asks.
+- A.1's `Exchange.swift:1-30` reads `(new function)`. The golden models it as a whole new file, so
+  it reads `(new file)`; a new function in an existing file reads `(new function)`.
+- Should held rows that link a hunk `[static]` say more than a count? WL-3 needs held coverage
+  for that, so M1 counts them.
+
+### Review
+
+Three reviewers (spec, correctness, tests), each checked by an agent that tried to refute what it
+found, confirmed 6 of 7 findings; all are fixed. The behavioural one: the lead line printed the
+internal `gate` ID for a gated row counted in k. The header gained the `(new function)` marker.
+The rest were test gaps: the golden's section-order check matched the table's WHERE TO LOOK
+column, and nothing pinned row order under a hunk, the head-else-base header rule, deduplication,
+or the lead line's place after a `Run:` line. Two fixes were mutation-checked: putting each bug
+back makes its test fail.

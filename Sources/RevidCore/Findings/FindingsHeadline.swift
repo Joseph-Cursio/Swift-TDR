@@ -22,10 +22,7 @@ public struct FindingsHeadline: Hashable, Sendable {
         held = heldRows.count
         heldPassedOrSkipped = heldRows.count { lossy($0.framework) }
         otherNeutral = verdicts.count { $0.level == .neutral && $0.primary != .u01 }
-        discriminating = rows.count { row in
-            CrossRowAnalysis.isNewOrModified(row)
-                && (row.verdict?.findings ?? []).contains { RuleTableValidator.discriminators.contains($0.rule) }
-        }
+        discriminating = rows.count { LeadOrder.discriminatingRule($0) != nil }
         s4Excluded = verdicts.count { $0.annotations.contains(RowJudge.s4Excluded) }
     }
 }

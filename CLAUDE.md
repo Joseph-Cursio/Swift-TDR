@@ -97,6 +97,8 @@ which a test compares byte for byte. WL-1 linkage is `SwiftLinkage` (RevidSwiftP
 in-process Myers diff, SwiftSyntax changed symbols and referenced names, helper index, module
 reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks after the repeats and
 runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
-`FindingsProvenance` when `MatrixReport.findings` is set. `LedgerGoldenTests` holds Appendix A's
+`FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and
+`HunkViewRenderer` (E51); TQ-6's `LeadOrder` (E52) lives in `FindingsReport.lead` and decides whether
+the table or the hunk view prints first. `LedgerGoldenTests` holds Appendix A's
 M1-variant golden.
 

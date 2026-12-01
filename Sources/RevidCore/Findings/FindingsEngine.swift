@@ -37,6 +37,7 @@ public struct FindingsEngine: Sendable {
             }
             return true
         }
+        report.lead = LeadOrder(rows: judged, baseBroken: context.baseBroken != nil)
         report.tableFingerprint = String(ContentHash.sha256(RuleCatalogue.text(table)).prefix(12))
         return FindingsOutcome(rows: judged, report: report)
     }

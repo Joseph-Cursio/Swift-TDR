@@ -131,6 +131,15 @@ struct PRCommandFindingsEndToEndTests {
         #expect(row("parsesCode()").contains("N3 Does not discriminate no changed symbol referenced"))
         #expect(row("convertsDoubled()").contains("N2 New API covered"))
         #expect(row("roundsHalfAwayFromZero()").contains("N1 Demonstrates change"))
+        #expect(lines.contains("lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first"))
+        // WL-4: the hunk view follows the table, and the U2 row sits under Formatter's hunk.
+        let hunks = try #require(lines.firstIndex(of: "WHERE TO LOOK"))
+        #expect(try #require(lines.firstIndex { $0.hasPrefix("Tests (") }) < hunks)
+        let formatter = lines.dropFirst(hunks).first { $0.hasPrefix("Formatter.swift:2-2") }
+        #expect(formatter == "Formatter.swift:2-2 format(_:)")
+        let hunkView = Array(lines.dropFirst(hunks).prefix(14))
+        let formatsZero = "behavior suspicious U2 LedgerTests/formatsZero() (repeated) PASS → FAIL@A [static]"
+        #expect(hunkView.contains(formatsZero), "\(hunkView)")
         #expect(run.stdout.contains("· linkage: [static] by name"))
         #expect(run.stdout.contains("· rule table: sha256 "))
         #expect(!run.stdout.contains("revid-arms/"))
@@ -155,6 +164,11 @@ struct PRCommandFindingsEndToEndTests {
         #expect(lines.contains { $0.contains("/greenOnHead()") && $0.contains("R01 not run (tier 0)") })
         #expect(run.stdout.contains("disabled (new rows): N1, N1i, N2, N3: not evaluated at tier 0"))
         #expect(run.stdout.contains("C3 Test-only PR (neutral)"))
+        // TQ-6: no discriminating or flipped test, so the (empty) hunk view leads.
+        #expect(lines.contains("lead: no discriminating or flipped tests: hunk view first"))
+        let hunks = try #require(lines.firstIndex(of: "WHERE TO LOOK"))
+        #expect(lines[hunks + 1] == "no production hunks")
+        #expect(try #require(lines.firstIndex { $0.hasPrefix("Tests (") }) > hunks)
         let first = try CLIRun.revid(arguments + ["--format", "json"])
         let second = try CLIRun.revid(arguments + ["--format", "json"])
         #expect(first.stdout == second.stdout)

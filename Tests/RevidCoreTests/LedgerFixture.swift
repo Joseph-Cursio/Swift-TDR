@@ -9,6 +9,19 @@ enum LedgerFixture {
     static let total = HunkID(path: money, start: 12, end: 19)
     static let formatter = HunkID(path: "Sources/Ledger/Formatter.swift", start: 88, end: 95)
     static let exchange = HunkID(path: "Sources/Ledger/Exchange.swift", start: 1, end: 30)
+    /// A.1's C1a hunk: no row links it (M1 has no coverage, so it carries no finding).
+    static let formattedLocale = HunkID(path: money, start: 102, end: 110)
+
+    /// A.1's symbol for each hunk.
+    static let symbols: [HunkID: ChangedSymbol] = [
+        rounding: ChangedSymbol(name: "rounded", container: "Money", display: "rounded()", kind: "function"),
+        total: ChangedSymbol(name: "total", container: "Money", display: "total(of:)", kind: "function"),
+        formatter: ChangedSymbol(name: "formatAmount", container: nil, display: "formatAmount(_:)", kind: "function"),
+        exchange: ChangedSymbol(name: "convert", container: nil, display: "convert(_:rate:)", kind: "function"),
+        formattedLocale: ChangedSymbol(
+            name: "formatted", container: "Money", display: "formatted(locale:)", kind: "function"
+        ),
+    ]
 
     static func key(_ suite: String, _ name: String) -> TestKey {
         TestKey(module: "LedgerTests", suitePath: [suite], name: name)
@@ -64,12 +77,15 @@ enum LedgerFixture {
             truncates: [rounding], formats: [formatter], totalOfEmpty: [total], converts: [exchange],
             roundsNegative: [rounding],
         ]
-        let hunks = [rounding, total, formatter, exchange].map { id in
-            ProductionHunk(
+        let hunks = [rounding, total, formatter, exchange, formattedLocale].map { id in
+            let symbol = symbols[id].map { [$0] } ?? []
+            return ProductionHunk(
                 id: id, path: id.path, module: "Ledger", change: id == exchange ? .added : .modified,
                 spans: HunkSpans(
-                    preImage: LineSpan(start: id.start, end: id.end), postImage: LineSpan(start: id.start, end: id.end)
-                )
+                    preImage: id == exchange ? nil : LineSpan(start: id.start, end: id.end),
+                    postImage: LineSpan(start: id.start, end: id.end)
+                ),
+                symbols: HunkSymbols(base: id == exchange ? [] : symbol, head: symbol)
             )
         }
         return LinkageReport(

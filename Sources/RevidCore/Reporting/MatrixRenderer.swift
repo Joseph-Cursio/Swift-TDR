@@ -29,12 +29,17 @@ public enum MatrixRenderer {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    /// The report once the findings engine ran (RP-2, RP-3, E48, E49).
+    /// The report once the findings engine ran (RP-2, RP-3, E48, E49): the headline, then the
+    /// table and the hunk view in TQ-6's order (E52), the evidence and the provenance.
     static func findingsText(_ report: MatrixReport, findings: FindingsReport, all: Bool) -> String {
         var lines = HeadlineRenderer.lines(findings, baseBroken: report.headline.baseBroken)
-        lines.append("")
-        lines.append("Tests (\(report.rows.count)):")
-        lines += FindingTableRenderer.lines(report, all: all)
+        let table = ["Tests (\(report.rows.count)):"] + FindingTableRenderer.lines(report, all: all)
+        let hunks = HunkViewRenderer.lines(report, all: all)
+        let sections = findings.lead.view == .table ? [table, hunks] : [hunks, table]
+        for section in sections where !section.isEmpty {
+            lines.append("")
+            lines += section
+        }
         // Evidence follows the table: a group's lead row only, nothing past the NZ-2 cap.
         let evidence = evidenceLines(FindingTableRenderer.shown(report, all: all).entries.map(\.lead))
         if !evidence.isEmpty {
