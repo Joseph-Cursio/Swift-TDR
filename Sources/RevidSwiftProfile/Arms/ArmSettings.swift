@@ -1,0 +1,30 @@
+/// How `revid pr` runs arms (SW-20, SW-21, EX-5, EX-9).
+public struct ArmSettings: Hashable, Sendable {
+    /// SW-20: seconds a test run may print nothing before the watchdog fires (default 120).
+    public var watchdog: Double
+    /// Seconds a build may print nothing before it is stopped.
+    public var buildInactivity: Double
+    /// EX-5: runs per repeated cell, the first included (default 3).
+    public var repetitions: Int
+    /// EX-9: at most this many tests are rerun one per process; the rest read UNATTRIBUTED.
+    public var isolatedRerunLimit: Int
+    /// Where workspaces, homes and logs go; removed afterwards unless ``keepWorkspaces``.
+    public var scratchRoot: String
+    public var keepWorkspaces: Bool
+
+    public init(
+        scratchRoot: String,
+        watchdog: Double = 120,
+        buildInactivity: Double = 900,
+        repetitions: Int = 3,
+        isolatedRerunLimit: Int = 100,
+        keepWorkspaces: Bool = false
+    ) {
+        self.watchdog = watchdog
+        self.buildInactivity = buildInactivity
+        self.repetitions = repetitions
+        self.isolatedRerunLimit = isolatedRerunLimit
+        self.scratchRoot = scratchRoot
+        self.keepWorkspaces = keepWorkspaces
+    }
+}

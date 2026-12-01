@@ -174,4 +174,33 @@ struct CLIExitCodeTests {
         #expect(help.contains("Text only: list support-affected rows one by one, and unchanged rows too"))
         #expect(help.contains("JSON always lists every row"))
     }
+
+    @Test("revid pr: an unknown tier or a non-positive watchdog is a usage error", arguments: [
+        ["pr", "--tier", "3"], ["pr", "--watchdog", "0"], ["pr", "--repeat", "0"],
+    ])
+    func prUsageErrors(arguments: [String]) throws {
+        let run = try CLIRun.revid(arguments)
+        #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(run.stdout.isEmpty)
+    }
+
+    @Test("revid pr --tier 1 names the missing hybrid arms and exits 2")
+    func prHybridTierNotBuilt() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        try fixture.write("Package.swift", "let package = Package(name: \"P\", targets: [])")
+        try fixture.commit("init")
+        let run = try CLIRun.revid([
+            "pr", "--package-path", fixture.root.path, "--base", "HEAD", "--head", "HEAD", "--tier", "1",
+        ])
+        #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(run.stderr.contains("hybrid arms R01 / R10, which are not built yet; pass --tier 0"))
+    }
+
+    @Test("revid clean exits 0 and says how many run directories it removed (NFR-7)")
+    func clean() throws {
+        let run = try CLIRun.revid(["clean"])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        #expect(run.stdout.hasPrefix("removed "))
+    }
 }

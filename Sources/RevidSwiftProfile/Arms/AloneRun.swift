@@ -1,0 +1,22 @@
+import RevidCore
+
+/// What running one test alone in a fresh process showed (EX-9, EX-5).
+enum AloneRun {
+    /// The watchdog stopped the process: TIMEOUT.
+    case timedOut(CellResult)
+    /// The process died with the test running, or before it reported anything: CRASH.
+    case crashed(CellResult)
+    /// The process ended normally; the test's cell, when the channel had one.
+    case finished(CellResult?)
+
+    /// The cell this run gives the test: UNATTRIBUTED when a finished run did not report it.
+    var cell: CellResult {
+        switch self {
+        case .timedOut(let cell), .crashed(let cell):
+            cell
+
+        case .finished(let cell):
+            cell ?? CellResult(outcome: .unattributed)
+        }
+    }
+}

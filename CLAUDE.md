@@ -30,6 +30,9 @@ swift run revid inventory --package-path <pkg>
 swift run revid classify --package-path <pkg>             # base: merge-base of HEAD and the default branch
 swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D24)
 swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
+swift run revid pr --base <rev> --head <rev>                # Tier 0: builds and runs R00 + R11
+swift run revid clean                                       # removes leftover arm workspaces
+REVID_E2E=1 swift test --filter PRCommandEndToEndTests      # the ~1 min end-to-end run
 ```
 
 `classify` reads committed trees only (`git ls-tree` / `cat-file`, NFR-4). With the default
@@ -64,3 +67,14 @@ process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console 
 sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`.
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
 a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures.
+
+`revid pr` (Tier 0, E13–E23) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, a workspace per
+arm written by `GitRepository.export` (never the checkout), `SwiftArmRunner` (build, one Swift Testing
+and one `--parallel` XCTest invocation, EX-9 reruns by whole runner ID), then `MatrixBuilder` (RevidCore)
+and EX-5 repetition (each repeat one test alone); `MatrixRenderer` prints it, headline first. Every command
+runs under `SupervisedProcess`: its own session (`ProcessSession` kills descendants in other process groups
+and orphans), an activity watchdog (log, event stream, or the session's processes changing; `swift test`
+buffers its console), and `CleanupRegistry` for SIGINT/SIGTERM. Test processes get only
+`SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and UserDefaults; E15).
+Report paths under the run's scratch directory read `<run>` (`RunPathScrubber`). Hybrid arms (Tier 1/2)
+are not built: `--tier` defaults to 0.

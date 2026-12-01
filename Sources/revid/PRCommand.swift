@@ -1,0 +1,128 @@
+import ArgumentParser
+import Foundation
+import RevidCore
+import RevidSwiftProfile
+
+/// `revid pr`: the behavior matrix for one package between two commits (EX-1, RP-1–RP-3).
+///
+/// Each arm is built and run in a scratch workspace written from the commit, never in the
+/// checkout (NFR-4), and removed afterwards (NFR-7). Only Tier 0 (R00 + R11) is built so far.
+/// Exit codes (RP-8): 0 when the report was written, whatever it found; 2 for usage, git and
+/// configuration errors; 3 when an arm could not run (INFRA).
+struct PRCommand: ParsableCommand {
+    static let configuration = CommandConfiguration(
+        commandName: "pr",
+        abstract: "Build and run the tests at both commits and show how each test's outcome moved."
+    )
+
+    enum Format: String, ExpressibleByArgument, CaseIterable {
+        case text, json
+    }
+
+    @Option(name: .long, help: "Base revision. Default: merge-base of the head and the default branch (IN-1).")
+    var base: String?
+
+    @Option(name: .long, help: "Head revision. Default: HEAD, which needs a working tree without uncommitted changes.")
+    var head: String?
+
+    @Option(name: .long, help: "Root of the SwiftPM package.")
+    var packagePath: String = "."
+
+    @Option(name: .long, help: "Arms to run: 0 = R00 + R11. Tiers 1 and 2 (the hybrid arms) are not built yet.")
+    var tier: Int = 0
+
+    @Option(name: .long, help: "Seconds a test run may print nothing before it is stopped (SW-20).")
+    var watchdog: Double = 120
+
+    @Option(name: .long, help: "Runs of each cell that flips, the first included (EX-5).")
+    var `repeat`: Int = 3
+
+    @Option(name: .long, help: "Output format: \(Format.allCases.map(\.rawValue).joined(separator: ", ")).")
+    var format: Format = .text
+
+    @Flag(name: .long, help: "Text only: list held rows too (JSON always lists every row).")
+    var all = false
+
+    @Flag(name: .long, help: "Keep the arms' workspaces, logs and homes for inspection.")
+    var keepWorkspaces = false
+
+    func validate() throws {
+        for (option, value) in [("--base", base), ("--head", head)] where value?.isEmpty == true {
+            throw ValidationError("\(option) needs a revision; the value is empty")
+        }
+        guard Tier(rawValue: tier) != nil else {
+            throw ValidationError("--tier must be 0, 1 or 2")
+        }
+        guard watchdog > 0 else {
+            throw ValidationError("--watchdog must be positive")
+        }
+        guard `repeat` >= 1 else {
+            throw ValidationError("--repeat must be at least 1")
+        }
+    }
+
+    func run() throws {
+        let report: MatrixReport
+        do {
+            report = try makeReport()
+        } catch let error as GitError {
+            throw Self.usageError(error.description)
+        } catch let error as MissingManifestError {
+            throw Self.usageError(error.description)
+        } catch let error as InvalidRevisionError {
+            throw Self.usageError(error.description)
+        } catch let error as UnsupportedTierError {
+            throw Self.usageError(error.localizedDescription)
+        } catch let error as UnsupportedToolchainError {
+            throw Self.usageError(error.localizedDescription)
+        }
+
+        switch format {
+        case .text:
+            print(MatrixRenderer.text(report, all: all), terminator: "")
+
+        case .json:
+            print(String(bytes: try MatrixRenderer.json(report), encoding: .utf8) ?? "")
+        }
+        if report.arms.contains(where: { $0.status == .infra }) {
+            throw ExitCode(ExitStatus.partial.rawValue)
+        }
+    }
+
+    private func makeReport() throws -> MatrixReport {
+        let repository = try GitRepository.discover(containing: packagePath)
+        let prefix = try repository.relativePrefix(of: packagePath)
+        if head == nil {
+            let dirty = try repository.dirtyTrackedPaths()
+            if !dirty.isEmpty {
+                let message = "working tree has uncommitted changes (IN-3); "
+                    + "commit or stash them, or pass --head explicitly"
+                let lines = [message] + dirty.map { "  \($0)" }
+                throw Self.usageError(lines.joined(separator: "\n"))
+            }
+        }
+        let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
+        let settings = ArmSettings(
+            scratchRoot: CleanCommand.scratchRoot,
+            watchdog: watchdog,
+            repetitions: `repeat`,
+            keepWorkspaces: keepWorkspaces
+        )
+        if keepWorkspaces {
+            FileHandle.standardError.write(Data("workspaces are kept under \(CleanCommand.scratchRoot)\n".utf8))
+        }
+        return try SwiftMatrixPipeline.run(MatrixRequest(
+            repository: repository,
+            selection: selection,
+            packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
+            tier: Tier(rawValue: tier) ?? .zero,
+            settings: settings,
+            toolVersion: Revid.configuration.version
+        ))
+    }
+
+    private static func usageError(_ message: String) -> ExitCode {
+        FileHandle.standardError.write(Data("error: \(message)\n".utf8))
+        return ExitCode(ExitStatus.usageOrConfigError.rawValue)
+    }
+}

@@ -1,0 +1,41 @@
+import Foundation
+import RevidCore
+
+/// `swift test --filter` patterns that select exactly one test (verified on Swift 6.4).
+enum SwiftTestFilter {
+    /// Swift Testing matches its runner ID, `Module.Suite/Nested/name()/File.swift:l:c`. A test
+    /// whose runner ID is known (it came from a reading) is selected by the whole ID, anchored at
+    /// both ends, which tells apart same-named tests in different files (ID-3) and overloads in
+    /// one file. Otherwise the pattern ends at the name's closing parenthesis.
+    static func swiftTesting(_ test: PendingTest) -> String {
+        guard hasSourceLocation(test.runnerID) else {
+            return swiftTesting(test.key)
+        }
+        let components = test.runnerID.split(separator: "/", omittingEmptySubsequences: false)
+        return "^" + components.map { escape(String($0)) }.joined(separator: "/") + "$"
+    }
+
+    /// The prefix pattern for a key: every test with that module, suite path and name.
+    static func swiftTesting(_ key: TestKey) -> String {
+        let path = (key.suitePath + [key.name]).map(escape).joined(separator: "/")
+        return "^" + escape(key.module) + "\\." + path
+    }
+
+    /// XCTest matches `Module.Class/method`, anchored at both ends.
+    static func xctest(_ key: TestKey) -> String {
+        "^" + ([key.module] + key.suitePath).map(escape).joined(separator: "\\.") + "/" + escape(key.name) + "$"
+    }
+
+    /// Whether a Swift Testing runner ID ends with its `/File.swift:line:column` component.
+    static func hasSourceLocation(_ runnerID: String) -> Bool {
+        guard let last = runnerID.split(separator: "/").last else {
+            return false
+        }
+        let parts = last.split(separator: ":")
+        return parts.count >= 3 && parts.suffix(2).allSatisfy { Int($0) != nil }
+    }
+
+    private static func escape(_ text: String) -> String {
+        NSRegularExpression.escapedPattern(for: text)
+    }
+}

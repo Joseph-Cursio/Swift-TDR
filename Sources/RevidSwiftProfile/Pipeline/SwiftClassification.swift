@@ -31,6 +31,17 @@ public enum SwiftClassification {
         head: String,
         packagePrefix: String
     ) throws -> ClassificationResult {
+        try analyze(repository: repository, base: base, head: head, packagePrefix: packagePrefix).result
+    }
+
+    /// ``classify(repository:base:head:packagePrefix:)``, keeping each side's inventory and test
+    /// sources: running an arm needs them for failure sites (NO-3) and test selection.
+    public static func analyze(
+        repository: GitRepository,
+        base: String,
+        head: String,
+        packagePrefix: String
+    ) throws -> SwiftRevisionAnalysis {
         let prefix = ChangedPathDiff.normalisedPrefix(packagePrefix)
         let baseTree = try repository.tree(at: base, under: prefix)
         let headTree = try repository.tree(at: head, under: prefix)
@@ -60,15 +71,21 @@ public enum SwiftClassification {
             undecodablePaths: undecodable
         )
 
+        let baseSnapshot = SwiftTestInventory.snapshot(of: sources.base, layout: baseLayout)
+        let headSnapshot = SwiftTestInventory.snapshot(of: sources.head, layout: headLayout)
         var result = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
-            base: SwiftTestInventory.snapshot(of: sources.base, layout: baseLayout),
-            head: SwiftTestInventory.snapshot(of: sources.head, layout: headLayout),
+            base: baseSnapshot,
+            head: headSnapshot,
             changedPaths: paths
         )
         result.disclosures += layoutDisclosures(base: baseLayout.disclosures, head: headLayout.disclosures)
         result.warnings += treeWarnings(base: baseTree, head: headTree, packagePrefix: prefix)
         result.warnings += sources.warnings
-        return result
+        return SwiftRevisionAnalysis(
+            result: result,
+            base: SwiftRevisionAnalysis.Side(snapshot: baseSnapshot, sources: sources.base),
+            head: SwiftRevisionAnalysis.Side(snapshot: headSnapshot, sources: sources.head)
+        )
     }
 
     /// D19: each side's layout, read from the manifest SwiftPM would select at that side for

@@ -1,0 +1,40 @@
+/// Everything `revid pr` reports (RP-1, RP-2, RP-3), for the tier that ran.
+public struct MatrixReport: Hashable, Sendable, Codable {
+    public var header: ClassificationHeader
+    public var tier: Tier
+    public var headline: MatrixHeadline
+    /// Sorted by key (NFR-1).
+    public var rows: [MatrixRow]
+    public var arms: [ArmResult]
+    public var repetition: RepetitionProtocol
+    public var controls: [DeterminismControl]
+    /// The classification's changed paths (IN-6).
+    public var changedPaths: [ChangedPath]
+    /// RP-1 disclosure lines: the classification's, then the run's.
+    public var disclosures: [String]
+    public var warnings: [String]
+
+    public init(
+        header: ClassificationHeader,
+        tier: Tier,
+        headline: MatrixHeadline,
+        rows: [MatrixRow],
+        arms: [ArmResult],
+        repetition: RepetitionProtocol,
+        controls: [DeterminismControl],
+        changedPaths: [ChangedPath],
+        disclosures: [String],
+        warnings: [String]
+    ) {
+        self.header = header
+        self.tier = tier
+        self.headline = headline
+        self.rows = rows
+        self.arms = arms
+        self.repetition = repetition
+        self.controls = controls
+        self.changedPaths = changedPaths
+        self.disclosures = disclosures
+        self.warnings = warnings
+    }
+}

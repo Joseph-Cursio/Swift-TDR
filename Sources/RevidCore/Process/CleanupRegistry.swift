@@ -1,0 +1,114 @@
+import Foundation
+import Synchronization
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
+
+/// NFR-7, E13: what an interrupted run must remove: the sessions of running commands, scratch
+/// directories and whatever registered actions remove. On SIGINT or SIGTERM nothing new is
+/// spawned, every process of every registered session is killed, the directories are removed
+/// and the actions run before revid exits.
+public final class CleanupRegistry: Sendable {
+    public static let shared = CleanupRegistry()
+
+    private struct State {
+        var sessions: Set<pid_t> = []
+        var directories: Set<String> = []
+        var sources: [any DispatchSourceSignal] = []
+        var actions: [@Sendable () -> Void] = []
+        var cancelled = false
+    }
+
+    private let state = Mutex(State())
+
+    /// Runs `body`, which spawns a session leader, and registers its session, under the lock
+    /// an interrupt takes: a command is either never started or killed by the interrupt. Once
+    /// interrupted, the caller is parked until the handler exits, so the run cannot read the
+    /// refusal as a result and finish first.
+    func spawn(_ body: () throws -> pid_t) throws -> pid_t {
+        let pid = try state.withLock { state -> pid_t? in
+            guard !state.cancelled else {
+                return nil
+            }
+            let pid = try body()
+            state.sessions.insert(pid)
+            return pid
+        }
+        guard let pid else {
+            Self.park()
+        }
+        return pid
+    }
+
+    /// Parks the calling thread if an interrupt is under way, so revid exits with the
+    /// interrupt's status rather than finishing the run (call before printing a report).
+    public func waitIfInterrupted() {
+        if state.withLock({ $0.cancelled }) {
+            Self.park()
+        }
+    }
+
+    private static func park() -> Never {
+        while true {
+            Thread.sleep(forTimeInterval: 60)
+        }
+    }
+
+    func unregister(session: pid_t) {
+        state.withLock { _ = $0.sessions.remove(session) }
+    }
+
+    public func register(directory: String) {
+        state.withLock { _ = $0.directories.insert(directory) }
+    }
+
+    public func unregister(directory: String) {
+        state.withLock { _ = $0.directories.remove(directory) }
+    }
+
+    /// Adds work an interrupt does after removing the directories (SwiftPM's lock files, say).
+    public func register(onInterrupt action: @escaping @Sendable () -> Void) {
+        state.withLock { $0.actions.append(action) }
+    }
+
+    /// Installs the SIGINT / SIGTERM handlers once.
+    public func installSignalHandlers() {
+        state.withLock { state in
+            guard state.sources.isEmpty else { return }
+            for signalNumber in [SIGINT, SIGTERM] {
+                signal(signalNumber, SIG_IGN)
+                let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: .global())
+                source.setEventHandler { [weak self] in
+                    self?.interrupt(signal: signalNumber)
+                }
+                source.resume()
+                state.sources.append(source)
+            }
+        }
+    }
+
+    /// Refuses new commands, kills every registered session, removes every registered
+    /// directory and exits with 128 + the signal number. The directories are removed a second
+    /// time after a pause, for files the main thread wrote while the first pass ran.
+    private func interrupt(signal signalNumber: Int32) -> Never {
+        let (sessions, directories, actions) = state.withLock { state in
+            state.cancelled = true
+            return (state.sessions, state.directories, state.actions)
+        }
+        for leader in sessions {
+            ProcessSession(leader: leader).killMembers(sparingLeader: false)
+        }
+        for pass in 0..<2 {
+            if pass > 0 {
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+            for directory in directories {
+                try? FileManager.default.removeItem(atPath: directory)
+            }
+        }
+        actions.forEach { $0() }
+        exit(128 + signalNumber)
+    }
+}

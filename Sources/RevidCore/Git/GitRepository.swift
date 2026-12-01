@@ -247,6 +247,62 @@ public struct GitRepository: Hashable, Sendable {
         return SymlinkResolver(files: files, links: links)
     }
 
+    /// NFR-4: writes the tree of `commit` into `directory` (created if missing) without touching
+    /// the checkout or its index: `git read-tree` into a private index file beside `directory`,
+    /// then `git checkout-index` with `directory` as the prefix. Unlike `git archive`, this keeps
+    /// paths marked `export-ignore`, which a build may need.
+    ///
+    /// Paths that differ only in case are all written, the last one winning on a
+    /// case-insensitive file system, and reported. A submodule is written from its own
+    /// repository in the checkout (`<root>/<path>`) when that repository has the recorded
+    /// commit; otherwise it is left empty and reported (E13).
+    @discardableResult
+    public func export(_ commit: String, to directory: String) throws -> ExportReport {
+        try rejectOptionLike(commit, in: ["read-tree", commit])
+        try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
+        let trimmed = directory.hasSuffix("/") ? String(directory.dropLast()) : directory
+        let index = trimmed + ".revid-index"
+        defer { try? FileManager.default.removeItem(atPath: index) }
+        _ = try GitProcess.checked(["-C", root, "read-tree", "--end-of-options", commit], indexFile: index)
+        _ = try GitProcess.checked(
+            ["-C", root, "checkout-index", "--all", "--force", "--prefix=\(trimmed)/"], indexFile: index
+        )
+        let staged = try GitProcess.checked(["-C", root, "ls-files", "--stage", "-z"], indexFile: index)
+        var report = ExportReport()
+        var paths: [String] = []
+        for record in staged.split(separator: 0) {
+            guard let line = String(bytes: record, encoding: .utf8), let tab = line.firstIndex(of: "\t") else {
+                continue
+            }
+            let fields = line[..<tab].split(separator: " ")
+            let path = String(line[line.index(after: tab)...])
+            paths.append(path)
+            if fields.count == 3, fields[0] == "160000" {
+                try exportSubmodule(path: path, commit: String(fields[1]), into: trimmed, report: &report)
+            }
+        }
+        let collisions = Dictionary(grouping: paths) { $0.lowercased() }.values.filter { $0.count > 1 }
+        report.caseCollisions = (collisions.map { $0.sorted() } + report.caseCollisions).sorted { $0[0] < $1[0] }
+        return report
+    }
+
+    /// Writes the submodule at `path` from `<root>/<path>` when its repository has `commit`.
+    private func exportSubmodule(
+        path: String, commit: String, into directory: String, report: inout ExportReport
+    ) throws {
+        let repository = Self(root: URL(fileURLWithPath: root).appendingPathComponent(path).path)
+        let hasRepository = FileManager.default.fileExists(atPath: repository.root + "/.git")
+        guard hasRepository, (try? repository.commitExists(commit)) == true else {
+            report.missingSubmodules.append(path)
+            return
+        }
+        let nested = try repository.export(commit, to: directory + "/" + path)
+        report.caseCollisions += nested.caseCollisions.map { $0.map { path + "/" + $0 } }
+        report.missingSubmodules += nested.missingSubmodules.map { path + "/" + $0 }
+        report.writtenSubmodules.append(path)
+        report.writtenSubmodules += nested.writtenSubmodules.map { path + "/" + $0 }
+    }
+
     private func git(_ arguments: [String]) throws -> String {
         try GitProcess.line(["-C", root] + arguments)
     }

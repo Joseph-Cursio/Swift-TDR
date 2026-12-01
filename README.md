@@ -22,9 +22,29 @@ swift test
 swiftlint lint
 ```
 
+## Running the matrix (Tier 0)
+
+```bash
+swift run revid pr --package-path <pkg>               # base: merge-base of HEAD and the default branch
+swift run revid pr --base <rev> --head <rev> --all    # --all also lists held rows
+swift run revid clean                                 # removes what killed runs left; skips live runs
+```
+
+`revid pr` writes each commit's tree to a scratch workspace (the checkout is never touched),
+builds it, runs its Swift Testing and XCTest tests under pinned controls (deterministic hashing,
+UTC, POSIX locale, a fresh home per process; on macOS Foundation's temporary directory and
+UserDefaults are still shared) and a 120 s inactivity watchdog, reruns tests a crash or hang left
+without an outcome one per process (CRASH, TIMEOUT or UNATTRIBUTED), repeats each row whose
+outcome flipped alone in fresh processes, kills everything it started when it finishes or is
+interrupted, and prints "k of n tests change outcome between old and new
+code", the matrix, the evidence and a provenance block. Only Tier 0 (R00 = old code with old
+tests, R11 = new code with new tests) is built; the hybrid arms that show whether new tests tell
+old code from new come next. Exit codes: 0 report written, 2 usage or git error, 3 an arm could
+not run. Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E23.
+
 ## Reading a test run
 
-Running arms is not built yet; the readers that will consume each run are. A Swift Testing run
+The readers that consume each run: A Swift Testing run
 (`swift test --event-stream-output-path F --event-stream-version 6.4`) is read by
 `SwiftTestingStreamReader`, and an XCTest run (`swift test --parallel --xunit-output F`, plus
 its console) by `XCTestResultReader`. Each gives every test a §6.5 outcome with its evidence

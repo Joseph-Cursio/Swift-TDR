@@ -1,0 +1,28 @@
+import RevidCore
+
+/// What `revid pr` asks the pipeline for.
+public struct MatrixRequest: Sendable {
+    public var repository: GitRepository
+    public var selection: RevisionSelection
+    /// The package directory relative to the repository root; `""` for the root.
+    public var packagePrefix: String
+    public var tier: Tier
+    public var settings: ArmSettings
+    public var toolVersion: String
+
+    public init(
+        repository: GitRepository,
+        selection: RevisionSelection,
+        packagePrefix: String,
+        tier: Tier,
+        settings: ArmSettings,
+        toolVersion: String
+    ) {
+        self.repository = repository
+        self.selection = selection
+        self.packagePrefix = packagePrefix
+        self.tier = tier
+        self.settings = settings
+        self.toolVersion = toolVersion
+    }
+}

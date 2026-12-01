@@ -24,12 +24,19 @@ enum GitProcess {
     ]
 
     /// Runs git and returns its output whatever the exit status.
-    static func run(_ arguments: [String], standardInput: URL? = nil) throws -> GitOutput {
+    static func run(
+        _ arguments: [String],
+        standardInput: URL? = nil,
+        indexFile: String? = nil
+    ) throws -> GitOutput {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         // `core.fsmonitor=false`: a configured fsmonitor hook is a program git would run.
         process.arguments = ["git", "-c", "core.fsmonitor=false"] + arguments
-        process.environment = environment()
+        var environment = environment()
+        // A private index file, never the repository's own (NFR-4).
+        environment["GIT_INDEX_FILE"] = indexFile
+        process.environment = environment
 
         let stderrURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("revid-git-stderr-\(UUID().uuidString)")
@@ -62,8 +69,8 @@ enum GitProcess {
     }
 
     /// Runs git and returns standard output; a non-zero exit throws ``GitError``.
-    static func checked(_ arguments: [String], standardInput: URL? = nil) throws -> Data {
-        let output = try run(arguments, standardInput: standardInput)
+    static func checked(_ arguments: [String], standardInput: URL? = nil, indexFile: String? = nil) throws -> Data {
+        let output = try run(arguments, standardInput: standardInput, indexFile: indexFile)
         guard output.exitStatus == 0 else {
             throw GitError(command: arguments, exitStatus: output.exitStatus, stderr: output.stderr)
         }

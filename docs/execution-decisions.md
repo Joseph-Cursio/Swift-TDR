@@ -170,3 +170,124 @@ per-user temp directory in console captures with `$TMPDIR`. Reruns differ in tim
 durations and the order of parallel events, not in outcomes. The probe package is
 not part of the root package; the tests read its sources (for the inventory and setup spans)
 and its captures.
+
+## Tier 0: running R00 and R11 (`revid pr`)
+
+The second increment runs the pure arms and joins them with the classification (EX-1 at
+`--tier 0`, EX-5, EX-9, EX-10, EX-11, EX-12, EX-13, NFR-4, NFR-5, NFR-7, SW-20, SW-21).
+
+| Area | Built | Deferred |
+|---|---|---|
+| Arms | R00 and R11, each in a workspace written from its commit | R01 / R10 overlays (SW-8, SW-9), Tier 1 / 2 |
+| Build | `swift build --build-tests`; a failure makes every cell of the arm DNC(target) | Compile repair (EX-4, SW-11) |
+| Runs | Swift Testing and XCTest as separate invocations, the watchdog, EX-9 reruns | EX-7 confirmation (P1), the coverage arm |
+| Matrix | Cells per class (§6.6), FI-10's count for Tier 0, held, B1, EX-5 repetition | The §7.7 rules, levels and where-to-look |
+| Report | Headline, matrix, evidence, provenance (RP-1–RP-3 subset), JSON | Hunk view (WL-4), test-quality block (TQ-1) |
+
+**E13. Workspaces are written, not checked out (NFR-4).** Each arm's workspace is the commit's
+whole tree written by `git read-tree` into a private index file beside the workspace (never
+inside it, so a committed file of any name is written as is) and `git checkout-index --force
+--prefix` (`GitRepository.export`): the checkout, its index and its worktree list are never
+touched. `git archive` is not used because it drops `export-ignore` paths a build may need.
+Paths that differ only in case are all written, the last winning on a case-insensitive file
+system, and the header names them. A submodule is written from its own repository in the
+checkout when that repository has the recorded commit; otherwise it is left empty, the header
+says so, and a failed build of that arm reads INFRA, not build-failed, since the failure says
+nothing of the revision. Workspaces live under `$TMPDIR/revid-arms/<run>/<arm>/`; the run
+directory holds an `owner.pid`. They are removed after the run and on SIGINT / SIGTERM
+(`CleanupRegistry`), together with the lock files SwiftPM writes for them in the system
+temporary directory; `revid clean` removes what a killed run left and skips runs whose owner is
+a running revid (NFR-7). `--keep-workspaces` keeps them for inspection.
+
+**E14. Two invocations per arm (EX-12).** Swift Testing runs with `--disable-xctest` and the
+event stream; XCTest runs with `--parallel --disable-swift-testing` and xUnit, in every arm, so
+XCTest cells always come from one process per test. Each runs only when the arm's inventory has
+tests of that framework.
+
+**E15. Every test process gets the pinned controls and nothing else (EX-11, NFR-5).** The
+environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
+revid's own, `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`, `LC_ALL=en_US_POSIX`, and a new `HOME`,
+`CFFIXED_USER_HOME` and `TMPDIR` for every process, reruns included. Nothing else is passed, so
+no credential reaches a test. The build runs with revid's environment: it needs the developer's
+package caches and credentials, and it is not a test run. **Not isolated on macOS:**
+Foundation's temporary directory comes from `confstr(_CS_DARWIN_USER_TEMP_DIR)`, not `TMPDIR`,
+and `UserDefaults` suites go through `cfprefsd` to the developer's own `~/Library/Preferences`
+whatever `CFFIXED_USER_HOME` says. State a test writes there carries over between arms and runs
+and stays on the machine; the header's control line says so. Isolating them needs a sandbox
+profile or another user, which is not built. `AppleLocale` is not pinned (its mechanism is a
+§12.6 **[U]**); the fingerprint records it as a test process reads it (`defaults read -g`), or
+that it is not set, beside `LC_ALL`, since `Locale.current` follows it, not `LC_ALL`.
+
+**E16. Supervision: a session per command, and an activity watchdog (SW-20, EX-9, NFR-7).**
+Every command revid runs is spawned as the leader of a new session (`POSIX_SPAWN_SETSID`).
+SwiftPM gives each test process a process group of its own, and a test's background child is
+reparented to launchd when its parent exits, but both stay in the session, so the session is
+what revid kills (`ProcessSession`, found with `ps` and `getsid`). The watchdog fires after
+`--watchdog` seconds (default 120) with no activity. `swift test` buffers its console when it
+writes to a file, so the console alone is not activity. Activity is any of: the log grows, the
+event-stream file grows (SwiftPM writes it as tests end), or the session's set of processes
+changes (each `--parallel` XCTest test is a process, and a build starts compiler jobs). On
+timeout the watchdog kills the command's descendants, not the command, so SwiftPM survives to
+write the results of what ran. Descendants that start after that are killed as they appear, and
+the whole session is killed after a 30 s grace period. Members whose parent left the session (a
+test's `sleep &`) are killed as they are found, since they hold SwiftPM's output pipe open. When
+the command exits, whatever is left in its session is killed. On SIGINT / SIGTERM nothing new is
+spawned, every registered session is killed, the directories and lock files are removed, and
+revid exits 128 + the signal. The main thread is parked from then on, so it cannot read a
+refused spawn as a result and finish first.
+
+**E17. EX-9 reruns.** Swift Testing tests a dead or stopped process left unresolved are rerun one
+per process, selected by their whole runner ID (`^Module.Suite/name()/File.swift:l:c$`), so a
+same-named test in another file (ID-3) or an overload in the same file is not run with it. The
+process dies → CRASH; the watchdog stops it → TIMEOUT. The others are then run together once
+more in one process, the arm's own process model, and get that run's outcome; what is still
+unresolved is UNATTRIBUTED. So a trapping test is CRASH and its neighbours get real outcomes
+(EX-9's acceptance). A process that crashed while no test crashed alone is CR1, disclosed in the
+header. An XCTest test the watchdog stopped (it reads "ended without a test result"), or every
+XCTest test when the run produced no xUnit file, is rerun alone the same way; a process that
+fails before reporting the test (a constructor that aborts, say) is CRASH for both frameworks.
+At most 100 tests are rerun alone; the rest are UNATTRIBUTED with a warning.
+
+**E18. Cells per class (§6.6).** At Tier 0 a row has an R00 cell when its class is not New and
+an R11 cell when it is neither Dropped nor Silenced; a missing test reads `—` (ABSENT), a cell
+the class does not use and R01 / R10 read `·`. A test the inventory has and the run does not
+report reads NOT-RUN. A run result is joined to its row by module, suite path and name, and by
+file when the key carries ID-3's tie-breaker. When several results still match (overloads in
+one file share a key) and their outcomes differ, the cell is INFRA naming the collision rather
+than one of them picked.
+
+**E19. Tier 0's change outcomes (FI-10).** Only Unchanged rows compare R00 with R11: every other
+class's pair of cells includes R01 or R10, so at Tier 0 it never counts. A row counts when both
+cells are determinate (P or R) and differ; n counts every row; held counts Unchanged and
+Support-affected rows that passed on both sides, and those read from XCTest, whose channel
+cannot tell a pass from a skip, are counted as "passed-or-skipped" in the held line. With no
+rules built, k is not broken down by level, and the header says R01 and R10 did not run.
+
+**E20. EX-5 at Tier 0.** Rows that change outcome are rerun in both arms `--repeat − 1` more
+times (default 3 runs). Each repeat runs one test alone in a fresh process, selected as in E17,
+so one row's crash cannot take another row's repeat with it, and a crash or timeout counts as a
+red run. A cell whose repeats read a different rule symbol (P vs R) becomes FLAKY(red/runs),
+which never counts (§6.7); repeats without a behavioural outcome are left out. The header states
+the protocol as run and the detection power, or that nothing was rerun with `--repeat 1`.
+
+**E21. Broken base and comparability.** B1 (EX-13): the base does not build, or more than 20% of
+its R00 cells that ran are red; the headline says so first, no row changes outcome (each is
+Indeterminate(base broken): `changesOutcome` is false in the JSON), and nothing is repeated.
+EX-10: arms whose fingerprints (OS, architecture, toolchain, locale, time zone, pinned variables)
+differ are not compared: the later arm's cells read INFRA and revid exits 3 (RP-8's partial).
+The channels are recorded per arm and may differ (an arm without XCTest tests runs one channel).
+A revision without a committed `Package.resolved` resolves to the newest allowed versions, and
+the header says EX-10's date cutoff is not built.
+
+**E22. `--tier` defaults to 0 for now.** EX-1's default is Tier 2, but its arms are not built;
+`--tier 1` and `--tier 2` exit 2 naming them. The default moves to 2 when they land.
+
+**E23. Report layout and stable bytes (RP-1–RP-3, NO-2, NFR-1).** The terminal prints the
+headline first; the versions, commits and package open the provenance block at the end (RP-2).
+The table's columns are test, class, R00, R01, R10, R11 (RP-3). The fingerprint is printed once
+when the arms agree, else per arm, and the channels per arm. A failed build's evidence is its
+diagnostics, read from the whole log (the 4 KiB tail is mostly a frontend command line), with
+ANSI colours and terminal links removed; they are the DNC cells' issues and the first five are
+shown under the arm's status. Every path under the run's scratch directory reads `<run>/…` in
+details, logs and evidence, so two runs of the same commits print the same JSON. A line
+SwiftPM or a test writes with a timestamp still differs between runs, as E11's logs do.
