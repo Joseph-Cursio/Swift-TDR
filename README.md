@@ -29,6 +29,7 @@ swift run revid pr --package-path <pkg>               # base: merge-base of HEAD
 swift run revid pr --base <rev> --head <rev> --all    # --all also lists held rows
 swift run revid pr --tier 0                           # only R00 and R11 (what CI already shows)
 swift run revid rules                                 # the §7.7 rule table (docs/rules.md)
+swift run revid schema                                # the JSON Schema of revid pr --format json
 swift run revid clean                                 # removes what killed runs left; skips live runs
 ```
 
@@ -59,8 +60,11 @@ collapsed, groups by cause, at most 50 entries), and the hunk view (`WHERE TO LO
 production hunk with the tests linked to it, their levels and their old → new cells). The table
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise
 the hunk view does, and the `lead:` line says why. The evidence and a provenance block follow.
+`--format json` writes a versioned document (`schema_version` 1.0) whose JSON Schema is
+[docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
+Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Exit codes: 0 report written, 2 usage or git error, 3 an arm could not run. Decisions:
-[docs/execution-decisions.md](docs/execution-decisions.md) E13–E52.
+[docs/execution-decisions.md](docs/execution-decisions.md) E13–E55.
 
 ## Reading a test run
 

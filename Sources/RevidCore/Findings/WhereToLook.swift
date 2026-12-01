@@ -13,6 +13,12 @@ public enum WhereToLook: Hashable, Sendable, Codable {
     /// Static linkage did not run.
     case linkageNotBuilt
 
+    /// The kinds RP-5's document writes (E53), in declaration order.
+    public static let kinds = [
+        "hunk", "diagnostic-hunk", "support-file", "no-changed-symbol-referenced",
+        "diagnostics-name-no-changed-symbol", "linkage-not-built",
+    ]
+
     /// The entry as the report prints it; `shortPath` shortens a hunk's path.
     public func text(shortPath: (String) -> String) -> String {
         switch self {

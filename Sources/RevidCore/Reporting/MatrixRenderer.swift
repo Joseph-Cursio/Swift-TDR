@@ -51,11 +51,10 @@ public enum MatrixRenderer {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    /// The whole report as JSON, keys sorted (NFR-1): every row, every cell's evidence.
+    /// RP-5: the report as the versioned JSON document (``PRReportDocument``, E53), keys sorted
+    /// (NFR-1): every row, every cell's evidence.
     public static func json(_ report: MatrixReport) throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        return try encoder.encode(report)
+        try PRReportDocument(report).json()
     }
 
     /// RP-2 items 1, 2 and 4.

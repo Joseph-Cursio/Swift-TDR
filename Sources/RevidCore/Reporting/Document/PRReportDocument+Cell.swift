@@ -1,0 +1,42 @@
+public extension PRReportDocument {
+    /// One cell (§6.5): its outcome, the label the table prints, and its NO-2 evidence.
+    struct Cell: Hashable, Sendable, Encodable {
+        public var outcome: Outcome
+        /// `FAIL@A`, `DNC(unit)`, `FLAKY(2/3)`: the outcome's §6.5 label.
+        public var label: String
+        /// EX-6: `full`, or `selection` for a hybrid cell run on its selection only.
+        public var run: CellRun
+        public var provenance: Provenance
+        public var issues: [IssueEvidence]
+        public var log: String?
+        /// EX-6: the pure partner's full-run cell when it differs from its selection rerun.
+        public var fullRun: FullRunCell?
+
+        init(_ armCell: ArmCell) {
+            outcome = armCell.cell.outcome
+            label = armCell.cell.outcome.label
+            run = armCell.run
+            provenance = armCell.cell.provenance
+            issues = armCell.cell.issues
+            log = armCell.cell.log
+            fullRun = armCell.fullRunCell.map(FullRunCell.init)
+        }
+    }
+
+    /// A cell's full-run result (EX-6).
+    struct FullRunCell: Hashable, Sendable, Encodable {
+        public var outcome: Outcome
+        public var label: String
+        public var provenance: Provenance
+        public var issues: [IssueEvidence]
+        public var log: String?
+
+        init(_ cell: CellResult) {
+            outcome = cell.outcome
+            label = cell.outcome.label
+            provenance = cell.provenance
+            issues = cell.issues
+            log = cell.log
+        }
+    }
+}

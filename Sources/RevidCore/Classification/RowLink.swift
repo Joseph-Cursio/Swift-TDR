@@ -1,6 +1,6 @@
 /// A link from one row to another (FI-6).
 public struct RowLink: Hashable, Sendable, Codable, Comparable {
-    public enum Kind: String, Hashable, Sendable, Codable {
+    public enum Kind: String, CaseIterable, Hashable, Sendable, Codable {
         /// Ambiguous identical-body candidates: never merged (D2).
         case possibleSplit = "possible-split"
     }

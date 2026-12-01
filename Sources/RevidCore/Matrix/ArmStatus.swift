@@ -1,5 +1,5 @@
 /// How far an arm got (RP-1's arm status).
-public enum ArmStatus: String, Hashable, Sendable, Codable {
+public enum ArmStatus: String, CaseIterable, Hashable, Sendable, Codable {
     /// Built (after any compile repair, EX-4), and its tests ran.
     case ran
     /// The production code did not build: every cell without a cell of its own is DNC(target).

@@ -4,14 +4,17 @@ import Foundation
 /// (Support-affected rows); the decisive cell's failure site and normalised message; the linked
 /// hunks; the reason (gate, H1, B1). Groups need two members.
 public enum FindingClusterer {
+    /// The key kinds a group can have (NZ-1, E48), as RP-5's schema lists them.
+    public static let keyKinds = ["hunks", "message", "reason", "support"]
+
     /// NZ-1: the groups of two or more flagged rows sharing a cluster key, sorted.
     public static func groups(_ rows: [MatrixRow], table: RuleTable) -> [FindingGroup] {
-        var members: [ClusterKey: [TestKey]] = [:]
+        var members: [ClusterKey: [GroupMember]] = [:]
         for row in rows {
             guard let key = key(for: row, table: table) else {
                 continue
             }
-            members[key, default: []].append(row.key)
+            members[key, default: []].append(GroupMember(key: row.key, changeClass: row.changeClass))
         }
         let groups = members.compactMap { key, keys in
             keys.count < 2 ? nil : FindingGroup(
@@ -21,17 +24,18 @@ public enum FindingClusterer {
         return groups.sorted()
     }
 
-    /// `rows` with each grouped row's group ID set.
+    /// `rows` with each grouped row's group ID set: a row takes the group of its own key and
+    /// class, so a D2 collision's other row never inherits it.
     public static func assign(_ groups: [FindingGroup], to rows: [MatrixRow]) -> [MatrixRow] {
-        var byKey: [TestKey: String] = [:]
+        var byMember: [GroupMember: String] = [:]
         for group in groups {
             for member in group.members {
-                byKey[member] = group.id
+                byMember[member] = group.id
             }
         }
         return rows.map { row in
             var grouped = row
-            grouped.verdict?.group = byKey[row.key]
+            grouped.verdict?.group = byMember[GroupMember(key: row.key, changeClass: row.changeClass)]
             return grouped
         }
     }

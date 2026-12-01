@@ -1,0 +1,2398 @@
+{
+  "$defs" : {
+    "Arm" : {
+      "additionalProperties" : false,
+      "description" : "One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10).",
+      "properties" : {
+        "arm" : {
+          "enum" : [
+            "R00",
+            "R01",
+            "R10",
+            "R11"
+          ],
+          "type" : "string"
+        },
+        "build_diagnostics" : {
+          "items" : {
+            "$ref" : "#/$defs/Issue"
+          },
+          "type" : "array"
+        },
+        "channels" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "fingerprint" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A fingerprint field (EX-10).",
+            "properties" : {
+              "name" : {
+                "type" : "string"
+              },
+              "value" : {
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "name",
+              "value"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "isolated_reruns" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "overlay" : {
+          "additionalProperties" : false,
+          "description" : "A hybrid's overlay (SW-8, SW-9).",
+          "properties" : {
+            "emptied" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "gated" : {
+              "items" : {
+                "additionalProperties" : false,
+                "description" : "A HARNESS-INCOMPATIBLE target.",
+                "properties" : {
+                  "name" : {
+                    "type" : "string"
+                  },
+                  "reason" : {
+                    "type" : "string"
+                  }
+                },
+                "required" : [
+                  "name",
+                  "reason"
+                ],
+                "type" : "object"
+              },
+              "type" : "array"
+            },
+            "loose_paths" : {
+              "minimum" : 0,
+              "type" : "integer"
+            },
+            "swapped" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            }
+          },
+          "required" : [
+            "emptied",
+            "gated",
+            "loose_paths",
+            "swapped"
+          ],
+          "type" : "object"
+        },
+        "repair" : {
+          "$ref" : "#/$defs/Repair"
+        },
+        "selection" : {
+          "additionalProperties" : false,
+          "description" : "A hybrid's selection, rerun by its pure partner (EX-6).",
+          "properties" : {
+            "hybrid" : {
+              "enum" : [
+                "R00",
+                "R01",
+                "R10",
+                "R11"
+              ],
+              "type" : "string"
+            },
+            "is_full" : {
+              "type" : "boolean"
+            },
+            "keys" : {
+              "items" : {
+                "$ref" : "#/$defs/TestKey"
+              },
+              "type" : "array"
+            }
+          },
+          "required" : [
+            "hybrid",
+            "is_full",
+            "keys"
+          ],
+          "type" : "object"
+        },
+        "status" : {
+          "enum" : [
+            "build-failed",
+            "harness-incompatible",
+            "infra",
+            "not-run",
+            "ran"
+          ],
+          "type" : "string"
+        },
+        "status_detail" : {
+          "type" : "string"
+        },
+        "tests_read" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "unreproduced_crash" : {
+          "type" : "boolean"
+        },
+        "warnings" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [
+        "arm",
+        "build_diagnostics",
+        "channels",
+        "fingerprint",
+        "isolated_reruns",
+        "status",
+        "tests_read",
+        "unreproduced_crash",
+        "warnings"
+      ],
+      "type" : "object"
+    },
+    "Cell" : {
+      "additionalProperties" : false,
+      "description" : "One arm's cell for a row.",
+      "properties" : {
+        "full_run" : {
+          "$ref" : "#/$defs/FullRunCell"
+        },
+        "issues" : {
+          "items" : {
+            "$ref" : "#/$defs/Issue"
+          },
+          "type" : "array"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "log" : {
+          "type" : "string"
+        },
+        "outcome" : {
+          "$ref" : "#/$defs/Outcome"
+        },
+        "provenance" : {
+          "enum" : [
+            "author",
+            "tool-generated"
+          ],
+          "type" : "string"
+        },
+        "run" : {
+          "enum" : [
+            "full",
+            "selection"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "issues",
+        "label",
+        "outcome",
+        "provenance",
+        "run"
+      ],
+      "type" : "object"
+    },
+    "ChangedPath" : {
+      "additionalProperties" : false,
+      "description" : "A changed path and its class (IN-6).",
+      "properties" : {
+        "change" : {
+          "enum" : [
+            "added",
+            "deleted",
+            "modified"
+          ],
+          "type" : "string"
+        },
+        "dependent_test_modules" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "module" : {
+          "type" : "string"
+        },
+        "path" : {
+          "type" : "string"
+        },
+        "path_class" : {
+          "enum" : [
+            "manifest",
+            "other",
+            "production",
+            "provider config",
+            "resource/snapshot",
+            "test",
+            "test-support"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "change",
+        "dependent_test_modules",
+        "path",
+        "path_class"
+      ],
+      "type" : "object"
+    },
+    "Commit" : {
+      "additionalProperties" : false,
+      "description" : "A commit and how it was chosen.",
+      "properties" : {
+        "selection" : {
+          "type" : "string"
+        },
+        "sha" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "selection",
+        "sha"
+      ],
+      "type" : "object"
+    },
+    "EvidenceItem" : {
+      "additionalProperties" : false,
+      "description" : "One evidence item on a hunk; M1 has the behavior instrument only.",
+      "properties" : {
+        "class" : {
+          "enum" : [
+            "dropped",
+            "expectation-rerecorded",
+            "modified-assertive",
+            "modified-input",
+            "modified-structural",
+            "new",
+            "silenced",
+            "support-affected",
+            "unchanged"
+          ],
+          "type" : "string"
+        },
+        "counts_in_k" : {
+          "type" : "boolean"
+        },
+        "instrument" : {
+          "enum" : [
+            "behavior"
+          ],
+          "type" : "string"
+        },
+        "level" : {
+          "enum" : [
+            "expected",
+            "indeterminate",
+            "most-suspicious",
+            "neutral",
+            "note",
+            "suspicious",
+            "uninformative",
+            "verify"
+          ],
+          "type" : "string"
+        },
+        "links" : {
+          "items" : {
+            "enum" : [
+              "diagnostic",
+              "stack",
+              "static"
+            ],
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "provenance" : {
+          "enum" : [
+            "author",
+            "tool-generated"
+          ],
+          "type" : "string"
+        },
+        "row" : {
+          "$ref" : "#/$defs/TestKey"
+        },
+        "rule" : {
+          "enum" : [
+            "B1",
+            "C1a",
+            "C1b",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "CR1",
+            "H1",
+            "M1",
+            "M10",
+            "M11",
+            "M2",
+            "M2s",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7",
+            "M8",
+            "M9",
+            "N1",
+            "N1i",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "U1",
+            "U2",
+            "U3",
+            "U4",
+            "U5",
+            "U6",
+            "U7",
+            "U8",
+            "U9",
+            "X1",
+            "X1r",
+            "X2",
+            "X3",
+            "X4",
+            "X5",
+            "Z1",
+            "gate"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "class",
+        "counts_in_k",
+        "instrument",
+        "level",
+        "links",
+        "provenance",
+        "row",
+        "rule"
+      ],
+      "type" : "object"
+    },
+    "Finding" : {
+      "additionalProperties" : false,
+      "description" : "A finding (FI-6): every one has why_flagged and why_benign.",
+      "properties" : {
+        "annotations" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "escalation" : {
+          "type" : "string"
+        },
+        "evidence" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A cell the finding rests on.",
+            "properties" : {
+              "arm" : {
+                "enum" : [
+                  "R00",
+                  "R01",
+                  "R10",
+                  "R11"
+                ],
+                "type" : "string"
+              },
+              "outcome" : {
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "arm",
+              "outcome"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "level" : {
+          "enum" : [
+            "expected",
+            "indeterminate",
+            "most-suspicious",
+            "neutral",
+            "note",
+            "suspicious",
+            "uninformative",
+            "verify"
+          ],
+          "type" : "string"
+        },
+        "links" : {
+          "additionalProperties" : false,
+          "description" : "Replacement and split rows (X1r, D2).",
+          "properties" : {
+            "replacement" : {
+              "items" : {
+                "$ref" : "#/$defs/TestKey"
+              },
+              "type" : "array"
+            },
+            "split" : {
+              "items" : {
+                "$ref" : "#/$defs/TestKey"
+              },
+              "type" : "array"
+            }
+          },
+          "required" : [
+            "replacement",
+            "split"
+          ],
+          "type" : "object"
+        },
+        "reason" : {
+          "type" : "string"
+        },
+        "rule" : {
+          "enum" : [
+            "B1",
+            "C1a",
+            "C1b",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "CR1",
+            "H1",
+            "M1",
+            "M10",
+            "M11",
+            "M2",
+            "M2s",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7",
+            "M8",
+            "M9",
+            "N1",
+            "N1i",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "U1",
+            "U2",
+            "U3",
+            "U4",
+            "U5",
+            "U6",
+            "U7",
+            "U8",
+            "U9",
+            "X1",
+            "X1r",
+            "X2",
+            "X3",
+            "X4",
+            "X5",
+            "Z1",
+            "gate"
+          ],
+          "type" : "string"
+        },
+        "stopped" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A rule the gate stopped (E36).",
+            "properties" : {
+              "cells" : {
+                "items" : {
+                  "enum" : [
+                    "R00",
+                    "R01",
+                    "R10",
+                    "R11"
+                  ],
+                  "type" : "string"
+                },
+                "type" : "array"
+              },
+              "rule" : {
+                "enum" : [
+                  "B1",
+                  "C1a",
+                  "C1b",
+                  "C2",
+                  "C3",
+                  "C4",
+                  "C5",
+                  "CR1",
+                  "H1",
+                  "M1",
+                  "M10",
+                  "M11",
+                  "M2",
+                  "M2s",
+                  "M3",
+                  "M4",
+                  "M5",
+                  "M6",
+                  "M7",
+                  "M8",
+                  "M9",
+                  "N1",
+                  "N1i",
+                  "N2",
+                  "N3",
+                  "N4",
+                  "N5",
+                  "S1",
+                  "S2",
+                  "S3",
+                  "S4",
+                  "U1",
+                  "U2",
+                  "U3",
+                  "U4",
+                  "U5",
+                  "U6",
+                  "U7",
+                  "U8",
+                  "U9",
+                  "X1",
+                  "X1r",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "Z1",
+                  "gate"
+                ],
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "cells",
+              "rule"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "title" : {
+          "type" : "string"
+        },
+        "where_to_look" : {
+          "items" : {
+            "$ref" : "#/$defs/WhereToLook"
+          },
+          "type" : "array"
+        },
+        "why_benign" : {
+          "type" : "string"
+        },
+        "why_flagged" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "annotations",
+        "evidence",
+        "level",
+        "links",
+        "rule",
+        "stopped",
+        "title",
+        "where_to_look",
+        "why_benign",
+        "why_flagged"
+      ],
+      "type" : "object"
+    },
+    "FullRunCell" : {
+      "additionalProperties" : false,
+      "description" : "The pure partner's full-run cell (EX-6).",
+      "properties" : {
+        "issues" : {
+          "items" : {
+            "$ref" : "#/$defs/Issue"
+          },
+          "type" : "array"
+        },
+        "label" : {
+          "type" : "string"
+        },
+        "log" : {
+          "type" : "string"
+        },
+        "outcome" : {
+          "$ref" : "#/$defs/Outcome"
+        },
+        "provenance" : {
+          "enum" : [
+            "author",
+            "tool-generated"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "issues",
+        "label",
+        "outcome",
+        "provenance"
+      ],
+      "type" : "object"
+    },
+    "Group" : {
+      "additionalProperties" : false,
+      "description" : "An NZ-1 group: rows whose primaries share a cause.",
+      "properties" : {
+        "id" : {
+          "type" : "string"
+        },
+        "key_kind" : {
+          "enum" : [
+            "hunks",
+            "message",
+            "reason",
+            "support"
+          ],
+          "type" : "string"
+        },
+        "key_text" : {
+          "type" : "string"
+        },
+        "level" : {
+          "enum" : [
+            "expected",
+            "indeterminate",
+            "most-suspicious",
+            "neutral",
+            "note",
+            "suspicious",
+            "uninformative",
+            "verify"
+          ],
+          "type" : "string"
+        },
+        "members" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A group member: identity and class (D2).",
+            "properties" : {
+              "class" : {
+                "enum" : [
+                  "dropped",
+                  "expectation-rerecorded",
+                  "modified-assertive",
+                  "modified-input",
+                  "modified-structural",
+                  "new",
+                  "silenced",
+                  "support-affected",
+                  "unchanged"
+                ],
+                "type" : "string"
+              },
+              "id" : {
+                "$ref" : "#/$defs/TestKey"
+              }
+            },
+            "required" : [
+              "class",
+              "id"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "rule" : {
+          "enum" : [
+            "B1",
+            "C1a",
+            "C1b",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "CR1",
+            "H1",
+            "M1",
+            "M10",
+            "M11",
+            "M2",
+            "M2s",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7",
+            "M8",
+            "M9",
+            "N1",
+            "N1i",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "U1",
+            "U2",
+            "U3",
+            "U4",
+            "U5",
+            "U6",
+            "U7",
+            "U8",
+            "U9",
+            "X1",
+            "X1r",
+            "X2",
+            "X3",
+            "X4",
+            "X5",
+            "Z1",
+            "gate"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "id",
+        "key_kind",
+        "key_text",
+        "level",
+        "members",
+        "rule"
+      ],
+      "type" : "object"
+    },
+    "Header" : {
+      "additionalProperties" : false,
+      "description" : "RP-1's provenance header.",
+      "properties" : {
+        "arms" : {
+          "items" : {
+            "$ref" : "#/$defs/Arm"
+          },
+          "type" : "array"
+        },
+        "base" : {
+          "$ref" : "#/$defs/Commit"
+        },
+        "determinism_controls" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A pinned control (EX-11).",
+            "properties" : {
+              "may_mask" : {
+                "type" : "string"
+              },
+              "name" : {
+                "type" : "string"
+              },
+              "setting" : {
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "may_mask",
+              "name",
+              "setting"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "disabled_rules" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "Rules disabled, with scope and reason.",
+            "properties" : {
+              "reason" : {
+                "type" : "string"
+              },
+              "rules" : {
+                "items" : {
+                  "enum" : [
+                    "B1",
+                    "C1a",
+                    "C1b",
+                    "C2",
+                    "C3",
+                    "C4",
+                    "C5",
+                    "CR1",
+                    "H1",
+                    "M1",
+                    "M10",
+                    "M11",
+                    "M2",
+                    "M2s",
+                    "M3",
+                    "M4",
+                    "M5",
+                    "M6",
+                    "M7",
+                    "M8",
+                    "M9",
+                    "N1",
+                    "N1i",
+                    "N2",
+                    "N3",
+                    "N4",
+                    "N5",
+                    "S1",
+                    "S2",
+                    "S3",
+                    "S4",
+                    "U1",
+                    "U2",
+                    "U3",
+                    "U4",
+                    "U5",
+                    "U6",
+                    "U7",
+                    "U8",
+                    "U9",
+                    "X1",
+                    "X1r",
+                    "X2",
+                    "X3",
+                    "X4",
+                    "X5",
+                    "Z1",
+                    "gate"
+                  ],
+                  "type" : "string"
+                },
+                "type" : "array"
+              },
+              "scope" : {
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "reason",
+              "rules",
+              "scope"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "disclosures" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "head" : {
+          "$ref" : "#/$defs/Commit"
+        },
+        "linkage" : {
+          "$ref" : "#/$defs/Linkage"
+        },
+        "package_path" : {
+          "type" : "string"
+        },
+        "profile" : {
+          "$ref" : "#/$defs/NamedVersion"
+        },
+        "repetition" : {
+          "additionalProperties" : false,
+          "description" : "EX-5's protocol as run, with RP-1's detection power.",
+          "properties" : {
+            "detection_power" : {
+              "type" : "string"
+            },
+            "fresh_process" : {
+              "type" : "boolean"
+            },
+            "hybrid_runs" : {
+              "minimum" : 0,
+              "type" : "integer"
+            },
+            "repeated_rows" : {
+              "minimum" : 0,
+              "type" : "integer"
+            },
+            "runs" : {
+              "minimum" : 0,
+              "type" : "integer"
+            }
+          },
+          "required" : [
+            "detection_power",
+            "fresh_process",
+            "hybrid_runs",
+            "repeated_rows",
+            "runs"
+          ],
+          "type" : "object"
+        },
+        "rule_table" : {
+          "additionalProperties" : false,
+          "description" : "The rule table's fingerprint (RP-1, NZ-4).",
+          "properties" : {
+            "fingerprint" : {
+              "type" : "string"
+            },
+            "measured" : {
+              "type" : "boolean"
+            }
+          },
+          "required" : [
+            "fingerprint",
+            "measured"
+          ],
+          "type" : "object"
+        },
+        "tier" : {
+          "enum" : [
+            0,
+            1,
+            2
+          ],
+          "type" : "integer"
+        },
+        "tool" : {
+          "$ref" : "#/$defs/NamedVersion"
+        },
+        "warnings" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [
+        "arms",
+        "base",
+        "determinism_controls",
+        "disabled_rules",
+        "disclosures",
+        "head",
+        "package_path",
+        "repetition",
+        "tier",
+        "tool",
+        "warnings"
+      ],
+      "type" : "object"
+    },
+    "Headline" : {
+      "additionalProperties" : false,
+      "description" : "FI-10 and RP-2: k by level, n, the level counts and held.",
+      "properties" : {
+        "base_broken" : {
+          "type" : "string"
+        },
+        "changed" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "changed_by_level" : {
+          "items" : {
+            "$ref" : "#/$defs/LevelCount"
+          },
+          "type" : "array"
+        },
+        "discriminating" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "held" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "held_passed_or_skipped" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "level_counts" : {
+          "items" : {
+            "$ref" : "#/$defs/LevelCount"
+          },
+          "type" : "array"
+        },
+        "other_neutral" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "removed_target_rows" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "s4_excluded" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "total" : {
+          "minimum" : 0,
+          "type" : "integer"
+        }
+      },
+      "required" : [
+        "changed_by_level",
+        "discriminating",
+        "held",
+        "held_passed_or_skipped",
+        "level_counts",
+        "other_neutral",
+        "removed_target_rows",
+        "s4_excluded",
+        "total"
+      ],
+      "type" : "object"
+    },
+    "Hunk" : {
+      "additionalProperties" : false,
+      "description" : "A production hunk with its symbols and evidence items (WL-4).",
+      "properties" : {
+        "added_lines" : {
+          "items" : {
+            "$ref" : "#/$defs/LineSpan"
+          },
+          "type" : "array"
+        },
+        "base_symbols" : {
+          "items" : {
+            "$ref" : "#/$defs/Symbol"
+          },
+          "type" : "array"
+        },
+        "change" : {
+          "enum" : [
+            "added",
+            "deleted",
+            "modified"
+          ],
+          "type" : "string"
+        },
+        "deleted_lines" : {
+          "items" : {
+            "$ref" : "#/$defs/LineSpan"
+          },
+          "type" : "array"
+        },
+        "end" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "evidence" : {
+          "items" : {
+            "$ref" : "#/$defs/EvidenceItem"
+          },
+          "type" : "array"
+        },
+        "head_symbols" : {
+          "items" : {
+            "$ref" : "#/$defs/Symbol"
+          },
+          "type" : "array"
+        },
+        "id" : {
+          "type" : "string"
+        },
+        "level" : {
+          "enum" : [
+            "expected",
+            "indeterminate",
+            "most-suspicious",
+            "neutral",
+            "note",
+            "suspicious",
+            "uninformative",
+            "verify"
+          ],
+          "type" : "string"
+        },
+        "module" : {
+          "type" : "string"
+        },
+        "path" : {
+          "type" : "string"
+        },
+        "post_image" : {
+          "$ref" : "#/$defs/LineSpan"
+        },
+        "pre_image" : {
+          "$ref" : "#/$defs/LineSpan"
+        },
+        "removed" : {
+          "type" : "boolean"
+        },
+        "start" : {
+          "minimum" : 0,
+          "type" : "integer"
+        }
+      },
+      "required" : [
+        "added_lines",
+        "base_symbols",
+        "change",
+        "deleted_lines",
+        "end",
+        "evidence",
+        "head_symbols",
+        "id",
+        "path",
+        "removed",
+        "start"
+      ],
+      "type" : "object"
+    },
+    "HunkLink" : {
+      "additionalProperties" : false,
+      "description" : "A row's link to a hunk (WL-1).",
+      "properties" : {
+        "hunk" : {
+          "$ref" : "#/$defs/HunkRef"
+        },
+        "link" : {
+          "enum" : [
+            "stack",
+            "static"
+          ],
+          "type" : "string"
+        },
+        "sides" : {
+          "items" : {
+            "enum" : [
+              "base",
+              "head"
+            ],
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "symbols" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [
+        "hunk",
+        "link",
+        "sides",
+        "symbols"
+      ],
+      "type" : "object"
+    },
+    "HunkRef" : {
+      "additionalProperties" : false,
+      "description" : "A production hunk named by a link or a where-to-look entry (CL-7).",
+      "properties" : {
+        "end" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "id" : {
+          "type" : "string"
+        },
+        "path" : {
+          "type" : "string"
+        },
+        "removed" : {
+          "type" : "boolean"
+        },
+        "start" : {
+          "minimum" : 0,
+          "type" : "integer"
+        }
+      },
+      "required" : [
+        "end",
+        "id",
+        "path",
+        "removed",
+        "start"
+      ],
+      "type" : "object"
+    },
+    "Issue" : {
+      "additionalProperties" : false,
+      "description" : "One issue recorded against a cell (NO-2).",
+      "properties" : {
+        "details" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "location" : {
+          "$ref" : "#/$defs/IssueLocation"
+        },
+        "message" : {
+          "type" : "string"
+        },
+        "provenance" : {
+          "enum" : [
+            "author",
+            "tool-generated"
+          ],
+          "type" : "string"
+        },
+        "site" : {
+          "enum" : [
+            "assertion",
+            "outside",
+            "setup"
+          ],
+          "type" : "string"
+        },
+        "stack_frames" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [
+        "details",
+        "message",
+        "provenance"
+      ],
+      "type" : "object"
+    },
+    "IssueLocation" : {
+      "additionalProperties" : false,
+      "description" : "A source location.",
+      "properties" : {
+        "column" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "line" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "path" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "line",
+        "path"
+      ],
+      "type" : "object"
+    },
+    "Lead" : {
+      "additionalProperties" : false,
+      "description" : "TQ-6: which of the table and the hunk view leads, and why.",
+      "properties" : {
+        "base_broken" : {
+          "type" : "boolean"
+        },
+        "discriminating" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "discriminating_rules" : {
+          "items" : {
+            "enum" : [
+              "B1",
+              "C1a",
+              "C1b",
+              "C2",
+              "C3",
+              "C4",
+              "C5",
+              "CR1",
+              "H1",
+              "M1",
+              "M10",
+              "M11",
+              "M2",
+              "M2s",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7",
+              "M8",
+              "M9",
+              "N1",
+              "N1i",
+              "N2",
+              "N3",
+              "N4",
+              "N5",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "U1",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6",
+              "U7",
+              "U8",
+              "U9",
+              "X1",
+              "X1r",
+              "X2",
+              "X3",
+              "X4",
+              "X5",
+              "Z1",
+              "gate"
+            ],
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "flipped" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "flipped_rules" : {
+          "items" : {
+            "enum" : [
+              "B1",
+              "C1a",
+              "C1b",
+              "C2",
+              "C3",
+              "C4",
+              "C5",
+              "CR1",
+              "H1",
+              "M1",
+              "M10",
+              "M11",
+              "M2",
+              "M2s",
+              "M3",
+              "M4",
+              "M5",
+              "M6",
+              "M7",
+              "M8",
+              "M9",
+              "N1",
+              "N1i",
+              "N2",
+              "N3",
+              "N4",
+              "N5",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "U1",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6",
+              "U7",
+              "U8",
+              "U9",
+              "X1",
+              "X1r",
+              "X2",
+              "X3",
+              "X4",
+              "X5",
+              "Z1",
+              "gate"
+            ],
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "view" : {
+          "enum" : [
+            "hunks",
+            "table"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "base_broken",
+        "discriminating",
+        "discriminating_rules",
+        "flipped",
+        "flipped_rules",
+        "view"
+      ],
+      "type" : "object"
+    },
+    "LevelCount" : {
+      "additionalProperties" : false,
+      "description" : "A count of rows at one level.",
+      "properties" : {
+        "count" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "level" : {
+          "enum" : [
+            "expected",
+            "indeterminate",
+            "most-suspicious",
+            "neutral",
+            "note",
+            "suspicious",
+            "uninformative",
+            "verify"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "count",
+        "level"
+      ],
+      "type" : "object"
+    },
+    "LineSpan" : {
+      "additionalProperties" : false,
+      "description" : "Lines start through end, 1-based.",
+      "properties" : {
+        "end" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "start" : {
+          "minimum" : 0,
+          "type" : "integer"
+        }
+      },
+      "required" : [
+        "end",
+        "start"
+      ],
+      "type" : "object"
+    },
+    "Linkage" : {
+      "additionalProperties" : false,
+      "description" : "WL-1's linkage as it ran.",
+      "properties" : {
+        "disclosures" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "module_reach" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A test module's production reach (C4).",
+            "properties" : {
+              "module" : {
+                "type" : "string"
+              },
+              "reaches" : {
+                "items" : {
+                  "type" : "string"
+                },
+                "type" : "array"
+              }
+            },
+            "required" : [
+              "module",
+              "reaches"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "reason" : {
+          "type" : "string"
+        },
+        "state" : {
+          "enum" : [
+            "built",
+            "not-built"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "disclosures",
+        "state"
+      ],
+      "type" : "object"
+    },
+    "NamedVersion" : {
+      "additionalProperties" : false,
+      "description" : "A tool or profile and its version.",
+      "properties" : {
+        "name" : {
+          "type" : "string"
+        },
+        "version" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "name"
+      ],
+      "type" : "object"
+    },
+    "Outcome" : {
+      "additionalProperties" : false,
+      "description" : "A §6.5 outcome; payload fields only where the kind carries them.",
+      "properties" : {
+        "failures" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "kind" : {
+          "enum" : [
+            "ABSENT",
+            "CANCELLED",
+            "CRASH",
+            "DNC(collateral)",
+            "DNC(target)",
+            "DNC(unit)",
+            "ERROR",
+            "FAIL",
+            "FLAKY",
+            "HARNESS-INCOMPATIBLE",
+            "INFRA",
+            "NOT-MEANINGFUL",
+            "NOT-RUN",
+            "PASS",
+            "SKIPPED",
+            "TIMEOUT",
+            "UNATTRIBUTED",
+            "UNCONFIRMED",
+            "XFAIL",
+            "XPASS"
+          ],
+          "type" : "string"
+        },
+        "raw" : {
+          "type" : "string"
+        },
+        "reason" : {
+          "type" : "string"
+        },
+        "runs" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "site" : {
+          "enum" : [
+            "assertion",
+            "outside",
+            "setup"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "kind"
+      ],
+      "type" : "object"
+    },
+    "Repair" : {
+      "additionalProperties" : false,
+      "description" : "EX-4's repair rounds and failed targets.",
+      "properties" : {
+        "failed_targets" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A DNC(target).",
+            "properties" : {
+              "reason" : {
+                "type" : "string"
+              },
+              "target" : {
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "reason",
+              "target"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "rounds" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "One repair round.",
+            "properties" : {
+              "diagnostics" : {
+                "minimum" : 0,
+                "type" : "integer"
+              },
+              "excluded" : {
+                "items" : {
+                  "type" : "string"
+                },
+                "type" : "array"
+              },
+              "number" : {
+                "minimum" : 0,
+                "type" : "integer"
+              },
+              "target" : {
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "diagnostics",
+              "excluded",
+              "number"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [
+        "failed_targets",
+        "rounds"
+      ],
+      "type" : "object"
+    },
+    "Row" : {
+      "additionalProperties" : false,
+      "description" : "One matrix row: identity, class, facts, the four cells and the verdict.",
+      "properties" : {
+        "base_id" : {
+          "$ref" : "#/$defs/TestKey"
+        },
+        "cells" : {
+          "additionalProperties" : false,
+          "description" : "Every arm's cell, keyed by arm.",
+          "properties" : {
+            "R00" : {
+              "$ref" : "#/$defs/Cell"
+            },
+            "R01" : {
+              "$ref" : "#/$defs/Cell"
+            },
+            "R10" : {
+              "$ref" : "#/$defs/Cell"
+            },
+            "R11" : {
+              "$ref" : "#/$defs/Cell"
+            }
+          },
+          "required" : [
+            "R00",
+            "R01",
+            "R10",
+            "R11"
+          ],
+          "type" : "object"
+        },
+        "changes_outcome" : {
+          "type" : "boolean"
+        },
+        "class" : {
+          "enum" : [
+            "dropped",
+            "expectation-rerecorded",
+            "modified-assertive",
+            "modified-input",
+            "modified-structural",
+            "new",
+            "silenced",
+            "support-affected",
+            "unchanged"
+          ],
+          "type" : "string"
+        },
+        "facts" : {
+          "$ref" : "#/$defs/RowFacts"
+        },
+        "file" : {
+          "type" : "string"
+        },
+        "framework" : {
+          "type" : "string"
+        },
+        "head_id" : {
+          "$ref" : "#/$defs/TestKey"
+        },
+        "id" : {
+          "$ref" : "#/$defs/TestKey"
+        },
+        "repeated" : {
+          "type" : "boolean"
+        },
+        "selection_dependent" : {
+          "type" : "boolean"
+        },
+        "verdict" : {
+          "$ref" : "#/$defs/Verdict"
+        }
+      },
+      "required" : [
+        "cells",
+        "changes_outcome",
+        "class",
+        "facts",
+        "file",
+        "framework",
+        "id",
+        "repeated",
+        "selection_dependent"
+      ],
+      "type" : "object"
+    },
+    "RowFacts" : {
+      "additionalProperties" : false,
+      "description" : "Static row facts (§11.2, CL-3, D2, D9).",
+      "properties" : {
+        "direction" : {
+          "enum" : [
+            "changed",
+            "equivalent",
+            "looser",
+            "stricter",
+            "unknown"
+          ],
+          "type" : "string"
+        },
+        "flags" : {
+          "items" : {
+            "enum" : [
+              "classifier-contradiction",
+              "config-dependent",
+              "location-dependent",
+              "randomised-inputs"
+            ],
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "links" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A link to another row (D2).",
+            "properties" : {
+              "kind" : {
+                "enum" : [
+                  "possible-split"
+                ],
+                "type" : "string"
+              },
+              "target" : {
+                "$ref" : "#/$defs/TestKey"
+              }
+            },
+            "required" : [
+              "kind",
+              "target"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "silence_markers" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "support_causes" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "A support change (CL-2).",
+            "properties" : {
+              "kind" : {
+                "enum" : [
+                  "helper",
+                  "manifest",
+                  "resource",
+                  "trait"
+                ],
+                "type" : "string"
+              },
+              "path" : {
+                "type" : "string"
+              }
+            },
+            "required" : [
+              "kind",
+              "path"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "trial_budgets" : {
+          "items" : {
+            "minimum" : 0,
+            "type" : [
+              "integer",
+              "null"
+            ]
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [
+        "flags",
+        "links",
+        "silence_markers",
+        "support_causes",
+        "trial_budgets"
+      ],
+      "type" : "object"
+    },
+    "RunFinding" : {
+      "additionalProperties" : false,
+      "description" : "A run-level finding (C2, C3, C4, CR1).",
+      "properties" : {
+        "evidence" : {
+          "type" : "string"
+        },
+        "level" : {
+          "enum" : [
+            "expected",
+            "indeterminate",
+            "most-suspicious",
+            "neutral",
+            "note",
+            "suspicious",
+            "uninformative",
+            "verify"
+          ],
+          "type" : "string"
+        },
+        "members" : {
+          "items" : {
+            "$ref" : "#/$defs/TestKey"
+          },
+          "type" : "array"
+        },
+        "rule" : {
+          "enum" : [
+            "B1",
+            "C1a",
+            "C1b",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "CR1",
+            "H1",
+            "M1",
+            "M10",
+            "M11",
+            "M2",
+            "M2s",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7",
+            "M8",
+            "M9",
+            "N1",
+            "N1i",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "U1",
+            "U2",
+            "U3",
+            "U4",
+            "U5",
+            "U6",
+            "U7",
+            "U8",
+            "U9",
+            "X1",
+            "X1r",
+            "X2",
+            "X3",
+            "X4",
+            "X5",
+            "Z1",
+            "gate"
+          ],
+          "type" : "string"
+        },
+        "title" : {
+          "type" : "string"
+        },
+        "why_benign" : {
+          "type" : "string"
+        },
+        "why_flagged" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "level",
+        "members",
+        "rule",
+        "title",
+        "why_benign",
+        "why_flagged"
+      ],
+      "type" : "object"
+    },
+    "Symbol" : {
+      "additionalProperties" : false,
+      "description" : "A changed symbol (§11.1 changed_symbols).",
+      "properties" : {
+        "container" : {
+          "type" : "string"
+        },
+        "display" : {
+          "type" : "string"
+        },
+        "kind" : {
+          "type" : "string"
+        },
+        "name" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "display",
+        "kind",
+        "name"
+      ],
+      "type" : "object"
+    },
+    "TestKey" : {
+      "additionalProperties" : false,
+      "description" : "A test's identity (ID-1, ID-2).",
+      "properties" : {
+        "case_key" : {
+          "type" : "string"
+        },
+        "module" : {
+          "type" : "string"
+        },
+        "name" : {
+          "type" : "string"
+        },
+        "suite_path" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "tie_breaker_file" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "module",
+        "name",
+        "suite_path"
+      ],
+      "type" : "object"
+    },
+    "TestQuality" : {
+      "additionalProperties" : false,
+      "description" : "TQ-1's block: counts with their rules, never a score (TQ-5).",
+      "properties" : {
+        "buckets" : {
+          "items" : {
+            "additionalProperties" : false,
+            "description" : "One TQ-1 bucket.",
+            "properties" : {
+              "bucket" : {
+                "enum" : [
+                  "discriminate",
+                  "edited-while-red",
+                  "indeterminate",
+                  "loosened-to-pass",
+                  "no-before-evidence",
+                  "pass-on-both",
+                  "red-or-silenced-at-head"
+                ],
+                "type" : "string"
+              },
+              "count" : {
+                "minimum" : 0,
+                "type" : "integer"
+              },
+              "randomised" : {
+                "minimum" : 0,
+                "type" : "integer"
+              },
+              "rules" : {
+                "items" : {
+                  "type" : "string"
+                },
+                "type" : "array"
+              },
+              "trial_budgets" : {
+                "items" : {
+                  "minimum" : 0,
+                  "type" : [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "type" : "array"
+              }
+            },
+            "required" : [
+              "bucket",
+              "count",
+              "randomised",
+              "rules",
+              "trial_budgets"
+            ],
+            "type" : "object"
+          },
+          "type" : "array"
+        },
+        "mutation" : {
+          "type" : "string"
+        },
+        "population" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "removed" : {
+          "additionalProperties" : false,
+          "description" : "Guarantees removed: dropped and silenced rows by X-rule.",
+          "properties" : {
+            "count" : {
+              "minimum" : 0,
+              "type" : "integer"
+            },
+            "indeterminate" : {
+              "minimum" : 0,
+              "type" : "integer"
+            },
+            "rules" : {
+              "items" : {
+                "enum" : [
+                  "B1",
+                  "C1a",
+                  "C1b",
+                  "C2",
+                  "C3",
+                  "C4",
+                  "C5",
+                  "CR1",
+                  "H1",
+                  "M1",
+                  "M10",
+                  "M11",
+                  "M2",
+                  "M2s",
+                  "M3",
+                  "M4",
+                  "M5",
+                  "M6",
+                  "M7",
+                  "M8",
+                  "M9",
+                  "N1",
+                  "N1i",
+                  "N2",
+                  "N3",
+                  "N4",
+                  "N5",
+                  "S1",
+                  "S2",
+                  "S3",
+                  "S4",
+                  "U1",
+                  "U2",
+                  "U3",
+                  "U4",
+                  "U5",
+                  "U6",
+                  "U7",
+                  "U8",
+                  "U9",
+                  "X1",
+                  "X1r",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "Z1",
+                  "gate"
+                ],
+                "type" : "string"
+              },
+              "type" : "array"
+            }
+          },
+          "required" : [
+            "count",
+            "indeterminate",
+            "rules"
+          ],
+          "type" : "object"
+        }
+      },
+      "required" : [
+        "buckets",
+        "mutation",
+        "population",
+        "removed"
+      ],
+      "type" : "object"
+    },
+    "Verdict" : {
+      "additionalProperties" : false,
+      "description" : "The findings engine's verdict on a row (FI-1, FI-10).",
+      "properties" : {
+        "annotations" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
+        "counts_in_k" : {
+          "type" : "boolean"
+        },
+        "findings" : {
+          "items" : {
+            "$ref" : "#/$defs/Finding"
+          },
+          "type" : "array"
+        },
+        "group" : {
+          "type" : "string"
+        },
+        "level" : {
+          "enum" : [
+            "expected",
+            "indeterminate",
+            "most-suspicious",
+            "neutral",
+            "note",
+            "suspicious",
+            "uninformative",
+            "verify"
+          ],
+          "type" : "string"
+        },
+        "links" : {
+          "items" : {
+            "$ref" : "#/$defs/HunkLink"
+          },
+          "type" : "array"
+        },
+        "primary" : {
+          "enum" : [
+            "B1",
+            "C1a",
+            "C1b",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "CR1",
+            "H1",
+            "M1",
+            "M10",
+            "M11",
+            "M2",
+            "M2s",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7",
+            "M8",
+            "M9",
+            "N1",
+            "N1i",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "U1",
+            "U2",
+            "U3",
+            "U4",
+            "U5",
+            "U6",
+            "U7",
+            "U8",
+            "U9",
+            "X1",
+            "X1r",
+            "X2",
+            "X3",
+            "X4",
+            "X5",
+            "Z1",
+            "gate"
+          ],
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "annotations",
+        "counts_in_k",
+        "findings",
+        "level",
+        "links",
+        "primary"
+      ],
+      "type" : "object"
+    },
+    "WhereToLook" : {
+      "additionalProperties" : false,
+      "description" : "A where-to-look entry (FI-6, WL-1).",
+      "properties" : {
+        "hunk" : {
+          "$ref" : "#/$defs/HunkRef"
+        },
+        "kind" : {
+          "enum" : [
+            "diagnostic-hunk",
+            "diagnostics-name-no-changed-symbol",
+            "hunk",
+            "linkage-not-built",
+            "no-changed-symbol-referenced",
+            "support-file"
+          ],
+          "type" : "string"
+        },
+        "link" : {
+          "enum" : [
+            "stack",
+            "static"
+          ],
+          "type" : "string"
+        },
+        "path" : {
+          "type" : "string"
+        }
+      },
+      "required" : [
+        "kind"
+      ],
+      "type" : "object"
+    }
+  },
+  "$id" : "urn:revid:schema:pr-report:1.0",
+  "$schema" : "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties" : false,
+  "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
+  "properties" : {
+    "changed_paths" : {
+      "items" : {
+        "$ref" : "#/$defs/ChangedPath"
+      },
+      "type" : "array"
+    },
+    "groups" : {
+      "items" : {
+        "$ref" : "#/$defs/Group"
+      },
+      "type" : "array"
+    },
+    "header" : {
+      "$ref" : "#/$defs/Header"
+    },
+    "headline" : {
+      "$ref" : "#/$defs/Headline"
+    },
+    "hunks" : {
+      "items" : {
+        "$ref" : "#/$defs/Hunk"
+      },
+      "type" : "array"
+    },
+    "lead" : {
+      "$ref" : "#/$defs/Lead"
+    },
+    "rows" : {
+      "items" : {
+        "$ref" : "#/$defs/Row"
+      },
+      "type" : "array"
+    },
+    "run_findings" : {
+      "items" : {
+        "$ref" : "#/$defs/RunFinding"
+      },
+      "type" : "array"
+    },
+    "schema_version" : {
+      "enum" : [
+        "1.0"
+      ],
+      "type" : "string"
+    },
+    "test_quality" : {
+      "$ref" : "#/$defs/TestQuality"
+    }
+  },
+  "required" : [
+    "changed_paths",
+    "groups",
+    "header",
+    "headline",
+    "hunks",
+    "rows",
+    "run_findings",
+    "schema_version"
+  ],
+  "title" : "revid PR report",
+  "type" : "object"
+}

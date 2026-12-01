@@ -1,5 +1,5 @@
 /// Flags a row can carry beside its class.
-public enum RowFlag: String, Hashable, Sendable, Codable {
+public enum RowFlag: String, CaseIterable, Hashable, Sendable, Codable {
     /// The key collided once location was removed; the file path is the tie-breaker (ID-3).
     case locationDependent = "location-dependent"
     /// Under conditional compilation or platform guards (CL-6).

@@ -1,5 +1,5 @@
 /// One side of a comparison.
-public enum Revision: String, Hashable, Sendable, Codable {
+public enum Revision: String, CaseIterable, Hashable, Sendable, Codable {
     case base
     case head
 }

@@ -1,6 +1,6 @@
 /// One path that differs between base and head, with its IN-6 class.
 public struct ChangedPath: Hashable, Sendable, Codable, Comparable {
-    public enum Change: String, Hashable, Sendable, Codable {
+    public enum Change: String, CaseIterable, Hashable, Sendable, Codable {
         case added, deleted, modified
     }
 

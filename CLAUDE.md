@@ -32,8 +32,10 @@ swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D2
 swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
 swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
+swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
 swift run revid clean                                       # removes leftover arm workspaces
 REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
+REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter PRReportDocument  # regenerates the schema and golden
 REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
 ```
 
@@ -99,6 +101,10 @@ reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks aft
 runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
 `FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and
 `HunkViewRenderer` (E51); TQ-6's `LeadOrder` (E52) lives in `FindingsReport.lead` and decides whether
-the table or the hunk view prints first. `LedgerGoldenTests` holds Appendix A's
+the table or the hunk view prints first. `--format json` writes `PRReportDocument` (E53, RP-5): a
+snake_case wire model with `schema_version`, separate from the internal Codable types. Its schema is
+built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked
+in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files
+regenerated. `docs/conformance/ledger-pr42-m1.json` is Appendix A's document (E55). `LedgerGoldenTests` holds Appendix A's
 M1-variant golden.
 

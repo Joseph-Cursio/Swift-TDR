@@ -8,10 +8,12 @@ public struct FindingGroup: Hashable, Sendable, Codable, Comparable {
     /// `support`, `message`, `hunks` or `reason`.
     public var keyKind: String
     public var keyText: String
-    /// Sorted.
-    public var members: [TestKey]
+    /// Sorted; a member is a key and a class, so same-key rows stay apart (D2).
+    public var members: [GroupMember]
 
-    public init(id: String, rule: RuleID, level: VerdictLevel, keyKind: String, keyText: String, members: [TestKey]) {
+    public init(
+        id: String, rule: RuleID, level: VerdictLevel, keyKind: String, keyText: String, members: [GroupMember]
+    ) {
         self.id = id
         self.rule = rule
         self.level = level

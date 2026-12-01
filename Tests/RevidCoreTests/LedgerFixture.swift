@@ -99,6 +99,52 @@ enum LedgerFixture {
         )
     }
 
+    /// A.1's arms: all four ran, each reading the tests it has a cell for.
+    static func arms(_ rows: [MatrixRow]) -> [ArmResult] {
+        let fingerprint = EnvironmentFingerprint([
+            "os": "macOS 27.3", "toolchain": "Swift 6.4", "architecture": "arm64", "channels": "swift-testing-stream",
+        ])
+        return Arm.allCases.map { arm in
+            let tests = rows.compactMap { row -> TestRunResult? in
+                guard let outcome = row.outcome(arm), ![.notMeaningful, .absent].contains(outcome) else {
+                    return nil
+                }
+                return TestRunResult(
+                    key: row.key, runnerID: row.key.description, file: row.file, cell: CellResult(outcome: outcome)
+                )
+            }
+            return ArmResult(
+                arm: arm, status: .ran, tests: tests, channels: ["swift-testing-stream"], fingerprint: fingerprint
+            )
+        }
+    }
+
+    /// A.1's pinned controls.
+    static let controls = [
+        DeterminismControl(
+            name: "hashing", setting: "SWIFT_DETERMINISTIC_HASHING=1", mayMask: "Set/Dictionary order bugs"
+        ),
+        DeterminismControl(name: "time zone", setting: "TZ=UTC", mayMask: "time-zone-dependent bugs"),
+        DeterminismControl(
+            name: "locale", setting: "LC_ALL=en_US_POSIX", mayMask: "locale-dependent formatting bugs"
+        ),
+    ]
+
+    /// The production files behind A.1's hunks, and the test files its rows live in.
+    static let changedPaths = [
+        production("Sources/Ledger/Exchange.swift", .added),
+        production("Sources/Ledger/Formatter.swift", .modified), production(money, .modified),
+        test("ExchangeTests", .added), test("LegacyTests", .deleted), test("MoneyTests", .modified),
+    ]
+
+    private static func production(_ path: String, _ change: ChangedPath.Change) -> ChangedPath {
+        ChangedPath(path: path, change: change, pathClass: .production, module: "Ledger")
+    }
+
+    private static func test(_ suite: String, _ change: ChangedPath.Change) -> ChangedPath {
+        ChangedPath(path: "Tests/LedgerTests/\(suite).swift", change: change, pathClass: .test, module: "LedgerTests")
+    }
+
     static func outcome() throws -> FindingsOutcome {
         var context = FindingsContext(
             tier: .two, arms: [],

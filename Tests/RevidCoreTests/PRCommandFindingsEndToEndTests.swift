@@ -141,6 +141,13 @@ struct PRCommandFindingsEndToEndTests {
         let formatsZero = "behavior suspicious U2 LedgerTests/formatsZero() (repeated) PASS → FAIL@A [static]"
         #expect(hunkView.contains(formatsZero), "\(hunkView)")
         #expect(run.stdout.contains("· linkage: [static] by name"))
+        // RP-5: the same run as JSON validates against the published schema, hybrids included.
+        let json = try CLIRun.revid([
+            "pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--format", "json",
+        ])
+        let errors = try SchemaValidator.standard().errors(in: Data(json.stdout.utf8))
+        #expect(errors.isEmpty, "\(errors.prefix(10))")
+        #expect(json.stdout.contains("\"overlay\""))
         #expect(run.stdout.contains("· rule table: sha256 "))
         #expect(!run.stdout.contains("revid-arms/"))
     }
@@ -173,5 +180,7 @@ struct PRCommandFindingsEndToEndTests {
         let second = try CLIRun.revid(arguments + ["--format", "json"])
         #expect(first.stdout == second.stdout)
         #expect(first.stdout.contains("\"findings\""))
+        let errors = try SchemaValidator.standard().errors(in: Data(first.stdout.utf8))
+        #expect(errors.isEmpty, "\(errors.prefix(10))")
     }
 }

@@ -1,5 +1,5 @@
 /// Where a red cell failed, relative to the test body (NO-3).
-public enum FailureSite: String, Hashable, Sendable, Codable {
+public enum FailureSite: String, CaseIterable, Hashable, Sendable, Codable {
     /// At an assertion inside the body (`@A` in the rule notation).
     case assertion
     /// In setup: `setUp`, suite `init`, fixtures. Red here on old code gives N1i, not N1.

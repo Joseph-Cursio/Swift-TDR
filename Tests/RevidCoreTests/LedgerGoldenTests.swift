@@ -17,9 +17,9 @@ struct LedgerGoldenTests {
             headline: MatrixHeadline(
                 baseBroken: nil, changed: outcome.report.changed, total: outcome.rows.count, held: 208
             ),
-            rows: outcome.rows.sorted { $0.key < $1.key }, arms: [],
+            rows: outcome.rows.sorted { $0.key < $1.key }, arms: LedgerFixture.arms(outcome.rows),
             repetition: RepetitionProtocol(runs: 3, repeatedRows: 3),
-            controls: [], changedPaths: [], disclosures: [], warnings: []
+            controls: LedgerFixture.controls, changedPaths: LedgerFixture.changedPaths, disclosures: [], warnings: []
         )
         report.findings = outcome.report
         report.linkage = LedgerFixture.linkage

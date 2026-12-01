@@ -1,0 +1,77 @@
+extension PRReportSchema {
+    /// Rows, cells, outcomes and issue evidence (§6.4, §6.5, NO-2).
+    static var cells: [String: JSONValue] {
+        let cell = Schema.ref("Cell")
+        return [
+            "Outcome": Schema.object("A §6.5 outcome; payload fields only where the kind carries them.", [
+                "kind": .required(Schema.oneOf(Outcome.kinds)),
+                "site": .optional(Schema.cases(FailureSite.self)),
+                "raw": .optional(Schema.string),
+                "reason": .optional(Schema.string),
+                "failures": .optional(Schema.count),
+                "runs": .optional(Schema.count),
+            ]),
+            "IssueLocation": Schema.object("A source location.", [
+                "path": .required(Schema.string),
+                "line": .required(Schema.count),
+                "column": .optional(Schema.count),
+            ]),
+            "Issue": Schema.object("One issue recorded against a cell (NO-2).", [
+                "location": .optional(Schema.ref("IssueLocation")),
+                "message": .required(Schema.string),
+                "details": .required(Schema.array(Schema.string)),
+                "site": .optional(Schema.cases(FailureSite.self)),
+                "stack_frames": .optional(Schema.array(Schema.string)),
+                "provenance": .required(Schema.cases(Provenance.self)),
+            ]),
+            "Cell": Schema.object("One arm's cell for a row.", cellProperties(full: false)),
+            "FullRunCell": Schema.object("The pure partner's full-run cell (EX-6).", cellProperties(full: true)),
+            "RowFacts": Schema.object("Static row facts (§11.2, CL-3, D2, D9).", [
+                "direction": .optional(Schema.cases(AssertionDirection.self)),
+                "flags": .required(Schema.array(Schema.cases(RowFlag.self))),
+                "links": .required(Schema.array(Schema.object("A link to another row (D2).", [
+                    "kind": .required(Schema.cases(RowLink.Kind.self)),
+                    "target": .required(Schema.ref("TestKey")),
+                ]))),
+                "support_causes": .required(Schema.array(Schema.object("A support change (CL-2).", [
+                    "kind": .required(Schema.cases(SupportCause.Kind.self)),
+                    "path": .required(Schema.string),
+                ]))),
+                "trial_budgets": .required(Schema.array(Schema.optionalCount)),
+                "silence_markers": .required(Schema.array(Schema.string)),
+            ]),
+            "Row": Schema.object("One matrix row: identity, class, facts, the four cells and the verdict.", [
+                "id": .required(Schema.ref("TestKey")),
+                "base_id": .optional(Schema.ref("TestKey")),
+                "head_id": .optional(Schema.ref("TestKey")),
+                "class": .required(Schema.cases(ChangeClass.self)),
+                "framework": .required(Schema.string),
+                "file": .required(Schema.string),
+                "changes_outcome": .required(Schema.boolean),
+                "repeated": .required(Schema.boolean),
+                "selection_dependent": .required(Schema.boolean),
+                "facts": .required(Schema.ref("RowFacts")),
+                "cells": .required(Schema.object(
+                    "Every arm's cell, keyed by arm.",
+                    Dictionary(uniqueKeysWithValues: Arm.allCases.map { ($0.rawValue, SchemaProperty.required(cell)) })
+                )),
+                "verdict": .optional(Schema.ref("Verdict")),
+            ]),
+        ]
+    }
+
+    private static func cellProperties(full: Bool) -> [String: SchemaProperty] {
+        var properties: [String: SchemaProperty] = [
+            "outcome": .required(Schema.ref("Outcome")),
+            "label": .required(Schema.string),
+            "provenance": .required(Schema.cases(Provenance.self)),
+            "issues": .required(Schema.array(Schema.ref("Issue"))),
+            "log": .optional(Schema.string),
+        ]
+        if !full {
+            properties["run"] = .required(Schema.cases(CellRun.self))
+            properties["full_run"] = .optional(Schema.ref("FullRunCell"))
+        }
+        return properties
+    }
+}

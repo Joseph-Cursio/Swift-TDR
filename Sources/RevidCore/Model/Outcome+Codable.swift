@@ -14,6 +14,13 @@ extension Outcome: Codable {
         "CANCELLED": .cancelled, "UNCONFIRMED": .unconfirmed, "ABSENT": .absent, "NOT-MEANINGFUL": .notMeaningful,
     ]
 
+    /// Every `kind` JSON can hold, one per case, for RP-5's schema (E53).
+    public static let kinds = [
+        "PASS", "XPASS", "FAIL", "ERROR", "CRASH", "TIMEOUT", "SKIPPED", "XFAIL", "DNC(unit)", "DNC(collateral)",
+        "DNC(target)", "HARNESS-INCOMPATIBLE", "NOT-RUN", "UNATTRIBUTED", "CANCELLED", "INFRA", "FLAKY",
+        "UNCONFIRMED", "ABSENT", "NOT-MEANINGFUL",
+    ]
+
     /// The `kind` written to JSON.
     public var kind: String {
         switch self {

@@ -104,11 +104,11 @@ struct MatrixRendererTests {
         #expect(text.contains("  repetitions: none (--repeat 1): no cell is rerun, so FLAKY cannot be read (EX-5)\n"))
     }
 
-    @Test("FI-9: the report carries no deny-listed phrase; the JSON round-trips")
+    @Test("FI-9: the report carries no deny-listed phrase; without findings the JSON still validates (RP-5)")
     func denyListAndJSON() throws {
         let report = Self.report([Self.row("flips()", .unchanged, r00: .pass, r11: .crash)])
         #expect(DenyList.violations(in: MatrixRenderer.text(report, all: true)).isEmpty)
-        let data = try MatrixRenderer.json(report)
-        #expect(try JSONDecoder().decode(MatrixReport.self, from: data) == report)
+        let errors = try SchemaValidator.standard().errors(in: try MatrixRenderer.json(report))
+        #expect(errors.isEmpty, "\(errors)")
     }
 }

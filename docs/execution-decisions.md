@@ -687,3 +687,93 @@ The rest were test gaps: the golden's section-order check matched the table's WH
 column, and nothing pinned row order under a hunk, the head-else-base header rule, deduplication,
 or the lead line's place after a `Run:` line. Two fixes were mutation-checked: putting each bug
 back makes its test fail.
+
+## The PR report document and its schema (RP-5)
+
+The sixth increment makes `revid pr --format json` a versioned document with a published JSON
+Schema, and commits Appendix A's document as the first conformance golden (§11.4).
+
+### Decisions
+
+**E53. The PR report document (RP-5).** `PRReportDocument` is a wire model built from the
+report; the internal types keep their own Codable forms.
+- *Envelope:* `schema_version`, `header`, `headline`, `lead`, `test_quality`, `run_findings`,
+  `groups`, `rows`, `hunks`, `changed_paths`. Version `1.0`: a breaking change (a field removed,
+  renamed or retyped, an enum value removed) bumps the major version; an addition bumps the minor.
+  The classification document stays at its own `0.1`.
+- *Keys:* snake_case, from one key strategy (`DocumentEncoding`), which leaves keys that start
+  with an upper-case letter alone, so cells are keyed `R00`…`R11`. Nothing else is a dictionary
+  keyed by user data (module reach is a list), so no module or path name is ever rewritten.
+  Keys are sorted (NFR-1).
+- *Optional fields are left out when absent,* not written as `null`. The one `null` is an
+  unknown trial budget inside `trial_budgets`.
+- *Header (RP-1):* tool and profile versions, base and head with how each was chosen, the package
+  path, the tier, each arm, the repetition protocol with RP-1's detection power and
+  `fresh_process`, the pinned controls, the rule table's
+  fingerprint (`measured: false` until SM-1), disabled rules, linkage state with module reach,
+  and the disclosure lines, findings engine's included. Arms carry their status, channels,
+  fingerprint, counts, warnings, build diagnostics, selection, repair and overlay. Raw per-test
+  results and build logs stay out, since every test's cell is in its row.
+- *Rows:* every row, sorted by key, with all four cells keyed by arm (outcome, its §6.5 label,
+  run, provenance, issues, log, the full-run cell), row facts, and the verdict with every
+  finding (FI-6: rule, level, title, why flagged, why benign, evidence, links, where to look).
+  A where-to-look entry is `{kind, hunk?, link?, path?}`.
+- *Hunks:* the hunk view's model, uncapped and ungrouped (E51), in its order, each with its
+  spans, symbols, most severe linked level and `behavior` evidence items (row, class, rule,
+  level, counts-in-k, link methods, and NO-5's `provenance`: `tool-generated` when a cell the
+  primary finding rests on is). From M2, TK-7's instruments add items here.
+- *Groups:* each member is `{id, class}`, since a D2 collision's Dropped and New rows share a
+  key. `FindingClusterer.assign` now gives a row the group of its own key and class, so the other
+  row of a collision no longer inherits it (a bug the JSON would otherwise have published).
+
+**E54. The schema (RP-5).** `PRReportSchema` builds the JSON Schema in code, so every enum is
+the Swift cases (`CaseIterable`, `Outcome.kinds`, `WhereToLook.kinds`,
+`FindingClusterer.keyKinds`). `docs/schema/revid-pr.schema.json` is that output, checked byte
+for byte (`REVID_WRITE_SCHEMA=1 swift test --filter PRReportDocument` rewrites it); `revid
+schema` prints it.
+- It uses a small subset of draft 2020-12: `type`, `properties`, `required`,
+  `additionalProperties: false`, `items`, `enum`, `minimum`, `$ref`, `$defs`. Every object is
+  closed, so a field the encoder adds or drops fails validation until the schema says so.
+- The tests carry a validator for exactly that subset (`SchemaValidator`). It errors on any
+  other keyword, so it never passes a document by skipping a constraint, and it checks the schema
+  itself: closed objects, required names that are properties, live references, no unused
+  definitions.
+- Validated: Appendix A's document, a fixture that sets every optional field, a report without
+  findings, every FI-9 report variant, and the end-to-end runs' real output (tier 2 with hybrids,
+  tier 0).
+- Every optional property in the schema appears in at least one validated document, so the
+  encoder cannot drop a rare field unnoticed; the only `null`s are unknown trial budgets.
+- *Versioning:* each version's schema validates exactly that version's documents (closed objects,
+  `schema_version` fixed). A consumer of 1.0 that meets 1.1 should read it ignoring unknown
+  fields, not validate it against the 1.0 schema. When the generated schema differs from the
+  committed file, the test's message says which part of the version to bump before
+  regenerating; nothing can tell a removal from an addition for it.
+- FI-6's acceptance holds: a finding without `why_flagged` or `why_benign` fails validation.
+  TQ-5 and TK-10: no property names a score, grade, weight, trust level, percentage or rank.
+
+**E55. The conformance golden (§11.4).** `docs/conformance/ledger-pr42-m1.json` is Appendix A's
+document in its M1 variant, with A.1's RP-1 header (four arms that ran, the pinned controls, the
+changed paths behind its hunks), checked byte for byte (`REVID_WRITE_GOLDEN=1 swift test --filter
+PRReportDocument` rewrites it). It is large (about 600 KB) because every one of its 215 rows
+carries its findings' texts, as FI-6 asks.
+
+### Departures and questions for the PRD
+
+- A.5 is illustrative: it keys the test's suite as `suite`, runs as `"3/3"`, and cells by arm
+  with only the arms that ran. The document keeps the model's names (`suite_path`), records
+  repetition in the header, and writes all four cells (NOT-MEANINGFUL where an arm is outside
+  the tier).
+- RP-5 lists timelines; they belong to commit review (M3/M4) and are not in 1.0.
+
+### Review
+
+Three reviewers (spec, correctness, tests), each checked by an agent that tried to refute what it
+found, confirmed 7 of 14 findings; all are fixed. Behavioural: NZ-1 groups stamped a D2
+collision's other row with the group (pre-existing, now class-aware), evidence items lacked NO-5's
+provenance, and the JSON header lacked RP-1's detection power. Test gaps: the golden had no arms,
+controls or changed paths; optional fields only the kitchen sink reaches, and `case_key` /
+`tie_breaker_file`, were never checked; one null assertion could not fail. The optional-coverage
+test was mutation-checked: dropping `full_run` and `overlay` from the encoder makes it fail.
+Rejected: version-bump enforcement and minor-version compatibility (documented above instead),
+zero headline counts without findings and unsorted build diagnostics (unreachable or per-input),
+and runner results with no row (rows come from the inventory, E53).

@@ -1,0 +1,44 @@
+import Foundation
+
+/// RP-5 (E53): the JSON document `revid pr --format json` writes, published as
+/// `docs/schema/revid-pr.schema.json`. It holds the header, the headline, TQ-6's lead decision,
+/// TQ-1's block, the run-level findings, NZ-1's groups, every row with its cells, evidence and
+/// findings, the hunks with their evidence items, and the changed paths. Breaking changes bump
+/// the major version; additions bump the minor.
+public struct PRReportDocument: Hashable, Sendable, Encodable {
+    /// The schema version this document follows.
+    public static let currentSchemaVersion = "1.0"
+
+    public var schemaVersion: String
+    public var header: Header
+    public var headline: Headline
+    /// TQ-6; absent when the findings engine did not run.
+    public var lead: LeadOrder?
+    /// TQ-1; absent when the findings engine did not run.
+    public var testQuality: TestQualityBlock?
+    public var runFindings: [RunFinding]
+    /// NZ-1: members are listed by key; each member row names its group.
+    public var groups: [Group]
+    /// Every row, sorted by key (NFR-1).
+    public var rows: [Row]
+    public var hunks: [Hunk]
+    public var changedPaths: [ChangedPath]
+
+    public init(_ report: MatrixReport) {
+        schemaVersion = Self.currentSchemaVersion
+        header = Header(report)
+        headline = Headline(report)
+        lead = report.findings?.lead
+        testQuality = report.findings?.testQuality
+        runFindings = report.findings?.runFindings ?? []
+        groups = (report.findings?.groups ?? []).map(Group.init)
+        rows = report.rows.sorted { $0.key < $1.key }.map(Row.init)
+        hunks = report.findings == nil ? [] : HunkView.entries(report, all: true).entries.map(Hunk.init)
+        changedPaths = report.changedPaths
+    }
+
+    /// The document as JSON (E53's encoding).
+    public func json() throws -> Data {
+        try DocumentEncoding.encoder().encode(self)
+    }
+}
