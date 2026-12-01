@@ -17,6 +17,8 @@ public struct ArmSettings: Hashable, Sendable {
     public var repairRounds: Int
     /// EX-2: `--hybrid-full` runs the hybrids on the whole test tree.
     public var hybridFull: Bool
+    /// EX-11, CF-1 (E61): variables `.revid.yml` pins in every test process, beside the profile's.
+    public var pinned: [String: String]
 
     public init(
         scratchRoot: String,
@@ -27,7 +29,8 @@ public struct ArmSettings: Hashable, Sendable {
         keepWorkspaces: Bool = false,
         hybridRepetitions: Int? = nil,
         repairRounds: Int = 5,
-        hybridFull: Bool = false
+        hybridFull: Bool = false,
+        pinned: [String: String] = [:]
     ) {
         self.watchdog = watchdog
         self.buildInactivity = buildInactivity
@@ -38,5 +41,6 @@ public struct ArmSettings: Hashable, Sendable {
         self.hybridRepetitions = hybridRepetitions ?? repetitions
         self.repairRounds = repairRounds
         self.hybridFull = hybridFull
+        self.pinned = pinned
     }
 }

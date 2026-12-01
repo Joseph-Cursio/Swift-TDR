@@ -21,6 +21,7 @@ public enum SwiftClassification {
     ///   - base: Full SHA of the base commit.
     ///   - head: Full SHA of the head commit.
     ///   - packagePrefix: The package directory relative to the repository root; `""` for the root.
+    ///   - declarations: `.revid.yml`'s test-support targets and snapshot globs (CF-1, E59).
     /// - Returns: The classifier's result, with warnings appended for unresolved symbolic links
     ///   (D20), paths that are not UTF-8 (D22) and test sources that are not UTF-8.
     /// - Throws: ``MissingManifestError`` when neither commit has `Package.swift` at the
@@ -29,9 +30,12 @@ public enum SwiftClassification {
         repository: GitRepository,
         base: String,
         head: String,
-        packagePrefix: String
+        packagePrefix: String,
+        declarations: ClassificationDeclarations = .empty
     ) throws -> ClassificationResult {
-        try analyze(repository: repository, base: base, head: head, packagePrefix: packagePrefix).result
+        try analyze(
+            repository: repository, base: base, head: head, packagePrefix: packagePrefix, declarations: declarations
+        ).result
     }
 
     /// ``classify(repository:base:head:packagePrefix:)``, keeping each side's inventory and test
@@ -40,12 +44,15 @@ public enum SwiftClassification {
         repository: GitRepository,
         base: String,
         head: String,
-        packagePrefix: String
+        packagePrefix: String,
+        declarations: ClassificationDeclarations = .empty
     ) throws -> SwiftRevisionAnalysis {
         let prefix = ChangedPathDiff.normalisedPrefix(packagePrefix)
         let baseTree = try repository.tree(at: base, under: prefix)
         let headTree = try repository.tree(at: head, under: prefix)
-        let packages = try packageSides(repository: repository, base: baseTree, head: headTree, packagePrefix: prefix)
+        let packages = try packageSides(
+            repository: repository, base: baseTree, head: headTree, packagePrefix: prefix, declarations: declarations
+        )
         let (baseLayout, headLayout) = (packages.base.layout, packages.head.layout)
 
         let undecodable = Set(baseTree.undecodablePaths + headTree.undecodablePaths)
@@ -103,7 +110,8 @@ public enum SwiftClassification {
         repository: GitRepository,
         base: TreeListing,
         head: TreeListing,
-        packagePrefix prefix: String
+        packagePrefix prefix: String,
+        declarations: ClassificationDeclarations = .empty
     ) throws -> (base: SwiftPackageSide, head: SwiftPackageSide) {
         func packagePaths(_ tree: TreeListing) -> [String] {
             tree.blobs.keys.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
@@ -126,7 +134,9 @@ public enum SwiftClassification {
             let text = sha.flatMap { manifests[$0] }.map { String(bytes: $0, encoding: .utf8) ?? "" }
             let manifestName = name ?? "Package.swift"
             return SwiftPackageSide(
-                layout: SwiftPackageLayout.parse(manifest: text, paths: paths, manifestName: manifestName),
+                layout: SwiftPackageLayout.parse(
+                    manifest: text, paths: paths, manifestName: manifestName, declarations: declarations
+                ),
                 manifest: text,
                 manifestName: manifestName,
                 paths: paths

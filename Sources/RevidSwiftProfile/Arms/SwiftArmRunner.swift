@@ -61,9 +61,12 @@ struct SwiftArmRunner {
 
     /// EX-10: the arm's fingerprint.
     func fingerprint() -> EnvironmentFingerprint {
-        let probe = SwiftDeterminismControls.testEnvironment(home: path("probe/home"), temporary: path("probe/tmp"))
+        let probe = SwiftDeterminismControls.testEnvironment(
+            home: path("probe/home"), temporary: path("probe/tmp"), configured: settings.pinned
+        )
         return SwiftToolchain.fingerprint(
-            versionLine: toolchainLine, channels: channels, appleLocale: SwiftToolchain.appleLocale(environment: probe)
+            versionLine: toolchainLine, channels: channels, appleLocale: SwiftToolchain.appleLocale(environment: probe),
+            configured: settings.pinned
         )
     }
 
@@ -129,7 +132,9 @@ struct SwiftArmRunner {
             executable: "swift",
             arguments: ["test", "--skip-build"] + SwiftWorkspace.buildSystem
                 + arguments.map { $0 == Self.channelPlaceholder ? channel : $0 },
-            environment: SwiftDeterminismControls.testEnvironment(home: home, temporary: temporary),
+            environment: SwiftDeterminismControls.testEnvironment(
+                home: home, temporary: temporary, configured: settings.pinned
+            ),
             directory: packageRoot,
             logPath: log,
             inactivityTimeout: settings.watchdog,

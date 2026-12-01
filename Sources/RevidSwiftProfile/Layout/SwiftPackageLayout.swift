@@ -62,10 +62,27 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     public var targets: [Target]?
     /// Header lines describing how the layout was obtained (D19), in a fixed order.
     public var disclosures: [String]
+    /// CF-1 (E59): the test-support targets and snapshot globs `.revid.yml` declares.
+    public var declarations: ClassificationDeclarations
+    /// The convention layout's test targets (`Tests/<Name>/` holding Swift files), sorted: what a
+    /// declared snapshot or declared support target marks when no manifest says more.
+    public var conventionTestModules: [String]
 
-    public init(targets: [Target]?, disclosures: [String]) {
+    public init(
+        targets: [Target]?,
+        disclosures: [String],
+        declarations: ClassificationDeclarations = .empty,
+        conventionTestModules: [String] = []
+    ) {
         self.targets = targets
         self.disclosures = disclosures
+        self.declarations = declarations
+        self.conventionTestModules = conventionTestModules
+    }
+
+    /// Every test target's name, sorted.
+    public var testModules: [String] {
+        targets.map { $0.filter { $0.kind == .test }.map(\.name).sorted() } ?? conventionTestModules
     }
 
     /// The layout described by a manifest's source text; `.conventional` (with a disclosure)
@@ -76,16 +93,50 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     /// (`Sources`, `Source`, `src`, `srcs`; `Tests` first for test targets; `Plugins` for
     /// plugins), else the first of the list. `manifestName` is the file the text came from
     /// (``ManifestSelection``), named in the disclosure.
-    public static func parse(manifest: String?, paths: [String] = [], manifestName: String = "Package.swift") -> Self {
+    ///
+    /// `declarations` (CF-1, E59) adds `.revid.yml`'s test-support targets and snapshot globs.
+    public static func parse(
+        manifest: String?,
+        paths: [String] = [],
+        manifestName: String = "Package.swift",
+        declarations: ClassificationDeclarations = .empty
+    ) -> Self {
+        let convention = conventionModules(paths)
+        let supportLines = conventionSupportDisclosures(declarations)
         guard let manifest else {
-            return Self(targets: nil, disclosures: [noManifestDisclosure])
+            return Self(
+                targets: nil, disclosures: [noManifestDisclosure] + supportLines,
+                declarations: declarations, conventionTestModules: convention
+            )
         }
         guard let declared = ManifestReader.read(manifest) else {
-            return Self(targets: nil, disclosures: [conventionFallbackDisclosure(for: manifestName)])
+            return Self(
+                targets: nil, disclosures: [conventionFallbackDisclosure(for: manifestName)] + supportLines,
+                declarations: declarations, conventionTestModules: convention
+            )
         }
-        let mapped = LayoutBuilder.targets(from: declared, paths: paths)
+        let mapped = LayoutBuilder.targets(from: declared, paths: paths, declaredSupport: declarations.testSupport)
         let lines = [staticManifestDisclosure(for: manifestName)] + mapped.disclosures
-        return Self(targets: mapped.targets, disclosures: lines)
+        return Self(targets: mapped.targets, disclosures: lines, declarations: declarations)
+    }
+
+    /// The convention layout's test targets: `Tests/<Name>/` directories holding a Swift file.
+    static func conventionModules(_ paths: [String]) -> [String] {
+        let names = paths.compactMap { path -> String? in
+            let parts = normalisedComponents(of: path)
+            return parts.count > 2 && parts[0] == "Tests" && path.hasSuffix(".swift") ? parts[1] : nil
+        }
+        return Set(names).sorted()
+    }
+
+    /// CF-1 under the convention layout: a declared support target is `<source dir>/<Name>/`, and
+    /// marks every test target, since no manifest says which depend on it.
+    static func conventionSupportDisclosures(_ declarations: ClassificationDeclarations) -> [String] {
+        guard !declarations.testSupport.isEmpty else {
+            return []
+        }
+        let names = Set(declarations.testSupport).sorted().joined(separator: ", ")
+        return ["test support declared in .revid.yml (CF-1): \(names); by convention, so each marks every test target"]
     }
 
     /// The test target module for a Swift file, or `nil` when the file is not in a test
@@ -125,19 +176,28 @@ public struct SwiftPackageLayout: Hashable, Sendable {
             || (components.count > 1 && first == ".swiftlint") {
             return SwiftPathClassification(pathClass: .providerConfig)
         }
-        guard let targets else {
-            return Self.conventionalClass(components)
+        let joined = components.joined(separator: "/")
+        let classified = targets.map { Self.manifestClass(joined, targets: $0) } ?? conventionalClass(components)
+        // CF-1 (E59): a declared snapshot outside every test and test-support target.
+        if [.production, .other].contains(classified.pathClass), declarations.isSnapshot(joined) {
+            return SwiftPathClassification(pathClass: .resourceOrSnapshot, dependentTestModules: testModules)
         }
-        return Self.manifestClass(components.joined(separator: "/"), targets: targets)
+        return classified
     }
 
     // MARK: - Rules
 
-    private static func conventionalClass(_ components: [String]) -> SwiftPathClassification {
+    private func conventionalClass(_ components: [String]) -> SwiftPathClassification {
         guard let first = components.first, let last = components.last else {
             return SwiftPathClassification(pathClass: .other)
         }
-        if components.count > 1, conventionalProductionRoots.contains(first) {
+        if components.count > 2, LayoutBuilder.sourceDirectories.contains(first),
+           declarations.testSupport.contains(components[1]) {
+            return SwiftPathClassification(
+                pathClass: .testSupport, module: components[1], dependentTestModules: conventionTestModules
+            )
+        }
+        if components.count > 1, Self.conventionalProductionRoots.contains(first) {
             return SwiftPathClassification(pathClass: .production)
         }
         if components.count > 2, first == "Tests" {

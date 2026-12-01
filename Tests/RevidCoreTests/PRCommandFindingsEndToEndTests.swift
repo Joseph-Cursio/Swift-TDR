@@ -104,6 +104,38 @@ struct PRCommandFindingsEndToEndTests {
         return try fixture.commit("head")
     }
 
+    /// The Ledger base, then a commit adding a `.revid.yml` that sets the tier, a pinned variable
+    /// and a known-flaky test (CF-1, CF-2, E57, E61); returns that commit.
+    static func commitConfiguredBase(_ fixture: GitFixture) throws -> String {
+        _ = try commitBase(fixture)
+        try fixture.write(".revid.yml", """
+            tier: 0
+            pinned:
+              REVID_PIN: "on"
+            known_flaky: [LedgerTests/redOnHead()]
+            """)
+        return try fixture.commit("config")
+    }
+
+    /// CF-3: the header names the file's values; CF-2 reaches the engine (the listed N4 did not
+    /// change outcome, so it keeps N4, annotated).
+    static func expectConfigured(_ output: String, base: String) {
+        let lines = squeezed(output)
+        #expect(output.contains("  tier: 0 (.revid.yml at base \(base.prefix(7)))\n"))
+        #expect(output.contains("REVID_PIN=on: may mask"))
+        #expect(lines.contains { $0.contains("/redOnHead()") && $0.contains("N4 Red new test · known-flaky (CF-2)") })
+        #expect(output.contains("known-flaky list (CF-2): 1 test(s) listed; 0 change(s) of outcome"))
+    }
+
+    /// E61: the pinned variable reached the test process, so `seesPin()` passed at R11.
+    static func expectPinned(_ json: String) throws {
+        let document = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        let rows = try #require(document["rows"] as? [[String: Any]])
+        let pin = try #require(rows.first { ($0["id"] as? [String: Any])?["name"] as? String == "seesPin()" })
+        let r11 = (pin["cells"] as? [String: Any])?["R11"] as? [String: Any]
+        #expect(r11?["label"] as? String == "PASS", "\(pin)")
+    }
+
     static func squeezed(_ output: String) -> [String] {
         output.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
     }
@@ -156,17 +188,25 @@ struct PRCommandFindingsEndToEndTests {
     func tierZero() throws {
         let fixture = try GitFixture()
         defer { fixture.remove() }
-        let base = try Self.commitBase(fixture)
+        let base = try Self.commitConfiguredBase(fixture)
         try fixture.write("Tests/LedgerTests/MoneyTests.swift", Self.tests("""
             @Test func totalOfEmptyIsZero() { #expect(Money.total(of: []).cents == 0) }
             @Test func redOnHead() { #expect(Money(1).cents == 2) }
             @Test func greenOnHead() { #expect(Money(1).cents == 1) }
             """))
+        try fixture.write("Tests/LedgerTests/PinTests.swift", """
+            import Foundation
+            import Testing
+
+            @Test func seesPin() { #expect(ProcessInfo.processInfo.environment["REVID_PIN"] == "on") }
+            """)
         let head = try fixture.commit("head")
-        let arguments = ["pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0"]
+        let arguments = ["pr", "--package-path", fixture.root.path, "--base", base, "--head", head]
         let run = try CLIRun.revid(arguments)
         #expect(run.status == ExitStatus.completed.rawValue)
         let lines = Self.squeezed(run.stdout)
+        Self.expectConfigured(run.stdout, base: base)
+
         #expect(lines.contains { $0.contains("/redOnHead()") && $0.contains("N4 Red new test") })
         #expect(lines.contains { $0.contains("/greenOnHead()") && $0.contains("R01 not run (tier 0)") })
         #expect(run.stdout.contains("disabled (new rows): N1, N1i, N2, N3: not evaluated at tier 0"))
@@ -182,6 +222,7 @@ struct PRCommandFindingsEndToEndTests {
         #expect(first.stdout.contains("\"findings\""))
         let errors = try SchemaValidator.standard().errors(in: Data(first.stdout.utf8))
         #expect(errors.isEmpty, "\(errors.prefix(10))")
+        try Self.expectPinned(first.stdout)
         // RP-4: the comment leads with the open hunk view, its N4 row in the main table.
         let comment = try CLIRun.revid(arguments + ["--format", "markdown"])
         #expect(comment.status == ExitStatus.completed.rawValue)

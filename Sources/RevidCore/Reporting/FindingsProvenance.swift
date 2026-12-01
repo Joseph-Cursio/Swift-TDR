@@ -9,8 +9,8 @@ public enum FindingsProvenance {
         }
         lines.append(linkageLine(linkage))
         lines += linkage?.disclosures ?? []
+        lines += knownFlakyLines(findings.knownFlaky)
         lines += [
-            "known-flaky list (CF-2): not built; no transition is demoted",
             "NO-6 not built: CR1 and FLAKY labels do not separate redrawn inputs",
             "failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an "
                 + "assertion helper reads N1i, not N1",
@@ -25,6 +25,21 @@ public enum FindingsProvenance {
         }
         lines.append("unconfirmed (parallel): EX-7's serial confirmation is not built, so no flip is confirmed")
         lines.append("rule table: sha256 \(findings.tableFingerprint) · every rule unmeasured (SM-1 not run, NZ-4)")
+        return lines
+    }
+
+    /// CF-2 (E60): how many tests are listed, how many flips became notes, and listed keys no
+    /// row has.
+    static func knownFlakyLines(_ outcome: KnownFlakyOutcome) -> [String] {
+        guard outcome.listed > 0 else {
+            return ["known-flaky list (CF-2): none configured; no transition is demoted"]
+        }
+        let listed = "known-flaky list (CF-2): \(outcome.listed) test(s) listed; \(outcome.demoted) change(s) of "
+            + "outcome read as notes and are not counted in k"
+        var lines = [listed]
+        if !outcome.unmatched.isEmpty {
+            lines.append("known-flaky list (CF-2): no row has " + outcome.unmatched.joined(separator: ", "))
+        }
         return lines
     }
 

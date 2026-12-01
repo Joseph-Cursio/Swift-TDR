@@ -100,6 +100,14 @@ extension PRReportSchema {
                 "reason": .required(Schema.string),
             ]))),
             "linkage": .optional(Schema.ref("Linkage")),
+            "config": .optional(Schema.object("CF-3: the configuration file and each key's value and source (1.1).", [
+                "file": .required(Schema.string),
+                "entries": .required(Schema.array(Schema.object("One key as the run resolved it.", [
+                    "key": .required(Schema.oneOf(RevidConfig.keys)),
+                    "values": .required(strings),
+                    "source": .required(Schema.string),
+                ]))),
+            ])),
             "disclosures": .required(strings),
             "warnings": .required(strings),
         ])

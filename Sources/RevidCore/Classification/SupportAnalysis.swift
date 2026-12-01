@@ -54,7 +54,8 @@ struct SupportAnalysis {
         return name.count >= prefix.count + suffix.count && name.hasPrefix(prefix) && name.hasSuffix(suffix)
     }
 
-    /// D10: a changed non-Swift file under a test target is cause `resource`.
+    /// D10: a changed non-Swift file under a test target is cause `resource`; a declared snapshot
+    /// outside every test target (CF-1, E59) is cause `resource` for every module it names.
     /// SW-10, D19: a `test-support` path is cause `helper` for every test module that depends
     /// on its target (`dependentTestModules`), and for its own module when that module has
     /// tests at either revision.
@@ -62,8 +63,9 @@ struct SupportAnalysis {
         for path in changedPaths {
             switch path.pathClass {
             case .resourceOrSnapshot:
-                guard let module = path.module else { continue }
-                causesByModule[module, default: []].insert(SupportCause(kind: .resource, path: path.path))
+                for module in path.module.map({ [$0] }) ?? path.dependentTestModules {
+                    causesByModule[module, default: []].insert(SupportCause(kind: .resource, path: path.path))
+                }
 
             case .testSupport:
                 var modules = path.dependentTestModules

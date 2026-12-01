@@ -14,11 +14,14 @@ enum LayoutBuilder {
     /// Binary targets have no sources and are left out.
     static func targets(
         from manifest: DeclaredManifest,
-        paths: [String]
+        paths: [String],
+        declaredSupport: [String] = []
     ) -> (targets: [SwiftPackageLayout.Target], disclosures: [String]) {
         let sourceTargets = manifest.targets.filter { $0.declaration != .binaryTarget }
         let testNames = Set(sourceTargets.filter { $0.declaration == .testTarget }.map(\.name))
-        let support = testSupport(sourceTargets, testNames: testNames, productTargets: manifest.productTargets)
+        var support = testSupport(sourceTargets, testNames: testNames, productTargets: manifest.productTargets)
+        let declared = declaredTestSupport(declaredSupport, targets: sourceTargets, inferred: support.dependents)
+        support.dependents.merge(declared.dependents) { _, declared in declared }
         let topLevel = Set(paths.compactMap { $0.split(separator: "/", omittingEmptySubsequences: true).first })
 
         let targets = sourceTargets.map { target in
@@ -36,7 +39,51 @@ enum LayoutBuilder {
             )
         }
         .sorted { $0.name < $1.name }
-        return (targets, support.disclosure.map { [$0] } ?? [])
+        return (targets, (support.disclosure.map { [$0] } ?? []) + declared.disclosures)
+    }
+
+    /// CF-1, SW-10, OQ-2 (E59): the targets `.revid.yml` declares test support, each with the
+    /// test targets that reach it through dependencies (inferred support targets and the other
+    /// declared ones count as links); one no test target reaches marks every test target (CL-2
+    /// over-approximates). Only a regular or system-library target can be declared; any other
+    /// name is disclosed and ignored.
+    static func declaredTestSupport(
+        _ names: [String], targets: [DeclaredTarget], inferred: [String: [String]]
+    ) -> (dependents: [String: [String]], disclosures: [String]) {
+        guard !names.isEmpty else {
+            return ([:], [])
+        }
+        let testNames = Set(targets.filter { $0.declaration == .testTarget }.map(\.name))
+        var dependents: [String: Set<String>] = [:]
+        for target in targets {
+            for dependency in target.dependencies where dependency != target.name {
+                dependents[dependency, default: []].insert(target.name)
+            }
+        }
+        var result: [String: [String]] = [:]
+        var disclosures: [String] = []
+        let regular = Set(targets.filter { [.target, .systemLibrary].contains($0.declaration) }.map(\.name))
+        let candidates = Set(inferred.keys).union(names.filter(regular.contains))
+        for name in Set(names).sorted() {
+            guard let target = targets.first(where: { $0.name == name }) else {
+                disclosures.append("test_support names \(name), which the manifest does not declare (CF-1)")
+                continue
+            }
+            guard regular.contains(name) else {
+                disclosures.append("test_support names \(name), declared .\(target.declaration.rawValue); only a "
+                    + ".target or .systemLibrary can be test support (CF-1)")
+                continue
+            }
+            let reached = testTargets(
+                reaching: name, dependents: dependents, candidates: candidates, testNames: testNames
+            )
+            result[name] = (reached.isEmpty ? testNames : reached).sorted()
+        }
+        if !result.isEmpty {
+            disclosures.append("test support declared in .revid.yml (CF-1): "
+                + result.keys.sorted().joined(separator: ", "))
+        }
+        return (result, disclosures)
     }
 
     /// Target-relative paths as normalised package-relative paths, without the root itself,

@@ -7,7 +7,7 @@ import Foundation
 /// the major version; additions bump the minor.
 public struct PRReportDocument: Hashable, Sendable, Encodable {
     /// The schema version this document follows.
-    public static let currentSchemaVersion = "1.0"
+    public static let currentSchemaVersion = "1.1"
 
     public var schemaVersion: String
     public var header: Header

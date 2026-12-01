@@ -234,7 +234,7 @@ struct RuleFixtureTests {
 
     @Test("Every row rule has a positive and a negative fixture (FI-1)")
     func coverage() throws {
-        let decidedElsewhere: Set<RuleID> = [.c1a, .c1b, .c02, .c03, .c04, .c05, .cr1, .z01, .gate]
+        let decidedElsewhere: Set<RuleID> = [.c1a, .c1b, .c02, .c03, .c04, .c05, .cr1, .z01, .gate, .knownFlaky]
         let table = try RuleTable.standard()
         var positive: Set<RuleID> = []
         var negative: Set<RuleID> = []

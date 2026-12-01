@@ -9,7 +9,8 @@ private struct SortKey: Comparable {
     }
 }
 
-/// Every rule of the §7.7 table, plus the reserved ``gate`` finding (E34, E37).
+/// Every rule of the §7.7 table, plus the reserved ``gate`` finding (E34, E37) and CF-2's
+/// ``knownFlaky`` note (E60).
 ///
 /// `Comparable` is FI-1's "lowest rule ID": natural order by letter prefix, then number, then
 /// suffix (`""` < `"a"` < `"b"` < `"i"` < `"r"` < `"s"`), with ``gate`` last.
@@ -27,15 +28,17 @@ public enum RuleID: String, CaseIterable, Hashable, Sendable, Codable, Comparabl
     case z01 = "Z1"
     /// §6.7's `Indeterminate(reason)` as a finding. Not a §7.7 rule; sorts after every rule.
     case gate
+    /// CF-2's note on a listed test whose outcome changed (E60). Not a §7.7 rule; sorts last.
+    case knownFlaky = "known-flaky"
 
     /// B1, H1 and the gate finding: findings that say a row cannot be compared (E37).
     public var isGateType: Bool {
         [.b01, .h01, .gate].contains(self)
     }
 
-    /// The rules of §7.7's tables: every case except ``gate``.
+    /// The rules of §7.7's tables: every case except ``gate`` and ``knownFlaky``.
     public static var tableRules: [Self] {
-        allCases.filter { $0 != .gate }
+        allCases.filter { ![.gate, .knownFlaky].contains($0) }
     }
 
     public static func < (lhs: Self, rhs: Self) -> Bool {
@@ -45,6 +48,9 @@ public enum RuleID: String, CaseIterable, Hashable, Sendable, Codable, Comparabl
     private var sortKey: SortKey {
         guard self != .gate else {
             return SortKey(prefix: "~", number: 0, suffix: "")
+        }
+        guard self != .knownFlaky else {
+            return SortKey(prefix: "~", number: 1, suffix: "")
         }
         let text = rawValue
         let prefix = String(text.prefix { $0.isLetter && $0.isUppercase })

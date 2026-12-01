@@ -50,12 +50,20 @@ Provenance:
     SWIFT_DETERMINISTIC_HASHING=1: may mask Set/Dictionary order bugs
     TZ=UTC: may mask time-zone-dependent bugs
     LC_ALL=en_US_POSIX: may mask locale-dependent formatting bugs
+  config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > profile defaults
+    known_flaky: none (profile default)
+    pinned: none (profile default)
+    repeat: 3 (profile default)
+    snapshots: none (profile default)
+    test_support: none (profile default)
+    tier: 2 (profile default)
+    watchdog: 120 (profile default)
   · integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8, M5)
   · coverage: none
   · disabled: C1a, C1b, C5: coverage not collected (M1)
   · disabled (coverage arm): C4: coverage not collected (M1)
   · linkage: [static] by name through the test body, its context and test-support helpers; no index, may over-link (WL-1); [stack] unavailable (stack_frames false); 5 production hunk(s)
-  · known-flaky list (CF-2): not built; no transition is demoted
+  · known-flaky list (CF-2): none configured; no transition is demoted
   · NO-6 not built: CR1 and FLAKY labels do not separate redrawn inputs
   · failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an assertion helper reads N1i, not N1
   · C4 threshold: more than 2 changed outcomes outside the touched modules (illustrative, CF-1 later)

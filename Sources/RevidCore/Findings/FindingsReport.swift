@@ -29,6 +29,8 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var removedTargetRows: Int
     /// The rule table's fingerprint (RP-1): SHA-256 of its catalogue, first 12 hex digits.
     public var tableFingerprint: String
+    /// CF-2 (E60): what the known-flaky list did.
+    public var knownFlaky: KnownFlakyOutcome
 
     public init(
         headline: FindingsHeadline,
@@ -53,5 +55,6 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         s4Excluded = headline.s4Excluded
         removedTargetRows = 0
         tableFingerprint = ""
+        knownFlaky = KnownFlakyOutcome()
     }
 }

@@ -41,8 +41,45 @@ public enum SwiftDeterminismControls {
         ),
     ]
 
-    /// The whole environment of one test process, with its own home and temporary directory.
-    static func testEnvironment(home: String, temporary: String) -> [String: String] {
+    /// Names `.revid.yml` may not pin (E61): the profile's own pins, what finds the toolchain,
+    /// and the fresh home, sorted.
+    public static let reservedNames = Set(
+        Array(pinned.keys) + passedThrough + ["HOME", "CFFIXED_USER_HOME", "TMPDIR"]
+    ).sorted()
+
+    /// CF-1 (E61): refuses a configured variable the profile sets itself.
+    ///
+    /// - Throws: ``ConfigError`` naming the first reserved variable.
+    public static func checkConfigured(_ configured: [String: String], origin: String) throws {
+        if let name = configured.keys.sorted().first(where: reservedNames.contains) {
+            throw ConfigError(
+                origin: origin,
+                message: "`pinned` cannot set \(name): revid sets it in every test process (EX-11); "
+                    + "reserved: \(reservedNames.joined(separator: ", "))"
+            )
+        }
+    }
+
+    /// EX-11: the profile's controls, then one for the variables `.revid.yml` pins (E61).
+    public static func controls(configured: [String: String]) -> [DeterminismControl] {
+        guard !configured.isEmpty else {
+            return controls
+        }
+        let setting = configured.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ", ")
+        return controls + [
+            DeterminismControl(
+                name: "configured variables (CF-1)",
+                setting: setting,
+                mayMask: "whatever these variables' other values would expose; revid does not assess it"
+            ),
+        ]
+    }
+
+    /// The whole environment of one test process, with its own home and temporary directory, and
+    /// the variables `.revid.yml` pins (`configured`, never a reserved name: ``checkConfigured(_:origin:)``).
+    static func testEnvironment(
+        home: String, temporary: String, configured: [String: String] = [:]
+    ) -> [String: String] {
         let inherited = ProcessInfo.processInfo.environment
         var environment: [String: String] = [:]
         for name in passedThrough {
@@ -52,6 +89,7 @@ public enum SwiftDeterminismControls {
         environment["HOME"] = home
         environment["CFFIXED_USER_HOME"] = home
         environment["TMPDIR"] = temporary.hasSuffix("/") ? temporary : temporary + "/"
+        environment.merge(configured) { own, _ in own }
         environment.merge(pinned) { _, pinned in pinned }
         return environment
     }

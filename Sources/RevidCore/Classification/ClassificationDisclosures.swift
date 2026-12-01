@@ -59,7 +59,9 @@ public enum ClassificationDisclosures {
         if changedPaths.contains(where: SupportAnalysis.isPackageManifest) {
             lines.append(manifestChanged)
         }
-        if changedPaths.contains(where: { $0.pathClass == .resourceOrSnapshot && $0.module != nil }) {
+        if changedPaths.contains(where: { path in
+            path.pathClass == .resourceOrSnapshot && (path.module != nil || !path.dependentTestModules.isEmpty)
+        }) {
             lines.append(snapshotChanges)
         }
         if anyParameterised { lines.append(parameterised) }

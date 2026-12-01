@@ -1,3 +1,5 @@
+import RevidCore
+
 /// SW-8, SW-10, EX-4: one revision's test and test-support targets and production roots, from
 /// its static layout, or by SwiftPM convention (`Tests/<Name>/`) when the manifest is not static.
 struct PackageTargets: Hashable, Sendable {
@@ -20,7 +22,18 @@ struct PackageTargets: Hashable, Sendable {
                 )
             }
             self.tests = found
-            self.support = [:]
+            // CF-1 (E59): a declared support target is `<source dir>/<Name>`, the first that exists.
+            var declared: [String: SwiftPackageTarget] = [:]
+            for name in side.layout.declarations.testSupport {
+                let roots = LayoutBuilder.sourceDirectories.map { "\($0)/\(name)" }
+                guard let root = roots.first(where: { root in side.paths.contains { $0.hasPrefix(root + "/") } }) else {
+                    continue
+                }
+                declared[name] = SwiftPackageTarget(
+                    name: name, kind: .testSupport, root: root, excluded: [], dependentTestModules: []
+                )
+            }
+            self.support = declared
             self.productionRoots = LayoutBuilder.sourceDirectories.sorted()
             return
         }

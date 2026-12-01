@@ -11,6 +11,8 @@ public struct FindingsContext: Sendable {
     public var changedPaths: [ChangedPath]
     /// C4: more than this many flips outside the touched modules fire it (illustrative, CF-1 later).
     public var blastRadiusThreshold: Int
+    /// CF-2: the configured known-flaky tests, as the report prints their keys.
+    public var knownFlaky: [String]
 
     public init(tier: Tier, arms: [ArmResult], capabilities: [FrameworkCapabilities], baseBroken: String?) {
         self.tier = tier
@@ -20,6 +22,7 @@ public struct FindingsContext: Sendable {
         linkage = .notBuilt("not run")
         changedPaths = []
         blastRadiusThreshold = 2
+        knownFlaky = []
     }
 
     /// The flags of `framework`'s channel.

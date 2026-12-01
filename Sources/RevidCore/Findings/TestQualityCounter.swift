@@ -29,7 +29,12 @@ public enum TestQualityCounter {
 
     /// TQ-1: the row's most severe matched bucketed rule and its bucket; `nil` when none matched.
     static func bucketed(_ row: MatrixRow) -> (rule: RuleID, bucket: TestQualityBucket)? {
-        (row.verdict?.findings ?? [])
+        // CF-2 (E60): a known-flaky row's change of outcome is not evidence, so its replaced
+        // finding buckets nothing and the row counts as Indeterminate.
+        guard row.verdict?.primary != .knownFlaky else {
+            return nil
+        }
+        return (row.verdict?.findings ?? [])
             .compactMap { finding in bucket(of: finding.rule).map { (finding, $0) } }
             .min { Finding.precedes($0.0, $1.0) }
             .map { ($0.0.rule, $0.1) }

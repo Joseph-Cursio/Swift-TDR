@@ -24,6 +24,11 @@ struct LedgerGoldenTests {
         )
         report.findings = outcome.report
         report.linkage = LedgerFixture.linkage
+        // CF-3: the fixture has no .revid.yml, so every value is the profile's default.
+        report.config = ResolvedConfig(
+            commandLine: ResolvedConfig.CommandLine(), config: RevidConfig(),
+            file: .none(path: ".revid.yml", commit: "3f1c2ab")
+        ).report
         return report
     }
 

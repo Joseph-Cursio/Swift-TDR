@@ -17,6 +17,9 @@ public struct MatrixReport: Hashable, Sendable, Codable {
     public var findings: FindingsReport?
     /// CL-7's hunks and WL-1's links; `nil` when the findings engine did not run.
     public var linkage: LinkageReport?
+    /// CF-3: the resolved configuration and where each value came from (E58); `nil` when the
+    /// caller resolved none (tests).
+    public var config: ConfigReport?
 
     public init(
         header: ClassificationHeader,
@@ -42,5 +45,6 @@ public struct MatrixReport: Hashable, Sendable, Codable {
         self.warnings = warnings
         findings = nil
         linkage = nil
+        config = nil
     }
 }

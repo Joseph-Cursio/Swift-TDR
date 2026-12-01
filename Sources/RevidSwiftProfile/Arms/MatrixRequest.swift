@@ -9,6 +9,9 @@ public struct MatrixRequest: Sendable {
     public var tier: Tier
     public var settings: ArmSettings
     public var toolVersion: String
+    /// CF-1, CF-3: the resolved configuration; its declarations shape the classification (E59)
+    /// and its known-flaky list the findings (E60).
+    public var config: ResolvedConfig?
 
     public init(
         repository: GitRepository,
@@ -24,5 +27,6 @@ public struct MatrixRequest: Sendable {
         self.tier = tier
         self.settings = settings
         self.toolVersion = toolVersion
+        config = nil
     }
 }

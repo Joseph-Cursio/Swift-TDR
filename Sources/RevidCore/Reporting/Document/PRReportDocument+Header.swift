@@ -16,6 +16,8 @@ public extension PRReportDocument {
         public var disabledRules: [DisabledRule]
         /// Absent when the findings engine did not run.
         public var linkage: LinkageEntry?
+        /// CF-3 (E58, schema 1.1): the configuration's file and every key with its source.
+        public var config: ConfigReport?
         /// RP-1's disclosure lines: the classification's, the run's, then the findings engine's.
         public var disclosures: [String]
         public var warnings: [String]
@@ -33,6 +35,7 @@ public extension PRReportDocument {
             ruleTable = report.findings.map { RuleTableEntry(fingerprint: $0.tableFingerprint, measured: false) }
             disabledRules = report.findings?.disabled ?? []
             linkage = report.linkage.map(LinkageEntry.init)
+            config = report.config
             let findingLines = report.findings.map { FindingsProvenance.lines($0, linkage: report.linkage) } ?? []
             disclosures = report.disclosures + [MatrixRenderer.integrityLimit] + findingLines
             warnings = report.warnings

@@ -30,13 +30,16 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", from: "604.0.0"),
         // SHA-256 for body hashes (SW-13) and synthetic tree keys (IN-2);
         // forwards to CryptoKit on Apple platforms and keeps Linux (M3) open.
-        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0")
+        .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
+        // CF-1: `.revid.yml`. Composed as a node tree, so errors name the line (E57).
+        .package(url: "https://github.com/jpsim/Yams.git", from: "6.2.0")
     ],
     targets: [
         .target(
             name: "RevidCore",
             dependencies: [
-                .product(name: "Crypto", package: "swift-crypto")
+                .product(name: "Crypto", package: "swift-crypto"),
+                .product(name: "Yams", package: "Yams")
             ],
             swiftSettings: swiftSettings
         ),

@@ -5,7 +5,9 @@ public enum RunRuleEvaluator {
         var found: [RunFinding] = []
         let diff = context.productionDiff
         if diff.testOnly, context.baseBroken == nil, let spec = table.spec(.c02) {
-            let moved = rows.filter(diagonalMoved).map(\.key)
+            // CF-2 (E60): a listed test's change of outcome is a note, never a run-level finding.
+            let listed = KnownFlaky(listed: context.knownFlaky)
+            let moved = rows.filter { diagonalMoved($0) && !listed.contains($0) }.map(\.key)
             if !moved.isEmpty {
                 found.append(RunFinding(
                     spec: spec, evidence: "\(moved.count) test(s) read differently in R00 and R11", members: moved

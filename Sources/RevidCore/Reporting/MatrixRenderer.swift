@@ -157,6 +157,7 @@ public enum MatrixRenderer {
         lines.append(repetitionLine(report.repetition))
         lines.append("  pinned controls (EX-11):")
         lines += report.controls.map { "    \($0.setting): may mask \($0.mayMask)" }
+        lines += (report.config?.lines ?? []).map { "  \($0)" }
         lines += report.disclosures.map { "  · \($0)" }
         lines.append("  · \(integrityLimit)")
         return lines

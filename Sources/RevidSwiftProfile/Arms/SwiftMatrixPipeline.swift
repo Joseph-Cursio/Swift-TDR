@@ -15,11 +15,7 @@ public enum SwiftMatrixPipeline {
     /// - Throws: ``UnsupportedToolchainError`` when the toolchain has no supported stream
     ///   version; the classification's git and manifest errors.
     public static func run(_ request: MatrixRequest) throws -> MatrixReport {
-        let selection = request.selection
-        let analysis = try SwiftClassification.analyze(
-            repository: request.repository, base: selection.base, head: selection.head,
-            packagePrefix: request.packagePrefix
-        )
+        let analysis = try analysis(request)
         let toolchain = SwiftToolchain.versionLine(environment: ProcessInfo.processInfo.environment)
         let streamVersion = try pinnedStreamVersion(toolchain: toolchain)
 
@@ -66,7 +62,16 @@ public enum SwiftMatrixPipeline {
             request, context: context, builder: builder, rows: rows, repeatedRows: rows.count(where: \.repeated)
         )
         applyFindings(to: &matrix, request: request, analysis: analysis, baseBroken: baseBroken)
+        matrix.config = request.config?.report
         return matrix
+    }
+
+    /// The classification `request` runs on, with `.revid.yml`'s declarations (CF-1, E59).
+    static func analysis(_ request: MatrixRequest) throws -> SwiftRevisionAnalysis {
+        try SwiftClassification.analyze(
+            repository: request.repository, base: request.selection.base, head: request.selection.head,
+            packagePrefix: request.packagePrefix, declarations: request.config?.declarations ?? .empty
+        )
     }
 
     /// SW-2: the stream version pinned for `toolchain`, the `swift --version` line.
@@ -108,7 +113,7 @@ public enum SwiftMatrixPipeline {
                 runs: request.settings.repetitions, repeatedRows: repeatedRows,
                 hybridRuns: request.settings.hybridRepetitions
             ),
-            controls: SwiftDeterminismControls.controls,
+            controls: SwiftDeterminismControls.controls(configured: request.settings.pinned),
             changedPaths: analysis.result.changedPaths,
             disclosures: analysis.result.disclosures.map(prDisclosure) + context.disclosures
                 + runDisclosures(tier: request.tier, arms: arms, analysis: analysis),

@@ -29,6 +29,7 @@ swift run revid pr --package-path <pkg>               # base: merge-base of HEAD
 swift run revid pr --base <rev> --head <rev> --all    # --all also lists held rows
 swift run revid pr --tier 0                           # only R00 and R11 (what CI already shows)
 swift run revid pr --format markdown                  # the PR comment (GitHub-flavoured Markdown)
+swift run revid config --explain                      # the settings revid pr would use, and where each came from
 swift run revid rules                                 # the §7.7 rule table (docs/rules.md)
 swift run revid schema                                # the JSON Schema of revid pr --format json
 swift run revid clean                                 # removes what killed runs left; skips live runs
@@ -70,8 +71,26 @@ section per lower level, and the provenance. Test names, messages and paths only
 code, so a test name cannot inject Markdown or HTML or mention anyone. Appendix A's comment and
 terminal report are [ledger-pr42-m1.md](docs/conformance/ledger-pr42-m1.md) and
 [ledger-pr42-m1.txt](docs/conformance/ledger-pr42-m1.txt).
-Exit codes: 0 report written, 2 usage or git error, 3 an arm could not run. Decisions:
-[docs/execution-decisions.md](docs/execution-decisions.md) E13–E56.
+
+A `.revid.yml` at the package root sets the defaults. revid reads the base commit's copy, so a PR
+cannot change the settings it is judged by (`--config <file>` names another file):
+
+```yaml
+tier: 2                      # arms to run (EX-1)
+repeat: 3                    # runs of each cell that flips (EX-5)
+watchdog: 120                # seconds a test run may print nothing (SW-20)
+test_support: [TestHelpers]  # targets that are test helpers whatever revid infers (SW-10)
+snapshots: ["**/__Snapshots__/**"]   # data the tests read; a change marks the tests support-affected
+known_flaky:                 # a flip in these tests reads as a note, not a finding (CF-2)
+  - AppTests.ClockTests/expiresAfterTimeout()
+pinned:                      # extra variables set in every test process (EX-11)
+  FEATURE_FLAGS: "off"
+```
+
+Command-line options win over the file, and the file over revid's defaults; the report's
+provenance shows where each value came from. Unknown keys are an error.
+Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
+Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E61.
 
 ## Reading a test run
 

@@ -40,10 +40,14 @@ public struct Finding: Hashable, Sendable, Codable {
         lhs.level != rhs.level ? lhs.level < rhs.level : lhs.rule < rhs.rule
     }
 
-    /// The FINDING column: `<ID> <title>`, or the reason alone for gate, H1 and B1 (A.1).
+    /// The FINDING column: `<ID> <title>`, the reason alone for gate, H1 and B1 (A.1), or the
+    /// title alone for CF-2's known-flaky note.
     public var label: String {
         if rule.isGateType, let reason {
             return reason
+        }
+        if rule == .knownFlaky {
+            return title
         }
         return "\(rule.rawValue) \(title)"
     }

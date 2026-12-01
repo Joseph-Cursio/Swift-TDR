@@ -44,8 +44,11 @@ enum SwiftToolchain {
     /// EX-10, §12.6: the fingerprint. `locale` records the effective locale as well as the
     /// variable: Foundation's `Locale.current` on macOS follows the global AppleLocale default,
     /// not LC_ALL (`appleLocale`, read once per run).
-    static func fingerprint(versionLine: String, channels: [String], appleLocale: String?) -> EnvironmentFingerprint {
-        let pinned = SwiftDeterminismControls.pinned.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+    static func fingerprint(
+        versionLine: String, channels: [String], appleLocale: String?, configured: [String: String] = [:]
+    ) -> EnvironmentFingerprint {
+        let all = SwiftDeterminismControls.pinned.merging(configured) { own, _ in own }
+        let pinned = all.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         var locale = "LC_ALL=" + (SwiftDeterminismControls.pinned["LC_ALL"] ?? "")
         #if os(macOS)
         locale += appleLocale.map { ", AppleLocale=\($0) (what Foundation's Locale.current follows)" }

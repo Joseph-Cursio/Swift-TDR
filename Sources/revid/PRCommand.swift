@@ -30,15 +30,24 @@ struct PRCommand: ParsableCommand {
 
     @Option(
         name: .long,
-        help: "Arms to run: 0 = R00 + R11; 1 adds R01 (new tests on old code); 2 adds R10 (old tests on new code)."
+        help: ArgumentHelp(
+            "Arms to run: 0 = R00 + R11; 1 adds R01 (new tests on old code); 2 adds R10 (old tests on new code). "
+                + "Default: .revid.yml's tier, else 2."
+        )
     )
-    var tier: Int = 2
+    var tier: Int?
 
-    @Option(name: .long, help: "Seconds a test run may print nothing before it is stopped (SW-20).")
-    var watchdog: Double = 120
+    @Option(
+        name: .long,
+        help: "Seconds a test run may print nothing before it is stopped (SW-20). Default: .revid.yml's, else 120."
+    )
+    var watchdog: Double?
 
-    @Option(name: .long, help: "Runs of each cell that flips, the first included (EX-5).")
-    var `repeat`: Int = 3
+    @Option(name: .long, help: "Runs of each cell that flips, the first included (EX-5). Default: .revid.yml's, or 3.")
+    var `repeat`: Int?
+
+    @Option(name: .long, help: ArgumentHelp(RunConfiguration.configHelp))
+    var config: String?
 
     @Option(name: .long, help: "Runs of each repeated hybrid cell (EX-5). Default: --repeat.")
     var repeatHybrid: Int?
@@ -65,13 +74,13 @@ struct PRCommand: ParsableCommand {
         for (option, value) in [("--base", base), ("--head", head)] where value?.isEmpty == true {
             throw ValidationError("\(option) needs a revision; the value is empty")
         }
-        guard Tier(rawValue: tier) != nil else {
+        guard tier.map({ Tier(rawValue: $0) != nil }) ?? true else {
             throw ValidationError("--tier must be 0, 1 or 2")
         }
-        guard watchdog > 0 else {
+        guard (watchdog ?? 1) > 0 else {
             throw ValidationError("--watchdog must be positive")
         }
-        guard `repeat` >= 1, (repeatHybrid ?? 1) >= 1 else {
+        guard (`repeat` ?? 1) >= 1, (repeatHybrid ?? 1) >= 1 else {
             throw ValidationError("--repeat and --repeat-hybrid must be at least 1")
         }
         guard repairRounds >= 1 else {
@@ -91,6 +100,8 @@ struct PRCommand: ParsableCommand {
             throw Self.usageError(error.description)
         } catch let error as UnsupportedToolchainError {
             throw Self.usageError(error.localizedDescription)
+        } catch let error as ConfigError {
+            throw Self.usageError(error.description)
         }
 
         switch format {
@@ -121,26 +132,37 @@ struct PRCommand: ParsableCommand {
             }
         }
         let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
+        let (resolved, configWarnings) = try RunConfiguration.resolve(
+            repository: repository, selection: selection, packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
+            explicitPath: config, commandLine: ResolvedConfig.CommandLine(
+                tier: tier, repetitions: `repeat`, watchdog: watchdog
+            )
+        )
         let settings = ArmSettings(
             scratchRoot: CleanCommand.scratchRoot,
-            watchdog: watchdog,
-            repetitions: `repeat`,
+            watchdog: resolved.watchdog,
+            repetitions: resolved.repetitions,
             keepWorkspaces: keepWorkspaces,
             hybridRepetitions: repeatHybrid,
             repairRounds: repairRounds,
-            hybridFull: hybridFull
+            hybridFull: hybridFull,
+            pinned: resolved.pinned
         )
         if keepWorkspaces {
             FileHandle.standardError.write(Data("workspaces are kept under \(CleanCommand.scratchRoot)\n".utf8))
         }
-        return try SwiftMatrixPipeline.run(MatrixRequest(
+        var request = MatrixRequest(
             repository: repository,
             selection: selection,
             packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
-            tier: Tier(rawValue: tier) ?? .zero,
+            tier: Tier(rawValue: resolved.tier) ?? .two,
             settings: settings,
             toolVersion: Revid.configuration.version
-        ))
+        )
+        request.config = resolved
+        var report = try SwiftMatrixPipeline.run(request)
+        report.warnings = configWarnings + report.warnings
+        return report
     }
 
     private static func usageError(_ message: String) -> ExitCode {

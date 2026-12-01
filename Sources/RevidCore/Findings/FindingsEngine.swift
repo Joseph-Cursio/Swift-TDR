@@ -19,6 +19,7 @@ public struct FindingsEngine: Sendable {
             verdicted.verdict = judge.verdict(row, cross: facts)
             return verdicted
         }
+        let knownFlaky = KnownFlaky(listed: context.knownFlaky).apply(to: &judged)
         let groups = FindingClusterer.groups(judged, table: table)
         judged = FindingClusterer.assign(groups, to: judged)
         let headline = FindingsHeadline(judged, baseBroken: context.baseBroken != nil) { framework in
@@ -38,6 +39,7 @@ public struct FindingsEngine: Sendable {
             return true
         }
         report.lead = LeadOrder(rows: judged, baseBroken: context.baseBroken != nil)
+        report.knownFlaky = knownFlaky
         report.tableFingerprint = String(ContentHash.sha256(RuleCatalogue.text(table)).prefix(12))
         return FindingsOutcome(rows: judged, report: report)
     }

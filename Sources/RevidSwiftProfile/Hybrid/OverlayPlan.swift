@@ -6,8 +6,9 @@ struct OverlayPlan: Hashable, Sendable {
     /// Roots of the non-gated test and test-support targets both revisions declare alike:
     /// deleted, then written from the test revision.
     var swapRoots: [String]
-    /// Files under `Tests/` that belong to no target at either revision: deleted, then the
-    /// test revision's written.
+    /// Files under `Tests/` that belong to no target at either revision, and declared snapshots
+    /// outside every test and test-support target (CF-1, E59): deleted, then the test revision's
+    /// written.
     var loosePaths: [String]
     /// Roots of targets the production manifest declares whose sources must not build in the
     /// hybrid (gated, or absent from the test revision).
@@ -41,8 +42,14 @@ struct OverlayPlan: Hashable, Sendable {
         let allRoots = made.testSide.values.map(\.root) + from.testSide.values.map(\.root)
             + made.productionRoots + from.productionRoots
         let inSomeTarget = { (path: String) in allRoots.contains { path == $0 || path.hasPrefix($0 + "/") } }
+        let testRoots = made.testSide.values.map(\.root) + from.testSide.values.map(\.root)
+        let inTestSide = { (path: String) in testRoots.contains { path == $0 || path.hasPrefix($0 + "/") } }
+        let declarations = production.layout.declarations
         loosePaths = Set(production.paths + tests.paths)
-            .filter { $0.hasPrefix("Tests/") && !inSomeTarget($0) }
+            .filter { path in
+                let loose = path.hasPrefix("Tests/") && !inSomeTarget(path)
+                return loose || (declarations.isSnapshot(path) && !inTestSide(path))
+            }
             .sorted()
         requiredDirectories = made.testSide.values.flatMap { [$0.root] + $0.resources }.sorted()
         let ownerRoots = made.testSide.values.map(\.root) + made.productionRoots

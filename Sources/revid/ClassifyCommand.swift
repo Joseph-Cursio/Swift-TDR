@@ -38,6 +38,9 @@ struct ClassifyCommand: ParsableCommand {
     )
     var all = false
 
+    @Option(name: .long, help: ArgumentHelp(RunConfiguration.configHelp))
+    var config: String?
+
     /// RP-8, D24: an empty `--base` or `--head` is a usage error (exit 2), not a git error.
     func validate() throws {
         for (option, value) in [("--base", base), ("--head", head)] where value?.isEmpty == true {
@@ -55,6 +58,9 @@ struct ClassifyCommand: ParsableCommand {
             Self.writeError("error: \(error.description)")
             throw ExitCode(ExitStatus.usageOrConfigError.rawValue)
         } catch let error as InvalidRevisionError {
+            Self.writeError("error: \(error.description)")
+            throw ExitCode(ExitStatus.usageOrConfigError.rawValue)
+        } catch let error as ConfigError {
             Self.writeError("error: \(error.description)")
             throw ExitCode(ExitStatus.usageOrConfigError.rawValue)
         }
@@ -80,14 +86,21 @@ struct ClassifyCommand: ParsableCommand {
         }
 
         let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
+        let (resolved, configWarnings) = try RunConfiguration.resolve(
+            repository: repository, selection: selection, packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
+            explicitPath: config, commandLine: ResolvedConfig.CommandLine()
+        )
         var result = try SwiftClassification.classify(
             repository: repository,
             base: selection.base,
             head: selection.head,
-            packagePrefix: prefix
+            packagePrefix: prefix,
+            declarations: resolved.declarations
         )
+        // CF-3: the classification reads only the declarations, so only they are shown.
+        result.disclosures.append(resolved.declarationLine)
         // IN-1, D24: say so when there is nothing to compare.
-        result.warnings = ClassificationDisclosures.selectionWarnings(selection) + result.warnings
+        result.warnings = ClassificationDisclosures.selectionWarnings(selection) + configWarnings + result.warnings
         let header = ClassificationHeader(
             selection: selection,
             packagePath: prefix,

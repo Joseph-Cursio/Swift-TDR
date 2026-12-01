@@ -389,7 +389,8 @@
             "X4",
             "X5",
             "Z1",
-            "gate"
+            "gate",
+            "known-flaky"
           ],
           "type" : "string"
         }
@@ -533,7 +534,8 @@
             "X4",
             "X5",
             "Z1",
-            "gate"
+            "gate",
+            "known-flaky"
           ],
           "type" : "string"
         },
@@ -603,7 +605,8 @@
                   "X4",
                   "X5",
                   "Z1",
-                  "gate"
+                  "gate",
+                  "known-flaky"
                 ],
                 "type" : "string"
               }
@@ -793,7 +796,8 @@
             "X4",
             "X5",
             "Z1",
-            "gate"
+            "gate",
+            "known-flaky"
           ],
           "type" : "string"
         }
@@ -820,6 +824,56 @@
         },
         "base" : {
           "$ref" : "#/$defs/Commit"
+        },
+        "config" : {
+          "additionalProperties" : false,
+          "description" : "CF-3: the configuration file and each key's value and source (1.1).",
+          "properties" : {
+            "entries" : {
+              "items" : {
+                "additionalProperties" : false,
+                "description" : "One key as the run resolved it.",
+                "properties" : {
+                  "key" : {
+                    "enum" : [
+                      "known_flaky",
+                      "pinned",
+                      "repeat",
+                      "snapshots",
+                      "test_support",
+                      "tier",
+                      "watchdog"
+                    ],
+                    "type" : "string"
+                  },
+                  "source" : {
+                    "type" : "string"
+                  },
+                  "values" : {
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "type" : "array"
+                  }
+                },
+                "required" : [
+                  "key",
+                  "source",
+                  "values"
+                ],
+                "type" : "object"
+              },
+              "type" : "array"
+            },
+            "file" : {
+              "type" : "string"
+            }
+          },
+          "required" : [
+            "entries",
+            "file"
+          ],
+          "type" : "object"
         },
         "determinism_controls" : {
           "items" : {
@@ -903,7 +957,8 @@
                     "X4",
                     "X5",
                     "Z1",
-                    "gate"
+                    "gate",
+                    "known-flaky"
                   ],
                   "type" : "string"
                 },
@@ -1382,7 +1437,8 @@
               "X4",
               "X5",
               "Z1",
-              "gate"
+              "gate",
+              "known-flaky"
             ],
             "type" : "string"
           },
@@ -1442,7 +1498,8 @@
               "X4",
               "X5",
               "Z1",
-              "gate"
+              "gate",
+              "known-flaky"
             ],
             "type" : "string"
           },
@@ -1962,7 +2019,8 @@
             "X4",
             "X5",
             "Z1",
-            "gate"
+            "gate",
+            "known-flaky"
           ],
           "type" : "string"
         },
@@ -2166,7 +2224,8 @@
                   "X4",
                   "X5",
                   "Z1",
-                  "gate"
+                  "gate",
+                  "known-flaky"
                 ],
                 "type" : "string"
               },
@@ -2279,7 +2338,8 @@
             "X4",
             "X5",
             "Z1",
-            "gate"
+            "gate",
+            "known-flaky"
           ],
           "type" : "string"
         }
@@ -2329,7 +2389,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.0",
+  "$id" : "urn:revid:schema:pr-report:1.1",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2375,7 +2435,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.0"
+        "1.1"
       ],
       "type" : "string"
     },

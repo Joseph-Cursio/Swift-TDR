@@ -32,6 +32,7 @@ swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D2
 swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
 swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
 swift run revid pr --base <rev> --head <rev> --format markdown  # RP-4's PR comment
+swift run revid config --explain                            # resolved .revid.yml values and their sources (CF-3)
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
 swift run revid clean                                       # removes leftover arm workspaces
@@ -112,3 +113,13 @@ terminal's entries, hunk view and provenance lines. Anything a test, runner or r
 `MarkdownText.code` / `htmlCode` / `fenced`, never `prose` (NFR-14; the hostile-input test enforces it).
 Appendix A's comment and terminal report are golden too (`ledger-pr42-m1.md`, `.txt`).
 
+Configuration (CF-1–CF-3, E57–E61) lives in `Sources/RevidCore/Config/`: `ConfigLoader` reads the **base**
+commit's `.revid.yml` (or `--config`'s file), `RevidConfig.parse` (Yams node tree, every error with its line)
+gives the file's values, and `ResolvedConfig` applies command line > file > profile default and records each
+key's source (`ConfigReport` in the header and the JSON). `test_support` and `snapshots` become
+`ClassificationDeclarations`, passed to `SwiftClassification.analyze` / `SwiftPackageLayout.parse`; the overlay
+swaps declared snapshots and support targets. `known_flaky` is `FindingsContext.knownFlaky`; `KnownFlaky`
+demotes after the verdicts (the `.knownFlaky` pseudo-rule, like `.gate`, is not a §7.7 table rule). `pinned`
+goes through `ArmSettings.pinned` into every test process, the fingerprint and the controls;
+`SwiftDeterminismControls.checkConfigured` refuses revid's own variables. A new key needs `RevidConfig.keys`,
+the parser, `ResolvedConfig.entries` and the schema regenerated.

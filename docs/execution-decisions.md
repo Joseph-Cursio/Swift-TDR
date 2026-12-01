@@ -852,3 +852,103 @@ below suspicious (NZ-2 puts them in their level's section, and the lead line sti
 open hunk view repeating capped rows (RP-4 lists it as its own part), the comment without the
 findings engine (unreachable: only a broken rule table leaves it unset, and its warning shows),
 and the hunk view's `(--all)` hints (they name the terminal flag that lists the rest).
+
+## The configuration file (CF-1, CF-2, CF-3)
+
+The eighth increment adds `.revid.yml` with CF-1's core keys, the known-flaky list (CF-2), the
+precedence and its disclosure (CF-3), and `revid config --explain`.
+
+### Decisions
+
+**E57. The file (CF-1).** `.revid.yml` at the package root, parsed with Yams (the project's
+first non-Apple dependency, chosen for full YAML) as a node tree, so every error names the line.
+- *Which revision:* the base commit's committed file (NFR-4), never the head's or the checkout's.
+  A PR therefore cannot loosen the evidence about itself (most plainly: list its own regressing
+  test as known-flaky), as TK-3 reads providers' configs at base. A PR that changes the file gets
+  a warning that the change applies once merged. `--config <file>` reads a file from disk instead
+  and the header names it.
+- *Keys:* `test_support`, `snapshots`, `known_flaky` (lists of strings), `tier` (0–2), `repeat`
+  (EX-5's k, 1–100), `watchdog` (SW-20's timeout, positive seconds), `pinned` (variable names to
+  values). The keys are named after the CLI flags they stand beside, so precedence reads plainly.
+  CF-1's P1 keys are not read yet.
+- *Errors (RP-8: exit 2):* an unknown key (the message lists the keys), a wrong type, a value out
+  of range, a key set twice, YAML that does not parse, a file that is not UTF-8 or cannot be read.
+  An empty file, one of comments only, a bare `---` or a null sets nothing; YAML aliases read as
+  what they name. A duplicate key is caught by Yams and reported with its line.
+
+**E58. Precedence and disclosure (CF-3).** Command line > `.revid.yml` > the profile's default,
+per key (`ResolvedConfig`). `--tier`, `--repeat` and `--watchdog` have no built-in default on the
+command line any more, so revid can tell a typed value from a default. The provenance block opens
+with `config (CF-1, CF-3): .revid.yml at base 3f1c2ab; …`, then every key, its value and its source
+(`command line (--tier)`, the file, `--config`, or `profile default`). The JSON header carries the
+same as `config: {file, entries: [{key, values, source}]}`; with the new rule ID below, the schema
+is 1.1 (additions only). `revid config` prints the resolved values; `--explain` prints the header's
+lines. `revid classify` reads only the two declaration keys and names them in its header.
+
+**E59. Declarations (IN-6 "profile + CF-1", SW-10, OQ-2, CL-2).**
+- *`test_support`:* each named `.target` or `.systemLibrary` is test support whatever SW-10
+  infers, also when inference is off (products not static, or no product names the code under
+  test). Its dependent test targets are those that reach it through dependencies (inferred support
+  and the other declared targets count as links); one no test target reaches marks every test
+  target. Any other name (unknown, a test target, an executable) is disclosed and ignored. Under the
+  convention layout a declared name is `<source dir>/<Name>/` and marks every test target. Declared
+  targets are swapped in the hybrids with the tests (SW-8), as inferred ones are.
+- *`snapshots`:* globs over package-relative paths (`**` spans directories; `*` and `?` stay inside
+  one). A matching path that is not a `.swift` file, and that the profile classes production or
+  other, is `resource/snapshot`; it marks every test target Support-affected (cause `resource`),
+  since nothing says which tests read it, and the hybrids swap it with the tests (§6.6). Paths in
+  test or test-support targets keep their class; Swift sources are never snapshots. CL-4's
+  Expectation-rerecorded class (P1) is not built, and its disclosure shows for declared snapshots
+  too.
+
+**E60. The known-flaky list (CF-2).** Keys as the report prints them
+(`LedgerTests.ClockTests/expiresAfterTimeout()`). A row matches by its key or, when the PR renamed
+or moved the test (ID-5), its base key, since the list is the base commit's. Listed tests still run.
+- A listed row whose outcome changed (it counts in FI-10's k) leaves k, and its primary becomes a
+  `known-flaky` note, whatever the rule was: CF-2 says listed tests' transitions are notes. The
+  note is a pseudo-rule like `gate` (not in §7.7's table, its fingerprint or `docs/rules.md`),
+  titled `Known flaky (CF-2): U2 Regression demoted`, with the replaced finding's evidence, links
+  and where-to-look; the replaced finding stays recorded in the row's findings, so the JSON shows
+  it.
+- A prior never creates a verdict: a listed row that did not change outcome keeps its verdict, and
+  a listed change of outcome is no evidence anywhere else either. It fires no run-level rule (C2
+  leaves it out; C4 already counts only rows in k), and a demoted M3, M5, M10 or N1 does not count
+  as discriminating in TQ-1, the headline or TQ-6's lead (the row is Indeterminate in TQ-1).
+- Every flagged listed row is annotated `known-flaky (CF-2)`; a held listed row is untouched.
+- The provenance says how many tests are listed and how many changes of outcome read as notes,
+  and names listed keys no row has.
+
+**E61. Pinned variables (EX-11, EX-10).** `pinned:` variables are set in every test process of
+every arm and rerun, beside the profile's own pins; they join the fingerprint's `pinned` field, so
+arms that disagree are never compared, and they are disclosed as one more control ("configured
+variables (CF-1)": what they can mask is not assessed by revid). They may not set what revid sets
+itself: its pins (`SWIFT_DETERMINISTIC_HASHING`, `TZ`, `LC_ALL`), the variables passed through to
+find the toolchain, or the fresh home (`HOME`, `CFFIXED_USER_HOME`, `TMPDIR`); that is an error.
+
+### Departures and questions for the PRD
+
+- CF-1 names the keys "k" and "timeout"; the file uses `repeat` and `watchdog`, the CLI flags'
+  names.
+- Should `pinned` be allowed to override revid's own pins (a project that tests under
+  `LC_ALL=de_DE`, say)? M1 refuses, so every run of a repository pins the same way.
+- CF-2 does not say whether a known-flaky flip counts in FI-10's k. E60 leaves it out, since the
+  list says the flip is not evidence, and the provenance counts it.
+
+### Review
+
+Three reviewers (spec, correctness, tests), each checked by an agent that tried to refute what it
+found, confirmed 11 of 15 findings; all are fixed. Behavioural: a listed test's flip still fired
+C2 in a test-only PR; a listed test the PR renamed was never matched (the list uses base names);
+a demoted M3 still counted as discriminating in TQ-1, the headline and the lead; a file holding
+only `---` or a null was rejected; the provenance said rows read as notes when a kept primary did
+not (the rule is now uniform: every listed change of outcome is a note); declared snapshots lacked
+the CL-4 disclosure; a duplicate key's error had no line. Test gaps: nothing drove the list or the
+declarations through `revid pr`'s pipeline (now `SwiftMatrixPipeline.analysis` and
+`findingsContext` are tested, and the tier-0 end-to-end run reads `known_flaky`, `tier` and
+`pinned` from a committed `.revid.yml`); a file added or deleted by the PR and an unreadable
+`--config` were untested; the snapshot classification was tested with one test target only; the
+convention layout's declared support was never built into `PackageTargets`. Rejected: a demoted
+row's hunk claims for X1r and N3 (cross-row analysis runs on the verdicts before the list applies,
+as CF-2 says listed tests still run), a declared support target production depends on (the user's
+declaration, OQ-2), a YAML null under `pinned` (read as its text, consistently), and the rule ID
+repeated in a known-flaky group's title.

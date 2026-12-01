@@ -11,12 +11,7 @@ extension SwiftMatrixPipeline {
         if linkage.state.isBuilt {
             linkage.diagnostics = SwiftLinkage.diagnosticHunks(diagnosticInputs(report.rows), hunks: linkage.hunks)
         }
-        var context = FindingsContext(
-            tier: report.tier, arms: report.arms, capabilities: SwiftChannelCapabilities.byFramework(),
-            baseBroken: baseBroken
-        )
-        context.linkage = linkage
-        context.changedPaths = report.changedPaths
+        let context = findingsContext(report, request: request, linkage: linkage, baseBroken: baseBroken)
         do {
             let outcome = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(report.rows)
             report.rows = outcome.rows
@@ -28,6 +23,21 @@ extension SwiftMatrixPipeline {
         } catch {
             report.warnings.append("findings not evaluated: \(error)")
         }
+    }
+
+    /// What the findings engine reads beside the rows, `.revid.yml`'s known-flaky list included
+    /// (CF-2, E60).
+    static func findingsContext(
+        _ report: MatrixReport, request: MatrixRequest, linkage: LinkageReport, baseBroken: String?
+    ) -> FindingsContext {
+        var context = FindingsContext(
+            tier: report.tier, arms: report.arms, capabilities: SwiftChannelCapabilities.byFramework(),
+            baseBroken: baseBroken
+        )
+        context.linkage = linkage
+        context.changedPaths = report.changedPaths
+        context.knownFlaky = request.config?.knownFlaky ?? []
+        return context
     }
 
     /// WL-1: the linkage of the analysis' committed trees; not built, with why, when git fails.
