@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+    <testsuite name="TestResults" errors="0" tests="0" failures="0" skipped="0" time="8.8083e-05"/>
+    <testsuite name="TestResults" errors="0" tests="25" failures="12" skipped="3" time="0.001844334">
+        <testcase classname="SwiftTestingProbeTests" name="`PASS: a raw identifier / with a slash and v1.2`()" time="0.000896542"/>
+        <testcase classname="SwiftTestingProbeTests.ScopeIssueSuite" name="afterScopeIssue()" time="0.000340667"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="conditionFalse()">
+            <skipped/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="knownIssueThrown()" time="0.000974542"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="passes()" time="0.000845667"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="failsTwice()" time="0.00100075">
+            <failure message="Expectation failed: ProbeLib.double(1) == 3 (error)"/>
+            <failure message="Expectation failed: ProbeLib.double(2) == 5 (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="knownIssueNotRecorded()" time="0.000913833">
+            <failure message="Known issue was not recorded (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="recordsIssue()" time="0.000897625">
+            <failure message="Issue recorded (error): recorded by the probe"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="warningOnly()" time="0.001003"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="failsAtExpect()" time="0.000858125">
+            <failure message="Expectation failed: ProbeLib.double(2) == 5 (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="parameterisedPass(value:)" time="0.000982541"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="failsAtRequire()" time="0.00100075">
+            <failure message="Expectation failed: value (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="recordsError()" time="0.001066208">
+            <failure message="Caught error: ProbeError() (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="intermittentNotRecorded()" time="0.000953"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="intermittentRecorded()" time="0.001044542"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="disabled()">
+            <skipped>probe</skipped>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="knownIssueRecorded()" time="0.000910792"/>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="parameterised(value:)" time="0.000908708">
+            <failure message="Expectation failed: ProbeLib.double(value) != 4 (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.OutcomeProbes" name="throwsError()" time="0.000917708">
+            <failure message="Caught error: ProbeError() (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.HelperProbes" name="cancels()" time="0.000817084"/>
+        <testcase classname="SwiftTestingProbeTests.HelperProbes" name="failsInHelper()" time="0.000756459">
+            <failure message="Expectation failed: value == 5 (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.`Raw.Suite`" name="`PASS in a raw-named suite`()" time="0.000843958"/>
+        <testcase classname="SwiftTestingProbeTests.DisabledSuite" name="insideDisabledSuite()">
+            <skipped>probe suite</skipped>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests" name="freeFunction()" time="0.000964875"/>
+        <testcase classname="SwiftTestingProbeTests.MoreOutcomeProbes" name="cancelsOneCase(value:)" time="0.000878791"/>
+        <testcase classname="SwiftTestingProbeTests.SetupProbes" name="afterFailingInit()" time="0.000880958">
+            <failure message="Caught error: ProbeError() (error)"/>
+        </testcase>
+        <testcase classname="SwiftTestingProbeTests.Outer.Inner" name="nested()" time="0.000306875"/>
+        <testcase classname="SwiftTestingProbeTests.SetupIssueProbes" name="afterRecordingInit()" time="0.001002167">
+            <failure message="Issue recorded (error): recorded in the suite init"/>
+        </testcase>
+    </testsuite>
+    <testsuite name="TestResults" errors="0" tests="0" failures="0" skipped="0" time="8.2833e-05"/>
+</testsuites>

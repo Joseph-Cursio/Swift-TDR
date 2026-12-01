@@ -7,3 +7,7 @@ xcuserdata/
 *.xcresult/
 # revid's own per-arm worktrees and artifacts (NFR-4, NFR-7)
 /.revid/
+
+# The M0 probe package builds in its own .build
+/Probes/*/.build
+/Probes/*/.swiftpm

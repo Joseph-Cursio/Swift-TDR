@@ -1,0 +1,144 @@
+import RevidCore
+
+/// SW-1, SW-1a, SW-1b, NO-1–NO-3: one test's observations → its outcome and evidence.
+///
+/// Precedence, highest first (E3): a failure at an assertion (`FAIL@A`); a thrown error
+/// (`ERROR`); any other failure (`FAIL`, at `setup` if one failure is there, else `outside`);
+/// cancellation; a known issue that did not happen (`XPASS`); a known issue (`XFAIL`); a skip;
+/// `PASS` when the test ended. Warnings never change the outcome.
+struct SwiftTestingOutcomeMapper {
+    var locator: FailureSiteLocator?
+    var paths: PackagePaths
+
+    /// E5: in a process that died, a test with no `testEnded` or `testSkipped` is left for an
+    /// isolated rerun; in one that finished, it reads INFRA.
+    func result(for observation: TestObservation, processCompleted: Bool) -> TestRunResult? {
+        guard let key = RunnerTestID.key(from: observation.runnerID) else {
+            return nil
+        }
+        let declared = observation.declaredLocation
+        let file = paths.relative(declared?.filePath, fallback: declared?.fileID)
+        func done(_ cell: CellResult) -> TestRunResult {
+            TestRunResult(key: key, runnerID: observation.runnerID, file: file, cell: cell)
+        }
+
+        if !observation.unknownEvents.isEmpty {
+            let kinds = Array(Set(observation.unknownEvents)).sorted().joined(separator: ", ")
+            return done(CellResult(outcome: .infra(raw: "unknown event kind: \(kinds)")))
+        }
+        let ownIssues = observation.issues.map { recorded in
+            ObservedIssue(recorded, declared: declared, fromSuite: false, beforeStart: !observation.started)
+        }
+        let suiteIssues = observation.suiteIssues.map { suite in
+            ObservedIssue(suite.recorded, declared: suite.suiteLocation, fromSuite: true)
+        }
+        let issues = ownIssues + suiteIssues
+        if issues.contains(where: { $0.kind == .unreadable }) {
+            return done(CellResult(outcome: .infra(raw: "issue without isFailure or isKnown")))
+        }
+
+        let inherited = observation.suiteSkip != nil || observation.suiteCancelled || !issues.isEmpty
+        let finished = observation.ended || observation.skipped
+            || (!observation.started && inherited && processCompleted)
+        guard finished else {
+            if processCompleted {
+                let raw = observation.started ? "testStarted without testEnded" : "listed but never run"
+                return done(CellResult(outcome: .infra(raw: raw)))
+            }
+            let reason: UnresolvedReason = observation.started
+                ? .startedWhenProcessDied : .notStartedWhenProcessDied
+            return TestRunResult(key: key, runnerID: observation.runnerID, file: file, unresolved: reason)
+        }
+        return done(cell(issues, observation, key: key, file: file))
+    }
+
+    private func cell(
+        _ issues: [ObservedIssue], _ observation: TestObservation, key: TestKey, file: String?
+    ) -> CellResult {
+        let red = issues.filter { [.failure, .thrown, .timeLimit].contains($0.kind) }
+        if !red.isEmpty {
+            return redCell(red, key: key, file: file)
+        }
+        if observation.cancelled || (!observation.started && observation.suiteCancelled) {
+            return CellResult(outcome: .cancelled)
+        }
+        let notRecorded = issues.filter { $0.kind == .knownIssueNotRecorded }
+        if !notRecorded.isEmpty {
+            return CellResult(outcome: .xpass, issues: notRecorded.map { evidence($0, site: nil) })
+        }
+        let known = issues.filter { $0.kind == .known }
+        if !known.isEmpty {
+            return CellResult(outcome: .xfail, issues: known.map { evidence($0, site: nil) })
+        }
+        if !observation.started, observation.skipped {
+            let evidence = skipEvidence(observation.skipMessages, observation.declaredLocation)
+            return CellResult(outcome: .skipped, issues: evidence)
+        }
+        if !observation.started, let skip = observation.suiteSkip {
+            return CellResult(outcome: .skipped, issues: skipEvidence(skip.messages, skip.location))
+        }
+        return CellResult(outcome: .pass)
+    }
+
+    /// E3 among red issues: FAIL@A, then ERROR, then FAIL(setup), then FAIL(outside).
+    private func redCell(_ red: [ObservedIssue], key: TestKey, file: String?) -> CellResult {
+        let evidence = red.map { issue in
+            switch issue.kind {
+            case .thrown:
+                evidence(issue, site: nil)
+
+            case .timeLimit:
+                evidence(issue, site: .outside)
+
+            default:
+                evidence(issue, site: site(of: issue, key: key, file: file))
+            }
+        }
+        let sites = evidence.compactMap(\.site)
+        let outcome: Outcome
+        if sites.contains(.assertion) {
+            outcome = .fail(site: .assertion)
+        } else if red.contains(where: { $0.kind == .thrown }) {
+            outcome = .error
+        } else {
+            outcome = .fail(site: sites.contains(.setup) ? .setup : .outside)
+        }
+        return CellResult(outcome: outcome, issues: evidence)
+    }
+
+    /// E7: a failure recorded against an enclosing suite is setup; otherwise the locator
+    /// decides, and without one every failure reads `outside` (`assertion_site` is then false).
+    private func site(of issue: ObservedIssue, key: TestKey, file: String?) -> FailureSite {
+        if issue.fromSuite {
+            return .setup
+        }
+        guard let locator else {
+            return .outside
+        }
+        return locator.site(of: location(issue.issue.sourceLocation), test: key, file: file)
+    }
+
+    /// NO-2: a skip's evidence is the runner's skip message, at the skipped declaration.
+    private func skipEvidence(_ messages: [StreamMessage], _ declared: StreamSourceLocation?) -> [IssueEvidence] {
+        guard let headline = messages.first?.text else {
+            return []
+        }
+        return [IssueEvidence(location: location(declared), message: headline)]
+    }
+
+    private func evidence(_ issue: ObservedIssue, site: FailureSite?) -> IssueEvidence {
+        let headline = issue.messages.first { $0.symbol != "details" }?.text ?? ""
+        let details = issue.messages.filter { $0.symbol == "details" }.map(\.text)
+        return IssueEvidence(
+            location: location(issue.issue.sourceLocation), message: headline, details: details, site: site
+        )
+    }
+
+    private func location(_ location: StreamSourceLocation?) -> IssueLocation? {
+        guard let location, let line = location.line,
+              let path = paths.relative(location.filePath, fallback: location.fileID) else {
+            return nil
+        }
+        return IssueLocation(path: path, line: line, column: location.column)
+    }
+}

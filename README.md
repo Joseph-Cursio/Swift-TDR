@@ -9,9 +9,10 @@ that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
 
 | Target | Role | PRD |
 |---|---|---|
-| `RevidCore` | Language-neutral model: outcomes, change classes, arms and tiers, verdict levels, test identity, the FI-9 deny-list | §6, §7, §9 |
-| `RevidSwiftProfile` | The Swift profile: runner-ID parsing, the package layout read from `Package.swift`, and the SwiftSyntax test inventory | §11, §12 |
+| `RevidCore` | Language-neutral model: outcomes, change classes, arms and tiers, verdict levels, test identity, per-run cell results and capability flags, the FI-9 deny-list | §6, §7, §9, §11.2 |
+| `RevidSwiftProfile` | The Swift profile: runner-ID parsing, the package layout read from `Package.swift`, the SwiftSyntax test inventory, and the readers that turn a `swift test` run into outcomes | §11, §12 |
 | `revid` | The CLI | §9 |
+| `Probes/StreamProbe` | The M0 probe package (not built by the root package) and what Swift 6.4 reported for it | §16 M0 |
 
 ## Build and test
 
@@ -20,6 +21,17 @@ swift build
 swift test
 swiftlint lint
 ```
+
+## Reading a test run
+
+Running arms is not built yet; the readers that will consume each run are. A Swift Testing run
+(`swift test --event-stream-output-path F --event-stream-version 6.4`) is read by
+`SwiftTestingStreamReader`, and an XCTest run (`swift test --parallel --xunit-output F`, plus
+its console) by `XCTestResultReader`. Each gives every test a §6.5 outcome with its evidence
+(location, message, failure site) or, when its process died first, leaves it for an isolated
+rerun. The mapping and the M0 findings behind it are in
+[docs/execution-decisions.md](docs/execution-decisions.md) (E1–E12); `Probes/StreamProbe/run.sh`
+recaptures the evidence on a new toolchain.
 
 ## Try it
 

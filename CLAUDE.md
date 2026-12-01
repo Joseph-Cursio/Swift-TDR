@@ -56,3 +56,11 @@ with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-
 `GitRepository.tree(at:under:)` expands directory links (D20) and spells non-UTF-8 paths with
 octal escapes (`PathSpelling`, D22).
 `docs/classification-decisions.md` (D1–D24) is binding for classification behaviour.
+
+Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)
+follow `docs/execution-decisions.md` (E1–E12): `SwiftTestingStreamReader` reads the event stream at
+the pinned versions 6.3 / 6.4 only (SW-2; no underscored field is decoded), one segment per test
+process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3). Failure
+sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`.
+Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
+a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures.

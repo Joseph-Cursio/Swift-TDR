@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="12" failures="7" time="2.6509471230000003">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testFails" time="0.183692375">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testThrows" time="0.18357425">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testPasses" time="0.18366075">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testSkips" time="0.183616791">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testStrictWithoutReason" time="0.311593792">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testObjectiveCException" time="0.31156425">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testExpectedFailure" time="0.31158375">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testMultiLineMessage" time="0.311628541">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.(unknown context at $1039650f0).XCTestPrivateProbes" name="testInPrivateClass" time="0.167498291">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestMoreProbes.Nested" name="testInNestedClass" time="0.167436875">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestSetupProbes" name="testAfterFailingSetUp" time="0.167551791">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testUnmatchedStrictExpectedFailure" time="0.167545667">
+<failure message="failure"></failure>
+</testcase>
+</testsuite>
+</testsuites>

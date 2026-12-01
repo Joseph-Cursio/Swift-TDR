@@ -25,6 +25,28 @@ struct RunnerTestIDTests {
         #expect(RunnerTestID.key(from: "M/t()/F.swift:1:1") == TestKey(module: "M", suitePath: [], name: "t()"))
     }
 
+    @Test("The runner's own spellings, captured by the M0 probe on Swift 6.4", arguments: [
+        ("M.freeFunction()/OutcomeProbes.swift:109:2", [String](), "freeFunction()"),
+        ("M.Outer/Inner/nested()/OutcomeProbes.swift:105:10", ["Outer", "Inner"], "nested()"),
+        ("M.OutcomeProbes/parameterised(value:)/OutcomeProbes.swift:75:6", ["OutcomeProbes"], "parameterised(value:)"),
+    ])
+    func capturedSpellings(id: String, suitePath: [String], name: String) {
+        #expect(RunnerTestID.key(from: id) == TestKey(module: "M", suitePath: suitePath, name: name))
+    }
+
+    @Test("Raw identifiers keep their dots and slashes (captured on Swift 6.4)", arguments: [
+        ("CRawTests.`half of 3 / 2 is 0.75`()/Raw.swift:2:2", [String](), "`half of 3 / 2 is 0.75`()"),
+        ("CRawTests.`Parser.Tests`/`reads v1.2`()/Raw.swift:4:6", ["`Parser.Tests`"], "`reads v1.2`()"),
+    ])
+    func rawIdentifiers(id: String, suitePath: [String], name: String) {
+        #expect(RunnerTestID.key(from: id) == TestKey(module: "CRawTests", suitePath: suitePath, name: name))
+    }
+
+    @Test("A suite's ID is not a test: one component without a call")
+    func suiteIDIsNotATest() {
+        #expect(RunnerTestID.key(from: "SwiftTestingProbeTests.OutcomeProbes") == nil)
+    }
+
     @Test("An ID without a location still parses")
     func noLocation() {
         #expect(RunnerTestID.key(from: "M.S/t()") == TestKey(module: "M", suitePath: ["S"], name: "t()"))

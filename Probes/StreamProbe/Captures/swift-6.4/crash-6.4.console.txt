@@ -1,0 +1,11 @@
+error: Process '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper --test-bundle-path /private/tmp/revid-stream-probe/.build/out/Products/Debug/CrashProbeTests.xctest/Contents/MacOS/CrashProbeTests --skip-build --event-stream-version 6.4 --filter CrashProbeTests\.CrashProbes --event-stream-output-path $TMPDIR/swiftpm-test-output-.UWx8iE/event-stream-2-CrashProbeTests.jsonl /private/tmp/revid-stream-probe/.build/out/Products/Debug/CrashProbeTests.xctest/Contents/MacOS/CrashProbeTests --testing-library swift-testing' exited with unexpected signal code 5
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite "Crash probes" started.
+􀟈  Test "CRASH: fatalError (process dies, SW-19)" started.
+􀟈  Test "PASS beside the crash" started.
+ProbeLib/ProbeLib.swift:11: Fatal error: probe trap
+􁁛  Test "PASS beside the crash" passed after 0.001 seconds.
+Note: Some test targets reported failures:
+  - CrashProbeTests (Swift Testing)
