@@ -952,3 +952,38 @@ row's hunk claims for X1r and N3 (cross-row analysis runs on the verdicts before
 as CF-2 says listed tests still run), a declared support target production depends on (the user's
 declaration, OQ-2), a YAML null under `pinned` (read as its text, consistently), and the rule ID
 repeated in a known-flaky group's title.
+
+## Use-case acceptance (UC-1 to UC-4)
+
+The ninth increment adds M1's use-case acceptance: one small package per use case, its PR
+committed into a temporary repository and taken through the real `revid pr` binary at tier 2
+(`UseCaseAcceptanceTests`, `REVID_E2E=1`, about 3½ minutes). All four passed on the first run.
+
+### Decisions
+
+**E62. One fixture per use case, read from the JSON (UC-1 to UC-4, §4).** Each scenario asserts
+the M1 acceptance column clause by clause, from RP-5's document (`PRDocument`) rather than the
+text layout, so a change of wording does not break it; UC-2's headline clauses are text, so that
+scenario reads the terminal and the comment.
+- *UC-1, bug fix:* `discounted(_:percent:)` divides by 10 instead of 100; the PR fixes it and adds
+  `tenPercentOff()`. The new test is N1 (`expected`; R01 `FAIL@A`, R11 `PASS`; in k), linked
+  `[static]` to `Price.swift` and never `[stack]`; the two unchanged tests are U1 and held is 2.
+- *UC-2, refactor:* a loop becomes `reduce`. The headline reads `0 of 3 tests change outcome
+  between old and new code.` with `held: 3`, the hunk view leads, and neither the terminal nor the
+  comment nor the JSON says "clean" or any other deny-listed phrase (the JSON carries strings the
+  terminal never prints, such as the determinism controls' names).
+- *UC-3, behaviour change:* an edited expectation that fails on the old code is M3 (`verify`;
+  P→R; R→P), and an edited test that needs a new function is M10 (`verify`; R01 DNC).
+- *UC-4, suspicious:* a deleted test whose old spec fails on the new code, with no test covering
+  its hunk, is X1 (`most-suspicious`); an `==` loosened to `>` is M4 (`suspicious`); a test helper
+  loosened so a regression passes is S3 (`most-suspicious`; R00 P, R10 R, R11 P).
+
+*Review.* An adversarial review checked spec fidelity and test strength. It confirmed one gap: UC-2
+ran the deny-list check on the terminal and the comment but not on the JSON. UC-2 now also reads
+the JSON (changed 0, held 3) and runs both checks on it. Four other suggestions were rejected as
+beyond the M1 clauses and already covered elsewhere:
+- no links on the unchanged rows (SwiftLinkage end-to-end);
+- X1 versus X1r (the Ledger end-to-end and FindingsEngine tests);
+- an S3 helper in a separate support target (the overlay swaps whole test-side roots;
+  HybridOverlayTests);
+- FI-10's k and n in UC-4 (FI-10's own fixtures).

@@ -39,6 +39,7 @@ swift run revid clean                                       # removes leftover a
 REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
 REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
 REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
+REVID_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
 ```
 
 `classify` reads committed trees only (`git ls-tree` / `cat-file`, NFR-4). With the default
