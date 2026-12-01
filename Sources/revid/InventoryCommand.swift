@@ -10,7 +10,7 @@ import RevidSwiftProfile
 struct InventoryCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "inventory",
-        abstract: "List the tests a SwiftPM package declares, with their keys and body hashes."
+        abstract: "List the tests a SwiftPM package declares, with their keys, body hashes and context hashes."
     )
 
     enum Format: String, ExpressibleByArgument, CaseIterable {
@@ -34,9 +34,7 @@ struct InventoryCommand: ParsableCommand {
 
         switch format {
         case .json:
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-            print(String(bytes: try encoder.encode(entries), encoding: .utf8) ?? "")
+            print(String(bytes: try InventoryRenderer.json(entries), encoding: .utf8) ?? "")
 
         case .text:
             printTable(entries)
@@ -60,7 +58,9 @@ struct InventoryCommand: ParsableCommand {
             notes += entry.flags.map(\.rawValue).sorted()
             notes += entry.traits
             let suffix = notes.isEmpty ? "" : "  [\(notes.joined(separator: ", "))]"
-            print("\(entry.key.description)  \(entry.file):\(entry.span.start)  \(entry.bodyHash.prefix(12))\(suffix)")
+            // SW-14: the context hash after the body hash.
+            let hashes = "\(entry.bodyHash.prefix(12))  ctx \(entry.contextHash.prefix(12))"
+            print("\(entry.key.description)  \(entry.file):\(entry.span.start)  \(hashes)\(suffix)")
         }
     }
 }

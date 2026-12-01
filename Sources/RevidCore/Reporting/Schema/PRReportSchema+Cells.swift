@@ -40,6 +40,11 @@ extension PRReportSchema {
                 "trial_budgets": .required(Schema.array(Schema.optionalCount)),
                 "silence_markers": .required(Schema.array(Schema.string)),
             ]),
+            "TestMatch": Schema.object("ID-6: how the base test was matched to the head test (ID-5).", [
+                "method": .required(Schema.cases(TestMatch.Method.self)),
+                "score": .required(Schema.number),
+                "threshold": .required(Schema.number),
+            ]),
             "Row": Schema.object("One matrix row: identity, class, facts, the four cells and the verdict.", [
                 "id": .required(Schema.ref("TestKey")),
                 "base_id": .optional(Schema.ref("TestKey")),
@@ -51,6 +56,10 @@ extension PRReportSchema {
                 "repeated": .required(Schema.boolean),
                 "selection_dependent": .required(Schema.boolean),
                 "facts": .required(Schema.ref("RowFacts")),
+                // ID-6: every match shows its method, score and threshold; New and Dropped rows have none.
+                "match": .optional(Schema.ref("TestMatch")),
+                // ID-4: the static case delta's annotation, `1 case added (static)`.
+                "case_delta": .optional(Schema.string),
                 "cells": .required(Schema.object(
                     "Every arm's cell, keyed by arm.",
                     Dictionary(uniqueKeysWithValues: Arm.allCases.map { ($0.rawValue, SchemaProperty.required(cell)) })
@@ -67,6 +76,8 @@ extension PRReportSchema {
             "provenance": .required(Schema.cases(Provenance.self)),
             "issues": .required(Schema.array(Schema.ref("Issue"))),
             "log": .optional(Schema.string),
+            // WL-6: outcome cells never come from a coverage run.
+            "instrumented": .required(Schema.alwaysFalse),
         ]
         if !full {
             properties["run"] = .required(Schema.cases(CellRun.self))

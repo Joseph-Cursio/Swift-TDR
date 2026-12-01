@@ -2,7 +2,7 @@
   "$defs" : {
     "Arm" : {
       "additionalProperties" : false,
-      "description" : "One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10).",
+      "description" : "One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10) and its key (IN-2).",
       "properties" : {
         "arm" : {
           "enum" : [
@@ -48,6 +48,9 @@
         "isolated_reruns" : {
           "minimum" : 0,
           "type" : "integer"
+        },
+        "key" : {
+          "type" : "string"
         },
         "overlay" : {
           "additionalProperties" : false,
@@ -98,8 +101,14 @@
           ],
           "type" : "object"
         },
+        "production_key" : {
+          "type" : "string"
+        },
         "repair" : {
           "$ref" : "#/$defs/Repair"
+        },
+        "resolution_cutoff" : {
+          "type" : "string"
         },
         "selection" : {
           "additionalProperties" : false,
@@ -144,6 +153,9 @@
         "status_detail" : {
           "type" : "string"
         },
+        "test_key" : {
+          "type" : "string"
+        },
         "tests_read" : {
           "minimum" : 0,
           "type" : "integer"
@@ -164,7 +176,10 @@
         "channels",
         "fingerprint",
         "isolated_reruns",
+        "key",
+        "production_key",
         "status",
+        "test_key",
         "tests_read",
         "unreproduced_crash",
         "warnings"
@@ -177,6 +192,12 @@
       "properties" : {
         "full_run" : {
           "$ref" : "#/$defs/FullRunCell"
+        },
+        "instrumented" : {
+          "enum" : [
+            false
+          ],
+          "type" : "boolean"
         },
         "issues" : {
           "items" : {
@@ -209,6 +230,7 @@
         }
       },
       "required" : [
+        "instrumented",
         "issues",
         "label",
         "outcome",
@@ -653,6 +675,12 @@
       "additionalProperties" : false,
       "description" : "The pure partner's full-run cell (EX-6).",
       "properties" : {
+        "instrumented" : {
+          "enum" : [
+            false
+          ],
+          "type" : "boolean"
+        },
         "issues" : {
           "items" : {
             "$ref" : "#/$defs/Issue"
@@ -677,6 +705,7 @@
         }
       },
       "required" : [
+        "instrumented",
         "issues",
         "label",
         "outcome",
@@ -1763,6 +1792,9 @@
         "base_id" : {
           "$ref" : "#/$defs/TestKey"
         },
+        "case_delta" : {
+          "type" : "string"
+        },
         "cells" : {
           "additionalProperties" : false,
           "description" : "Every arm's cell, keyed by arm.",
@@ -1820,6 +1852,9 @@
         "id" : {
           "$ref" : "#/$defs/TestKey"
         },
+        "match" : {
+          "$ref" : "#/$defs/TestMatch"
+        },
         "repeated" : {
           "type" : "boolean"
         },
@@ -1863,6 +1898,7 @@
               "classifier-contradiction",
               "config-dependent",
               "location-dependent",
+              "narrowed",
               "randomised-inputs"
             ],
             "type" : "string"
@@ -2095,6 +2131,33 @@
         "module",
         "name",
         "suite_path"
+      ],
+      "type" : "object"
+    },
+    "TestMatch" : {
+      "additionalProperties" : false,
+      "description" : "ID-6: how the base test was matched to the head test (ID-5).",
+      "properties" : {
+        "method" : {
+          "enum" : [
+            "identical-body",
+            "key",
+            "manual",
+            "similarity"
+          ],
+          "type" : "string"
+        },
+        "score" : {
+          "type" : "number"
+        },
+        "threshold" : {
+          "type" : "number"
+        }
+      },
+      "required" : [
+        "method",
+        "score",
+        "threshold"
       ],
       "type" : "object"
     },
@@ -2389,7 +2452,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.1",
+  "$id" : "urn:revid:schema:pr-report:1.2",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2435,7 +2498,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.1"
+        "1.2"
       ],
       "type" : "string"
     },

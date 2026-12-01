@@ -39,14 +39,17 @@ public struct ChangeClassifier: Sendable {
     /// CL-1: one row per distinct identity after matching (ID-3, ID-5, ID-6, D1, D2, D6), each
     /// with exactly one class under the D3 precedence: Silenced > Modified-* >
     /// Support-affected > Unchanged. Unmatched base tests are Dropped, unmatched head
-    /// tests New. Output is sorted throughout (NFR-1).
+    /// tests New. Output is sorted throughout (NFR-1). `supportScope` is CL-2's: `callgraph`
+    /// narrows support causes by the rows' context members (SW-14) and flags the rows it
+    /// narrowed `narrowed`.
     public func classify(
         base: InventorySnapshot,
         head: InventorySnapshot,
-        changedPaths: [ChangedPath]
+        changedPaths: [ChangedPath],
+        supportScope: SupportScope = .target
     ) -> ClassificationResult {
         let matching = TestMatcher(base: base, head: head)
-        let support = SupportAnalysis(base: base, head: head, changedPaths: changedPaths)
+        let support = SupportAnalysis(base: base, head: head, changedPaths: changedPaths, scope: supportScope)
         var rows = matching.pairs.map { row(for: $0, support: support) }
         rows += matching.noLongerDiscoverable.map { Self.noLongerDiscoverableRow($0, support: support) }
         rows += matching.dropped.map { Self.unmatchedRow($0, changeClass: .dropped) }
@@ -65,7 +68,8 @@ public struct ChangeClassifier: Sendable {
             rows: rows,
             anyParameterised: entries.contains(where: \.isParameterized),
             callsPropertyLaws: entries.contains(where: ClassificationDisclosures.callsPropertyLaws),
-            notes: base.notes + head.notes
+            notes: base.notes + head.notes,
+            supportScope: supportScope
         )
         return ClassificationResult(
             rows: rows,
@@ -83,6 +87,11 @@ public struct ChangeClassifier: Sendable {
     private func row(for pair: TestMatcher.Pair, support: SupportAnalysis) -> ClassifiedRow {
         let base = pair.base
         let head = pair.head
+        let rowSupport = support.causes(
+            module: head.key.module,
+            members: Set(base.contextMembers + head.contextMembers),
+            trait: SupportAnalysis.traitCause(base: base, head: head)
+        )
         var row = ClassifiedRow(
             key: head.key,
             baseKey: base.key,
@@ -91,12 +100,9 @@ public struct ChangeClassifier: Sendable {
             framework: head.framework,
             file: head.file,
             match: pair.match,
-            supportCauses: support.causes(
-                module: head.key.module,
-                trait: SupportAnalysis.traitCause(base: base, head: head)
-            ),
+            supportCauses: rowSupport.causes,
             caseDelta: StaticCaseDelta.between(base: base.arguments, head: head.arguments),
-            flags: base.flags.union(head.flags),
+            flags: base.flags.union(head.flags).union(rowSupport.narrowed ? [.narrowed] : []),
             trialBudgets: head.body.trialBudgets
         )
         // D4: only markers added at head count, as a multiset; a removed marker is not Silenced.
@@ -131,7 +137,8 @@ public struct ChangeClassifier: Sendable {
 
     /// D6, CL-5: the test's function is still in head but the runner no longer finds it.
     private static func noLongerDiscoverableRow(_ base: InventoryEntry, support: SupportAnalysis) -> ClassifiedRow {
-        ClassifiedRow(
+        let rowSupport = support.causes(module: base.key.module, members: Set(base.contextMembers))
+        return ClassifiedRow(
             key: base.key,
             baseKey: base.key,
             headKey: nil,
@@ -139,8 +146,8 @@ public struct ChangeClassifier: Sendable {
             framework: base.framework,
             file: base.file,
             silenceMarkers: [noLongerDiscoverableMarker],
-            supportCauses: support.causes(module: base.key.module),
-            flags: base.flags,
+            supportCauses: rowSupport.causes,
+            flags: base.flags.union(rowSupport.narrowed ? [.narrowed] : []),
             trialBudgets: base.body.trialBudgets
         )
     }

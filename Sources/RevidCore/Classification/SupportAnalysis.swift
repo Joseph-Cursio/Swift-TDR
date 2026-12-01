@@ -1,8 +1,42 @@
 /// What may reach each test without being in its body, per test-target module (CL-2).
 ///
-/// Target-level over-approximation: anything that changed in a target's support marks
-/// every test in that target (CL-2). `--support-scope callgraph` (SW-14) is not built.
+/// By default (`SupportScope.target`), anything that changed in a target's support marks
+/// every test in that target (CL-2's over-approximation). With `--support-scope callgraph`
+/// (SW-14), a changed named support item marks only the rows whose base or head context
+/// members name it, and a changed resource only the rows that name it by literal or read a
+/// computed name (``ContextMember/anyResource``), when some test of the module names it by
+/// literal (E79). Manifest changes, SW-10 test-support paths, resources no
+/// test names by literal and items that declare no name still mark the whole target, so a
+/// missed helper cannot hide S1/S3.
 struct SupportAnalysis {
+    /// A cause the context members can narrow (CL-2, SW-14): the members of the changed item,
+    /// or the changed resource's path.
+    private enum Reach: Hashable {
+        case members(Set<String>)
+        case resource(path: String)
+
+        func isReached(by members: Set<String>) -> Bool {
+            switch self {
+            case let .members(names):
+                !names.isDisjoint(with: members)
+
+            case let .resource(path):
+                members.contains { ContextMember.resourceMember($0, mayRead: path) }
+            }
+        }
+    }
+
+    private struct NarrowableCause: Hashable {
+        var cause: SupportCause
+        var reach: Reach
+    }
+
+    /// The causes of one row and whether the call graph left any out (CL-2).
+    struct RowCauses {
+        var causes: [SupportCause]
+        var narrowed: Bool
+    }
+
     /// A support item without its file: moving a helper between files of one target is
     /// not a change (D9).
     struct ItemSignature: Hashable {
@@ -19,20 +53,46 @@ struct SupportAnalysis {
         }
     }
 
+    let scope: SupportScope
+    /// Causes that mark every test of the module whatever the scope.
     private var causesByModule: [String: Set<SupportCause>] = [:]
+    /// Causes `callgraph` narrows to the rows whose context members reach them.
+    private var narrowableByModule: [String: Set<NarrowableCause>] = [:]
+    /// SW-14: per module, the `resource:` members of its tests at either revision.
+    private let resourceMembers: [String: Set<String>]
 
-    init(base: InventorySnapshot, head: InventorySnapshot, changedPaths: [ChangedPath]) {
+    init(
+        base: InventorySnapshot,
+        head: InventorySnapshot,
+        changedPaths: [ChangedPath],
+        scope: SupportScope = .target
+    ) {
+        self.scope = scope
+        var readers: [String: Set<String>] = [:]
+        for entry in base.entries + head.entries {
+            for member in entry.contextMembers where ContextMember.isResource(member) {
+                readers[entry.key.module, default: []].insert(member)
+            }
+        }
+        resourceMembers = readers
         addPathCauses(changedPaths, testModules: Set((base.entries + head.entries).map(\.key.module)))
         addSupportItemCauses(base: base, head: head)
         addManifestCauses(changedPaths, base: base, head: head)
     }
 
     /// The causes for a row in `module`, plus the row's own trait cause; deduplicated
-    /// and sorted (NFR-1).
-    func causes(module: String, trait: SupportCause? = nil) -> [SupportCause] {
+    /// and sorted (NFR-1). Under `callgraph`, a narrowable cause counts only when `members`
+    /// (the row's base and head context members) reach it; `narrowed` says one was left out.
+    func causes(module: String, members: Set<String> = [], trait: SupportCause? = nil) -> RowCauses {
         var causes = causesByModule[module] ?? []
         if let trait { causes.insert(trait) }
-        return causes.sorted()
+        let narrowable = narrowableByModule[module] ?? []
+        let all = causes.union(narrowable.map(\.cause))
+        guard scope == .callgraph else {
+            return RowCauses(causes: all.sorted(), narrowed: false)
+        }
+        let kept = causes.union(narrowable.filter { $0.reach.isReached(by: members) }.map(\.cause))
+        return RowCauses(causes: kept.sorted(), narrowed: kept.count < all.count)
     }
 
     /// D7: traits that differ between base and head make that one test Support-affected,
@@ -56,6 +116,8 @@ struct SupportAnalysis {
 
     /// D10: a changed non-Swift file under a test target is cause `resource`; a declared snapshot
     /// outside every test target (CF-1, E59) is cause `resource` for every module it names.
+    /// SW-14: the cause is narrowable in a module where some test names the file by literal; it
+    /// then still reaches every row whose call graph reads a computed name (E79).
     /// SW-10, D19: a `test-support` path is cause `helper` for every test module that depends
     /// on its target (`dependentTestModules`), and for its own module when that module has
     /// tests at either revision.
@@ -64,7 +126,17 @@ struct SupportAnalysis {
             switch path.pathClass {
             case .resourceOrSnapshot:
                 for module in path.module.map({ [$0] }) ?? path.dependentTestModules {
-                    causesByModule[module, default: []].insert(SupportCause(kind: .resource, path: path.path))
+                    let cause = SupportCause(kind: .resource, path: path.path)
+                    let named = (resourceMembers[module] ?? []).contains {
+                        ContextMember.resourceMember($0, names: path.path)
+                    }
+                    if named {
+                        narrowableByModule[module, default: []].insert(
+                            NarrowableCause(cause: cause, reach: .resource(path: path.path))
+                        )
+                    } else {
+                        causesByModule[module, default: []].insert(cause)
+                    }
                 }
 
             case .testSupport:
@@ -86,18 +158,29 @@ struct SupportAnalysis {
     /// item gives cause `helper` with its file. Items no test present on both sides can reach
     /// are left out first (``SupportItemReach``): items of a type (or extension) with no declaration
     /// at the other revision, suite attributes included, and `private` / `fileprivate` items
-    /// in a file that exists on only one side.
+    /// in a file that exists on only one side. SW-14: an item that declares a name is narrowable
+    /// to the rows whose members name it (``ContextMember/members(of:)``).
     private mutating func addSupportItemCauses(base: InventorySnapshot, head: InventorySnapshot) {
         let reach = SupportItemReach(base: base, head: head)
         let baseGroups = Dictionary(grouping: reach.countedBaseItems, by: ItemSignature.init)
         let headGroups = Dictionary(grouping: reach.countedHeadItems, by: ItemSignature.init)
         for signature in Set(baseGroups.keys).union(headGroups.keys) {
-            let baseFiles = (baseGroups[signature] ?? []).map(\.file)
-            let headFiles = (headGroups[signature] ?? []).map(\.file)
-            guard baseFiles.count != headFiles.count else { continue }
+            let baseItems = baseGroups[signature] ?? []
+            let headItems = headGroups[signature] ?? []
+            guard baseItems.count != headItems.count else { continue }
+            let baseFiles = baseItems.map(\.file)
+            let headFiles = headItems.map(\.file)
             let differing = baseFiles.removingOccurrences(of: headFiles) + headFiles.removingOccurrences(of: baseFiles)
+            let members = (baseItems + headItems).first.map(ContextMember.members(of:)) ?? []
             for file in differing {
-                causesByModule[signature.module, default: []].insert(SupportCause(kind: .helper, path: file))
+                let cause = SupportCause(kind: .helper, path: file)
+                if members.isEmpty {
+                    causesByModule[signature.module, default: []].insert(cause)
+                } else {
+                    narrowableByModule[signature.module, default: []].insert(
+                        NarrowableCause(cause: cause, reach: .members(members))
+                    )
+                }
             }
         }
     }

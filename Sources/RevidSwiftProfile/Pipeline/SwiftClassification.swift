@@ -22,6 +22,7 @@ public enum SwiftClassification {
     ///   - head: Full SHA of the head commit.
     ///   - packagePrefix: The package directory relative to the repository root; `""` for the root.
     ///   - declarations: `.revid.yml`'s test-support targets and snapshot globs (CF-1, E59).
+    ///   - supportScope: CL-2's support scope: `target` (default) or `callgraph` (SW-14, `narrowed`).
     /// - Returns: The classifier's result, with warnings appended for unresolved symbolic links
     ///   (D20), paths that are not UTF-8 (D22) and test sources that are not UTF-8.
     /// - Throws: ``MissingManifestError`` when neither commit has `Package.swift` at the
@@ -31,10 +32,12 @@ public enum SwiftClassification {
         base: String,
         head: String,
         packagePrefix: String,
-        declarations: ClassificationDeclarations = .empty
+        declarations: ClassificationDeclarations = .empty,
+        supportScope: SupportScope = .target
     ) throws -> ClassificationResult {
         try analyze(
-            repository: repository, base: base, head: head, packagePrefix: packagePrefix, declarations: declarations
+            repository: repository, base: base, head: head, packagePrefix: packagePrefix, declarations: declarations,
+            supportScope: supportScope
         ).result
     }
 
@@ -45,7 +48,8 @@ public enum SwiftClassification {
         base: String,
         head: String,
         packagePrefix: String,
-        declarations: ClassificationDeclarations = .empty
+        declarations: ClassificationDeclarations = .empty,
+        supportScope: SupportScope = .target
     ) throws -> SwiftRevisionAnalysis {
         let prefix = ChangedPathDiff.normalisedPrefix(packagePrefix)
         let baseTree = try repository.tree(at: base, under: prefix)
@@ -79,16 +83,50 @@ public enum SwiftClassification {
         var result = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
             base: baseSnapshot,
             head: headSnapshot,
-            changedPaths: paths
+            changedPaths: paths,
+            supportScope: supportScope
         )
         result.disclosures += layoutDisclosures(base: baseLayout.disclosures, head: headLayout.disclosures)
         result.warnings += treeWarnings(base: baseTree, head: headTree, packagePrefix: prefix)
         result.warnings += sources.warnings
         return SwiftRevisionAnalysis(
             result: result,
-            base: SwiftRevisionAnalysis.Side(snapshot: baseSnapshot, sources: sources.base, package: packages.base),
-            head: SwiftRevisionAnalysis.Side(snapshot: headSnapshot, sources: sources.head, package: packages.head)
+            base: SwiftRevisionAnalysis.Side(
+                snapshot: baseSnapshot, sources: sources.base, package: packages.base,
+                partitions: partitions(baseTree, layout: baseLayout, packagePrefix: prefix)
+            ),
+            head: SwiftRevisionAnalysis.Side(
+                snapshot: headSnapshot, sources: sources.head, package: packages.head,
+                partitions: partitions(headTree, layout: headLayout, packagePrefix: prefix)
+            )
         )
+    }
+
+    /// IN-2: a side's partition hashes over its package-relative `(path, blob SHA)` pairs, each
+    /// path placed by the side's own layout (IN-6). D22's undecodable paths keep their escaped
+    /// spelling and class `other`, so they key the production partition. A submodule's gitlink
+    /// adds its `(path, commit SHA)` pair, placed by its path like a file: the arm's workspace
+    /// builds the submodule at that commit (E13), so a pointer-only change must change a key (E68).
+    static func partitions(
+        _ tree: TreeListing, layout: SwiftPackageLayout, packagePrefix prefix: String
+    ) -> PartitionHashes {
+        var blobs: [String: String] = [:]
+        for (path, sha) in tree.gitlinks {
+            if let relative = ChangedPathDiff.packageRelativePath(path, prefix: prefix) {
+                blobs[relative] = sha
+            }
+        }
+        for (path, sha) in tree.blobs {
+            if let relative = ChangedPathDiff.packageRelativePath(path, prefix: prefix) {
+                blobs[relative] = sha
+            }
+        }
+        let undecodable = Set(
+            tree.undecodablePaths.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
+        )
+        return PartitionHashes(blobs: blobs) { path in
+            undecodable.contains(path) ? .other : layout.classify(path).pathClass
+        }
     }
 
     /// D19: each side's layout, read from the manifest SwiftPM would select at that side for

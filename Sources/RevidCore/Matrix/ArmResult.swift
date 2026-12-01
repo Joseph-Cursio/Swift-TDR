@@ -1,4 +1,5 @@
-/// One arm's run: its status, its tests' cells and how it ran (EX-1, EX-9, EX-10, RP-1).
+/// One arm's run: its status, its tests' cells, how it ran and what it was built from (EX-1, EX-9,
+/// EX-10, IN-2, RP-1).
 public struct ArmResult: Hashable, Sendable, Codable {
     public var arm: Arm
     public var status: ArmStatus
@@ -29,6 +30,11 @@ public struct ArmResult: Hashable, Sendable, Codable {
     public var repair: RepairReport?
     /// EX-3: how a hybrid arm's workspace was made.
     public var overlay: OverlaySummary?
+    /// IN-2: the arm's synthetic tree key; absent until the pipeline keys the arm.
+    public var key: ArmKey?
+    /// EX-10, SW-9: the cutoff the production revision's dependencies resolved under, when it has no
+    /// committed lock file; `nil` when the lock file pinned them.
+    public var resolutionCutoff: String?
 
     public init(
         arm: Arm,
@@ -45,7 +51,9 @@ public struct ArmResult: Hashable, Sendable, Codable {
         selection: SelectionSummary? = nil,
         selectionTests: [TestRunResult] = [],
         repair: RepairReport? = nil,
-        overlay: OverlaySummary? = nil
+        overlay: OverlaySummary? = nil,
+        key: ArmKey? = nil,
+        resolutionCutoff: String? = nil
     ) {
         self.arm = arm
         self.status = status
@@ -62,5 +70,7 @@ public struct ArmResult: Hashable, Sendable, Codable {
         self.selectionTests = selectionTests.sorted(by: TestRunResult.precedes)
         self.repair = repair
         self.overlay = overlay
+        self.key = key
+        self.resolutionCutoff = resolutionCutoff
     }
 }

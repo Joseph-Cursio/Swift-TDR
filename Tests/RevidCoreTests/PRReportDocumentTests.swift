@@ -68,7 +68,7 @@ struct PRReportDocumentTests {
     @Test("Appendix A's document: version, lead, rows by key, all four cells, hunks in the hunk view's order")
     func goldenContent() throws {
         let document = PRReportDocument(try LedgerGoldenTests.report())
-        #expect(document.schemaVersion == "1.1")
+        #expect(document.schemaVersion == "1.2")
         #expect(document.lead?.view == .table)
         #expect(document.rows.count == 215)
         #expect(document.rows.map(\.id) == document.rows.map(\.id).sorted())
@@ -88,13 +88,41 @@ struct PRReportDocumentTests {
         #expect(truncates.cells["R10"]?.label == "FAIL@A")
     }
 
+    @Test("NO-2: every FAIL cell of Appendix A's committed document has a location and a message")
+    func goldenFailEvidence() throws {
+        let document = try Self.json(try Data(contentsOf: Self.goldenPath))
+        let rows = try #require(document["rows"] as? [[String: Any]])
+        var failing = 0
+        for row in rows {
+            let cells = try #require(row["cells"] as? [String: [String: Any]])
+            for (arm, cell) in cells.sorted(by: { $0.key < $1.key }) {
+                guard (cell["outcome"] as? [String: Any])?["kind"] as? String == "FAIL" else {
+                    continue
+                }
+                failing += 1
+                let issues = cell["issues"] as? [[String: Any]] ?? []
+                #expect(!issues.isEmpty, "\(arm) of \(row["id"] ?? "?") has no evidence")
+                #expect(issues.allSatisfy { issue in
+                    issue["location"] != nil && !((issue["message"] as? String) ?? "").isEmpty
+                }, "\(arm) of \(row["id"] ?? "?")")
+            }
+        }
+        #expect(failing == 3)
+        let truncates = try #require(PRReportDocument(try LedgerGoldenTests.report()).rows.first {
+            $0.id == LedgerFixture.truncates
+        })
+        // A.5's evidence for the dropped test's R10 cell.
+        let legacy = IssueLocation(path: "Tests/LedgerTests/LegacyTests.swift", line: 27)
+        #expect(truncates.cells["R10"]?.issues.first?.location == legacy)
+    }
+
     @Test("The JSON is snake_case, keeps arm keys, leaves absent optionals out and is byte-identical across runs")
     func encoding() throws {
         let report = try DocumentFixture.report()
         let first = try MatrixRenderer.json(report)
         #expect(first == (try MatrixRenderer.json(report)))
         let text = try #require(String(bytes: first, encoding: .utf8))
-        #expect(text.contains("\"schema_version\" : \"1.1\""))
+        #expect(text.contains("\"schema_version\" : \"1.2\""))
         #expect(text.contains("\"suite_path\""))
         #expect(text.contains("\"R00\""))
         #expect(!text.contains("\"suitePath\""))
@@ -211,9 +239,31 @@ struct PRReportDocumentTests {
 
     @Test("TQ-5, TK-10: no property in the schema names a score, grade, weight, trust level or percentage")
     func noScore() throws {
-        let text = try #require(String(bytes: try PRReportSchema.json(), encoding: .utf8)).lowercased()
-        for word in ["score", "grade", "weight", "trust", "percent", "rank"] {
-            #expect(!text.contains("\"\(word)"), "\(word)")
+        let schema = try JSONDecoder().decode(JSONNode.self, from: try PRReportSchema.json())
+        var names: [String] = []
+        func visit(_ node: JSONNode, _ path: String) {
+            switch node {
+            case .array(let values):
+                values.forEach { visit($0, path) }
+
+            case .object(let members):
+                for (key, value) in members {
+                    if path.hasSuffix("/properties") { names.append("\(path)/\(key)") }
+                    visit(value, "\(path)/\(key)")
+                }
+
+            default:
+                break
+            }
         }
+        visit(schema, "#")
+        // ID-6 (E64): a match's own similarity score is one matcher's figure for one row, not an
+        // aggregate of evidence, and the PRD names the field.
+        let allowed = ["#/$defs/TestMatch/properties/score"]
+        for word in ["score", "grade", "weight", "trust", "percent", "rank"] {
+            let hits = names.filter { $0.split(separator: "/").last?.lowercased().contains(word) == true }
+            #expect(!hits.contains { !allowed.contains($0) }, "\(word): \(hits)")
+        }
+        #expect(names.contains("#/$defs/TestMatch/properties/score"))
     }
 }

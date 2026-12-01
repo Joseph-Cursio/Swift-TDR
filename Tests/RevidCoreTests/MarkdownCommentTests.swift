@@ -167,6 +167,19 @@ struct MarkdownCommentTests {
         }
     }
 
+    @Test("RP-1: the terminal, the JSON and the comment all state the cache hits (none: no cache is built)")
+    func cacheHits() throws {
+        #expect(DenyList.violations(in: MatrixRenderer.cacheLine).isEmpty)
+        for (name, report) in try DocumentFixture.all() {
+            let terminal = MatrixRenderer.text(report, all: false)
+            #expect(terminal.contains("  · \(MatrixRenderer.cacheLine)\n"), "\(name)")
+            let json = try #require(String(bytes: try MatrixRenderer.json(report), encoding: .utf8))
+            #expect(json.contains("\"\(MatrixRenderer.cacheLine)\""), "\(name)")
+            let comment = MarkdownComment.render(report)
+            #expect(comment.contains("· \(MatrixRenderer.cacheLine)\n"), "\(name)")
+        }
+    }
+
     @Test("NZ-2: a lower level shows 50 rows in its section, then the rest as a count")
     func lowerLevelCap() throws {
         let names = (0..<60).map { "n\($0)()" }

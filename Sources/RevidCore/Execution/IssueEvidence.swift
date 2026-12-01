@@ -1,6 +1,7 @@
 /// One recorded failure behind a red, declared or XPASS cell (NO-2).
 public struct IssueEvidence: Hashable, Sendable, Codable {
-    /// Where the runner says the issue happened; `nil` when the channel gives none (E6).
+    /// Where the runner says the issue happened, else the test's declaration for a red issue (NO-2,
+    /// E77); `nil` when neither is known.
     public var location: IssueLocation?
     /// The runner's headline for the issue, verbatim (it is evidence, not an outcome: NO-1).
     public var message: String

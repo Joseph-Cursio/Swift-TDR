@@ -1,0 +1,459 @@
+[
+  {
+    "body" : {
+      "assertions" : [
+        {
+          "conditionDepth" : 0,
+          "expected" : [
+            "0"
+          ],
+          "isConditional" : false,
+          "isSwallowed" : false,
+          "kind" : "XCTAssertEqual",
+          "relation" : "==",
+          "strength" : "expect",
+          "subject" : "ledger . total"
+        }
+      ],
+      "bindings" : [
+
+      ],
+      "earlyExitCount" : 0,
+      "hasSyntaxErrors" : false,
+      "inputLiterals" : [
+        "true",
+        "\" not on this host \""
+      ],
+      "trialBudgets" : [
+
+      ],
+      "tryOptionalCount" : 0
+    },
+    "bodyHash" : "3106f5956291684dd0ff13028254c70bf8c3a7fcbdc1111ebbdb888945386d02",
+    "contextHash" : "2c9dcd23f1bdd2757e2914ecd281fa0cdc6b228a029923630fe07cacfe612369",
+    "contextMembers" : [
+      "attributes:LedgerCase",
+      "decl:LedgerCase.ledger",
+      "decl:LedgerCase.setUp",
+      "decl:Tag.ledger",
+      "decl:makeLedger",
+      "decl:normalised"
+    ],
+    "file" : "Tests/LedgerTests/LedgerCase.swift",
+    "flags" : [
+
+    ],
+    "framework" : "xctest",
+    "isEmptyBody" : false,
+    "key" : {
+      "module" : "LedgerTests",
+      "name" : "testSkipped",
+      "suitePath" : [
+        "LedgerCase"
+      ]
+    },
+    "silenceMarkers" : [
+      "xctskip"
+    ],
+    "span" : {
+      "end" : 18,
+      "start" : 15
+    },
+    "traits" : [
+
+    ]
+  },
+  {
+    "body" : {
+      "assertions" : [
+        {
+          "conditionDepth" : 0,
+          "expected" : [
+            "4"
+          ],
+          "isConditional" : false,
+          "isSwallowed" : false,
+          "kind" : "XCTAssertEqual",
+          "relation" : "==",
+          "strength" : "expect",
+          "subject" : "ledger . total"
+        }
+      ],
+      "bindings" : [
+
+      ],
+      "earlyExitCount" : 0,
+      "hasSyntaxErrors" : false,
+      "inputLiterals" : [
+
+      ],
+      "trialBudgets" : [
+
+      ],
+      "tryOptionalCount" : 0
+    },
+    "bodyHash" : "c485decd0330734d1ecc028b9c6362d17019e3ffdea21202545518a032f4f241",
+    "contextHash" : "2c9dcd23f1bdd2757e2914ecd281fa0cdc6b228a029923630fe07cacfe612369",
+    "contextMembers" : [
+      "attributes:LedgerCase",
+      "decl:LedgerCase.ledger",
+      "decl:LedgerCase.setUp",
+      "decl:Tag.ledger",
+      "decl:makeLedger",
+      "decl:normalised"
+    ],
+    "file" : "Tests/LedgerTests/LedgerCase.swift",
+    "flags" : [
+
+    ],
+    "framework" : "xctest",
+    "isEmptyBody" : false,
+    "key" : {
+      "module" : "LedgerTests",
+      "name" : "testTotal",
+      "suitePath" : [
+        "LedgerCase"
+      ]
+    },
+    "silenceMarkers" : [
+
+    ],
+    "span" : {
+      "end" : 13,
+      "start" : 11
+    },
+    "traits" : [
+
+    ]
+  },
+  {
+    "body" : {
+      "assertions" : [
+        {
+          "conditionDepth" : 0,
+          "expected" : [
+
+          ],
+          "isConditional" : false,
+          "isSwallowed" : false,
+          "kind" : "#expect",
+          "relation" : "==",
+          "strength" : "expect",
+          "subject" : "Ledger ( ) . total , opening"
+        }
+      ],
+      "bindings" : [
+
+      ],
+      "earlyExitCount" : 0,
+      "hasSyntaxErrors" : false,
+      "inputLiterals" : [
+
+      ],
+      "trialBudgets" : [
+
+      ],
+      "tryOptionalCount" : 0
+    },
+    "bodyHash" : "9a905fe2ac308e254aea48aeaf077fd640b0b0e619ea36971d5960ca8161f36f",
+    "contextHash" : "1efdc143697176b84fce241804e0be0bd8a16af5b834df6c84ef2faf1b9ed575",
+    "contextMembers" : [
+      "attributes:LedgerSuite",
+      "decl:LedgerCase.ledger",
+      "decl:LedgerSuite.init",
+      "decl:LedgerSuite.opening",
+      "decl:Tag.ledger",
+      "trait:#if os(macOS)"
+    ],
+    "file" : "Tests/LedgerTests/LedgerSuite.swift",
+    "flags" : [
+      "config-dependent"
+    ],
+    "framework" : "swift-testing",
+    "isEmptyBody" : false,
+    "key" : {
+      "module" : "LedgerTests",
+      "name" : "macOnly()",
+      "suitePath" : [
+        "LedgerSuite"
+      ]
+    },
+    "silenceMarkers" : [
+      "conditional-compilation"
+    ],
+    "span" : {
+      "end" : 34,
+      "start" : 32
+    },
+    "traits" : [
+      "#if os(macOS)"
+    ]
+  },
+  {
+    "body" : {
+      "assertions" : [
+        {
+          "conditionDepth" : 0,
+          "expected" : [
+            "nil"
+          ],
+          "isConditional" : false,
+          "isSwallowed" : false,
+          "kind" : "#expect",
+          "relation" : "!=",
+          "strength" : "expect",
+          "subject" : "fixtureURL ( )"
+        }
+      ],
+      "bindings" : [
+
+      ],
+      "earlyExitCount" : 0,
+      "hasSyntaxErrors" : false,
+      "inputLiterals" : [
+
+      ],
+      "trialBudgets" : [
+
+      ],
+      "tryOptionalCount" : 0
+    },
+    "bodyHash" : "ee97fa3b4b6059446fd7b3793ac981b0fe59e36a2c3a1c71836e30fff9be351c",
+    "contextHash" : "60a4eb9a0d8094cca81b55241f83931c499d60a1172e51d4c30b59819a7349c5",
+    "contextMembers" : [
+      "attributes:LedgerSuite",
+      "decl:LedgerCase.ledger",
+      "decl:LedgerSuite.init",
+      "decl:LedgerSuite.opening",
+      "decl:Tag.ledger",
+      "decl:fixtureURL",
+      "resource:ledger.json"
+    ],
+    "file" : "Tests/LedgerTests/LedgerSuite.swift",
+    "flags" : [
+
+    ],
+    "framework" : "swift-testing",
+    "isEmptyBody" : false,
+    "key" : {
+      "module" : "LedgerTests",
+      "name" : "readsFixture()",
+      "suitePath" : [
+        "LedgerSuite"
+      ]
+    },
+    "silenceMarkers" : [
+
+    ],
+    "span" : {
+      "end" : 29,
+      "start" : 27
+    },
+    "traits" : [
+
+    ]
+  },
+  {
+    "body" : {
+      "assertions" : [
+        {
+          "conditionDepth" : 0,
+          "expected" : [
+            "0"
+          ],
+          "isConditional" : false,
+          "isSwallowed" : false,
+          "kind" : "#expect",
+          "relation" : "==",
+          "strength" : "expect",
+          "subject" : "makeLedger ( [ ] ) . total"
+        }
+      ],
+      "bindings" : [
+
+      ],
+      "earlyExitCount" : 0,
+      "hasSyntaxErrors" : false,
+      "inputLiterals" : [
+
+      ],
+      "trialBudgets" : [
+
+      ],
+      "tryOptionalCount" : 0
+    },
+    "bodyHash" : "87ccbbae30a1a6219eb0f8055c0624359a7a85632625585de7c3cbd7070c258c",
+    "contextHash" : "25ec57f9ffaf45ec445ffa989edf984e204dd36f3d6930b05e80bf9df2dfe5ff",
+    "contextMembers" : [
+      "attributes:LedgerSuite",
+      "decl:LedgerCase.ledger",
+      "decl:LedgerSuite.init",
+      "decl:LedgerSuite.opening",
+      "decl:Tag.ledger",
+      "decl:makeLedger",
+      "decl:normalised",
+      "trait:.disabled(\"rounding not decided\")"
+    ],
+    "file" : "Tests/LedgerTests/LedgerSuite.swift",
+    "flags" : [
+
+    ],
+    "framework" : "swift-testing",
+    "isEmptyBody" : false,
+    "key" : {
+      "module" : "LedgerTests",
+      "name" : "roundsHalfAway()",
+      "suitePath" : [
+        "LedgerSuite"
+      ]
+    },
+    "silenceMarkers" : [
+      "disabled"
+    ],
+    "span" : {
+      "end" : 25,
+      "start" : 22
+    },
+    "traits" : [
+      ".disabled(\"rounding not decided\")"
+    ]
+  },
+  {
+    "arguments" : {
+      "caseCount" : 3,
+      "caseValues" : [
+        "1",
+        "5",
+        "10"
+      ],
+      "text" : "[ 1 , 5 , 10 ]"
+    },
+    "body" : {
+      "assertions" : [
+        {
+          "conditionDepth" : 0,
+          "expected" : [
+
+          ],
+          "isConditional" : false,
+          "isSwallowed" : false,
+          "kind" : "#expect",
+          "relation" : "==",
+          "strength" : "expect",
+          "subject" : "makeLedger ( [ amount ] ) . total , amount + opening"
+        }
+      ],
+      "bindings" : [
+
+      ],
+      "earlyExitCount" : 0,
+      "hasSyntaxErrors" : false,
+      "inputLiterals" : [
+
+      ],
+      "trialBudgets" : [
+
+      ],
+      "tryOptionalCount" : 0
+    },
+    "bodyHash" : "8f406245245787a886ab151754d0aeb3e6d2dc798f41e9070e4a37f94fc9353f",
+    "contextHash" : "d53287dafc2c04d1c777cb41f1271e70cdfed20ff82ec3eee332248f8962f6ee",
+    "contextMembers" : [
+      "attributes:LedgerSuite",
+      "decl:LedgerCase.ledger",
+      "decl:LedgerSuite.init",
+      "decl:LedgerSuite.opening",
+      "decl:Tag.ledger",
+      "decl:makeLedger",
+      "decl:normalised"
+    ],
+    "file" : "Tests/LedgerTests/LedgerSuite.swift",
+    "flags" : [
+
+    ],
+    "framework" : "swift-testing",
+    "isEmptyBody" : false,
+    "key" : {
+      "module" : "LedgerTests",
+      "name" : "singleAmount(amount:)",
+      "suitePath" : [
+        "LedgerSuite"
+      ]
+    },
+    "silenceMarkers" : [
+
+    ],
+    "span" : {
+      "end" : 20,
+      "start" : 17
+    },
+    "traits" : [
+
+    ]
+  },
+  {
+    "body" : {
+      "assertions" : [
+        {
+          "conditionDepth" : 0,
+          "expected" : [
+            "3"
+          ],
+          "isConditional" : false,
+          "isSwallowed" : false,
+          "kind" : "#expect",
+          "relation" : "==",
+          "strength" : "expect",
+          "subject" : "makeLedger ( [ 1 , 2 ] ) . total"
+        }
+      ],
+      "bindings" : [
+
+      ],
+      "earlyExitCount" : 0,
+      "hasSyntaxErrors" : false,
+      "inputLiterals" : [
+        "1",
+        "2"
+      ],
+      "trialBudgets" : [
+
+      ],
+      "tryOptionalCount" : 0
+    },
+    "bodyHash" : "4b341b945c4b6cbc4cc24c1f44e85bfd2e10a92d94dfcdedeb9021ecfa872d4c",
+    "contextHash" : "d53287dafc2c04d1c777cb41f1271e70cdfed20ff82ec3eee332248f8962f6ee",
+    "contextMembers" : [
+      "attributes:LedgerSuite",
+      "decl:LedgerCase.ledger",
+      "decl:LedgerSuite.init",
+      "decl:LedgerSuite.opening",
+      "decl:Tag.ledger",
+      "decl:makeLedger",
+      "decl:normalised"
+    ],
+    "file" : "Tests/LedgerTests/LedgerSuite.swift",
+    "flags" : [
+
+    ],
+    "framework" : "swift-testing",
+    "isEmptyBody" : false,
+    "key" : {
+      "module" : "LedgerTests",
+      "name" : "totalsEntries()",
+      "suitePath" : [
+        "LedgerSuite"
+      ]
+    },
+    "silenceMarkers" : [
+
+    ],
+    "span" : {
+      "end" : 15,
+      "start" : 13
+    },
+    "traits" : [
+
+    ]
+  }
+]

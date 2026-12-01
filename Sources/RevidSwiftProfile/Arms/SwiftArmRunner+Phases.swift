@@ -33,7 +33,9 @@ extension SwiftArmRunner {
         phase.tests += isolated.tests
         phase.warnings += isolated.warnings
         phase.reruns = isolated.reruns
-        phase.unreproducedCrash = crashedProcess && !isolated.tests.contains { $0.outcome == .crash }
+        phase.unreproducedCrash = CrashAttribution.unreproducedCrash(
+            crashedProcess: crashedProcess, isolated: isolated.tests
+        )
         return phase
     }
 
@@ -41,35 +43,12 @@ extension SwiftArmRunner {
     /// the watchdog stops it); the others then run together once more, in the arm's own process
     /// model, for a real outcome; what still has none is UNATTRIBUTED.
     mutating func isolateSwiftTesting(_ pending: [PendingTest]) -> ChannelPhase {
-        var phase = ChannelPhase()
-        let limited = Array(pending.prefix(settings.isolatedRerunLimit))
-        let overflow = pending.dropFirst(settings.isolatedRerunLimit)
-        if !overflow.isEmpty {
-            phase.warnings.append("\(overflow.count) tests left without an outcome were not rerun "
-                + "(limit \(settings.isolatedRerunLimit)): UNATTRIBUTED")
-        }
-        phase.tests += overflow.map { $0.result(CellResult(outcome: .unattributed)) }
-
-        var survivors: [PendingTest] = []
-        for test in limited {
-            phase.reruns += 1
-            switch runAlone(test, framework: Self.swiftTesting) {
-            case .timedOut(let cell), .crashed(let cell):
-                phase.tests.append(test.result(cell))
-
-            case .finished:
-                survivors.append(test)
-            }
-        }
-        guard !survivors.isEmpty else {
-            return phase
-        }
-        let together = swiftTestingRun(filters: survivors.map(SwiftTestFilter.swiftTesting))
-        for test in survivors {
-            let cell = together.result(for: test)?.cell ?? CellResult(outcome: .unattributed)
-            phase.tests.append(test.result(cell))
-        }
-        return phase
+        CrashAttribution.isolate(
+            pending,
+            limit: settings.isolatedRerunLimit,
+            alone: { runAlone($0, framework: Self.swiftTesting) },
+            together: { swiftTestingRun(filters: $0.map(SwiftTestFilter.swiftTesting)).reading?.tests ?? [] }
+        )
     }
 
     /// XCTest: one `--parallel` run (each test in its own process, so a trap is attributed

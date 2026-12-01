@@ -12,11 +12,11 @@ extension SwiftMatrixPipeline {
         var keys: [TestKey] = []
         var swiftTesting: [String] = []
         var xctest: [String] = []
-        for row in rows {
-            let wanted = context.request.settings.hybridFull || MatrixBuilder.meaningful(row.changeClass, in: hybrid)
-            guard wanted, let key = row.key(in: hybrid), !isPreassigned(key, in: preassigned) else {
-                continue
-            }
+        let selected = selectedRows(
+            rows, hybrid: hybrid, preassigned: preassigned, hybridFull: context.request.settings.hybridFull
+        )
+        for row in selected {
+            guard let key = row.key(in: hybrid) else { continue }
             keys.append(key)
             if row.framework == SwiftArmRunner.xctest {
                 xctest.append(SwiftTestFilter.xctest(key))
@@ -28,6 +28,23 @@ extension SwiftMatrixPipeline {
             }
         }
         return TestSelection(rowKeys: keys, swiftTesting: swiftTesting, xctest: xctest)
+    }
+
+    /// EX-2: the rows a hybrid runs, in `rows`' order. A row is selected when its class is
+    /// meaningful in `hybrid` (§6.6; every class with `hybridFull`), it has a key in that arm,
+    /// and no preassigned result (repair's DNC or the overlay) already covers that key. So an
+    /// Unchanged row never reaches R01 or R10, and the selection is bounded by the
+    /// non-unchanged rows.
+    static func selectedRows(
+        _ rows: [MatrixRow], hybrid: Arm, preassigned: [TestRunResult], hybridFull: Bool
+    ) -> [MatrixRow] {
+        rows.filter { row in
+            guard hybridFull || MatrixBuilder.meaningful(row.changeClass, in: hybrid),
+                  let key = row.key(in: hybrid) else {
+                return false
+            }
+            return !isPreassigned(key, in: preassigned)
+        }
     }
 
     static func summary(_ selection: TestSelection, hybrid: Arm, context: ArmContext) -> SelectionSummary {

@@ -129,7 +129,11 @@ struct SwiftWorkspace {
                     return
                 }
                 let fresh = reading.errors.filter { scope.isExcludable($0.path) && !state.excluded.contains($0.path) }
-                let giveUp = result.timedOut || fresh.isEmpty || (rounds[target] ?? 1) >= settings.repairRounds
+                let reason = Self.giveUpReason(
+                    timedOut: result.timedOut, freshErrors: fresh.count, round: rounds[target] ?? 1,
+                    limit: settings.repairRounds, hasLinkError: reading.hasLinkError
+                )
+                let giveUp = reason != nil
                 rounds[target, default: 1] += giveUp ? 0 : 1
                 // A support file's errors are excluded even when the target is given up: other
                 // targets build against it, and the final whole build must not meet them.
@@ -140,15 +144,26 @@ struct SwiftWorkspace {
                     settled.remove(dependent)
                     queue.append(dependent)
                 }
-                if giveUp {
-                    let reason = result.timedOut ? "the build showed no progress"
-                        : !fresh.isEmpty ? "round limit (\(settings.repairRounds))"
-                        : reading.hasLinkError ? "link error" : "no location"
+                if let reason {
                     fail(target, root: scope.testTargets[target] ?? "", reason: reason, into: &state)
                     break
                 }
             }
         }
+    }
+
+    /// SW-11, EX-4: why a per-target repair round gives the target up (DNC(target)), or `nil`
+    /// to exclude the `freshErrors` new files and build it again. A stopped build, a round
+    /// with nothing new to exclude (a link error or an error with no location), and round
+    /// `limit` reached all give up.
+    static func giveUpReason(timedOut: Bool, freshErrors: Int, round: Int, limit: Int, hasLinkError: Bool) -> String? {
+        if timedOut {
+            return "the build showed no progress"
+        }
+        if freshErrors == 0 {
+            return hasLinkError ? "link error" : "no location"
+        }
+        return round >= limit ? "round limit (\(limit))" : nil
     }
 
     /// A located error outside the repair scope means the production code (or a target the

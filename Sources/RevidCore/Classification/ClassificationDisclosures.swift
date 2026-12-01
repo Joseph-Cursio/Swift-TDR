@@ -6,9 +6,22 @@
 public enum ClassificationDisclosures {
     /// SW-18: only identical bodies match across a key change.
     public static let renameMatching = "rename matching: identical bodies only (SW-18 not built)"
-    /// CL-2, SW-14: support is scoped to the whole target.
-    public static let supportScope =
-        "support scope: target (over-approximated, CL-2); --support-scope callgraph not built (SW-14)"
+    /// CL-2: the default; support is scoped to the whole target.
+    public static let supportScope = "support scope: target (over-approximated, CL-2)"
+    /// CL-2, SW-14: `--support-scope callgraph`; the header shows `narrowed`.
+    public static let supportScopeNarrowed =
+        "support scope: callgraph (narrowed, CL-2, SW-14): a changed helper, suite member or literal-named "
+            + "resource marks only the tests that reach it; manifest, test-support target and other resource "
+            + "changes still mark the whole target"
+
+    /// CL-2: the support-scope line for `scope`.
+    public static func supportScope(for scope: SupportScope) -> String {
+        switch scope {
+        case .target: supportScope
+        case .callgraph: supportScopeNarrowed
+        }
+    }
+
     /// D11, SW-9: shown when a `Package.swift` manifest changed.
     public static let manifestChanged =
         "Package.swift changed: every test is Support-affected (declaration diff not built, SW-9)"
@@ -18,7 +31,12 @@ public enum ClassificationDisclosures {
     /// ID-4, D8: shown when any row is parameterised on either side.
     public static let parameterised =
         "parameterised tests: one row each; case deltas counted only when arguments are array literals (ID-4)"
-    /// SW-15, D16: shown when any row carries `randomised-inputs`.
+    /// §12.10, §12.6, OQ-19: shown when any row carries `randomised-inputs`, first of the
+    /// property lines. Every arm and rerun draws a randomised row's inputs afresh.
+    public static let seedsUnpinned =
+        "property-test seeds cannot be pinned without a source edit (§12.6, OQ-19): an outcome difference "
+            + "on a randomised row may come from redrawn inputs, not the code"
+    /// SW-15, D16: shown when any row carries `randomised-inputs`, after ``seedsUnpinned``.
     public static let propertySilenceMarkers = "silence markers for property tests not built (SW-15, P1)"
 
     /// CL-6, SW-17, D15: shown when any row carries `config-dependent`.
@@ -53,9 +71,10 @@ public enum ClassificationDisclosures {
         rows: [ClassifiedRow],
         anyParameterised: Bool,
         callsPropertyLaws: Bool,
-        notes: [String]
+        notes: [String],
+        supportScope scope: SupportScope = .target
     ) -> [String] {
-        var lines = [renameMatching, supportScope]
+        var lines = [renameMatching, supportScope(for: scope)]
         if changedPaths.contains(where: SupportAnalysis.isPackageManifest) {
             lines.append(manifestChanged)
         }
@@ -66,7 +85,7 @@ public enum ClassificationDisclosures {
         }
         if anyParameterised { lines.append(parameterised) }
         let anyRandomised = rows.contains { $0.flags.contains(.randomisedInputs) }
-        if anyRandomised { lines.append(propertySilenceMarkers) }
+        if anyRandomised { lines += [seedsUnpinned, propertySilenceMarkers] }
         if rows.contains(where: { $0.flags.contains(.configDependent) }) {
             lines.append(configDependent)
         }

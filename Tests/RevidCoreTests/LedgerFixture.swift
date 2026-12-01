@@ -28,17 +28,30 @@ enum LedgerFixture {
     }
 
     static func row(
-        _ key: TestKey, _ changeClass: ChangeClass, _ cells: [Arm: Outcome], facts: RowFacts = RowFacts()
+        _ key: TestKey,
+        _ changeClass: ChangeClass,
+        _ cells: [Arm: Outcome],
+        facts: RowFacts = RowFacts(),
+        evidence: [Arm: IssueEvidence] = [:]
     ) -> MatrixRow {
+        let baseKey = changeClass == .new ? nil : key
+        let headKey = changeClass == .dropped ? nil : key
         var row = MatrixRow(
             key: key,
-            baseKey: changeClass == .new ? nil : key,
-            headKey: changeClass == .dropped ? nil : key,
+            baseKey: baseKey,
+            headKey: headKey,
             changeClass: changeClass,
             framework: "swift-testing",
             file: "Tests/LedgerTests/\(key.suitePath[0]).swift",
-            cells: Arm.allCases.map { ArmCell(arm: $0, cell: CellResult(outcome: cells[$0] ?? .notMeaningful)) },
-            facts: facts
+            cells: Arm.allCases.map { arm in
+                // E18, RP-3: a test missing on the arm's test side reads `—` (ABSENT); other unused cells `·`.
+                let absent = (arm.tests == .base ? baseKey : headKey) == nil
+                let outcome = cells[arm] ?? (absent ? .absent : .notMeaningful)
+                return ArmCell(arm: arm, cell: CellResult(outcome: outcome, issues: evidence[arm].map { [$0] } ?? []))
+            },
+            facts: facts,
+            // ID-6: a test present on both sides matched by key, as the matcher reports it.
+            match: baseKey != nil && headKey != nil ? TestMatch(method: .key, score: 1, threshold: 1) : nil
         )
         row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: .two)
         return row
@@ -52,11 +65,28 @@ enum LedgerFixture {
     static let converts = key("ExchangeTests", "convertsWithRate(rate:)")
     static let roundsNegative = key("MoneyTests", "roundsNegativeHalfAwayFromZero()")
 
+    /// NO-2: a FAIL@A cell's evidence. A.5 gives the dropped test's (`LegacyTests.swift:27`); the
+    /// other two are this fixture's own, in the same form.
+    static func failure(_ suite: String, line: Int, _ message: String) -> IssueEvidence {
+        IssueEvidence(
+            location: IssueLocation(path: "Tests/LedgerTests/\(suite).swift", line: line), message: message,
+            site: .assertion
+        )
+    }
+
     static var rows: [MatrixRow] {
         let failA = Outcome.fail(site: .assertion)
+        let roundedHalf = "(Money(-2.5).rounded()"
+        let zeroAmount = #"Expectation failed: (formatAmount(0) → "0") == "0.00""#
         let flagged = [
-            row(truncates, .dropped, [.r00: .pass, .r10: failA]),
-            row(formats, .unchanged, [.r00: .pass, .r11: failA]),
+            row(
+                truncates, .dropped, [.r00: .pass, .r10: failA],
+                evidence: [.r10: failure("LegacyTests", line: 27, "Expectation failed: \(roundedHalf) → -3) == -2")]
+            ),
+            row(
+                formats, .unchanged, [.r00: .pass, .r11: failA],
+                evidence: [.r11: failure("FormatterTests", line: 14, zeroAmount)]
+            ),
             row(
                 totalOfEmpty, .modifiedAssertive, [.r00: .pass, .r10: .pass, .r01: .pass, .r11: .pass],
                 facts: RowFacts(direction: .looser)
@@ -64,7 +94,10 @@ enum LedgerFixture {
             row(parses, .new, [.r01: .pass, .r11: .pass]),
             row(expires, .unchanged, [.r00: .pass, .r11: .flaky(failures: 2, runs: 3)]),
             row(converts, .new, [.r01: .dncUnit, .r11: .pass]),
-            row(roundsNegative, .new, [.r01: failA, .r11: .pass]),
+            row(
+                roundsNegative, .new, [.r01: failA, .r11: .pass],
+                evidence: [.r01: failure("MoneyTests", line: 52, "Expectation failed: \(roundedHalf) → -2) == -3")]
+            ),
         ]
         let held = (1...208).map { index in
             row(key("HeldTests", "held\(String(format: "%03d", index))()"), .unchanged, [.r00: .pass, .r11: .pass])
@@ -106,15 +139,15 @@ enum LedgerFixture {
         ])
         return Arm.allCases.map { arm in
             let tests = rows.compactMap { row -> TestRunResult? in
-                guard let outcome = row.outcome(arm), ![.notMeaningful, .absent].contains(outcome) else {
+                guard let cell = row.cells.first(where: { $0.arm == arm })?.cell,
+                      ![.notMeaningful, .absent].contains(cell.outcome) else {
                     return nil
                 }
-                return TestRunResult(
-                    key: row.key, runnerID: row.key.description, file: row.file, cell: CellResult(outcome: outcome)
-                )
+                return TestRunResult(key: row.key, runnerID: row.key.description, file: row.file, cell: cell)
             }
             return ArmResult(
-                arm: arm, status: .ran, tests: tests, channels: ["swift-testing-stream"], fingerprint: fingerprint
+                arm: arm, status: .ran, tests: tests, channels: ["swift-testing-stream"], fingerprint: fingerprint,
+                key: ArmKeyFixture.key(arm, fingerprint: fingerprint)
             )
         }
     }

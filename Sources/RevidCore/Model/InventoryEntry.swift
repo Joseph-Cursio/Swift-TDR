@@ -1,7 +1,5 @@
 /// One test in a revision's static inventory (ID-1), as a profile's
 /// `inventory(tree)` operation reports it.
-///
-/// Not yet carried: the context hash and its member list (SW-14).
 public struct InventoryEntry: Hashable, Sendable, Codable {
     public var key: TestKey
     /// Path relative to the package root.
@@ -24,6 +22,15 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
     public var arguments: ArgumentsFacts?
     public var body: BodyFacts
     public var flags: Set<RowFlag>
+    /// ID-1, SW-14: what the test may reach outside its body, spelled by ``ContextMember``:
+    /// its suite's setUp/tearDown, init/deinit and stored properties, the suite attribute
+    /// lists, its traits, the helpers its syntactic call graph reaches and the resources it
+    /// names by literal. Sorted and deduplicated (NFR-1). Read only by `--support-scope
+    /// callgraph` (CL-2).
+    public var contextMembers: [String]
+    /// ID-1, SW-14: SHA-256 over the members with their trivia-stripped texts, so a change to
+    /// any member changes it while ``bodyHash`` stays. Empty when the profile did not compute it.
+    public var contextHash: String
 
     /// Whether the test is parameterised; v1 gives it one row (ID-4).
     public var isParameterized: Bool { arguments != nil }
@@ -39,7 +46,9 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
         silenceMarkers: [String] = [],
         arguments: ArgumentsFacts? = nil,
         body: BodyFacts = BodyFacts(),
-        flags: Set<RowFlag> = []
+        flags: Set<RowFlag> = [],
+        contextMembers: [String] = [],
+        contextHash: String = ""
     ) {
         self.key = key
         self.file = file
@@ -52,10 +61,13 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
         self.arguments = arguments
         self.body = body
         self.flags = flags
+        self.contextMembers = Array(Set(contextMembers)).sorted()
+        self.contextHash = contextHash
     }
 
     private enum CodingKeys: String, CodingKey {
         case key, file, span, framework, bodyHash, isEmptyBody, traits, silenceMarkers, arguments, body, flags
+        case contextMembers, contextHash
     }
 
     // Explicit so `flags` encodes in a fixed order: output must be byte-identical
@@ -73,5 +85,7 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
         try container.encodeIfPresent(arguments, forKey: .arguments)
         try container.encode(body, forKey: .body)
         try container.encode(flags.map(\.rawValue).sorted(), forKey: .flags)
+        try container.encode(contextMembers, forKey: .contextMembers)
+        try container.encode(contextHash, forKey: .contextHash)
     }
 }

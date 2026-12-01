@@ -1,6 +1,6 @@
 public extension PRReportDocument {
-    /// One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10). Raw per-test results and build logs
-    /// stay out: every test's cell is in its row.
+    /// One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10) and its IN-2 key. Raw per-test results
+    /// and build logs stay out: every test's cell is in its row.
     struct ArmEntry: Hashable, Sendable, Encodable {
         public var arm: Arm
         public var status: ArmStatus
@@ -19,6 +19,13 @@ public extension PRReportDocument {
         public var selection: SelectionSummary?
         public var repair: RepairReport?
         public var overlay: OverlaySummary?
+        /// IN-2: the arm's synthetic tree key, and the partition hashes it was built from: the
+        /// production revision's production partition and the test revision's test partition.
+        public var key: String?
+        public var productionKey: String?
+        public var testKey: String?
+        /// EX-10, SW-9: the resolution cutoff of a production revision with no committed lock file.
+        public var resolutionCutoff: String?
 
         init(_ arm: ArmResult) {
             self.arm = arm.arm
@@ -34,6 +41,10 @@ public extension PRReportDocument {
             selection = arm.selection
             repair = arm.repair
             overlay = arm.overlay
+            key = arm.key?.key
+            productionKey = arm.key?.production
+            testKey = arm.key?.test
+            resolutionCutoff = arm.resolutionCutoff
         }
     }
 }

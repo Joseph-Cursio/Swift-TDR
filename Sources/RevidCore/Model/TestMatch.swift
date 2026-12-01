@@ -1,6 +1,6 @@
 /// How a base test was matched to a head test (ID-5, ID-6).
 public struct TestMatch: Hashable, Sendable, Codable {
-    public enum Method: String, Hashable, Sendable, Codable {
+    public enum Method: String, Hashable, Sendable, Codable, CaseIterable {
         /// Same key.
         case key
         /// Key changed, body identical: renamed or moved.

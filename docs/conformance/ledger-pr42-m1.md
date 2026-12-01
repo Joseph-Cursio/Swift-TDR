@@ -15,6 +15,7 @@ Lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first
 
 **Why flagged:** The old spec fails, and a new spec covers the same code\
 Evidence: R00 PASS · R10 FAIL@A\
+R10: `Expectation failed: (Money(-2.5).rounded() → -3) == -2` at `Tests/LedgerTests/LegacyTests.swift:27`\
 **Why this might be benign:** A deliberate behaviour change with its replacement spec (rows linked)
 
 </details>
@@ -23,6 +24,7 @@ Evidence: R00 PASS · R10 FAIL@A\
 
 **Why flagged:** Same spec, different result\
 Evidence: R00 PASS · R11 FAIL@A\
+R11: `Expectation failed: (formatAmount(0) → "0") == "0.00"` at `Tests/LedgerTests/FormatterTests.swift:14`\
 **Why this might be benign:** An intended change whose test was not updated
 
 </details>
@@ -92,13 +94,19 @@ Money.swift:102-110  formatted(locale:)
 ```text
 revid 0.1.0-dev · profile swift 0.1.0-dev
 base: 3f1c2ab (merge-base)
+  trees (IN-2): production b3436cc48c1a, tests fac6cae14a89
 head: 7a44e10 (HEAD)
+  trees (IN-2): production 8e2a9d4b58a4, tests 3a9c5b2b2c43
 package: .
 tier 2: R00, R01, R10, R11
 R00: ran, 212 tests read
+  key (IN-2): 4e1cbc89e8d4
 R01: ran, 4 tests read
+  key (IN-2): db0d646818ba
 R10: ran, 2 tests read
+  key (IN-2): 785f6ee6f436
 R11: ran, 214 tests read
+  key (IN-2): 685b48f2e5e0
 architecture: arm64
 os: macOS 27.3
 toolchain: Swift 6.4
@@ -119,6 +127,7 @@ config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > prof
   test_support: none (profile default)
   tier: 2 (profile default)
   watchdog: 120 (profile default)
+· cache hits: none (no cache is built; every arm is built and run from scratch, EX-15)
 · integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8, M5)
 · coverage: none
 · disabled: C1a, C1b, C5: coverage not collected (M1)

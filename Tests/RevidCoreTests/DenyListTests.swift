@@ -10,6 +10,9 @@ struct DenyListTests {
         "All good here",
         "No issues found",
         "The suite is well-tested",
+        "These are high-quality tests",
+        "HIGH-QUALITY   TESTS throughout",
+        "The block is trustworthy",
         "The property holds",
         "crash-free since base",
         "Proven correct",
@@ -28,6 +31,16 @@ struct DenyListTests {
     ])
     func notCaught(text: String) {
         #expect(DenyList.violations(in: text).isEmpty)
+    }
+
+    /// TQ-5: a template test fails on "well-tested", "high-quality tests" or "trustworthy".
+    @Test("TQ-5: each named phrase is caught by its listed spelling", arguments: [
+        ("The suite is well-tested", "well-tested"),
+        ("These are high-quality tests", "high-quality tests"),
+        ("The block is Trustworthy", "trustworthy"),
+    ])
+    func tq5Phrases(text: String, phrase: String) {
+        #expect(DenyList.violations(in: text) == [phrase])
     }
 
     @Test("Each phrase is reported once, by its listed spelling")

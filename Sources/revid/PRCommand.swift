@@ -58,6 +58,25 @@ struct PRCommand: ParsableCommand {
     @Flag(name: .long, help: "Run the hybrid arms on the whole test tree, not only the rows meaningful in them (EX-2).")
     var hybridFull = false
 
+    @Option(
+        name: .long,
+        help: ArgumentHelp(
+            "Support scope (CL-2): target marks every test of a target whose support changed; callgraph marks only "
+                + "the tests whose context reaches the changed helper (SW-14), labelled narrowed."
+        )
+    )
+    var supportScope: SupportScope = .target
+
+    /// EX-10, SW-9: the corpus passes the PR's merge date; a live PR takes the run date.
+    @Option(
+        name: .long,
+        help: ArgumentHelp(
+            "YYYY-MM-DD: a revision with no committed Package.resolved resolves each dependency to the newest "
+                + "version tagged by the end of this day, UTC (EX-10). Default: the run date."
+        )
+    )
+    var resolutionCutoff: String?
+
     @Option(name: .long, help: "Output format: \(Format.allCases.map(\.rawValue).joined(separator: ", ")).")
     var format: Format = .text
 
@@ -85,6 +104,9 @@ struct PRCommand: ParsableCommand {
         }
         guard repairRounds >= 1 else {
             throw ValidationError("--repair-rounds must be at least 1")
+        }
+        if let resolutionCutoff, ResolutionCutoff(resolutionCutoff) == nil {
+            throw ValidationError("--resolution-cutoff must be a date written YYYY-MM-DD; got '\(resolutionCutoff)'")
         }
     }
 
@@ -146,7 +168,8 @@ struct PRCommand: ParsableCommand {
             hybridRepetitions: repeatHybrid,
             repairRounds: repairRounds,
             hybridFull: hybridFull,
-            pinned: resolved.pinned
+            pinned: resolved.pinned,
+            resolutionCutoff: resolutionCutoff.flatMap(ResolutionCutoff.init) ?? .runDate()
         )
         if keepWorkspaces {
             FileHandle.standardError.write(Data("workspaces are kept under \(CleanCommand.scratchRoot)\n".utf8))
@@ -160,6 +183,7 @@ struct PRCommand: ParsableCommand {
             toolVersion: Revid.configuration.version
         )
         request.config = resolved
+        request.supportScope = supportScope
         var report = try SwiftMatrixPipeline.run(request)
         report.warnings = configWarnings + report.warnings
         return report

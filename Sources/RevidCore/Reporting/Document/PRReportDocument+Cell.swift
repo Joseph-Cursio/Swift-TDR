@@ -11,6 +11,8 @@ public extension PRReportDocument {
         public var log: String?
         /// EX-6: the pure partner's full-run cell when it differs from its selection rerun.
         public var fullRun: FullRunCell?
+        /// WL-6: outcome cells never come from a coverage run; no instrumented build feeds a cell.
+        public let instrumented = false
 
         init(_ armCell: ArmCell) {
             outcome = armCell.cell.outcome
@@ -30,6 +32,8 @@ public extension PRReportDocument {
         public var provenance: Provenance
         public var issues: [IssueEvidence]
         public var log: String?
+        /// WL-6: outcome cells never come from a coverage run; no instrumented build feeds a cell.
+        public let instrumented = false
 
         init(_ cell: CellResult) {
             outcome = cell.outcome

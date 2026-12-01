@@ -14,12 +14,14 @@ struct SwiftTestRun {
         CellResult.boundedLog(console)
     }
 
-    /// The reading's result for `test`: the one with its runner ID, else the one with its key
-    /// and file (ID-3), else the only one with its key.
+    /// The reading's result for `test` (``match(_:in:)``).
     func result(for test: PendingTest) -> TestRunResult? {
-        guard let tests = reading?.tests else {
-            return nil
-        }
+        reading.flatMap { Self.match(test, in: $0.tests) }
+    }
+
+    /// EX-9: the result in `tests` for `test`: the one with its runner ID, else the one with its
+    /// key and file (ID-3), else the only one with its key.
+    static func match(_ test: PendingTest, in tests: [TestRunResult]) -> TestRunResult? {
         if let exact = tests.first(where: { $0.runnerID == test.runnerID }) {
             return exact
         }

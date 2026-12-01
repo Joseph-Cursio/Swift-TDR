@@ -93,6 +93,22 @@ struct SwiftTestingOutcomeMappingTests {
         #expect(try outcome([overrun, Self.ended]) == .fail(site: .outside))
     }
 
+    @Test("NO-2: an unlocated failure is placed at the test's declaration, its site still outside")
+    func unlocatedFailure() throws {
+        let unlocated = Self.failure(at: "null")
+        for inventory in [Self.locator, nil] {
+            let cell = try #require(read([unlocated, Self.ended], locator: inventory).tests.first?.cell)
+            #expect(cell.outcome == .fail(site: .outside))
+            let issue = try #require(cell.issues.first)
+            #expect(issue.location == IssueLocation(path: Stream.file, line: 10, column: 6))
+            #expect(issue.message == "Expectation failed: x")
+            #expect(issue.details == ["x → false", Self.declarationDetail])
+        }
+        #expect(DenyList.violations(in: Self.declarationDetail).isEmpty)
+    }
+
+    private static let declarationDetail = "location: the test's declaration; the runner gave none (NO-2)"
+
     @Test("SW-1a: a known issue is XFAIL; one that was not recorded is XPASS")
     func knownIssues() throws {
         let known = Stream.issue(Self.testID, failure: false, at: Self.inBody, known: true)

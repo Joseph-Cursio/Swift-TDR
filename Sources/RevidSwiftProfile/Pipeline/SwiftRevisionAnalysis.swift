@@ -8,11 +8,19 @@ public struct SwiftRevisionAnalysis: Sendable {
         public var sources: [SourceFile]
         /// The side's manifest, layout and paths (SW-8, SW-9).
         public var package: SwiftPackageSide
+        /// IN-2: the side's production and test partition hashes, the inputs of its arms' keys.
+        public var partitions: PartitionHashes
 
-        public init(snapshot: InventorySnapshot, sources: [SourceFile], package: SwiftPackageSide) {
+        public init(
+            snapshot: InventorySnapshot,
+            sources: [SourceFile],
+            package: SwiftPackageSide,
+            partitions: PartitionHashes = PartitionHashes(blobs: [:]) { _ in .other }
+        ) {
             self.snapshot = snapshot
             self.sources = sources
             self.package = package
+            self.partitions = partitions
         }
 
         /// NO-3: failure sites for this side's runs.

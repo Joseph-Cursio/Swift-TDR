@@ -44,10 +44,14 @@ struct MatrixRendererTests {
             headline: headline,
             rows: rows,
             arms: [
-                ArmResult(arm: .r00, status: .ran, fingerprint: fingerprint("stream 6.4")),
+                ArmResult(
+                    arm: .r00, status: .ran, fingerprint: fingerprint("stream 6.4"),
+                    key: ArmKeyFixture.key(.r00, fingerprint: fingerprint("stream 6.4"))
+                ),
                 ArmResult(
                     arm: .r11, status: .buildFailed, fingerprint: fingerprint("stream 6.4; xctest-xunit"),
-                    buildLog: "a\nx.swift:1: error: bad", buildDiagnostics: [diagnostic]
+                    buildLog: "a\nx.swift:1: error: bad", buildDiagnostics: [diagnostic],
+                    key: ArmKeyFixture.key(.r11, fingerprint: fingerprint("stream 6.4; xctest-xunit"))
                 ),
             ],
             repetition: RepetitionProtocol(runs: runs, repeatedRows: runs > 1 ? 1 : 0),

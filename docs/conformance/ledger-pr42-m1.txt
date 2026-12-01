@@ -6,13 +6,13 @@ lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first
 
 Tests (215):
   LEVEL          TEST                                                     CLASS               R00   R01     R10     R11         FINDING                                                WHERE TO LOOK
-  suspicious     LedgerTests.LegacyTests/testTruncatesNegative()          dropped             PASS  ·       FAIL@A  ·           X1r Replaced; confirm intent · unconfirmed (parallel)  Money.swift:41-58 [static] ↔ roundsNegativeHalfAwayFromZero()
+  suspicious     LedgerTests.LegacyTests/testTruncatesNegative()          dropped             PASS  —       FAIL@A  —           X1r Replaced; confirm intent · unconfirmed (parallel)  Money.swift:41-58 [static] ↔ roundsNegativeHalfAwayFromZero()
   suspicious     LedgerTests.FormatterTests/formatsZeroAmount()           unchanged           PASS  ·       ·       FAIL@A      U2 Regression · unconfirmed (parallel)                 Formatter.swift:88-95 [static]
   suspicious     LedgerTests.MoneyTests/totalOfEmptyIsZero()              modified-assertive  PASS  PASS    PASS    PASS        M2 Possibly weakened (looser)                          Money.swift:12-19 [static]
-  note           LedgerTests.MoneyTests/parsesCurrencyCode()              new                 ·     PASS    ·       PASS        N3 Does not discriminate                               no changed symbol referenced
+  note           LedgerTests.MoneyTests/parsesCurrencyCode()              new                 —     PASS    —       PASS        N3 Does not discriminate                               no changed symbol referenced
   indeterminate  LedgerTests.ClockTests/expiresAfterTimeout()             unchanged           PASS  ·       ·       FLAKY(2/3)  R11 FLAKY(2/3)
-  uninformative  LedgerTests.ExchangeTests/convertsWithRate(rate:)        new                 ·     DNC     ·       PASS        N2 New API covered                                     Exchange.swift:1-30 [static]
-  expected       LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()  new                 ·     FAIL@A  ·       PASS        N1 Demonstrates change · unconfirmed (parallel)        Money.swift:41-58 [static]
+  uninformative  LedgerTests.ExchangeTests/convertsWithRate(rate:)        new                 —     DNC     —       PASS        N2 New API covered                                     Exchange.swift:1-30 [static]
+  expected       LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()  new                 —     FAIL@A  —       PASS        N1 Demonstrates change · unconfirmed (parallel)        Money.swift:41-58 [static]
 … 208 held rows collapsed (--all)
 
 WHERE TO LOOK
@@ -28,16 +28,27 @@ Exchange.swift:1-30  convert(_:rate:)  (new file)
 Money.swift:102-110  formatted(locale:)
   behavior  no test row links it
 
+Evidence:
+  LedgerTests.LegacyTests/testTruncatesNegative() R10 FAIL@A: Expectation failed: (Money(-2.5).rounded() → -3) == -2 (Tests/LedgerTests/LegacyTests.swift:27)
+  LedgerTests.FormatterTests/formatsZeroAmount() R11 FAIL@A: Expectation failed: (formatAmount(0) → "0") == "0.00" (Tests/LedgerTests/FormatterTests.swift:14)
+  LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero() R01 FAIL@A: Expectation failed: (Money(-2.5).rounded() → -2) == -3 (Tests/LedgerTests/MoneyTests.swift:52)
+
 Provenance:
   revid 0.1.0-dev · profile swift 0.1.0-dev
   base: 3f1c2ab (merge-base)
+    trees (IN-2): production b3436cc48c1a, tests fac6cae14a89
   head: 7a44e10 (HEAD)
+    trees (IN-2): production 8e2a9d4b58a4, tests 3a9c5b2b2c43
   package: .
   tier 2: R00, R01, R10, R11
   R00: ran, 212 tests read
+    key (IN-2): 4e1cbc89e8d4
   R01: ran, 4 tests read
+    key (IN-2): db0d646818ba
   R10: ran, 2 tests read
+    key (IN-2): 785f6ee6f436
   R11: ran, 214 tests read
+    key (IN-2): 685b48f2e5e0
   architecture: arm64
   os: macOS 27.3
   toolchain: Swift 6.4
@@ -58,6 +69,7 @@ Provenance:
     test_support: none (profile default)
     tier: 2 (profile default)
     watchdog: 120 (profile default)
+  · cache hits: none (no cache is built; every arm is built and run from scratch, EX-15)
   · integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8, M5)
   · coverage: none
   · disabled: C1a, C1b, C5: coverage not collected (M1)

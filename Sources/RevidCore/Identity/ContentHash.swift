@@ -1,7 +1,7 @@
 import Crypto
 import Foundation
 
-/// SHA-256 hex digests for body hashes (SW-13) and, later, synthetic tree keys (IN-2).
+/// SHA-256 hex digests for body hashes (SW-13) and synthetic tree keys (IN-2, ``ArmKey``).
 public enum ContentHash {
     /// The digest of the text's UTF-8 bytes.
     public static func sha256(_ text: String) -> String {

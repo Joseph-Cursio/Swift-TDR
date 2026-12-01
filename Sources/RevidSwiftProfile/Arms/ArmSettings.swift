@@ -1,4 +1,6 @@
-/// How `revid pr` runs arms (SW-20, SW-21, EX-5, EX-9).
+import RevidCore
+
+/// How `revid pr` runs arms (SW-20, SW-21, EX-5, EX-9, EX-10).
 public struct ArmSettings: Hashable, Sendable {
     /// SW-20: seconds a test run may print nothing before the watchdog fires (default 120).
     public var watchdog: Double
@@ -19,6 +21,9 @@ public struct ArmSettings: Hashable, Sendable {
     public var hybridFull: Bool
     /// EX-11, CF-1 (E61): variables `.revid.yml` pins in every test process, beside the profile's.
     public var pinned: [String: String]
+    /// EX-10, SW-9: `--resolution-cutoff`, the day a revision with no committed `Package.resolved`
+    /// resolves under (default: the run date, UTC).
+    public var resolutionCutoff: ResolutionCutoff
 
     public init(
         scratchRoot: String,
@@ -30,7 +35,8 @@ public struct ArmSettings: Hashable, Sendable {
         hybridRepetitions: Int? = nil,
         repairRounds: Int = 5,
         hybridFull: Bool = false,
-        pinned: [String: String] = [:]
+        pinned: [String: String] = [:],
+        resolutionCutoff: ResolutionCutoff = .runDate()
     ) {
         self.watchdog = watchdog
         self.buildInactivity = buildInactivity
@@ -42,5 +48,6 @@ public struct ArmSettings: Hashable, Sendable {
         self.repairRounds = repairRounds
         self.hybridFull = hybridFull
         self.pinned = pinned
+        self.resolutionCutoff = resolutionCutoff
     }
 }

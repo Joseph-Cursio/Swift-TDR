@@ -41,6 +41,15 @@ struct ClassifyCommand: ParsableCommand {
     @Option(name: .long, help: ArgumentHelp(RunConfiguration.configHelp))
     var config: String?
 
+    @Option(
+        name: .long,
+        help: ArgumentHelp(
+            "Support scope (CL-2): target marks every test of a target whose support changed; callgraph marks only "
+                + "the tests whose context reaches the changed helper (SW-14), labelled narrowed."
+        )
+    )
+    var supportScope: SupportScope = .target
+
     /// RP-8, D24: an empty `--base` or `--head` is a usage error (exit 2), not a git error.
     func validate() throws {
         for (option, value) in [("--base", base), ("--head", head)] where value?.isEmpty == true {
@@ -95,7 +104,8 @@ struct ClassifyCommand: ParsableCommand {
             base: selection.base,
             head: selection.head,
             packagePrefix: prefix,
-            declarations: resolved.declarations
+            declarations: resolved.declarations,
+            supportScope: supportScope
         )
         // CF-3: the classification reads only the declarations, so only they are shown.
         result.disclosures.append(resolved.declarationLine)

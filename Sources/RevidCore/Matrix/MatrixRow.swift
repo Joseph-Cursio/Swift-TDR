@@ -17,6 +17,10 @@ public struct MatrixRow: Hashable, Sendable, Codable {
     public var selectionDependent: Bool
     /// The classification data the rules read.
     public var facts: RowFacts
+    /// ID-6: how the base test was matched to the head test; `nil` for New and Dropped rows.
+    public var match: TestMatch?
+    /// ID-4: the static case delta of a parameterised test; `nil` when the row has none.
+    public var caseDelta: CaseDelta?
     /// The findings engine's verdict (FI-1); `nil` until the engine ran.
     public var verdict: RowVerdict?
 
@@ -32,6 +36,8 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         repeated: Bool = false,
         selectionDependent: Bool = false,
         facts: RowFacts = RowFacts(),
+        match: TestMatch? = nil,
+        caseDelta: CaseDelta? = nil,
         verdict: RowVerdict? = nil
     ) {
         self.key = key
@@ -45,6 +51,8 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         self.repeated = repeated
         self.selectionDependent = selectionDependent
         self.facts = facts
+        self.match = match
+        self.caseDelta = caseDelta
         self.verdict = verdict
     }
 

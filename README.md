@@ -90,7 +90,7 @@ pinned:                      # extra variables set in every test process (EX-11)
 Command-line options win over the file, and the file over revid's defaults; the report's
 provenance shows where each value came from. Unknown keys are an error.
 Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
-Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E62. The PRD's use cases
+Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E81 (E63–E81: the M1 P0 sweep). The PRD's use cases
 (bug fix, refactor, behaviour change, suspicious PR) each run as a real PR in
 `REVID_E2E=1 swift test --filter UseCaseAcceptance`.
 

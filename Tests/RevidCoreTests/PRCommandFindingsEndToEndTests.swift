@@ -211,6 +211,9 @@ struct PRCommandFindingsEndToEndTests {
         #expect(lines.contains { $0.contains("/greenOnHead()") && $0.contains("R01 not run (tier 0)") })
         #expect(run.stdout.contains("disabled (new rows): N1, N1i, N2, N3: not evaluated at tier 0"))
         #expect(run.stdout.contains("C3 Test-only PR (neutral)"))
+        // IN-2: a test-only PR keeps the production tree; the head's trees line says so, and each arm has a key.
+        #expect(lines.contains { $0.hasPrefix("trees (IN-2): production ") && $0.contains(" (same as base), tests ") })
+        #expect(lines.count { $0.hasPrefix("key (IN-2): ") } == 2)
         // TQ-6: no discriminating or flipped test, so the (empty) hunk view leads.
         #expect(lines.contains("lead: no discriminating or flipped tests: hunk view first"))
         let hunks = try #require(lines.firstIndex(of: "WHERE TO LOOK"))

@@ -30,14 +30,17 @@ swift run revid inventory --package-path <pkg>
 swift run revid classify --package-path <pkg>             # base: merge-base of HEAD and the default branch
 swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D24)
 swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
+swift run revid classify --base <rev> --head <rev> --support-scope callgraph  # CL-2 narrowing (SW-14), header says narrowed
 swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
 swift run revid pr --base <rev> --head <rev> --format markdown  # RP-4's PR comment
+swift run revid pr --base <rev> --head <rev> --resolution-cutoff 2025-03-14  # EX-10: no-lock-file cutoff (default: today, UTC)
 swift run revid config --explain                            # resolved .revid.yml values and their sources (CF-3)
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
 swift run revid clean                                       # removes leftover arm workspaces
 REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
 REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
+REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
 REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
 REVID_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
 ```
@@ -65,6 +68,11 @@ non-static manifest falls back to the SwiftPM convention with a header disclosur
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
 `GitRepository.tree(at:under:)` expands directory links (D20) and spells non-UTF-8 paths with
 octal escapes (`PathSpelling`, D22).
+Each `InventoryEntry` carries SW-14's `contextMembers` / `contextHash` (`TestContextBuilder`, by-name call
+graph over the target's support declarations; member spelling is RevidCore's `ContextMember`). They are read only
+by `--support-scope callgraph` (CL-2, E79), where `SupportAnalysis` narrows named support items and literal-named
+resources to the rows that reach them and flags the rest `narrowed`; manifest, test-support-target and nameless
+causes stay target-wide.
 `docs/classification-decisions.md` (D1–D24) is binding for classification behaviour.
 
 Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)
@@ -87,6 +95,8 @@ first. Every command runs under `SupervisedProcess`: its own session (`ProcessSe
 other process groups and orphans), an activity watchdog, and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and
 UserDefaults; E15). Report paths under the run's scratch directory read `<run>` (`RunPathScrubber`).
+A production revision with no committed `Package.resolved` resolves under EX-10's cutoff in its workspace
+(`CutoffResolution`, E81) before the first build, so its hybrid inherits the pins (SW-9).
 Build-log captures for the parser tests are in `Probes/HybridProbe/Captures/swift-6.4/`.
 
 Findings (§7.6–§7.8, `docs/execution-decisions.md` E34–E50): the §7.7 rules are data in

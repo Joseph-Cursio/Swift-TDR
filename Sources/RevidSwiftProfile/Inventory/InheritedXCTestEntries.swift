@@ -1,4 +1,5 @@
 import RevidCore
+import SwiftSyntax
 
 /// SW-7, D21: inherited `test*` methods give one identity per subclass that inherits them,
 /// with the subclass's suite path and the declaring ancestor's body. D4: the identity's `#if`
@@ -8,14 +9,15 @@ import RevidCore
 /// by the declaration visitor.
 enum InheritedXCTestEntries {
     /// The inherited entries of every XCTest class in `index`, by class path, then by
-    /// ancestor (nearest first), then in declaration order.
+    /// ancestor (nearest first), then in declaration order; each with the declaring method,
+    /// whose references give the context hash (SW-14).
     static func entries(
         module: String,
         index: ModuleTypeIndex,
         records: [XCTestMethodRecord]
-    ) -> [InventoryEntry] {
+    ) -> [(entry: InventoryEntry, function: FunctionDeclSyntax)] {
         let byClass = Dictionary(grouping: records, by: \.classPath)
-        var entries: [InventoryEntry] = []
+        var entries: [(entry: InventoryEntry, function: FunctionDeclSyntax)] = []
         for classPath in index.xctestClasses.sorted() {
             let path = classPath.split(separator: ".").map(String.init)
             var declared = Set((byClass[classPath] ?? []).map(\.name))
@@ -27,7 +29,10 @@ enum InheritedXCTestEntries {
                         subclass: classPath,
                         declaringAncestor: ancestor
                     )
-                    entries.append(entry(for: record, module: module, classPath: path, clauses: clauses, index: index))
+                    entries.append((
+                        entry(for: record, module: module, classPath: path, clauses: clauses, index: index),
+                        record.function
+                    ))
                 }
                 declared.formUnion(inherited.map(\.name))
             }

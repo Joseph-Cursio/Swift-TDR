@@ -34,6 +34,10 @@ final class TestDeclarationVisitor: SyntaxVisitor {
     private(set) var entries: [InventoryEntry] = []
     private(set) var undiscovered: [UndiscoveredFunction] = []
     private(set) var supportItems: [SupportItem] = []
+    /// SW-14: the support declarations, for the context hash (``TestContextBuilder``).
+    private(set) var contextDeclarations: [ContextDeclaration] = []
+    /// SW-14: what each of ``entries`` refers to, in the same order.
+    private(set) var entryReferences: [ContextReferences] = []
     /// SW-7: every XCTest method found, for one identity per subclass that inherits it.
     private(set) var xctestMethods: [XCTestMethodRecord] = []
 
@@ -169,12 +173,19 @@ final class TestDeclarationVisitor: SyntaxVisitor {
                 || index.hasAvailability(path)
         ))
         // D9: the suite's attribute list and inheritance clause, when it has either.
-        let parts = [Syntax(node.attributes), node.inheritanceClause.map(Syntax.init)]
-            .compactMap(\.self)
-            .map { BodyHasher.normalisedText($0) }
-            .filter { !$0.isEmpty }
+        let nodes = [Syntax(node.attributes), node.inheritanceClause.map(Syntax.init)].compactMap(\.self)
+        let parts = nodes.map { BodyHasher.normalisedText($0) }.filter { !$0.isEmpty }
         if !parts.isEmpty {
-            appendSupportItem(kind: .suiteAttributes, text: parts.joined(separator: " "))
+            var references = ContextReferences()
+            for part in nodes {
+                let found = ContextReferenceVisitor.references(of: part)
+                references.names.formUnion(found.names)
+                references.resources.formUnion(found.resources)
+            }
+            appendSupportItem(
+                kind: .suiteAttributes, text: parts.joined(separator: " "), names: [],
+                role: .attributes, references: references
+            )
         }
         return .visitChildren
     }
@@ -193,12 +204,30 @@ final class TestDeclarationVisitor: SyntaxVisitor {
     }
 
     private func addSupportItem(_ node: some SyntaxProtocol) {
-        appendSupportItem(kind: .declaration, text: BodyHasher.normalisedText(node))
+        appendSupportItem(
+            kind: .declaration,
+            text: BodyHasher.normalisedText(node),
+            names: ContextDeclaration.declaredNames(of: node),
+            role: ContextDeclaration.role(of: node, inType: !scopes.isEmpty),
+            references: ContextReferenceVisitor.references(of: node)
+        )
     }
 
-    private func appendSupportItem(kind: SupportItem.Kind, text: String) {
+    /// D9, SW-14: one support item, and its context declaration with the same text.
+    private func appendSupportItem(
+        kind: SupportItem.Kind,
+        text: String,
+        names: [String],
+        role: ContextDeclaration.Role,
+        references: ContextReferences
+    ) {
         let fullText = (ifConfigClauses.map(\.supportText) + [text]).joined(separator: " ")
-        supportItems.append(SupportItem(module: module, file: file, kind: kind, suitePath: suitePath, text: fullText))
+        supportItems.append(SupportItem(
+            module: module, file: file, kind: kind, suitePath: suitePath, text: fullText, names: names
+        ))
+        contextDeclarations.append(ContextDeclaration(
+            suitePath: suitePath, names: names, text: fullText, role: role, references: references
+        ))
     }
 
     /// D6: a function the runner would not discover but that looks like a test.
@@ -264,5 +293,6 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             isConfigDependentByPlacement: !ifConfigClauses.isEmpty || scopes.last?.hasAvailability == true
         )
         entries.append(TestEntryFactory.entry(for: node, body: body, attribute: attribute, context: context))
+        entryReferences.append(ContextReferenceVisitor.references(of: node))
     }
 }

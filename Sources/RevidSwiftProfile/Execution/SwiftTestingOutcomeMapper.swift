@@ -7,6 +7,9 @@ import RevidCore
 /// cancellation; a known issue that did not happen (`XPASS`); a known issue (`XFAIL`); a skip;
 /// `PASS` when the test ended. Warnings never change the outcome.
 struct SwiftTestingOutcomeMapper {
+    /// NO-2: the detail line of a red issue located at the test's declaration.
+    static let declarationDetail = "location: the test's declaration; the runner gave none (NO-2)"
+
     var locator: FailureSiteLocator?
     var paths: PackagePaths
 
@@ -57,7 +60,8 @@ struct SwiftTestingOutcomeMapper {
     ) -> CellResult {
         let red = issues.filter { [.failure, .thrown, .timeLimit].contains($0.kind) }
         if !red.isEmpty {
-            return redCell(red, key: key, file: file)
+            let declaration = location(observation.declaredLocation) ?? locator?.declaration(of: key, file: file)
+            return redCell(red, key: key, file: file, declaration: declaration)
         }
         if observation.cancelled || (!observation.started && observation.suiteCancelled) {
             return CellResult(outcome: .cancelled)
@@ -83,9 +87,15 @@ struct SwiftTestingOutcomeMapper {
     /// E3 as amended by E43, among red issues: FAIL(setup), then FAIL@A, then ERROR, then
     /// FAIL(outside). A test whose setup recorded an issue has no trustworthy assertion result
     /// (NO-3: red in setup on old code gives N1i, not N1).
-    private func redCell(_ red: [ObservedIssue], key: TestKey, file: String?) -> CellResult {
+    ///
+    /// NO-2: a red issue the runner did not locate is placed at the test's `declaration` (the
+    /// stream's test record, else the inventory), with a detail line saying so. Its site is read
+    /// from the runner's own location first, so the substitute never makes it `assertion`.
+    private func redCell(
+        _ red: [ObservedIssue], key: TestKey, file: String?, declaration: IssueLocation?
+    ) -> CellResult {
         let evidence = red.map { issue in
-            switch issue.kind {
+            var evidence = switch issue.kind {
             case .thrown:
                 evidence(issue, site: nil)
 
@@ -95,6 +105,11 @@ struct SwiftTestingOutcomeMapper {
             default:
                 evidence(issue, site: site(of: issue, key: key, file: file))
             }
+            if evidence.location == nil, let declaration {
+                evidence.location = declaration
+                evidence.details.append(Self.declarationDetail)
+            }
+            return evidence
         }
         let sites = evidence.compactMap(\.site)
         let outcome: Outcome

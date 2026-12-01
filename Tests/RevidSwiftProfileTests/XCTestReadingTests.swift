@@ -73,6 +73,52 @@ struct XCTestReadingTests {
         return try reader.read(xunit: Data(xunit.utf8), console: console.joined(separator: "\n")).tests.first?.outcome
     }
 
+    @Test("NO-2, E9: an unexplained failure is located at the test's declaration with xUnit's message")
+    func unexplainedFailureLocated() throws {
+        let xunit = #"<testsuites><testsuite><testcase classname="T.A" name="testX">"#
+            + #"<failure message="failure"></failure></testcase></testsuite></testsuites>"#
+        let reading = try XCTestResultReader(packageRoot: "/w", locator: Self.locator)
+            .read(xunit: Data(xunit.utf8), console: "")
+        let cell = try #require(reading.tests.first?.cell)
+        #expect(cell.outcome == .fail(site: .outside))
+        let issue = try #require(cell.issues.first)
+        #expect(issue.location == IssueLocation(path: "Tests/T/A.swift", line: 10))
+        #expect(issue.message == "failure")
+        #expect(issue.site == .outside)
+        #expect(issue.details == [XCTestResultReader.declarationDetail])
+        #expect(DenyList.violations(in: XCTestResultReader.declarationDetail).isEmpty)
+    }
+
+    @Test("NO-2: an xUnit failure with an empty message still carries one")
+    func unexplainedFailureWithoutMessage() throws {
+        let xunit = #"<testsuites><testsuite><testcase classname="T.A" name="testX">"#
+            + #"<failure></failure></testcase></testsuite></testsuites>"#
+        let reading = try XCTestResultReader(packageRoot: "/w", locator: Self.locator)
+            .read(xunit: Data(xunit.utf8), console: "")
+        let issue = try #require(reading.tests.first?.cell?.issues.first)
+        #expect(issue.message == XCTestResultReader.unexplainedMessage)
+        #expect(DenyList.violations(in: XCTestResultReader.unexplainedMessage).isEmpty)
+    }
+
+    @Test("NO-2: the locator finds a declaration without a file only when one file declares the key")
+    func declarationWithoutFile() {
+        let key = TestKey(module: "T", suitePath: ["A"], name: "testX")
+        #expect(Self.locator.declaration(of: key, file: nil) == IssueLocation(path: "Tests/T/A.swift", line: 10))
+        #expect(Self.locator.declaration(of: key, file: "Tests/T/B.swift") == nil)
+        let twice = FailureSiteLocator(
+            entries: ["Tests/T/A.swift", "Tests/T/B.swift"].map { file in
+                InventoryEntry(
+                    key: key, file: file, span: LineSpan(start: 3, end: 4), framework: "xctest", bodyHash: "h"
+                )
+            },
+            setupSpans: [:]
+        )
+        #expect(twice.declaration(of: key, file: nil) == nil)
+        var tied = key
+        tied.tieBreakerFile = "Tests/T/B.swift"
+        #expect(twice.declaration(of: tied, file: nil) == IssueLocation(path: "Tests/T/B.swift", line: 3))
+    }
+
     @Test("E43: an assertion issue alone reads FAIL@A; beside a setup issue the row reads FAIL(setup)")
     func setupOverAssertion() throws {
         let assertion = (12, "XCTAssertEqual failed: (\"1\") is not equal to (\"2\")")

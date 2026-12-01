@@ -87,19 +87,7 @@ struct PRCommandHybridEndToEndTests {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         let base = try Self.base(fixture)
-        try fixture.write("Package.swift", Self.manifest(extra: true))
-        try fixture.write("Sources/Calc/Calc.swift", Self.headCode)
-        let helper = "import Calc\npublic func four() -> Int { Calc.double(2) }\n"
-        try fixture.write("Sources/CalcSupport/Fixtures.swift", helper)
-        try fixture.write("Tests/CalcTests/Plain.swift", """
-            import Calc
-            import Testing
-
-            @Test func plain() { #expect(Calc.half(4) == 2) }
-            @Test func halvesOddUp() { #expect(Calc.half(3) == 2) }
-            """)
-        try fixture.write("Tests/ExtraTests/Extra.swift", "import Testing\n@Test func extra() {}\n")
-        let head = try fixture.commit("head")
+        let head = try Self.sharedHelperHead(fixture)
 
         let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -118,7 +106,52 @@ struct PRCommandHybridEndToEndTests {
         #expect(run.stdout.contains("repair round 2 (CalcTests alone) excluded Tests/CalcTests/UsesHelper.swift"))
         #expect(run.stdout.contains("    HARNESS-INCOMPATIBLE: ExtraTests (target-missing)"))
         #expect(run.stdout.contains("R11 ran the same selection"))
+        // EX-2: the manifest change makes every row Support-affected, New or Dropped, so the
+        // hybrids run the rows meaningful in them less the preassigned ones: R01 skips the two
+        // DNC rows and extra() (6 − 3), R10 skips the two New rows (7 − 2).
+        #expect(run.stdout.contains("R01 ran 3 test(s), the rows meaningful in it (EX-2)"))
+        #expect(run.stdout.contains("R10 ran 5 test(s), the rows meaningful in it (EX-2)"))
         #expect(!run.stdout.contains("revid-arms/"))
+    }
+
+    @Test("SW-11: a target still failing at --repair-rounds is DNC(target), with the round limit as reason")
+    func roundLimit() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try Self.base(fixture)
+        let head = try Self.sharedHelperHead(fixture)
+
+        let run = try CLIRun.revid([
+            "pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--repair-rounds", "1",
+        ])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        #expect(run.stdout.contains("    CalcTests: DNC(target) (round limit (1))"))
+        #expect(!run.stdout.contains("repair round 2 (CalcTests alone)"))
+        // NZ-1: CalcTests' four head rows share the R01 cell, so they are one group.
+        #expect(Self.rows(run.stdout).contains {
+            $0.hasPrefix("indeterminate CalcTests/halvesOddUp() +3 more new — DNC(target) — PASS ×4 R01 DNC(target)")
+        })
+        #expect(run.stdout.contains("R01 DNC(target): test target CalcTests not loaded: round limit (1) (EX-4)"))
+        // EX-2: only CalcXCTests' row is left for R01 to run.
+        #expect(run.stdout.contains("R01 ran 1 test(s), the rows meaningful in it (EX-2)"))
+    }
+
+    /// The head of the shared-helper scenario: the helper uses a new API, a new test target
+    /// appears, and Plain.swift gains a test that tells old code from new.
+    private static func sharedHelperHead(_ fixture: GitFixture) throws -> String {
+        try fixture.write("Package.swift", manifest(extra: true))
+        try fixture.write("Sources/Calc/Calc.swift", headCode)
+        let helper = "import Calc\npublic func four() -> Int { Calc.double(2) }\n"
+        try fixture.write("Sources/CalcSupport/Fixtures.swift", helper)
+        try fixture.write("Tests/CalcTests/Plain.swift", """
+            import Calc
+            import Testing
+
+            @Test func plain() { #expect(Calc.half(4) == 2) }
+            @Test func halvesOddUp() { #expect(Calc.half(3) == 2) }
+            """)
+        try fixture.write("Tests/ExtraTests/Extra.swift", "import Testing\n@Test func extra() {}\n")
+        return try fixture.commit("head")
     }
 
     @Test("SW-9: a tools-version bump makes both hybrid arms HARNESS-INCOMPATIBLE, and the pure arms still run")

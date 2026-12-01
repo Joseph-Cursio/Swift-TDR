@@ -9,6 +9,10 @@ public enum Schema {
     public static let count = JSONValue.object(["type": .string("integer"), "minimum": .integer(0)])
     /// `true` or `false`.
     public static let boolean = JSONValue.object(["type": .string("boolean")])
+    /// Any JSON number (a match score or threshold, ID-6).
+    public static let number = JSONValue.object(["type": .string("number")])
+    /// The boolean `false` and nothing else: a fact the document states for a reader to check (WL-6).
+    public static let alwaysFalse = JSONValue.object(["type": .string("boolean"), "enum": .array([.bool(false)])])
     /// An integer or `null` (an unknown trial budget).
     public static let optionalCount = JSONValue.object([
         "type": .array([.string("integer"), .string("null")]), "minimum": .integer(0),

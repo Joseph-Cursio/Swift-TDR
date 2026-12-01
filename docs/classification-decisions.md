@@ -11,7 +11,7 @@ made and why. Requirement IDs refer to `docs/TDR PRD v1.0.md`.
 | Identity matching | Key match; identical-body rename/move, one-to-one (ID-5, ID-6) | Similarity matching (SW-18, M3); manual mapping (ID-7); commit chaining (ID-8) |
 | Body comparison | Structural / assertive / input with direction (CL-3, SW-16, SW-16a) | Harness-literal directions (SW-16b, gated on VA-9) |
 | Silenced | SW-15 markers except property-test ones; "no longer discoverable" (CL-5) | `propertyCheck(count: 0)`, SwiftPropertyLaws `suppressions:` (P1) |
-| Support-affected | Target-level over-approximation (CL-2) from changed paths, non-test code in test files, manifest changes, and SW-10 test-support targets (D19) | `--support-scope callgraph` and the context hash (SW-14); the manifest declaration diff (SW-9) |
+| Support-affected | Target-level over-approximation (CL-2) from changed paths, non-test code in test files, manifest changes, and SW-10 test-support targets (D19); opt-in `--support-scope callgraph` over the context hash's members (SW-14, `narrowed`; E78, E79 in execution-decisions.md) | The manifest declaration diff (SW-9); IndexStoreDB call graph (P2) |
 | Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
 | Flags | `location-dependent`, `config-dependent` (syntactic), `randomised-inputs` + parsed `count:`, static case delta (ID-4) | Per-arm evaluated conditions (CL-6, SW-17) |
 | Expectation-rerecorded | — | CL-4 (M3). Snapshot changes read as Support-affected meanwhile |

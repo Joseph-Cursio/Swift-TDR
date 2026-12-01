@@ -46,7 +46,7 @@ struct GitFixture {
     }
 
     @discardableResult
-    func git(_ arguments: [String], input: Data? = nil) throws -> String {
+    func git(_ arguments: [String], input: Data? = nil, environment extra: [String: String] = [:]) throws -> String {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         process.arguments = [
@@ -57,6 +57,7 @@ struct GitFixture {
         var environment = ProcessInfo.processInfo.environment
         environment["GIT_CONFIG_GLOBAL"] = "/dev/null"
         environment["GIT_CONFIG_NOSYSTEM"] = "1"
+        environment.merge(extra) { _, new in new }
         process.environment = environment
         let stdout = Pipe()
         process.standardOutput = stdout
@@ -120,6 +121,16 @@ struct GitFixture {
     func commit(_ message: String) throws -> String {
         try git("add", "-A")
         try git("commit", "--quiet", "--allow-empty", "-m", message)
+        return try git("rev-parse", "HEAD")
+    }
+
+    /// Stages everything and commits with author and committer date `date` (e.g.
+    /// `2025-01-01T12:00:00Z`), so a light tag on it carries that date (EX-10); returns the SHA.
+    @discardableResult
+    func commit(_ message: String, date: String) throws -> String {
+        try git("add", "-A")
+        let dates = ["GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date]
+        try git(["commit", "--quiet", "--allow-empty", "-m", message], environment: dates)
         return try git("rev-parse", "HEAD")
     }
 

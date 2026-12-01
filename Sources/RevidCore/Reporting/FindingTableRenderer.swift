@@ -36,12 +36,19 @@ public enum FindingTableRenderer {
         return (Array(entries.prefix(cap)), entries.dropFirst(cap).reduce(0) { $0 + $1.rowCount })
     }
 
-    /// RP-3: a row whose primary is neutral and that carries no row annotation collapses.
+    /// RP-3: a row whose primary is neutral and that carries no row annotation collapses. ID-4's
+    /// case delta is a row annotation too.
     static func collapses(_ row: MatrixRow) -> Bool {
         guard let verdict = row.verdict else {
             return false
         }
-        return verdict.level == .neutral && verdict.annotations.isEmpty
+        return verdict.level == .neutral && verdict.annotations.isEmpty && rowNotes(row).isEmpty
+    }
+
+    /// The row's classification annotations the finding column carries after the finding: ID-4's
+    /// static case delta (`1 case added (static)`). No case-level outcome is claimed.
+    static func rowNotes(_ row: MatrixRow) -> [String] {
+        [row.caseDelta?.annotation].compactMap(\.self)
     }
 
     /// Primary level, then rows counted in k, then D24's class order, then key.
@@ -87,7 +94,7 @@ public enum FindingTableRenderer {
         let row = entry.lead
         let verdict = row.verdict
         var test = row.key.description + (row.repeated ? " (repeated)" : "")
-        var finding = verdict.map(findingText) ?? ""
+        var finding = ([verdict.map(findingText)].compactMap(\.self) + rowNotes(row)).joined(separator: " · ")
         if case .group(let group, _) = entry, let verdict {
             test = "\(test) +\(group.count - 1) more"
             finding = groupText(group, verdict: verdict, shortPath: shortPath)

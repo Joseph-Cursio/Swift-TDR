@@ -13,16 +13,18 @@ struct ClassificationDisclosuresTests {
     /// CL-8 / ID-7 / ID-8 / CL-7 line is always last before the notes.
     private static let alwaysShown = [
         "rename matching: identical bodies only (SW-18 not built)",
-        "support scope: target (over-approximated, CL-2); --support-scope callgraph not built (SW-14)",
+        "support scope: target (over-approximated, CL-2)",
         notBuilt,
     ]
 
     private static let everyLine = [
         "rename matching: identical bodies only (SW-18 not built)",
-        "support scope: target (over-approximated, CL-2); --support-scope callgraph not built (SW-14)",
+        "support scope: target (over-approximated, CL-2)",
         "Package.swift changed: every test is Support-affected (declaration diff not built, SW-9)",
         "snapshot changes read as Support-affected (Expectation-rerecorded not built, CL-4)",
         "parameterised tests: one row each; case deltas counted only when arguments are array literals (ID-4)",
+        "property-test seeds cannot be pinned without a source edit (§12.6, OQ-19): an outcome difference "
+            + "on a randomised row may come from redrawn inputs, not the code",
         "silence markers for property tests not built (SW-15, P1)",
         "#if conditions are not evaluated; config-dependent rows may not build at either revision "
             + "(CL-6, SW-17 not built)",
@@ -60,7 +62,7 @@ struct ClassificationDisclosuresTests {
         #expect(result.disclosures == Self.everyLine)
     }
 
-    @Test("Finding 30: a config-dependent row discloses CL-6; a property test discloses SW-16b after SW-15")
+    @Test("Finding 30: a config-dependent row discloses CL-6; a property test discloses §12.10, SW-15 and SW-16b")
     func configAndPropertyDisclosures() {
         let config = Fixture.classifyPair(
             base: Fixture.entry("macOnly()", flags: [.configDependent]),
@@ -73,6 +75,7 @@ struct ClassificationDisclosuresTests {
             head: Fixture.entry("identity()", body: "cut", flags: [.randomisedInputs], trialBudgets: [5])
         )
         #expect(property.disclosures == Self.shown(with: [
+            ClassificationDisclosures.seedsUnpinned,
             ClassificationDisclosures.propertySilenceMarkers,
             ClassificationDisclosures.harnessLiterals,
         ]))
@@ -112,6 +115,7 @@ struct ClassificationDisclosuresTests {
         randomised.flags = [.randomisedInputs]
         let both = Fixture.classifyPair(base: randomised, head: randomised)
         #expect(both.disclosures == Self.shown(with: [
+            ClassificationDisclosures.seedsUnpinned,
             ClassificationDisclosures.propertySilenceMarkers,
             ClassificationDisclosures.harnessLiterals,
             ClassificationDisclosures.propertyLawsChecks,
@@ -262,6 +266,7 @@ struct ClassificationDisclosuresTests {
             ClassificationDisclosures.manifestChanged,
             ClassificationDisclosures.snapshotChanges,
             ClassificationDisclosures.parameterised,
+            ClassificationDisclosures.seedsUnpinned,
             ClassificationDisclosures.propertySilenceMarkers,
             ClassificationDisclosures.configDependent,
             ClassificationDisclosures.harnessLiterals,

@@ -199,6 +199,48 @@ struct CLIExitCodeTests {
         #expect(rounds.stderr.contains("--repair-rounds must be at least 1"))
     }
 
+    @Test("EX-10: --resolution-cutoff takes a real YYYY-MM-DD date; anything else exits 2 and says so",
+          arguments: ["2025-3-14", "2025-02-30", "14-03-2025", "2025-03-14T00:00", "yesterday", ""])
+    func prBadResolutionCutoff(value: String) throws {
+        let run = try CLIRun.revid(["pr", "--resolution-cutoff", value])
+        #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(run.stderr.contains("--resolution-cutoff must be a date written YYYY-MM-DD"))
+        #expect(run.stdout.isEmpty)
+    }
+
+    @Test("IN-3, D17: with the default head, a dirty tracked tree exits 2 and names the paths",
+          arguments: ["classify", "pr"])
+    func dirtyTreeRefused(command: String) throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        try fixture.write("Package.swift", "let package = Package(name: \"P\", targets: [])")
+        try fixture.write("Tests/LibTests/A.swift", "// a")
+        try fixture.commit("init")
+        try fixture.write("Tests/LibTests/A.swift", "// a, edited")
+
+        let run = try CLIRun.revid([command, "--package-path", fixture.root.path, "--base", "HEAD"])
+        #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(run.stderr.contains("uncommitted changes (IN-3)"))
+        #expect(run.stderr.contains("\n  Tests/LibTests/A.swift\n"))
+        #expect(run.stdout.isEmpty)
+    }
+
+    @Test("D17: an explicit --head skips the dirty-tree check")
+    func explicitHeadSkipsDirtyCheck() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        try fixture.write("Package.swift", "let package = Package(name: \"P\", targets: [])")
+        try fixture.write("Tests/LibTests/A.swift", "// a")
+        try fixture.commit("init")
+        try fixture.write("Tests/LibTests/A.swift", "// a, edited")
+
+        let run = try CLIRun.revid([
+            "classify", "--package-path", fixture.root.path, "--base", "HEAD", "--head", "HEAD",
+        ])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        #expect(!run.stderr.contains("IN-3"))
+    }
+
     @Test("revid clean exits 0 and says how many run directories it removed (NFR-7)")
     func clean() throws {
         let run = try CLIRun.revid(["clean"])

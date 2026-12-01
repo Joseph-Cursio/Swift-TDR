@@ -111,7 +111,8 @@ public struct GitRepository: Hashable, Sendable {
 
     /// The files in `commit` under `prefix` (`ls-tree -r -z --full-tree <commit> -- <prefix>`),
     /// keyed by path relative to ``root``. An empty `prefix` reads the whole tree. Submodule
-    /// commits are skipped.
+    /// commits (gitlinks, mode `160000`) are not files: they are listed in ``TreeListing/gitlinks``
+    /// with the commit they record, never in ``TreeListing/blobs`` (IN-2, E68).
     ///
     /// D20: a symbolic link (mode `120000`) is resolved within the same tree, relative to its
     /// directory, up to 8 hops, and maps to its target's blob under the link's own path; a
@@ -129,6 +130,7 @@ public struct GitRepository: Hashable, Sendable {
         var blobs: [String: String] = [:]
         var links: [String] = []
         var undecodable: Set<String> = []
+        let gitlinks = Self.gitlinks(in: entries, under: normalised)
         for entry in entries where entry.type == "blob" {
             guard normalised.isEmpty || entry.path.hasPrefix(normalised + "/") else { continue }
             if !entry.isValidUTF8 {
@@ -141,7 +143,7 @@ public struct GitRepository: Hashable, Sendable {
             }
         }
         guard !links.isEmpty else {
-            return TreeListing(blobs: blobs, undecodablePaths: undecodable.sorted())
+            return TreeListing(blobs: blobs, undecodablePaths: undecodable.sorted(), gitlinks: gitlinks)
         }
 
         // A link may point anywhere in the tree, so resolution reads the whole tree.
@@ -165,7 +167,8 @@ public struct GitRepository: Hashable, Sendable {
             blobs: blobs,
             unresolvedSymlinks: unresolved,
             enclosingSymlinks: enclosing,
-            undecodablePaths: undecodable.sorted()
+            undecodablePaths: undecodable.sorted(),
+            gitlinks: gitlinks
         )
     }
 
@@ -201,6 +204,17 @@ public struct GitRepository: Hashable, Sendable {
         var isValidUTF8: Bool
 
         var isSymlink: Bool { mode == "120000" }
+    }
+
+    /// IN-2 (E68): the gitlinks (type `commit`) under `prefix`, each path mapped to the commit it records.
+    private static func gitlinks(in entries: [TreeEntry], under prefix: String) -> [String: String] {
+        var gitlinks: [String: String] = [:]
+        for entry in entries where entry.type == "commit" {
+            if prefix.isEmpty || entry.path.hasPrefix(prefix + "/") {
+                gitlinks[entry.path] = entry.sha
+            }
+        }
+        return gitlinks
     }
 
     /// Every record of `ls-tree -r -z --full-tree <commit> -- [prefix]`.

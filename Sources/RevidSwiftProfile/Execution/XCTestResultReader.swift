@@ -16,6 +16,10 @@ public struct XCTestResultReader: Sendable {
     static let unmatchedExpectedFailureWithoutReason = "Expected failure but none recorded"
     /// What a process that ended without a test result gets as its crash message.
     static let endedWithoutResult = "the test's process ended without a test result"
+    /// NO-2: the detail line of a failure located at the test's declaration.
+    static let declarationDetail = "location: the test's declaration; the console gave none (E9)"
+    /// NO-2: the message of an xUnit failure whose `message` attribute is empty.
+    static let unexplainedMessage = "xUnit reported a failure without a message, and the console gave none"
 
     public var locator: FailureSiteLocator?
     private var paths: PackagePaths
@@ -77,9 +81,7 @@ public struct XCTestResultReader: Sendable {
         }
         let issues = console.issues[id] ?? []
         guard !issues.isEmpty else {
-            // E9: a failure the console did not explain keeps xUnit's message and no location.
-            let evidence = testCase.failureMessages.map { IssueEvidence(location: nil, message: $0, site: .outside) }
-            return CellResult(outcome: .fail(site: .outside), issues: evidence)
+            return unexplainedFailure(testCase, key: key)
         }
         let unmatched = issues.filter { Self.isUnmatchedExpectedFailure($0.fullText) }
         let red = issues.filter { !Self.isUnmatchedExpectedFailure($0.fullText) }
@@ -106,6 +108,21 @@ public struct XCTestResultReader: Sendable {
             .fail(site: .outside)
         }
         return CellResult(outcome: outcome, issues: failureEvidence + thrown.map { evidence($0, site: nil) })
+    }
+
+    /// E9: a failure the console did not explain reads FAIL(outside) with xUnit's message.
+    /// NO-2: it is located at the test's declaration from the arm's inventory, with a detail line
+    /// saying so; the site stays `outside`, since no failure line was reported.
+    private func unexplainedFailure(_ testCase: XUnitTestCase, key: TestKey) -> CellResult {
+        let declaration = locator?.declaration(of: key, file: nil)
+        let details = declaration == nil ? [] : [Self.declarationDetail]
+        let evidence = testCase.failureMessages.map { message in
+            IssueEvidence(
+                location: declaration, message: message.isEmpty ? Self.unexplainedMessage : message,
+                details: details, site: .outside
+            )
+        }
+        return CellResult(outcome: .fail(site: .outside), issues: evidence)
     }
 
     /// XCTest's console names no declaring file; a failure in the test body is in it, so the

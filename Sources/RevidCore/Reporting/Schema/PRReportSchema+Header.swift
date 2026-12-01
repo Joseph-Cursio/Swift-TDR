@@ -11,8 +11,12 @@ extension PRReportSchema {
                 "sha": .required(Schema.string),
                 "selection": .required(Schema.string),
             ]),
-            "Arm": Schema.object("One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10).", [
+            "Arm": Schema.object("One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10) and its key (IN-2).", [
                 "arm": .required(Schema.cases(Arm.self)),
+                "key": .required(Schema.string),
+                "production_key": .required(Schema.string),
+                "test_key": .required(Schema.string),
+                "resolution_cutoff": .optional(Schema.string),
                 "status": .required(Schema.cases(ArmStatus.self)),
                 "status_detail": .optional(Schema.string),
                 "channels": .required(strings),

@@ -15,17 +15,23 @@ public struct TreeListing: Hashable, Sendable {
     /// Paths that are not valid UTF-8, spelled with octal escapes of the invalid bytes (and
     /// `\\` for a backslash), sorted. They are in ``blobs`` under that spelling (D22).
     public var undecodablePaths: [String]
+    /// Submodule commits (gitlinks, mode `160000`): the recorded commit SHA keyed by path relative
+    /// to the repository root. They are not in ``blobs``; the arm's workspace still holds the
+    /// submodule at that commit (E13), so the IN-2 partitions hash these pairs too (E68).
+    public var gitlinks: [String: String]
 
     /// A listing from its parts.
     public init(
         blobs: [String: String],
         unresolvedSymlinks: [String] = [],
         enclosingSymlinks: [String] = [],
-        undecodablePaths: [String] = []
+        undecodablePaths: [String] = [],
+        gitlinks: [String: String] = [:]
     ) {
         self.blobs = blobs
         self.unresolvedSymlinks = unresolvedSymlinks
         self.enclosingSymlinks = enclosingSymlinks
         self.undecodablePaths = undecodablePaths
+        self.gitlinks = gitlinks
     }
 }

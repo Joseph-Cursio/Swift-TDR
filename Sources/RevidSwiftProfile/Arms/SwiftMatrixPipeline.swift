@@ -45,7 +45,10 @@ public enum SwiftMatrixPipeline {
         runHybrids(pureRows, context: &context)
 
         let scrubber = RunPathScrubber(scratch: scratch)
+        let tool = Self.header(request).versionLine
         let arms = comparability(request.tier.arms.compactMap { context.results[$0] }).map(scrubber.scrub)
+            .map { keyed($0, analysis: analysis, tool: tool) }
+            .map { withCutoff($0, cutoffs: context.cutoffs) }
         for arm in arms {
             context.results[arm.arm] = arm
         }
@@ -66,11 +69,13 @@ public enum SwiftMatrixPipeline {
         return matrix
     }
 
-    /// The classification `request` runs on, with `.revid.yml`'s declarations (CF-1, E59).
+    /// The classification `request` runs on, with `.revid.yml`'s declarations (CF-1, E59) and
+    /// the support scope (CL-2, SW-14).
     static func analysis(_ request: MatrixRequest) throws -> SwiftRevisionAnalysis {
         try SwiftClassification.analyze(
             repository: request.repository, base: request.selection.base, head: request.selection.head,
-            packagePrefix: request.packagePrefix, declarations: request.config?.declarations ?? .empty
+            packagePrefix: request.packagePrefix, declarations: request.config?.declarations ?? .empty,
+            supportScope: request.supportScope
         )
     }
 
@@ -95,13 +100,7 @@ public enum SwiftMatrixPipeline {
         let arms = request.tier.arms.compactMap { builder.arms[$0] }
         let selection = request.selection
         let analysis = context.analysis
-        let header = ClassificationHeader(
-            selection: selection,
-            packagePath: request.packagePrefix,
-            toolVersion: request.toolVersion,
-            profile: SwiftProfile.name,
-            profileVersion: SwiftProfile.version
-        )
+        let header = Self.header(request)
         let armWarnings = arms.flatMap { arm in arm.warnings.map { "\(arm.arm.rawValue): \($0)" } }
         return MatrixReport(
             header: header,
@@ -116,9 +115,51 @@ public enum SwiftMatrixPipeline {
             controls: SwiftDeterminismControls.controls(configured: request.settings.pinned),
             changedPaths: analysis.result.changedPaths,
             disclosures: analysis.result.disclosures.map(prDisclosure) + context.disclosures
-                + runDisclosures(tier: request.tier, arms: arms, analysis: analysis),
+                + runDisclosures(tier: request.tier, arms: arms, analysis: analysis)
+                + propertyBasedDisclosures(context),
             warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings + armWarnings
         )
+    }
+
+    /// RP-1: the report's header: commits, package, tool and profile versions.
+    static func header(_ request: MatrixRequest) -> ClassificationHeader {
+        ClassificationHeader(
+            selection: request.selection,
+            packagePath: request.packagePrefix,
+            toolVersion: request.toolVersion,
+            profile: SwiftProfile.name,
+            profileVersion: SwiftProfile.version
+        )
+    }
+
+    /// IN-2: `arm` with its key, from its revisions' partition hashes, its fingerprint as run and
+    /// `tool`, the header's version line (revid's and the profile's versions).
+    static func keyed(_ arm: ArmResult, analysis: SwiftRevisionAnalysis, tool: String) -> ArmResult {
+        var keyed = arm
+        keyed.key = ArmKey(
+            arm: arm.arm, base: analysis.base.partitions, head: analysis.head.partitions,
+            fingerprint: arm.fingerprint, tool: tool
+        )
+        return keyed
+    }
+
+    /// EX-10, SW-9: `arm` with its production revision's resolution cutoff, when that revision has
+    /// no committed `Package.resolved` (a hybrid builds in its production revision's workspace).
+    /// A cutoff whose resolve failed was not applied, so it stamps nothing.
+    static func withCutoff(_ arm: ArmResult, cutoffs: [Revision: CutoffOutcome]) -> ArmResult {
+        var stamped = arm
+        stamped.resolutionCutoff = cutoffs[arm.arm.production]?.appliedDay
+        return stamped
+    }
+
+    /// SW-1's note, §12.10: the dropped-throw line when a row is randomised and a workspace
+    /// resolved an affected swift-property-based pin.
+    static func propertyBasedDisclosures(_ context: ArmContext) -> [String] {
+        let anyRandomised = context.analysis.result.rows.contains { $0.flags.contains(.randomisedInputs) }
+        let line = PropertyBasedPin.disclosure(
+            pins: context.propertyBasedPins, anyRandomised: anyRandomised, toolchain: context.toolchain
+        )
+        return line.map { [$0] } ?? []
     }
 
     /// The classification's "not built" line, as `revid pr` reads it: the findings engine applies

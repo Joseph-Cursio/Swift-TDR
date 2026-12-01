@@ -3,8 +3,8 @@ import Foundation
 
 /// Reports that reach every optional part of RP-5's document (E53): arms with fingerprints,
 /// overlays, repair rounds, selections and build diagnostics; cells with issues, stack frames,
-/// logs and full-run cells; row facts; changed paths; module reach; and the report variants of
-/// the FI-9 test.
+/// logs and full-run cells; row facts, a match and a case delta; changed paths; module reach;
+/// and the report variants of the FI-9 test.
 enum DocumentFixture {
     private typealias Fixture = FindingsFixture
 
@@ -17,12 +17,13 @@ enum DocumentFixture {
             location: IssueLocation(path: "Tests/LibTests/S.swift", line: 4, column: 9),
             message: "cannot find 'f' in scope", details: ["note: did you mean 'g'?"]
         )
+        let fingerprint = EnvironmentFingerprint(["os": "macOS 27.3", "toolchain": "Swift 6.4", "channels": "stream"])
         return ArmResult(
             arm: arm, status: arm == .r10 ? .buildFailed : .ran,
             statusDetail: arm == .r10 ? "repair exhausted" : nil,
             tests: [TestRunResult(key: key, runnerID: "LibTests.S/t()", file: nil, cell: CellResult(outcome: .pass))],
             channels: ["swift-testing-stream", "xunit"],
-            fingerprint: EnvironmentFingerprint(["os": "macOS 27.3", "toolchain": "Swift 6.4", "channels": "stream"]),
+            fingerprint: fingerprint,
             buildDiagnostics: [issue], isolatedReruns: 1, unreproducedCrash: arm == .r11, warnings: ["a warning"],
             selection: arm.isHybrid ? nil : SelectionSummary(hybrid: .r01, keys: [key], isFull: false),
             repair: RepairReport(
@@ -36,7 +37,9 @@ enum DocumentFixture {
                     swapped: ["Tests/LibTests"], loosePaths: 1, emptied: ["Tests/LibTests/T.swift"],
                     gated: [GatedTarget(name: "GoneTests", reason: "declaration differs")]
                 )
-                : nil
+                : nil,
+            key: ArmKeyFixture.key(arm, fingerprint: fingerprint),
+            resolutionCutoff: arm.production == .base ? "2025-03-14" : nil
         )
     }
 
@@ -63,14 +66,18 @@ enum DocumentFixture {
         tieBroken.facts = tieBroken.facts.adding(.locationDependent)
         var withCase = Fixture.row(.new, [.r01: .pass, .r11: .pass], name: "cases(x:)")
         withCase.key.caseKey = "x: 1"
+        // ID-6, ID-4: a matched row's match and a parameterised row's static case delta.
+        var supportAffected = Fixture.row(
+            .supportAffected, [.r00: .pass, .r10: .pass, .r01: .pass, .r11: failA], name: "s()", facts: facts
+        )
+        supportAffected.match = TestMatch(method: .identicalBody, score: 1, threshold: 1)
+        supportAffected.caseDelta = .counted(added: 2, removed: 1)
         return [
             crashed,
             selected,
             tieBroken,
             withCase,
-            Fixture.row(
-                .supportAffected, [.r00: .pass, .r10: .pass, .r01: .pass, .r11: failA], name: "s()", facts: facts
-            ),
+            supportAffected,
             Fixture.row(.unchanged, [.r00: .pass, .r11: .infra(raw: "weird")], name: "infra()"),
             Fixture.row(.dropped, [.r00: .pass, .r10: .harnessIncompatible(reason: "target gone")], name: "gone()"),
         ]

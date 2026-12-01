@@ -59,18 +59,18 @@ struct LedgerGoldenTests {
             "suspicious", "suspicious", "suspicious", "note", "indeterminate", "uninformative", "expected",
         ])
         #expect(body == [
-            "suspicious LedgerTests.LegacyTests/testTruncatesNegative() dropped PASS · FAIL@A · X1r Replaced; confirm "
+            "suspicious LedgerTests.LegacyTests/testTruncatesNegative() dropped PASS — FAIL@A — X1r Replaced; confirm "
                 + "intent · unconfirmed (parallel) Money.swift:41-58 [static] ↔ roundsNegativeHalfAwayFromZero()",
             "suspicious LedgerTests.FormatterTests/formatsZeroAmount() unchanged PASS · · FAIL@A U2 Regression · "
                 + "unconfirmed (parallel) Formatter.swift:88-95 [static]",
             "suspicious LedgerTests.MoneyTests/totalOfEmptyIsZero() modified-assertive PASS PASS PASS PASS M2 Possibly "
                 + "weakened (looser) Money.swift:12-19 [static]",
-            "note LedgerTests.MoneyTests/parsesCurrencyCode() new · PASS · PASS N3 Does not discriminate no changed "
+            "note LedgerTests.MoneyTests/parsesCurrencyCode() new — PASS — PASS N3 Does not discriminate no changed "
                 + "symbol referenced",
             "indeterminate LedgerTests.ClockTests/expiresAfterTimeout() unchanged PASS · · FLAKY(2/3) R11 FLAKY(2/3)",
-            "uninformative LedgerTests.ExchangeTests/convertsWithRate(rate:) new · DNC · PASS N2 New API covered "
+            "uninformative LedgerTests.ExchangeTests/convertsWithRate(rate:) new — DNC — PASS N2 New API covered "
                 + "Exchange.swift:1-30 [static]",
-            "expected LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero() new · FAIL@A · PASS N1 Demonstrates "
+            "expected LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero() new — FAIL@A — PASS N1 Demonstrates "
                 + "change · unconfirmed (parallel) Money.swift:41-58 [static]",
         ])
     }

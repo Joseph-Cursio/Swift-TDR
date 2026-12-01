@@ -38,6 +38,23 @@ public struct FailureSiteLocator: Sendable {
         testSpans[Self.place(key, file: file)] != nil
     }
 
+    /// NO-2: where the inventory declares `key`, as the first line of its span: the location a
+    /// FAIL cell carries when its runner gave none. Without `file` (XCTest's console names no
+    /// declaring file) the key's ID-3 tie-breaker file is used, else the one file that declares
+    /// it; a key declared in several files gives `nil` rather than a guess.
+    public func declaration(of key: TestKey, file: String?) -> IssueLocation? {
+        if let declaring = file ?? key.tieBreakerFile {
+            return testSpans[Self.place(key, file: declaring)].map { IssueLocation(path: declaring, line: $0.start) }
+        }
+        let found = testSpans.filter { place, _ in
+            place.module == key.module && place.suitePath == key.suitePath && place.name == key.name
+        }
+        guard found.count == 1, let (place, span) = found.first else {
+            return nil
+        }
+        return IssueLocation(path: place.file, line: span.start)
+    }
+
     /// A test's place, ignoring any tie-breaker already on its key (ID-3).
     private static func place(_ key: TestKey, file: String) -> Place {
         Place(module: key.module, suitePath: key.suitePath, name: key.name, file: file)

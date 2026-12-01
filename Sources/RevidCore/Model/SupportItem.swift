@@ -16,12 +16,17 @@ public struct SupportItem: Hashable, Sendable, Codable {
     public var suitePath: [String]
     /// Normalised token text of the declaration (trivia stripped, so formatting is not a change).
     public var text: String
+    /// SW-14, CL-2: the names the declaration declares (a function's base name, each bound
+    /// property name, `init`, `deinit`, `subscript`), sorted; empty for suite attributes and
+    /// for code that declares nothing. ``ContextMember/members(of:)`` spells them as members.
+    public var names: [String]
 
-    public init(module: String, file: String, kind: Kind, suitePath: [String], text: String) {
+    public init(module: String, file: String, kind: Kind, suitePath: [String], text: String, names: [String] = []) {
         self.module = module
         self.file = file
         self.kind = kind
         self.suitePath = suitePath
         self.text = text
+        self.names = names.sorted()
     }
 }

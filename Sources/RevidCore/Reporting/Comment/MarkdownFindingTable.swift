@@ -93,6 +93,11 @@ enum MarkdownFindingTable {
                 finding = findingText(verdict, emphasis: emphasis)
             }
         }
+        if case .row = entry {
+            // ID-4: revid's own template with a count, so prose (NFR-14 covers supplied text).
+            finding = ([finding] + FindingTableRenderer.rowNotes(row).map(MarkdownText.prose))
+                .filter { !$0.isEmpty }.joined(separator: " · ")
+        }
         let bold = emphasis && row.verdict?.countsInK == true
         return [
             row.verdict.map { levelWord($0.level) } ?? "",

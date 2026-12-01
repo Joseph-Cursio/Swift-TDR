@@ -1,7 +1,8 @@
 import Foundation
 import RevidCore
 
-/// SW-8: the pure arms, each in its production revision's workspace, with compile repair (EX-4).
+/// SW-8: the pure arms, each in its production revision's workspace, with compile repair (EX-4) and,
+/// for a revision with no committed `Package.resolved`, the resolution cutoff (EX-10, SW-9).
 extension SwiftMatrixPipeline {
     /// Writes `revision`'s workspace, builds and repairs it, and runs its tests once.
     static func runPure(_ revision: Revision, context: inout ArmContext) {
@@ -18,10 +19,16 @@ extension SwiftMatrixPipeline {
         }
         let export = context.exports[revision] ?? ExportReport()
         context.disclosures += exportDisclosures(export, arm: arm, revision: revision)
-        if !FileManager.default.fileExists(atPath: FilePath.join(packageRoot, "Package.resolved")) {
-            context.disclosures.append("\(revision.rawValue) has no committed Package.resolved: "
-                + "\(arm.rawValue) resolved dependencies to the newest versions its manifest allows "
-                + "(EX-10's date cutoff is not built)")
+        if !FileManager.default.fileExists(atPath: FilePath.join(packageRoot, ResolvedFile.name)) {
+            var resolution = CutoffResolution(
+                packageRoot: packageRoot, cutoff: request.settings.resolutionCutoff,
+                logDirectory: FilePath.join(context.scratch, revision.rawValue),
+                inactivityTimeout: request.settings.buildInactivity
+            )
+            if let outcome = resolution.apply() {
+                context.cutoffs[revision] = outcome
+                context.disclosures += outcome.disclosures(revision: revision)
+            }
         }
         let side = context.analysis.side(revision)
         var workspace = SwiftWorkspace(
@@ -30,7 +37,7 @@ extension SwiftMatrixPipeline {
         )
         let state = workspace.repair(RepairScope(PackageTargets(side.package)))
         workspace.states[revision] = state
-        context.workspaces[revision] = workspace
+        context.adoptPureWorkspace(workspace)
         var runner = runner(for: arm, packageRoot: packageRoot, context: context)
         let fingerprint = runner.fingerprint()
         if let failure = state.failure {

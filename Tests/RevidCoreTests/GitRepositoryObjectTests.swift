@@ -279,10 +279,14 @@ struct GitRepositoryObjectTests {
         try fixture.write("a b/naïve.txt", "x")
         let first = try fixture.commit("init")
         try fixture.git("update-index", "--add", "--cacheinfo", "160000,\(first),vendor/sub")
-        let sha = try fixture.commit("add a gitlink")
+        let sha = try fixture.commitIndex("add a gitlink")
 
         let blobs = try fixture.repository.blobs(at: sha, under: "")
         #expect(blobs.keys.sorted() == ["a b/naïve.txt"])
+        // IN-2 (E68): the gitlink is listed apart, with the commit it records.
+        #expect(try fixture.repository.tree(at: sha, under: "").gitlinks == ["vendor/sub": first])
+        #expect(try fixture.repository.tree(at: sha, under: "vendor").gitlinks == ["vendor/sub": first])
+        #expect(try fixture.repository.tree(at: sha, under: "a b").gitlinks.isEmpty)
     }
 
     @Test("blobs refuses a revision that starts with '-'")

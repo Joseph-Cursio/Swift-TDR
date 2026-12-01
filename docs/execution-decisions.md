@@ -151,7 +151,8 @@ uncaught Objective-C exception); `Expected failure '…' but none recorded`, or 
 but none recorded`, is an unrecorded known issue (XPASS, SW-1a). The E3 precedence applies. A
 private or nested class's test that reads PASS is NOT-RUN with a warning, since `--parallel`
 cannot select it; its key drops the private class's `(unknown context at $…)` component. A failure the console does not explain reads FAIL(outside) with
-xUnit's message and no location. Skips and matched expected failures read PASS, so
+xUnit's message, located at the test's declaration from the arm's inventory with the detail line
+`location: the test's declaration; the console gave none (E9)` (NO-2, amended by E77). Skips and matched expected failures read PASS, so
 `reports_skipped` and `reports_expected_failure` are false, and so is `reports_xpass`: a
 non-strict `XCTExpectFailure` that matched nothing passes silently.
 
@@ -276,8 +277,8 @@ Indeterminate(base broken): `changesOutcome` is false in the JSON), and nothing 
 EX-10: arms whose fingerprints (OS, architecture, toolchain, locale, time zone, pinned variables)
 differ are not compared: the later arm's cells read INFRA and revid exits 3 (RP-8's partial).
 The channels are recorded per arm and may differ (an arm without XCTest tests runs one channel).
-A revision without a committed `Package.resolved` resolves to the newest allowed versions, and
-the header says EX-10's date cutoff is not built.
+A revision without a committed `Package.resolved` resolves under EX-10's date cutoff (amended
+by E81; it first resolved to the newest allowed versions with a "not built" line).
 
 **E22. `--tier` defaults to 2 (EX-1).** Superseded: Tier 0 was the default while the hybrid arms
 were not built.
@@ -987,3 +988,204 @@ beyond the M1 clauses and already covered elsewhere:
 - an S3 helper in a separate support target (the overlay swaps whole test-side roots;
   HybridOverlayTests);
 - FI-10's k and n in UC-4 (FI-10's own fixtures).
+
+## M1 P0 sweep
+
+An audit of every M1 P0 requirement against its acceptance column, each confirmed gap adversarially
+verified against the code and the PRD before it was fixed. The entries below record what each fix
+decided where the PRD left a choice.
+
+### Decisions
+
+**E63. Outcome cells say `instrumented: false` (WL-6).** M1 runs no coverage, so the separation holds
+by construction; the acceptance names the field, so every `Cell` and `FullRunCell` of RP-5's document
+carries `instrumented: false` (a constant, not a stored choice) and the schema allows only `false`
+(`Schema.alwaysFalse`, `enum: [false]`, since the validator's subset has no `const`). A coverage run
+(SW-22, M3) will feed its own fields, never a cell. Schema 1.2.
+
+**E64. Every match shows `method`, `score` and `threshold` in the PR document (ID-6).** `MatrixRow`
+carries the classifier's `TestMatch` (not `RowFacts`: no rule reads it), and the document's row writes
+it as `match`, absent for New and Dropped rows; the schema's `TestMatch` requires all three keys and
+lists the four methods. The classify JSON already carried it; a test now checks the keys there too.
+The TQ-5/TK-10 schema test allowed no property containing "score"; it now walks property names and
+allows exactly `TestMatch.score`, a single matcher's figure for one row (the PRD names it), not an
+aggregate of evidence. Appendix A's fixture gives its 211 rows present on both sides a `key` match, as
+the matcher would. Schema 1.2.
+
+**E65. The static case delta reaches `revid pr` (ID-4).** `MatrixRow.caseDelta` is copied from the
+classified row; the document writes its annotation as `case_delta` (`1 case added (static)`), the
+terminal and comment tables append it to the finding column (the plain table, without the findings
+engine, after the class), and a row carrying it no longer collapses as neutral, since it is a row
+annotation (RP-3). The annotation is revid's own template with a count, so the comment writes it as
+prose (NFR-14 covers supplied text). The exact acceptance string is asserted on a SwiftSyntax fixture
+(`[1, 2]` → `[0, 1, 2]`: one row) in the classify text and the PR document.
+
+**E66. RP-1's cache hits are stated as none.** No workspace or result cache exists (EX-15, the IN-2
+cache, is P1), so the provenance block, the comment's details and the JSON disclosures carry
+`cache hits: none (no cache is built; every arm is built and run from scratch, EX-15)` before the
+integrity limit. A string, not a field, so the schema does not change for it.
+
+**E67. Appendix A's golden prints `—` for absent cells (RP-3, E18).** `LedgerFixture` filled every
+cell it did not set with NOT-MEANINGFUL, so the dropped row's R01/R11 and the new rows' R00/R10 read
+`·` where A.1 and the real pipeline (`MatrixBuilder.armCell`) read `—`. The fixture now follows E18:
+a cell whose arm's test side lacks the test is ABSENT. Eight cells change in the terminal and JSON
+goldens; the comment's table shows only cells that ran, so it does not change. No finding changes.
+
+**E68. Each arm carries its IN-2 key (synthetic tree hash).** `SwiftClassification.analyze` hashes
+each side's package-relative `(path, blob SHA)` pairs into two partitions (`PartitionHashes`,
+`path NUL sha LF` lines in byte order, SHA-256). The test partition is what a hybrid swaps in
+(§6.6): test, test-support and resource/snapshot paths. Every other path (production, manifest,
+provider config, unclassified) keys the production partition, so a change revid cannot place still
+changes a key. A submodule's gitlink adds its `(path, recorded commit SHA)` pair, placed by its path
+like a file (production for vendored code): the arm's export builds the submodule at that commit
+(E13), so a pointer-only change changes the key. `ArmKey` hashes the production revision's production partition, the test revision's
+test partition, the EX-10 fingerprint without `channels` (what was read follows from the keyed test
+tree and toolchain, as in the comparability check) and the header's version line (revid and
+profile). The pipeline keys every arm after comparability. The document's `Arm` requires `key`,
+`production_key` and `test_key` (whole hashes). Provenance prints `trees (IN-2): production …,
+tests …` under each SHA, where a head partition equal to the base's reads `(same as base)`, and a
+`key (IN-2)` line per arm, where an arm sharing an earlier arm's key names it (CM-18's R01 = R00).
+Text shows 12 digits. One run cannot know an earlier run's key, so "the header says so" means the
+base's trees are printed beside its SHA: after a rebase onto an advanced main, the base production
+hash differs between the two reports. The comparison itself is EX-15's (P1). The overlay's gating
+and emptying are not keyed; they follow from the two partitions and the manifests in them. Schema 1.2.
+
+**E69. Randomised rows disclose unpinned seeds (§12.10, §12.6, OQ-19).** When any row carries
+`randomised-inputs`, `ClassificationDisclosures.seedsUnpinned` is the first property line, before
+SW-15's: an outcome difference on a randomised row may come from redrawn inputs, not the code. It is
+a classification disclosure, so `classify` and all three `revid pr` formats carry it; Appendix A has
+no randomised row, so no golden changes.
+
+**E70. The dropped-throw note is disclosed from the resolved pin (SW-1, §12.10).** `PropertyBasedPin`
+reads the `Package.resolved` each production revision's workspace holds after its build (the
+committed file, or the one SwiftPM wrote), not the commit: that is the version the arm's tests ran
+against, even when nothing is committed. A pin is matched by identity `swift-property-based` (a
+registry identity ending in it, or a format-1 URL). 1.0.0 through 2.0.1 is affected, and so is a
+pin with no version (a branch or bare revision: the defect is open upstream); a later version is
+not. When a row is randomised, the toolchain is Swift 6.2 or later and either workspace resolved an
+affected pin, `revid pr` adds one header line after the run lines, naming each affected pin with its
+revisions (base, then head). A workspace with no `Package.resolved` resolved no remote package, and
+one whose export failed ran nothing, so neither adds the line. A vendored copy reached through
+`.package(path:)` is not pinned and is not recognised. Not a schema change (a disclosure string).
+The pin is read in `ArmContext.adoptPureWorkspace`, the call that registers the workspace, and
+`PropertyBasedPipelineTests` checks it reaches `SwiftMatrixPipeline.report`'s disclosures.
+
+**E71. TQ-5's three phrases each have a test.** `DenyListTests` checks "high-quality tests" (with
+case and whitespace runs) and "trustworthy" beside "well-tested", and a TQ-5 test asserts each is
+reported by its listed spelling.
+
+**E72. IN-3's refusal is tested through the binary (D17).** `CLIExitCodeTests` runs `classify` and
+`pr` with the default head on a fixture whose tracked test file is edited after the commit: exit 2,
+`uncommitted changes (IN-3)` and the path on its own indented line on stderr, nothing on stdout.
+`classify` with an explicit `--head HEAD` on the same dirty tree exits 0: the check is skipped.
+
+**E73. ID-2's "no class" half goes through the inventory and the classifier.**
+`IdentityStabilityTests` inserts blank lines and a comment above a test, and in a second case a new
+test: the moved test keeps its `TestKey` while its span start shifts, and its row is Unchanged with
+no reasons and no support causes; the inserted test is New.
+
+**E74. EX-2's row decision is `SwiftMatrixPipeline.selectedRows` (pure).** `selection(for:)` maps
+its result to runner filters; behaviour is unchanged. `HybridSelectionTests` gives 50 Unchanged
+rows beside one New, Support-affected, Dropped and preassigned Modified row: R01 selects New and
+Support-affected, R10 Support-affected and Dropped, `--hybrid-full` every row with a key in the arm,
+never a preassigned one. The hybrid end-to-end fixture has no Unchanged row (its manifest change
+makes every row Support-affected), so its `R01 ran 3` / `R10 ran 5` lines pin "meaningful less
+preassigned"; the Unchanged exclusion is the unit test's.
+
+**E75. EX-9's attribution is `CrashAttribution` (pure).** `isolate` holds the former body of
+`isolateSwiftTesting` with the alone and together runs injected; matching a survivor to the together
+run's results is `SwiftTestRun.match` (what `result(for:)` did). `unreproducedCrash` is CR1's test.
+`CrashAttributionTests` covers CR1 (a crashed process whose tests all pass alone), CRASH alone with
+real neighbour outcomes, TIMEOUT alone with its message, a survivor missing from the together run
+(UNATTRIBUTED) and the rerun limit. No end-to-end case for a crash that needs two tests overlapping:
+its timing would make it flaky. XCTest's path is unchanged (`--parallel` already isolates).
+
+**E76. SW-11's give-up decision is `SwiftWorkspace.giveUpReason` (pure).** It returns the stopped
+build's reason, `link error` or `no location` when a round has nothing new to exclude, `round limit
+(N)` when round N still has fresh errors, else `nil`; `repairTargets` calls it unchanged. A
+parameterised test covers each reason and two continuing rounds. `roundLimit` (hybrid end to end)
+reruns the shared-helper fixture with `--repair-rounds 1`: CalcTests reads `DNC(target) (round
+limit (1))`, its four R01 cells are one NZ-1 group, and R01 runs only the XCTest row. No link-error
+fixture end to end: whether swiftbuild reports a link failure in the per-target round or only in the
+final build was not settled, and the unit test covers the mapping.
+
+**E77. Every FAIL cell carries a location and a message (NO-2).** A red issue the runner did not
+locate is placed at the test's declaration with a detail line saying so: in XCTest, a failure the
+console did not explain (E9, amended) takes the inventory's span start
+(`FailureSiteLocator.declaration(of:file:)`, which without a file uses the key's ID-3 tie-breaker,
+else the one file declaring it, and gives none when several do); in Swift Testing, an unlocated
+red issue takes the stream's test record, else the inventory. The site is read from the runner's own
+location first, so a substitute never makes a failure `assertion`. An xUnit failure with an empty
+`message` gets revid's `xUnit reported a failure without a message, and the console gave none`.
+Without an inventory (and, in Swift Testing, a test record) the location stays absent; the schema
+keeps `location` optional, since a declared or ERROR cell may lack one. Appendix A's fixture gives
+its three FAIL@A cells evidence: A.5's for the dropped test (`LegacyTests.swift:27`), and two of its
+own in the same form, so the comment and terminal goldens gain their evidence lines. Tests assert
+the invariant over the committed captures (`stream-6.4`, `crash-6.4`, `xctest-parallel`,
+`xctest-crash`) and Appendix A's committed document.
+
+**E78. The context hash and its members (SW-14, ID-1).** `InventoryEntry` carries `contextMembers`
+(sorted, spelled by RevidCore's `ContextMember`: `decl:<Suite.Path>.<name>`, `attributes:<Suite.Path>`,
+`trait:<text>`, `resource:<name.ext>`) and `contextHash`, SHA-256 over the sorted `member<TAB>text`
+lines, the text being the trivia-stripped declaration (the D9 support-item text), so formatting is not
+a change. `TestContextBuilder` (RevidSwiftProfile) builds them per test target after the declaration
+walk: the suite's setUp/tearDown (sync or async, and XCTest's class-level `class func setUp()` /
+`tearDown()`, which run around every test of the class and which no test names), `invokeTest`,
+init/deinit and stored instance properties, in any file, plus an XCTest class's ancestors'; the attribute lists of the suite and its
+enclosing suites; the test's traits; every support declaration reached by name from the test's whole
+declaration (attributes and `arguments:` included) and from the members above, transitively, a type's
+name reaching its init, stored properties and attributes; and the `forResource:` string literals (with
+`withExtension:` / `ofType:`) of the test and anything reached; a read whose name is not a literal (a
+parameter, an interpolation, `nil`, `forResourcesWithExtension:` / `forResourcesOfType:`, `resourceURL` /
+`resourcePath`) is the member `resource:*` (`ContextMember.anyResource`). The call graph goes by name with no
+index and does not resolve locals, so it over-reaches (a local `ledger` reaches every declaration named
+`ledger`), never under-reaches what it can see. Helpers in SW-10 test-support targets are not
+inventoried and so are not members; their paths stay target-wide causes (E79). `SupportItem` gains
+`names`, the declared names, so the core can spell an item's members. IndexStoreDB stays P2.
+
+**E79. `--support-scope callgraph` narrows by context members (CL-2, SW-14).** `classify` and `pr`
+take `--support-scope target|callgraph` (default `target`, unchanged). Under `callgraph`,
+`SupportAnalysis` keeps a D9 item cause for a row only when the row's base or head `contextMembers`
+contain one of `ContextMember.members(of:)` for the changed item, and a resource cause only for rows
+with a `resource:` member naming the file (file name, or stem when the literal has no extension), and
+only when some test of the module names it; otherwise the resource marks the whole target, since
+snapshots and computed names are never literal. A row with `resource:*` keeps every resource cause of its
+module, so one literal reader cannot hide a reader that goes through a helper taking the name. Manifest causes, SW-10 test-support paths and items
+that declare no name (top-level code, macro expansions) mark the whole target, so a missed helper
+cannot hide S1/S3. A row that lost a cause this way is flagged `narrowed` (a new `RowFlag`, in the
+schema), and the header's support-scope line reads "support scope: callgraph (narrowed, CL-2, SW-14):
+…" in place of the target line. The scope is not a `.revid.yml` key in M1 (CF-1's key list has none).
+
+**E80. A frozen conformance inventory (ID-1).** `docs/conformance/inventory-fixture/` is a small
+package (a Swift Testing suite with init, a stored property and suite traits, an XCTest case with
+setUp, helpers, a resource literal, a parameterised, a silenced, a config-dependent and an
+`XCTSkipIf` test), and `docs/conformance/inventory-fixture.json` is what `revid inventory --format json`
+prints for it (`InventoryRenderer.json`). `InventoryGoldenTests` compares the library's output byte for
+byte and rewrites it with `REVID_WRITE_GOLDEN=1`; `InventoryCLITests` compares the built binary's
+output with the same file.
+
+**E81. The resolution cutoff (EX-10, SW-9; amends E21).** `revid pr --resolution-cutoff YYYY-MM-DD`
+(`ResolutionCutoff`, RevidCore) sets the day; a value that is not a real calendar day exits 2. The
+default is the run date in UTC; the corpus passes the PR's merge date, and one value applies to both
+revisions. Only a production revision whose exported workspace has no `Package.resolved` is touched,
+and only in that workspace: `CutoffResolution` (RevidSwiftProfile/Resolution) runs `swift package
+resolve` (the unbounded graph, transitive packages and a mirror of each repository under
+`.build/repositories`), lists each mirror's tags with `git for-each-ref` (`creatordate`: the tagger's
+date for an annotated tag, the commit's for a light one), and moves every pin dated after the cutoff
+to `pick`'s tag: the newest release version dated by 23:59:59 UTC on the cutoff day and not above
+the unbounded pin (non-version tags and pre-releases skipped). A branch pin moves to
+`git rev-list -1 --before=<cutoff>`; a bare revision stays. The rewritten file (SwiftPM's other
+fields kept) is resolved again; a pin SwiftPM moves (its requirements reject the version) is
+excluded and the next older tag tried, up to 3 rounds. What is still dated after the cutoff is
+disclosed as "cutoff … could not be met for …" and keeps SwiftPM's version: the run still builds,
+and M0 counts the case as a buildability cause. A failed `swift package resolve` is disclosed as "<rev> has no Package.resolved; cutoff <day> not
+applied: …", never with the "resolved: cutoff" wording, and the build resolves on its own; the
+revision's arms then carry no `resolution_cutoff` (`CutoffOutcome.appliedDay`). Every command runs under `SupervisedProcess` with the build's inactivity
+timeout. The hybrid builds in the same workspace, so R01 and R10 inherit the production revision's
+cutoff pins (SW-9). The header reads "<rev> resolved: cutoff <day> (no Package.resolved)", then the
+pins sorted by identity; each arm whose production revision was resolved this way carries
+`resolution_cutoff` in RP-5's document (schema 1.2, optional). A revision with a committed lock file
+records no cutoff, so two runs on different days still print the same bytes. Recording resolved
+versions per arm and the test-dependency differs line stay P1. `CutoffResolutionTests` covers the
+pick, `ResolutionCutoffEndToEndTests` (REVID_E2E) a file:// dependency tagged 1.0.0 and 1.1.0 under
+different `GIT_COMMITTER_DATE`s.

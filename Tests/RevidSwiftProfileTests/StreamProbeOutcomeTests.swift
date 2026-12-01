@@ -157,6 +157,26 @@ struct StreamProbeOutcomeTests {
         #expect(exits.cell?.log?.contains("after blank") == true)
     }
 
+    @Test("NO-2: every FAIL cell in the committed captures has a location and a message", arguments: [
+        "stream-6.4", "crash-6.4", "xctest-parallel", "xctest-crash",
+    ])
+    func failCellsCarryEvidence(capture: String) throws {
+        let reading = capture.hasPrefix("xctest")
+            ? try StreamProbeCaptures.readXCTest(capture)
+            : try StreamProbeCaptures.readStream(capture)
+        let failing = reading.tests.filter { test in
+            if case .fail = test.outcome { true } else { false }
+        }
+        if !capture.contains("crash") {
+            #expect(!failing.isEmpty)
+        }
+        for test in failing {
+            let issues = test.cell?.issues ?? []
+            #expect(!issues.isEmpty, "\(test.key.description) has no evidence")
+            #expect(issues.allSatisfy { $0.location != nil && !$0.message.isEmpty }, "\(test.key.description)")
+        }
+    }
+
     @Test("NFR-1: reading a capture twice gives identical JSON")
     func deterministic() throws {
         let encoder = JSONEncoder()

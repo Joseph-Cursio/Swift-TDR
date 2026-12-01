@@ -12,6 +12,8 @@ public struct MatrixRequest: Sendable {
     /// CF-1, CF-3: the resolved configuration; its declarations shape the classification (E59)
     /// and its known-flaky list the findings (E60).
     public var config: ResolvedConfig?
+    /// CL-2, SW-14: `--support-scope`; `callgraph` narrows Support-affected by context members.
+    public var supportScope: SupportScope = .target
 
     public init(
         repository: GitRepository,

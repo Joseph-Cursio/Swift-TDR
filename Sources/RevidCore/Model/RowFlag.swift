@@ -8,4 +8,7 @@ public enum RowFlag: String, CaseIterable, Hashable, Sendable, Codable {
     case classifierContradiction = "classifier-contradiction"
     /// The test body reaches a property check that draws inputs at random (§11.2).
     case randomisedInputs = "randomised-inputs"
+    /// CL-2, SW-14: under `--support-scope callgraph`, the call graph left out support causes
+    /// the target-wide default would have given this row.
+    case narrowed
 }

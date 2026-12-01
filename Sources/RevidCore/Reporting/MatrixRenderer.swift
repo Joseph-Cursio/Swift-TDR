@@ -62,6 +62,11 @@ public enum MatrixRenderer {
     public static let integrityLimit = "integrity (NFR-11): the evidence holds against reward-hacking the suite, "
         + "not against code attacking the harness; arms run unsandboxed (NFR-8, M5)"
 
+    /// RP-1: cache hits. No workspace or result cache is built (EX-15, the IN-2-keyed cache, is
+    /// P1), so every arm is built and run from scratch and there is never a hit to report.
+    public static let cacheLine = "cache hits: none (no cache is built; every arm is built and run from scratch, "
+        + "EX-15)"
+
     /// RP-2 items 1, 2 and 4.
     static func headline(_ headline: MatrixHeadline) -> [String] {
         var lines: [String] = []
@@ -100,7 +105,11 @@ public enum MatrixRenderer {
     static func table(_ rows: [MatrixRow]) -> [String] {
         let header = ["test", "class"] + Arm.allCases.map(\.rawValue)
         let body = rows.map { row in
-            [row.key.description + (row.repeated ? " (repeated)" : ""), row.changeClass.rawValue]
+            // ID-4: the case delta follows the class, as the classify text shows it.
+            [
+                row.key.description + (row.repeated ? " (repeated)" : ""),
+                ([row.changeClass.rawValue] + FindingTableRenderer.rowNotes(row)).joined(separator: "; "),
+            ]
                 + Arm.allCases.map { arm in
                     let armCell = row.cells.first { $0.arm == arm }
                     let label = armCell?.cell.outcome.label ?? "·"
@@ -130,16 +139,17 @@ public enum MatrixRenderer {
         }
     }
 
-    /// RP-1: the versions, commits and package; tier and arm status; each arm's fingerprint and
-    /// channels; the repetition protocol; the pinned controls; the disclosures; the integrity limit.
+    /// RP-1: the versions, commits and their IN-2 partition hashes, and package; tier, arm status and
+    /// key; each arm's fingerprint and channels; the repetition protocol; the pinned controls; the
+    /// disclosures; the cache hits; the integrity limit.
     static func provenance(_ report: MatrixReport) -> [String] {
-        var lines = [
-            "  \(report.header.versionLine)",
-            "  base: \(report.header.base) (\(report.header.baseSelection))",
-            "  head: \(report.header.head) (\(report.header.headSelection))",
-            "  package: \(report.header.packagePath)",
-            "  tier \(report.tier.rawValue): " + report.tier.arms.map(\.rawValue).joined(separator: ", "),
-        ]
+        var lines = ["  \(report.header.versionLine)"]
+        lines.append("  base: \(report.header.base) (\(report.header.baseSelection))")
+        lines += ArmKeyLines.trees(.base, arms: report.arms)
+        lines.append("  head: \(report.header.head) (\(report.header.headSelection))")
+        lines += ArmKeyLines.trees(.head, arms: report.arms)
+        lines.append("  package: \(report.header.packagePath)")
+        lines.append("  tier \(report.tier.rawValue): " + report.tier.arms.map(\.rawValue).joined(separator: ", "))
         for arm in report.arms {
             var line = "  \(arm.arm.rawValue): \(arm.status.rawValue)"
             if arm.status == .ran {
@@ -151,6 +161,7 @@ public enum MatrixRenderer {
             lines += arm.buildDiagnostics.prefix(5).map { issue in
                 "    " + (issue.location.map { "\($0.description): " } ?? "") + issue.message
             }
+            lines += ArmKeyLines.key(of: arm, among: report.arms)
             lines += armDetailLines(arm)
         }
         lines += fingerprintLines(report.arms)
@@ -159,6 +170,7 @@ public enum MatrixRenderer {
         lines += report.controls.map { "    \($0.setting): may mask \($0.mayMask)" }
         lines += (report.config?.lines ?? []).map { "  \($0)" }
         lines += report.disclosures.map { "  · \($0)" }
+        lines.append("  · \(cacheLine)")
         lines.append("  · \(integrityLimit)")
         return lines
     }
