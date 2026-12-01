@@ -1,6 +1,6 @@
 @testable import RevidCore
 
-/// X3's three states (E46, §17.5): linkage not built, diagnostics naming a hunk no new or modified
+/// X3's three states (E46, §7.7): linkage not built, diagnostics naming a hunk no new or modified
 /// row links (raised), a hunk such a row links, and diagnostics naming no changed symbol.
 enum X3RuleCases {
     private static let hunk = FindingsFixture.hunk("Sources/Lib/A.swift", 3, 4)

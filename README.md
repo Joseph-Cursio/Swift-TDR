@@ -20,7 +20,13 @@ that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
 swift build
 swift test
 swiftlint lint
+swift run doc-lint    # every requirement, decision and § reference resolves
 ```
+
+`doc-lint` (the PRD's M0 doc-lint) checks that every requirement ID, decision and § or Appendix
+reference in the PRD, the docs, the guides and the Swift sources names something defined; what it
+reads and its change-log allowlist are E82 and E83 in
+[docs/execution-decisions.md](docs/execution-decisions.md).
 
 ## Running the matrix
 
@@ -90,7 +96,7 @@ pinned:                      # extra variables set in every test process (EX-11)
 Command-line options win over the file, and the file over revid's defaults; the report's
 provenance shows where each value came from. Unknown keys are an error.
 Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
-Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E81 (E63–E81: the M1 P0 sweep). The PRD's use cases
+Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E81 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint). The PRD's use cases
 (bug fix, refactor, behaviour change, suspicious PR) each run as a real PR in
 `REVID_E2E=1 swift test --filter UseCaseAcceptance`.
 

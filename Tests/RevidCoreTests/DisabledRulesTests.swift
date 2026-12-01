@@ -119,7 +119,7 @@ struct DisabledRulesTests {
         #expect(Self.entry(Self.list([], Fixture.context(linkage: touched)), scope: "static arm") == nil)
     }
 
-    @Test("§17.1: C1a, C1b and C5 are disabled for every row: coverage not collected (M1)")
+    @Test("§16 (M1): C1a, C1b and C5 are disabled for every row: coverage not collected (M1)")
     func coverage() throws {
         let list = Self.list([])
         let entry = try #require(list.first { $0.rules == [.c1a, .c1b, .c05] })

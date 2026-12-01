@@ -1189,3 +1189,51 @@ records no cutoff, so two runs on different days still print the same bytes. Rec
 versions per arm and the test-dependency differs line stay P1. `CutoffResolutionTests` covers the
 pick, `ResolutionCutoffEndToEndTests` (REVID_E2E) a file:// dependency tagged 1.0.0 and 1.1.0 under
 different `GIT_COMMITTER_DATE`s.
+
+## Doc-lint (M0)
+
+The PRD's reading guide promises an M0 doc-lint that "checks that every reference resolves to the
+requirement it names". `swift run doc-lint [--root <path>]` (the `DocLint` library, Foundation only,
+and the `doc-lint` executable) prints `path:line: message` per violation, sorted, and exits 1, or a
+one-line summary and exits 0; usage errors and a root without the PRD exit 2.
+`RepositoryDocLintTests` runs it over the repository in `swift test`.
+
+### Decisions
+
+**E82. What defines, what refers, and where.** Definitions: a PRD table row whose first cell is the
+ID alone (`| EX-8 |`, bold or not), or a bold lead followed by its priority (`- **SW-13 (P0)**`);
+a bold ID without one (the revision notes' `**FI-10's headline …**`) is a mention. The families are
+the reading guide's fifteen area prefixes plus G, NG, UC, VA, SM, RK and OQ (`RequirementFamilies`);
+suffix letters are distinct IDs (SW-16a does not define SW-16). Sections come from numbered headings,
+`## Appendix A` (§A) and its subsections (§A.1); decisions from the bold leads `**D1.` / `**E1.` of
+the two decision records. Fenced code defines nothing. An ID defined twice is a violation at its
+second line. References are read from the PRD, every top-level `docs/*.md` (the generated
+`docs/rules.md` included), `CLAUDE.md`, `README.md`, `Package.swift`, the `.swift` files under
+`Sources`, `Tests`, `Probes` and `docs` (the conformance fixture's sources), and the probes' `.md` and
+`.sh` files; captures, goldens and JSON are generated and never read. Ranges (`EX-1–6`, `RP-1–RP-3`,
+`NFR-8 to NFR-10`, `NFR-8 through NFR-10`, `EX-1 - EX-6`, `UC-5a–d`, `E63-E81`, `§7.6–§7.8`,
+`§7.6-7.8`) and lists (`IN-1–3, 6`, `VA-7/8/9`, `D1, 2`, `§7.6, 7.8`, `§§1–11 and 13–17`) expand to
+every ID they name, and may wrap to the next `///`, `//` or `>` line. A bare number after `,`, `and`,
+`or`, a tight hyphen, `to` or `through` inherits the prefix only when it ends at punctuation (a spaced
+dash and a string literal's backslash count) or a line end, so `SW-23, 2,000 tests`, `EX-5, 2–3 runs`
+and `SW-20 to 120 s` name one ID; after `/` a word may follow (`the VA-7/8/9 profiles`), since counts
+are never written after a slash. A spaced hyphen needs the prefix repeated. A list continues past a
+parenthetical without digits (`CM-16 (coverage half and not-run line), 18–20`); one with digits
+(`CF-1 (P0), 2`) ends it. A bare `§` range end shallower than its start stays under the start's
+parent (`§12.8–10` is §12.8 to §12.10); `§12.8–§13` names its two ends. `Appendix A` / `Appendix A.1`
+written out are §A / §A.1. An uppercase suffix (`SW-1` then `A`) is read, so the typo is reported.
+`D<n>` / `E<n>` are decisions only in Swift sources, the project guides (the probes' READMEs among
+them) and the decision records, and after a lowercase word's hyphen (`per-E62`, not `R-E4`); in the
+PRD, other prose and shell scripts they can be anything. A `§` path followed by a letter (`§4b`)
+belongs to another document. Nothing inside a URL or a Markdown link target is read. Bare rule IDs
+(U1, M3, X1r) and arm IDs (R00) are not read in prose, since M1 is also a milestone;
+`RuleTableValidator` checks the rule table against itself. `ReferenceFormTests` and
+`FalsePositiveTests` pin each form read and each one refused.
+
+**E83. The allowlist is for the change log only.** `Allowlist.entries` names a file, an ID, the `##`
+heading the reference must sit under and a reason. It holds the IDs the PRD's own change log says
+were removed or split (two entries: a removed ID under v0.1 → v0.2, and the use case v0.4 split
+into UC-5a–d); any other unresolved
+reference is fixed where it is written. An entry that matches nothing is itself a violation, so a
+fixed reference takes its entry with it; the entry's own declaration names its ID without using it.
+`FR`, v0.1's prefix, is a retired family: any FR reference is unknown unless allowlisted.

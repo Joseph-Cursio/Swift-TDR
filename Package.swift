@@ -21,6 +21,7 @@ let package = Package(
     ],
     products: [
         .executable(name: "revid", targets: ["revid"]),
+        .executable(name: "doc-lint", targets: ["doc-lint"]),
         .library(name: "RevidCore", targets: ["RevidCore"]),
         .library(name: "RevidSwiftProfile", targets: ["RevidSwiftProfile"])
     ],
@@ -59,6 +60,22 @@ let package = Package(
                 "RevidSwiftProfile",
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ],
+            swiftSettings: swiftSettings
+        ),
+        // The M0 doc-lint (PRD reading guide): every requirement, decision and section reference
+        // resolves. Foundation only, so it never depends on the code it checks.
+        .target(
+            name: "DocLint",
+            swiftSettings: swiftSettings
+        ),
+        .executableTarget(
+            name: "doc-lint",
+            dependencies: ["DocLint"],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "DocLintTests",
+            dependencies: ["DocLint", "RevidCore"],
             swiftSettings: swiftSettings
         ),
         .testTarget(

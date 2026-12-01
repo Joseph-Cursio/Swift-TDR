@@ -8,7 +8,8 @@ Section map: §6 concepts, §7 behavior-matrix requirements and rule table (§7.
 ## Conventions
 
 - Cite the requirement ID in doc comments where code implements one (e.g. `/// SW-13: ...`).
-  This is what the M0 doc-lint will check against.
+  `swift run doc-lint` (the M0 doc-lint, E82, E83) checks that every requirement, decision and §
+  reference resolves; `RepositoryDocLintTests` runs it in `swift test`.
 - `RevidCore` stays language-neutral: nothing Swift-specific (SwiftSyntax, SwiftPM, XCTest)
   goes there. Swift mechanisms live in `RevidSwiftProfile`.
 - Outputs must be byte-identical across runs (NFR-1): sort anything that comes from a
@@ -38,6 +39,7 @@ swift run revid config --explain                            # resolved .revid.ym
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
 swift run revid clean                                       # removes leftover arm workspaces
+swift run doc-lint                                          # every requirement, decision and § reference resolves (E82)
 REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
 REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
 REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
