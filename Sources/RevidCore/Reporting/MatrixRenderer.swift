@@ -57,6 +57,11 @@ public enum MatrixRenderer {
         try PRReportDocument(report).json()
     }
 
+    /// RP-1, NFR-11: the integrity limit every report states. The arms run unsandboxed until M5
+    /// (NFR-8), so code under test could tamper with what revid reads.
+    public static let integrityLimit = "integrity (NFR-11): the evidence holds against reward-hacking the suite, "
+        + "not against code attacking the harness; arms run unsandboxed (NFR-8, M5)"
+
     /// RP-2 items 1, 2 and 4.
     static func headline(_ headline: MatrixHeadline) -> [String] {
         var lines: [String] = []
@@ -126,7 +131,7 @@ public enum MatrixRenderer {
     }
 
     /// RP-1: the versions, commits and package; tier and arm status; each arm's fingerprint and
-    /// channels; the repetition protocol; the pinned controls; and the disclosures.
+    /// channels; the repetition protocol; the pinned controls; the disclosures; the integrity limit.
     static func provenance(_ report: MatrixReport) -> [String] {
         var lines = [
             "  \(report.header.versionLine)",
@@ -153,6 +158,7 @@ public enum MatrixRenderer {
         lines.append("  pinned controls (EX-11):")
         lines += report.controls.map { "    \($0.setting): may mask \($0.mayMask)" }
         lines += report.disclosures.map { "  · \($0)" }
+        lines.append("  · \(integrityLimit)")
         return lines
     }
 

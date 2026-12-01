@@ -777,3 +777,78 @@ test was mutation-checked: dropping `full_run` and `overlay` from the encoder ma
 Rejected: version-bump enforcement and minor-version compatibility (documented above instead),
 zero headline counts without findings and unsorted build diagnostics (unreachable or per-input),
 and runner results with no row (rows come from the inventory, E53).
+
+## The Markdown PR comment (RP-4)
+
+The seventh increment adds `revid pr --format markdown`, the comment a CI step would post (M5
+posts it). It is built from the same entries, hunk view and provenance lines as the terminal
+report, and Appendix A's comment and terminal report are committed as golden files (§11.4).
+
+### Decisions
+
+**E56. The PR comment (RP-4).** `MarkdownComment` renders GitHub-flavoured Markdown.
+- *Order (RP-2, A.2):* `### Review Evidence: <base> → <head>` (the CLI knows no PR number);
+  the headline paragraph (B1, k in bold, the level counts in A.2's capitals, the test-quality
+  block on one line, the run-level findings, TQ-6's `Lead:` line), joined by hard breaks; the
+  findings table and the hunk view in TQ-6's order; the lower levels; the collapsed-row count;
+  any warnings; then the provenance.
+- *Findings table (RP-4, NZ-2):* the terminal's entries (neutral rows without an annotation
+  collapse, NZ-1 groups show once, the terminal's order), suspicious or above only, at most 5,
+  then `… n more suspicious-or-above (m rows)`. Columns are A.2's: Level, Test, Class, old code
+  (R00 / R01 that ran), new code (R10 / R11 that ran), Finding, Where to look. The finding is
+  bold, with its replacement or split partner after it; in a row counted in k the new code's
+  cells are bold too. Bold is never the only signal (RP-9): the level is a word in every row.
+- *Why flagged (FI-6):* each entry in the table gets a `<details>` with the primary finding's
+  why flagged, its evidence cells, up to three runner messages per cell and why it might be
+  benign. A rule text's backtick-quoted parts render as code.
+- *Hunk view (WL-4, TQ-6):* the terminal's rendering (E51) in a fenced block, so its alignment
+  and its words stay as they are. It is open under `**Where to look (n hunks)**` when it leads,
+  else collapsed in `<details>` after the table, as A.2 tucks it away.
+- *Lower levels (RP-4, VA-3):* one `<details>` per level below `suspicious` (verify, note,
+  indeterminate, uninformative, expected, annotated neutral), each a table of that level capped
+  at the terminal's 50 entries, so P3 finds any rule by ID there. Held and other collapsed rows
+  are a count.
+- *Provenance (RP-1):* the terminal's provenance block, findings lines included, in a collapsed
+  fenced block, then A.2's one-line `<sub>` footer: commits, versions, tier, repetition, pinned
+  controls, the unmeasured rule levels, NFR-11's integrity limit and where the full report is.
+- *Integrity limit (RP-1, NFR-11):* every format now states it. The terminal's provenance and
+  the JSON header's disclosures carry `integrity (NFR-11): the evidence holds against
+  reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8,
+  M5)`. NFR-11's own wording ("trustworthy") is on FI-9's deny list, so the line follows A.1's.
+  It is a new disclosure string, not a new field, so the schema stays at 1.0.
+- *Escaping (NFR-14):* anything a test, runner or repository supplies (test names, runner
+  messages, paths, warnings, B1 and gate reasons, HARNESS-INCOMPATIBLE reasons, escalations,
+  group keys) is written only as a code span whose fence outruns the backticks inside, a
+  `<code>` element with entities, or a fenced block whose fence outruns any backtick run inside.
+  Line breaks read as spaces and a `|` in a table cell is escaped. GitHub does not autolink
+  `@mentions` or `#refs` inside code, which backslash-escaping would not prevent. revid's own
+  texts are backslash-escaped prose.
+- *Not in M1:* RP-4's 60 KB limit and lowest-level-first truncation are M5 (P1); until then the
+  caps bound the comment. `--all` changes the terminal only.
+
+### Departures and questions for the PRD
+
+- A.2's test names drop the module (`FormatterTests/formatsZeroAmount()`); the comment keeps the
+  full key, as the terminal does, since two modules can share a suite name.
+- A.2's level line reads `HELD 208 (41 execute changed lines)` in the v0.5 block; the comment
+  follows the rendered copy above it (`HELD 208; whether they execute the change: unknown`).
+- NZ-2 caps the comment's suspicious-or-above groups. `verify` sits below `suspicious`, so a
+  verify row (M10, "the most common shape of an intended change") goes in its `<details>`. Should
+  verify lead with the suspicious rows?
+- A.2's summary `Where to look (5 hunks + 1 outside)` counts TK items outside the diff; those
+  arrive in M2.
+
+### Review
+
+Three reviewers (spec, correctness, tests), each checked by an agent that tried to refute what it
+found, confirmed 4 of 13 findings; all are fixed. Behavioural: no output stated NFR-11's
+integrity limit, which RP-1 requires of every format (pre-existing in the terminal and JSON,
+and missing from A.2's footer shape). Test gaps: the NFR-14 checker treated `<code>` elements as
+opaque, so dropping the entity step from `htmlCode` passed every test; NZ-2's cap was never
+tested with more than one group; the full-run cell, `Run:`, `OTHER NEUTRAL` and passed-or-skipped
+branches were only checked for structure. Both escaping fixes were mutation-checked: putting the
+bug back makes the hostile-input test fail. Rejected: a table-first lead whose deciding rows are
+below suspicious (NZ-2 puts them in their level's section, and the lead line still says why), the
+open hunk view repeating capped rows (RP-4 lists it as its own part), the comment without the
+findings engine (unreachable: only a broken rule table leaves it unset, and its warning shows),
+and the hunk view's `(--all)` hints (they name the terminal flag that lists the rest).

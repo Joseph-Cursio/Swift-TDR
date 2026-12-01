@@ -237,6 +237,7 @@
       }
     ],
     "disclosures" : [
+      "integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8, M5)",
       "coverage: none",
       "disabled: C1a, C1b, C5: coverage not collected (M1)",
       "disabled (coverage arm): C4: coverage not collected (M1)",

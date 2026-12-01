@@ -31,11 +31,12 @@ swift run revid classify --package-path <pkg>             # base: merge-base of 
 swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D24)
 swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
 swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
+swift run revid pr --base <rev> --head <rev> --format markdown  # RP-4's PR comment
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
 swift run revid clean                                       # removes leftover arm workspaces
 REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
-REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter PRReportDocument  # regenerates the schema and golden
+REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
 REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
 ```
 
@@ -106,5 +107,8 @@ snake_case wire model with `schema_version`, separate from the internal Codable 
 built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked
 in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files
 regenerated. `docs/conformance/ledger-pr42-m1.json` is Appendix A's document (E55). `LedgerGoldenTests` holds Appendix A's
-M1-variant golden.
+M1-variant golden. `--format markdown` is `MarkdownComment` (RP-4, E56, `Reporting/Comment/`): it reuses the
+terminal's entries, hunk view and provenance lines. Anything a test, runner or repository supplies goes through
+`MarkdownText.code` / `htmlCode` / `fenced`, never `prose` (NFR-14; the hostile-input test enforces it).
+Appendix A's comment and terminal report are golden too (`ledger-pr42-m1.md`, `.txt`).
 

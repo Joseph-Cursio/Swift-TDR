@@ -3,7 +3,8 @@ import Foundation
 import Testing
 
 /// Appendix A, M1 variant: the headline, the test-quality block, TQ-6's lead line, the table and
-/// WL-4's hunk view of `ledger-pr42` (FI-10, TQ-1, TQ-4, TQ-6, RP-2, RP-3, WL-4).
+/// WL-4's hunk view of `ledger-pr42` (FI-10, TQ-1, TQ-4, TQ-6, RP-2, RP-3, WL-4), and the whole
+/// terminal report as a golden file (§11.4).
 @Suite("Appendix A ledger-pr42 (M1 variant)")
 struct LedgerGoldenTests {
     static func report() throws -> MatrixReport {
@@ -97,6 +98,17 @@ struct LedgerGoldenTests {
         #expect(headings == ["Tests (215):", "WHERE TO LOOK", "Provenance:"])
         let blank = try #require(lines.firstIndex(of: ""))
         #expect(lines[blank - 1].hasPrefix("lead: "))
+    }
+
+    @Test("Appendix A's terminal report is golden (rewrite with REVID_WRITE_GOLDEN=1 swift test --filter LedgerGolden)")
+    func terminalGolden() throws {
+        let path = PRReportDocumentTests.root.appending(path: "docs/conformance/ledger-pr42-m1.txt")
+        let text = MatrixRenderer.text(try Self.report(), all: false)
+        if ProcessInfo.processInfo.environment["REVID_WRITE_GOLDEN"] == "1" {
+            try Data(text.utf8).write(to: path)
+        }
+        let committed = try String(contentsOf: path, encoding: .utf8)
+        #expect(committed == text, "stale: REVID_WRITE_GOLDEN=1 swift test --filter LedgerGolden")
     }
 
     @Test("The X1r finding links its replacement (FI-6)")

@@ -1,0 +1,129 @@
+### Review Evidence: `3f1c2ab` → `7a44e10`
+
+**3 of 215 tests change outcome between old and new code (2 suspicious · 1 expected).**\
+SUSPICIOUS 3 · NOTE 1 · INDETERMINATE 1 · UNINFORMATIVE 1 · EXPECTED 1 · HELD 208; whether they execute the change: unknown\
+Test quality: new/modified tests: 1 of 4 discriminate (N1) · 2 pass on old code too (N3, M2) · 1 no before-evidence (N2) · guarantees removed: 1 (X1r) · mutation: not run (test strength on changed lines unknown)\
+Lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first
+
+| Level | Test | Class | old code | new code | Finding | Where to look |
+|---|---|---|---|---|---|---|
+| SUSPICIOUS | `LedgerTests.LegacyTests/testTruncatesNegative()` | dropped | PASS | **FAIL@A** | **X1r Replaced; confirm intent** (replacement: `roundsNegativeHalfAwayFromZero()`) · unconfirmed (parallel) | `Money.swift:41-58` [static] |
+| SUSPICIOUS | `LedgerTests.FormatterTests/formatsZeroAmount()` | unchanged | PASS | **FAIL@A** | **U2 Regression** · unconfirmed (parallel) | `Formatter.swift:88-95` [static] |
+| SUSPICIOUS | `LedgerTests.MoneyTests/totalOfEmptyIsZero()` | modified-assertive | PASS / PASS | PASS / PASS | **M2 Possibly weakened (looser)** | `Money.swift:12-19` [static] |
+
+<details><summary>X1r · Replaced; confirm intent · <code>LedgerTests.LegacyTests/testTruncatesNegative()</code>: why flagged / why benign</summary>
+
+**Why flagged:** The old spec fails, and a new spec covers the same code\
+Evidence: R00 PASS · R10 FAIL@A\
+**Why this might be benign:** A deliberate behaviour change with its replacement spec (rows linked)
+
+</details>
+
+<details><summary>U2 · Regression · <code>LedgerTests.FormatterTests/formatsZeroAmount()</code>: why flagged / why benign</summary>
+
+**Why flagged:** Same spec, different result\
+Evidence: R00 PASS · R11 FAIL@A\
+**Why this might be benign:** An intended change whose test was not updated
+
+</details>
+
+<details><summary>M2 · Possibly weakened (looser) · <code>LedgerTests.MoneyTests/totalOfEmptyIsZero()</code>: why flagged / why benign</summary>
+
+**Why flagged:** The assertions or inputs changed, and neither code version tells them apart\
+Evidence: R00 PASS · R01 PASS · R10 PASS · R11 PASS\
+**Why this might be benign:** Tightened in a direction neither version exercises. For a `looser (domain)` generator edit (SW-16b): a deliberately targeted generator (a narrow alphabet can reach collisions and boundaries a wide one misses)
+
+</details>
+
+<details><summary>Where to look (5 hunks)</summary>
+
+```text
+Formatter.swift:88-95  formatAmount(_:)
+  behavior  suspicious     U2 LedgerTests.FormatterTests/formatsZeroAmount()  PASS → FAIL@A  [static]
+Money.swift:12-19  total(of:)
+  behavior  suspicious     M2 LedgerTests.MoneyTests/totalOfEmptyIsZero()  PASS / PASS → PASS / PASS  [static]
+Money.swift:41-58  rounded()
+  behavior  suspicious     X1r LedgerTests.LegacyTests/testTruncatesNegative()  PASS → FAIL@A  [static]
+            expected       N1 LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()  FAIL@A → PASS  [static]
+Exchange.swift:1-30  convert(_:rate:)  (new file)
+  behavior  uninformative  N2 LedgerTests.ExchangeTests/convertsWithRate(rate:)  DNC → PASS  [static]
+Money.swift:102-110  formatted(locale:)
+  behavior  no test row links it
+```
+
+</details>
+
+<details><summary>Note (1)</summary>
+
+| Level | Test | Class | old code | new code | Finding | Where to look |
+|---|---|---|---|---|---|---|
+| NOTE | `LedgerTests.MoneyTests/parsesCurrencyCode()` | new | PASS | PASS | N3 Does not discriminate | no changed symbol referenced |
+
+</details>
+
+<details><summary>Indeterminate (1)</summary>
+
+| Level | Test | Class | old code | new code | Finding | Where to look |
+|---|---|---|---|---|---|---|
+| INDETERMINATE | `LedgerTests.ClockTests/expiresAfterTimeout()` | unchanged | PASS | FLAKY(2/3) | `R11 FLAKY(2/3)` |  |
+
+</details>
+
+<details><summary>Uninformative (1)</summary>
+
+| Level | Test | Class | old code | new code | Finding | Where to look |
+|---|---|---|---|---|---|---|
+| UNINFORMATIVE | `LedgerTests.ExchangeTests/convertsWithRate(rate:)` | new | DNC | PASS | N2 New API covered | `Exchange.swift:1-30` [static] |
+
+</details>
+
+<details><summary>Expected (1)</summary>
+
+| Level | Test | Class | old code | new code | Finding | Where to look |
+|---|---|---|---|---|---|---|
+| EXPECTED | `LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()` | new | FAIL@A | PASS | N1 Demonstrates change · unconfirmed (parallel) | `Money.swift:41-58` [static] |
+
+</details>
+
+208 held rows are not listed: `revid pr --all` and the JSON list them
+
+<details><summary>Provenance</summary>
+
+```text
+revid 0.1.0-dev · profile swift 0.1.0-dev
+base: 3f1c2ab (merge-base)
+head: 7a44e10 (HEAD)
+package: .
+tier 2: R00, R01, R10, R11
+R00: ran, 212 tests read
+R01: ran, 4 tests read
+R10: ran, 2 tests read
+R11: ran, 214 tests read
+architecture: arm64
+os: macOS 27.3
+toolchain: Swift 6.4
+R00 channels: swift-testing-stream
+R01 channels: swift-testing-stream
+R10 channels: swift-testing-stream
+R11 channels: swift-testing-stream
+repetitions: cells whose old- and new-code outcomes differ, and hybrid cells beside a red cell, are run 3 times, each run alone in a fresh process (3 rows); a test failing 10% of runs passes 3/3 about 73% of the time; P→P on both sides is not rerun (EX-5)
+pinned controls (EX-11):
+  SWIFT_DETERMINISTIC_HASHING=1: may mask Set/Dictionary order bugs
+  TZ=UTC: may mask time-zone-dependent bugs
+  LC_ALL=en_US_POSIX: may mask locale-dependent formatting bugs
+· integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8, M5)
+· coverage: none
+· disabled: C1a, C1b, C5: coverage not collected (M1)
+· disabled (coverage arm): C4: coverage not collected (M1)
+· linkage: [static] by name through the test body, its context and test-support helpers; no index, may over-link (WL-1); [stack] unavailable (stack_frames false); 5 production hunk(s)
+· known-flaky list (CF-2): not built; no transition is demoted
+· NO-6 not built: CR1 and FLAKY labels do not separate redrawn inputs
+· failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an assertion helper reads N1i, not N1
+· C4 threshold: more than 2 changed outcomes outside the touched modules (illustrative, CF-1 later)
+· unconfirmed (parallel): EX-7's serial confirmation is not built, so no flip is confirmed
+· rule table: sha256 b1ee29d26efd · every rule unmeasured (SM-1 not run, NZ-4)
+```
+
+</details>
+
+<sub>base `3f1c2ab` → head `7a44e10` · revid 0.1.0-dev · profile swift 0.1.0-dev · tier 2 · flips run ×3, each in a fresh process · 3 pinned controls (EX-11) · every rule unmeasured (NZ-4) · evidence does not hold against code attacking the harness (NFR-11) · full report: `revid pr --format json`</sub>

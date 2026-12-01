@@ -140,16 +140,19 @@ struct FindingsDenyListTests {
         ]
     }
 
-    @Test("Each variant renders its templates, and neither text trips the deny list", arguments: variants)
+    @Test("Each variant renders its templates, and no text, the comment's included, trips the deny list",
+          arguments: variants)
     func rendered(_ variant: ReportVariant) throws {
         let report = try ReportFixture.report(variant.rows, context: variant.context)
         let terminal = MatrixRenderer.text(report, all: false)
         let full = MatrixRenderer.text(report, all: true)
+        let comment = MarkdownComment.render(report)
         for marker in variant.markers {
             #expect(terminal.contains(marker), "missing '\(marker)' in:\n\(terminal)")
         }
-        #expect(DenyList.violations(in: terminal).isEmpty, "\(DenyList.violations(in: terminal))")
-        #expect(DenyList.violations(in: full).isEmpty, "\(DenyList.violations(in: full))")
+        for text in [terminal, full, comment] {
+            #expect(DenyList.violations(in: text).isEmpty, "\(DenyList.violations(in: text))")
+        }
     }
 
     /// The outcomes the sample draws each cell of a two-cell class from.

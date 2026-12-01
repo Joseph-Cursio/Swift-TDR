@@ -182,5 +182,16 @@ struct PRCommandFindingsEndToEndTests {
         #expect(first.stdout.contains("\"findings\""))
         let errors = try SchemaValidator.standard().errors(in: Data(first.stdout.utf8))
         #expect(errors.isEmpty, "\(errors.prefix(10))")
+        // RP-4: the comment leads with the open hunk view, its N4 row in the main table.
+        let comment = try CLIRun.revid(arguments + ["--format", "markdown"])
+        #expect(comment.status == ExitStatus.completed.rawValue)
+        #expect(comment.stdout.hasPrefix(MarkdownComment.heading + ": `"))
+        let open = try #require(comment.stdout.range(of: "**Where to look**"))
+        let table = try #require(comment.stdout.range(of: "| Level |"))
+        #expect(open.lowerBound < table.lowerBound)
+        #expect(MarkdownInspection.bodyRows(comment.stdout).contains {
+            $0.contains("/redOnHead()`") && $0.contains("N4 Red new test")
+        })
+        #expect(comment.stdout.hasSuffix("</sub>\n"))
     }
 }

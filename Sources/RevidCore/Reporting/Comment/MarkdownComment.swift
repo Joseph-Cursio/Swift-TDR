@@ -1,0 +1,72 @@
+/// RP-4's Markdown PR comment (A.2, E56): the headline, then the findings table and the hunk view in
+/// TQ-6's order, the lower levels in `<details>`, and the provenance footer (RP-1, RP-2).
+public enum MarkdownComment {
+    /// The comment's first line.
+    public static let heading = "### Review Evidence"
+
+    /// The comment for `report`: GitHub-flavoured Markdown, ending in a newline.
+    public static func render(_ report: MatrixReport) -> String {
+        var blocks: [[String]] = [[headingLine(report.header)]]
+        if let findings = report.findings {
+            blocks.append(MarkdownHeadline.lines(findings, baseBroken: report.headline.baseBroken))
+            blocks += findingsBlocks(report, findings: findings)
+        } else {
+            let headline = MatrixRenderer.headline(report.headline).map(MarkdownText.prose)
+            blocks.append(MarkdownText.hardBreaks(headline))
+        }
+        if !report.warnings.isEmpty {
+            blocks.append(["**Warnings**"])
+            blocks.append(MarkdownText.fenced(report.warnings))
+        }
+        blocks += MarkdownProvenance.blocks(report)
+        return blocks.filter { !$0.isEmpty }.map { $0.joined(separator: "\n") }.joined(separator: "\n\n") + "\n"
+    }
+
+    /// `### Review Evidence: 3f1c2ab → 7a44e10`.
+    static func headingLine(_ header: ClassificationHeader) -> String {
+        "\(heading): \(MarkdownText.code(header.base)) → \(MarkdownText.code(header.head))"
+    }
+
+    /// TQ-6: the leading section open and first; the hunk view collapsed when the table leads.
+    static func findingsBlocks(_ report: MatrixReport, findings: FindingsReport) -> [[String]] {
+        let paths = (report.linkage?.hunks ?? []).map(\.path)
+        let shortPath: ShortPather = { ShortPath.of($0, among: paths) }
+        let entries = MarkdownFindingTable.entries(report)
+        let leading = entries.filter(MarkdownFindingTable.leads)
+        let shown = Array(leading.prefix(MarkdownFindingTable.cap))
+        let table = [
+            MarkdownFindingTable.leadLines(
+                shown, hidden: Array(leading.dropFirst(MarkdownFindingTable.cap)), shortPath: shortPath
+            ),
+        ] + shown.map(MarkdownWhyDetails.section)
+        let hunksLead = findings.lead.view == .hunks
+        let hunks = hunkView(report, open: hunksLead)
+        var blocks = hunksLead ? hunks + table : table + hunks
+        blocks += MarkdownFindingTable.levelSections(
+            entries.filter { !MarkdownFindingTable.leads($0) }, shortPath: shortPath
+        )
+        blocks.append(MarkdownFindingTable.collapsedLine(report))
+        return blocks
+    }
+
+    /// WL-4's hunk view (E51) as the terminal prints it, in a fenced block: open under a bold
+    /// title when it leads, else in `<details>`.
+    static func hunkView(_ report: MatrixReport, open: Bool) -> [[String]] {
+        let lines = Array(HunkViewRenderer.lines(report, all: false).dropFirst())
+        guard !lines.isEmpty else {
+            return []
+        }
+        let count = report.linkage?.hunks.count ?? 0
+        let title = report.linkage?.state == .built && count > 0
+            ? "Where to look (\(count) \(count == 1 ? "hunk" : "hunks"))"
+            : "Where to look"
+        let body = MarkdownText.fenced(lines)
+        return open ? [["**\(title)**"], body] : [details(summary: title, body: body)]
+    }
+
+    /// A collapsed section: `summary` is HTML (escape user text with ``MarkdownText/html(_:)``);
+    /// the blank lines let GitHub render `body` as Markdown.
+    static func details(summary: String, body: [String]) -> [String] {
+        ["<details><summary>\(summary)</summary>", ""] + body + ["", "</details>"]
+    }
+}

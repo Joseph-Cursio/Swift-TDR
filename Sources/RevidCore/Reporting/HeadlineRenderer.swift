@@ -8,9 +8,8 @@ public enum HeadlineRenderer {
         if let baseBroken {
             lines.append("Base broken (B1): \(baseBroken); no change of outcome is counted")
         }
-        if let changed = findings.changed {
-            let levels = findings.changedByLevel.isEmpty ? "" : " (\(counts(findings.changedByLevel)))"
-            lines.append("\(changed) of \(findings.total) tests change outcome between old and new code\(levels).")
+        if let changed = changedLine(findings) {
+            lines.append(changed)
         }
         lines.append(levelLine(findings))
         lines += TestQualityRenderer.lines(findings.testQuality)
@@ -19,6 +18,15 @@ public enum HeadlineRenderer {
         }
         lines.append(findings.lead.line)
         return lines
+    }
+
+    /// FI-10's k with its breakdown by level; `nil` under B1.
+    static func changedLine(_ findings: FindingsReport) -> String? {
+        guard let changed = findings.changed else {
+            return nil
+        }
+        let levels = findings.changedByLevel.isEmpty ? "" : " (\(counts(findings.changedByLevel)))"
+        return "\(changed) of \(findings.total) tests change outcome between old and new code\(levels)."
     }
 
     /// `3 suspicious · 1 note · … · held: 208; whether they execute the change: unknown`.

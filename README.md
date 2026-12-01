@@ -28,6 +28,7 @@ swiftlint lint
 swift run revid pr --package-path <pkg>               # base: merge-base of HEAD and the default branch
 swift run revid pr --base <rev> --head <rev> --all    # --all also lists held rows
 swift run revid pr --tier 0                           # only R00 and R11 (what CI already shows)
+swift run revid pr --format markdown                  # the PR comment (GitHub-flavoured Markdown)
 swift run revid rules                                 # the §7.7 rule table (docs/rules.md)
 swift run revid schema                                # the JSON Schema of revid pr --format json
 swift run revid clean                                 # removes what killed runs left; skips live runs
@@ -63,8 +64,14 @@ the hunk view does, and the `lead:` line says why. The evidence and a provenance
 `--format json` writes a versioned document (`schema_version` 1.0) whose JSON Schema is
 [docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
+`--format markdown` writes the PR comment: the headline, at most five suspicious-or-above
+entries with why each was flagged and why it might be benign, the hunk view, one collapsed
+section per lower level, and the provenance. Test names, messages and paths only ever appear as
+code, so a test name cannot inject Markdown or HTML or mention anyone. Appendix A's comment and
+terminal report are [ledger-pr42-m1.md](docs/conformance/ledger-pr42-m1.md) and
+[ledger-pr42-m1.txt](docs/conformance/ledger-pr42-m1.txt).
 Exit codes: 0 report written, 2 usage or git error, 3 an arm could not run. Decisions:
-[docs/execution-decisions.md](docs/execution-decisions.md) E13–E55.
+[docs/execution-decisions.md](docs/execution-decisions.md) E13–E56.
 
 ## Reading a test run
 

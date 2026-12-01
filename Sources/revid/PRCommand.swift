@@ -3,7 +3,7 @@ import Foundation
 import RevidCore
 import RevidSwiftProfile
 
-/// `revid pr`: the behavior matrix for one package between two commits (EX-1, RP-1–RP-3).
+/// `revid pr`: the behavior matrix for one package between two commits (EX-1, RP-1–RP-5).
 ///
 /// Each arm is built and run in a scratch workspace written from the commit, never in the
 /// checkout (NFR-4), and removed afterwards (NFR-7). Only Tier 0 (R00 + R11) is built so far.
@@ -16,7 +16,7 @@ struct PRCommand: ParsableCommand {
     )
 
     enum Format: String, ExpressibleByArgument, CaseIterable {
-        case text, json
+        case text, json, markdown
     }
 
     @Option(name: .long, help: "Base revision. Default: merge-base of the head and the default branch (IN-1).")
@@ -52,7 +52,10 @@ struct PRCommand: ParsableCommand {
     @Option(name: .long, help: "Output format: \(Format.allCases.map(\.rawValue).joined(separator: ", ")).")
     var format: Format = .text
 
-    @Flag(name: .long, help: "Text only: list held rows too (JSON always lists every row).")
+    @Flag(
+        name: .long,
+        help: "Text only: list every row, uncapped (JSON always lists every row; the Markdown comment stays capped)."
+    )
     var all = false
 
     @Flag(name: .long, help: "Keep the arms' workspaces, logs and homes for inspection.")
@@ -96,6 +99,9 @@ struct PRCommand: ParsableCommand {
 
         case .json:
             print(String(bytes: try MatrixRenderer.json(report), encoding: .utf8) ?? "")
+
+        case .markdown:
+            print(MarkdownComment.render(report), terminator: "")
         }
         if report.arms.contains(where: { $0.status == .infra }) {
             throw ExitCode(ExitStatus.partial.rawValue)
