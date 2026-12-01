@@ -21,9 +21,7 @@ public enum SwiftMatrixPipeline {
             packagePrefix: request.packagePrefix
         )
         let toolchain = SwiftToolchain.versionLine(environment: ProcessInfo.processInfo.environment)
-        guard let streamVersion = SwiftToolchain.majorMinor(toolchain).flatMap(SwiftTestingStreamVersion.pinned) else {
-            throw UnsupportedToolchainError(versionLine: toolchain)
-        }
+        let streamVersion = try pinnedStreamVersion(toolchain: toolchain)
 
         let runName = UUID().uuidString
         let scratch = FilePath.join(request.settings.scratchRoot, runName)
@@ -64,9 +62,21 @@ public enum SwiftMatrixPipeline {
         if repeating {
             rows = repeatCells(rows, requests: requests, context: &context).map(scrubber.scrub)
         }
-        return report(
+        var matrix = report(
             request, context: context, builder: builder, rows: rows, repeatedRows: rows.count(where: \.repeated)
         )
+        applyFindings(to: &matrix, request: request, analysis: analysis, baseBroken: baseBroken)
+        return matrix
+    }
+
+    /// SW-2: the stream version pinned for `toolchain`, the `swift --version` line.
+    ///
+    /// - Throws: ``UnsupportedToolchainError`` when no supported stream version is pinned for it.
+    static func pinnedStreamVersion(toolchain: String) throws -> String {
+        guard let version = SwiftToolchain.majorMinor(toolchain).flatMap(SwiftTestingStreamVersion.pinned) else {
+            throw UnsupportedToolchainError(versionLine: toolchain)
+        }
+        return version
     }
 
     /// RP-1–RP-3: the report for the rows and arms.
@@ -100,10 +110,16 @@ public enum SwiftMatrixPipeline {
             ),
             controls: SwiftDeterminismControls.controls,
             changedPaths: analysis.result.changedPaths,
-            disclosures: analysis.result.disclosures + context.disclosures
+            disclosures: analysis.result.disclosures.map(prDisclosure) + context.disclosures
                 + runDisclosures(tier: request.tier, arms: arms, analysis: analysis),
             warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings + armWarnings
         )
+    }
+
+    /// The classification's "not built" line, as `revid pr` reads it: the findings engine applies
+    /// CL-8 and builds CL-7's hunks.
+    static func prDisclosure(_ line: String) -> String {
+        line == ClassificationDisclosures.notBuilt ? ClassificationDisclosures.notBuiltForPR : line
     }
 
     /// NFR-7: SwiftPM's lock files for the run's workspaces, in the system temporary directory.
@@ -165,10 +181,6 @@ public enum SwiftMatrixPipeline {
         if entries.contains(where: { $0.framework == SwiftArmRunner.xctest }) {
             lines.append("XCTest rows are read from --parallel xUnit: an XCTSkip or an expected failure reads PASS "
                 + "(passed-or-skipped, SW-3)")
-        }
-        if arms.contains(where: \.unreproducedCrash) {
-            lines.append("a test process crashed and no test crashed when run alone (CR1): a concurrency defect, "
-                + "or harness instability")
         }
         return lines
     }

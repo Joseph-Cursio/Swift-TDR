@@ -1,0 +1,30 @@
+/// The facts about a row that come from other rows (E46): pass 1 leaves them empty.
+public struct CrossRowFacts: Hashable, Sendable {
+    /// X1r: the replacement rows and split partners that share a hunk; `nil` reads X1.
+    public var replacement: FindingLinks?
+    /// The escalation conditions that hold for this row, with the text that explains each.
+    public var escalations: [EscalationCondition: String]
+    /// X3: the hunks the R10 diagnostics name; `nil` when none were recorded.
+    public var diagnosticHunks: [HunkID]?
+
+    public init(
+        replacement: FindingLinks? = nil,
+        escalations: [EscalationCondition: String] = [:],
+        diagnosticHunks: [HunkID]? = nil
+    ) {
+        self.replacement = replacement
+        self.escalations = escalations
+        self.diagnosticHunks = diagnosticHunks
+    }
+
+    /// Pass 1: replacement false, no escalation.
+    public static let empty = Self()
+
+    /// The level `spec` takes on this row.
+    public func level(of spec: RuleSpec) -> VerdictLevel {
+        guard let escalation = spec.escalation, escalations[escalation.condition] != nil else {
+            return spec.level
+        }
+        return escalation.level
+    }
+}

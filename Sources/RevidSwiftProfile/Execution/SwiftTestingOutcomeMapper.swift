@@ -2,8 +2,8 @@ import RevidCore
 
 /// SW-1, SW-1a, SW-1b, NO-1–NO-3: one test's observations → its outcome and evidence.
 ///
-/// Precedence, highest first (E3): a failure at an assertion (`FAIL@A`); a thrown error
-/// (`ERROR`); any other failure (`FAIL`, at `setup` if one failure is there, else `outside`);
+/// Precedence, highest first (E3, amended by E43): a failure in setup (`FAIL(setup)`); a failure
+/// at an assertion (`FAIL@A`); a thrown error (`ERROR`); any other failure (`FAIL(outside)`);
 /// cancellation; a known issue that did not happen (`XPASS`); a known issue (`XFAIL`); a skip;
 /// `PASS` when the test ended. Warnings never change the outcome.
 struct SwiftTestingOutcomeMapper {
@@ -80,7 +80,9 @@ struct SwiftTestingOutcomeMapper {
         return CellResult(outcome: .pass)
     }
 
-    /// E3 among red issues: FAIL@A, then ERROR, then FAIL(setup), then FAIL(outside).
+    /// E3 as amended by E43, among red issues: FAIL(setup), then FAIL@A, then ERROR, then
+    /// FAIL(outside). A test whose setup recorded an issue has no trustworthy assertion result
+    /// (NO-3: red in setup on old code gives N1i, not N1).
     private func redCell(_ red: [ObservedIssue], key: TestKey, file: String?) -> CellResult {
         let evidence = red.map { issue in
             switch issue.kind {
@@ -96,12 +98,14 @@ struct SwiftTestingOutcomeMapper {
         }
         let sites = evidence.compactMap(\.site)
         let outcome: Outcome
-        if sites.contains(.assertion) {
+        if sites.contains(.setup) {
+            outcome = .fail(site: .setup)
+        } else if sites.contains(.assertion) {
             outcome = .fail(site: .assertion)
         } else if red.contains(where: { $0.kind == .thrown }) {
             outcome = .error
         } else {
-            outcome = .fail(site: sites.contains(.setup) ? .setup : .outside)
+            outcome = .fail(site: .outside)
         }
         return CellResult(outcome: outcome, issues: evidence)
     }

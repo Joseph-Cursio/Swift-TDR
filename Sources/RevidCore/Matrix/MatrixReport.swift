@@ -13,6 +13,10 @@ public struct MatrixReport: Hashable, Sendable, Codable {
     /// RP-1 disclosure lines: the classification's, then the run's.
     public var disclosures: [String]
     public var warnings: [String]
+    /// The findings engine's report (§7.6–§7.8, TQ-1); `nil` when it did not run.
+    public var findings: FindingsReport?
+    /// CL-7's hunks and WL-1's links; `nil` when the findings engine did not run.
+    public var linkage: LinkageReport?
 
     public init(
         header: ClassificationHeader,
@@ -36,5 +40,7 @@ public struct MatrixReport: Hashable, Sendable, Codable {
         self.changedPaths = changedPaths
         self.disclosures = disclosures
         self.warnings = warnings
+        findings = nil
+        linkage = nil
     }
 }

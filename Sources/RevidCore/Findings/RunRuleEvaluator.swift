@@ -1,0 +1,68 @@
+/// E47: the run-level rules C2, C3, C4 (static arm) and CR1.
+public enum RunRuleEvaluator {
+    /// E47: the run-level findings in rule order: C2, C3, C4, then CR1 per crashed arm.
+    public static func findings(rows: [MatrixRow], table: RuleTable, context: FindingsContext) -> [RunFinding] {
+        var found: [RunFinding] = []
+        let diff = context.productionDiff
+        if diff.testOnly, context.baseBroken == nil, let spec = table.spec(.c02) {
+            let moved = rows.filter(diagonalMoved).map(\.key)
+            if !moved.isEmpty {
+                found.append(RunFinding(
+                    spec: spec, evidence: "\(moved.count) test(s) read differently in R00 and R11", members: moved
+                ))
+            }
+        }
+        if diff.testOnly, let spec = table.spec(.c03) {
+            found.append(RunFinding(spec: spec, evidence: nil))
+        }
+        if let spec = table.spec(.c04), let blast = blastRadius(rows: rows, context: context) {
+            found.append(RunFinding(
+                spec: spec, evidence: "\(blast.count) changed outcomes in test targets that reach no touched module",
+                members: blast
+            ))
+        }
+        if let spec = table.spec(.cr1) {
+            for arm in context.arms where arm.unreproducedCrash {
+                let members = arm.tests.filter { $0.cell?.outcome == .unattributed }.map(\.key)
+                found.append(RunFinding(
+                    spec: spec,
+                    evidence: "\(arm.arm.rawValue): a test process crashed; \(arm.isolatedReruns) tests rerun alone, "
+                        + "none crashed",
+                    members: members
+                ))
+            }
+        }
+        return found
+    }
+
+    /// C2: a row in both trees whose R00 and R11 cells are determinate and read differently.
+    static func diagonalMoved(_ row: MatrixRow) -> Bool {
+        guard row.baseKey != nil, row.headKey != nil else {
+            return false
+        }
+        guard let old = row.outcome(.r00), let new = row.outcome(.r11), old.isBehavioural, new.isBehavioural,
+              !RowJudge.selectionDependent(row, .r00), !RowJudge.selectionDependent(row, .r11) else {
+            return false
+        }
+        return old.ruleSymbol != new.ruleSymbol
+    }
+
+    /// C4 (static arm): the k rows whose test target reaches no touched production module,
+    /// when there are more than the threshold. `nil` when the rule cannot be evaluated.
+    static func blastRadius(rows: [MatrixRow], context: FindingsContext) -> [TestKey]? {
+        guard let reach = context.linkage.moduleReach else {
+            return nil
+        }
+        let touched = Set(context.linkage.hunks.compactMap(\.module))
+        guard !touched.isEmpty else {
+            return nil
+        }
+        let outside = rows.filter { row in
+            guard row.verdict?.countsInK == true, let modules = reach.modules(reachedBy: row.key.module) else {
+                return false
+            }
+            return touched.isDisjoint(with: modules)
+        }
+        return outside.count > context.blastRadiusThreshold ? outside.map(\.key) : nil
+    }
+}

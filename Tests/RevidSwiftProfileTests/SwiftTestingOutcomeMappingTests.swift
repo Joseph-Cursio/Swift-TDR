@@ -70,7 +70,7 @@ struct SwiftTestingOutcomeMappingTests {
         #expect(try outcome([thrown, Self.ended]) == .error)
     }
 
-    @Test("E3: precedence FAIL@A > ERROR > FAIL(setup) > FAIL(outside), whatever the order recorded")
+    @Test("E3, E43: precedence FAIL(setup) > FAIL@A > ERROR > FAIL(outside), whatever the order recorded")
     func redPrecedence() throws {
         let thrown = Self.failure(at: Self.declared, message: "Caught error: E()")
         let atAssertion = Self.failure(at: Self.inBody)
@@ -80,6 +80,9 @@ struct SwiftTestingOutcomeMappingTests {
         #expect(try outcome([atAssertion, thrown, Self.ended]) == .fail(site: .assertion))
         #expect(try outcome([outside, thrown, Self.ended]) == .error)
         #expect(try outcome([outside, setup, Self.ended]) == .fail(site: .setup))
+        // E43: a failure in setup outranks one at an assertion (NO-3: N1i, not N1).
+        #expect(try outcome([atAssertion, setup, Self.ended]) == .fail(site: .setup))
+        #expect(try outcome([setup, thrown, Self.ended]) == .fail(site: .setup))
         let reading = try read([outside, atAssertion, Self.ended])
         #expect(reading.tests.first?.cell?.issues.map(\.location?.line) == [12, 40])
     }

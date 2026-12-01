@@ -1,0 +1,77 @@
+/// §7.7 "Unchanged and support-affected": the U-rules (E35). On Support-affected rows they read
+/// the code effect, R00 → R10; U7 reads every class's new-code cells.
+public enum UnchangedRules {
+    static let classes: RuleScope = .rows([.unchanged, .supportAffected])
+
+    /// E35: U1–U9.
+    public static let specs: [RuleSpec] = [
+        RuleSpec(
+            .u01, .neutral,
+            RuleText("Held", flagged: "Counted with its denominator (FI-10)", benign: "Weak tests also hold"),
+            scope: classes, pattern: .cells(CellConstraint(.old, .pass), CellConstraint(.new, .pass))
+        ).prd("P→P"),
+        RuleSpec(
+            .u02, .suspicious,
+            RuleText(
+                "Regression", flagged: "Same spec, different result",
+                benign: "An intended change whose test was not updated"
+            ),
+            scope: classes, pattern: .cells(CellConstraint(.old, .pass), CellConstraint(.new, .red))
+        ).grouped(by: .new).prd("P→R"),
+        RuleSpec(
+            .u03, .note,
+            RuleText(
+                "Incidental fix", flagged: "Behaviour moved with no test written for it",
+                benign: "A real fix the author did not mention"
+            ),
+            scope: classes, pattern: .cells(CellConstraint(.old, .red), CellConstraint(.new, .pass))
+        ).grouped(by: .old).prd("R→P"),
+        RuleSpec(
+            .u04, .neutral, RuleText("Pre-existing failure", flagged: "—", benign: "Known breakage"),
+            scope: classes,
+            pattern: .cells(
+                CellConstraint(.old, .red), CellConstraint(.new, .red), relations: [CellRelation(.old, .new, .same)]
+            )
+        ).grouped(by: .new).prd("R→R, same kind"),
+        RuleSpec(
+            .u05, .note,
+            RuleText(
+                "Failure changed shape", flagged: "An already-failing path changed behaviour",
+                benign: "Only a message or stack change"
+            ),
+            scope: classes,
+            pattern: .cells(
+                CellConstraint(.old, .red), CellConstraint(.new, .red),
+                relations: [CellRelation(.old, .new, .different)]
+            )
+        ).grouped(by: .new).prd("R→R, kind changed"),
+        RuleSpec(
+            .u06, .suspicious,
+            RuleText(
+                "Newly skipped at runtime", flagged: "A guarantee stopped being checked",
+                benign: "An environment-gated test on a different host"
+            ),
+            scope: classes, pattern: .cells(CellConstraint(.old, .pass), CellConstraint(.new, .skipped))
+        ).requiring(.reportsSkipped).grouped(by: .new).prd("P→SKIPPED"),
+        RuleSpec(
+            .u07, .note,
+            RuleText(
+                "Known issue no longer reproduces", flagged: "The recorded issue stopped happening",
+                benign: "Fixed on purpose; the marker is not yet removed"
+            ),
+            scope: .allRows, pattern: .cells(CellConstraint(.newCode, .xpass))
+        ).requiring(.reportsXPass).prd("head-side XPASS (any class)"),
+        RuleSpec(
+            .u08, .suspicious,
+            RuleText(
+                "Unchanged test no longer compiles at head", flagged: "The PR breaks its own suite's build",
+                benign: "An API change whose test edits are missing"
+            ),
+            scope: classes, pattern: .cells(CellConstraint(.old, .any), CellConstraint(.new, .dnc))
+        ).grouped(by: .new).prd("any→D"),
+        RuleSpec(
+            .u09, .neutral, RuleText("Skipped both sides", flagged: "Not counted as held", benign: "—"),
+            scope: classes, pattern: .cells(CellConstraint(.old, .skipped), CellConstraint(.new, .skipped))
+        ).requiring(.reportsSkipped).prd("SKIPPED→SKIPPED"),
+    ]
+}

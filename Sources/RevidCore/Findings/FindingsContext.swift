@@ -1,0 +1,62 @@
+/// Everything the findings engine reads beside the rows (E37–E47).
+public struct FindingsContext: Sendable {
+    public var tier: Tier
+    public var arms: [ArmResult]
+    /// Sorted by framework. A framework missing here is treated as fully lossy (E40).
+    public var capabilities: [FrameworkCapabilities]
+    /// EX-13: why the base is broken, or `nil`.
+    public var baseBroken: String?
+    public var linkage: LinkageReport
+    /// IN-6's changed paths: test-only and production-only (E47).
+    public var changedPaths: [ChangedPath]
+    /// C4: more than this many flips outside the touched modules fire it (illustrative, CF-1 later).
+    public var blastRadiusThreshold: Int
+
+    public init(tier: Tier, arms: [ArmResult], capabilities: [FrameworkCapabilities], baseBroken: String?) {
+        self.tier = tier
+        self.arms = arms.sorted { $0.arm < $1.arm }
+        self.capabilities = capabilities.sorted()
+        self.baseBroken = baseBroken
+        linkage = .notBuilt("not run")
+        changedPaths = []
+        blastRadiusThreshold = 2
+    }
+
+    /// The flags of `framework`'s channel.
+    public func flags(for framework: String) -> CapabilityFlags {
+        capabilities.first { $0.framework == framework }?.flags ?? FrameworkCapabilities.lossy
+    }
+
+    /// Whether `framework` is listed.
+    public func knows(_ framework: String) -> Bool {
+        capabilities.contains { $0.framework == framework }
+    }
+
+    /// The cell context of a row read through `framework`'s channel.
+    public func cellContext(for framework: String) -> CellContext {
+        var details: [Arm: String] = [:]
+        for arm in arms where arm.status == .notRun {
+            details[arm.arm] = arm.statusDetail ?? "not run"
+        }
+        return CellContext(tier: tier, assertionSite: flags(for: framework).assertionSite, notRunDetails: details)
+    }
+
+    /// E47: the PR's production diff, from its changed paths.
+    public var productionDiff: ProductionDiff {
+        ProductionDiff(changedPaths)
+    }
+
+    /// The requirements a row read through `framework` meets (NO-4, §11.2).
+    public func satisfied(for row: MatrixRow) -> Set<Requirement> {
+        let flags = flags(for: row.framework)
+        var met: Set<Requirement> = []
+        if flags.reportsSkipped { met.insert(.reportsSkipped) }
+        if flags.reportsExpectedFailure { met.insert(.reportsExpectedFailure) }
+        if flags.reportsXPass { met.insert(.reportsXPass) }
+        if flags.assertionSite { met.insert(.assertionSite) }
+        if !row.facts.isRandomised { met.insert(.notRandomised) }
+        if linkage.state.isBuilt { met.insert(.linkage) }
+        if linkage.moduleReach != nil { met.insert(.moduleReach) }
+        return met
+    }
+}

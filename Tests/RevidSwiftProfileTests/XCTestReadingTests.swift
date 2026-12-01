@@ -50,6 +50,45 @@ struct XCTestReadingTests {
         #expect(!reading.capabilities.assertionSite)
     }
 
+    /// `T.A/testX` declared at lines 10–14 of `Tests/T/A.swift`, with setup code at lines 3–5.
+    private static let locator = FailureSiteLocator(
+        entries: [
+            InventoryEntry(
+                key: TestKey(module: "T", suitePath: ["A"], name: "testX"), file: "Tests/T/A.swift",
+                span: LineSpan(start: 10, end: 14), framework: "xctest", bodyHash: "h"
+            ),
+        ],
+        setupSpans: ["Tests/T/A.swift": [LineSpan(start: 3, end: 5)]]
+    )
+
+    /// The outcome of `T.A/testX` failing in xUnit, with `issues` (line, message) on the console.
+    private func outcome(_ issues: [(Int, String)], unexpected: Int) throws -> Outcome? {
+        let xunit = #"<testsuites><testsuite><testcase classname="T.A" name="testX">"#
+            + #"<failure message="failure"></failure></testcase></testsuite></testsuites>"#
+        let console = issues.map { "/w/Tests/T/A.swift:\($0.0): error: -[T.A testX] : \($0.1)" } + [
+            "Test Case '-[T.A testX]' failed (0.089 seconds).",
+            "\t Executed 1 test, with \(issues.count) failures (\(unexpected) unexpected) in 0.089 (0.089) seconds",
+        ]
+        let reader = XCTestResultReader(packageRoot: "/w", locator: Self.locator)
+        return try reader.read(xunit: Data(xunit.utf8), console: console.joined(separator: "\n")).tests.first?.outcome
+    }
+
+    @Test("E43: an assertion issue alone reads FAIL@A; beside a setup issue the row reads FAIL(setup)")
+    func setupOverAssertion() throws {
+        let assertion = (12, "XCTAssertEqual failed: (\"1\") is not equal to (\"2\")")
+        let setup = (4, "XCTAssertTrue failed")
+        #expect(try outcome([assertion], unexpected: 0) == .fail(site: .assertion))
+        #expect(try outcome([assertion, setup], unexpected: 0) == .fail(site: .setup))
+        #expect(try outcome([setup, assertion], unexpected: 0) == .fail(site: .setup))
+    }
+
+    @Test("E43: a setup issue beside a thrown error reads FAIL(setup), not ERROR")
+    func setupOverThrown() throws {
+        let thrown = (12, "failed: caught error: \"E\"")
+        #expect(try outcome([thrown], unexpected: 1) == .error)
+        #expect(try outcome([thrown, (4, "XCTAssertTrue failed")], unexpected: 1) == .fail(site: .setup))
+    }
+
     @Test("Malformed xUnit is an error; console issues for unlisted tests are warned about")
     func malformedAndUnlisted() throws {
         let reader = XCTestResultReader(packageRoot: nil, locator: nil)

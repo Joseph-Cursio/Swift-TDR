@@ -28,6 +28,7 @@ swiftlint lint
 swift run revid pr --package-path <pkg>               # base: merge-base of HEAD and the default branch
 swift run revid pr --base <rev> --head <rev> --all    # --all also lists held rows
 swift run revid pr --tier 0                           # only R00 and R11 (what CI already shows)
+swift run revid rules                                 # the §7.7 rule table (docs/rules.md)
 swift run revid clean                                 # removes what killed runs left; skips live runs
 ```
 
@@ -43,10 +44,20 @@ read HARNESS-INCOMPATIBLE. A hybrid runs only the rows meaningful in it, and its
 reruns the same selection so the two are compared like with like. Tests a crash or hang left
 without an outcome are rerun one per process (CRASH, TIMEOUT or UNATTRIBUTED), cells that flip
 are repeated alone in fresh processes, and everything revid started is killed when it finishes
-or is interrupted. It prints "k of n tests change outcome between old and new code", the
-matrix, the evidence and a provenance block. Exit codes: 0 report written, 2 usage or git
+or is interrupted.
+
+Every row is then judged by the PRD's §7.7 rule table ([docs/rules.md](docs/rules.md)): each
+finding has a rule ID (U2 Regression, N1 Demonstrates change, X1 Deleted instead of fixed, …), a
+level from `most-suspicious` to `neutral`, why it was flagged and why it might be benign. A cell
+that is not determinate (FLAKY, a DNC no rule names, an arm outside the tier) makes the row
+Indeterminate with the cell named. Production hunks are linked to the tests whose bodies
+reference their changed symbols (`[static]`), which decides a dropped test's X1 versus X1r.
+The report prints "k of n tests change outcome between old and new code (by level)", the level
+counts, a test-quality block over new and modified tests (counts only, never a score), the table
+with its finding and where-to-look columns (neutral rows collapsed, groups by cause, at most 50
+entries), the evidence and a provenance block. Exit codes: 0 report written, 2 usage or git
 error, 3 an arm could not run. Decisions:
-[docs/execution-decisions.md](docs/execution-decisions.md) E13–E33.
+[docs/execution-decisions.md](docs/execution-decisions.md) E13–E50.
 
 ## Reading a test run
 

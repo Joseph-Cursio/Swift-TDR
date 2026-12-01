@@ -1,0 +1,56 @@
+import RevidCore
+
+/// §7.6–§7.8, TQ-1, WL-1: the findings engine over the finished matrix (E34–E50).
+extension SwiftMatrixPipeline {
+    /// Builds CL-7's hunks and WL-1's links, X3's diagnostic hunks, then evaluates every row and
+    /// stores the verdicts, the findings report and the linkage in `report`.
+    static func applyFindings(
+        to report: inout MatrixReport, request: MatrixRequest, analysis: SwiftRevisionAnalysis, baseBroken: String?
+    ) {
+        var linkage = linkage(request, analysis: analysis)
+        if linkage.state.isBuilt {
+            linkage.diagnostics = SwiftLinkage.diagnosticHunks(diagnosticInputs(report.rows), hunks: linkage.hunks)
+        }
+        var context = FindingsContext(
+            tier: report.tier, arms: report.arms, capabilities: SwiftChannelCapabilities.byFramework(),
+            baseBroken: baseBroken
+        )
+        context.linkage = linkage
+        context.changedPaths = report.changedPaths
+        do {
+            let outcome = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(report.rows)
+            report.rows = outcome.rows
+            report.findings = outcome.report
+            report.linkage = linkage
+            report.headline.changed = outcome.report.changed
+            report.headline.held = outcome.report.held
+            report.headline.heldPassedOrSkipped = outcome.report.heldPassedOrSkipped
+        } catch {
+            report.warnings.append("findings not evaluated: \(error)")
+        }
+    }
+
+    /// WL-1: the linkage of the analysis' committed trees; not built, with why, when git fails.
+    static func linkage(_ request: MatrixRequest, analysis: SwiftRevisionAnalysis) -> LinkageReport {
+        let input = SwiftLinkageInput(
+            repository: request.repository, base: request.selection.base, head: request.selection.head,
+            packagePrefix: request.packagePrefix, analysis: analysis
+        )
+        do {
+            return try SwiftLinkage.build(input)
+        } catch {
+            return .notBuilt("\(error)")
+        }
+    }
+
+    /// X3: each dropped or silenced row whose R10 cell is DNC(unit), with its diagnostics.
+    static func diagnosticInputs(_ rows: [MatrixRow]) -> [SwiftDiagnosticInput] {
+        rows.compactMap { row in
+            guard [.dropped, .silenced].contains(row.changeClass), let cell = row.cell(.r10),
+                  cell.outcome == .dncUnit else {
+                return nil
+            }
+            return SwiftDiagnosticInput(key: row.key, issues: cell.issues)
+        }
+    }
+}

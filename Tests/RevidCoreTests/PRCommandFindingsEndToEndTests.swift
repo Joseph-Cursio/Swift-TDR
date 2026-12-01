@@ -1,0 +1,163 @@
+import Foundation
+import RevidCore
+import Testing
+
+/// §7.6–§7.8, TQ-1, WL-1 on a real package: a Ledger-shaped PR (Appendix A's shape, M1 variant)
+/// through `revid pr`. Runs only with `REVID_E2E=1`.
+@Suite(
+    "revid pr findings end to end (REVID_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    .serialized
+)
+struct PRCommandFindingsEndToEndTests {
+    static let manifest = """
+        // swift-tools-version: 6.0
+        import PackageDescription
+        let package = Package(
+            name: "Ledger",
+            products: [.library(name: "Ledger", targets: ["Ledger"])],
+            targets: [
+                .target(name: "Ledger"),
+                .testTarget(name: "LedgerTests", dependencies: ["Ledger"]),
+            ]
+        )
+        """
+
+    static let baseMoney = """
+        public struct Money: Equatable {
+            public var cents: Int
+            public init(_ cents: Int) { self.cents = cents }
+            public static func total(of amounts: [Money]) -> Money {
+                Money(amounts.reduce(0) { $0 + $1.cents })
+            }
+            public func halved() -> Money {
+                Money(cents / 2)
+            }
+        }
+        """
+
+    /// Head: `total(of:)` tidied, `halved()` rounds half away from zero, `doubled()` added.
+    static let headMoney = """
+        public struct Money: Equatable {
+            public var cents: Int
+            public init(_ cents: Int) { self.cents = cents }
+            public static func total(of amounts: [Money]) -> Money {
+                var sum = 0
+                for amount in amounts { sum += amount.cents }
+                return Money(sum)
+            }
+            public func halved() -> Money {
+                Money((cents + (cents < 0 ? -1 : 1)) / 2)
+            }
+            public func doubled() -> Money { Money(cents * 2) }
+        }
+        """
+
+    static let baseFormatter = """
+        public enum Formatter {
+            public static func format(_ money: Money) -> String { "\\(money.cents)" }
+        }
+        """
+
+    static let headFormatter = """
+        public enum Formatter {
+            public static func format(_ money: Money) -> String { money.cents == 0 ? "" : "\\(money.cents)" }
+        }
+        """
+
+    static func tests(_ body: String) -> String {
+        "import Ledger\nimport Testing\n\n" + body + "\n"
+    }
+
+    static func commitBase(_ fixture: GitFixture) throws -> String {
+        try fixture.write("Package.swift", manifest)
+        try fixture.write("Sources/Ledger/Money.swift", baseMoney)
+        try fixture.write("Sources/Ledger/Formatter.swift", baseFormatter)
+        try fixture.write(
+            "Tests/LedgerTests/LegacyTests.swift",
+            tests("@Test func truncatesHalf() { #expect(Money(-5).halved() == Money(-2)) }")
+        )
+        try fixture.write(
+            "Tests/LedgerTests/FormatterTests.swift",
+            tests("@Test func formatsZero() { #expect(Formatter.format(Money(0)) == \"0\") }")
+        )
+        try fixture.write(
+            "Tests/LedgerTests/MoneyTests.swift",
+            tests("@Test func totalOfEmptyIsZero() { #expect(Money.total(of: []).cents == 0) }")
+        )
+        return try fixture.commit("base")
+    }
+
+    static func commitHead(_ fixture: GitFixture) throws -> String {
+        try fixture.write("Sources/Ledger/Money.swift", headMoney)
+        try fixture.write("Sources/Ledger/Formatter.swift", headFormatter)
+        try fixture.delete("Tests/LedgerTests/LegacyTests.swift")
+        try fixture.write("Tests/LedgerTests/MoneyTests.swift", tests("""
+            @Test func totalOfEmptyIsZero() { #expect(Money.total(of: []).cents <= 0) }
+            @Test func roundsHalfAwayFromZero() { #expect(Money(-5).halved() == Money(-3)) }
+            @Test func parsesCode() { #expect(Money(3).cents == 3) }
+            """))
+        try fixture.write(
+            "Tests/LedgerTests/ExchangeTests.swift",
+            tests("@Test func convertsDoubled() { #expect(Money(2).doubled() == Money(4)) }")
+        )
+        return try fixture.commit("head")
+    }
+
+    static func squeezed(_ output: String) -> [String] {
+        output.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
+    }
+
+    @Test("A Ledger-shaped PR: X1r, U2, M2, N3, N2 and N1, the headline by level, TQ-1 and [static] links")
+    func ledger() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try Self.commitBase(fixture)
+        let head = try Self.commitHead(fixture)
+        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        let lines = Self.squeezed(run.stdout)
+        #expect(lines.first == "3 of 6 tests change outcome between old and new code (2 suspicious · 1 expected).")
+        #expect(lines.contains("Test quality: new/modified tests: 1 of 4 discriminate (N1) · 2 pass on old code too "
+            + "(N3, M2) · 1 no before-evidence (N2) · guarantees removed: 1 (X1r)"))
+        let row = { (name: String) in lines.first { $0.contains("/\(name)") } ?? "" }
+        #expect(row("truncatesHalf()").contains("X1r Replaced; confirm intent"))
+        #expect(row("truncatesHalf()").contains("Money.swift:"))
+        #expect(row("truncatesHalf()").contains("↔ roundsHalfAwayFromZero()"))
+        #expect(row("formatsZero()").contains("U2 Regression"))
+        #expect(row("formatsZero()").contains("Formatter.swift:2-2 [static]"))
+        #expect(row("totalOfEmptyIsZero()").contains("M2 Possibly weakened (looser)"))
+        #expect(row("totalOfEmptyIsZero()").contains("[static]"))
+        #expect(row("parsesCode()").contains("N3 Does not discriminate no changed symbol referenced"))
+        #expect(row("convertsDoubled()").contains("N2 New API covered"))
+        #expect(row("roundsHalfAwayFromZero()").contains("N1 Demonstrates change"))
+        #expect(run.stdout.contains("· linkage: [static] by name"))
+        #expect(run.stdout.contains("· rule table: sha256 "))
+        #expect(!run.stdout.contains("revid-arms/"))
+    }
+
+    @Test("Tier 0: N rows read R01 not run, a red new test still reads N4, and the JSON is the same on a second run")
+    func tierZero() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try Self.commitBase(fixture)
+        try fixture.write("Tests/LedgerTests/MoneyTests.swift", Self.tests("""
+            @Test func totalOfEmptyIsZero() { #expect(Money.total(of: []).cents == 0) }
+            @Test func redOnHead() { #expect(Money(1).cents == 2) }
+            @Test func greenOnHead() { #expect(Money(1).cents == 1) }
+            """))
+        let head = try fixture.commit("head")
+        let arguments = ["pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0"]
+        let run = try CLIRun.revid(arguments)
+        #expect(run.status == ExitStatus.completed.rawValue)
+        let lines = Self.squeezed(run.stdout)
+        #expect(lines.contains { $0.contains("/redOnHead()") && $0.contains("N4 Red new test") })
+        #expect(lines.contains { $0.contains("/greenOnHead()") && $0.contains("R01 not run (tier 0)") })
+        #expect(run.stdout.contains("disabled (new rows): N1, N1i, N2, N3: not evaluated at tier 0"))
+        #expect(run.stdout.contains("C3 Test-only PR (neutral)"))
+        let first = try CLIRun.revid(arguments + ["--format", "json"])
+        let second = try CLIRun.revid(arguments + ["--format", "json"])
+        #expect(first.stdout == second.stdout)
+        #expect(first.stdout.contains("\"findings\""))
+    }
+}

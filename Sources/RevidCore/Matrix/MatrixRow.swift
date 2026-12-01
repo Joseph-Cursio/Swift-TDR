@@ -15,6 +15,10 @@ public struct MatrixRow: Hashable, Sendable, Codable {
     public var repeated: Bool
     /// EX-6: a pure cell's selection run and full run read different rule symbols.
     public var selectionDependent: Bool
+    /// The classification data the rules read.
+    public var facts: RowFacts
+    /// The findings engine's verdict (FI-1); `nil` until the engine ran.
+    public var verdict: RowVerdict?
 
     public init(
         key: TestKey,
@@ -26,7 +30,9 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         cells: [ArmCell],
         changesOutcome: Bool = false,
         repeated: Bool = false,
-        selectionDependent: Bool = false
+        selectionDependent: Bool = false,
+        facts: RowFacts = RowFacts(),
+        verdict: RowVerdict? = nil
     ) {
         self.key = key
         self.baseKey = baseKey
@@ -38,6 +44,8 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         self.changesOutcome = changesOutcome
         self.repeated = repeated
         self.selectionDependent = selectionDependent
+        self.facts = facts
+        self.verdict = verdict
     }
 
     /// The key the test has in `arm`'s test tree.

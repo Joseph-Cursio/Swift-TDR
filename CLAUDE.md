@@ -31,7 +31,9 @@ swift run revid classify --package-path <pkg>             # base: merge-base of 
 swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D24)
 swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
 swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
+swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid clean                                       # removes leftover arm workspaces
+REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
 REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
 ```
 
@@ -81,3 +83,20 @@ other process groups and orphans), an activity watchdog, and `CleanupRegistry` f
 processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and
 UserDefaults; E15). Report paths under the run's scratch directory read `<run>` (`RunPathScrubber`).
 Build-log captures for the parser tests are in `Probes/HybridProbe/Captures/swift-6.4/`.
+
+Findings (§7.6–§7.8, `docs/execution-decisions.md` E34–E50): the §7.7 rules are data in
+`Sources/RevidCore/Rules/` (six family enums, verbatim PRD texts, `RuleTableValidator` checks the
+invariants at load); rule-ID cases are spelled `.u01`, `.m2s`, `.x1r` (raw values are the PRD IDs).
+`FindingsEngine` (RevidCore/Findings) runs CL-8, pass 1, `CrossRowAnalysis` (claimed hunks, X1r,
+N3/X2/X3 raises), pass 2, then run-level rules, NZ-1 groups, `FindingsHeadline` and TQ-1. Per row,
+`RowJudge` builds `CellView`s, `RowEvaluator` matches/mismatches/stops each alternative (mismatch
+beats stop; a matched rule's named D/declared cell clears the others), and `PrimarySelector`
+applies FI-1 with E37's ceiling (a stopped rule that could outrank the matches makes the row
+Indeterminate). FI-5's `RuleEnumeration` checks every combination and feeds `docs/rules.md`,
+which a test compares byte for byte. WL-1 linkage is `SwiftLinkage` (RevidSwiftProfile/Linkage:
+in-process Myers diff, SwiftSyntax changed symbols and referenced names, helper index, module
+reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks after the repeats and
+runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
+`FindingsProvenance` when `MatrixReport.findings` is set. `LedgerGoldenTests` holds Appendix A's
+M1-variant golden.
+

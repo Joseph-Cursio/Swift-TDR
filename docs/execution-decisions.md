@@ -98,7 +98,7 @@ error thrown by a suite's `init` reads the same way, so it is ERROR too, which i
 `@A`: N1i, not N1. So is the unlocated issue of a test that never started (a trait's condition
 that threw).
 
-**E3. Precedence within one test, highest first:** a failure at an assertion (FAIL@A); a
+**E3. Precedence within one test, highest first (amended by E43: FAIL(setup) now comes first):** a failure at an assertion (FAIL@A); a
 thrown error (ERROR); any other failure (FAIL at `setup` if one is there, else `outside`);
 cancellation; an unrecorded known issue (XPASS); a known issue (XFAIL); a skip; PASS. Red
 first, because a failure that happened is evidence whatever else did; FAIL@A first among
@@ -432,5 +432,186 @@ gated targets with their codes; each arm its repair rounds and given-up targets;
 selection it ran for its hybrid. The header says which selection each hybrid was compared on,
 that excluded files are emptied and no test is edited, stubbed or generated, and (when rounds
 went past one) that rounds may differ between runs. RP-3's collapse now needs every cell that ran
-to be PASS, so a support-affected row with a DNC hybrid cell stays in the table.
+to be PASS, so a support-affected row with a DNC hybrid cell stays in the table. (Superseded by
+E48 once the findings engine runs: a row collapses when its primary finding is neutral.)
+
+## Rules and findings: the §7.7 table (`revid pr`, `revid rules`)
+
+The fourth increment adds the findings engine (§7.6–§7.8, TQ-1, TQ-4, WL-1). The design came
+from a judged panel of three designs and a spec-gap analysis of §7.7.
+
+| Area | Built | Deferred |
+|---|---|---|
+| Rules | Every §7.7 rule as data, validated at load; gate, wildcards, primary (FI-1–FI-6) | FI-7 overrides, FI-8 suppressions (P1) |
+| Exhaustiveness | FI-5 enumeration, committed Z1 set (empty), generated `docs/rules.md`, `revid rules` | — |
+| Linkage | CL-7 production hunks, WL-1 `[static]` links, X3's diagnostic hunks | `[stack]` (no stack frames, E4); WL-2 coverage |
+| Report | Headline by level, level counts, TQ-1, TQ-4's not-run line, RP-3 columns, NZ-1 groups, NZ-2 cap | WL-4 hunk view, TQ-6 lead line, RP-4 Markdown, RP-5 schema |
+| Run-level | C2, C3, C4 (static arm), CR1 | C1a, C1b, C5, C4's coverage arm (coverage, M3) |
+
+### Decisions
+
+**E34. The rule table is typed data (FI-1, FI-4, FI-6).** Every §7.7 rule is a `RuleSpec` in
+one of six family enums (`UnchangedRules` … `CrossCuttingRules`): cell pattern (alternatives of
+cell constraints), level and escalation, the verbatim §7.7 texts ("—" kept; the cross-cutting
+rules' Condition text stands in for "Why flagged"), requirements, TQ-1 bucket and NZ-1 group
+cell. One evaluator interprets them. `RuleTableValidator` checks, before any row is evaluated:
+one spec per rule; non-empty texts free of FI-9's phrases; every slot resolves for every class in
+scope; only U6, U9, N5, X5 name a declared outcome (§6.5) and only U8, N2, M6, M7, M8, M10, M11,
+X3 name D; only H1 names HARNESS-INCOMPATIBLE/INFRA and only U7 XPASS; N1, M3, M5, M10 read no
+cross-row fact; an escalation is more severe; each capability flag disables exactly §11.2's
+rules; buckets follow TQ-1's lists; only M1, M2, M2s read the edit kind. A failure throws
+`RuleTableError`. Levels are `VerdictLevel` cases, and `LevelSpelling.parse` rejects any other
+spelling, `pending` included (FI-4). Rule-ID cases are spelled with three characters (`.u01`,
+`.m2s`, `.x1r`) for SwiftLint; their raw values are §7.7's IDs.
+
+**E35. Class-relative slots (§7.7 "Which cells each class reads").** Rules name `old`/`new`,
+the four Modified slots, a concrete arm (S-rules), each new-code cell (U7) or each read cell
+(H1). `ClassReads` resolves them: U-rules R00→R11 on Unchanged and R00→R10 on Support-affected;
+New R01→R11; Dropped and Silenced R00→R10; Modified R00→R10 and R01→R11. S2's "R10 ≠ R11,
+otherwise" is two exact patterns, R10 P · R11 R and R00 R · R10 R · R01 R · R11 P: the R10 ≠ R11
+cases S1 and S3 cannot take.
+
+**E36. The gate per cell (FI-2, FI-3, §6.5, §6.7).** A constraint on a cell matches, mismatches
+(the cell is green or red and rejected) or stops (anything the predicate does not name). In one
+alternative a failed fact, then a mismatch, beats a stop: a readable cell that rules a rule out
+needs no determinacy elsewhere. A D, SKIPPED or XFAIL cell that a matched rule names reads as a
+mismatch for every other rule. The XPASS and HI/INFRA predicates never stop. An EX-6
+selection-dependent cell, an arm outside the tier, a `·` from an arm that did not run, ABSENT and
+every non-behavioural or indeterminate outcome stop, each with its own text (`R01 not run (tier
+0)`, `R11 FLAKY(2/3)`). Rules whose requirements the row does not meet are removed before
+evaluation: they neither match nor stop.
+
+**E37. Findings and the primary (FI-1, §6.7).** Every matched rule is recorded. Rules the gate
+stopped leave one finding with the reserved ID `gate` (level indeterminate) naming its non-HI
+stop cells in arm order; its table text is the reason alone, its long form `Indeterminate:
+<reason>`. The primary is the highest level, then the lowest rule ID (natural order: prefix,
+number, suffix; `gate` last), among findings other than B1, H1 and `gate`, unless a stopped rule
+could reach a strictly more severe level: then the row is Indeterminate and the primary is the
+best of B1, H1 and `gate`. With no match it is the best of those, else Z1. So a neutral match
+beside a stopped rule is never held, while N4 stands beside a gated R01. This narrows FI-1's pure
+level order in favour of §6.7's "any other row becomes Indeterminate(reason)".
+
+**E38. H1 and B1 (EX-13).** H1 is recorded whenever a cell the class reads is
+HARNESS-INCOMPATIBLE or INFRA. B1 is recorded on every row under EX-13, and every alternative
+reading R00 or R01 is removed, so no transition is judged; N4, N5, M9 and U7, which read new-code
+cells only, still evaluate.
+
+**E39. Lower tiers (EX-1).** An arm outside the tier stops the rules that read it. N4, N5, M9
+and U7 fire at every tier; Unchanged rows are judged in full at tier 0. Support-affected and
+Modified rows (but M9) are Indeterminate below Tier 2; no rule falls back to another arm. The
+header lists, per class, the rules the tier leaves unevaluated; X5 is not among them, since its
+R00 alternative reads R00 alone.
+
+**E40. Capabilities and the randomised flag (NO-4, §11.2, §11.4).** Capabilities are per
+framework (`SwiftChannelCapabilities.byFramework`); an unknown framework is read as lossy. XCTest
+rows lose U6, U7, U9, N5 and X5; with no failure site N1 is removed and N1i matches, annotated.
+A randomised Support-affected row excludes S4 and carries `S4 excluded: randomised inputs, seeds
+unpinned (§12.6)` when its cells read S4's pattern; U1 stands. P findings on a lossy channel
+carry `passed-or-skipped (xctest)`.
+
+**E41. FI-10 after the gate.** A row counts in k when FI-10's pairs differ (`changesOutcome`),
+the base is not broken and some differing pair has neither cell selection-dependent. k is broken
+down by primary level. Held is the rows whose primary is U1; the level counts are test rows by
+primary level (flagged levels); neutral primaries other than U1 are counted as "other neutral".
+Run-level findings never count. `MatrixRow.changesOutcome` stays the pre-gate input to EX-5.
+
+**E42. Red kind, edit kinds, CL-8.** The red kind is FAIL, ERROR, CRASH or TIMEOUT; a FAIL's
+site is not part of it, so FAIL@A → FAIL(setup) is U4. U5 reads single runs (EX-5 reruns P/R
+differences only). M1/M2/M2s read the edit kind from class and direction: a missing or
+`equivalent` direction reads `unknown`; Modified-input and Expectation-rerecorded read M2 with
+the title details `(input)` and `(rerecorded)`. CL-8 runs first: a Modified-structural row whose
+R00/R01 or R10/R11 pair holds two determinate, non-selection-dependent cells that read
+differently becomes Modified-assertive (`unknown`) with the `classifier-contradiction` flag.
+
+**E43. FAIL(setup) outranks FAIL@A (amends E3, NO-3).** The precedence among a test's red issues
+is now FAIL(setup), FAIL@A, ERROR, FAIL(outside), in both readers. A test whose setup recorded an
+issue has no trustworthy assertion result, and NO-3's acceptance ("red in setup on old code
+gives N1i, not N1") then holds when an assertion also failed.
+
+**E44. Production hunks (CL-7).** Production paths' committed blobs are diffed in process
+(linear-space Myers, deletions before insertions within a run, no git configuration); changes six
+or fewer lines apart join into one hunk, and lines compare by their bytes (an NFC → NFD edit is a
+change). A hunk's ID is `path:start-end` of its changed lines (post-image, or pre-image for a pure
+deletion, which is marked `(removed)` so it never equals a post-image span with the same
+numbers). Changed symbols are the innermost named
+declarations around changed lines on each side (SwiftSyntax): an init is named by its type,
+accessors by their property, a line between members by the type, file scope by nothing.
+
+**E45. `[static]` linkage (WL-1).** A test version's referenced names come from its body, its
+DNC context and the helpers it reaches by name, transitively, in its test target and SW-10
+support targets, less local bindings. A version links a hunk when a name equals a changed
+symbol's name on the same side, in a production module its test target reaches (no filter for a
+side read by convention, disclosed). Operators and subscripts (a subscript call references
+`subscript`) link only when the version also names their container. Rows union their versions'
+links, stored with the row's class so a D2 collision's Dropped and New rows keep their own. Linking by name may
+over-link; the header says so. `[stack]` is built and unit-tested but never fed (E4).
+
+**E46. Cross-row rules.** Pass 1 evaluates every row with no replacement and no escalation. The
+claimed hunks are the links of rows matching N1, M3, M5 or M10, which read no cross-row fact, so
+pass 2 claims the same set. N3 is raised when it links an unclaimed hunk. X1r: a dropped or
+silenced P→R row shares a hunk with a claimed row or with a `possible-split` partner; otherwise
+X1, which stays most-suspicious when linkage is not built (disclosed). X2 is raised in a
+test-only PR. X3 is raised when its R10 diagnostics name a changed base symbol and no new or
+modified row links those hunks; when they name none it stays note.
+
+**E47. Run-level findings.** Test-only means every changed path is test, test-support,
+resource/snapshot or provider config; manifest and unclassified paths count as possible
+production changes. C3 fires on test-only. C2 fires on test-only with a row whose determinate
+R00 and R11 cells differ: with no production diff every FI-10 pair runs the same code, so the
+diagonal is the only movement; under B1 it is not evaluated, since R00 is not judged. C4 (static arm) fires when more than 2 rows counted in k sit in
+test targets that reach no touched production module; it is disabled without module reach. CR1
+is one finding per arm with an unreproduced crash; it replaces the old disclosure line. Run
+findings print on a `Run:` line.
+
+**E48. Clustering, the cap and the table (NZ-1, NZ-2, RP-3).** Each flagged row's primary gets
+one key, by precedence: gate/H1/B1 reason (run counts removed); Support-affected support files;
+the decisive cell's site and normalised first message; the linked hunks. Groups need two members;
+their IDs are the rule and the first 8 hex digits of the key's SHA-256. The table orders by
+primary level, rows counted in k first, then D24's class order and key; a group shows once
+(`<ID> ×n <title> · <key>`, or `×n <reason>` for an Indeterminate group) and the Evidence block
+follows the shown entries; the terminal stops at 50 entries with `… n more (--all)`; neutral
+primaries without a row annotation collapse. Every row counted in k carries `unconfirmed (parallel)` until EX-7 ships.
+
+**E49. Headline and test-quality text (RP-2, TQ-1, TQ-4, TQ-5).** `k of n tests change outcome
+between old and new code (…).`, then the level counts with held, then TQ-1: each new or modified
+row in the bucket of its most severe matched bucketed rule (rules named in TQ-1's list order;
+rows with no bucketed rule are indeterminate, named by their primary), "guarantees removed" by
+the X-rule each dropped or silenced row matched, and TQ-4's not-run line. The block holds counts
+and rule lists only.
+
+**E50. Exhaustiveness and the rule document (FI-5, NZ-4).** `RuleEnumeration` evaluates every
+class's read cells over ten outcomes that cover every distinction a rule can see (a test keeps
+the list complete against `Outcome`), crossed with tiers 0–2, three capability profiles, B1, the
+randomised flag, Modified edit kinds and the cross-row facts (about 220,000 evaluations, run in
+parallel and merged in setting order). It checks the invariants on every combination; the Z1 set
+is empty and committed. `docs/rules.md` is generated from it, checked byte for byte by a test
+(`REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument` rewrites it) and printed by
+`revid rules`; it publishes the D or declared cells no rule names, for PRD review. Every rule is
+unmeasured until SM-1 runs (NZ-4); the header fingerprints the table (every rule's levels, texts,
+facts, requirements, bucket and resolved alternatives per class).
+
+### Departures and questions for the PRD
+
+- E37's ceiling, the reserved `gate` ID, X3 not raised without a named hunk, C2 reading R00 ≠
+  R11, E43's reorder of E3, gating EX-6 selection-dependent cells, the "other neutral" count, and
+  X1r's split branch needing a shared hunk are deliberate readings (above).
+- Literal readings kept until the PRD owner answers: should N4 and M9 read "R11 R or D" (a new or
+  modified test that does not compile at head is Indeterminate today)? Should Unchanged XFAIL →
+  XFAIL be neutral like U9 (today every `withKnownIssue` test reads Indeterminate on every PR)?
+  Should U7 fire on XPASS → XPASS? §6.6 promises Tier 1 shows whether modified tests
+  discriminate, but every M-rule except M9 reads R10. An `arguments:`-only change (D8) fires M2.
+  A deleted test target's dropped tests read HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, not an
+  X-rule, judges them. `docs/rules.md` lists every such family.
+
+### Review
+
+Four reviewers, each checked by an agent that tried to refute what it found, confirmed 28 of 36
+findings; all are fixed, each with a test. The behavioural ones: C2 fired under B1; the tier header
+listed X5, which still fires on R00; X3's where-to-look claimed the diagnostics named nothing when
+linkage had not run; C4's disabled reason was wrong when linkage failed; the fingerprint missed
+patterns and facts; group entries lost their title, escalation and badge and Evidence ignored the
+groups and the cap; a pure deletion's hunk ID could equal another hunk's; a D2 collision's rows
+shared one link set; subscripts never linked; an NFC → NFD edit gave no hunk; the normaliser was
+Swift-specific; the deleted-test-target line was missing; and `revid pr` still said CL-7 and CL-8
+were not built.
 

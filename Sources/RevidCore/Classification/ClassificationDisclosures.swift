@@ -41,6 +41,9 @@ public enum ClassificationDisclosures {
     public static let notBuilt =
         "not built: classifier contradiction (CL-8, needs outcomes), manual matching (ID-7), "
             + "commit chaining (ID-8), production diff summary (CL-7)"
+    /// `revid pr`'s version of ``notBuilt``: the findings engine applies CL-8 and builds CL-7's
+    /// hunks, so only ID-7 and ID-8 are still deferred.
+    public static let notBuiltForPR = "not built: manual matching (ID-7), commit chaining (ID-8)"
 
     /// The disclosure lines that apply, in their fixed order (NFR-1), followed by the
     /// snapshots' notes (NFR-23), deduplicated and sorted. SW-10 status is reported by the

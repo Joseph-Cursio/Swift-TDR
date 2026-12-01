@@ -81,15 +81,17 @@ struct PRCommandEndToEndTests {
 
         let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
         #expect(run.status == ExitStatus.completed.rawValue)
-        // RP-2: the headline comes first.
-        #expect(run.stdout.hasPrefix("3 of 6 tests change outcome between old and new code\n"))
+        // RP-2: the headline comes first, k broken down by level (FI-10).
+        #expect(run.stdout.hasPrefix("3 of 6 tests change outcome between old and new code (3 suspicious).\n"))
         #expect(run.stdout.contains("held: 2 (1 passed-or-skipped); whether they execute the change: unknown\n"))
         let rows = run.stdout.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
-        #expect(rows.contains("CalcTests.CalcTests/adds() (repeated) unchanged PASS · · FAIL@A"))
-        #expect(rows.contains("CalcTests.CalcTests/risky() (repeated) unchanged PASS · · CRASH"))
-        #expect(rows.contains("CalcXCTests.CalcXCTests/testAdds (repeated) unchanged PASS · · FAIL@A"))
-        // The new test calls an API only head has: in R01 its file does not compile (EX-4).
-        #expect(rows.contains("CalcTests/doubles() new — DNC(unit) — PASS"))
+        let row = { (prefix: String) in rows.contains { $0.hasPrefix(prefix) } }
+        #expect(row("suspicious CalcTests.CalcTests/adds() (repeated) unchanged PASS · · FAIL@A U2 Regression"))
+        #expect(row("suspicious CalcTests.CalcTests/risky() (repeated) unchanged PASS · · CRASH U2 Regression"))
+        #expect(row("suspicious CalcXCTests.CalcXCTests/testAdds (repeated) unchanged PASS · · FAIL@A U2 Regression"))
+        // The new test calls an API only head has: in R01 its file does not compile (EX-4): N2.
+        #expect(row("uninformative CalcTests/doubles() new — DNC — PASS N2 New API covered"))
+        #expect(run.stdout.contains("[static]"))
         #expect(!run.stdout.contains(fixture.root.path))
         #expect(!run.stdout.contains("revid-arms/"))
         #expect(!run.stdout.contains("R11: R11:"))

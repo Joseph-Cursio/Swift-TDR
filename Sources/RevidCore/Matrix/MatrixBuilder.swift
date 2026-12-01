@@ -58,7 +58,8 @@ public struct MatrixBuilder: Sendable {
                 changeClass: classified.changeClass,
                 framework: classified.framework,
                 file: classified.file,
-                cells: cells
+                cells: cells,
+                facts: RowFacts(classified)
             )
             row.changesOutcome = Self.changesOutcome(row, tier: tier)
             row.selectionDependent = cells.contains { armCell in

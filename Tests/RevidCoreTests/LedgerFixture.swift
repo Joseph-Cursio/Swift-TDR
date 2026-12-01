@@ -1,0 +1,97 @@
+import Foundation
+@testable import RevidCore
+
+/// Appendix A's `ledger-pr42` in its M1 variant (no coverage, no providers, no EX-7, no commit
+/// review): 208 held rows plus the seven test rows of A.1, with A.1's hunks and `[static]` links.
+enum LedgerFixture {
+    static let money = "Sources/Ledger/Money.swift"
+    static let rounding = HunkID(path: money, start: 41, end: 58)
+    static let total = HunkID(path: money, start: 12, end: 19)
+    static let formatter = HunkID(path: "Sources/Ledger/Formatter.swift", start: 88, end: 95)
+    static let exchange = HunkID(path: "Sources/Ledger/Exchange.swift", start: 1, end: 30)
+
+    static func key(_ suite: String, _ name: String) -> TestKey {
+        TestKey(module: "LedgerTests", suitePath: [suite], name: name)
+    }
+
+    static func row(
+        _ key: TestKey, _ changeClass: ChangeClass, _ cells: [Arm: Outcome], facts: RowFacts = RowFacts()
+    ) -> MatrixRow {
+        var row = MatrixRow(
+            key: key,
+            baseKey: changeClass == .new ? nil : key,
+            headKey: changeClass == .dropped ? nil : key,
+            changeClass: changeClass,
+            framework: "swift-testing",
+            file: "Tests/LedgerTests/\(key.suitePath[0]).swift",
+            cells: Arm.allCases.map { ArmCell(arm: $0, cell: CellResult(outcome: cells[$0] ?? .notMeaningful)) },
+            facts: facts
+        )
+        row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: .two)
+        return row
+    }
+
+    static let truncates = key("LegacyTests", "testTruncatesNegative()")
+    static let formats = key("FormatterTests", "formatsZeroAmount()")
+    static let totalOfEmpty = key("MoneyTests", "totalOfEmptyIsZero()")
+    static let parses = key("MoneyTests", "parsesCurrencyCode()")
+    static let expires = key("ClockTests", "expiresAfterTimeout()")
+    static let converts = key("ExchangeTests", "convertsWithRate(rate:)")
+    static let roundsNegative = key("MoneyTests", "roundsNegativeHalfAwayFromZero()")
+
+    static var rows: [MatrixRow] {
+        let failA = Outcome.fail(site: .assertion)
+        let flagged = [
+            row(truncates, .dropped, [.r00: .pass, .r10: failA]),
+            row(formats, .unchanged, [.r00: .pass, .r11: failA]),
+            row(
+                totalOfEmpty, .modifiedAssertive, [.r00: .pass, .r10: .pass, .r01: .pass, .r11: .pass],
+                facts: RowFacts(direction: .looser)
+            ),
+            row(parses, .new, [.r01: .pass, .r11: .pass]),
+            row(expires, .unchanged, [.r00: .pass, .r11: .flaky(failures: 2, runs: 3)]),
+            row(converts, .new, [.r01: .dncUnit, .r11: .pass]),
+            row(roundsNegative, .new, [.r01: failA, .r11: .pass]),
+        ]
+        let held = (1...208).map { index in
+            row(key("HeldTests", "held\(String(format: "%03d", index))()"), .unchanged, [.r00: .pass, .r11: .pass])
+        }
+        return flagged + held
+    }
+
+    static var linkage: LinkageReport {
+        let links: [TestKey: [HunkID]] = [
+            truncates: [rounding], formats: [formatter], totalOfEmpty: [total], converts: [exchange],
+            roundsNegative: [rounding],
+        ]
+        let hunks = [rounding, total, formatter, exchange].map { id in
+            ProductionHunk(
+                id: id, path: id.path, module: "Ledger", change: id == exchange ? .added : .modified,
+                spans: HunkSpans(
+                    preImage: LineSpan(start: id.start, end: id.end), postImage: LineSpan(start: id.start, end: id.end)
+                )
+            )
+        }
+        return LinkageReport(
+            state: .built, hunks: hunks,
+            rows: links.map { key, ids in
+                RowHunkLinks(
+                    key: key, links: ids.map { HunkLink(hunk: $0, via: .static, sides: [.head], symbols: ["s"]) }
+                )
+            },
+            moduleReach: ModuleReach(reach: ["LedgerTests": ["Ledger"]])
+        )
+    }
+
+    static func outcome() throws -> FindingsOutcome {
+        var context = FindingsContext(
+            tier: .two, arms: [],
+            capabilities: [
+                FrameworkCapabilities(framework: "swift-testing", flags: FindingsFixture.flags(lossy: false)),
+            ],
+            baseBroken: nil
+        )
+        context.linkage = linkage
+        return FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(rows)
+    }
+}

@@ -5,6 +5,9 @@ import Foundation
 public enum MatrixRenderer {
     /// RP-3: held rows (passed on old and new code, not repeated) are collapsed unless `all`.
     public static func text(_ report: MatrixReport, all: Bool) -> String {
+        if let findings = report.findings {
+            return findingsText(report, findings: findings, all: all)
+        }
         var lines = headline(report.headline)
         lines.append("")
 
@@ -22,6 +25,23 @@ public enum MatrixRenderer {
             lines += ["", "Evidence:"] + evidence
         }
         lines += ["", "Provenance:"] + provenance(report)
+        lines += report.warnings.map { "warning: \($0)" }
+        return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// The report once the findings engine ran (RP-2, RP-3, E48, E49).
+    static func findingsText(_ report: MatrixReport, findings: FindingsReport, all: Bool) -> String {
+        var lines = HeadlineRenderer.lines(findings, baseBroken: report.headline.baseBroken)
+        lines.append("")
+        lines.append("Tests (\(report.rows.count)):")
+        lines += FindingTableRenderer.lines(report, all: all)
+        // Evidence follows the table: a group's lead row only, nothing past the NZ-2 cap.
+        let evidence = evidenceLines(FindingTableRenderer.shown(report, all: all).entries.map(\.lead))
+        if !evidence.isEmpty {
+            lines += ["", "Evidence:"] + evidence
+        }
+        lines += ["", "Provenance:"] + provenance(report)
+        lines += FindingsProvenance.lines(findings, linkage: report.linkage).map { "  · \($0)" }
         lines += report.warnings.map { "warning: \($0)" }
         return lines.joined(separator: "\n") + "\n"
     }

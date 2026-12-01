@@ -35,4 +35,13 @@ public enum SwiftChannelCapabilities {
             isolatedRun: true
         )
     }
+
+    /// E40: each framework's channel, as the findings engine reads it. The arms always build the
+    /// failure-site locator from their inventory (E8), so `assertionSite` is true.
+    public static func byFramework(assertionSite: Bool = true) -> [FrameworkCapabilities] {
+        [
+            FrameworkCapabilities(framework: "swift-testing", flags: swiftTesting(assertionSite: assertionSite)),
+            FrameworkCapabilities(framework: "xctest", flags: xctestSwiftPM(assertionSite: assertionSite)),
+        ]
+    }
 }

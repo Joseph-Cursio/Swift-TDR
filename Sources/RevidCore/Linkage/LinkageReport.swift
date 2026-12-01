@@ -1,0 +1,53 @@
+/// CL-7's production hunks and WL-1's links, as the findings engine reads them (E44–E46).
+public struct LinkageReport: Hashable, Sendable, Codable {
+    public var state: LinkageState
+    /// Sorted by ``HunkID``.
+    public var hunks: [ProductionHunk]
+    /// Rows with at least one link, sorted by key.
+    public var rows: [RowHunkLinks]
+    /// X3: dropped or silenced rows with an R10 DNC(unit) cell, sorted by key.
+    public var diagnostics: [RowDiagnosticHunks]
+    /// `nil` under the convention fallback (a non-static manifest): no module filter, no C4.
+    public var moduleReach: ModuleReach?
+    /// Production-module disclosures from the linkage, e.g. the convention fallback.
+    public var disclosures: [String]
+
+    public init(
+        state: LinkageState,
+        hunks: [ProductionHunk] = [],
+        rows: [RowHunkLinks] = [],
+        diagnostics: [RowDiagnosticHunks] = [],
+        moduleReach: ModuleReach? = nil,
+        disclosures: [String] = []
+    ) {
+        self.state = state
+        self.hunks = hunks.sorted()
+        self.rows = rows.sorted()
+        self.diagnostics = diagnostics.sorted()
+        self.moduleReach = moduleReach
+        self.disclosures = disclosures
+    }
+
+    /// Linkage that did not run, with why.
+    public static func notBuilt(_ reason: String) -> Self {
+        Self(state: .notBuilt(reason: reason))
+    }
+
+    /// The links of `key`, empty when it has none.
+    public func links(of key: TestKey) -> [HunkLink] {
+        rows.first { $0.key == key }?.links ?? []
+    }
+
+    /// The links of the row `key` of `changeClass`: an entry of that class, else one that names
+    /// no class (WL-1, E46).
+    public func links(of key: TestKey, changeClass: ChangeClass) -> [HunkLink] {
+        let candidates = rows.filter { $0.key == key }
+        let exact = candidates.first { $0.changeClass == changeClass }
+        return (exact ?? candidates.first { $0.changeClass == nil })?.links ?? []
+    }
+
+    /// The diagnostic hunks of `key`; `nil` when the row has no R10 DNC(unit) diagnostics recorded.
+    public func diagnosticHunks(of key: TestKey) -> [HunkID]? {
+        diagnostics.first { $0.key == key }?.hunks
+    }
+}

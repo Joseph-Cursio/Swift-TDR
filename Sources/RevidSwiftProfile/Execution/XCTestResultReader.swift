@@ -95,12 +95,15 @@ public struct XCTestResultReader: Sendable {
             return evidence(issue, site: site ?? .outside)
         }
         let sites = failureEvidence.compactMap(\.site)
-        let outcome: Outcome = if sites.contains(.assertion) {
+        // E3 as amended by E43: FAIL(setup), FAIL@A, ERROR, FAIL(outside).
+        let outcome: Outcome = if sites.contains(.setup) {
+            .fail(site: .setup)
+        } else if sites.contains(.assertion) {
             .fail(site: .assertion)
         } else if !thrown.isEmpty {
             .error
         } else {
-            .fail(site: sites.contains(.setup) ? .setup : .outside)
+            .fail(site: .outside)
         }
         return CellResult(outcome: outcome, issues: failureEvidence + thrown.map { evidence($0, site: nil) })
     }

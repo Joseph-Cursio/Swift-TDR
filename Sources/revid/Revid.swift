@@ -11,7 +11,7 @@ struct Revid: ParsableCommand {
             and how far the tests can be trusted.
             """,
         version: "0.1.0-dev",
-        subcommands: [InventoryCommand.self, ClassifyCommand.self, PRCommand.self, CleanCommand.self]
+        subcommands: [InventoryCommand.self, ClassifyCommand.self, PRCommand.self, RulesCommand.self, CleanCommand.self]
     )
 
     /// RP-8: usage and validation errors exit 2 (``ExitStatus/usageOrConfigError``), not

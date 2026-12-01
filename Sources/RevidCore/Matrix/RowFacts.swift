@@ -1,0 +1,56 @@
+/// The classification data the rules read (CL-1, CL-3, ID-5, §11.2), copied from
+/// ``ClassifiedRow``. Every list is sorted (NFR-1).
+public struct RowFacts: Hashable, Sendable, Codable {
+    /// For assertive rows: the direction of the assertion change (M2, M2s).
+    public var direction: AssertionDirection?
+    /// Sorted by raw value.
+    public var flags: [RowFlag]
+    /// `possible-split` partners (X1r), sorted.
+    public var links: [RowLink]
+    /// What made the row Support-affected (NZ-1's support key), sorted.
+    public var supportCauses: [SupportCause]
+    /// `count:` budgets of the property checks (TQ-1's sampled wording, N3's "n shown").
+    public var trialBudgets: [Int?]
+    /// Newly added silence markers, for Silenced rows (SW-15).
+    public var silenceMarkers: [String]
+
+    public init(
+        direction: AssertionDirection? = nil,
+        flags: [RowFlag] = [],
+        links: [RowLink] = [],
+        supportCauses: [SupportCause] = [],
+        trialBudgets: [Int?] = [],
+        silenceMarkers: [String] = []
+    ) {
+        self.direction = direction
+        self.flags = Array(Set(flags)).sorted { $0.rawValue < $1.rawValue }
+        self.links = links.sorted()
+        self.supportCauses = supportCauses.sorted()
+        self.trialBudgets = trialBudgets
+        self.silenceMarkers = silenceMarkers
+    }
+
+    /// The facts of a classified row.
+    public init(_ row: ClassifiedRow) {
+        self.init(
+            direction: row.direction,
+            flags: Array(row.flags),
+            links: row.links,
+            supportCauses: row.supportCauses,
+            trialBudgets: row.trialBudgets,
+            silenceMarkers: row.silenceMarkers
+        )
+    }
+
+    /// §11.2: the test body reaches a property check that draws inputs at random.
+    public var isRandomised: Bool {
+        flags.contains(.randomisedInputs)
+    }
+
+    /// This set of facts with `flag` added.
+    public func adding(_ flag: RowFlag) -> Self {
+        var copy = self
+        copy.flags = Array(Set(flags + [flag])).sorted { $0.rawValue < $1.rawValue }
+        return copy
+    }
+}

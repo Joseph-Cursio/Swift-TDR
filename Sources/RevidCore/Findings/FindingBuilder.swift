@@ -1,0 +1,88 @@
+import Foundation
+
+/// FI-6: turns a matched rule into a finding, with its texts, evidence, links and where to look.
+public struct FindingBuilder: Sendable {
+    public var context: RowContext
+    public var flags: CapabilityFlags
+    /// The row's where-to-look entries (WL-1), shared by its findings.
+    public var whereToLook: [WhereToLook]
+
+    public init(context: RowContext, flags: CapabilityFlags, whereToLook: [WhereToLook]) {
+        self.context = context
+        self.flags = flags
+        self.whereToLook = whereToLook
+    }
+
+    /// Rules whose P cells may be skips on a lossy channel (FI-10's "passed-or-skipped").
+    static let passRules: Set<RuleID> = [.u01, .n03, .m01, .m02, .m2s, .x02]
+
+    public func make(_ matched: MatchedRule) -> Finding {
+        let spec = matched.rule.spec
+        var finding = Finding(
+            rule: spec.id, level: matched.level, title: title(spec), whyFlagged: spec.text.whyFlagged,
+            whyBenign: whyBenign(spec)
+        )
+        finding.evidence = matched.alternative.arms.map { arm in
+            EvidenceCell(arm: arm, outcome: context.row.outcome(arm)?.label ?? "·")
+        }
+        if spec.id == .h01 {
+            finding.reason = finding.evidence.map { "\($0.arm.rawValue) \($0.outcome)" }.joined(separator: " · ")
+            return finding
+        }
+        if spec.id == .x1r, let replacement = context.cross.replacement {
+            finding.links = replacement
+        }
+        if let escalation = spec.escalation, matched.level == escalation.level {
+            finding.escalation = context.cross.escalations[escalation.condition]
+        }
+        finding.whereToLook = spec.id == .x03 ? diagnosticWhere() : whereToLook
+        finding.annotations = annotations(spec.id)
+        return finding
+    }
+
+    private func title(_ spec: RuleSpec) -> String {
+        guard spec.titleDetail else {
+            return spec.text.title
+        }
+        if context.row.changeClass == .expectationRerecorded {
+            return spec.text.title + " (rerecorded)"
+        }
+        switch context.editKind {
+        case .input: return spec.text.title + " (input)"
+        case .assertive(let direction): return spec.text.title + " (\(direction.rawValue))"
+        default: return spec.text.title
+        }
+    }
+
+    /// N3 on a randomised row names its trial budgets: "(n shown)" (TQ-1, §7.7).
+    private func whyBenign(_ spec: RuleSpec) -> String {
+        guard spec.id == .n03, context.row.facts.isRandomised else {
+            return spec.text.whyBenign
+        }
+        let budgets = TrialBudgets.text(context.row.facts.trialBudgets)
+        return spec.text.whyBenign.replacingOccurrences(of: "n trials (n shown)", with: "\(budgets) trials")
+    }
+
+    /// X3: the hunks its diagnostics name. Without linkage nothing was matched, so the entry says
+    /// so; with linkage but no diagnostics recorded, the row's own entries stand.
+    private func diagnosticWhere() -> [WhereToLook] {
+        guard !whereToLook.contains(.linkageNotBuilt) else {
+            return [.linkageNotBuilt]
+        }
+        guard let hunks = context.cross.diagnosticHunks else {
+            return whereToLook
+        }
+        return hunks.isEmpty ? [.diagnosticsNameNoChangedSymbol] : hunks.map { .diagnosticHunk($0) }
+    }
+
+    private func annotations(_ rule: RuleID) -> [String] {
+        var notes: [String] = []
+        if Self.passRules.contains(rule), !flags.reportsSkipped {
+            notes.append("passed-or-skipped (\(context.row.framework))")
+        }
+        if rule == .n1i, !flags.assertionSite {
+            notes.append("failure site not reported on this channel (NO-4)")
+        }
+        return notes.sorted()
+    }
+}

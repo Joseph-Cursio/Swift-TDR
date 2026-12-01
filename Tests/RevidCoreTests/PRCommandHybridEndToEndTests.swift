@@ -104,12 +104,16 @@ struct PRCommandHybridEndToEndTests {
         let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
         #expect(run.status == ExitStatus.completed.rawValue)
         let rows = Self.rows(run.stdout)
-        #expect(run.stdout.hasPrefix("1 of 7 tests change outcome between old and new code\n"))
-        #expect(rows.contains("CalcTests/halvesOddUp() (repeated) new — FAIL@A — PASS"))
-        #expect(rows.contains("CalcTests/usesHelper() support-affected PASS DNC(unit) PASS PASS"))
-        #expect(rows.contains("CalcTests/neighbour() support-affected PASS DNC(collateral) PASS PASS"))
-        #expect(rows.contains("CalcTests/dropped() dropped PASS — PASS —"))
-        #expect(rows.contains { $0.hasPrefix("ExtraTests/extra() new — HARNESS-INCOMPATIBLE") })
+        let row = { (prefix: String) in rows.contains { $0.hasPrefix(prefix) } }
+        #expect(run.stdout.hasPrefix("1 of 7 tests change outcome between old and new code (1 expected).\n"))
+        #expect(row("expected CalcTests/halvesOddUp() (repeated) new — FAIL@A — PASS N1 Demonstrates change"))
+        // R01 D on a Support-affected row: no rule names it, so the row is Indeterminate (docs/rules.md).
+        #expect(row("indeterminate CalcTests/usesHelper() support-affected PASS DNC PASS PASS R01 DNC(unit)"))
+        #expect(row(
+            "indeterminate CalcTests/neighbour() support-affected PASS DNC(collateral) PASS PASS R01 DNC(collateral)"
+        ))
+        #expect(row("note CalcTests/dropped() dropped PASS — PASS — X2 Redundant removal"))
+        #expect(row("indeterminate ExtraTests/extra() new — HARNESS-INCOMPATIBLE"))
         #expect(run.stdout.contains("repair round 1 (whole build) excluded Sources/CalcSupport/Fixtures.swift"))
         #expect(run.stdout.contains("repair round 2 (CalcTests alone) excluded Tests/CalcTests/UsesHelper.swift"))
         #expect(run.stdout.contains("    HARNESS-INCOMPATIBLE: ExtraTests (target-missing)"))
@@ -132,6 +136,9 @@ struct PRCommandHybridEndToEndTests {
         let status = "harness-incompatible (package-level manifest difference (SW-9): tools version)"
         #expect(run.stdout.contains("  R01: \(status)"))
         #expect(run.stdout.contains("  R10: \(status)"))
-        #expect(Self.rows(run.stdout).contains { $0.hasPrefix("CalcTests/later() new — HARNESS-INCOMPATIBLE") })
+        // NZ-1: every row whose R01 cell is HARNESS-INCOMPATIBLE for the same reason is one H1 group.
+        let grouped = Self.rows(run.stdout).first { $0.contains("CalcTests/later()") } ?? ""
+        #expect(grouped.hasPrefix("indeterminate CalcTests/later() +5 more new — HARNESS-INCOMPATIBLE"))
+        #expect(grouped.contains("×6 R01 HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9)"))
     }
 }
