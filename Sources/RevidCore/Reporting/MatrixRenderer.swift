@@ -25,7 +25,7 @@ public enum MatrixRenderer {
             lines += ["", "Evidence:"] + evidence
         }
         lines += ["", "Provenance:"] + provenance(report)
-        lines += report.warnings.map { "warning: \($0)" }
+        lines += shownWarnings(report).map { "warning: \($0)" }
         lines += timingLines(report)
         return lines.joined(separator: "\n") + "\n"
     }
@@ -48,9 +48,20 @@ public enum MatrixRenderer {
         }
         lines += ["", "Provenance:"] + provenance(report)
         lines += FindingsProvenance.lines(findings, linkage: report.linkage).map { "  · \($0)" }
-        lines += report.warnings.map { "warning: \($0)" }
+        lines += shownWarnings(report).map { "warning: \($0)" }
         lines += timingLines(report)
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// D24, E99: the report's warnings as the text and the Markdown comment print them: the IN-6
+    /// warning names its first three paths and counts the rest, which the JSON lists
+    /// (``MatrixReport/warnings`` keeps every warning whole).
+    static func shownWarnings(_ report: MatrixReport) -> [String] {
+        report.warnings.map {
+            ClassificationDisclosures.shownWarning(
+                $0, changedPaths: report.changedPaths, whereListed: ClassificationDisclosures.listedInJSON
+            )
+        }
     }
 
     /// NFR-1 (E94): the timing block, after everything that is byte-identical across runs, behind a
@@ -75,12 +86,19 @@ public enum MatrixRenderer {
     public static let cacheLine = "cache hits: none (no cache is built; every arm is built and run from scratch, "
         + "EX-15)"
 
-    /// RP-2 items 1, 2 and 4.
+    /// RP-2 items 1, 2 and 4, with E100's head line after B1.
     static func headline(_ headline: MatrixHeadline) -> [String] {
+        baseBrokenLines(headline) + HeadlineRenderer.headBrokenLines(headline.headBroken) + countLines(headline)
+    }
+
+    /// RP-2 item 1: B1's line, when the base is broken.
+    static func baseBrokenLines(_ headline: MatrixHeadline) -> [String] {
+        headline.baseBroken.map { ["Base broken (B1): \($0); no change of outcome is counted"] } ?? []
+    }
+
+    /// RP-2 items 2 and 4: k, when it is counted, and held.
+    static func countLines(_ headline: MatrixHeadline) -> [String] {
         var lines: [String] = []
-        if let broken = headline.baseBroken {
-            lines.append("Base broken (B1): \(broken); no change of outcome is counted")
-        }
         if let changed = headline.changed {
             lines.append("\(changed) of \(headline.total) tests change outcome between old and new code")
         }

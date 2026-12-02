@@ -137,6 +137,22 @@ struct FindingsDenyListTests {
                 context: Fixture.context(baseBroken: "the base does not build"),
                 markers: ["Base broken (B1): the base does not build"]
             ),
+            // E100: the head line, its diagnostic and the lead; headline.head_broken in a validated document.
+            ReportVariant(
+                name: "head build failed",
+                rows: [
+                    Fixture.row(.unchanged, [.r00: .pass, .r11: .dncTarget], name: "u()"),
+                    Fixture.row(
+                        .supportAffected, [.r00: .pass, .r01: .pass, .r10: .dncTarget, .r11: .dncTarget], name: "s()"
+                    ),
+                ],
+                context: HeadFailureFixture.context(HeadFailureFixture.blockedArms()),
+                markers: [
+                    "Head build failed (R10, R11 build-failed): Package.swift does not build",
+                    "  Package.swift:56:8: 'treatAllWarnings(as:_:)' is unavailable",
+                    "lead: head build failed, no change of outcome counted: hunk view first",
+                ]
+            ),
         ]
     }
 

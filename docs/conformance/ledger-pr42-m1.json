@@ -702,6 +702,7 @@
       "X1r",
       "U2"
     ],
+    "head_broken" : false,
     "view" : "table"
   },
   "rows" : [
@@ -33097,7 +33098,7 @@
   "run_findings" : [
 
   ],
-  "schema_version" : "1.3",
+  "schema_version" : "1.4",
   "test_quality" : {
     "buckets" : [
       {

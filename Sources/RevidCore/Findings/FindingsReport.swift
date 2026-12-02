@@ -1,7 +1,10 @@
 /// The findings engine's report-level output (FI-10, RP-2, TQ-1, NZ-1, NO-4, E47).
 public struct FindingsReport: Hashable, Sendable, Codable {
-    /// FI-10's k after the gate (E41); `nil` under B1.
+    /// FI-10's k after the gate (E41); `nil` under B1 or when the head build failed (E100).
     public var changed: Int?
+    /// E100: R11's own build failed, as the headline states it first; `nil` otherwise. The findings
+    /// path's renderers read it from here, beside ``changed``.
+    public var headBroken: HeadBuildFailure?
     /// FI-10's n: every test row once.
     public var total: Int
     /// k by primary level, display order, zeros omitted.
@@ -24,8 +27,11 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var disabled: [DisabledRule]
     /// Randomised Support-affected rows whose S4 was excluded (§12.6).
     public var s4Excluded: Int
-    /// Dropped or silenced rows whose R10 cell is HARNESS-INCOMPATIBLE: their test target is gone
-    /// at head (SW-9), so H1, not an X-rule, judges them.
+    /// Dropped or silenced rows whose R10 cell is HARNESS-INCOMPATIBLE and whose test target is gone
+    /// at head (SW-9; the head declares no test module of that name and no row of it has a head key),
+    /// so H1, not an X-rule, judges them. A package-level drift makes every R10 cell
+    /// HARNESS-INCOMPATIBLE without deleting a target, and a target kept with every test removed is not
+    /// deleted either: neither is counted (E100).
     public var removedTargetRows: Int
     /// The rule table's fingerprint (RP-1): SHA-256 of its catalogue, first 12 hex digits.
     public var tableFingerprint: String
@@ -37,9 +43,11 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         testQuality: TestQualityBlock,
         groups: [FindingGroup],
         runFindings: [RunFinding],
-        disabled: [DisabledRule]
+        disabled: [DisabledRule],
+        headBroken: HeadBuildFailure? = nil
     ) {
         changed = headline.changed
+        self.headBroken = headBroken
         total = headline.total
         changedByLevel = headline.changedByLevel
         levelCounts = headline.levelCounts
@@ -47,7 +55,8 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         heldPassedOrSkipped = headline.heldPassedOrSkipped
         otherNeutral = headline.otherNeutral
         discriminating = headline.discriminating
-        lead = LeadOrder(rows: [], baseBroken: headline.changed == nil)
+        // E100: `changed == nil` no longer implies B1, so the placeholder takes the flags themselves.
+        lead = LeadOrder(rows: [], baseBroken: headline.baseBroken, headBroken: headline.headBroken)
         self.testQuality = testQuality
         self.groups = groups
         self.runFindings = runFindings

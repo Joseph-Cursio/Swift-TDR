@@ -15,10 +15,17 @@ enum BuildDiagnostics {
             .replacingOccurrences(of: hyperlink, with: "", options: .regularExpression)
     }
 
-    /// The located errors, then location-less ones, then a link failure, at most ``limit``.
-    static func errors(in text: String, paths: PackagePaths) -> [IssueEvidence] {
+    /// The located errors, then location-less ones, then a link failure, at most ``limit``. E100: the
+    /// `deciding` error, the one outside the repair scope that names the failure, comes first, so
+    /// RevidCore's head line reads entry 0 without knowing which error decided it.
+    static func errors(in text: String, paths: PackagePaths, deciding: BuildError? = nil) -> [IssueEvidence] {
         let reading = SwiftBuildLogParser.read(text, paths: paths)
-        let located = reading.errors.map { error in
+        var errors = reading.errors
+        if let deciding {
+            errors.removeAll { $0 == deciding }
+            errors.insert(deciding, at: 0)
+        }
+        let located = errors.map { error in
             IssueEvidence(
                 location: IssueLocation(path: error.path, line: error.line, column: error.column),
                 message: error.message,

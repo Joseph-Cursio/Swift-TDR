@@ -150,6 +150,46 @@ struct LayoutProductsAndResourcesTests {
         #expect(layout.classify("Sources/Lib/Notes/n.md") == SwiftPathClassification(pathClass: .other))
     }
 
+    // MARK: - E99: files SwiftPM would not build
+
+    @Test("E99: the manifest layout is unchanged; the same files under a fallback read as SwiftPM would build them")
+    func fileRulesOnlyUnderConvention() {
+        let paths = [
+            "Sources/Lib/Lib.swift", "Sources/Lib/shim.c", "Sources/Lib/rates.txt", "Sources/Lib/Notes/n.md",
+            "Sources/Lib/CMakeLists.txt",
+        ]
+        let layout = SwiftPackageLayout.parse(manifest: """
+            let package = Package(name: "P", products: [.library(name: "Lib", targets: ["Lib"])], targets: [
+                .target(name: "Lib", exclude: ["CMakeLists.txt"], resources: [.copy("rates.txt")]),
+            ])
+            """, paths: paths)
+        #expect(layout.targets != nil)
+        #expect(layout.classify("Sources/Lib/rates.txt").pathClass == .production)
+        #expect(layout.classify("Sources/Lib/Notes/n.md").pathClass == .production)
+        #expect(layout.classify("Sources/Lib/CMakeLists.txt").pathClass == .other)
+        #expect(layout.classify("Sources/Lib/Lib.swift").pathClass == .production)
+
+        let fallback = SwiftPackageLayout.parse(manifest: """
+            let files = ["CMakeLists.txt"]
+            let package = Package(name: "P", products: [.library(name: "Lib", targets: ["Lib"])], targets: [
+                .target(name: "Lib", exclude: files, resources: [.copy("rates.txt")]),
+            ])
+            """, paths: paths)
+        #expect(fallback.targets == nil)
+        #expect(fallback.classify("Sources/Lib/rates.txt").pathClass == .other)
+        #expect(fallback.classify("Sources/Lib/Notes/n.md").pathClass == .other)
+        #expect(fallback.classify("Sources/Lib/CMakeLists.txt").pathClass == .other)
+        #expect(fallback.classify("Sources/Lib/Lib.swift").pathClass == .production)
+        #expect(fallback.classify("Sources/Lib/shim.c").pathClass == .production)
+    }
+
+    @Test("E99: under the convention, Tests/<Target>/ keeps D10 for a file SwiftPM would not build")
+    func testTargetKeepsD10() {
+        let fallback = SwiftPackageLayout.parse(manifest: "let x = dynamic()", paths: ["Tests/LibTests/T.swift"])
+        #expect(fallback.classify("Tests/LibTests/CMakeLists.txt")
+            == SwiftPathClassification(pathClass: .resourceOrSnapshot, module: "LibTests"))
+    }
+
     // MARK: - N5: version-specific manifests
 
     // Which manifest file is read (N5, E84): ManifestSelectionTests.

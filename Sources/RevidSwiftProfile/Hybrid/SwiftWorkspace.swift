@@ -190,12 +190,24 @@ struct SwiftWorkspace {
     private func recordOutside(
         _ reading: BuildLogReading, scope: RepairScope, log: String, into state: inout WorkspaceState
     ) -> Bool {
+        Self.recordOutside(reading, scope: scope, log: log, paths: paths, into: &state)
+    }
+
+    /// ``recordOutside(_:scope:log:into:)`` for `paths`. E100: the error that names the failure comes
+    /// first in the diagnostics, ahead of an excludable test-file error the log printed before it.
+    static func recordOutside(
+        _ reading: BuildLogReading,
+        scope: RepairScope,
+        log: String,
+        paths: PackagePaths,
+        into state: inout WorkspaceState
+    ) -> Bool {
         let outside = reading.errors.filter { !scope.isExcludable($0.path) }
         guard let first = outside.first else {
             return true
         }
         state.failure = "\(first.path) does not build"
-        state.failureDiagnostics = BuildDiagnostics.errors(in: log, paths: paths)
+        state.failureDiagnostics = BuildDiagnostics.errors(in: log, paths: paths, deciding: first)
         state.failureLog = CellResult.boundedLog(paths.scrub(BuildDiagnostics.plain(log)))
         return false
     }

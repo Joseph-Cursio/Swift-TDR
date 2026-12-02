@@ -12,7 +12,9 @@ public enum SwiftPathClassifier {
     /// - `Package.swift`, `Package@swift-*.swift`, `Package.resolved` at the root: `manifest`.
     /// - `.swiftlint.yml`, `.swift-format`, `.swiftformat` (any depth), `.swiftprojectlint.yml`,
     ///   `.revid.yml` (root) and anything under `.swiftlint/`: `provider config`.
-    /// - `Sources/**`, `Source/**`, `src/**`, `srcs/**` and `Plugins/**`: `production`.
+    /// - a file under `Sources/**`, `Source/**`, `src/**`, `srcs/**` or `Plugins/**` that SwiftPM
+    ///   builds or processes by its path alone (``SwiftPMFileRules``, E99): `production`; any
+    ///   other file there: `other`.
     /// - `Tests/<Target>/**.swift`: `test`, module `<Target>`.
     /// - any other file under `Tests/<Target>/`: `resource/snapshot`, module `<Target>` (D10).
     /// - everything else, including a file directly in `Tests/`: `other`.

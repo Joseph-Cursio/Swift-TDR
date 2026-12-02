@@ -18,7 +18,7 @@ Decisions E34–E50 in `docs/execution-decisions.md` explain the semantics.
 | dropped | R00, R10 | R10 |
 | silenced | R00, R10 | R10 |
 
-## Evaluation (FI-1, FI-2, FI-3; E36, E37)
+## Evaluation (FI-1, FI-2, FI-3; E36, E37, E100)
 
 - A constraint on a cell matches, mismatches (the cell is green or red and rejected) or stops (anything else
   the rule does not name). In one alternative a failed fact, then a mismatch, beats a stop.
@@ -27,7 +27,8 @@ Decisions E34–E50 in `docs/execution-decisions.md` explain the semantics.
 - Every matched rule is recorded. Rules the gate stopped leave one `gate` finding naming the cells; H1 names
   HARNESS-INCOMPATIBLE and INFRA cells; B1 is recorded on every row under EX-13.
 - The primary is the highest level, then the lowest rule ID (natural order: prefix, number, suffix), unless a
-  stopped rule could reach a strictly more severe level: then the row is Indeterminate (B1, H1 or `gate`).
+  stopped rule could reach a strictly more severe level: then the row is Indeterminate (B1, H1 or `gate`); among
+  those, a `gate` finding naming a cell of an arm whose head build failed comes after B1 and before H1.
 - A capability flag that is false, a randomised row (S4) or a missing run input removes the rules that need
   it: they neither match nor stop (NO-4). Under B1, alternatives reading R00 or R01 are removed.
 

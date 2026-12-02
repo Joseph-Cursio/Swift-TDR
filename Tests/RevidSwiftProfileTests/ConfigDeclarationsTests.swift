@@ -65,6 +65,11 @@ struct ConfigDeclarationsTests {
             pathClass: .testSupport, module: "Fakes", dependentTestModules: ["LibTests", "OtherTests"]
         ))
         #expect(layout.classify("Sources/Lib/L.swift").pathClass == .production)
+        // E99: a declared support target keeps every file test-support, one SwiftPM would not build too.
+        #expect(layout.classify("Sources/Fakes/data.json") == SwiftPathClassification(
+            pathClass: .testSupport, module: "Fakes", dependentTestModules: ["LibTests", "OtherTests"]
+        ))
+        #expect(layout.classify("Sources/Lib/data.json").pathClass == .other)
         #expect(layout.disclosures.last
             == "test support declared in .revid.yml (CF-1): Fakes; by convention, so each marks every test target")
     }
@@ -72,6 +77,8 @@ struct ConfigDeclarationsTests {
     @Test("A declared snapshot outside the test tree marks every test target; Swift and test paths keep their class")
     func snapshots() {
         let declarations = ClassificationDeclarations(snapshots: [GlobPattern("**/__Snapshots__/**")])
+        // Under the convention (`manifest: nil`), Sources/Lib/__Snapshots__/view.png reads other first
+        // (E99), and the declared glob still makes it resource/snapshot.
         for layout in [Self.layout(declarations), Self.layout(declarations, manifest: nil)] {
             #expect(layout.classify("Snapshots/__Snapshots__/view.png") == SwiftPathClassification(
                 pathClass: .resourceOrSnapshot, dependentTestModules: ["LibTests", "OtherTests"]
@@ -161,9 +168,10 @@ struct ConfigDeclarationsTests {
             warnings: []
         )
         let context = SwiftMatrixPipeline.findingsContext(
-            report, request: request, linkage: .notBuilt("x"), baseBroken: nil
+            report, request: request, analysis: analysis, linkage: .notBuilt("x"), baseBroken: nil
         )
         #expect(context.knownFlaky == ["LibTests/t()"])
+        #expect(context.headTestModules == ["LibTests", "OtherTests"])
     }
 
     @Test("Configured variables reach every test process, the fingerprint and the disclosed controls (E61)")

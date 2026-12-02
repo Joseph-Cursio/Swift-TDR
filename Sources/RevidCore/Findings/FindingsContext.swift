@@ -13,6 +13,10 @@ public struct FindingsContext: Sendable {
     public var blastRadiusThreshold: Int
     /// CF-2: the configured known-flaky tests, as the report prints their keys.
     public var knownFlaky: [String]
+    /// SW-9, E100: the test modules the head declares, sorted, so a dropped row of a target that still
+    /// exists at head (every test of it removed) is no deleted target. `nil` when the profile does not
+    /// say; the head's rows then stand in.
+    public var headTestModules: [String]?
 
     public init(tier: Tier, arms: [ArmResult], capabilities: [FrameworkCapabilities], baseBroken: String?) {
         self.tier = tier
@@ -23,6 +27,7 @@ public struct FindingsContext: Sendable {
         changedPaths = []
         blastRadiusThreshold = 2
         knownFlaky = []
+        headTestModules = nil
     }
 
     /// The flags of `framework`'s channel.
@@ -42,6 +47,11 @@ public struct FindingsContext: Sendable {
             details[arm.arm] = arm.statusDetail ?? "not run"
         }
         return CellContext(tier: tier, assertionSite: flags(for: framework).assertionSite, notRunDetails: details)
+    }
+
+    /// E100: R11's own build failed, read from the arms.
+    public var headBroken: HeadBuildFailure? {
+        HeadBuildFailure(arms)
     }
 
     /// E47: the PR's production diff, from its changed paths.

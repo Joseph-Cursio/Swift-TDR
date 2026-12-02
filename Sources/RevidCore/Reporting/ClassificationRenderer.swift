@@ -64,11 +64,9 @@ public enum ClassificationRenderer {
     /// D24: the IN-6 warning, when it is the one built from the result's `other` paths, names
     /// only the first three; every other warning is printed whole.
     private static func textWarning(_ warning: String, result: ClassificationResult) -> String {
-        let unclassified = ClassificationDisclosures.unclassifiedPaths(in: result.changedPaths)
-        guard !unclassified.isEmpty, warning == ClassificationDisclosures.unclassifiedWarning(unclassified) else {
-            return warning
-        }
-        return ClassificationDisclosures.unclassifiedWarning(unclassified, shownPaths: 3)
+        ClassificationDisclosures.shownWarning(
+            warning, changedPaths: result.changedPaths, whereListed: ClassificationDisclosures.listedUnderChangedPaths
+        )
     }
 
     private static func quoted(_ text: String) -> String {

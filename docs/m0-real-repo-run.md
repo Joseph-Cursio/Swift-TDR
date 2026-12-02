@@ -461,10 +461,17 @@ Found in the v3 reruns (item 2 is fixed by E95, item 3 by E92):
 Recorded in `docs/execution-decisions.md`, not changed:
 
 4. Under the D19 convention fallback, a manifest-excluded non-Swift file under `Sources/<T>` reads
-   production and gets an unlinked hunk (swift-system 367's `CMakeLists.txt`).
+   production and gets an unlinked hunk (swift-system 367's `CMakeLists.txt`). Fixed by E99: such a
+   file now reads other, is listed in the IN-6 warning and has no hunk. Rerun on 367: `CMakeLists.txt`
+   reads other, the warning names it, and the provenance counts 6 production hunks (was 7).
 5. A head that does not build has no finding of its own (custom-dump 166): §7.7 has only B1, for the
    base. The headline, lead and only group cite R01 HARNESS-INCOMPATIBLE; nothing above the arm
-   status says the head does not build.
+   status says the head does not build. Fixed by E100: the headline starts "Head build failed (R11
+   build-failed): Package.swift does not build; no change of outcome is counted" with the deciding
+   diagnostic under it, leaves out the k line, the lead says "head build failed, no change of outcome
+   counted", the rows group by the failed build (rerun on 166: `×107 R11 DNC(target)`,
+   `×2 R00 XFAIL · R11 DNC(target)` and one NOT-RUN row), and the JSON (schema 1.4) has
+   `headline.head_broken` and `lead.head_broken`. Still no rule of its own.
 
 Gaps for the corpus study:
 

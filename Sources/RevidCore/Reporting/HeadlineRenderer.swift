@@ -1,13 +1,15 @@
-/// RP-2 items 1–5 after the findings engine (FI-10, E41, E49): B1, k with its breakdown by
-/// level, the level counts with held, the test-quality block, the run-level findings and TQ-6's
-/// lead line.
+/// RP-2 items 1–5 after the findings engine (FI-10, E41, E49): B1, E100's failed head build, k with
+/// its breakdown by level, the level counts with held, the test-quality block, the run-level findings
+/// and TQ-6's lead line.
 public enum HeadlineRenderer {
-    /// RP-2: the headline lines, B1 first when the base is broken.
+    /// RP-2: the headline lines, B1 first when the base is broken, then the head line when R11's own
+    /// build failed (E100, read from ``FindingsReport/headBroken``).
     public static func lines(_ findings: FindingsReport, baseBroken: String?) -> [String] {
         var lines: [String] = []
         if let baseBroken {
             lines.append("Base broken (B1): \(baseBroken); no change of outcome is counted")
         }
+        lines += headBrokenLines(findings.headBroken)
         if let changed = changedLine(findings) {
             lines.append(changed)
         }
@@ -20,7 +22,16 @@ public enum HeadlineRenderer {
         return lines
     }
 
-    /// FI-10's k with its breakdown by level; `nil` under B1.
+    /// E100: the head line after B1, then the deciding diagnostic indented on a line of its own when
+    /// there is one. RP-2 has no item for it, so it sits after item 1. Nothing when the head built.
+    static func headBrokenLines(_ failure: HeadBuildFailure?) -> [String] {
+        guard let failure else {
+            return []
+        }
+        return [failure.line] + (failure.diagnosticLine.map { ["  \($0)"] } ?? [])
+    }
+
+    /// FI-10's k with its breakdown by level; `nil` under B1 or a failed head build (E100).
     static func changedLine(_ findings: FindingsReport) -> String? {
         guard let changed = findings.changed else {
             return nil

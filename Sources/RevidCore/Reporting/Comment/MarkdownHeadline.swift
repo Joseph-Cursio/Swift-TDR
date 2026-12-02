@@ -1,7 +1,7 @@
 import Foundation
 
-/// RP-2 items 1–5 in the comment (A.2, E56): B1, k in bold, the level counts in capitals, the
-/// test-quality block on one line, the run-level findings and TQ-6's lead line.
+/// RP-2 items 1–5 in the comment (A.2, E56): B1, E100's failed head build, k in bold, the level counts
+/// in capitals, the test-quality block on one line, the run-level findings and TQ-6's lead line.
 enum MarkdownHeadline {
     /// The headline paragraph's lines, joined by hard breaks.
     static func lines(_ findings: FindingsReport, baseBroken: String?) -> [String] {
@@ -9,6 +9,7 @@ enum MarkdownHeadline {
         if let baseBroken {
             lines.append("**Base broken (B1):** \(MarkdownText.code(baseBroken)); no change of outcome is counted")
         }
+        lines += headBrokenLines(findings.headBroken)
         if let changed = HeadlineRenderer.changedLine(findings) {
             lines.append("**\(MarkdownText.prose(changed))**")
         }
@@ -20,6 +21,17 @@ enum MarkdownHeadline {
         }
         lines.append(MarkdownText.prose(leadLine(findings.lead)))
         return MarkdownText.hardBreaks(lines)
+    }
+
+    /// E100's head line: the bold label is built from arm names only; the status detail and the
+    /// diagnostic are repository text, so they reach the comment only as code (NFR-14).
+    static func headBrokenLines(_ failure: HeadBuildFailure?) -> [String] {
+        guard let failure else {
+            return []
+        }
+        let line = "**\(MarkdownText.prose(failure.label)):** \(MarkdownText.code(failure.detail)); "
+            + "no change of outcome is counted"
+        return [line] + (failure.diagnosticLine.map { [MarkdownText.code($0)] } ?? [])
     }
 
     /// `SUSPICIOUS 3 · NOTE 1 · … · HELD 208; whether they execute the change: unknown` (A.2).

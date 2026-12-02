@@ -40,8 +40,9 @@ public struct SwiftPackageLayout: Hashable, Sendable {
             + "and test-support targets (SW-10) are not honoured (D19)"
     }
 
-    /// SwiftPM convention: `Tests/<Target>/` is a test target; `Sources/`, `Source/`, `src/`,
-    /// `srcs/` and `Plugins/` are production.
+    /// SwiftPM convention: `Tests/<Target>/` is a test target; a file under `Sources/`, `Source/`,
+    /// `src/`, `srcs/` or `Plugins/` is production when SwiftPM builds or processes it by its path
+    /// alone (``SwiftPMFileRules``, E99), else `other`.
     public static let conventional = Self(targets: nil, disclosures: [])
 
     /// Provider configuration files (IN-6, CF-1). Matched by file name at any depth,
@@ -154,9 +155,10 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     /// - `Package.swift`, `Package@swift-*.swift`, `Package.resolved` at the root: `manifest`.
     /// - `.swiftlint.yml`, `.swift-format`, `.swiftformat` (any depth), `.swiftprojectlint.yml`,
     ///   `.revid.yml` (root) and anything under `.swiftlint/`: `provider config`.
-    /// - Convention layout: `Sources/**`, `Source/**`, `src/**`, `srcs/**`, `Plugins/**` are
-    ///   `production`; `Tests/<Target>/**.swift` is `test` and any other file under
-    ///   `Tests/<Target>/` is `resource/snapshot` (D10), module `<Target>`.
+    /// - Convention layout: a file under `Sources/**`, `Source/**`, `src/**`, `srcs/**`,
+    ///   `Plugins/**` that SwiftPM builds or processes by its path alone (``SwiftPMFileRules``,
+    ///   E99) is `production`, any other file there `other`; `Tests/<Target>/**.swift` is `test`
+    ///   and any other file under `Tests/<Target>/` is `resource/snapshot` (D10), module `<Target>`.
     /// - Manifest layout (the target with the longest root containing the path): under a test
     ///   target, an excluded path or one under a `resources:` rule is `resource/snapshot` of
     ///   that target (never inventoried), any other `.swift` file is `test` and anything else
@@ -197,8 +199,12 @@ public struct SwiftPackageLayout: Hashable, Sendable {
                 pathClass: .testSupport, module: components[1], dependentTestModules: conventionTestModules
             )
         }
+        // E99: a fallback reads no exclude:, resources: or plugins:, so a file SwiftPM would not
+        // build by its path alone belongs to no target.
         if components.count > 1, Self.conventionalProductionRoots.contains(first) {
-            return SwiftPathClassification(pathClass: .production)
+            return SwiftPathClassification(
+                pathClass: SwiftPMFileRules.isBuilt(components.dropFirst()) ? .production : .other
+            )
         }
         if components.count > 2, first == "Tests" {
             let pathClass: PathClass = last.hasSuffix(".swift") ? .test : .resourceOrSnapshot

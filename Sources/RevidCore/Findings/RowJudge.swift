@@ -43,16 +43,18 @@ public struct RowJudge: Sendable {
         if evaluation.matched.isEmpty, evaluation.stopped.isEmpty, context.baseBroken == nil {
             findings.append(finding(.z01, reason: nil))
         }
-        let primary = PrimarySelector.select(findings, stoppedLevels: evaluation.stopped.map(\.level))
+        let primary = PrimarySelector.select(
+            findings, stoppedLevels: evaluation.stopped.map(\.level), buildFailed: Set(context.headBroken?.arms ?? [])
+        )
         var verdict = RowVerdict(findings: findings, primary: primary, links: links, countsInK: countsInK(row))
         verdict.annotations = annotations(read, countsInK: verdict.countsInK)
         return verdict
     }
 
     /// E41: FI-10's membership after the gate: a differing pair with neither cell
-    /// selection-dependent, and no broken base.
+    /// selection-dependent, no broken base and, since E100, no failed head build.
     public func countsInK(_ row: MatrixRow) -> Bool {
-        guard row.changesOutcome, context.baseBroken == nil else {
+        guard row.changesOutcome, context.baseBroken == nil, context.headBroken == nil else {
             return false
         }
         return MatrixBuilder.differingPairs(row, tier: context.tier).contains { pair in

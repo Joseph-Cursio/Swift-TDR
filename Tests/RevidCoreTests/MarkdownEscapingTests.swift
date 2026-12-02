@@ -20,7 +20,7 @@ struct MarkdownEscapingTests {
         }
     }
 
-    @Test("NFR-14: hostile test names, messages, warnings and B1 reasons stay inside code")
+    @Test("NFR-14: hostile test names, messages, warnings, B1 reasons and E100 head details stay inside code")
     func escaping() throws {
         let hostile = "a|b`c``d<script>x</script> @octocat #1 **bold** [l](u) </details>\n| x |"
         let hunk = Fixture.hunk("Sources/Lib/@octocat <script>|`x`.swift", 1, 2)
@@ -40,13 +40,29 @@ struct MarkdownEscapingTests {
         report.warnings = [hostile, "```\n" + hostile]
         var broken = try ReportFixture.report(rows, context: Fixture.context(baseBroken: hostile))
         broken.warnings = [hostile]
+        // E100: a hostile R11 status detail and diagnostic, with findings and without (MatrixRenderer's
+        // headline lines would reach the comment as prose there).
+        let headArms = HeadFailureFixture.driftArms(
+            detail: hostile,
+            diagnostics: [IssueEvidence(location: IssueLocation(path: hostile, line: 1), message: hostile)]
+        )
+        let head = try ReportFixture.report(
+            [HeadFailureFixture.driftRow("s()")], context: HeadFailureFixture.context(headArms)
+        )
+        var headPlain = head
+        headPlain.findings = nil
+        #expect(MarkdownComment.render(headPlain).contains("**Head build failed (R11 build-failed):** ```a|b`c``d"))
         let summaries = MarkdownCommentTests.summaries(MarkdownComment.render(report))
         let summary = try #require(summaries.first { $0.hasPrefix("U2 ") })
         #expect(summary.contains("<code>LibTests.S/a|b`c``d&lt;script&gt;x&lt;/script&gt; @octocat"))
         let escalated = try #require(report.rows.first { $0.key.name == "n()" }?.verdict?.primaryFinding)
         #expect(escalated.escalation?.contains("@octocat") == true)
         #expect(MarkdownComment.render(report).contains("```HARNESS-INCOMPATIBLE(a\\|b`c``d"))
-        for (name, rendered) in [("hostile", report), ("hostile B1", broken)] {
+        let cases = [
+            ("hostile", report), ("hostile B1", broken), ("hostile head", head),
+            ("hostile head, no findings", headPlain),
+        ]
+        for (name, rendered) in cases {
             let text = MarkdownComment.render(rendered)
             Self.expectWellFormed(text, name)
             for line in Inspect.outsideFences(text) {

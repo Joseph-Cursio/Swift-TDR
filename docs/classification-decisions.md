@@ -12,7 +12,7 @@ made and why. Requirement IDs refer to `docs/TDR PRD v1.0.md`.
 | Body comparison | Structural / assertive / input with direction (CL-3, SW-16, SW-16a) | Harness-literal directions (SW-16b, gated on VA-9) |
 | Silenced | SW-15 markers except property-test ones; "no longer discoverable" (CL-5) | `propertyCheck(count: 0)`, SwiftPropertyLaws `suppressions:` (P1) |
 | Support-affected | Target-level over-approximation (CL-2) from changed paths, non-test code in test files, manifest changes, and SW-10 test-support targets (D19); opt-in `--support-scope callgraph` over the context hash's members (SW-14, `narrowed`; E78, E79 in execution-decisions.md) | The manifest declaration diff (SW-9); IndexStoreDB call graph (P2) |
-| Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
+| Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19); under the convention, a file SwiftPM would not build is other (E99 in execution-decisions.md) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
 | Flags | `location-dependent`, `config-dependent` (syntactic), `randomised-inputs` + parsed `count:`, static case delta (ID-4) | Per-arm evaluated conditions (CL-6, SW-17) |
 | Expectation-rerecorded | — | CL-4 (M3). Snapshot changes read as Support-affected meanwhile |
 | Classifier contradiction | — | CL-8 needs outcomes; lands with execution |
@@ -282,7 +282,8 @@ the highest `Package@swift-<version>.swift` with version ≤ 6.4 when its tools 
 disclosure names the file read. Both revisions' layout disclosures are shown; when they
 differ each is prefixed `base:` / `head:`. Anything not static (variables,
 loops, `sources:`, conditionals in the targets array) falls back to the convention for the
-whole package, with a disclosure; a loop that only changes build settings and a top-level
+whole package, with a disclosure (a file SwiftPM would not build by its path alone reads `other`
+there, E99); a loop that only changes build settings and a top-level
 `package.targets.append` of static target calls are static (E85). The base layout reads base paths; the head layout reads
 head paths; a changed path is classified with the head layout unless it was deleted.
 

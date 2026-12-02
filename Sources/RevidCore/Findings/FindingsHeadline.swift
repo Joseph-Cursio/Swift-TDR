@@ -1,6 +1,11 @@
 /// FI-10 and RP-2 after the findings engine (E41): k and its breakdown by primary level, the
 /// level counts, held (primary U1) and the other neutral rows.
 public struct FindingsHeadline: Hashable, Sendable {
+    /// B1: no change of outcome is counted.
+    public var baseBroken: Bool
+    /// E100: R11's own build failed, so no change of outcome is counted either.
+    public var headBroken: Bool
+    /// `nil` under B1 or a failed head build (E100).
     public var changed: Int?
     public var total: Int
     public var changedByLevel: [LevelCount]
@@ -11,10 +16,12 @@ public struct FindingsHeadline: Hashable, Sendable {
     public var discriminating: Int
     public var s4Excluded: Int
 
-    public init(_ rows: [MatrixRow], baseBroken: Bool, lossy: (String) -> Bool) {
+    public init(_ rows: [MatrixRow], baseBroken: Bool, headBroken: Bool = false, lossy: (String) -> Bool) {
         let verdicts = rows.compactMap(\.verdict)
         let changedRows = verdicts.filter(\.countsInK)
-        changed = baseBroken ? nil : changedRows.count
+        self.baseBroken = baseBroken
+        self.headBroken = headBroken
+        changed = baseBroken || headBroken ? nil : changedRows.count
         total = rows.count
         changedByLevel = LevelCount.counts(changedRows.map(\.level))
         levelCounts = LevelCount.counts(verdicts.map(\.level).filter(\.isFlagged))

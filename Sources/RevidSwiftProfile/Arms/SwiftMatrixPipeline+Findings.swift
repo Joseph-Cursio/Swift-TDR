@@ -11,7 +11,9 @@ extension SwiftMatrixPipeline {
         if linkage.state.isBuilt {
             linkage.diagnostics = SwiftLinkage.diagnosticHunks(diagnosticInputs(report.rows), hunks: linkage.hunks)
         }
-        let context = findingsContext(report, request: request, linkage: linkage, baseBroken: baseBroken)
+        let context = findingsContext(
+            report, request: request, analysis: analysis, linkage: linkage, baseBroken: baseBroken
+        )
         do {
             let outcome = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(report.rows)
             report.rows = outcome.rows
@@ -26,9 +28,13 @@ extension SwiftMatrixPipeline {
     }
 
     /// What the findings engine reads beside the rows, `.revid.yml`'s known-flaky list included
-    /// (CF-2, E60).
+    /// (CF-2, E60), and the head layout's test targets (SW-9, E100).
     static func findingsContext(
-        _ report: MatrixReport, request: MatrixRequest, linkage: LinkageReport, baseBroken: String?
+        _ report: MatrixReport,
+        request: MatrixRequest,
+        analysis: SwiftRevisionAnalysis,
+        linkage: LinkageReport,
+        baseBroken: String?
     ) -> FindingsContext {
         var context = FindingsContext(
             tier: report.tier, arms: report.arms, capabilities: SwiftChannelCapabilities.byFramework(),
@@ -37,6 +43,7 @@ extension SwiftMatrixPipeline {
         context.linkage = linkage
         context.changedPaths = report.changedPaths
         context.knownFlaky = request.config?.knownFlaky ?? []
+        context.headTestModules = analysis.head.package.layout.testModules
         return context
     }
 

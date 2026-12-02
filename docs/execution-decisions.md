@@ -1357,10 +1357,10 @@ before a log is bounded (NO-2's 4 KiB tail): `PackagePaths` carries the run's sc
 a cut never starts inside a per-run path and leaves a fragment no later scrub can match.
 
 Recorded, not changed: under the D19 convention fallback a non-Swift file under `Sources/<T>` (swift-system's
-manifest-excluded `CMakeLists.txt`) is production and gets an unlinked hunk, since a fallback cannot
-read `exclude:`; a head that does not build (R11 build-failed) has no run-level finding of its own,
-since §7.7 has no rule for it (only B1 for the base), so its rows are Indeterminate and the arm status
-says why.
+manifest-excluded `CMakeLists.txt`) was production and got an unlinked hunk, since a fallback cannot
+read `exclude:` (fixed by E99); a head that did not build (R11 build-failed) had no run-level finding of its own,
+since §7.7 has no rule for it (only B1 for the base), so its rows were Indeterminate and only the arm status
+said why (fixed by E100: the headline states it first, and its rows name the failed build).
 
 ## Open defects from the real-repository run
 
@@ -1734,3 +1734,150 @@ targets with such a gated R01 cell, after the hybrid selection lines.
   library's own package name, `PropertyBased`; that declaration's identity and `name:` are both
   names a product may use. A library that provides a `propertyCheck` under another product and
   package is not recognised: D16 still reads its tests as randomised, but the line is not shown.
+
+## Recorded defects from the real-repository run
+
+The two defects E89 recorded and left unchanged (`docs/m0-real-repo-run.md`, items 4 and 5).
+
+### Decisions
+
+**E99. Under the convention, a file SwiftPM would not build is `other` (IN-6, D19, CL-7, WL-4; amends D19
+and D24).** The convention layout (a manifest that is not static, or a revision with no manifest) classed
+every file under `Sources/`, `Source/`, `src/`, `srcs/` and `Plugins/` production, whatever its kind. So
+swift-system #367's `Sources/System/CMakeLists.txt`, which its manifest excludes through a variable
+(`exclude: filesToExclude`), read production and got a hunk with no symbols that no row could link (WL-4,
+E51), while the same file under a static `exclude:` reads `other` (D19). A fallback reads no `exclude:`,
+`resources:` or `plugins:`, so it cannot tell an excluded file from a declared resource or a plugin's
+input. It now classes such a path the way SwiftPM's own file rules would with no declaration
+(`SwiftPMFileRules`: `TargetSourcesBuilder.computeContents` and `FileRuleDescription` for swiftbuild on
+macOS, E26). A path is production when it is:
+- a source (`swift`, `c`, `m`, `mm`, `cc`, `cpp`, `cxx`, `s`, `S`);
+- a header (`h`, `hh`, `hpp`, `h++`, `hp`, `hxx`, `H`, `ipp`, `def`), a `modulemap` or an `apinotes` file;
+- a resource SwiftPM processes without being asked (`nib`, `xib`, `storyboard`, `xcassets`, `xcstrings`,
+  `xcdatamodeld`, `xcdatamodel`, `xcmappingmodel`, `metal`, `xcprivacy`), or any file in a `.lproj`
+  directory;
+- inside a directory with one of those resource extensions (an opaque resource);
+- a textual include, `inc`, `inl`, `tcc` or `tpp` (`.c.inc`, `.cc.inc`): revid's addition beyond
+  SwiftPM's table, which calls them unhandled, because a C-family source compiles them through
+  `#include`.
+
+Anything else there is `other`. The components below the source or `Plugins` directory are read in one
+pass from the top: a component starting with `.`, or one with an ignored extension (`docc`, `xcodeproj`,
+`playground`, `xcworkspace`), makes the path `other`; a directory with a resource extension makes it
+production and ends the walk, so a hidden file inside an opaque resource is part of it. The target
+directory (the first component, when the path has more below it) gets the dot and ignored checks but is
+never opaque, as SwiftPM never treats a target root as opaque. Then the `.lproj` parent, then the
+extension sets. Extensions compare case-sensitively, as SwiftPM's do (`X.SWIFT` is not built).
+Tools-version gates are not applied: an older package's `.xib`, `.lproj` file or opaque directory reads
+as a current one's would. On Linux (SW-26) SwiftBuild ignores `xcprivacy`, so that profile needs the
+triple-dependent rule. A test pins the table, so a SwiftPM change to it is a deliberate edit.
+- *What follows.* Such a path is listed in the IN-6 warning (D18) and has no hunk, because CL-7 diffs
+  production paths only. It still keys the production partition (IN-2, `TreePartition`) and still counts
+  as a possible production change (E47). A fallback PR whose only change under `Sources/` is such a file
+  shows no production hunks and the IN-6 warning, and is still not test-only, so C2, C3 and X2 do not
+  read it as one. C4 is disabled under a head fallback (no module reach). Under a base fallback with a
+  static head, a deleted non-built file no longer adds its convention module to C4's touched set, which
+  SwiftPM agrees with: it was not part of the module.
+- *What does not change.* CF-1's declared support targets keep every file `test-support` (E59), and a
+  declared snapshot glob still applies to an `other` path. `Tests/<Target>/` keeps D10, as D19 already
+  makes a test target's excluded paths its resources. An excluded *Swift* file under the fallback stays
+  production: the fallback cannot read the exclusion, and only non-built extensions are answered by the
+  file rules. A resource a non-static `resources:` declares, or a file a plugin reads, now reads `other`;
+  that is the honest answer when the declaration cannot be read, and the fallback's header line already
+  says path:/exclude: are not honoured. The manifest layout is unchanged: a file under a regular target's
+  root is production unless an `exclude:` covers it (D19), because `resources:` and `plugins:` can put any
+  file in the build (c4-wide-blast-radius's declared `rates.txt` keeps its hunk). The skips that hold
+  whatever is declared (dot components, `xcodeproj`, `playground`, `xcworkspace`, `docc`) are not applied
+  under a static manifest; that is left for a later decision. When C5 is built (M3), its list of changed
+  non-code inputs must read changed `other` and manifest paths, not only production hunks.
+- *The warning in `revid pr` (amends D24).* D24's shortened IN-6 warning applied only to `revid classify`.
+  A fallback PR touching a `.docc` catalog now lists every changed file there, so `revid pr`'s text and
+  its Markdown comment also name the first three paths and count the rest
+  (`ClassificationDisclosures.shownWarning`): `… (N more, listed as other in --format json's
+  changed_paths)`, since `pr` prints no changed-path list. The JSON keeps the whole warning, as D24 does.
+  In the comment the warning stays inside the fenced warnings block (NFR-14). No golden carries an `other`
+  path, so none moves, and the schema is unchanged.
+
+**E100. A head whose own build failed is stated first, and its rows name the failed build (EX-4, EX-13,
+§6.7, FI-1, FI-10, RP-2, TQ-6, E48, RP-5; amends E37, E41, E52 and E53).** swift-custom-dump #166's head
+`Package.swift` declares tools version 6.1 and calls `.treatAllWarnings(as: .error)` (line 56) inside
+`#if compiler(>=6.4)`. That API needs PackageDescription 6.2 (`@available(_PackageDescription 6.2)` in
+the 6.4 toolchain's manifest API), so under the 6.4 compiler the manifest does not compile, while an
+older compiler skips the line. R11 was `build-failed` ("Package.swift does not build") and its 110 cells
+read DNC(target), but nothing above the provenance said so: `run_findings` was empty, the headline read
+"0 of 110 tests change outcome between old and new code." and "110 indeterminate", the lead read "no
+discriminating or flipped tests", and the one NZ-1 group was keyed on R01's HARNESS-INCOMPATIBLE text,
+because E37 ranks H1 before the `gate` finding that named R11. §7.7 has no rule for this (B1 is EX-13's
+broken base, defined on R00, and the table is closed data, FI-5, NZ-4), so the head's failure is a
+headline statement, not a finding.
+- *The line.* `HeadBuildFailure` (RevidCore) holds R11's status detail, its deciding diagnostic and the
+  build-failed arms on head code (R10 too when it was blocked, sharing R11's workspace). It exists only
+  when R11 is `build-failed`: a hybrid whose own whole build fails stays HARNESS-INCOMPATIBLE (EX-3) and
+  H1 names it in each row, and R00 is B1's. The headline prints it after B1 and before everything else,
+  worded from the status, then the diagnostic indented on a line of its own when there is one:
+  `Head build failed (R11 build-failed): Package.swift does not build; no change of outcome is counted`
+  and `  Package.swift:56:8: 'treatAllWarnings(as:_:)' is unavailable`; with R10 blocked the arms read
+  `(R10, R11 build-failed)`. The line does not say the PR broke the build: `build-failed` also records a
+  failure that depends on the toolchain (as here), a first build the watchdog stopped ("the build showed
+  no progress for N s and was stopped", no diagnostic, so the line stands alone) and a failed dependency
+  resolution (unlocated errors, after which every test target is given up and the arm reads "the
+  workspace did not build after repair"). It reports the status detail, nothing more. The comment
+  prints a bold label built from arm names only, then the detail and the diagnostic as code, never as
+  prose (NFR-14), on the findings path and on the path without findings alike. The provenance's arm line
+  and diagnostics are unchanged, and the log stays on the arm (E93). The findings path reads the failure
+  from `FindingsReport.headBroken`, beside `changed`; `MatrixHeadline.headBroken` serves the report
+  without findings.
+- *The deciding diagnostic.* The profile marks it: where repair records the first located error outside
+  the repair scope as the failure ("<path> does not build"), `BuildDiagnostics` puts that error first, so
+  RevidCore takes entry 0 and stays language-neutral. Before, an excludable test-file error the log
+  printed first stood under a detail naming a production file, and with more than ten errors before it
+  the deciding one was cut.
+- *No k (amends E41; departs from FI-10 and RP-2 item 2).* Every FI-10 pair's new-code cell is R10 or R11,
+  and with R11 build-failed both are gated (R10 is blocked, HARNESS-INCOMPATIBLE or outside the tier), so
+  no row counts in k: `RowJudge.countsInK` requires no failed head build, as it requires no B1, which also
+  holds if a later profile ran R10 beside a failed R11. `changed` is absent and the k line is left out
+  rather than reading a vacuous "0 of n"; the head line says why. EX-5's repeat requests are suppressed
+  too, as under B1: no new-code cell can be compared.
+- *The lead (amends E52).* TQ-6's lead names the condition:
+  `lead: head build failed, no change of outcome counted: hunk view first` (in the comment
+  `Lead: head build failed, …`). B1's reason wins when both apply. The view is the hunk view, since
+  nothing discriminates and k is not counted.
+- *Which cause names the row (amends E37; departs from FI-1).* Among B1, H1 and the gate at one level, a
+  `gate` finding with an evidence cell of an arm in `HeadBuildFailure.arms` now comes after B1 and before
+  H1, so the row names the failed build rather than a harness limit beside it. The set is that failure's
+  arms only, never every `build-failed` arm: R10 `build-failed` beside an R11 that ran keeps E37's order.
+  `gate` is not a §7.7 rule, so this departs from FI-1's lowest rule ID in favour of §6.7's reason naming
+  the cell. No reason text changes: the gate reason still lists every blocking cell in arm order (§6.7,
+  E37), and every finding is still recorded. NZ-1 groups on the primary's key (E48: a reason key, which
+  outranks a Support-affected row's support-file key), so #166's rows group by the failed build: the rerun
+  shows `×107 R11 DNC(target)`, `×2 R00 XFAIL · R11 DNC(target)` (the reason names each blocking cell)
+  and one row whose R00 is NOT-RUN. At tier 2 without drift, an Unchanged or New row reads `R11 DNC(target)`, a
+  Support-affected row `R10 DNC(target) · R11 DNC(target)` and a Dropped row `R10 DNC(target)`; at tier 0 a
+  Support-affected row reads `R01 not run (tier 0) · R10 not run (tier 0) · R11 DNC(target)` and a New row
+  `R01 not run (tier 0) · R11 DNC(target)`; at tier 1 a Support-affected row reads
+  `R10 not run (tier 1) · R11 DNC(target)`. Without such an arm the order is E37's, so the rule
+  enumeration and the planted fixtures (none has a head that does not build) are unchanged; the generated
+  Evaluation text in `docs/rules.md` gains one clause.
+- *Deleted test targets.* `FindingsReport.removedTargetRows` counted every dropped or silenced row whose
+  R10 cell is HARNESS-INCOMPATIBLE, so a package-level drift (every hybrid cell HARNESS-INCOMPATIBLE, as in
+  #166) printed "deleted test targets: their N dropped test(s) …" though no target was deleted. It now
+  counts such a row only when its test target is gone at head: the head's layout declares no test module
+  of that name (`FindingsContext.headTestModules`, the profile's head test targets as plain names) and no
+  row of the module has a head key. A target the head still declares with every test of it removed (a
+  helper file left behind) is not deleted, so its dropped rows are not counted. A profile that does not
+  supply the head's test modules falls back to the head's rows alone.
+- *RP-5 (amends E53).* Schema 1.4 adds `headline.head_broken` (optional, the status detail) and
+  `lead.head_broken` (a boolean). `headline.changed` is now absent under B1 or a failed head build: two
+  causes where 1.0–1.3 described one, a change of meaning that E53's list of breaking changes does not
+  cover. The schema's description says so, and a consumer reads `base_broken` and `head_broken` rather
+  than inferring either from the absence. A lead stored before 1.4 decodes with `head_broken` false.
+- *What does not change.* The exit status stays 0 (RP-8). R11 INFRA (exit 3, a partial run) and R00 INFRA
+  keep their current k. A head whose test targets are all given up while its production builds (R11 ran,
+  every target DNC(target)) does not trigger the line, unlike B1, which fires on any base repair. classify
+  has no arms, so it has no such line.
+- *Departures and questions for the PRD.* RP-2 has no headline item for a head that does not build; the
+  line sits after item 1. FI-10 and RP-2 item 2's k line is left out when the head build failed: should
+  the PRD say so, as EX-13 does for B1? TQ-6's lead gains a second stated condition beside E52's B1.
+  FI-1: should it say which cause names an Indeterminate row when several block it? Should §7.7 gain a
+  run-level "broken head" rule beside B1? It would need a level and an SM-1 bar, so it is left to the
+  PRD.

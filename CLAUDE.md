@@ -73,7 +73,8 @@ an exact `Package@swift-6.4.0/6.4/6.swift`, else the highest `Package@swift-<ver
 `Package.swift`'s supported tools version is at least its, read by `ManifestToolsVersion`, E84) that
 never runs it (D19, NFR-8); a settings-only `for target in package.targets` loop and a
 top-level `package.targets.append` stay static (`SettingsLoop`, E85); any other
-non-static manifest falls back to the SwiftPM convention with a header disclosure, and
+non-static manifest falls back to the SwiftPM convention with a header disclosure (where a file
+SwiftPM would not build by its path is `other`, `SwiftPMFileRules`, E99), and
 `SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
 `GitRepository.tree(at:under:)` expands directory links (D20) and spells non-UTF-8 paths with
@@ -131,8 +132,11 @@ reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks aft
 runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
 `FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and
 `HunkViewRenderer` (E51); TQ-6's `LeadOrder` (E52) lives in `FindingsReport.lead` and decides whether
-the table or the hunk view prints first. `--format json` writes `PRReportDocument` (E53, RP-5): a
-snake_case wire model with `schema_version` (1.3: E93's `build_log`, E94's `timing`), separate from the internal Codable types. Its schema is
+the table or the hunk view prints first. A head whose own build failed (R11 build-failed) is `HeadBuildFailure`
+(E100, `FindingsReport.headBroken`; `MatrixHeadline.headBroken` without findings): the head line after B1, no k,
+the lead says why, and a gate naming its arms outranks H1. `--format json` writes `PRReportDocument` (E53, RP-5): a
+snake_case wire model with `schema_version` (1.4: E93's `build_log`, E94's `timing`, E100's `head_broken`), separate
+from the internal Codable types. Its schema is
 built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked
 in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files
 regenerated. `docs/conformance/ledger-pr42-m1.json` is Appendix A's document (E55). `LedgerGoldenTests` holds Appendix A's

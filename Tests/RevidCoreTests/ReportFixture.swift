@@ -16,7 +16,7 @@ enum ReportFixture {
             header: header, tier: context.tier,
             headline: MatrixHeadline(
                 baseBroken: context.baseBroken, changed: outcome.report.changed, total: rows.count,
-                held: outcome.report.held
+                held: outcome.report.held, headBroken: context.headBroken
             ),
             rows: outcome.rows.sorted { $0.key < $1.key }, arms: context.arms,
             repetition: RepetitionProtocol(runs: 3, repeatedRows: 1),

@@ -95,20 +95,27 @@ public struct MatrixBuilder: Sendable {
         }
     }
 
-    /// RP-2 items 1, 2 and 4.
+    /// RP-2 items 1, 2 and 4; E100's head line.
     public func headline(_ rows: [MatrixRow]) -> MatrixHeadline {
         let broken = baseBroken(rows)
+        let headBroken = headBuildFailure
         let held = rows.filter { row in
             [.unchanged, .supportAffected].contains(row.changeClass)
                 && row.outcome(.r00)?.ruleSymbol == "P" && row.outcome(.r11)?.ruleSymbol == "P"
         }
         return MatrixHeadline(
             baseBroken: broken,
-            changed: broken == nil ? rows.count(where: \.changesOutcome) : nil,
+            changed: broken == nil && headBroken == nil ? rows.count(where: \.changesOutcome) : nil,
             total: rows.count,
             held: held.count,
-            heldPassedOrSkipped: held.count { lossyFrameworks.contains($0.framework) }
+            heldPassedOrSkipped: held.count { lossyFrameworks.contains($0.framework) },
+            headBroken: headBroken
         )
+    }
+
+    /// E100: R11's own build failed, read from the arms.
+    public var headBuildFailure: HeadBuildFailure? {
+        HeadBuildFailure(arms.values.sorted { $0.arm < $1.arm })
     }
 
     /// EX-13: the base build failed or needed compile repair, or more than
@@ -140,9 +147,10 @@ public struct MatrixBuilder: Sendable {
 
     /// EX-5: the cells to rerun. (a) Both cells of every FI-10 pair that differs. (b) Where a
     /// behavioural hybrid cell sits with a behavioural red meaningful cell, the hybrid cells
-    /// and their EX-6 partners. P→P on both sides is never rerun; nothing is under B1.
+    /// and their EX-6 partners. P→P on both sides is never rerun; nothing is under B1, or when the
+    /// head build failed (E100): no new-code cell can be compared then.
     public func repeatRequests(_ rows: [MatrixRow]) -> [RepeatRequest] {
-        guard baseBroken(rows) == nil else {
+        guard baseBroken(rows) == nil, headBuildFailure == nil else {
             return []
         }
         return rows.compactMap { row in

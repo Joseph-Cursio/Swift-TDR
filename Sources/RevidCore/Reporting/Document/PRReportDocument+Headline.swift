@@ -1,9 +1,12 @@
 public extension PRReportDocument {
-    /// RP-2 and FI-10: B1, k with its breakdown by level, n, the level counts and held.
+    /// RP-2 and FI-10: B1, E100's failed head build, k with its breakdown by level, n, the level counts
+    /// and held.
     struct Headline: Hashable, Sendable, Encodable {
         /// B1: why the base is broken; absent otherwise.
         public var baseBroken: String?
-        /// FI-10's k after the gate (E41); absent under B1.
+        /// E100 (1.4): R11's own build failed: its status detail; absent otherwise.
+        public var headBroken: String?
+        /// FI-10's k after the gate (E41); absent under B1 or when the head build failed (E100).
         public var changed: Int?
         public var total: Int
         public var changedByLevel: [LevelCount]
@@ -21,6 +24,7 @@ public extension PRReportDocument {
         init(_ report: MatrixReport) {
             baseBroken = report.headline.baseBroken
             guard let findings = report.findings else {
+                headBroken = report.headline.headBroken?.detail
                 changed = report.headline.changed
                 total = report.headline.total
                 changedByLevel = []
@@ -33,6 +37,7 @@ public extension PRReportDocument {
                 removedTargetRows = 0
                 return
             }
+            headBroken = findings.headBroken?.detail
             changed = findings.changed
             total = findings.total
             changedByLevel = findings.changedByLevel

@@ -18,6 +18,15 @@ public enum Schema {
         "type": .array([.string("integer"), .string("null")]), "minimum": .integer(0),
     ])
 
+    /// `schema` with a `description` annotation, for a property whose meaning needs stating.
+    public static func described(_ schema: JSONValue, _ description: String) -> JSONValue {
+        guard case .object(var members) = schema else {
+            return schema
+        }
+        members["description"] = .string(description)
+        return .object(members)
+    }
+
     /// A closed object with `properties`.
     public static func object(_ description: String, _ properties: [String: SchemaProperty]) -> JSONValue {
         .object([

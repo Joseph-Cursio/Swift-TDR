@@ -118,17 +118,44 @@ public enum ClassificationDisclosures {
         changedPaths.filter { $0.pathClass == .other }.map(\.path).sorted()
     }
 
+    /// D24: where `revid classify`'s text report lists the paths a shortened IN-6 warning counts.
+    public static let listedUnderChangedPaths = "listed as other under Changed paths"
+
+    /// E99: where `revid pr`'s text report and Markdown comment send the reader for the paths a
+    /// shortened IN-6 warning counts: only the JSON document lists the changed paths.
+    public static let listedInJSON = "listed as other in --format json's changed_paths"
+
+    /// The number of paths a shortened IN-6 warning names (D24, E99).
+    public static let shownUnclassifiedPaths = 3
+
     /// IN-6, D18, D24: `N changed path(s) not classified (IN-6): a, b, …`. With `shownPaths`, only
-    /// that many paths are named and the rest are counted; the text report uses 3, while
-    /// ``ClassificationResult/warnings`` (and so the JSON) keeps the full list.
-    public static func unclassifiedWarning(_ paths: [String], shownPaths: Int? = nil) -> String {
+    /// that many paths are named and the rest are counted, with `whereListed` saying where they
+    /// are; the text reports use 3, while ``ClassificationResult/warnings`` (and so the JSON) keeps
+    /// the full list.
+    public static func unclassifiedWarning(
+        _ paths: [String],
+        shownPaths: Int? = nil,
+        whereListed: String = listedUnderChangedPaths
+    ) -> String {
         let prefix = "\(paths.count) changed path(s) not classified (IN-6): "
         guard let shownPaths, paths.count > shownPaths else {
             return prefix + paths.joined(separator: ", ")
         }
         let rest = paths.count - shownPaths
         return prefix + paths.prefix(shownPaths).joined(separator: ", ")
-            + ", … (\(rest) more, listed as other under Changed paths)"
+            + ", … (\(rest) more, \(whereListed))"
+    }
+
+    /// D24, E99: `warning` as a text report or the Markdown comment prints it. The IN-6 warning, when
+    /// it is the one built from `changedPaths`' `other` paths, names only the first three, the rest
+    /// counted with `whereListed`; every other warning is printed whole. The JSON keeps every
+    /// warning whole.
+    public static func shownWarning(_ warning: String, changedPaths: [ChangedPath], whereListed: String) -> String {
+        let unclassified = unclassifiedPaths(in: changedPaths)
+        guard !unclassified.isEmpty, warning == unclassifiedWarning(unclassified) else {
+            return warning
+        }
+        return unclassifiedWarning(unclassified, shownPaths: shownUnclassifiedPaths, whereListed: whereListed)
     }
 
     /// IN-1, D24: warnings about the revision selection itself: base and head being the same

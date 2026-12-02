@@ -12,12 +12,16 @@ public enum MarkdownComment {
             blocks.append(MarkdownHeadline.lines(findings, baseBroken: report.headline.baseBroken))
             blocks += findingsBlocks(report, findings: findings)
         } else {
-            let headline = MatrixRenderer.headline(report.headline).map(MarkdownText.prose)
+            // E100: the head line's detail and diagnostic are repository text, so they bypass prose (NFR-14).
+            let headline = MatrixRenderer.baseBrokenLines(report.headline).map(MarkdownText.prose)
+                + MarkdownHeadline.headBrokenLines(report.headline.headBroken)
+                + MatrixRenderer.countLines(report.headline).map(MarkdownText.prose)
             blocks.append(MarkdownText.hardBreaks(headline))
         }
         if !report.warnings.isEmpty {
             blocks.append(["**Warnings**"])
-            blocks.append(MarkdownText.fenced(report.warnings))
+            // D24, E99: the IN-6 warning shortened as in the terminal; the paths stay in code (NFR-14).
+            blocks.append(MarkdownText.fenced(MatrixRenderer.shownWarnings(report)))
         }
         blocks += MarkdownProvenance.blocks(report)
         // NFR-1 (E94): the timing block comes last, so everything above it is byte-identical across runs.

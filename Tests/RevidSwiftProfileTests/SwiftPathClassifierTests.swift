@@ -1,5 +1,5 @@
 import RevidCore
-import RevidSwiftProfile
+@testable import RevidSwiftProfile
 import Testing
 
 @Suite("IN-6: Swift path classes by SwiftPM convention")
@@ -47,7 +47,7 @@ struct SwiftPathClassifierTests {
 
     @Test("Root-only provider files elsewhere are not provider config", arguments: [
         ("Docs/.revid.yml", PathClass.other),
-        ("Sources/Lib/.swiftprojectlint.yml", PathClass.production),
+        ("Sources/Lib/.swiftprojectlint.yml", PathClass.other),
         (".swiftlint", PathClass.other),
         ("Docs/.swiftlint/rules.yml", PathClass.other),
     ])
@@ -58,8 +58,6 @@ struct SwiftPathClassifierTests {
     @Test("Sources and Plugins are production, with no module", arguments: [
         "Sources/Lib/Lib.swift",
         "Sources/Lib/Nested/Deep/Helper.swift",
-        "Sources/Lib/Resources/data.json",
-        "Sources/README.md",
         "Plugins/Gen/Plugin.swift",
         "./Sources/Lib/Lib.swift",
     ])
@@ -67,6 +65,113 @@ struct SwiftPathClassifierTests {
         let classified = SwiftPathClassifier.classify(path)
         #expect(classified.pathClass == .production)
         #expect(classified.module == nil)
+    }
+
+    @Test("E99: files SwiftPM builds by their path stay production under the convention", arguments: [
+        "Sources/CSystem/shims.c",
+        "Sources/CSystem/include/CSystem.h",
+        "Sources/CSystem/include/module.modulemap",
+        "Sources/CSystem/include/CSystem.apinotes",
+        "Sources/Lib/asm.S",
+        "Sources/Lib/asm.s",
+        "Sources/Lib/Bridge.mm",
+        "Sources/Lib/Bridge.m",
+        "Sources/Lib/x.cpp",
+        "Sources/Lib/x.cc",
+        "Sources/Lib/x.cxx",
+        "Sources/Lib/include/x.hpp",
+        "Sources/Lib/include/x.hh",
+        "Sources/Lib/include/x.h++",
+        "Sources/Lib/include/x.hp",
+        "Sources/Lib/include/x.hxx",
+        "Sources/Lib/include/x.H",
+        "Sources/Lib/include/x.ipp",
+        "Sources/Lib/include/x.def",
+        "Sources/Lib/Media.xcassets/AppIcon.appiconset/Contents.json",
+        "Sources/Lib/Media.xcassets/.x/Contents.json",
+        "Sources/Lib/Model.xcdatamodeld/.keep",
+        "Sources/Lib/en.lproj/Localizable.strings",
+        "Sources/Lib/Model.xcdatamodeld/Model.xcdatamodel/contents",
+        "Sources/Lib/Mapping.xcmappingmodel/xcmapping.xml",
+        "Sources/Lib/PrivacyInfo.xcprivacy",
+        "Sources/Lib/Shaders.metal",
+        "Sources/Lib/Main.storyboard",
+        "Sources/Lib/View.xib",
+        "Sources/Lib/View.nib",
+        "Sources/Lib/Localizable.xcstrings",
+        "Sources/Lib/Package.swift",
+        "Sources/main.swift",
+        "Plugins/Gen/Plugin.swift",
+    ])
+    func builtByPath(path: String) {
+        let classified = SwiftPathClassifier.classify(path)
+        #expect(classified.pathClass == .production)
+        #expect(classified.module == nil)
+    }
+
+    @Test("E99: revid also builds C-family textual includes, which SwiftPM calls unhandled", arguments: [
+        "Sources/CCrypto/crypto/fipsmodule/bn.c.inc",
+        "Sources/CCrypto/crypto/table.cc.inc",
+        "Sources/CxxLib/include/Vector.inl",
+        "Sources/CxxLib/include/Vector.tcc",
+        "Sources/CxxLib/include/Vector.tpp",
+    ])
+    func textualIncludes(path: String) {
+        #expect(SwiftPathClassifier.classify(path).pathClass == .production)
+    }
+
+    @Test("E99: files SwiftPM would not build read other under the convention", arguments: [
+        "Sources/System/CMakeLists.txt",
+        "Sources/CMakeLists.txt",
+        "Sources/README.md",
+        "Sources/.gitkeep",
+        "Sources/Lib/Resources/data.json",
+        "Sources/Lib/Lib.docc/Lib.md",
+        "Sources/Lib/Lib.docc/Resources/image.png",
+        "Sources/Lib/Lib.docc/Resources/Tutorial.swift",
+        "Sources/Lib/.gitkeep",
+        "Sources/Lib/.hidden/A.swift",
+        "Sources/.Hidden/A.swift",
+        "Sources/Lib/Foo.swift.gyb",
+        "Sources/Lib/Demo.playground/Contents.swift",
+        "Sources/Lib/App.xcodeproj/project.pbxproj",
+        "Sources/Lib/App.xcworkspace/contents.xcworkspacedata",
+        "Sources/Lib.docc/Lib.md",
+        "Sources/Lib/Info.plist",
+        "Sources/Lib/X.SWIFT",
+        "Sources/Lib/x.C",
+        "Sources/Lib/Makefile",
+        "Plugins/Gen/README.md",
+        "src/Foo/notes.txt",
+    ])
+    func notBuiltByPath(path: String) {
+        let classified = SwiftPathClassifier.classify(path)
+        #expect(classified.pathClass == .other)
+        #expect(classified.module == nil)
+    }
+
+    @Test("E99: the target directory itself is never an opaque resource, as in SwiftPM")
+    func targetRootNotOpaque() {
+        // A target named like a resource directory: its files go through the file rules.
+        #expect(SwiftPathClassifier.classify("Sources/Lib.xcassets/Lib.swift").pathClass == .production)
+        #expect(SwiftPathClassifier.classify("Sources/Lib.xcassets/notes.txt").pathClass == .other)
+        // Below the target directory, the same name is an opaque resource.
+        #expect(SwiftPathClassifier.classify("Sources/Lib/Art.xcassets/notes.txt").pathClass == .production)
+    }
+
+    @Test("E99: the file-rule table is pinned, so a SwiftPM drift is a deliberate edit")
+    func pinnedTable() {
+        #expect(SwiftPMFileRules.sourceExtensions == ["swift", "c", "m", "mm", "cc", "cpp", "cxx", "s", "S"])
+        #expect(SwiftPMFileRules.headerExtensions == [
+            "h", "hh", "hpp", "h++", "hp", "hxx", "H", "ipp", "def", "modulemap", "apinotes",
+        ])
+        #expect(SwiftPMFileRules.resourceExtensions == [
+            "nib", "xib", "storyboard", "xcassets", "xcstrings", "xcdatamodeld", "xcdatamodel", "xcmappingmodel",
+            "metal", "xcprivacy",
+        ])
+        #expect(SwiftPMFileRules.textualIncludeExtensions == ["inc", "inl", "tcc", "tpp"])
+        #expect(SwiftPMFileRules.ignoredExtensions == ["xcodeproj", "playground", "xcworkspace", "docc"])
+        #expect(SwiftPMFileRules.localizationExtension == "lproj")
     }
 
     @Test("SwiftPM's other predefined source directories are production too (finding 19)", arguments: [

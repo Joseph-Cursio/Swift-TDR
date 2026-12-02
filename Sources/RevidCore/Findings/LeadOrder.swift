@@ -1,7 +1,12 @@
 /// TQ-6 (E52): the per-test table leads only when a new or modified test discriminates (TQ-1's
 /// discriminate bucket: N1, M3, M5, M10) or a row counts in FI-10's k; otherwise the hunk view
-/// leads. Either way the report states the condition that decided it.
+/// leads. Either way the report states the condition that decided it: B1, or since E100 a failed head
+/// build, when no change of outcome is counted.
 public struct LeadOrder: Hashable, Sendable, Codable {
+    private enum CodingKeys: String, CodingKey {
+        case view, discriminating, discriminatingRules, flipped, flippedRules, baseBroken, headBroken
+    }
+
     public var view: LeadView
     /// New or modified rows in TQ-1's discriminate bucket.
     public var discriminating: Int
@@ -14,9 +19,11 @@ public struct LeadOrder: Hashable, Sendable, Codable {
     public var flippedRules: [RuleID]
     /// B1: no change of outcome is counted.
     public var baseBroken: Bool
+    /// E100: R11's own build failed, so no change of outcome is counted.
+    public var headBroken: Bool
 
     /// TQ-6 over `rows` after the findings engine.
-    public init(rows: [MatrixRow], baseBroken: Bool) {
+    public init(rows: [MatrixRow], baseBroken: Bool, headBroken: Bool = false) {
         let ordered = rows.sorted(by: FindingTableRenderer.precedes)
         var discriminatingRows: [(MatrixRow, RuleID)] = []
         var flippedRows: [(MatrixRow, RuleID)] = []
@@ -35,15 +42,26 @@ public struct LeadOrder: Hashable, Sendable, Codable {
         flipped = flippedRows.count
         flippedRules = Self.distinct(flippedRows.map(\.1))
         self.baseBroken = baseBroken
+        self.headBroken = headBroken
         view = discriminating + flipped > 0 ? .table : .hunks
+    }
+
+    /// E100: a lead stored before `headBroken` existed reads `false`.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        view = try container.decode(LeadView.self, forKey: .view)
+        discriminating = try container.decode(Int.self, forKey: .discriminating)
+        discriminatingRules = try container.decode([RuleID].self, forKey: .discriminatingRules)
+        flipped = try container.decode(Int.self, forKey: .flipped)
+        flippedRules = try container.decode([RuleID].self, forKey: .flippedRules)
+        baseBroken = try container.decode(Bool.self, forKey: .baseBroken)
+        headBroken = try container.decodeIfPresent(Bool.self, forKey: .headBroken) ?? false
     }
 
     /// TQ-6's line: `lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first`.
     public var line: String {
         guard view == .table else {
-            let reason = baseBroken
-                ? "base broken (B1), no change of outcome counted" : "no discriminating or flipped tests"
-            return "lead: \(reason): hunk view first"
+            return "lead: \(hunksReason): hunk view first"
         }
         var parts: [String] = []
         if discriminating > 0 {
@@ -54,6 +72,17 @@ public struct LeadOrder: Hashable, Sendable, Codable {
             parts.append("\(flipped) flipped (\(Self.list(flippedRules)))")
         }
         return "lead: " + parts.joined(separator: " · ") + ": per-test table first"
+    }
+
+    /// Why the hunk view leads: B1's reason wins, then E100's failed head build.
+    private var hunksReason: String {
+        if baseBroken {
+            return "base broken (B1), no change of outcome counted"
+        }
+        if headBroken {
+            return "head build failed, no change of outcome counted"
+        }
+        return "no discriminating or flipped tests"
     }
 
     /// TQ-1's bucketed rule when a new or modified `row` lands in the discriminate bucket.
