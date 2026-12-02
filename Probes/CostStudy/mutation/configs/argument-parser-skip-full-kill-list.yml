@@ -1,0 +1,9 @@
+# argument-parser-skip.yml with stopAtFirstFailure off (see full-kill-list.yml).
+executable: /usr/bin/swift
+arguments:
+- test
+- --skip
+- GenerateManualTests
+- --skip
+- GenerateDoccReferenceTests
+stopAtFirstFailure: false

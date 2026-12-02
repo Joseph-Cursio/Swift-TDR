@@ -1,0 +1,4 @@
+error: 2 unexpected arguments: '-AppleLocale', 'en_US_POSIX'
+Usage: swift test <options> <subcommand>
+  See 'test -help' for more information.
+exit 64

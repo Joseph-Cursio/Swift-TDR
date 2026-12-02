@@ -1,0 +1,42 @@
+label=run3-watchdog60-kept base=611be69dec16dd9d9dcf12ccd6247e53ab60be2c head=0c46cf2384bdefdb2a8494c3f54cf97a2d899f03 args=--watchdog 60 --keep-workspaces
+before: 12:01  up 15 days, 20:16, 1 user, load averages: 2.50 2.86 2.88
+after: 12:07  up 15 days, 20:22, 1 user, load averages: 2.09 2.26 2.57
+exit=0 wall_s=365
+schema_version 1.4
+headline: {"changed": 2, "changed_by_level": [{"count": 1, "level": "note"}, {"count": 1, "level": "expected"}], "discriminating": 1, "held": 1, "held_passed_or_skipped": 0, "level_counts": [{"count": 1, "level": "note"}, {"count": 1, "level": "expected"}], "other_neutral": 0, "removed_target_rows": 0, "s4_excluded": 0, "total": 3}
+
+row ShopTests/parcelsOfCartsFitTheLimit(): class new, primary N1, level expected, repeated True, flags ['randomised-inputs']
+  R00: — (ABSENT) run full issues 0
+  R01: FAIL@A (FAIL) run full issues 2 {"site": "assertion"}
+  R10: — (ABSENT) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding N1 expected: Demonstrates change
+
+row ShopTests/parcelsOfItemsFitTheLimit(): class new, primary N1i, level note, repeated True, flags ['randomised-inputs']
+  R00: — (ABSENT) run full issues 0
+  R01: TIMEOUT (TIMEOUT) run full issues 1
+  R10: — (ABSENT) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding N1i note: Fails on old code for an incidental reason
+
+row ShopTests/totalIsNonNegative(): class support-affected, primary U1, level neutral, repeated False, flags ['randomised-inputs']
+  R00: PASS (PASS) run selection issues 0
+  R01: PASS (PASS) run full issues 0
+  R10: PASS (PASS) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding U1 neutral: Held
+
+arm R00: status ran, isolated reruns 0, warnings []
+arm R01: status ran, isolated reruns 1, warnings []
+arm R10: status ran, isolated reruns 0, warnings []
+arm R11: status ran, isolated reruns 0, warnings []
+header.disclosures: property-test seeds cannot be pinned without a source edit (§12.6, OQ-19): an outcome difference on a randomised row may come from redrawn inputs, not the code
+config repeat: ['3'] (profile default)
+config watchdog: ['60'] (command line (--watchdog))
+
+timing (s):
+  R00: total 20.1, build 12.9, tests 1.9, selection tests 2.6, reruns 0.0 x0, repeats 0.0 x0
+  R01: total 302.5, build 2.5, tests 74.0, selection tests 0.0, reruns 62.6 x1, repeats 160.7 x4
+  R10: total 4.3, build 2.1, tests 1.7, selection tests 0.0, reruns 0.0 x0, repeats 0.0 x0
+  R11: total 33.9, build 11.2, tests 3.2, selection tests 3.7, reruns 0.0 x0, repeats 13.3 x4
+  {"classification_seconds": 0.407, "findings_seconds": 1.316, "head_build_test_seconds": 14.427, "multiplier": 25.18, "total_seconds": 363.253}

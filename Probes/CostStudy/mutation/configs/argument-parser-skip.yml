@@ -1,0 +1,10 @@
+# swift-argument-parser at f29e03f (PR 961): 22 tests in GenerateManualTests and
+# GenerateDoccReferenceTests fail at the head under plain `swift test` (they read plugin executables
+# a plain build does not make), so SwiftMutator's baseline fails (exit 3). This skips them.
+executable: /usr/bin/swift
+arguments:
+- test
+- --skip
+- GenerateManualTests
+- --skip
+- GenerateDoccReferenceTests

@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <testsuites>
-<testsuite name="TestResults" errors="0" tests="12" failures="7" time="2.6509471230000003">
-<testcase classname="XCTestProbeTests.XCTestProbes" name="testFails" time="0.183692375">
+<testsuite name="TestResults" errors="0" tests="12" failures="7" time="3.166224836">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testThrows" time="0.296126708">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestProbes" name="testThrows" time="0.18357425">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testSkips" time="0.296181375">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testObjectiveCException" time="0.2963635">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestProbes" name="testPasses" time="0.18366075">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testExpectedFailure" time="0.296275334">
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestProbes" name="testSkips" time="0.183616791">
-</testcase>
-<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testStrictWithoutReason" time="0.311593792">
+<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testStrictWithoutReason" time="0.296329292">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testObjectiveCException" time="0.31156425">
+<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testMultiLineMessage" time="0.296371334">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestProbes" name="testExpectedFailure" time="0.31158375">
-</testcase>
-<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testMultiLineMessage" time="0.311628541">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testFails" time="0.296231959">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="XCTestProbeTests.(unknown context at $1039650f0).XCTestPrivateProbes" name="testInPrivateClass" time="0.167498291">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testPasses" time="0.296192917">
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestMoreProbes.Nested" name="testInNestedClass" time="0.167436875">
+<testcase classname="XCTestProbeTests.XCTestMoreProbes.Nested" name="testInNestedClass" time="0.187632458">
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestSetupProbes" name="testAfterFailingSetUp" time="0.167551791">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testUnmatchedStrictExpectedFailure" time="0.187666667">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="XCTestProbeTests.XCTestProbes" name="testUnmatchedStrictExpectedFailure" time="0.167545667">
+<testcase classname="XCTestProbeTests.(unknown context at $1059c10f0).XCTestPrivateProbes" name="testInPrivateClass" time="0.210422375">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestSetupProbes" name="testAfterFailingSetUp" time="0.210430917">
 <failure message="failure"></failure>
 </testcase>
 </testsuite>

@@ -1,0 +1,106 @@
+{
+  "arguments" : [
+    "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper",
+    "--test-bundle-path",
+    "<work>/.build/out/Products/Debug/SwiftTestingEnvTests.xctest/Contents/MacOS/SwiftTestingEnvTests",
+    "--skip-build",
+    "--build-system",
+    "swiftbuild",
+    "--disable-xctest",
+    "<work>/.build/out/Products/Debug/SwiftTestingEnvTests.xctest/Contents/MacOS/SwiftTestingEnvTests",
+    "--testing-library",
+    "swift-testing"
+  ],
+  "bundleIdentifier" : null,
+  "environment" : {
+    "CFFIXED_USER_HOME" : null,
+    "DYLD_FRAMEWORK_PATH" : "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks:/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+    "DYLD_LIBRARY_PATH" : "<work>/.build/out/Products/Debug:<work>/.build/out/Products/Debug:/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+    "HOME" : "<home>",
+    "LANG" : null,
+    "LC_ALL" : null,
+    "SWIFT_BACKTRACE" : null,
+    "SWIFT_DETERMINISTIC_HASHING" : null,
+    "TMPDIR" : "<darwin-user-dir>/T/",
+    "TZ" : null,
+    "variableCount" : 93
+  },
+  "framework" : "swift-testing",
+  "home" : {
+    "accountHome" : "<home>",
+    "cachesDirectory" : "<home>/Library/Caches",
+    "homeDirectoryForCurrentUser" : "<home>",
+    "libraryDirectory" : "<home>/Library",
+    "NSHomeDirectory" : "<home>",
+    "NSHomeDirectoryFollowsHOME" : true
+  },
+  "legacyKeychain" : {
+    "copyDefaultMessage" : "No error.",
+    "copyDefaultStatus" : 0,
+    "defaultPath" : "<home>/Library/Keychains/login.keychain-db",
+    "searchList" : [
+      "<home>/Library/Keychains/login.keychain-db",
+      "/Library/Keychains/System.keychain"
+    ],
+    "searchListStatus" : 0
+  },
+  "locale" : {
+    "appleLocaleFromStandardDefaults" : "en_US",
+    "appleLocaleInArgumentDomain" : null,
+    "appleLocaleInGlobalDomain" : "en_US",
+    "autoupdatingCurrent" : "en_US",
+    "cLibraryLocaleFromEnvironment" : "C",
+    "current" : "en_US",
+    "decimalSeparator" : ".",
+    "formattedDate" : "Mar 14, 2025 at 7:00 AM",
+    "formattedNumber" : "1,234.5",
+    "preferredLanguages" : [
+      "en-US"
+    ]
+  },
+  "processName" : "swiftpm-testing-helper",
+  "secItem" : {
+    "dataProtectionKeychain" : {
+      "addMessage" : "A required entitlement is not present.",
+      "addStatus" : -34018,
+      "deleteMessage" : "A required entitlement is not present.",
+      "deleteStatus" : -34018,
+      "itemGoneAfterwards" : true,
+      "service" : "revid-m0-probe-<uuid>",
+      "verifyStatus" : -25300
+    },
+    "fileBasedKeychain" : {
+      "accessGroup" : null,
+      "addMessage" : "No error.",
+      "addStatus" : 0,
+      "deleteMessage" : "No error.",
+      "deleteStatus" : 0,
+      "findStatus" : 0,
+      "itemGoneAfterwards" : true,
+      "keychainPath" : "<home>/Library/Keychains/login.keychain-db",
+      "service" : "revid-m0-probe-<uuid>",
+      "verifyStatus" : -25300
+    }
+  },
+  "temporary" : {
+    "darwinUserCacheDir" : "<darwin-user-dir>/C/",
+    "darwinUserTempDir" : "<darwin-user-dir>/T/",
+    "fileManagerTemporaryDirectory" : "<darwin-user-dir>/T",
+    "NSTemporaryDirectory" : "<darwin-user-dir>/T/",
+    "NSTemporaryDirectoryFollowsTMPDIR" : true
+  },
+  "timeZone" : {
+    "abbreviation" : "CST",
+    "autoupdatingCurrent" : "America/Chicago",
+    "current" : "America/Chicago",
+    "secondsFromGMT" : -21600
+  },
+  "userDefaults" : {
+    "plistLandedIn" : [
+      "NSHomeDirectory() = account home"
+    ],
+    "plistsLeftAfterCleanup" : 0,
+    "suite" : "revid-m0-envprobe-<uuid>",
+    "synchronized" : true
+  }
+}

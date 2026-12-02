@@ -1,0 +1,28 @@
+Usage: xctest [-XCTest <TestClassOne/testMethodA>(,...)] <path to test bundle>
+
+Failure: Unrecognized argument: -AppleLocale
+
+Displaying process arguments and environment for debugging purposes:
+Arguments: (
+    "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+    "-AppleLocale",
+    "en_US_POSIX",
+    "<work>/.build/out/Products/Debug/XCTestEnvTests.xctest"
+)
+Environment: {
+    "CFFIXED_USER_HOME" = "<work>/cases/route-xctest-no-selector/home";
+    <environment line removed>
+    HOME = "<work>/cases/route-xctest-no-selector/home";
+    "LC_ALL" = "en_US_POSIX";
+    <environment line removed>
+    <environment line removed>
+    <environment line removed>
+    <environment line removed>
+    <environment line removed>
+    "SWIFT_DETERMINISTIC_HASHING" = 1;
+    TMPDIR = "<work>/cases/route-xctest-no-selector/tmp/";
+    TZ = UTC;
+    <environment line removed>
+    <environment line removed>
+}
+exit 1

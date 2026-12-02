@@ -1,10 +1,10 @@
-Test Suite 'Selected tests' started at 2026-11-30 20:20:02.283.
-Test Suite 'XCTestProbeTests.xctest' started at 2026-11-30 20:20:02.284.
-Test Suite 'XCTestMoreProbes' started at 2026-11-30 20:20:02.284.
+Test Suite 'Selected tests' started at 2026-12-02 08:25:56.002.
+Test Suite 'XCTestProbeTests.xctest' started at 2026-12-02 08:25:56.002.
+Test Suite 'XCTestMoreProbes' started at 2026-12-02 08:25:56.002.
 Test Case '-[XCTestProbeTests.XCTestMoreProbes testMultiLineMessage]' started.
 /private/tmp/revid-stream-probe/Tests/XCTestProbeTests/XCTestProbes.swift:54: error: -[XCTestProbeTests.XCTestMoreProbes testMultiLineMessage] : failed - first line
 second line
-Test Case '-[XCTestProbeTests.XCTestMoreProbes testMultiLineMessage]' failed (0.050 seconds).
+Test Case '-[XCTestProbeTests.XCTestMoreProbes testMultiLineMessage]' failed (0.084 seconds).
 Test Case '-[XCTestProbeTests.XCTestMoreProbes testObjectiveCException]' started.
 /private/tmp/revid-stream-probe/Tests/XCTestProbeTests/XCTestProbes.swift:58: error: -[XCTestProbeTests.XCTestMoreProbes testObjectiveCException] : probe exception (NSInvalidArgumentException)
 Test Case '-[XCTestProbeTests.XCTestMoreProbes testObjectiveCException]' failed (0.001 seconds).
@@ -17,9 +17,9 @@ XCTExpectFailure: ignoring unmatched expected failure issue
 XCTExpectFailure: ignoring unmatched expected failure issue
 /private/tmp/revid-stream-probe/Tests/XCTestProbeTests/XCTestProbes.swift:49: error: -[XCTestProbeTests.XCTestMoreProbes testStrictWithoutReason] : Expected failure but none recorded
 Test Case '-[XCTestProbeTests.XCTestMoreProbes testStrictWithoutReason]' failed (0.000 seconds).
-Test Suite 'XCTestMoreProbes' failed at 2026-11-30 20:20:02.336.
-	 Executed 3 tests, with 3 failures (2 unexpected) in 0.051 (0.052) seconds
-Test Suite 'XCTestProbes' started at 2026-11-30 20:20:02.336.
+Test Suite 'XCTestMoreProbes' failed at 2026-12-02 08:25:56.089.
+	 Executed 3 tests, with 3 failures (2 unexpected) in 0.086 (0.087) seconds
+Test Suite 'XCTestProbes' started at 2026-12-02 08:25:56.089.
 Test Case '-[XCTestProbeTests.XCTestProbes testExpectedFailure]' started.
 XCTExpectFailure: matcher accepted Assertion Failure at XCTestProbes.swift:24: XCTAssertEqual failed: ("4") is not equal to ("5")
 XCTestProbes.swift:24: Expected failure in -[XCTestProbeTests.XCTestProbes testExpectedFailure]: XCTAssertEqual failed: ("4") is not equal to ("5")Reason: (probe expected failure)
@@ -44,153 +44,153 @@ XCTExpectFailure: ignoring unmatched expected failure issue
 XCTExpectFailure: ignoring unmatched expected failure issue
 /private/tmp/revid-stream-probe/Tests/XCTestProbeTests/XCTestProbes.swift:28: error: -[XCTestProbeTests.XCTestProbes testUnmatchedStrictExpectedFailure] : Expected failure 'probe expected failure that does not happen' but none recorded
 Test Case '-[XCTestProbeTests.XCTestProbes testUnmatchedStrictExpectedFailure]' failed (0.000 seconds).
-Test Suite 'XCTestProbes' failed at 2026-11-30 20:20:02.338.
+Test Suite 'XCTestProbes' failed at 2026-12-02 08:25:56.092.
 	 Executed 6 tests, with 1 test skipped and 3 failures (2 unexpected) in 0.002 (0.002) seconds
-Test Suite 'XCTestSetupProbes' started at 2026-11-30 20:20:02.338.
+Test Suite 'XCTestSetupProbes' started at 2026-12-02 08:25:56.092.
 Test Case '-[XCTestProbeTests.XCTestSetupProbes testAfterFailingSetUp]' started.
 /private/tmp/revid-stream-probe/Tests/XCTestProbeTests/XCTestProbes.swift:36: error: -[XCTestProbeTests.XCTestSetupProbes testAfterFailingSetUp] : failed: caught error: "ProbeError()"
 <unknown>:0: -[XCTestProbeTests.XCTestSetupProbes testAfterFailingSetUp] : Test skipped: threw error "The operation couldn’t be completed. (ProbeLib.ProbeLib.ProbeError error 1.)"
 Test Case '-[XCTestProbeTests.XCTestSetupProbes testAfterFailingSetUp]' failed (0.001 seconds).
-Test Suite 'XCTestSetupProbes' failed at 2026-11-30 20:20:02.339.
+Test Suite 'XCTestSetupProbes' failed at 2026-12-02 08:25:56.093.
 	 Executed 1 test, with 1 test skipped and 1 failure (1 unexpected) in 0.001 (0.001) seconds
-Test Suite 'XCTestProbeTests.xctest' failed at 2026-11-30 20:20:02.339.
-	 Executed 10 tests, with 2 tests skipped and 7 failures (5 unexpected) in 0.054 (0.055) seconds
-Test Suite 'Selected tests' failed at 2026-11-30 20:20:02.339.
-	 Executed 10 tests, with 2 tests skipped and 7 failures (5 unexpected) in 0.054 (0.056) seconds
-Test Suite 'Selected tests' started at 2026-11-30 20:20:02.424.
-Test Suite 'SwiftTestingProbeTests.xctest' started at 2026-11-30 20:20:02.425.
-Test Suite 'SwiftTestingProbeTests.xctest' passed at 2026-11-30 20:20:02.425.
+Test Suite 'XCTestProbeTests.xctest' failed at 2026-12-02 08:25:56.093.
+	 Executed 10 tests, with 2 tests skipped and 7 failures (5 unexpected) in 0.089 (0.090) seconds
+Test Suite 'Selected tests' failed at 2026-12-02 08:25:56.093.
+	 Executed 10 tests, with 2 tests skipped and 7 failures (5 unexpected) in 0.089 (0.091) seconds
+Test Suite 'Selected tests' started at 2026-12-02 08:25:56.179.
+Test Suite 'SwiftTestingProbeTests.xctest' started at 2026-12-02 08:25:56.180.
+Test Suite 'SwiftTestingProbeTests.xctest' passed at 2026-12-02 08:25:56.180.
 	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
-Test Suite 'Selected tests' passed at 2026-11-30 20:20:02.425.
+Test Suite 'Selected tests' passed at 2026-12-02 08:25:56.180.
 	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
-Test Suite 'Selected tests' started at 2026-11-30 20:20:02.511.
-Test Suite 'CrashProbeTests.xctest' started at 2026-11-30 20:20:02.512.
-Test Suite 'CrashProbeTests.xctest' passed at 2026-11-30 20:20:02.512.
+Test Suite 'Selected tests' started at 2026-12-02 08:25:56.267.
+Test Suite 'CrashProbeTests.xctest' started at 2026-12-02 08:25:56.267.
+Test Suite 'CrashProbeTests.xctest' passed at 2026-12-02 08:25:56.268.
 	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
-Test Suite 'Selected tests' passed at 2026-11-30 20:20:02.512.
+Test Suite 'Selected tests' passed at 2026-12-02 08:25:56.268.
 	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
 􀟈  Test run started.
 􀄵  Testing Library Version: 2084
 􀄵  Target Platform: arm64e-apple-macos14.0
-􀟈  Suite "Raw.Suite" started.
 􀙟  Suite "Disabled suite" skipped: "probe suite"
-􀟈  Suite "Outer" started.
-􀟈  Suite "Setup issue probes" started.
 􀢄  Suite "Scope issue suite" recorded an issue at OutcomeProbes.swift:159:21: Issue recorded
 􀄵  recorded by the suite scope
-􀟈  Suite "Outcome probes" started.
-􀟈  Test "PASS: a raw identifier / with a slash and v1.2" started.
-􀟈  Suite "Setup probes" started.
-􀟈  Suite "Inner" started.
-􀟈  Test "PASS: free function" started.
-􀟈  Test "PASS in a raw-named suite" started.
-􀟈  Suite "Scope issue suite" started.
-􀟈  Suite "More outcome probes" started.
-􀟈  Test "FAIL in setup (suite init records an issue)" started.
 􀟈  Suite "Helper probes" started.
+􀟈  Suite "Setup issue probes" started.
+􀟈  Suite "Raw.Suite" started.
+􀟈  Suite "Setup probes" started.
+􀟈  Suite "Outer" started.
+􀟈  Suite "Outcome probes" started.
+􀟈  Test "PASS: free function" started.
+􀟈  Test "PASS: a raw identifier / with a slash and v1.2" started.
 􀙟  Test "SKIPPED: in a disabled suite" skipped: "probe suite"
-􀟈  Test "Parameterised: all pass" started.
-􀟈  Test "PASS nested" started.
+􀟈  Test "FAIL outside the body (in a helper)" started.
+􀟈  Test "FAIL in setup (suite init records an issue)" started.
+􀟈  Test "CANCELLED: Test.cancel (SW-1b)" started.
+􀟈  Test "PASS in a raw-named suite" started.
+􀟈  Suite "More outcome probes" started.
+􀟈  Suite "Inner" started.
+􀟈  Suite "Scope issue suite" started.
+􀟈  Test "ERROR: uncaught throw" started.
+􀟈  Test "PASS: warning issue only" started.
+􀟈  Test "XFAIL: known issue recorded" started.
+􀟈  Test "XFAIL: known throw" started.
+􀟈  Test "FAIL twice, two issues" started.
 􀟈  Test "Parameterised: one case fails" started.
-􀟈  Test "PASS: intermittent known issue not recorded" started.
+􀟈  Test "XFAIL: intermittent known issue recorded" started.
+􀟈  Test "Parameterised: all pass" started.
+􀙟  Test "SKIPPED: disabled" skipped: "probe"
 􀢄  Test "FAIL in setup (suite init records an issue)" recorded an issue at OutcomeProbes.swift:117:21: Issue recorded
 􀄵  recorded in the suite init
-􀟈  Test "PASS: warning issue only" started.
-􀟈  Test "XPASS: known issue not recorded" started.
-􀟈  Test "XFAIL: known throw" started.
-􀟈  Test "XFAIL: known issue recorded" started.
-􀟈  Test "FAIL at an assertion" started.
-􀙟  Test "SKIPPED: disabled" skipped: "probe"
-􀙟  Test "SKIPPED: condition false" skipped.
-􀟈  Test "FAIL: an error passed to Issue.record" started.
-􀟈  Test "FAIL twice, two issues" started.
-􀟈  Test "FAIL via Issue.record" started.
-􀟈  Test "XFAIL: intermittent known issue recorded" started.
 􀟈  Test "FAIL at a require" started.
-􀟈  Test "ERROR: uncaught throw" started.
+􀢄  Test "FAIL outside the body (in a helper)" recorded an issue at OutcomeProbes.swift:134:9: Expectation failed: value == 5
+􀄵  value == 5 → false
+􀄵    value → 4
+􀙟  Test "SKIPPED: condition false" skipped.
 􀟈  Test "PASS" started.
-􀟈  Test "FAIL in setup (a suite scope recorded an issue)" started.
-􀟈  Test case passing 1 argument value → 1 to "Parameterised: all pass" started.
-􀟈  Test case passing 1 argument value → 2 to "Parameterised: all pass" started.
-􀢄  Test "XPASS: known issue not recorded" recorded an issue at OutcomeProbes.swift:54:24: Known issue was not recorded
-􁁛  Test "PASS: a raw identifier / with a slash and v1.2" passed after 0.001 seconds.
+􀟈  Test "FAIL via Issue.record" started.
+􀟈  Test "FAIL at an assertion" started.
+􀟈  Test "XPASS: known issue not recorded" started.
+􀟈  Test "FAIL: an error passed to Issue.record" started.
+􀟈  Test "PASS: intermittent known issue not recorded" started.
 􁁛  Test "PASS: free function" passed after 0.001 seconds.
-􀢄  Test "FAIL in setup (suite init records an issue)" failed after 0.001 seconds with 1 issue.
-􀢄  Test "FAIL via Issue.record" recorded an issue at OutcomeProbes.swift:26:21: Issue recorded
-􀄵  recorded by the probe
+􀟈  Test "ERROR in setup (suite init throws)" started.
+􁁛  Test "PASS: a raw identifier / with a slash and v1.2" passed after 0.001 seconds.
+􀟈  Test case passing 1 argument value → 1 to "Parameterised: all pass" started.
+􀢄  Test "ERROR: uncaught throw" recorded an issue at OutcomeProbes.swift:29:6: Caught error: ProbeError()
+􀢂  Test "XFAIL: known throw" recorded a known issue at OutcomeProbes.swift:48:24: Caught error: ProbeError()
+􀢄  Test "FAIL at a require" recorded an issue at OutcomeProbes.swift:17:17: Expectation failed: value
+􀄵  value → nil
+􀟈  Test case passing 1 argument value → 1 to "Parameterised: one case fails" started.
+􀢄  Test "FAIL twice, two issues" recorded an issue at OutcomeProbes.swift:21:9: Expectation failed: ProbeLib.double(1) == 3
+􀄵  ProbeLib.double(1) == 3 → false
+􀄵    ProbeLib.double(1) → 2
 􀢂  Test "XFAIL: known issue recorded" recorded a known issue at OutcomeProbes.swift:43:13: Expectation failed: ProbeLib.double(2) == 5
 􀄵  ProbeLib.double(2) == 5 → false
 􀄵    ProbeLib.double(2) → 4
 􀢂  Test "XFAIL: intermittent known issue recorded" recorded a known issue at OutcomeProbes.swift:67:13: Expectation failed: ProbeLib.double(2) == 5
 􀄵  ProbeLib.double(2) == 5 → false
 􀄵    ProbeLib.double(2) → 4
-􀢄  Test "FAIL: an error passed to Issue.record" recorded an issue at OutcomeProbes.swift:34:21: Caught error: ProbeError()
-􀢂  Test "XFAIL: known throw" recorded a known issue at OutcomeProbes.swift:48:24: Caught error: ProbeError()
-􀢄  Test "FAIL twice, two issues" recorded an issue at OutcomeProbes.swift:21:9: Expectation failed: ProbeLib.double(1) == 3
-􀄵  ProbeLib.double(1) == 3 → false
-􀄵    ProbeLib.double(1) → 2
-􀢄  Test "FAIL at an assertion" recorded an issue at OutcomeProbes.swift:12:9: Expectation failed: ProbeLib.double(2) == 5
-􀄵  ProbeLib.double(2) == 5 → false
-􀄵    ProbeLib.double(2) → 4
-􀟈  Test "ERROR in setup (suite init throws)" started.
-􀢄  Test "FAIL at a require" recorded an issue at OutcomeProbes.swift:17:17: Expectation failed: value
-􀄵  value → nil
-􀢄  Test "ERROR: uncaught throw" recorded an issue at OutcomeProbes.swift:29:6: Caught error: ProbeError()
-􀟈  Test "FAIL outside the body (in a helper)" started.
-􁁛  Test "PASS in a raw-named suite" passed after 0.001 seconds.
-􀟈  Test "CANCELLED: Test.cancel (SW-1b)" started.
-􁁛  Test "PASS: warning issue only" passed after 0.001 seconds.
-􀟈  Test case passing 1 argument value → 1 to "Parameterised: one case fails" started.
 􀟈  Test case passing 1 argument value → 2 to "Parameterised: one case fails" started.
+􁁛  Test "PASS in a raw-named suite" passed after 0.001 seconds.
+􀟈  Test case passing 1 argument value → 2 to "Parameterised: all pass" started.
+􀟈  Test case passing 1 argument value → 3 to "Parameterised: one case fails" started.
 􀢄  Test "Parameterised: one case fails" recorded an issue with 1 argument value → 2 at OutcomeProbes.swift:77:9: Expectation failed: ProbeLib.double(value) != 4
 􀄵  ProbeLib.double(value) != 4 → false
 􀄵    ProbeLib.double(value) → 4
-􀟈  Test case passing 1 argument value → 3 to "Parameterised: one case fails" started.
-􁁛  Test "PASS: intermittent known issue not recorded" passed after 0.001 seconds.
-􀢄  Test "XPASS: known issue not recorded" failed after 0.001 seconds with 1 issue.
-􁁛  Test "Parameterised: all pass" with 2 test cases passed after 0.001 seconds.
-􁁛  Test "PASS nested" passed after 0.001 seconds.
-􀢄  Test "FAIL: an error passed to Issue.record" failed after 0.001 seconds with 1 issue.
+􀢄  Test "FAIL via Issue.record" recorded an issue at OutcomeProbes.swift:26:21: Issue recorded
+􀄵  recorded by the probe
 􀢄  Test "FAIL twice, two issues" recorded an issue at OutcomeProbes.swift:22:9: Expectation failed: ProbeLib.double(2) == 5
 􀄵  ProbeLib.double(2) == 5 → false
 􀄵    ProbeLib.double(2) → 4
-􀢂  Test "XFAIL: intermittent known issue recorded" passed after 0.001 seconds with 1 known issue.
-􀢂  Test "XFAIL: known throw" passed after 0.001 seconds with 1 known issue.
-􀢄  Test "FAIL via Issue.record" failed after 0.001 seconds with 1 issue.
+􀢄  Test "FAIL at an assertion" recorded an issue at OutcomeProbes.swift:12:9: Expectation failed: ProbeLib.double(2) == 5
+􀄵  ProbeLib.double(2) == 5 → false
+􀄵    ProbeLib.double(2) → 4
+􀢄  Test "XPASS: known issue not recorded" recorded an issue at OutcomeProbes.swift:54:24: Known issue was not recorded
+􀙟  Test "CANCELLED: Test.cancel (SW-1b)" was cancelled after 0.001 seconds: "probe cancel"
 􀟈  Test "CANCELLED: one case cancelled (testCaseCancelled)" started.
-􁁛  Test "PASS" passed after 0.001 seconds.
 􀢄  Test "ERROR: .enabled(if:) condition throws" recorded an issue: Caught error: ProbeError()
-􀢄  Test "Parameterised: one case fails" with 3 test cases failed after 0.001 seconds with 1 issue.
+􀟈  Test "FAIL in setup (a suite scope recorded an issue)" started.
+􀢄  Test "FAIL in setup (suite init records an issue)" failed after 0.002 seconds with 1 issue.
+􀟈  Test "PASS nested" started.
+􀢄  Test "FAIL: an error passed to Issue.record" recorded an issue at OutcomeProbes.swift:34:21: Caught error: ProbeError()
+􁁛  Test "PASS: warning issue only" passed after 0.001 seconds.
+􀢄  Test "FAIL outside the body (in a helper)" failed after 0.002 seconds with 1 issue.
+􀢄  Test "ERROR: uncaught throw" failed after 0.001 seconds with 1 issue.
+􁁛  Test "Parameterised: all pass" with 2 test cases passed after 0.001 seconds.
+􀢂  Test "XFAIL: known issue recorded" passed after 0.001 seconds with 1 known issue.
+􀟈  Test case passing 1 argument value → 1 to "CANCELLED: one case cancelled (testCaseCancelled)" started.
+􀢂  Test "XFAIL: known throw" passed after 0.001 seconds with 1 known issue.
+􀟈  Test case passing 1 argument value → 2 to "CANCELLED: one case cancelled (testCaseCancelled)" started.
 􀢄  Test "ERROR in setup (suite init throws)" recorded an issue at OutcomeProbes.swift:95:6: Caught error: ProbeError()
 􀢄  Test "FAIL at a require" failed after 0.001 seconds with 1 issue.
-􀢂  Test "XFAIL: known issue recorded" passed after 0.001 seconds with 1 known issue.
+􀟈  Test case passing 1 argument value → 3 to "CANCELLED: one case cancelled (testCaseCancelled)" started.
+􀢂  Test "XFAIL: intermittent known issue recorded" passed after 0.001 seconds with 1 known issue.
+􁁛  Test "PASS" passed after 0.001 seconds.
+􀢄  Test "FAIL twice, two issues" failed after 0.002 seconds with 2 issues.
+􀢄  Test "FAIL via Issue.record" failed after 0.001 seconds with 1 issue.
+􁁛  Test "PASS: intermittent known issue not recorded" passed after 0.001 seconds.
+􁁛  Suite "Raw.Suite" passed after 0.002 seconds.
+􀢄  Test "XPASS: known issue not recorded" failed after 0.001 seconds with 1 issue.
+􀢄  Suite "Helper probes" failed after 0.002 seconds with 1 issue.
+􀢄  Test "Parameterised: one case fails" with 3 test cases failed after 0.002 seconds with 1 issue.
+􀢄  Test "FAIL at an assertion" failed after 0.001 seconds with 1 issue.
 􀢄  Suite "Setup issue probes" failed after 0.002 seconds with 1 issue.
 􀄵  /// A suite whose `init` records an issue instead of throwing (NO-3: a failure in setup).
-􀢄  Test "FAIL at an assertion" failed after 0.001 seconds with 1 issue.
-􁁛  Test "FAIL in setup (a suite scope recorded an issue)" passed after 0.001 seconds.
-􀟈  Test case passing 1 argument value → 1 to "CANCELLED: one case cancelled (testCaseCancelled)" started.
-􀟈  Test case passing 1 argument value → 2 to "CANCELLED: one case cancelled (testCaseCancelled)" started.
-􀟈  Test case passing 1 argument value → 3 to "CANCELLED: one case cancelled (testCaseCancelled)" started.
-􀢄  Test "FAIL outside the body (in a helper)" recorded an issue at OutcomeProbes.swift:134:9: Expectation failed: value == 5
-􀄵  value == 5 → false
-􀄵    value → 4
-􁁛  Suite "Raw.Suite" passed after 0.002 seconds.
-􀢄  Test "ERROR: uncaught throw" failed after 0.001 seconds with 1 issue.
-􁁛  Suite "Inner" passed after 0.002 seconds.
-􀢄  Test "FAIL twice, two issues" failed after 0.001 seconds with 2 issues.
-􁁛  Suite "Outer" passed after 0.002 seconds.
-􁁛  Suite "Scope issue suite" passed after 0.002 seconds.
-􀢄  Suite "Outcome probes" failed after 0.002 seconds with 12 issues (including 3 known issues).
-􀄵  /// One test per outcome shape SW-1 / SW-1a map. The expected outcome is in each display name.
-􀙟  Test "CANCELLED: Test.cancel (SW-1b)" was cancelled after 0.001 seconds: "probe cancel"
+􀢄  Test "FAIL: an error passed to Issue.record" failed after 0.001 seconds with 1 issue.
 􀢄  Test "ERROR in setup (suite init throws)" failed after 0.001 seconds with 1 issue.
-􀢄  Test "FAIL outside the body (in a helper)" failed after 0.001 seconds with 1 issue.
+􁁛  Test "PASS nested" passed after 0.001 seconds.
 􀢄  Suite "Setup probes" failed after 0.002 seconds with 1 issue.
 􀄵  /// A suite whose `init` fails: setup failure (NO-3).
-􀢄  Suite "Helper probes" failed after 0.002 seconds with 1 issue.
+􁁛  Suite "Inner" passed after 0.002 seconds.
+􀢄  Suite "Outcome probes" failed after 0.002 seconds with 12 issues (including 3 known issues).
+􀄵  /// One test per outcome shape SW-1 / SW-1a map. The expected outcome is in each display name.
+􁁛  Test "FAIL in setup (a suite scope recorded an issue)" passed after 0.001 seconds.
 􁁛  Test "CANCELLED: one case cancelled (testCaseCancelled)" with 3 test cases passed after 0.001 seconds.
+􁁛  Suite "Scope issue suite" passed after 0.002 seconds.
+􁁛  Suite "Outer" passed after 0.003 seconds.
 􀢄  Suite "More outcome probes" failed after 0.002 seconds with 1 issue.
-􀢄  Test run with 28 tests in 10 suites failed after 0.002 seconds with 16 issues (including 3 known issues).
+􀢄  Test run with 28 tests in 10 suites failed after 0.003 seconds with 16 issues (including 3 known issues).
 Note: Some test targets reported failures:
   - XCTestProbeTests (XCTest)
   - SwiftTestingProbeTests (Swift Testing)

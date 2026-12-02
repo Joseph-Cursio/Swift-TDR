@@ -1,0 +1,18 @@
+failsInHelper() (the call is OutcomeProbes.swift:140's body, the #expect is in the helper at line 134)
+stream-0    record version 0      issue keys ['_backtrace', '_expression', 'isKnown', 'sourceLocation']; sourceLocation line 134; _backtrace: 27 frames, first {"address": 4425356264}
+helper-1    record version 0      issue keys ['_backtrace', '_expression', 'isKnown', 'sourceLocation']; sourceLocation line 134; _backtrace: 27 frames, first {"address": 4413985768}
+helper-6.2  record version 0      issue keys ['_backtrace', '_expression', 'isKnown', 'sourceLocation']; sourceLocation line 134; _backtrace: 27 frames, first {"address": 4398814184}
+stream-6.3  record version "6.3.0" issue keys ['isFailure', 'isKnown', 'severity', 'sourceLocation']; sourceLocation line 134; _backtrace: absent
+stream-6.4  record version "6.4.0" issue keys ['isFailure', 'isKnown', 'severity', 'sourceLocation']; sourceLocation line 134; _backtrace: absent
+helper-99   record version "99.0.0" issue keys ['_backtrace', '_expression', 'isFailure', 'isKnown', 'severity', 'sourceLocation']; sourceLocation line 134; _backtrace: 27 frames, first {"address": 4457108456}
+
+Errors: throwsError() throws out of the test (an ERROR cell), recordsError() passes an error to Issue.record (FAIL)
+stream-0    throwsError()   issue keys ['_backtrace', '_error', 'isKnown', 'sourceLocation']
+stream-0    recordsError()  issue keys ['_backtrace', '_error', 'isKnown', 'sourceLocation']
+stream-0    17 issueRecorded events, 16 with a backtrace key
+stream-6.3  throwsError()   issue keys ['isFailure', 'isKnown', 'severity', 'sourceLocation']
+stream-6.3  recordsError()  issue keys ['isFailure', 'isKnown', 'severity', 'sourceLocation']
+stream-6.3  18 issueRecorded events, 0 with a backtrace key
+stream-6.4  throwsError()   issue keys ['isFailure', 'isKnown', 'severity', 'sourceLocation']
+stream-6.4  recordsError()  issue keys ['isFailure', 'isKnown', 'severity', 'sourceLocation']
+stream-6.4  18 issueRecorded events, 0 with a backtrace key

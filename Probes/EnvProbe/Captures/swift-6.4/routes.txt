@@ -1,0 +1,7 @@
+route-swift-test-passthrough: exit 64; no test ran; first error line: error: 2 unexpected arguments: '-AppleLocale', 'en_US_POSIX'
+route-helper-appended: exit 0; swift-testing: Locale.current en_US_POSIX, argument domain en_US_POSIX
+route-helper-leading: exit 0; no test ran
+route-xctest-all-swift-testing-bundle: exit 0; swift-testing: Locale.current en_US_POSIX, argument domain en_US_POSIX
+route-xctest-selected-xctest-bundle: exit 0; xctest: Locale.current en_US_POSIX, argument domain en_US_POSIX
+route-xctest-no-selector: exit 1; no test ran; first error line: Usage: xctest [-XCTest <TestClassOne/testMethodA>(,...)] <path to test bundle>
+revid-env-home-globaldefaults: exit 0; swift-testing: Locale.current en_US, argument domain None

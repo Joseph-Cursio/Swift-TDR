@@ -1,0 +1,147 @@
+SW-20 shrink probe: per test, runs alone, serial. p90 by nearest rank.
+candidates = body calls after the first failing trial, less the final recording run; steps = accepted shrinks.
+
+intWide: runs 20, failure found 20, capped 0
+  first failing trial     n=20 median 1 p90 3 range 1-7
+  time to first failure   n=20 median 0.000 s p90 0.000 s range 0.000-0.000 s
+  test time incl. shrink  n=20 median 0.006 s p90 0.006 s range 0.005-0.006 s
+  swift test wall         n=20 median 0.74 s p90 0.79 s range 0.73-2.81 s
+  shrink candidates       n=20 median 149 p90 159 range 131-166
+  accepted steps          n=20 median 57 p90 58 range 55-59
+  steps (library message) n=20 median 57 p90 58 range 55-59
+  longest event silence   n=20 median 0.005 s p90 0.005 s range 0.005-0.006 s
+  test time per body call n=20 median 0.038 ms p90 0.040 ms range 0.033-0.042 ms
+  load1 before/after      n=20 median 3.08 p90 3.32 range 2.66-3.32 / n=20 median 3.08 p90 3.32 range 2.66-3.32
+
+intRare: runs 20, failure found 17, capped 0
+  first failing trial     n=17 median 46 p90 85 range 6-99
+  time to first failure   n=17 median 0.000 s p90 0.000 s range 0.000-0.000 s
+  test time incl. shrink  n=17 median 0.002 s p90 0.002 s range 0.002-0.002 s
+  swift test wall         n=20 median 0.74 s p90 0.74 s range 0.73-0.74 s
+  shrink candidates       n=17 median 56 p90 72 range 14-83
+  accepted steps          n=17 median 4 p90 5 range 0-6
+  steps (library message) n=17 median 4 p90 5 range 0-6
+  longest event silence   n=20 median 0.002 s p90 0.002 s range 0.001-0.002 s
+  test time per body call n=17 median 0.020 ms p90 0.047 ms range 0.014-0.057 ms
+  load1 before/after      n=20 median 3.40 p90 3.63 range 3.32-3.63 / n=20 median 3.42 p90 3.63 range 3.32-3.63
+
+stringLength: runs 20, failure found 20, capped 0
+  first failing trial     n=20 median 1 p90 2 range 1-3
+  time to first failure   n=20 median 0.000 s p90 0.000 s range 0.000-0.000 s
+  test time incl. shrink  n=20 median 0.009 s p90 0.015 s range 0.003-0.016 s
+  swift test wall         n=20 median 0.79 s p90 0.79 s range 0.74-0.79 s
+  shrink candidates       n=20 median 116 p90 174 range 50-184
+  accepted steps          n=20 median 66 p90 124 range 0-134
+  steps (library message) n=20 median 66 p90 124 range 0-134
+  longest event silence   n=20 median 0.008 s p90 0.014 s range 0.002-0.015 s
+  test time per body call n=20 median 0.075 ms p90 0.084 ms range 0.058-0.086 ms
+  load1 before/after      n=20 median 3.58 p90 3.63 range 3.45-3.63 / n=20 median 3.58 p90 3.58 range 3.45-3.63
+
+intArraySum: runs 20, failure found 20, capped 0
+  first failing trial     n=20 median 1 p90 2 range 1-2
+  time to first failure   n=20 median 0.000 s p90 0.000 s range 0.000-0.000 s
+  test time incl. shrink  n=20 median 0.007 s p90 0.010 s range 0.004-0.010 s
+  swift test wall         n=20 median 0.79 s p90 0.79 s range 0.73-0.79 s
+  shrink candidates       n=20 median 312 p90 390 range 206-438
+  accepted steps          n=20 median 42 p90 70 range 10-81
+  steps (library message) n=20 median 42 p90 70 range 10-81
+  longest event silence   n=20 median 0.007 s p90 0.009 s range 0.004-0.010 s
+  test time per body call n=20 median 0.022 ms p90 0.026 ms range 0.016-0.029 ms
+  load1 before/after      n=20 median 3.40 p90 3.61 range 3.29-3.61 / n=20 median 3.40 p90 3.61 range 3.29-3.61
+
+structArray: runs 20, failure found 20, capped 0
+  first failing trial     n=20 median 1 p90 3 range 1-5
+  time to first failure   n=20 median 0.001 s p90 0.001 s range 0.000-0.001 s
+  test time incl. shrink  n=20 median 0.241 s p90 0.627 s range 0.077-0.952 s
+  swift test wall         n=20 median 1.00 s p90 1.40 s range 0.84-1.72 s
+  shrink candidates       n=20 median 7652 p90 16045 range 3185-20776
+  accepted steps          n=20 median 66 p90 96 range 31-100
+  steps (library message) n=20 median 66 p90 96 range 31-100
+  longest event silence   n=20 median 0.240 s p90 0.626 s range 0.076-0.951 s
+  test time per body call n=20 median 0.031 ms p90 0.039 ms range 0.024-0.046 ms
+  load1 before/after      n=20 median 3.10 p90 3.10 range 2.85-3.29 / n=20 median 3.01 p90 3.10 range 2.78-3.10
+
+structArrayLarge: runs 20, failure found 20, capped 0
+  first failing trial     n=20 median 1 p90 3 range 1-4
+  time to first failure   n=20 median 0.002 s p90 0.002 s range 0.001-0.003 s
+  test time incl. shrink  n=20 median 18.800 s p90 24.152 s range 11.645-32.839 s
+  swift test wall         n=20 median 19.55 s p90 24.89 s range 12.42-33.64 s
+  shrink candidates       n=20 median 170473 p90 194828 range 119352-243174
+  accepted steps          n=20 median 325 p90 374 range 233-404
+  steps (library message) n=20 median 325 p90 374 range 233-404
+  longest event silence   n=20 median 18.797 s p90 24.150 s range 11.643-32.837 s
+  test time per body call n=20 median 0.112 ms p90 0.124 ms range 0.098-0.135 ms
+  load1 before/after      n=20 median 2.14 p90 2.38 range 1.67-2.78 / n=20 median 2.12 p90 2.34 range 1.67-2.42
+
+nestedArrays: runs 20, failure found 20, capped 0
+  first failing trial     n=20 median 1 p90 3 range 1-5
+  time to first failure   n=20 median 0.000 s p90 0.001 s range 0.000-0.001 s
+  test time incl. shrink  n=20 median 0.044 s p90 0.055 s range 0.028-0.072 s
+  swift test wall         n=20 median 0.81 s p90 0.81 s range 0.80-0.81 s
+  shrink candidates       n=20 median 1100 p90 1352 range 726-1728
+  accepted steps          n=20 median 13 p90 18 range 6-20
+  steps (library message) n=20 median 13 p90 18 range 6-20
+  longest event silence   n=20 median 0.043 s p90 0.055 s range 0.028-0.072 s
+  test time per body call n=20 median 0.040 ms p90 0.043 ms range 0.037-0.044 ms
+  load1 before/after      n=20 median 1.83 p90 2.02 range 1.75-2.02 / n=20 median 1.85 p90 2.02 range 1.75-2.02
+
+intWideSlow: runs 5, failure found 5, capped 0
+  first failing trial     n=5 median 3 p90 4 range 1-4
+  time to first failure   n=5 median 0.041 s p90 0.057 s range 0.015-0.057 s
+  test time incl. shrink  n=5 median 2.259 s p90 2.437 s range 1.936-2.437 s
+  swift test wall         n=5 median 3.17 s p90 3.45 s range 2.71-3.45 s
+  shrink candidates       n=5 median 154 p90 169 range 131-169
+  accepted steps          n=5 median 56 p90 60 range 51-60
+  steps (library message) n=5 median 56 p90 60 range 51-60
+  longest event silence   n=5 median 2.257 s p90 2.434 s range 1.933-2.434 s
+  test time per body call n=5 median 14.309 ms p90 14.341 ms range 14.251-14.341 ms
+  load1 before/after      n=5 median 2.35 p90 2.38 range 2.32-2.38 / n=5 median 2.32 p90 2.38 range 2.30-2.38
+
+stringLengthSlow: runs 5, failure found 5, capped 0
+  first failing trial     n=5 median 1 p90 2 range 1-2
+  time to first failure   n=5 median 0.015 s p90 0.027 s range 0.012-0.027 s
+  test time incl. shrink  n=5 median 1.199 s p90 2.324 s range 0.877-2.324 s
+  swift test wall         n=5 median 2.02 s p90 3.13 s range 1.68-3.13 s
+  shrink candidates       n=5 median 81 p90 155 range 59-155
+  accepted steps          n=5 median 31 p90 105 range 9-105
+  steps (library message) n=5 median 31 p90 105 range 9-105
+  longest event silence   n=5 median 1.196 s p90 2.320 s range 0.875-2.320 s
+  test time per body call n=5 median 14.446 ms p90 14.803 ms range 14.048-14.803 ms
+  load1 before/after      n=5 median 2.27 p90 2.30 range 2.17-2.30 / n=5 median 2.27 p90 2.30 range 2.17-2.30
+
+intArraySumSlow: runs 5, failure found 5, capped 0
+  first failing trial     n=5 median 1 p90 2 range 1-2
+  time to first failure   n=5 median 0.015 s p90 0.031 s range 0.013-0.031 s
+  test time incl. shrink  n=5 median 4.595 s p90 5.960 s range 4.061-5.960 s
+  swift test wall         n=5 median 5.39 s p90 6.75 s range 4.84-6.75 s
+  shrink candidates       n=5 median 324 p90 420 range 286-420
+  accepted steps          n=5 median 65 p90 73 range 27-73
+  steps (library message) n=5 median 65 p90 73 range 27-73
+  longest event silence   n=5 median 4.592 s p90 5.958 s range 4.058-5.958 s
+  test time per body call n=5 median 14.101 ms p90 14.384 ms range 13.988-14.384 ms
+  load1 before/after      n=5 median 2.08 p90 2.21 range 2.06-2.21 / n=5 median 2.07 p90 2.21 range 2.03-2.21
+
+nestedArraysSlow: runs 5, failure found 5, capped 0
+  first failing trial     n=5 median 1 p90 3 range 1-3
+  time to first failure   n=5 median 0.016 s p90 0.038 s range 0.013-0.038 s
+  test time incl. shrink  n=5 median 11.344 s p90 20.781 s range 9.531-20.781 s
+  swift test wall         n=5 median 12.10 s p90 21.55 s range 10.32-21.55 s
+  shrink candidates       n=5 median 806 p90 1443 range 756-1443
+  accepted steps          n=5 median 11 p90 18 range 5-18
+  steps (library message) n=5 median 11 p90 18 range 5-18
+  longest event silence   n=5 median 11.341 s p90 20.777 s range 9.527-20.777 s
+  test time per body call n=5 median 14.040 ms p90 14.381 ms range 12.541-14.381 ms
+  load1 before/after      n=5 median 1.92 p90 2.03 range 1.88-2.03 / n=5 median 1.92 p90 2.11 range 1.88-2.11
+
+structArraySlow: runs 10, failure found 10, capped 0
+  first failing trial     n=10 median 2 p90 3 range 1-3
+  time to first failure   n=10 median 0.022 s p90 0.037 s range 0.013-0.047 s
+  test time incl. shrink  n=10 median 78.085 s p90 136.660 s range 25.192-266.661 s
+  swift test wall         n=10 median 79.24 s p90 137.42 s range 25.99-267.46 s
+  shrink candidates       n=10 median 6258 p90 9607 range 2025-18734
+  accepted steps          n=10 median 74 p90 81 range 49-98
+  steps (library message) n=10 median 74 p90 81 range 49-98
+  longest event silence   n=10 median 78.081 s p90 136.655 s range 25.188-266.656 s
+  test time per body call n=10 median 14.227 ms p90 14.291 ms range 12.428-14.313 ms
+  load1 before/after      n=10 median 2.00 p90 2.45 range 1.68-3.34 / n=10 median 2.00 p90 2.52 range 1.68-3.34
+

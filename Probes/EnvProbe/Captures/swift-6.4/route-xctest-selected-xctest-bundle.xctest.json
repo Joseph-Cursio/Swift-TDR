@@ -1,0 +1,98 @@
+{
+  "arguments" : [
+    "/Applications/Xcode.app/Contents/Developer/usr/bin/xctest",
+    "-XCTest",
+    "XCTestEnvTests.XCTestEnvProbes/testReportEnvironment",
+    "-AppleLocale",
+    "en_US_POSIX",
+    "<work>/.build/out/Products/Debug/XCTestEnvTests.xctest"
+  ],
+  "bundleIdentifier" : "com.apple.dt.xctest.tool",
+  "environment" : {
+    "CFFIXED_USER_HOME" : "<work>/cases/route-xctest-selected-xctest-bundle/home",
+    "DYLD_FRAMEWORK_PATH" : null,
+    "DYLD_LIBRARY_PATH" : null,
+    "HOME" : "<work>/cases/route-xctest-selected-xctest-bundle/home",
+    "LANG" : null,
+    "LC_ALL" : "en_US_POSIX",
+    "SWIFT_BACKTRACE" : null,
+    "SWIFT_DETERMINISTIC_HASHING" : "1",
+    "TMPDIR" : "<work>/cases/route-xctest-selected-xctest-bundle/tmp/",
+    "TZ" : "UTC",
+    "variableCount" : 14
+  },
+  "framework" : "xctest",
+  "home" : {
+    "accountHome" : "<home>",
+    "cachesDirectory" : "<work>/cases/route-xctest-selected-xctest-bundle/home/Library/Caches",
+    "homeDirectoryForCurrentUser" : "<work>/cases/route-xctest-selected-xctest-bundle/home",
+    "libraryDirectory" : "<work>/cases/route-xctest-selected-xctest-bundle/home/Library",
+    "NSHomeDirectory" : "<work>/cases/route-xctest-selected-xctest-bundle/home",
+    "NSHomeDirectoryFollowsHOME" : true
+  },
+  "legacyKeychain" : {
+    "copyDefaultMessage" : "A default keychain could not be found.",
+    "copyDefaultStatus" : -25307,
+    "defaultPath" : null,
+    "searchList" : [
+      "/Library/Keychains/System.keychain"
+    ],
+    "searchListStatus" : 0
+  },
+  "locale" : {
+    "appleLocaleFromStandardDefaults" : "en_US_POSIX",
+    "appleLocaleInArgumentDomain" : "en_US_POSIX",
+    "appleLocaleInGlobalDomain" : "en_US",
+    "autoupdatingCurrent" : "en_US_POSIX",
+    "cLibraryLocaleFromEnvironment" : null,
+    "current" : "en_US_POSIX",
+    "decimalSeparator" : ".",
+    "formattedDate" : "Mar 14, 2025 at 12:00 PM",
+    "formattedNumber" : "1234.5",
+    "preferredLanguages" : [
+      "en-US"
+    ]
+  },
+  "processName" : "xctest",
+  "secItem" : {
+    "dataProtectionKeychain" : {
+      "addMessage" : "A required entitlement is not present.",
+      "addStatus" : -34018,
+      "deleteMessage" : "A required entitlement is not present.",
+      "deleteStatus" : -34018,
+      "itemGoneAfterwards" : true,
+      "service" : "revid-m0-probe-<uuid>",
+      "verifyStatus" : -25300
+    },
+    "fileBasedKeychain" : {
+      "addMessage" : "User interaction is not allowed.",
+      "addStatus" : -25308,
+      "deleteMessage" : "The specified item could not be found in the keychain.",
+      "deleteStatus" : -25300,
+      "itemGoneAfterwards" : true,
+      "service" : "revid-m0-probe-<uuid>",
+      "verifyStatus" : -25300
+    }
+  },
+  "temporary" : {
+    "darwinUserCacheDir" : "<darwin-user-dir>/C/",
+    "darwinUserTempDir" : "<darwin-user-dir>/T/",
+    "fileManagerTemporaryDirectory" : "<darwin-user-dir>/T",
+    "NSTemporaryDirectory" : "<darwin-user-dir>/T/",
+    "NSTemporaryDirectoryFollowsTMPDIR" : false
+  },
+  "timeZone" : {
+    "abbreviation" : "GMT",
+    "autoupdatingCurrent" : "GMT",
+    "current" : "GMT",
+    "secondsFromGMT" : 0
+  },
+  "userDefaults" : {
+    "plistLandedIn" : [
+      "account home"
+    ],
+    "plistsLeftAfterCleanup" : 0,
+    "suite" : "revid-m0-envprobe-<uuid>",
+    "synchronized" : true
+  }
+}

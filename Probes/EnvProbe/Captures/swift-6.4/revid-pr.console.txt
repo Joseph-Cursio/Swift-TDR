@@ -1,0 +1,90 @@
+0 of 2 tests change outcome between old and new code.
+1 other neutral · held: 1 (1 passed-or-skipped); whether they execute the change: unknown
+Test quality: new/modified tests: 1 of 1 pass on old code too (M1)
+              mutation: not run (test strength on changed lines unknown)
+Run: C3 Test-only PR (neutral)
+lead: no discriminating or flipped tests: hunk view first
+
+WHERE TO LOOK
+  no production hunks
+
+Tests (2):
+  LEVEL  TEST  CLASS  R00  R01  R10  R11  FINDING  WHERE TO LOOK
+… 1 held and 1 other neutral rows collapsed (--all)
+
+Provenance:
+  revid 0.1.0-dev · profile swift 0.1.0-dev
+  base: 654d6e925c0f22d6d225b0e79e45ad52a67a07f8 (given: HEAD~1)
+    trees (IN-2): production e3694d7cff52, tests b3df58e73f33
+  head: 9e4fcec7477370661544df837634e2d9602727c7 (given: HEAD)
+    trees (IN-2): production e3694d7cff52 (same as base), tests 1b8413aa30d9
+  package: .
+  tier 2: R00, R01, R10, R11
+  R00: ran, 2 tests read
+    key (IN-2): 7e0741d01656
+    selection run for R10: 1 test(s) (EX-6)
+  R01: ran, 1 tests read
+    key (IN-2): 6d16c5563f9c
+    tests swapped in: Tests/SwiftTestingEnvTests, Tests/XCTestEnvTests
+  R10: ran, 1 tests read
+    key (IN-2): 7e0741d01656 (same as R00: same trees, fingerprint and tool)
+    tests swapped in: Tests/SwiftTestingEnvTests, Tests/XCTestEnvTests
+  R11: ran, 2 tests read
+    key (IN-2): 6d16c5563f9c (same as R01: same trees, fingerprint and tool)
+    selection run for R01: 1 test(s) (EX-6)
+  architecture: arm64
+  locale: LC_ALL=en_US_POSIX, AppleLocale not set (Foundation's Locale.current follows the system languages)
+  os: Version 27.3 (Build 26C5047e)
+  timeZone: UTC
+  toolchain: swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+  R00 channels: swift-testing-event-stream 6.4 (in-process parallel); xctest-xunit (--parallel: one process per test)
+  R01 channels: swift-testing-event-stream 6.4 (in-process parallel); xctest-xunit (--parallel: one process per test)
+  R10 channels: swift-testing-event-stream 6.4 (in-process parallel); xctest-xunit (--parallel: one process per test)
+  R11 channels: swift-testing-event-stream 6.4 (in-process parallel); xctest-xunit (--parallel: one process per test)
+  repetitions: cells whose old- and new-code outcomes differ, and hybrid cells beside a red cell, are run 3 times, each run alone in a fresh process (0 rows); a test failing 10% of runs passes 3/3 about 73% of the time; P→P on both sides is not rerun (EX-5)
+  pinned controls (EX-11):
+    SWIFT_DETERMINISTIC_HASHING=1: may mask real Set and Dictionary order dependence
+    TZ=UTC, LC_ALL=en_US_POSIX: may mask locale and time-zone bugs; Foundation's Locale.current may not follow LC_ALL on macOS, and AppleLocale is not pinned
+    HOME, CFFIXED_USER_HOME and TMPDIR new for every test process; on macOS Foundation's temporary directory and UserDefaults stay the developer's own, so state a test writes there carries over between arms and runs and stays on the machine (NFR-5 not met for them): may mask tests that depend on the developer's own home files or Keychain items
+    as the project configures it; XCTest with --parallel in every arm (EX-12): may mask concurrency bugs the configured scheduling does not trigger
+  config (CF-1, CF-3): no .revid.yml at base 654d6e9; command line > config > profile defaults
+    known_flaky: none (profile default)
+    pinned: none (profile default)
+    repeat: 3 (profile default)
+    snapshots: none (profile default)
+    test_support: none (profile default)
+    tier: 2 (profile default)
+    watchdog: 120 (profile default)
+  · rename matching: identical bodies only (SW-18 not built)
+  · support scope: target (over-approximated, CL-2)
+  · not built: manual matching (ID-7), commit chaining (ID-8)
+  · targets read from Package.swift without running it (D19)
+  · no product or executable target identifies the code under test, so test-support targets (SW-10) are not inferred (D19)
+  · R01 ran 1 test(s), the rows meaningful in it (EX-2); R11 ran the same selection, and those rows compare its selection cells (EX-6)
+  · R10 ran 1 test(s), the rows meaningful in it (EX-2); R00 ran the same selection, and those rows compare its selection cells (EX-6)
+  · XCTest rows are read from --parallel xUnit: an XCTSkip or an expected failure reads PASS (passed-or-skipped, SW-3)
+  · cache hits: none (no cache is built; every arm is built and run from scratch, EX-15)
+  · integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8, M5)
+  · coverage: none
+  · disabled: C1a, C1b, C5: coverage not collected (M1)
+  · disabled (coverage arm): C4: coverage not collected (M1)
+  · disabled (static arm): C4: no production module touched
+  · disabled (xctest rows): N5, U6, U7, U9, X5: its channel does not report skips, expected failures, XPASS
+  · linkage: [static] by name through the test body, its context and test-support helpers; no index, may over-link (WL-1); [stack] unavailable (stack_frames false); 0 production hunk(s)
+  · known-flaky list (CF-2): none configured; no transition is demoted
+  · NO-6 not built: CR1 and FLAKY labels do not separate redrawn inputs
+  · failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an assertion helper reads N1i, not N1
+  · C4 threshold: more than 2 changed outcomes outside the touched modules (illustrative, CF-1 later)
+  · unconfirmed (parallel): EX-7's serial confirmation is not built, so no flip is confirmed
+  · rule table: sha256 b1ee29d26efd · every rule unmeasured (SM-1 not run, NZ-4)
+
+Timing (wall clock, which differs from run to run, so it stands apart from the report above, NFR-1):
+  R00 19.9 s: export 0.3 s, resolution 0.9 s, swap 0.3 s (1 swap), build 9.9 s (2 builds), swift-testing 2.3 s (1 run), xctest 1.9 s (1 run), swift-testing selection 2.1 s (1 run), rebuild after swap 2.1 s (1 build)
+  R01 4.5 s: swap 0.5 s (1 swap), build 1.9 s (1 build), swift-testing 2.1 s (1 run)
+  R10 4.5 s: swap 0.5 s (1 swap), build 1.9 s (1 build), swift-testing 2.1 s (1 run)
+  R11 17.9 s: export 0.3 s, resolution 0.9 s, build 10.4 s (2 builds), swift-testing 2.3 s (1 run), xctest 2.1 s (1 run), swift-testing selection 1.9 s (1 run)
+  classification 0.4 s, findings 1.2 s, other 0.6 s
+  total 49.0 s
+  head build+test 15.7 s (R11's resolution, first build and own test run, in a fresh build directory; NFR-15, SM-8)
+  multiplier 3.11× (total ÷ head build+test, SM-8)
+exit 0

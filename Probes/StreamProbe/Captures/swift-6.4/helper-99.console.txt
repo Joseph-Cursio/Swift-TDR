@@ -1,0 +1,13 @@
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite "Helper probes" started.
+􀟈  Test "FAIL outside the body (in a helper)" started.
+􀢄  Test "FAIL outside the body (in a helper)" recorded an issue at OutcomeProbes.swift:134:9: Expectation failed: value == 5
+􀄵  value == 5 → false
+􀄵    value → 4
+􀢄  Test "FAIL outside the body (in a helper)" failed after 0.001 seconds with 1 issue.
+􀢄  Suite "Helper probes" failed after 0.001 seconds with 1 issue.
+􀢄  Test run with 1 test in 1 suite failed after 0.001 seconds with 1 issue.
+Note: Some test targets reported failures:
+  - SwiftTestingProbeTests (Swift Testing)

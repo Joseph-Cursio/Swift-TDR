@@ -1,0 +1,9 @@
+error: Process '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper --test-bundle-path <work>/.build/out/Products/Debug/CrashSwiftTestingTests.xctest/Contents/MacOS/CrashSwiftTestingTests --skip-build --build-system swiftbuild --disable-xctest --event-stream-version 6.4 --filter ^CrashSwiftTestingTests\.CrashProbes/traps\(\) --event-stream-output-path <work>/runs/st-revid/tmp/swiftpm-test-output-.V4w0jC/event-stream-1-CrashSwiftTestingTests.jsonl <work>/.build/out/Products/Debug/CrashSwiftTestingTests.xctest/Contents/MacOS/CrashSwiftTestingTests --testing-library swift-testing' exited with unexpected signal code 5
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite "Crash probes" started.
+􀟈  Test "CRASH: fatalError in production code" started.
+CrashLib/Ledger.swift:12: Fatal error: negative amount -1
+Note: Some test targets reported failures:
+  - CrashSwiftTestingTests (Swift Testing)

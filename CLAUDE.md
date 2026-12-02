@@ -93,7 +93,9 @@ process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console 
 sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`; a
 `#fileID`-spelled path names its test file through `FileIDIndex` (E90).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
-a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures.
+a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures. The other M0 probes
+(`Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe`, `CostStudy`) are not read by tests; their results are
+in `docs/m0-measurements.md`.
 
 `revid pr` (E13–E33) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, then one `SwiftWorkspace` per
 production revision written by `GitRepository.export` (never the checkout). Each hosts its pure arm, then

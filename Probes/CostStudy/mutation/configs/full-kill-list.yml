@@ -1,0 +1,6 @@
+# SwiftPM's test command with stopAtFirstFailure off, so a killed mutant's run names every failing
+# test (TQ-7 needs the complete list; with the default, a run stops at its first failed test).
+executable: /usr/bin/swift
+arguments:
+- test
+stopAtFirstFailure: false

@@ -1,0 +1,548 @@
+# M0 measurements
+
+What the M0 probes measured for the **[U]** items of §12 that the §16 M0 row lists, after the
+real-repository run (`docs/m0-real-repo-run.md`), in one place: issues #15 to #20. Each section
+gives the method, the figures, the PRD items it answers and the answer, its caveats, and the
+committed probe or script that reproduces it.
+
+This is **not** the M0 corpus. Every figure comes from one machine and one toolchain, on probe
+packages or on hand-picked PRs of the ten packages of the real-repository run, so none is a corpus
+figure for NFR-15, VA-2, VA-7 or SM-13. The machine was shared with other jobs throughout; each
+section gives the load it saw. The earlier run's "Cost" and "M0 [U] measurements from the probes"
+sections stay as written; where a figure here supersedes one there, the section says so.
+
+The probe packages and scripts are under `Probes/` and are cited by commit SHA once committed. Raw
+logs, work directories and per-run JSON stayed outside the repository; the committed captures are
+scrubbed of personal paths.
+
+## Setup
+
+| Item | Value |
+|---|---|
+| Machine | Apple M1, 8 cores, 16 GB, macOS 27.3 (26C5047e), arm64, APFS; shared with other jobs |
+| Toolchain | Apple Swift 6.4 (swiftlang-6.4.0.34.1, clang-2100.3.34.1), swift-driver 1.168.6; `xcrun llvm-cov` / `llvm-profdata` from the same Xcode (Apple LLVM 21.0.0) |
+| revid | Release build of `30354c6` (`.build/release/revid`, `--version` 0.1.0-dev); no source file was newer than the binary. Four of the Tier 2 reports used as references (522, 367 and 451 in #16 and #17; 933 in #17 only) come from the v3 build of 2026-12-01 (see `docs/m0-real-repo-run.md`, "v3 reruns") |
+| Date | 2026-12-02, from about 08:30 (the probe packages) to 13:05 local (the last mutation run), one measurement at a time |
+| Statistics | Median as `statistics.median`; p90 by nearest rank (the ⌈0.9 n⌉-th smallest), so with n ≤ 9 the p90 is the maximum (at n = 10 it is the second largest). A figure without n is a single observation |
+| Load | `uptime` / the 1-minute load average before and after every timed step, per section. Ranges are 1.5–8 for most steps; builds of swift-syntax pushed the samples to 34 (their own compile jobs, see #16) |
+
+## Summary
+
+| PRD item | Status | Answer | Section |
+|---|---|---|---|
+| SW-1a known-issue shape | Reproduced from committed probe | A non-intermittent `withKnownIssue` with nothing recorded is one issue with `isFailure: true, isKnown: false` and the text "Known issue was not recorded"; a strict unmatched `XCTExpectFailure` is `<failure message="failure">` plus a console line | #15 (1) |
+| WL-1 / §11.2 `stack_frames` for Swift Testing | Reproduced from committed probe | False on 6.4: a thrown error's issue at 6.3 and 6.4 has no backtrace field (0 of 18 issues at 6.4 carry one) | #15 (2) |
+| EX-9 / SW-19 symbolicated backtrace from an isolated CRASH rerun | Reproduced from committed probe | Not on stderr as revid runs it (only the `fatalError` line). On stderr with `SWIFT_BACKTRACE=enable=yes,interactive=no`. A symbolicated `.ips` appears 0.8–1.7 s after exit and names the test function by symbol, not by runner ID | #15 (3) |
+| §12.6 effective locale and home redirect | Reproduced from committed probe | `Locale.current` ignores `LC_ALL` (en_US under revid); `TZ=UTC` honoured; `NSHomeDirectory()` follows `HOME`; `NSTemporaryDirectory()` and `UserDefaults` do not | #15 (4) |
+| §12.6 AppleLocale pin | Measured | The per-arm home's global defaults do nothing. A launch argument works, but only if revid launches the runner itself (`swiftpm-testing-helper` or `xcrun xctest -XCTest`), not through `swift test` | #15 (4) |
+| §12.6 fresh-home row: Keychain | Partly measured | Under the redirect there is no default keychain (-25307); with user interaction off, `SecItemAdd` fails (-25308). Reads of existing login-keychain items and the interaction-allowed case are still **[U]** | #15 (4) |
+| EX-10 fingerprint locale | Defect found, open | The header says "AppleLocale not set" while every test process sees en_US | #15 (4) |
+| SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02×). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs). Instrumented hybrids cost what plain ones cost | #16 |
+| SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; opt-in, as SW-23 says | #16 |
+| NFR-15 | Still open | Not readable: no cold head build + test was timed. Plain Tier 2 ÷ E94's warm head build+test: median 4.40× (n=9) | #16 |
+| TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
+| TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
+| SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
+| §16 M0 crash-rerun cost (EX-9, SW-19) | Partly measured (2 packages) | A rerun costs 1.34–1.76 s (per run); a trap that leaves ≥ 100 tests pending costs the full 100-rerun budget, 137–179 s per run. EX-9's acceptance fails past 100 pending and CR1 misfires | #19 |
+| NFR-19 peak extra disk | Measured (5 PRs) | The peak is within 2 % of two trees plus their `.build`, slightly over it in 5 of 6 runs (≤ 1.8 %) | #20 |
+| SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
+| NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
+| VA-8 per-commit cost | Still open | Not measured | Still not measured |
+| VA-9 randomised-row counts | Still open | Not measured; none of the ten M0 packages has a property test | Still not measured |
+| Corpus items (random-sample arm, buildability, VA-7 profile, SM-13 strata, the ≥ 10-repository cost study) | Still open | Not started | Still not measured |
+
+## #15: the committed probe package (SW-1a, WL-1, EX-9, §12.6)
+
+§16 M0 asks for the probe package to be committed. The earlier probes ran outside the repository
+(`docs/m0-real-repo-run.md`, "M0 [U] measurements from the probes"). Their four findings are now
+reproduced by three probe packages, each with a README, a `run.sh` and scrubbed captures in
+`Captures/swift-6.4/`:
+
+| Probe | What it reproduces | Command |
+|---|---|---|
+| `Probes/StreamProbe` (extended) | SW-1a, `stack_frames`, the trap in a Swift Testing process | `cd Probes/StreamProbe && ./run.sh` (keep its default work directory; the reading tests expect it) |
+| `Probes/CrashProbe` (new) | What an isolated CRASH rerun leaves behind | `CRASH_PROBE_WORK=<scratch>/crashwork Probes/CrashProbe/run.sh` |
+| `Probes/EnvProbe` (new) | Locale, time zone, home, temp directory, `UserDefaults`, Keychain, AppleLocale routes, the fingerprint | `ENV_PROBE_WORK=<scratch>/envwork Probes/EnvProbe/run.sh` |
+
+Captures are scrubbed before they are written: the account's home reads `<home>`, the work
+directory `<work>`, `/var/folders/…/` `<darwin-user-dir>/`, the host `<host>` and the account
+`<user>`. xctest prints its whole environment when it rejects an argument; EnvProbe keeps only the
+variables revid sets from that dump, because the account's `PATH` lists what is installed under its
+home. The scripts fail if a `/Users/` path, the account name or a home-based search-path entry is
+left. Load during the runs: 2.1–3.9 (StreamProbe 2.9–3.5, CrashProbe 2.11 → 2.88, EnvProbe 2.48 →
+2.05 for the committed run).
+
+**1. SW-1a known-issue shape.** Already in StreamProbe's captures, and reproduced by the rerun
+(`StreamProbeOutcomeTests` stays green). `knownIssueNotRecorded()` gives one `issueRecorded` with
+`isFailure: true, isKnown: false` and the message "Known issue was not recorded". A recorded known
+issue reads `isFailure: false, isKnown: true`. The XCTest side, a strict unmatched
+`XCTExpectFailure`, is `<failure message="failure">` in `xctest-parallel.xml` and a console line.
+The earlier run's description stands.
+
+**2. `stack_frames` for Swift Testing (WL-1, §11.2): false on 6.4.** WL-1 reads a stack only for
+ERROR and CRASH cells, so the evidence is the thrown error. `stack-frames.txt` (second part)
+summarises it, n=1 per version:
+
+| Stream | `throwsError()` issue keys (an uncaught throw, ERROR) | `issueRecorded` events with a backtrace key |
+|---|---|---|
+| `stream-0` (record version `0`) | `_backtrace`, `_error`, `isKnown`, `sourceLocation` | 16 of 17 |
+| `stream-6.3` | `isFailure`, `isKnown`, `severity`, `sourceLocation` | 0 of 18 |
+| `stream-6.4` | `isFailure`, `isKnown`, `severity`, `sourceLocation` | 0 of 18 |
+
+- Versions 0, 1, 6.2 and experimental 99 carry the underscored `_backtrace`: 27 bare `{address}`
+  entries with no image list, which SW-2 does not read. `versions.txt`: `--event-stream-version`
+  refuses 6.5 and 99 as experimental; `--experimental-event-stream-version` accepts 99 and rejects 6.5.
+- Context for SW-5 and NO-3, not WL-1 evidence: `failsInHelper()`, a `#expect` inside a helper, is
+  located at the helper's line 134 at every version (`helper-1`, `helper-6.2`, `helper-99` beside
+  `stream-0/6.3/6.4`), never at the call on line 140.
+
+**3. What an isolated CRASH rerun leaves behind (EX-9, SW-19).** CrashProbe traps two production
+frames down (`Ledger.post` → `Ledger.validated` → `fatalError`). Each channel's trapping test runs
+alone, as revid's rerun does (Swift Testing with the 6.4 stream and `--filter` on the runner ID;
+XCTest with `--parallel` and xUnit), directly and under revid's test environment, each without and
+with `SWIFT_BACKTRACE=enable=yes,interactive=no`: eight cases. The committed captures and the figures
+below are one run of the eight (n=8). The probe was run twice, but its script recreated the work
+directory and the first run's log was lost, so the earlier draft's pooled n=16 figures are
+withdrawn; `run.sh` now keeps the previous run's log. The `.ips` files themselves were not kept
+either, so their facts survive only in the committed summaries.
+
+- **stderr as revid runs it:** only `CrashLib/Ledger.swift:12: Fatal error: negative amount -1`, and
+  SwiftPM's "exited with unexpected signal code 5". The stream has `testStarted` and no `testEnded`;
+  xUnit has `<failure message="failure">`. No frame on either channel (8 of 8 exit 1).
+- **With `SWIFT_BACKTRACE`:** the test process prints a symbolicated backtrace on both channels and
+  in both environments, with both production frames and the test frame at file:line:column. `swift`
+  and SwiftPM add 4 lines (direct) or 8 (revid's environment) saying backtrace-on-crash is not
+  supported for privileged executables.
+- **Crash reports:** one `.ips` per case (8 of 8), in the account's own DiagnosticReports despite the
+  home redirect, 0.8–1.7 s after `swift test` exits (median 0.9 s, p90 = max 1.7 s, n=8): outside the
+  timed rerun, and revid does not wait for it. The cases ran one crash at a time, seconds apart, so
+  this says nothing about bursts: the earlier run saw 10 reports for 32 crashing processes on a real
+  package, so EX-9 cannot rely on one report per crash. The earlier run's "about 2 s later" was on
+  swift-log; 0.8–1.7 s is the trivial probe's.
+- **What a report names:** the crashed thread is fully symbolicated (both production frames and the
+  test frame at file:line). It carries no display name, runner ID, `swift test` arguments or
+  `fatalError` message, but it names the test function by symbol and file:line
+  (`CrashProbes.traps()`, `XCTestCrashProbes.testTraps()`). That symbol plus the time window could
+  map a report to a runner ID.
+- **Wall time of one isolated rerun on this trivial package** (`swift test --skip-build`, load 2–3):
+  median 1.17 s, p90 = max 1.51 s (n=8, four conditions pooled). The case revid runs (its
+  environment, no `SWIFT_BACKTRACE`) took 1.18 s (Swift Testing) and 1.30 s (XCTest), one
+  observation each; revid's environment was slower than direct in all four pairs. SW-19's [V] figure
+  is 0.8 s; real-package rerun cost is #19.
+
+**4. Effective locale, home redirect, Keychain and AppleLocale (§12.6, EX-10; #20's §12.6 half).**
+EnvProbe's two tests (one per channel) each write a report of what their process sees. revid's
+environment is reproduced from `SwiftDeterminismControls.testEnvironment` with `env -i`, and the
+probe also runs through the real `revid pr` on a two-commit repository (8 test processes over R00,
+R01, R10 and R11, all identical). 16 per-process reports in all; every other case is n=1.
+
+| Value | Direct | Under revid (environment and `revid pr`) |
+|---|---|---|
+| `Locale.current` | en_US ("1,234.5") | en_US: does not follow `LC_ALL` |
+| `TimeZone.current` | America/Chicago | GMT (`TZ=UTC` honoured) |
+| `NSHomeDirectory()` | the account's home | the fresh home (follows `HOME`) |
+| `NSTemporaryDirectory()` | `<darwin-user-dir>/T/` | the same: does not follow `TMPDIR` (E15) |
+| `UserDefaults(suiteName:)` plist | the account's `~/Library/Preferences` | the same |
+| `SecKeychainCopyDefault` | 0, `login.keychain-db` | -25307; the search list is only the System keychain |
+| `SecItemAdd`, file-based keychain (interaction off) | 0; lands in `login.keychain-db`; deleted | -25308 "User interaction is not allowed" |
+| `SecItemAdd`, data-protection keychain | -34018 (missing entitlement) | -34018 |
+
+- **Keychain.** Each report adds a dummy generic password with a fresh UUID name, looks it up,
+  deletes it and checks it is gone (16 of 16 clean, and no preferences plist left). Keychain user
+  interaction is turned off first, so no call can raise a dialog. Answered for §12.6's fresh-home
+  row: with interaction off, writes under the redirect fail and do not reach the login keychain.
+  Still **[U]**: whether an item already in the login keychain stays readable under the redirect
+  (each case looks up only its own item), and what a normal test process gets with interaction
+  allowed (possibly a "keychain cannot be found" dialog that blocks until the watchdog; not tried on
+  a shared desktop). This is not NFR-10's macOS isolation mechanism, which stays unmeasured.
+- **AppleLocale** (`routes.txt`, n=1 each, under revid's environment). In the redirected home's
+  `.GlobalPreferences.plist` it changes nothing: `Locale.current` and `defaults read -g` stay en_US,
+  because cfprefsd reads the account's preferences. `swift test … -- -AppleLocale en_US_POSIX` is
+  rejected (exit 64). `swiftpm-testing-helper` run directly, with SwiftPM's `DYLD_FRAMEWORK_PATH` /
+  `DYLD_LIBRARY_PATH` and `-AppleLocale en_US_POSIX` appended after `--testing-library
+  swift-testing`, gives en_US_POSIX with the event stream and `--filter` working; placed before
+  `--test-bundle-path` it runs no test and exits 0; without the DYLD paths the helper traps. `xcrun
+  xctest -XCTest <Class/test> -AppleLocale en_US_POSIX <bundle>` gives en_US_POSIX on XCTest, and
+  `-XCTest All` on a Swift Testing bundle runs its Swift Testing tests with it; without `-XCTest`
+  the argument is rejected. Pinning AppleLocale therefore means revid launches the runner itself,
+  on SwiftPM's undocumented helper arguments at 6.4.
+- **Open defect: the fingerprint misreports the locale (EX-10).** The `revid pr` header says
+  "AppleLocale not set (Foundation's Locale.current follows the system languages)", but every test
+  process saw en_US. `SwiftArmRunner.fingerprint()` runs `defaults read -g AppleLocale` with `HOME`
+  at `<arm>/probe/home`, which nothing creates, so `defaults` exits 1 (`defaults.txt`). Creating that
+  directory is not the fix: `defaults read -g` would then report en_US, but that is the global-domain
+  variable, not the effective `Locale.current`, which also follows AppleLanguages and, on the helper
+  routes, the argument domain. §12.6 and EX-10 ask for the effective locale, so the fingerprint
+  should record the `Locale.current` of a small probe launched exactly as the test runner is.
+
+Caveats: single observations except where n is given; the AppleLocale helper route depends on
+undocumented SwiftPM internals; the CrashProbe runs added crash reports to the account's
+DiagnosticReports (one per crashing process), which were later gone.
+
+## #16: coverage cost (SM-8, SW-22, SW-23, WL-2, VA-2)
+
+Probe: `Probes/CostStudy/coverage/`; tables: `Probes/CostStudy/results/coverage.md`. Nine PRs of
+the real-repository run: swift-log 522, http-types 155, swift-system 367, numerics 352, custom-dump
+170, service-lifecycle 250, argument-parser 961, async-algorithms 451 and case-paths 248. Trees were
+exported with `git archive`; every build and test copies revid's flags and test environment, and
+the instrumented builds add `--enable-code-coverage`. Each PR ran twice, plain first in one round and
+instrumented first in the other.
+
+```bash
+Probes/CostStudy/coverage/run-all.sh <realrepo>/repos <realrepo> <scratch>/round1 1 all
+Probes/CostStudy/coverage/run-all.sh <realrepo>/repos <realrepo> <scratch>/round2 2 all
+Probes/CostStudy/coverage/tier2.sh .build/release/revid <realrepo>/repos <scratch>/tier2 "<pkg> <PR> <base> <head>" ...
+python3 -I Probes/CostStudy/coverage/summarize.py <realrepo> --tier2 <scratch>/tier2 <scratch>/round1/timings.tsv <scratch>/round2/timings.tsv
+```
+
+**Load.** The 1-minute load average sampled at step boundaries had a median of 4.1 (round 1) and
+8.3 (round 2), max 34.1. The steps ran one at a time, but the samples include the probe's own
+parallel compile jobs: builds raised the load on average (+1.3 for arm builds, +2.9 for the hybrids'
+production builds; case-paths' cold builds by 4.7–16.8), test steps by little (at most +2.3), merge
+steps never. Background load at idle points was about 1.7–2.6. Absolute seconds may be
+inflated; the plain/instrumented ratios, taken minutes apart in alternating order, less so.
+
+| Figure | Median | p90 | n |
+|---|---|---|---|
+| Instrumented cold build ÷ plain | 1.01× | 1.03× | 18 (9 PRs × 2) |
+| Instrumented channel runs ÷ plain | 1.02× | 1.10× | 18 |
+| Merge + export of the whole package (s) | 0.08 | 0.97 | 18 |
+| Pure arm build + test + merge + export ÷ plain | 1.02× | 1.05× | 18 |
+| Instrumented hybrid build ÷ plain (in-place design) | 0.99× | 1.02× | 12 (6 PRs × 2) |
+| Hybrid build + selection run + merge + export ÷ plain | 1.01× | 1.06× | 12 |
+| Plain hybrid build ÷ its revision's cold build | 0.27× | 0.45× | 12 |
+| Held test: `swift test` single-test run + merge + changed-file lcov export (s) | 1.57 | 3.78 | 108 runs of 54 tests |
+| of which merge + export (s) | 0.04 | 0.21 | 108 runs |
+| Held test run straight from its bundle (s) | 0.14 | 0.15 | 91 runs |
+
+- **Two designs for SW-22.** SW-22 asks for a separate instrumented build. Priced that way (one more
+  cold instrumented build + test per side), coverage moves the SM-8 median from 4.40× to 6.52×, past
+  VA-2's 5× line. Instrumenting the pure arms themselves gives 4.66× (both with SW-23's default per-test runs; 6.30× and 4.44× without them); that needs SW-22 changed, and
+  is a recommendation, not a measurement of the PRD's design.
+- **Instrumented hybrids (WL-2)** were measured on top of an instrumented production build, which
+  exists only in the in-place design. There they cost what plain ones cost: the added seconds ran
+  from -0.20 to 1.87 (median 0.03, n=12), noise. Under separate builds an instrumented hybrid would
+  also need its own instrumented cold build of the production revision; not priced.
+- **SwiftPM's own coverage path** (`swift test --enable-code-coverage`) cannot be compared from this
+  run: it always ran second, after the `LLVM_PROFILE_FILE` run of the same tests in the same
+  workspace, and was faster in 16 of 18 observations although it also merges and exports. The
+  earlier draft's "no dearer" is withdrawn as order-confounded.
+- **Held mode is priced by `swift test`'s per-invocation overhead, not by coverage.** That overhead
+  was measured under revid's fresh-HOME policy, which points SwiftPM's per-user caches (the manifest
+  cache among them) at an empty directory on every invocation; the per-test cost rises with the
+  dependency graph (swift-log 1.21 s, service-lifecycle 2.18 s). A shared cache for the `swift test`
+  driver was not timed, so direct bundle runs are one lever, not shown to be the only one. Case-paths'
+  3.86 s ran at a mean load of 16.9 against 3.7–8.5 for the others and is confounded. The earlier
+  draft's "`swift test -v` shows the manifest recompiled" has no saved log and is withdrawn.
+
+**SM-8: Tier 2 ÷ head build+test** (E94's block; 6 fresh runs at `30354c6`, 3 v3 reports from the
+lid-closed run of 2026-12-01 with no sleep inside them). One Tier 2 run per PR; the coverage terms
+are assembled from the measurements above, since no revid build with coverage exists.
+
+| Configuration | Median / p90, n=9 | Median / p90 without 250, n=8 |
+|---|---|---|
+| No coverage | 4.40 / 21.59 | 4.16 / 8.09 |
+| + pure arms instrumented in place, + SW-23's default per-test runs | 4.66 / 21.81 | 4.66 / 9.41 |
+| + a separate cold instrumented build per side (SW-22 as written), + per-test | 6.52 / 23.36 | 6.42 / 11.19 |
+| + instrumented hybrids (in place; negative deltas counted as 0) | 4.66 / 21.81 | 4.66 / 9.42 |
+| + held mode, R11 only | 17.80 / 31.17 | 14.32 / 31.17 |
+| + held mode, both pure sides | 26.18 / 56.47 | 22.15 / 56.47 |
+| + held mode, R11, run from the bundles | 5.73 / 22.32 | 5.42 / 10.33 |
+
+- The p90 over n=9 is service-lifecycle 250's single run: 564 s, of which 497 s was R01, where a new
+  test that hangs on old code hit the 120 s watchdog four times. Hence the second column. Per PR,
+  without coverage: 522 3.93×, 155 3.42×, 367 2.21×, 352 4.40×, 170 8.09×, 250 21.59×, 961 5.12×,
+  451 4.89×, 248 3.36×.
+- **SW-23's default per-test coverage** (flagged ∪ new/modified rows that ran, both sides, an upper
+  bound) adds 0–1.31× head build+test, 0–0.66× per side, over 0–8 rows that ran; rows NOT-RUN in both
+  pure arms are left out (15 of 15 for 367, 19 of 21 for 352, 91 of 94 for 451). The earlier draft's
+  "0.04–2.0×, 2–94 rows" is withdrawn.
+- **Held mode alone, one side,** for these PRs: 54 s (155, 44 held) to 862 s (961, 541 held), 3.8–25.3×
+  E94's head build+test (median 7.27, p90 = max 25.30, n=9). SW-23's "about 1 s or more per test"
+  holds for `swift test`: 2,000 tests would take about 52 min, about 6 min from the bundles.
+
+**Answers.**
+- **SM-8:** without coverage 4.40× (median, n=9); with pure-arm coverage plus SW-23's default per-test runs
+  4.66× in place or 6.52× as SW-22 is written (4.44× and 6.30× without the per-test runs); instrumented hybrids as their own figure: noise (+0.03 s median per hybrid); held
+  mode apart: 17.80× (R11) and 26.18× (both sides).
+- **VA-2:** on this sample the plain Tier 2 median (4.40×) already sits near the 5× line, and SW-22's
+  separate build crosses it (6.52×). Held mode stays opt-in, as SW-23 and VA-2 say; its published
+  price is 1.57 s per held test per side through `swift test` (p90 3.78).
+- **WL-2:** price is no reason to restrict WL-2 to pure-arm coverage, under in-place instrumentation.
+- **NFR-15:** not readable. E94's head build+test has warm SwiftPM caches, not NFR-15's cold build.
+  NFR-15 covers PRs touching ≤ 20 tests: counting new, modified, dropped and silenced rows, all nine
+  are in scope (plain median 4.40×); counting support-affected rows too, six are (median 4.16×; 961,
+  451 and 248 are out). 9 repositories, one run each, not the ≥ 10-repository study.
+
+Fixed in the committed script: `summarize.py` counted modified rows by the class names `new` and
+`modified`, but reports spell them `modified-assertive` / `modified-input`; no figure changed (no
+neutral modified row in this sample). Single observations: every Tier 2 figure; n=2 per PR elsewhere.
+
+## #17: changed-line mutation cost (TK-13, SW-33, TQ-4, TQ-7, §7.11)
+
+Probe: `Probes/CostStudy/mutation/`; tables: `Probes/CostStudy/results/mutation.md`. A pilot on a
+convenience sample, not the M0 row's subsample of VA-7's tuning split: the ten PRs with a fresh Tier 2
+report carrying E94's timing (the nine of #16 plus argument-parser 933; 9 repositories). Provider:
+SwiftMutator `9d7c9fc` (0.1.0), release build, run from a fresh local clone of each head:
+
+```bash
+swift-mutator run [-c <config>] --since <base> --changed-lines --skip-update-check -o report.txt --report json:report.json
+Probes/CostStudy/mutation/run-all.sh ...      # one PR at a time, waits for the load to fall below 4
+python3 -I Probes/CostStudy/mutation/summarize.py <realrepo>/repos <scratch>/tier2,<realrepo>/results-v3 runs runs2 runs-cfg runs-cfg2 runs-full
+```
+
+30 runs between 12:18 and 13:04, two rounds per PR with SwiftMutator's defaults, two per config
+variant (custom-dump 170 with `swift test` instead of its guessed xcodebuild; argument-parser 961
+skipping its 22 head-failing tests), one `stopAtFirstFailure: false` run per PR with mutants. Load
+before each run median 3.54 (max 3.95), after median 3.88 (max 7.83). H and T2 are E94's head
+build+test and total from another run of the same PR. argument-parser 933's v3 run held a 9 s
+thermal sleep inside R11's build, in both its H and its T2.
+
+| Figure (one observation per PR, TQ-4 configuration) | All 10 PRs | 6 PRs with mutants |
+|---|---|---|
+| Mutation wall (s) | 37.1 / 123.2 | 68.5 / 209.4 |
+| ÷ head build+test (H) | 1.66 / 2.42 | 2.03 / 8.02 |
+| ÷ Tier 2 (T2) | 0.38 / 0.55 (0.40 with 933's sleep taken out) | 0.44 / 0.55 |
+| Tier 2 ÷ H (SM-8, no coverage) | 4.16 / 8.09 | 4.76 / 21.59 |
+| (Tier 2 + mutation) ÷ H, its own figure | 5.90 / 9.62 | 7.08 / 29.61 |
+
+- **No run of the 30 exceeded 0.66× its Tier 2** (a single full-kill-list run of numerics 352). That
+  maximum and the n=6 p90s lean on service-lifecycle 250, whose Tier 2 is about 87 % hang time; against
+  its Tier 2 without R01's timeouts (about 70–75 s) its mutation run (206–225 s) would be about 3×.
+- **Where the time goes:** SwiftMutator's coverage run (0.84× H, p90 1.01, n=10) and its baseline phase
+  (the build with every mutant's switch compiled in, the baseline test run and a timed run; 0.92× H,
+  p90 1.33, n=6). The mutants took 0.07× H (median 2.8 s, 0.28 s per mutant) under SwiftMutator's
+  SwiftPM defaults, which run bundles directly on up to 4 workers. 961's skip configuration ran
+  `swift test` serially on one worker without direct bundle runs: 2.1 s per mutant.
+- **Timeouts:** in service-lifecycle 250, 4 or 5 of 7 mutants hang its async tests (23–26 s each, rerun
+  once): mutant phase 6.0–6.7× H. One hung mutant was killed on its rerun in round 1 and timed out in
+  round 2.
+- **Mutants:** 37 on changed lines over 10 PRs (0, 2, 2, 4, 7, 10, 12; four PRs had none and exited 0
+  with no report, as SW-33's row expects, after paying the coverage run, 0.74–1.17× H with 933's sleep
+  taken out). 28–29 killed, 4 survived, 4–5 timed out; none dropped or failed to build.
+- **"Not covered" (SW-33).** Two more mutants were dropped by SwiftMutator's coverage run before
+  testing. They appear only in `results.jsonl`'s header list `mutantsNotCovered`: no tested mutant had
+  `activated: false`, and the JSON report's `notCovered` count was 0 in every run. SW-33 maps "not
+  covered" from `activated: false`, so it would miss them; the core would have to read the header list.
+- **TQ-7.** Under `stopAtFirstFailure: true` (SwiftMutator's SwiftPM default) every kill is marked
+  incomplete (`isComplete: false`, 0 of 57 complete): the names are all the tests that failed before
+  the stop (1 to 12), but later tests never ran. With `stopAtFirstFailure: false` (single
+  observations), 25 of 28 kills were complete and 3 exceeded the 20-name cap; it cost +0.4 to +12.0 s
+  of mutant phase per PR (service-lifecycle 250 left out: timeout-dominated). In TQ-7's configuration
+  the headline reads wall 37.1 s (p90 127.5), 1.69× H (p90 2.89), 0.39× Tier 2 (p90 0.57), n=10. The
+  [V] fields hold (`killedBy` ≤ 20 names, `failedTestCount` uncapped); the mapping onto ID-1 keys stays
+  **[U]**: Swift Testing kills carry display names and `file:line`, not module or suite paths.
+- **What revid would have to pass:** a configuration that skips head-failing tests (a failing baseline
+  stops SwiftMutator: 961 exited 3 after 61 s), and SwiftPM's `swift test` for a package with an Xcode
+  workspace at its top (custom-dump 170 took about 2.5× through xcodebuild, half of it xcodebuild's
+  setup and queries, half its one-worker mutant phase).
+
+**Answers.** §7.11's rule is not numeric. On these ten PRs changed-line mutation cost 0.38× a Tier 2
+run on the median PR and 1.66× a head build+test, most of it SwiftMutator's own two build-and-test
+passes; a PR whose mutants hang its tests pays up to 6–7× H in timeouts. That is not costly next to
+the matrix; whether it is cheap enough to pull TK-13, TQ-4 and SW-33 forward to M3 is the M0 exit
+decision. (Tier 2 + mutation) ÷ H is reported apart: mutation is not part of Tier 2, SM-8 or NFR-15,
+and VA-2's 5× line applies to Tier 2 alone. The M0 row's subsample measurement and VA-7's
+mutation-score **[U]** remain open. Not measured: reuse of revid's build or coverage, `--skip-coverage`,
+larger production diffs (the largest here is +35 −10 lines). Earlier-draft statements withdrawn: "less
+than half of Tier 2 in every run" (6 of 30 runs were above 0.5×), "inside the 2–5× range at 5.90×",
+"not covered as SW-33 maps it", and "a kill stops at the first failed test" as a count of names.
+
+## #18: SW-20, a failing property's shrink against the watchdog
+
+Probe: `Probes/ShrinkProbe` (README, `run.sh`, `measure.py`, `revid-run.sh`, `Captures/swift-6.4/`).
+swift-property-based 2.0.1 (the planted fixtures' pin), debug builds as revid builds, each test run
+alone and serially (`swift test --skip-build --build-system swiftbuild --disable-xctest --filter
+'\.<name>\(' --event-stream-version 6.4 …`). 12 failing properties; five `*Slow` variants add a 10 ms
+`Task.sleep`, which cost 14.0 ms per call in practice. The exact invocations are in the README. Load
+1.7–3.6 (uptime before and after each step).
+
+**The library (read from its 2.0.1 source):** shrinking is on by default on Swift 6.2 and later (the
+`EnableShrinking` trait). After the first failing trial a greedy loop tries each candidate of the
+current input and accepts the first that still fails, with no cap on steps, candidates or time; its
+only exit is task cancellation, which records no issue. Every shrink run's issues, and the first
+failing trial's, are dropped, so the event stream shows nothing between `testStarted` and the end of
+the shrink: the first failure came at most 0.06 s in, and no `issueRecorded` instant precedes the
+test's end (170 runs).
+
+**Candidates tried while shrinking** (fast and slow runs pooled; the count does not depend on the
+body's cost):
+
+| Shape | n | Median | p90 | Max | Total cost per candidate at which the median reaches 120 s |
+|---|---|---|---|---|---|
+| Int, rare failure (17 of 20 runs failed) | 17 | 56 | 72 | 83 | 2.1 s |
+| String, length threshold | 25 | 115 | 174 | 184 | 1.0 s |
+| Int, whole range | 25 | 149 | 165 | 169 | 0.81 s |
+| Array of ≤ 100 ints | 25 | 319 | 392 | 438 | 0.38 s |
+| ≤ 20 arrays of ≤ 20 ints | 25 | 1,091 | 1,443 | 1,728 | 110 ms |
+| ≤ 50 three-field structs | 30 | 6,696 | 16,045 | 20,776 | 18 ms (7.5 ms at p90) |
+| ≤ 200 three-field structs (fast body only) | 20 | 170,473 | 194,828 | 243,174 | 0.70 ms total: a body of 0.59 ms (0.50 ms at p90) plus the library's 0.11 ms |
+
+- **Test time with the 14 ms body:** ints, strings, int arrays and nested arrays stayed under 21 s
+  (n=5 each, p90 = max). ≤ 50 structs: median 78.1 s, range 25.2–266.7 s (n=10), 2 of 10 runs over
+  120 s. Test time = −0.72 s + 14.03 ms × calls over the 30 slow runs (largest residual 9.2 s). With
+  fast bodies only ≤ 200 structs took long: median 18.8 s, max 32.8 s (n=20).
+- **A flat 300 s watchdog** would have covered every ≤ 50-struct observation (max 266.7 s), but not
+  most ≤ 200-struct runs once the body passes about 2 ms (16 of 20 observed counts at a 2 ms body
+  plus 0.11 ms of library cost, 14 of 20 at 2 ms per candidate in all; all 20 from about 2.4 ms of body). The earlier draft's "no ≤ 200-struct shape
+  at 2 ms or more" is withdrawn.
+
+**Through `revid pr`** (`Probes/ShrinkProbe/RevidRun`, a two-commit package whose head adds a ≤ 50-struct
+and a nested property with the 10 ms body, both green on head and red on base code; the base already
+depends on the library, so SW-9 does not gate R01). Each run a single observation:
+
+| Run | Watchdog | Struct row: R01, primary | Nested row | R01 arm (s) |
+|---|---|---|---|---|
+| run1 | 120 s | UNATTRIBUTED, gate (Indeterminate) | FAIL, N1 | 399.2 |
+| run2 | 120 s | FAIL, N1 | FAIL, N1 | 233.0 |
+| run3 | 60 s | TIMEOUT, N1i (note) | FAIL, N1 | 302.5 |
+
+- **run1 never read TIMEOUT.** The in-process run was stopped at 133.6 s; the alone rerun then
+  finished (about 110 s, inferred from the timing; its workspace was not kept), E17 discarded that
+  outcome and ran the test "together" again, and that third shrink was stopped: a stopped together run
+  reads UNATTRIBUTED. No warning was printed.
+- **A TIMEOUT changes the new test's verdict** from N1 "Demonstrates change" to N1i "Fails on old code
+  for an incidental reason" (run3), the false reading SW-20 warns of.
+- **EX-5 repeats re-shrink.** R01 spent 151.5 s on 4 repeats in run2, 125.0 s of it the struct row's two
+  shrinks (70.0 + 55.0) and about 19 s the nested row's; and 160.7 s in run3, about 32 s of it the
+  nested row's. Head build + test was 14–15 s; the multipliers (20.6–30.1×) are illustrative for this
+  synthetic package, not SM-8 evidence.
+- **Shrinking cannot be turned off from the command line:** `--disable-default-traits` reaches only the
+  root package (one try, no log kept); only `.shrinking(false)` or `traits: []` on the dependency do.
+
+**Answer (SW-20, partly).** Answered: the mechanism (uncapped, silent to revid's watchdog, E16) and the
+threshold (body cost × candidates > 120 s), with candidate counts by shape spanning three orders of
+magnitude and heavy-tailed within a shape (≤ 50 structs: p90 2.4× and max 3.1× the median). No fixed or
+scaled watchdog fits that spread. What the data support, all of them PRD changes rather than profile
+tweaks: a disclosed sub-kind on randomised rows (for example a `TIMEOUT` or `UNATTRIBUTED` marked
+"possibly shrinking", which N1i does not read as incidental); keeping a finished alone rerun's outcome
+for the rerun test itself (EX-9 sends "the rest" to UNATTRIBUTED, and §6.5 defines TIMEOUT as the
+watchdog firing while the test ran alone, so reading a stopped together run as TIMEOUT would redefine
+it); and pricing EX-5's re-shrinking in VA-9 (c), or not repeating TIMEOUT cells on randomised rows.
+Open: how often it happens on real property tests. None of the ten M0 packages contains one (0 files
+at HEAD), so VA-9's (a) and (d) would read 0 on them, and a repository's first property tests are gated
+by SW-9 anyway (§12.10). Not measured: Swift 6.3, Linux, release builds, CPU-bound bodies.
+
+## #19: crash-rerun cost on a real package (EX-9, SW-19)
+
+Probe: `Probes/CostStudy/crash-rerun/`; tables: `Probes/CostStudy/results/crash-rerun.md`. The
+real-repository run had no isolated rerun, so one was planted: swift-log `b8b0487e6f78`
+(`LoggingTests`, 172 Swift Testing tests) and swift-argument-parser `56a2bc5f22e0`
+(`ArgumentParserUnitTests`, 244 of 575) were each copied into a two-commit repository whose head adds
+one Swift Testing test that calls `fatalError`, as a free function (`free`), in a suite that sorts
+first (`first`, swift-log only), or without the trap (the control):
+
+```bash
+Probes/CostStudy/crash-rerun/make-repo.sh <clone> <sha> <target> <dest> [free|first|pass]
+Probes/CostStudy/crash-rerun/run.sh .build/release/revid <repo> <out> <label> <runs>   # revid pr --base HEAD~1 --head HEAD --format json
+python3 -I Probes/CostStudy/crash-rerun/summarize.py <out> -x swift-argument-parser.1 swift-log swift-log-first swift-log-pass swift-argument-parser swift-argument-parser-pass
+```
+
+Trap runs: swift-log 5, `first` 3, argument-parser 3 (a fourth overlapped a stray run for about 30 s
+and is left out); controls 3 each. Load 1.52–4.42 for the trap runs, 5.0–14.8 for the controls.
+Figures from E94's block; p90 = max for n=3.
+
+| Variant | n | R11 reruns (s) | s per rerun | ÷ R00's whole Swift Testing run | ÷ head B+T | Whole run (s) |
+|---|---|---|---|---|---|---|
+| swift-log, `free` | 5 | 150.9 / 156.2 | 1.48 / 1.53 | 65.4 / 73.6 | 11.6 / 11.9 | 197.9 / 204.7 |
+| swift-log, `first` | 3 | 140.2 / 142.8 | 1.37 / 1.40 | 62.0 / 67.0 | 10.8 / 11.0 | 186.3 / 189.4 |
+| swift-log, control | 3 | 0 | – | – | – | 38.1 / 38.7 |
+| argument-parser, `free` | 3 | 175.5 / 179.1 | 1.72 / 1.76 | 36.1 / 36.6 | 5.6 / 5.7 | 275.6 / 277.7 |
+| argument-parser, control | 3 | 0 | – | – | – | 100.2 / 105.6 |
+
+- **Every trap here used the whole budget,** because 100 or more tests were pending when the process
+  died (a trap at the start of a parallel run left 151–245 pending): 100 alone reruns, 1 together run
+  and the selection's 1 alone, 102 in R11 every time; R01 ran its selection only, 1 rerun. A later trap,
+  leaving fewer pending, was not probed.
+- **A rerun costs about one `swift test` invocation** (medians 1.37–1.72 s, 1.34–1.76 s per run), comparable to a one-test selection
+  run in the same arms (1.3–1.7 s). That it is mostly SwiftPM's start-up is an inference, not a
+  measured breakdown; SW-19's remark that the cost grows with binary load time was not tested (two
+  binaries, no bundle sizes). "s per rerun" includes the one together run.
+- **Against the control,** R11's reruns added 151 s and 176 s (timed by E94); whole runs grew by +160 s
+  and +175 s. The controls ran under heavier load, which also inflated their head build+test, so E94's
+  multipliers (2.77 → 15.26, 2.60 → 8.80) are not on a common denominator; over the trap runs' median
+  head build+test the controls read 2.93× and 3.19×.
+
+**Cells.** A free function's key (`Module/name()`) sorts after every suite test (`Module.Suite/name()`)
+because `.` < `/`, so it falls past the limit whenever 100 or more pending tests sort before it, true in
+every `free` run. Then its full-run cell is UNATTRIBUTED, the row is Indeterminate (gate) instead of
+N4, and CR1 fires with "101 tests rerun alone, none crashed", wrong twice: 71–145 pending tests were
+never rerun, and the 101 includes the selection's alone rerun, which did crash. 70–144 innocent rows
+read UNATTRIBUTED. In `first` the trap is CRASH and N4 reads, but 51–64 neighbours are still
+UNATTRIBUTED.
+
+**Answers.** §16 M0's crash-rerun cost, partly: 2 packages (M0 asks for ≥ 10), 11 counted trap runs, a
+synthetic trap at the start of the run, Swift Testing only (XCTest under `--parallel` already isolates
+each test). A crashed Swift Testing process with ≥ 100 pending tests costs about 100 `swift test`
+invocations, medians 140–176 s and 5.6–11.6× head build+test (per run 137–179 s, 5.4–11.9×). EX-9's acceptance ("its neighbours get real
+outcomes") fails whenever more than 100 tests are pending. Defects, not fixed: CR1 ignores the overflow
+(`CrashAttribution.unreproducedCrash`); its evidence sums reruns and ORs the flag across the full run and
+the selection batches (`ChannelPhase.absorb`); pending reruns follow `TestKey` order, so whether the
+culprit is found depends on its name (rerunning the tests that had started first would fix this case);
+and running bundles directly or batching would cut most of the cost.
+
+## #20: peak extra disk (NFR-19)
+
+Probe: `Probes/CostStudy/disk/`; table: `Probes/CostStudy/results/disk.md`. `sample.sh` runs `revid pr`
+and samples `du -sk` of its run directory (`$TMPDIR/revid-arms/<uuid>/`) every 2 s; `reference.sh`
+writes each side's tree as revid does and runs `swift package resolve` and a cold `swift build
+--build-tests --build-system swiftbuild`. Budget = both trees plus both `.build`s. One sampled run and
+one reference per PR (single observations), load 1.5–8.1.
+
+```bash
+Probes/CostStudy/disk/run-all.sh .build/release/revid <realrepo>/repos <scratch>/disk/out
+python3 -I Probes/CostStudy/disk/summarize.py <scratch>/disk/out
+```
+
+| PR | Hybrids run | Peak (MiB) | Budget (MiB) | Peak ÷ budget | Other run files, max over samples (MiB) |
+|---|---|---|---|---|---|
+| swift-log 522 | R01 | 211 | 211 | 1.00 | 1.2 |
+| swift-numerics 352 | R01+R10 | 319 | 317 | 1.00 | 1.2 |
+| swift-async-algorithms 451 | R01+R10 | 553 | 555 | 1.00 | 2.7 |
+| swift-argument-parser 961 | R01+R10 | 701 | 697 | 1.01 | 4.4 |
+| swift-case-paths 248 | R01+R10 | 2,123 | 2,098 | 1.01 | 6.4 |
+| crash repository (102 R11 reruns) | R01 | 714 | 702 | 1.02 | 8.2 |
+
+- Peak ÷ budget: median 1.00, p90 = max 1.01 (n=5 PRs; 1.006 for 961, 1.012 for 248), and 1.018 for the
+  crash repository. The peak is the two workspaces; the excess is the hybrids' extra test objects and a
+  few MiB of per-arm run files. Trees are 0.4–2.5 MiB a side, `.build` 104–1,050 MiB a side.
+- Both workspaces coexist from the head build to the end (≥ 90 % of the peak for 22–121 s of 53–221 s).
+  The run directory was removed at the end of every run, and the shared SwiftPM cache did not change
+  (dependencies already cached).
+- Not audited: `$TMPDIR` outside `revid-arms` and Foundation's temporary directory, where each `swift
+  test` creates a SwiftPM `TemporaryDirectory.*` and a test's temp files land (E15); a run stopped
+  mid-build left two SwiftPM lock files there once.
+
+**Answer (NFR-19).** Within 2 %, on 5 of the ≥ 10 repositories M0 asks for: the peak exceeds two trees
+plus a cold build each by up to 1.2 % on the PRs and 1.8 % in the crash run; it is over budget in 5 of 6 runs (only async-algorithms 451 is under). NFR-19 holds only if the
+hybrids' extra objects count as build products, and the per-arm run files sit outside the strict
+budget; whether that passes, or the bound needs a tolerance, is for the PRD. Not measured: a first run
+with an empty SwiftPM cache, crash reports outside the run directory (ReportCrash wrote 52, 2.0 MiB,
+during #19).
+
+## Defects and PRD questions found
+
+| Item | Where | Status |
+|---|---|---|
+| The fingerprint records "AppleLocale not set" (its probe home is never created) and records the variable, not the effective `Locale.current` | EX-10, `SwiftArmRunner.fingerprint()` | Open (#23) |
+| CR1 fires when tests past the rerun limit were never rerun; its evidence counts the selection's rerun and says "none crashed" | EX-9, `CrashAttribution`, `ChannelPhase.absorb` | Open (#21) |
+| Pending reruns follow `TestKey` order, so a free function's trap is past the limit | EX-9 | Open (#22) |
+| A finished alone rerun's outcome is discarded (E17), so a long shrink reads UNATTRIBUTED | EX-9, E17, SW-20 | PRD question |
+| A TIMEOUT on a randomised R01 cell reads N1i "incidental" | SW-20, §6.5 | PRD question |
+| SwiftMutator's not-covered mutants are only in a header list, not `activated: false` results | SW-33 | PRD question |
+| Pinning AppleLocale needs revid to launch the runner itself | §12.6 | PRD question |
+| SW-22's separate instrumented build costs a second cold build per side | SW-22, VA-2 | PRD question |
+
+## Still not measured
+
+- **Linux stream** (SW-26, OQ-11): no Linux machine was used.
+- **macOS isolation mechanism** (NFR-10): not attempted; CI mode stays Linux-only until it is.
+- **VA-8's history profile and per-commit incremental build + test cost.**
+- **VA-9's randomised-row counts** (a)–(e): none of the ten M0 packages has a property test.
+- **Keychain** under the redirect: reads of existing login-keychain items, and `SecItemAdd` with user
+  interaction allowed (§12.6's fresh-home row).
+- **The corpus items:** the random-sample and enriched corpora, buildability by cause, the VA-7 test-
+  quality profile and SM-13 strata on the tuning split, mutation cost on that split's subsample, and
+  every cost figure on ≥ 10 repositories with a cold head build + test (NFR-15). Crash-rerun cost with
+  a late trap or ≤ 100 pending tests, and peak disk on a first run with an empty SwiftPM cache, are
+  also open.

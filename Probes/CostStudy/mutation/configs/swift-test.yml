@@ -1,0 +1,6 @@
+# SwiftPM's test command, as revid would configure SwiftMutator for a SwiftPM package (SW-33).
+# Used for packages whose top folder also holds an Xcode workspace, where SwiftMutator's own guess
+# (what `init` would write) is xcodebuild.
+executable: /usr/bin/swift
+arguments:
+- test

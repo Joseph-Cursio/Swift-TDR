@@ -1,0 +1,10 @@
+| Case | Channel | Env | SWIFT_BACKTRACE | Exit | fatalError line | Console frames with file:line (production, test) | Stream testEnded / xUnit failure | .ips | .ips delay (s) | .ips production frames with file:line | .ips test frame with file:line |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| st-direct | swift-testing | direct | off | 1 | yes | 0, 0 | testEnded: no | 1 | +1.7 | 2 | 6 |
+| st-direct-backtrace | swift-testing | direct | on | 1 | yes | 2, 4 | testEnded: no | 1 | +0.9 | 2 | 6 |
+| st-revid | swift-testing | revid | off | 1 | yes | 0, 0 | testEnded: no | 1 | +0.9 | 2 | 6 |
+| st-revid-backtrace | swift-testing | revid | on | 1 | yes | 2, 4 | testEnded: no | 1 | +0.8 | 2 | 6 |
+| xc-direct | xctest | direct | off | 1 | yes | 0, 0 | failure: failure | 1 | +1.0 | 2 | 3 |
+| xc-direct-backtrace | xctest | direct | on | 1 | yes | 2, 1 | failure: failure | 1 | +0.9 | 2 | 3 |
+| xc-revid | xctest | revid | off | 1 | yes | 0, 0 | failure: failure | 1 | +0.9 | 2 | 3 |
+| xc-revid-backtrace | xctest | revid | on | 1 | yes | 2, 1 | failure: failure | 1 | +0.8 | 2 | 3 |

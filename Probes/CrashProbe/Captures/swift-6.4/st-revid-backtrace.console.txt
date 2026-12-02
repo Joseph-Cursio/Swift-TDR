@@ -1,0 +1,132 @@
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+warning: 'crashwork': swift runtime: backtrace-on-crash is not supported for privileged executables.
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+swift runtime: backtrace-on-crash is not supported for privileged executables.swift runtime: backtrace-on-crash is not supported for privileged executables.
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite "Crash probes" started.
+􀟈  Test "CRASH: fatalError in production code" started.
+CrashLib/Ledger.swift:12: Fatal error: negative amount -1
+
+*** Signal 5: Backtracing from 0x183c4aa30...swift runtime: backtrace-on-crash is not supported for privileged executables.
+ done ***
+
+*** Program crashed: System trap at 0x0000000183c4aa30 ***
+
+Platform: arm64 macOS 27.3 (26C5047e)
+
+Thread 2 crashed:
+
+ 0                  0x0000000183c4aa30 _assertionFailure(_:_:file:line:flags:) + 180 in libswiftCore.dylib
+ 1 [ra]             0x000000010012c100 static Ledger.validated(_:) + 356 in CrashSwiftTestingTests at <work>/Sources/CrashLib/Ledger.swift:12:13
+ 2 [ra]             0x000000010012bf74 static Ledger.post(_:) + 24 in CrashSwiftTestingTests at <work>/Sources/CrashLib/Ledger.swift:6:9
+ 3 [ra] [inlined]   0x000000010012a598 freestanding macro expansion #1 of expect in module CrashSwiftTestingTests file CrashProbes.swift line 9 column 9 + 248 in CrashSwiftTestingTests at <darwin-user-dir>/T/swift-generated-sources/@__swiftmacro_22CrashSwiftTestingTests0022CrashProbesswift_tiAIefMX8_8_6expectfMf_.swift:1:39
+ 4 [ra]             0x000000010012a598 CrashProbes.traps() + 272 in CrashSwiftTestingTests at <work>/Tests/CrashSwiftTestingTests/CrashProbes.swift:9:9
+ 5 [ra]             0x000000010012a29c $s22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_7__localfMu0_ #1 @Sendable (_:) in static CrashProbes.$s22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_16ef89367eb1eb15e8fMu_@Sendable () + 124 in CrashSwiftTestingTests at <darwin-user-dir>/T/swift-generated-sources/@__swiftmacro_22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_.swift:5:164
+ 6 [async]          0x0000000100129f48 static CrashProbes.$s22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_16ef89367eb1eb15e8fMu_@Sendable () in CrashSwiftTestingTests at <darwin-user-dir>/T/swift-generated-sources/@__swiftmacro_22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_.swift:7
+ 7 [async] [system] 0x000000010012aaec implicit closure #1 in static CrashProbes.$s22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_25generatoref89367eb1eb15e8fMu_@Sendable () in CrashSwiftTestingTests at <darwin-user-dir>/T/swift-generated-sources/@__swiftmacro_22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_.swift
+ 8 [async] [thunk]  0x000000010012bd50 partial apply for implicit closure #1 in static CrashProbes.$s22CrashSwiftTestingTests0A6ProbesV5traps4TestfMp_25generatoref89367eb1eb15e8fMu_@Sendable () in CrashSwiftTestingTests at /<compiler-generated>
+ 9 [async]          0x000000010587ee90 specialized static Runner._applyScopingTraits(for:testCase:_:) in Testing
+10 [async]          0x0000000105880f88 specialized closure #1 in closure #1 in closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in Testing
+11 [async]          0x00000001058757c8 closure #1 in closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in Testing
+12 [async]          0x00000001057c8cb4 <deduplicated_symbol> in Testing
+13 [async]          0x000000010584e1dc specialized static Issue.withErrorRecording(at:configuration:isolation:_:) in Testing
+14 [async]          0x00000001058751bc closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in Testing
+15 [async]          0x00000001057c8cb4 <deduplicated_symbol> in Testing
+16 [async]          0x000000010588f704 specialized closure #1 in TestCancellable.withCancellationHandling<A>(_:) in Testing
+17 [async]          0x000000010588b040 specialized TestCancellable.withCancellationHandling<A>(_:) in Testing
+18 [async]          0x0000000105875fac specialized static Test.Case.withCurrent<A>(_:perform:) in Testing
+19 [async]          0x0000000105874c20 static Runner._runSingleTestCaseIteration(_:within:) in Testing
+20 [async]          0x0000000105880a48 specialized static Runner._runTestCase(_:within:in:) in Testing
+21 [async]          0x0000000105874324 closure #4 in static Runner._runTestCases<A>(_:within:context:) in Testing
+22 [async]          0x00000001057c8cb4 <deduplicated_symbol> in Testing
+23 [async]          0x00000001057d1b28 <deduplicated_symbol> in Testing
+24 [async]          0x00000001057c8cb4 <deduplicated_symbol> in Testing
+25 [async]          0x000000010587d908 specialized closure #1 in closure #1 in static Runner._forEach<A, B>(in:namingTasksWith:_:) in Testing
+26 [async]          0x00000001057c8cb4 <deduplicated_symbol> in Testing
+27 [async] [system] 0x0000000187b69d40 completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) in libswift_Concurrency.dylib
+
+Thread 0:
+
+ 0               0x0000000183a08c20 mach_msg2_trap + 8 in libsystem_kernel.dylib
+ 1 [ra]          0x0000000183a11a28 mach_msg_overwrite + 480 in libsystem_kernel.dylib
+ 2 [ra]          0x0000000183a08fac mach_msg + 24 in libsystem_kernel.dylib
+ 3 [ra]          0x0000000187c6aaa8 __CFRunLoopServiceMachPort + 160 in CoreFoundation
+ 4 [ra]          0x0000000187c692f0 __CFRunLoopRun + 1172 in CoreFoundation
+ 5 [ra]          0x0000000187d43cec _CFRunLoopRunSpecificWithOptions + 536 in CoreFoundation
+ 6 [ra]          0x0000000187ce1418 CFRunLoopRun + 64 in CoreFoundation
+ 7 [ra]          0x0000000187bbe490 CFMainExecutor.run() + 48 in libswift_Concurrency.dylib
+ 8 [ra] [thunk]  0x0000000187bbe694 protocol witness for RunLoopExecutor.run() in conformance DispatchMainExecutor + 40 in libswift_Concurrency.dylib
+ 9 [ra]          0x0000000187bbecc0 swift_task_asyncMainDrainQueueImpl + 140 in libswift_Concurrency.dylib
+10 [ra]          0x0000000187b68c98 swift_task_asyncMainDrainQueue + 92 in libswift_Concurrency.dylib
+11 [ra] [system] 0x00000001001298d0 main + 132 in CrashSwiftTestingTests at <work>/.build/out/Intermediates.noindex/CrashProbe.build/Debug/CrashSwiftTestingTests-p.build/DerivedSources/test_entry_point.swift
+12 [ra]          0x00000001000b888c <unknown> + 288 in swiftpm-testing-helper
+13 [ra]          0x00000001000b8748 <unknown> + 24 in swiftpm-testing-helper
+14 [ra] [system] 0x0000000183978f90 start + 6652 in dyld
+
+Thread 1:
+
+0  0x0000000183a0a9ec __workq_kernreturn + 8 in libsystem_kernel.dylib
+
+Thread 3:
+
+0  0x0000000183a0a9ec __workq_kernreturn + 8 in libsystem_kernel.dylib
+
+
+Registers:
+
+ x0 0x00000078f6ccc188  03 00 00 00 00 00 00 00 20 00 00 00 00 00 00 00  ········ ·······
+ x1 0x0000000200000003  8589934595
+ x2 0x0000000000000658  1624
+ x3 0x0000000000000002  2
+ x4 0x0000000000000001  1
+ x5 0x000000016fe5a800  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ x6 0x0000000000000031  49
+ x7 0x0000000000000000  0
+ x8 0xfffffffe00000000  18446744065119617024
+ x9 0x0000000000001603  5635
+x10 0x0000000100862580  de 21 00 00 00 00 00 00 03 00 00 00 00 00 00 00  Þ!··············
+x11 0x000000010086dde0  03 00 00 00 00 00 00 00 58 16 00 00 00 00 00 00  ········X·······
+x12 0x1ff80001ff99db13  2303591217983249171
+x13 0x00000000000015f8  5624
+x14 0x0000000004000000  67108864
+x15 0x0000000001000000  16777216
+x16 0x0000000200000003  8589934595
+x17 0x0000000000000003  3
+x18 0x0000000000000000  0
+x19 0x00000078f6c0e040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+x20 0x000000016fe5aa78  12 00 00 00 00 00 00 f0 80 c1 cc f6 78 00 00 00  ·······ð·ÁÌöx···
+x21 0x0000000000000000  0
+x22 0x00000078f6d2aad0  80 aa d2 f6 78 00 00 00 48 9f 12 00 01 00 00 00  ·ªÒöx···H·······
+x23 0x0000000000000000  0
+x24 0x000000000000000c  12
+x25 0x000000000error: Process '/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper --test-bundle-path <work>/.build/out/Products/Debug/CrashSwiftTestingTests.xctest/Contents/MacOS/CrashSwiftTestingTests --skip-build --build-system swiftbuild --disable-xctest --event-stream-version 6.4 --filter ^CrashSwiftTestingTests\.CrashProbes/traps\(\) --event-stream-output-path <work>/runs/st-revid-backtrace/tmp/swiftpm-test-output-.cH0ddt/event-stream-1-CrashSwiftTestingTests.jsonl <work>/.build/out/Products/Debug/CrashSwiftTestingTests.xctest/Contents/MacOS/CrashSwiftTestingTests --testing-library swift-testing' exited with unexpected signal code 5
+0000000  0
+x26 0x000000016fe5b0e0  00 b0 e5 6f 01 00 00 00 ac b0 e5 6f 01 00 00 00  ·°åo····¬°åo····
+x27 0x0000000000000000  0
+x28 0x0000000000000000  0
+ fp 0x000000016fe5aa00  a0 aa e5 6f 01 00 00 00 00 c1 12 00 01 00 00 00   ªåo·····Á······
+ lr 0x0000000183c4aa30  20 00 20 d4 28 00 80 52 e8 13 00 b9 88 12 80 52   · Ô(··Rè··¹···R
+ sp 0x000000016fe5a970  01 00 00 00 01 00 00 00 90 2f b0 83 01 00 00 00  ·········/°·····
+ pc 0x0000000183c4aa30  20 00 20 d4 28 00 80 52 e8 13 00 b9 88 12 80 52   · Ô(··Rè··¹···R
+
+
+Images (838 omitted):
+
+0x00000001000b8000–0x00000001000bc000 59d1508265eb3584a2a377fe117b8dec swiftpm-testing-helper     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper
+0x0000000100128000–0x0000000100130000 d3075e01a3963ae08f6d8c26a6f9e442 CrashSwiftTestingTests     <work>/.build/out/Products/Debug/CrashSwiftTestingTests.xctest/Contents/MacOS/CrashSwiftTestingTests
+0x000000010577c000–0x0000000105924000 e86da0f3d6613fb7a583687d5ea49ffc Testing                    /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/Testing.framework/Versions/A/Testing
+0x0000000183947000–0x0000000183a07444 dc546397680d304ea11067c8c4d5dd3e dyld                       /usr/lib/dyld
+0x0000000183a08000–0x0000000183a46b04 d890a58fd5133ab895a6c6ab93c15e3a libsystem_kernel.dylib     /usr/lib/system/libsystem_kernel.dylib
+0x0000000183ae9000–0x0000000184082e38 8674ada9620c381cbad5c7fc93c796fa libswiftCore.dylib         /usr/lib/swift/libswiftCore.dylib
+0x0000000187b5c000–0x0000000187be8a88 7d40e6840e5939d887a038cdb47fa472 libswift_Concurrency.dylib /usr/lib/swift/libswift_Concurrency.dylib
+0x0000000187be9000–0x000000018807c6b8 b907da88df3831d5b27f463368dfdee5 CoreFoundation             /System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation
+
+Backtrace took 0.17s
+
+Note: Some test targets reported failures:
+  - CrashSwiftTestingTests (Swift Testing)

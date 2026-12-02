@@ -1,0 +1,45 @@
+# Peak extra disk probe (M0, issue #20: NFR-19)
+
+NFR-19: peak extra disk ≤ 2 worktrees plus build products. Samples the disk use of `revid pr`'s run
+directory during real runs on five PRs of the M0 real-repository run (`docs/m0-real-repo-run.md`)
+and compares the peak with the size of the two trees revid exports plus their cold build products.
+Results: `../results/disk.md`.
+
+Where revid writes (read from the code):
+
+- **The run directory** `$TMPDIR/revid-arms/<UUID>/` (`CleanCommand.scratchRoot`, made by
+  `SwiftMatrixPipeline.run` and claimed with `owner.pid` by `ScratchRuns.claim`, removed when the run
+  ends unless `--keep-workspaces`; `revid clean` removes ones a killed run left). It holds
+  `base/workspace` and `head/workspace` (each production revision's export, `GitRepository.export`,
+  with its `.build`; the hybrid of that revision is swapped into the same workspace, SW-8), per-revision
+  logs, and one directory per arm (`R00/`, `R01/`, `R11/`, `R10/`) with a fresh `runs/<n>/` (home, tmp,
+  event stream or xUnit file, log) per `swift test` invocation.
+- **SwiftPM's lock files** for those workspaces, in `$TMPDIR` (`ScratchRuns.lockFiles`; bytes).
+- **Shared SwiftPM caches** (`~/Library/Caches/org.swift.swiftpm`: repository clones and manifests), the
+  same as an ordinary `swift build` writes; recorded before and after each run, not counted as revid's
+  extra disk.
+- **Crash reports** from ReportCrash in `~/Library/Logs/DiagnosticReports` (probe 2 of the M0 run): not
+  sampled here.
+
+| Script | What it does |
+|---|---|
+| `sample.sh REVID CLONE BASE HEAD OUT LABEL` | Starts `revid pr --format json` on the clone (read only), finds its run directory by `owner.pid`, and every 2 s (plus the time `du` takes) records `du -sk` of it, `du -k -d 1` of its top level, and the volume's `df -k` used delta since the start. One line per run in `OUT/runs.tsv`: exit, wall, samples, peak, peak df delta, SwiftPM cache size before/after, load and `uptime` before/after |
+| `reference.sh CLONE BASE HEAD OUT LABEL` | NFR-19's budget: each side written as revid writes a workspace (`git read-tree` into a private index outside the clone, `git checkout-index --all --prefix=`), `swift package resolve`, a cold `swift build --build-tests --build-system swiftbuild --no-color-diagnostics`; tree, `.build` and total KiB per side in `OUT/reference.tsv` |
+| `run-all.sh REVID REPOS OUT` | The five PRs one at a time, sample then reference (`ONLY="swift-log-522 ..."` limits it) |
+| `summarize.py OUT` | The table in `../results/disk.md` |
+
+```bash
+R=<scratch>/realrepo/repos
+O=<scratch>/m0/disk/out
+Probes/CostStudy/disk/run-all.sh .build/release/revid $R $O
+python3 -I Probes/CostStudy/disk/summarize.py $O
+# the crash-rerun probe's argument-parser repository (102 isolated reruns in R11):
+C=<scratch>/m0/crash-rerun/repos/swift-argument-parser
+Probes/CostStudy/disk/sample.sh .build/release/revid $C $(git -C $C rev-parse HEAD~1) $(git -C $C rev-parse HEAD) ${O%out}crash swift-argument-parser-crash
+Probes/CostStudy/disk/reference.sh $C $(git -C $C rev-parse HEAD~1) $(git -C $C rev-parse HEAD) ${O%out}crash/reference swift-argument-parser-crash
+python3 -I Probes/CostStudy/disk/summarize.py ${O%out}crash
+```
+
+`du` reports allocated blocks; APFS clones and sparse files are counted at their allocated size.
+A peak shorter than one sampling interval can be missed. The `df` delta counts every process on the
+volume and is shown only beside the run directory's own figure.

@@ -1,0 +1,42 @@
+label=run1 base=611be69dec16dd9d9dcf12ccd6247e53ab60be2c head=0c46cf2384bdefdb2a8494c3f54cf97a2d899f03 args=
+before: 11:47  up 15 days, 20:01, 1 user, load averages: 2.57 2.99 2.87
+after: 11:54  up 15 days, 20:09, 1 user, load averages: 2.52 2.63 2.72
+exit=0 wall_s=458
+schema_version 1.4
+headline: {"changed": 1, "changed_by_level": [{"count": 1, "level": "expected"}], "discriminating": 1, "held": 1, "held_passed_or_skipped": 0, "level_counts": [{"count": 1, "level": "indeterminate"}, {"count": 1, "level": "expected"}], "other_neutral": 0, "removed_target_rows": 0, "s4_excluded": 0, "total": 3}
+
+row ShopTests/parcelsOfCartsFitTheLimit(): class new, primary N1, level expected, repeated True, flags ['randomised-inputs']
+  R00: — (ABSENT) run full issues 0
+  R01: FAIL@A (FAIL) run full issues 2 {"site": "assertion"}
+  R10: — (ABSENT) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding N1 expected: Demonstrates change
+
+row ShopTests/parcelsOfItemsFitTheLimit(): class new, primary gate, level indeterminate, repeated False, flags ['randomised-inputs']
+  R00: — (ABSENT) run full issues 0
+  R01: UNATTRIBUTED (UNATTRIBUTED) run full issues 0
+  R10: — (ABSENT) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding gate indeterminate: Cannot compare
+
+row ShopTests/totalIsNonNegative(): class support-affected, primary U1, level neutral, repeated False, flags ['randomised-inputs']
+  R00: PASS (PASS) run selection issues 0
+  R01: PASS (PASS) run full issues 0
+  R10: PASS (PASS) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding U1 neutral: Held
+
+arm R00: status ran, isolated reruns 0, warnings []
+arm R01: status ran, isolated reruns 1, warnings []
+arm R10: status ran, isolated reruns 0, warnings []
+arm R11: status ran, isolated reruns 0, warnings []
+header.disclosures: property-test seeds cannot be pinned without a source edit (§12.6, OQ-19): an outcome difference on a randomised row may come from redrawn inputs, not the code
+config repeat: ['3'] (profile default)
+config watchdog: ['120'] (profile default)
+
+timing (s):
+  R00: total 19.6, build 13.2, tests 1.9, selection tests 1.9, reruns 0.0 x0, repeats 0.0 x0
+  R01: total 399.2, build 2.6, tests 133.6, selection tests 0.0, reruns 231.3 x2, repeats 28.6 x2
+  R10: total 4.7, build 2.3, tests 1.9, selection tests 0.0, reruns 0.0 x0, repeats 0.0 x0
+  R11: total 27.6, build 11.4, tests 3.6, selection tests 3.3, reruns 0.0 x0, repeats 6.3 x2
+  {"classification_seconds": 0.401, "findings_seconds": 1.323, "head_build_test_seconds": 15.053, "multiplier": 30.12, "total_seconds": 453.459}

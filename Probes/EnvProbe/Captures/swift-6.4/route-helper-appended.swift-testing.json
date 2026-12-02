@@ -1,0 +1,104 @@
+{
+  "arguments" : [
+    "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/../libexec/swift/pm/swiftpm-testing-helper",
+    "--test-bundle-path",
+    "<work>/.build/out/Products/Debug/SwiftTestingEnvTests.xctest/Contents/MacOS/SwiftTestingEnvTests",
+    "--event-stream-version",
+    "6.4",
+    "--event-stream-output-path",
+    "<work>/cases/route-helper-appended.jsonl",
+    "<work>/.build/out/Products/Debug/SwiftTestingEnvTests.xctest/Contents/MacOS/SwiftTestingEnvTests",
+    "--testing-library",
+    "swift-testing",
+    "-AppleLocale",
+    "en_US_POSIX"
+  ],
+  "bundleIdentifier" : null,
+  "environment" : {
+    "CFFIXED_USER_HOME" : "<work>/cases/route-helper-appended/home",
+    "DYLD_FRAMEWORK_PATH" : "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks:/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+    "DYLD_LIBRARY_PATH" : "<work>/.build/out/Products/Debug:/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+    "HOME" : "<work>/cases/route-helper-appended/home",
+    "LANG" : null,
+    "LC_ALL" : "en_US_POSIX",
+    "SWIFT_BACKTRACE" : null,
+    "SWIFT_DETERMINISTIC_HASHING" : "1",
+    "TMPDIR" : "<work>/cases/route-helper-appended/tmp/",
+    "TZ" : "UTC",
+    "variableCount" : 12
+  },
+  "framework" : "swift-testing",
+  "home" : {
+    "accountHome" : "<home>",
+    "cachesDirectory" : "<work>/cases/route-helper-appended/home/Library/Caches",
+    "homeDirectoryForCurrentUser" : "<work>/cases/route-helper-appended/home",
+    "libraryDirectory" : "<work>/cases/route-helper-appended/home/Library",
+    "NSHomeDirectory" : "<work>/cases/route-helper-appended/home",
+    "NSHomeDirectoryFollowsHOME" : true
+  },
+  "legacyKeychain" : {
+    "copyDefaultMessage" : "A default keychain could not be found.",
+    "copyDefaultStatus" : -25307,
+    "defaultPath" : null,
+    "searchList" : [
+      "/Library/Keychains/System.keychain"
+    ],
+    "searchListStatus" : 0
+  },
+  "locale" : {
+    "appleLocaleFromStandardDefaults" : "en_US_POSIX",
+    "appleLocaleInArgumentDomain" : "en_US_POSIX",
+    "appleLocaleInGlobalDomain" : "en_US",
+    "autoupdatingCurrent" : "en_US_POSIX",
+    "cLibraryLocaleFromEnvironment" : null,
+    "current" : "en_US_POSIX",
+    "decimalSeparator" : ".",
+    "formattedDate" : "Mar 14, 2025 at 12:00 PM",
+    "formattedNumber" : "1234.5",
+    "preferredLanguages" : [
+      "en-US"
+    ]
+  },
+  "processName" : "swiftpm-testing-helper",
+  "secItem" : {
+    "dataProtectionKeychain" : {
+      "addMessage" : "A required entitlement is not present.",
+      "addStatus" : -34018,
+      "deleteMessage" : "A required entitlement is not present.",
+      "deleteStatus" : -34018,
+      "itemGoneAfterwards" : true,
+      "service" : "revid-m0-probe-<uuid>",
+      "verifyStatus" : -25300
+    },
+    "fileBasedKeychain" : {
+      "addMessage" : "User interaction is not allowed.",
+      "addStatus" : -25308,
+      "deleteMessage" : "The specified item could not be found in the keychain.",
+      "deleteStatus" : -25300,
+      "itemGoneAfterwards" : true,
+      "service" : "revid-m0-probe-<uuid>",
+      "verifyStatus" : -25300
+    }
+  },
+  "temporary" : {
+    "darwinUserCacheDir" : "<darwin-user-dir>/C/",
+    "darwinUserTempDir" : "<darwin-user-dir>/T/",
+    "fileManagerTemporaryDirectory" : "<darwin-user-dir>/T",
+    "NSTemporaryDirectory" : "<darwin-user-dir>/T/",
+    "NSTemporaryDirectoryFollowsTMPDIR" : false
+  },
+  "timeZone" : {
+    "abbreviation" : "GMT",
+    "autoupdatingCurrent" : "GMT",
+    "current" : "GMT",
+    "secondsFromGMT" : 0
+  },
+  "userDefaults" : {
+    "plistLandedIn" : [
+      "account home"
+    ],
+    "plistsLeftAfterCleanup" : 0,
+    "suite" : "revid-m0-envprobe-<uuid>",
+    "synchronized" : true
+  }
+}

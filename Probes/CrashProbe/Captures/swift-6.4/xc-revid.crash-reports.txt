@@ -1,0 +1,24 @@
+case xc-revid: xctest, revid environment, SWIFT_BACKTRACE off, swift test exit 1
+console: 1 fatalError line(s): ['CrashLib/Ledger.swift:12: Fatal error: negative amount -1']
+console: signal lines: ['exited with unexpected signal code 5']
+console: 0 backtrace frame line(s) naming production or test code with file:line
+console: 0 line(s) about privileged executables
+xunit: {"failure_messages": ["failure"], "testcases": 1}
+crash reports in DiagnosticReports: 1
+  report 1: process xctest (parent Exited process, responsible claude), EXC_BREAKPOINT/SIGTRAP, written +0.9 s after swift test exited
+    triggered thread: 83 frames, 83 with a symbol, 5 with file:line
+    production frames: ['CrashXCTestTests static Ledger.validated(_:) at Ledger.swift:12', 'CrashXCTestTests static Ledger.post(_:) at Ledger.swift:6']
+    test frames: ['CrashXCTestTests implicit closure #1 in XCTestCrashProbes.testTraps() at <compiler-generated>:?', 'CrashXCTestTests XCTestCrashProbes.testTraps() at XCTestCrashProbes.swift:7', 'CrashXCTestTests @objc XCTestCrashProbes.testTraps() at <compiler-generated>:?']
+    names the test (display name or runner ID; frames aside): False; has the fatalError message: False; has swift test's arguments: False
+    first frames:
+      libswiftCore.dylib _assertionFailure(_:_:file:line:flags:)
+      CrashXCTestTests static Ledger.validated(_:) at Ledger.swift:12
+      CrashXCTestTests static Ledger.post(_:) at Ledger.swift:6
+      CrashXCTestTests implicit closure #1 in XCTestCrashProbes.testTraps() at <compiler-generated>:?
+      libXCTestSwiftSupport.dylib closure #1 in XCTAssertEqual<A>(_:_:_:file:line:)
+      libXCTestSwiftSupport.dylib partial apply for closure #1 in XCTAssertEqual<A>(_:_:_:file:line:)
+      libXCTestSwiftSupport.dylib partial apply for closure #1 in XCTAssertEqual<A>(_:_:_:file:line:)
+      libXCTestSwiftSupport.dylib closure #1 in _XCTRunThrowableBlock(_:)
+      libXCTestSwiftSupport.dylib thunk for @callee_guaranteed () -> ()
+      libXCTestSwiftSupport.dylib thunk for @escaping @callee_guaranteed () -> ()
+summary: {"SWIFT_BACKTRACE": "off", "case": "xc-revid", "channel": "xctest", "console": {"backtrace_frames_with_file_line": [], "fatal_error_lines": ["CrashLib/Ledger.swift:12: Fatal error: negative amount -1"], "privileged_executable_lines": 0, "signal_lines": ["exited with unexpected signal code 5"]}, "crash_reports": [{"exception": "EXC_BREAKPOINT/SIGTRAP", "first_frames": ["libswiftCore.dylib _assertionFailure(_:_:file:line:flags:)", "CrashXCTestTests static Ledger.validated(_:) at Ledger.swift:12", "CrashXCTestTests static Ledger.post(_:) at Ledger.swift:6", "CrashXCTestTests implicit closure #1 in XCTestCrashProbes.testTraps() at <compiler-generated>:?", "libXCTestSwiftSupport.dylib closure #1 in XCTAssertEqual<A>(_:_:_:file:line:)", "libXCTestSwiftSupport.dylib partial apply for closure #1 in XCTAssertEqual<A>(_:_:_:file:line:)", "libXCTestSwiftSupport.dylib partial apply for closure #1 in XCTAssertEqual<A>(_:_:_:file:line:)", "libXCTestSwiftSupport.dylib closure #1 in _XCTRunThrowableBlock(_:)", "libXCTestSwiftSupport.dylib thunk for @callee_guaranteed () -> ()", "libXCTestSwiftSupport.dylib thunk for @escaping @callee_guaranteed () -> ()"], "frames": 83, "frames_with_file_line": 5, "has_arguments": false, "has_fatal_error_message": false, "names_test": false, "parent": "Exited process", "process": "xctest", "production_frames": ["CrashXCTestTests static Ledger.validated(_:) at Ledger.swift:12", "CrashXCTestTests static Ledger.post(_:) at Ledger.swift:6"], "responsible": "claude", "symbolicated_frames": 83, "test_frames": ["CrashXCTestTests implicit closure #1 in XCTestCrashProbes.testTraps() at <compiler-generated>:?", "CrashXCTestTests XCTestCrashProbes.testTraps() at XCTestCrashProbes.swift:7", "CrashXCTestTests @objc XCTestCrashProbes.testTraps() at <compiler-generated>:?"], "written_after_exit_s": 0.9}], "environment": "revid", "exit": 1, "stream": null, "xunit": {"failure_messages": ["failure"], "testcases": 1}}

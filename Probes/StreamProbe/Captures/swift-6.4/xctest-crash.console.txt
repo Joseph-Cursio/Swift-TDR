@@ -1,20 +1,20 @@
 error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest CrashProbeTests.XCTestCrashProbes/testTraps /private/tmp/revid-stream-probe/.build/out/Products/Debug/CrashProbeTests.xctest' exited with unexpected signal code 5
-[1/3] Testing CrashProbeTests.XCTestCrashProbes/testTraps
+[1/3] Testing CrashProbeTests.XCTestCrashProbes/testBystander
 [2/3] Testing CrashProbeTests.XCTestExitProbes/testExits
-[3/3] Testing CrashProbeTests.XCTestCrashProbes/testBystander
-Test Suite 'Selected tests' started at 2026-11-30 20:20:06.271.
-Test Suite 'CrashProbeTests.xctest' started at 2026-11-30 20:20:06.272.
-Test Suite 'XCTestCrashProbes' started at 2026-11-30 20:20:06.272.
-Test Case '-[CrashProbeTests.XCTestCrashProbes testTraps]' started.
-ProbeLib/ProbeLib.swift:11: Fatal error: probe trap
-
-Test Suite 'Selected tests' started at 2026-11-30 20:20:06.271.
-Test Suite 'CrashProbeTests.xctest' started at 2026-11-30 20:20:06.272.
-Test Suite 'XCTestExitProbes' started at 2026-11-30 20:20:06.272.
+[3/3] Testing CrashProbeTests.XCTestCrashProbes/testTraps
+Test Suite 'Selected tests' started at 2026-12-02 08:26:00.275.
+Test Suite 'CrashProbeTests.xctest' started at 2026-12-02 08:26:00.276.
+Test Suite 'XCTestExitProbes' started at 2026-12-02 08:26:00.276.
 Test Case '-[CrashProbeTests.XCTestExitProbes testExits]' started.
 before blank
 
 after blank
+
+Test Suite 'Selected tests' started at 2026-12-02 08:26:00.275.
+Test Suite 'CrashProbeTests.xctest' started at 2026-12-02 08:26:00.276.
+Test Suite 'XCTestCrashProbes' started at 2026-12-02 08:26:00.276.
+Test Case '-[CrashProbeTests.XCTestCrashProbes testTraps]' started.
+ProbeLib/ProbeLib.swift:11: Fatal error: probe trap
 
 Note: Some test targets reported failures:
   - CrashProbeTests (XCTest)

@@ -284,7 +284,9 @@ Raw captures were kept outside the repository; nothing in it was changed by the 
 **Not measured in this run:** the Linux stream (SW-26), the macOS isolation mechanism (NFR-10),
 coverage cost (SM-8), changed-line mutation cost, SW-20's shrink-under-watchdog question, VA-8's
 per-commit cost, VA-9's randomised-row counts, peak disk (NFR-19), and crash-rerun cost (no rerun
-happened).
+happened). Coverage cost, changed-line mutation cost, SW-20, peak disk, crash-rerun cost
+on two real packages, the SecItem and AppleLocale checks, and these probes rerun from committed
+packages were measured afterwards: see `docs/m0-measurements.md`.
 
 ## revid defects found and fixed (E84–E89)
 

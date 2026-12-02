@@ -1,0 +1,10 @@
+error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest CrashXCTestTests.XCTestCrashProbes/testTraps <work>/.build/out/Products/Debug/CrashXCTestTests.xctest' exited with unexpected signal code 5
+[1/1] Testing CrashXCTestTests.XCTestCrashProbes/testTraps
+Test Suite 'Selected tests' started at 2026-12-02 14:32:28.741.
+Test Suite 'CrashXCTestTests.xctest' started at 2026-12-02 14:32:28.742.
+Test Suite 'XCTestCrashProbes' started at 2026-12-02 14:32:28.742.
+Test Case '-[CrashXCTestTests.XCTestCrashProbes testTraps]' started.
+CrashLib/Ledger.swift:12: Fatal error: negative amount -1
+
+Note: Some test targets reported failures:
+  - CrashXCTestTests (XCTest)

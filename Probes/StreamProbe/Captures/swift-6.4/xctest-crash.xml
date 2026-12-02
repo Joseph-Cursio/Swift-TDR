@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <testsuites>
-<testsuite name="TestResults" errors="0" tests="3" failures="2" time="0.21519916699999997">
-<testcase classname="CrashProbeTests.XCTestCrashProbes" name="testTraps" time="0.071217042">
+<testsuite name="TestResults" errors="0" tests="3" failures="2" time="0.218687083">
+<testcase classname="CrashProbeTests.XCTestCrashProbes" name="testBystander" time="0.072910375">
+</testcase>
+<testcase classname="CrashProbeTests.XCTestExitProbes" name="testExits" time="0.072882833">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="CrashProbeTests.XCTestExitProbes" name="testExits" time="0.071973583">
+<testcase classname="CrashProbeTests.XCTestCrashProbes" name="testTraps" time="0.072893875">
 <failure message="failure"></failure>
-</testcase>
-<testcase classname="CrashProbeTests.XCTestCrashProbes" name="testBystander" time="0.072008542">
 </testcase>
 </testsuite>
 </testsuites>
