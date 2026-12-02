@@ -203,7 +203,7 @@ struct SwiftWorkspace {
     private func exclude(_ errors: [BuildError], round: Int, target: String?, into state: inout WorkspaceState) {
         var files: [String] = []
         for error in errors {
-            state.diagnosticLines[error.path, default: []].insert(error.line)
+            state.record(error)
             if state.excluded.insert(error.path).inserted {
                 files.append(error.path)
                 HybridOverlay.truncate(FilePath.join(packageRoot, error.path))

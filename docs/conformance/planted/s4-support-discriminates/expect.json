@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "s4-support-discriminates",
+  "family": "S",
+  "rules": ["S4"],
+  "requirements": ["SW-8", "SW-10", "CL-2", "OQ-20"],
+  "summary": "The PR changes Price.discounted on purpose (the discount now rounds half up, so 9.99 at 10% off is 8.99, not 9.00) and strengthens Fixtures.acceptableTotals(for:) in the ShopFixtures support target (SW-10) from a one-cent tolerance to the exact rounded price. The unchanged, determinate basketTotal() test passes with the old helper on either code (R00, R10) and with the new helper on the new code (R11), but fails on the old code with the new helper (R01): S4 fires at note, recorded with U1. The control makes the same code change and only renames a local in the helper: every cell is green, the row reads U1, and S4 does not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Price.discounted rounds the discount half up; Fixtures.acceptableTotals(for:) accepts only the rounded price.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S4",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "PASS", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["S4", "U1"],
+          "must_not_fire": ["S1", "S2", "S3", "H1"]
+        }
+      ],
+      "must_not_fire": ["H1", "B1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same rounding change; Fixtures.acceptableTotals(for:) only renames its local.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R10": "PASS", "R01": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["S4"]
+        }
+      ],
+      "must_not_fire": ["S4", "H1", "B1"]
+    }
+  ]
+}

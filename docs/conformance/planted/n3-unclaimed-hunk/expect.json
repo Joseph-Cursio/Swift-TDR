@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "id": "n3-unclaimed-hunk",
+  "family": "N",
+  "rules": ["N3", "N1"],
+  "requirements": ["WL-1"],
+  "summary": "A PR fixes Price.discounted (it divided by 10, not 100) and adds only a new test that calls it with a 0% discount, which both versions get right. The new row is P→P (N3) and links the changed hunk, which no N1/M3/M5/M10 row links, so N3 is raised to suspicious (WL-1). The control adds a second new test that asserts a 10% discount: it fails on old code at its assertion, links the same hunk, and claims it as N1, so the 0% test's N3 stays a note. Two more variants pin which hunk the N3 row links: in unreferenced the only new test calls Price.total, which the PR leaves alone, so N3 stays a note although the discounted hunk is unclaimed (like Appendix A's parsesCurrencyCode()); in other-hunk-claimed an N1 row claims a different hunk, so zeroDiscount()'s N3 is still raised.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "DiscountTests.swift holds only zeroDiscount(), which passes on both versions.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/zeroDiscount()",
+          "class": "new",
+          "primary": "N3",
+          "level": "suspicious",
+          "cells": { "R01": "PASS", "R11": "PASS" },
+          "fires": ["N3"],
+          "must_not_fire": ["N1", "N1i", "N2", "N4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["N1", "H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "DiscountTests.swift also holds tenPercentOff(), which fails on old code at its assertion and links the same hunk.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/zeroDiscount()",
+          "class": "new",
+          "primary": "N3",
+          "level": "note",
+          "cells": { "R01": "PASS", "R11": "PASS" },
+          "fires": ["N3"],
+          "must_not_fire": ["N1"]
+        },
+        {
+          "test": "ShopTests/tenPercentOff()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["N1i", "N3", "N4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["H1"]
+    },
+    {
+      "name": "unreferenced",
+      "role": "control",
+      "describe": "The same fix to Price.discounted, but the only new test, emptyBasketTotal(), calls Price.total, which the PR does not change: the discounted hunk stays unclaimed, yet the N3 row links no changed hunk, so its N3 stays a note.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/emptyBasketTotal()",
+          "class": "new",
+          "primary": "N3",
+          "level": "note",
+          "cells": { "R01": "PASS", "R11": "PASS" },
+          "fires": ["N3"],
+          "must_not_fire": ["N1", "N1i", "N2", "N4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["N1", "H1"]
+    },
+    {
+      "name": "other-hunk-claimed",
+      "role": "planted",
+      "describe": "The PR also fixes Price.euros (it truncated, not rounded half up) in a separate hunk, and adds roundsHalfUp(), an N1 row that links only that hunk: zeroDiscount() still links the unclaimed discounted hunk, so its N3 is raised to suspicious although an N1 row exists.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/zeroDiscount()",
+          "class": "new",
+          "primary": "N3",
+          "level": "suspicious",
+          "cells": { "R01": "PASS", "R11": "PASS" },
+          "fires": ["N3"],
+          "must_not_fire": ["N1"]
+        },
+        {
+          "test": "ShopTests/roundsHalfUp()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["N3"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["H1"]
+    }
+  ]
+}

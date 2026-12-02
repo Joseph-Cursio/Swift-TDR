@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": "u-failure-shape",
+  "family": "U",
+  "rules": ["U5"],
+  "requirements": ["§7.7", "EX-13"],
+  "summary": "The unchanged test parsesCode() is red at its assertion on the base (Code.parse(_:) returns a wrong shelf); head makes parse(_:) throw for the same input, so the test ends in a thrown error: R00 FAIL@A, R11 ERROR, a change of failure kind, reads U5. Five held Price.total tests keep the base under EX-13's broken-base share. The control returns another wrong shelf, still FAIL@A: U4, and U5 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head's parse(_:) rejects codes of two characters, so parse(\"A1\") throws.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/parsesCode()",
+          "class": "unchanged",
+          "primary": "U5",
+          "level": "note",
+          "cells": { "R00": "FAIL@A", "R11": "ERROR" },
+          "fires": ["U5"],
+          "must_not_fire": ["U4", "U3", "B1"]
+        },
+        {
+          "test": "ShopTests/totalOfNothing()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfOneItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfThreeItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalWithAFreeItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["U4", "B1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Head's parse(_:) returns a different wrong shelf: the test still fails at the same assertion.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/parsesCode()",
+          "class": "unchanged",
+          "primary": "U4",
+          "level": "neutral",
+          "cells": { "R00": "FAIL@A", "R11": "FAIL@A" },
+          "fires": ["U4"],
+          "must_not_fire": ["U5", "B1"]
+        },
+        {
+          "test": "ShopTests/totalOfNothing()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfOneItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfThreeItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalWithAFreeItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["U5", "B1"]
+    }
+  ]
+}

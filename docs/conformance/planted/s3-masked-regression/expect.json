@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "s3-masked-regression",
+  "family": "S",
+  "rules": ["S3"],
+  "requirements": ["SW-8", "SW-10", "CL-2", "UC-4"],
+  "summary": "The PR regresses Price.discounted (it subtracts the discount twice) and loosens Fixtures.expectedTotal(for:) in the ShopFixtures support target under Sources/ (SW-10) so it computes the expectation from Price.discounted itself. The unchanged basketTotal() test still passes at head, but the swap carries the helper with the tests (SW-8), so the new code with the old helper (R10) is red: S3 fires at most-suspicious, recorded with U2, and the outcome is not blamed on a test edit (M4 must not fire: the test body is unchanged). The control makes the same regression and only renames a local in the helper: the regression shows at head (R11 red), the row reads U2, and S3 does not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Price.discounted subtracts the discount twice; Fixtures.expectedTotal(for:) returns Price.discounted(cents, percent: 10).",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S3",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "PASS", "R11": "PASS" },
+          "fires": ["S3", "U2"],
+          "must_not_fire": ["M4", "S1", "S2", "S4", "H1"]
+        }
+      ],
+      "must_not_fire": ["M4", "H1", "B1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same regression; Fixtures.expectedTotal(for:) only renames its local.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"],
+          "must_not_fire": ["S3"]
+        }
+      ],
+      "must_not_fire": ["S3", "H1", "B1"]
+    }
+  ]
+}

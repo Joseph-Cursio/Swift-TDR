@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "u-newly-skipped",
+  "family": "U",
+  "rules": ["U6"],
+  "requirements": ["SW-15", "§12.10", "NO-4"],
+  "summary": "The unchanged test appliesDiscount() carries .enabled(if: Features.discounts) in both revisions, so the trait is no newly added silence marker (SW-15); head switches Features.discounts off, and the test is skipped at runtime: R00 PASS, R11 SKIPPED reads U6. Swift Testing reports skips, so U6 is on for this row (§12.10). The control leaves the flag on and changes Price.total(_:) only: U1, and U6 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head sets Features.discounts to false.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/appliesDiscount()",
+          "class": "unchanged",
+          "primary": "U6",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "SKIPPED" },
+          "fires": ["U6"],
+          "must_not_fire": ["U1", "U2"],
+          "framework": "swift-testing"
+        }
+      ],
+      "must_not_fire": ["U1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Features.discounts stays true; head turns Price.total(_:)'s reduce into a loop.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/appliesDiscount()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U6"],
+          "framework": "swift-testing"
+        }
+      ],
+      "must_not_fire": ["U6"]
+    }
+  ]
+}

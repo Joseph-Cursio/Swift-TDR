@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "m10-new-api-change",
+  "family": "M",
+  "rules": ["M10"],
+  "requirements": ["CL-3", "EX-4"],
+  "summary": "A PR changes Price.halved to round a half cent up and adds Price.halved(_:mode:); roundsHalf's new version asserts 13 through the new API. The old spec fails on new code (R10 FAIL@A) and the new spec cannot compile on old code (R01 DNC(unit)), so the row reads M10. The control makes the same code change but the new version asserts 13 through the existing halved(_:): R01 FAIL@A, the row reads M3, and M10 must not fire. DiscountTests.swift is a second, unchanged file in the target.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "halved(25) becomes 13; the test calls halved(25, mode: .up) and expects 13.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/roundsHalf()",
+          "class": "modified-assertive",
+          "primary": "M10",
+          "level": "verify",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "DNC(unit)", "R11": "PASS" },
+          "fires": ["M10"],
+          "must_not_fire": ["M3", "M8", "M11"]
+        }
+      ],
+      "must_not_fire": ["M3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same code change; the test keeps calling halved(25) and expects 13.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/roundsHalf()",
+          "class": "modified-assertive",
+          "primary": "M3",
+          "level": "verify",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["M3"],
+          "must_not_fire": ["M10"]
+        }
+      ],
+      "must_not_fire": ["M10"]
+    }
+  ]
+}

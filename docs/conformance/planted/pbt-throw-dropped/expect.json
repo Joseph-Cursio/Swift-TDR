@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "id": "pbt-throw-dropped",
+  "family": "property",
+  "rules": ["U1", "U2"],
+  "requirements": ["SW-1", "§12.10", "§12.6"],
+  "summary": "A property test whose body throws reads PASS while the swift-property-based defect stands (1.0.0 to 2.0.1 on Swift 6.2+): head's Parser.parse throws for values from 100 up, and the unchanged property reaches it through a bare try, through #expect(try f() == x) and through try #require(try f()). Each reads U1 with §12.10's disclosure. The control uses the form that records the error, try #require(try? f()): U2. The no-property control keeps the affected pin but drops the propertyCheck: the line is shown only when a row carries randomised-inputs (§12.10), so it must be absent there.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "bare-try",
+      "role": "planted",
+      "describe": "The unchanged property calls Parser.parse through a bare try; head's parse throws for every value from 100 up, so nearly every trial throws, and the library drops the error (SW-1's note).",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "DigitsTests/parsesItsOwnDescription()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["U2"],
+      "disclosures": ["swift-property-based 2.0.1 (base and head): an error thrown inside a propertyCheck body is dropped", "property-test seeds cannot be pinned without a source edit"]
+    },
+    {
+      "name": "expect-try",
+      "role": "planted",
+      "describe": "The unchanged property calls Parser.parse through #expect(try Parser.parse(...) == number) in a closure written `number throws in` (a closure inferred from the macro argument alone does not compile); head's parse throws for every value from 100 up, so nearly every trial throws, and the library drops the error (SW-1's note).",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "DigitsTests/parsesItsOwnDescription()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["U2"],
+      "disclosures": ["swift-property-based 2.0.1 (base and head): an error thrown inside a propertyCheck body is dropped", "property-test seeds cannot be pinned without a source edit"]
+    },
+    {
+      "name": "require-try",
+      "role": "planted",
+      "describe": "The unchanged property calls Parser.parse through try #require(try Parser.parse(...)); head's parse throws for every value from 100 up, so nearly every trial throws, and the library drops the error (SW-1's note).",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "DigitsTests/parsesItsOwnDescription()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["U2"],
+      "disclosures": ["swift-property-based 2.0.1 (base and head): an error thrown inside a propertyCheck body is dropped", "property-test seeds cannot be pinned without a source edit"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same property through try #require(try? Parser.parse(...)): a throw becomes nil, #require records it, and the property fails.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "DigitsTests/parsesItsOwnDescription()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"],
+          "must_not_fire": ["U1"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["U1"],
+      "disclosures": ["swift-property-based 2.0.1 (base and head): an error thrown inside a propertyCheck body is dropped", "property-test seeds cannot be pinned without a source edit"]
+    },
+    {
+      "name": "no-property",
+      "role": "control",
+      "describe": "The same pin and the same throwing parse, but the test is a plain @Test that calls try Parser.parse(String(150)) once, with no propertyCheck: the row is not randomised, the thrown error is recorded, and the dropped-error line is not shown.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "DigitsTests/parsesItsOwnDescription()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS" },
+          "fires": ["U2"],
+          "must_not_fire": ["U1"]
+        }
+      ],
+      "must_not_fire": ["U1"],
+      "absent_disclosures": ["an error thrown inside a propertyCheck body is dropped"]
+    }
+  ]
+}

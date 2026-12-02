@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "pbt-generator-narrowing",
+  "family": "property",
+  "rules": ["M2"],
+  "requirements": ["SW-16b", "CL-3"],
+  "summary": "A PR refactors Basket.total (same results) and narrows the generator of totalIsMonotone(): Gen.int(in: 0...999) becomes Gen.int(in: 0...9) (narrowed) or the constant Gen.always(5) (constant). SW-16b reads both as assertive, looser (domain), so M2 fires with its targeted-generator why_benign. This build fires M2 in both but reads the narrowed range as an input change and the constant generator as changed, so each variant carries a known gap that excuses only the class and direction lines. The control renames the closure parameter only (M1). A widening is not a control: it reads as input and fires M2 on purpose. M2's why_benign is the §7.7 text verbatim, which always carries the targeted-generator clause, so the key checks the direction, which is what SW-16b changes.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "narrowed",
+      "role": "planted",
+      "describe": "Gen.int(in: 0...999) becomes Gen.int(in: 0...9); the count and the assertion are unchanged.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "looser (domain)",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M1", "M2s"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "SW-16b",
+        "reason": "SW-16b's direction labels are gated on VA-9 and not built: the range's bounds read as input literals (D13), so the row is modified-input with no direction, not assertive looser (domain); M2 still fires",
+        "mismatches": ["ShopTests/totalIsMonotone(): class modified-input, expected modified-assertive", "ShopTests/totalIsMonotone(): direction none, expected looser (domain)"]
+      }
+    },
+    {
+      "name": "constant",
+      "role": "planted",
+      "describe": "Gen.int(in: 0...999) becomes the constant generator Gen.always(5).",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "looser (domain)",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M1", "M2s"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "SW-16b",
+        "reason": "SW-16b's direction labels are gated on VA-9 and not built: this build records the generator edit's direction as changed, not looser (domain)",
+        "mismatches": ["ShopTests/totalIsMonotone(): direction changed, expected looser (domain)"]
+      }
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The generator stays Gen.int(in: 0...999); the closure parameter price is renamed cents.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-structural",
+          "primary": "M1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M1"],
+          "must_not_fire": ["M2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M2"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    }
+  ]
+}

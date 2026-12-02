@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "n1i-setup-failure",
+  "family": "N",
+  "rules": ["N1i"],
+  "requirements": ["NO-3"],
+  "summary": "A PR adds apple to the catalogue and a new suite whose init() requires apple's price. On old code the new test fails inside the suite's init() (a setup failure, E8), not at its assertion, so the row is N1i, not N1 (NO-3). The control's init() loads pear, which both revisions list, and the assertion reads apple's price: on old code the failure is at the assertion and the row is N1.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "AppleTests.init() does try #require(Catalogue.price(of: \"apple\")), which is nil on old code.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/AppleTests/applePrice()",
+          "class": "new",
+          "primary": "N1i",
+          "level": "note",
+          "cells": { "R01": "FAIL(setup)", "R11": "PASS" },
+          "fires": ["N1i"],
+          "must_not_fire": ["N1", "N2", "N4"]
+        },
+        {
+          "test": "ShopTests/pearPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["N1", "H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "AppleTests.init() requires pear's price, which both revisions list; the assertion compares apple's price with it, so old code fails at the assertion.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/AppleTests/applePrice()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["N1i", "N2", "N4"]
+        },
+        {
+          "test": "ShopTests/pearPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["N1i", "H1"]
+    }
+  ]
+}

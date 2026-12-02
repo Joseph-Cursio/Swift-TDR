@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "xctest-lossy-channel",
+  "family": "other",
+  "rules": ["U6"],
+  "requirements": ["SW-3", "NO-4", "§12.10"],
+  "summary": "A PR switches discounts off, and an unchanged test that skips itself when they are off stops checking the discount. This pair checks §12.10's XCTest disabling, not U6 itself: U6's own pair, whose control removes the skip, is u-newly-skipped. In the planted variant the skip is a Swift Testing .enabled(if:) trait, whose channel reports it: R11 reads SKIPPED and U6 fires. In the control the same guard is an XCTest method that begins with try XCTSkipIf(Features.discountsOff); under SwiftPM the skip is not reported (SW-3), so the row reads PASS at head, U6 cannot fire, the header lists U6, U7, U9, N5 and X5 as disabled for xctest rows (NO-4, §12.10), and the held finding carries passed-or-skipped (xctest). The skip happens in both variants; what the control removes is the channel that reports it.",
+  "variants": [
+    {
+      "name": "swift-testing",
+      "role": "planted",
+      "describe": "ShopTests' appliesDiscount() carries @Test(.enabled(if: !Features.discountsOff)); head turns discountsOff on, so the skip is reported.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/appliesDiscount()",
+          "class": "unchanged",
+          "primary": "U6",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "SKIPPED" },
+          "fires": ["U6"],
+          "must_not_fire": ["U1"],
+          "framework": "swift-testing"
+        }
+      ]
+    },
+    {
+      "name": "xctest",
+      "role": "control",
+      "describe": "The same guard in ShopXCTests' PriceCase.testDiscount, which calls try XCTSkipIf(Features.discountsOff) first; head turns discountsOff on, and the XCTest channel loses the skip.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopXCTests/PriceCase/testDiscount",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "must_not_fire": ["U6", "U9"],
+          "annotations": ["passed-or-skipped (xctest)"],
+          "framework": "xctest"
+        }
+      ],
+      "must_not_fire": ["U6"],
+      "disclosures": ["an XCTSkip or an expected failure reads PASS (passed-or-skipped, SW-3)"],
+      "disabled": ["U6", "U7", "U9", "N5", "X5"]
+    }
+  ]
+}

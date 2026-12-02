@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "id": "pbt-first-library",
+  "family": "property",
+  "rules": ["H1"],
+  "requirements": ["SW-9", "VA-9", "§12.10"],
+  "summary": "Head adds swift-property-based as a new test-only dependency of ShopTests, fixes Basket.total and adds the repository's first property test (§12.10, VA-9 (d)). The new dependency is a change to ShopTests' declaration, so SW-9 makes its R01 and R10 HARNESS-INCOMPATIBLE: the new property test gets no discrimination evidence (H1, its R11 being PASS) and the existing singleItemTotal() is H1 too. §12.10 discloses the limitation where an R01 cell is HARNESS-INCOMPATIBLE for this cause (E98). The control declares the dependency at base already: the new property reads N1, no row carries H1, and the first-library line is absent.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head's manifest adds the swift-property-based package and its PropertyBased product to ShopTests (with its Package.resolved), Basket.total stops halving two or more prices, and TotalProperties.swift adds totalIsMonotone().",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "new",
+          "primary": "H1",
+          "level": "indeterminate",
+          "cells": { "R01": "HARNESS-INCOMPATIBLE(ShopTests: *", "R11": "PASS" },
+          "fires": ["H1"],
+          "must_not_fire": ["N1", "N3"],
+          "flags": ["randomised-inputs"]
+        },
+        {
+          "test": "ShopTests/singleItemTotal()",
+          "class": "support-affected",
+          "primary": "H1",
+          "level": "indeterminate",
+          "cells": { "R00": "PASS", "R01": "HARNESS-INCOMPATIBLE(ShopTests: *", "R10": "HARNESS-INCOMPATIBLE(ShopTests: *", "R11": "PASS" },
+          "fires": ["H1"]
+        }
+      ],
+      "must_not_fire": ["N1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit", "a first property-test library (swift-property-based) is a new test-only dependency"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Base already declares the dependency (and commits its Package.resolved); head makes only the fix and adds the same property test.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["H1"],
+          "flags": ["randomised-inputs"]
+        },
+        {
+          "test": "ShopTests/singleItemTotal()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["H1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "absent_disclosures": ["first property-test library"]
+    }
+  ]
+}

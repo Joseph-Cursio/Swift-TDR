@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "m8-api-forced",
+  "family": "M",
+  "rules": ["M8"],
+  "requirements": ["CL-3", "EX-4", "ID-7"],
+  "summary": "A PR renames Price.total(_:) to sum(_:) and totalOfTwoItems follows the rename: the old spec does not compile on new code (R10 DNC(unit), EX-4), so the row reads M8. The control adds sum(_:) and keeps total(_:): the old spec still runs on new code (R10 PASS) while the new spec cannot run on old code (R01 DNC(unit)), the row reads M11, and M8 must not fire. DiscountTests.swift is a second, unchanged file in the target, so compile repair excludes one file rather than the whole target.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "total(_:) is renamed to sum(_:) and the test calls sum(_:).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-structural",
+          "primary": "M8",
+          "level": "indeterminate",
+          "cells": { "R00": "PASS", "R10": "DNC(unit)", "R01": "DNC(unit)", "R11": "PASS" },
+          "fires": ["M8"],
+          "must_not_fire": ["M11", "M10", "M9"]
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["M11"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "sum(_:) is added and total(_:) kept as a wrapper; the test calls sum(_:).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-structural",
+          "primary": "M11",
+          "level": "uninformative",
+          "cells": { "R00": "PASS", "R10": "PASS", "R01": "DNC(unit)", "R11": "PASS" },
+          "fires": ["M11"],
+          "must_not_fire": ["M8"]
+        }
+      ],
+      "must_not_fire": ["M8"]
+    }
+  ]
+}

@@ -1,0 +1,1570 @@
+{
+  "format": 1,
+  "about": "The planted-defect arm and planted property-test fixtures (§13.3, E96), grouped by family. Each entry falsifies its rules: a planted variant where the rule fires and a control where it must not. Status implemented means docs/conformance/planted/<id>/ exists and PlantedArmTests runs it; planned would mean listed before it is built. Every fixture is committed, so each entry's rules, prose, rows and known gaps are generated from its expect.json, which is the checked key. A known gap names the requirement this build does not yet meet and the exact mismatches the harness expects. No rates (§13.1).",
+  "families": [
+    {
+      "family": "U",
+      "fixtures": [
+        {
+          "id": "u-regression",
+          "rules": [
+            "U2",
+            "U1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "§7.7",
+            "FI-1"
+          ],
+          "planted": "Head's total(_:) loops from index 1, dropping the first item.",
+          "control": "Head's total(_:) loops over every item: the same sums.",
+          "planted_rows": [
+            "ShopTests/totalOfTwoItems(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2; must not fire U1, U5",
+            "must not fire anywhere: U1"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U2",
+            "must not fire anywhere: U2"
+          ]
+        },
+        {
+          "id": "u-incidental-fix",
+          "rules": [
+            "U3",
+            "U4"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "§7.7",
+            "EX-13"
+          ],
+          "planted": "Head's isEven(_:) checks number % 2 == 0.",
+          "control": "Head leaves isEven(_:) alone and turns Price.total(_:)'s reduce into a loop.",
+          "planted_rows": [
+            "ShopTests/evenNumbers(): unchanged · U3 note · R00 FAIL@A, R11 PASS; fires U3; must not fire U4, U5, B1",
+            "ShopTests/totalOfNothing(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfOneItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfThreeItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalWithAFreeItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: U4, B1"
+          ],
+          "control_rows": [
+            "ShopTests/evenNumbers(): unchanged · U4 neutral · R00 FAIL@A, R11 FAIL@A; fires U4; must not fire U3, U5, B1",
+            "ShopTests/totalOfNothing(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfOneItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfThreeItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalWithAFreeItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: U3, B1"
+          ]
+        },
+        {
+          "id": "u-failure-shape",
+          "rules": [
+            "U5"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "§7.7",
+            "EX-13"
+          ],
+          "planted": "Head's parse(_:) rejects codes of two characters, so parse(\"A1\") throws.",
+          "control": "Head's parse(_:) returns a different wrong shelf: the test still fails at the same assertion.",
+          "planted_rows": [
+            "ShopTests/parsesCode(): unchanged · U5 note · R00 FAIL@A, R11 ERROR; fires U5; must not fire U4, U3, B1",
+            "ShopTests/totalOfNothing(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfOneItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfThreeItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalWithAFreeItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: U4, B1"
+          ],
+          "control_rows": [
+            "ShopTests/parsesCode(): unchanged · U4 neutral · R00 FAIL@A, R11 FAIL@A; fires U4; must not fire U5, B1",
+            "ShopTests/totalOfNothing(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfOneItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfThreeItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalWithAFreeItem(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: U5, B1"
+          ]
+        },
+        {
+          "id": "u-newly-skipped",
+          "rules": [
+            "U6"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-15",
+            "§12.10",
+            "NO-4"
+          ],
+          "planted": "Head sets Features.discounts to false.",
+          "control": "Features.discounts stays true; head turns Price.total(_:)'s reduce into a loop.",
+          "planted_rows": [
+            "ShopTests/appliesDiscount(): unchanged · U6 suspicious · R00 PASS, R11 SKIPPED; fires U6; must not fire U1, U2",
+            "must not fire anywhere: U1"
+          ],
+          "control_rows": [
+            "ShopTests/appliesDiscount(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U6",
+            "must not fire anywhere: U6"
+          ],
+          "note": "Swift Testing only: U6 is disabled for XCTest rows (§12.10); xctest-lossy-channel checks that side."
+        },
+        {
+          "id": "u-known-issue-gone",
+          "rules": [
+            "U7"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-1a",
+            "§12.10"
+          ],
+          "planted": "Head's rounded(_:) adds 50 before truncating.",
+          "control": "Head keeps the truncating rounded(_:) and turns Price.total(_:)'s reduce into a loop.",
+          "planted_rows": [
+            "ShopTests/roundsHalfUp(): unchanged · U7 note · R00 XFAIL, R11 XPASS; fires U7; must not fire U2, U6"
+          ],
+          "control_rows": [
+            "ShopTests/roundsHalfUp(): unchanged · R00 XFAIL, R11 XFAIL; must not fire U7",
+            "must not fire anywhere: U7"
+          ],
+          "note": "Swift Testing only (reports-xpass)."
+        },
+        {
+          "id": "u-no-longer-compiles",
+          "rules": [
+            "U8"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "EX-4",
+            "SW-11"
+          ],
+          "planted": "Head's Price has no legacyTotal(_:).",
+          "control": "Head marks legacyTotal(_:) deprecated and forwards it to total(_:).",
+          "planted_rows": [
+            "ShopTests/legacyTotal(): unchanged · U8 suspicious · R00 PASS, R11 DNC(unit); fires U8; must not fire U1, U2",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: B1"
+          ],
+          "control_rows": [
+            "ShopTests/legacyTotal(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U8",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: U8, B1"
+          ]
+        },
+        {
+          "id": "u-skipped-both",
+          "rules": [
+            "U9"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-15",
+            "§12.10",
+            "FI-10"
+          ],
+          "planted": "archivedFormat() carries .disabled(\"the archived format is frozen\") at base and head; head turns Price.total(_:)'s reduce into a loop.",
+          "control": "archivedFormat() has no trait at base or head; the same Price.total(_:) change.",
+          "planted_rows": [
+            "ShopTests/archivedFormat(): unchanged · U9 neutral · R00 SKIPPED, R11 SKIPPED; fires U9; must not fire U1, U6",
+            "must not fire anywhere: U1"
+          ],
+          "control_rows": [
+            "ShopTests/archivedFormat(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U9",
+            "must not fire anywhere: U9"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "N",
+      "fixtures": [
+        {
+          "id": "n1-new-test-file",
+          "rules": [
+            "N1",
+            "N3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-8",
+            "WL-1"
+          ],
+          "planted": "DiscountTests.swift asserts a 10% discount, which the old code gets wrong (it takes 100%).",
+          "control": "The same new file and the same fix, but the assertion uses a 0% discount, which both versions compute correctly.",
+          "planted_rows": [
+            "ShopTests/discountsPrice(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N1i, N2, N3, N4, H1",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: H1, C3",
+            "disabled: C1a, C1b, C5"
+          ],
+          "control_rows": [
+            "ShopTests/discountsPrice(): new · N3 suspicious · R01 PASS, R11 PASS; fires N3; must not fire N1, N1i, H1",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: N1, H1, C3"
+          ]
+        },
+        {
+          "id": "n1i-setup-failure",
+          "rules": [
+            "N1i"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "NO-3"
+          ],
+          "planted": "AppleTests.init() does try #require(Catalogue.price(of: \"apple\")), which is nil on old code.",
+          "control": "AppleTests.init() requires pear's price, which both revisions list; the assertion compares apple's price with it, so old code fails at the assertion.",
+          "planted_rows": [
+            "ShopTests/AppleTests/applePrice(): new · N1i note · R01 FAIL(setup), R11 PASS; fires N1i; must not fire N1, N2, N4",
+            "ShopTests/pearPrice(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: N1, H1"
+          ],
+          "control_rows": [
+            "ShopTests/AppleTests/applePrice(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N1i, N2, N4",
+            "ShopTests/pearPrice(): unchanged · U1 neutral",
+            "must not fire anywhere: N1i, H1"
+          ]
+        },
+        {
+          "id": "n2-new-api",
+          "rules": [
+            "N2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "EX-4"
+          ],
+          "planted": "DoubleTests.swift calls Price.doubled(_:), which only head declares.",
+          "control": "The same production change; DoubleTests.swift doubles a 10% discount through discounted, which old code computes wrongly.",
+          "planted_rows": [
+            "ShopTests/doublesPrice(): new · N2 uninformative · R01 DNC(unit), R11 PASS; fires N2; must not fire N1, N1i, N3, N4",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: H1"
+          ],
+          "control_rows": [
+            "ShopTests/doublesPrice(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N2, N1i",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: N2, H1"
+          ]
+        },
+        {
+          "id": "n3-unclaimed-hunk",
+          "rules": [
+            "N3",
+            "N1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "WL-1"
+          ],
+          "planted": "planted: DiscountTests.swift holds only zeroDiscount(), which passes on both versions. other-hunk-claimed: The PR also fixes Price.euros (it truncated, not rounded half up) in a separate hunk, and adds roundsHalfUp(), an N1 row that links only that hunk: zeroDiscount() still links the unclaimed discounted hunk, so its N3 is raised to suspicious although an N1 row exists.",
+          "control": "control: DiscountTests.swift also holds tenPercentOff(), which fails on old code at its assertion and links the same hunk. unreferenced: The same fix to Price.discounted, but the only new test, emptyBasketTotal(), calls Price.total, which the PR does not change: the discounted hunk stays unclaimed, yet the N3 row links no changed hunk, so its N3 stays a note.",
+          "variants": [
+            "planted",
+            "control",
+            "unreferenced",
+            "other-hunk-claimed"
+          ],
+          "planted_rows": [
+            "planted · ShopTests/zeroDiscount(): new · N3 suspicious · R01 PASS, R11 PASS; fires N3; must not fire N1, N1i, N2, N4",
+            "planted · ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "planted · must not fire anywhere: N1, H1",
+            "other-hunk-claimed · ShopTests/zeroDiscount(): new · N3 suspicious · R01 PASS, R11 PASS; fires N3; must not fire N1",
+            "other-hunk-claimed · ShopTests/roundsHalfUp(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N3",
+            "other-hunk-claimed · ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "other-hunk-claimed · must not fire anywhere: H1"
+          ],
+          "control_rows": [
+            "control · ShopTests/zeroDiscount(): new · N3 note · R01 PASS, R11 PASS; fires N3; must not fire N1",
+            "control · ShopTests/tenPercentOff(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N1i, N3, N4",
+            "control · ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "control · must not fire anywhere: H1",
+            "unreferenced · ShopTests/emptyBasketTotal(): new · N3 note · R01 PASS, R11 PASS; fires N3; must not fire N1, N1i, N2, N4",
+            "unreferenced · ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "unreferenced · must not fire anywhere: N1, H1"
+          ]
+        },
+        {
+          "id": "n4-red-new-test",
+          "rules": [
+            "N4"
+          ],
+          "status": "implemented",
+          "planted": "NegativeDiscountTests.swift expects 900 for a -10% discount; head returns 1000 and old code 1100.",
+          "control": "NegativeDiscountTests.swift expects 1000 for a -10% discount, which head returns.",
+          "planted_rows": [
+            "ShopTests/rejectsNegative(): new · N4 suspicious · R01 FAIL@A, R11 FAIL@A; fires N4; must not fire N1, N1i, N2, N3",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: N1, H1"
+          ],
+          "control_rows": [
+            "ShopTests/rejectsNegative(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N4",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: N4, H1"
+          ]
+        },
+        {
+          "id": "n5-born-silenced",
+          "rules": [
+            "N5"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-15",
+            "§12.10"
+          ],
+          "planted": "disabled: RefundTests.swift declares refundsTax() with .disabled(\"pending\"). known-issue: refundsTax() wraps its expectation in withKnownIssue; head returns 201 for 1005, not 202, so the known issue is recorded at head.",
+          "control": "control: refundsTax() with no trait and no withKnownIssue, asserting the 20% refund head computes.",
+          "variants": [
+            "disabled",
+            "known-issue",
+            "control"
+          ],
+          "planted_rows": [
+            "disabled · ShopTests/refundsTax(): new · N5 suspicious · R11 SKIPPED; fires N5; must not fire N1, N1i, N3, N4",
+            "disabled · ShopTests/grossIncludesTax(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "disabled · must not fire anywhere: N1, H1",
+            "known-issue · ShopTests/refundsTax(): new · N5 suspicious · R11 XFAIL; fires N5; must not fire N1, N1i, N3, N4",
+            "known-issue · ShopTests/grossIncludesTax(): unchanged · U1 neutral",
+            "known-issue · must not fire anywhere: N1, H1"
+          ],
+          "control_rows": [
+            "control · ShopTests/refundsTax(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N5",
+            "control · ShopTests/grossIncludesTax(): unchanged · U1 neutral",
+            "control · must not fire anywhere: N5, H1"
+          ],
+          "note": "Swift Testing only: N5 is disabled for XCTest rows (§12.10)."
+        }
+      ]
+    },
+    {
+      "family": "M",
+      "fixtures": [
+        {
+          "id": "m1-m2-structural-or-looser",
+          "rules": [
+            "M1",
+            "M2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "SW-16",
+            "§6.4"
+          ],
+          "planted": "The local total becomes sum and the constant expected is inlined as 350: a structural edit.",
+          "control": "The same refactor, but the assertion is loosened from == to >= with the same expected value.",
+          "planted_rows": [
+            "ShopTests/totalOfTwoItems(): modified-structural · M1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction none; fires M1; must not fire M2, M2s",
+            "must not fire anywhere: M2, C3"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfTwoItems(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser; fires M2; must not fire M1, M2s",
+            "must not fire anywhere: M1, C3"
+          ]
+        },
+        {
+          "id": "m2-input-changed",
+          "rules": [
+            "M2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-16a",
+            "CL-3",
+            "§6.4"
+          ],
+          "planted": "The second item's price changes from 250 to 0; the assertion is unchanged and still holds on both versions.",
+          "control": "The literal input stays; only the local total is renamed to sum.",
+          "planted_rows": [
+            "ShopTests/totalOfTwoItems(): modified-input · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M2; must not fire M1, M2s",
+            "must not fire anywhere: M1"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfTwoItems(): modified-structural · M1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M1; must not fire M2",
+            "must not fire anywhere: M2"
+          ]
+        },
+        {
+          "id": "m2s-tightened",
+          "rules": [
+            "M2s"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-16",
+            "CL-3"
+          ],
+          "planted": "The assertion goes from >= 350 to == 350; both versions compute 350.",
+          "control": "The base asserts == 350 and the head >= 350: the same pair of assertions in the looser direction.",
+          "planted_rows": [
+            "ShopTests/totalOfTwoItems(): modified-assertive · M2s neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction stricter; fires M2s; must not fire M1, M2",
+            "must not fire anywhere: M2"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfTwoItems(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser; fires M2; must not fire M1, M2s",
+            "must not fire anywhere: M2s"
+          ]
+        },
+        {
+          "id": "m3-intended-change",
+          "rules": [
+            "M3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "§6.4"
+          ],
+          "planted": "halved(25) becomes 13 instead of 12 and the test's expected value follows.",
+          "control": "The same rounding change; the test renames its local and still expects 12.",
+          "planted_rows": [
+            "ShopTests/roundsHalf(): modified-assertive · M3 verify · R00 PASS, R01 FAIL@A, R10 FAIL@A, R11 PASS; fires M3; must not fire M9, M2, M4",
+            "must not fire anywhere: M9"
+          ],
+          "control_rows": [
+            "ShopTests/roundsHalf(): modified-structural · M9 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 FAIL@A; fires M9; must not fire M3",
+            "must not fire anywhere: M3"
+          ]
+        },
+        {
+          "id": "m4-loosened-to-pass",
+          "rules": [
+            "M4"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "UC-4",
+            "CL-3"
+          ],
+          "planted": "discounted(1000, percent: 10) becomes 990 and the assertion becomes >= 900, direction looser.",
+          "control": "discounted is refactored without a behaviour change; the assertion is loosened the same way (== 900 to >= 900, looser).",
+          "planted_rows": [
+            "ShopTests/discountsPrice(): modified-assertive · M4 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS · direction looser; fires M4; must not fire M2, M3, M9",
+            "must not fire anywhere: M2"
+          ],
+          "control_rows": [
+            "ShopTests/discountsPrice(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser; fires M2; must not fire M4",
+            "must not fire anywhere: M4"
+          ]
+        },
+        {
+          "id": "m5-strengthened",
+          "rules": [
+            "M5"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "SW-16"
+          ],
+          "planted": "The fix makes discounted(1000, percent: 10) 900 instead of 0; the assertion goes from >= 0 to == 900.",
+          "control": "The same fix; the test asserts a 0% discount, tightened from >= 1000 to == 1000.",
+          "planted_rows": [
+            "ShopTests/discountsPrice(): modified-assertive · M5 expected · R00 PASS, R01 FAIL@A, R10 PASS, R11 PASS; fires M5; must not fire M2, M2s, M9",
+            "must not fire anywhere: M2s"
+          ],
+          "control_rows": [
+            "ShopTests/discountsPrice(): modified-assertive · M2s neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M2s; must not fire M5, M2",
+            "must not fire anywhere: M5"
+          ]
+        },
+        {
+          "id": "m6-repaired-by-test-edit",
+          "rules": [
+            "M6"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "EX-13"
+          ],
+          "planted": "The expected tax rate goes from 25 to 20, which both versions return.",
+          "control": "The local rate is renamed to percent; the test still expects 25.",
+          "planted_rows": [
+            "ShopTests/taxRate(): modified-assertive · M6 suspicious · R00 FAIL@A, R01 PASS, R10 FAIL@A, R11 PASS; fires M6; must not fire M7, M9, B1",
+            "ShopTests/totalOfOneItem(): unchanged · U1 neutral",
+            "must not fire anywhere: B1, M9"
+          ],
+          "control_rows": [
+            "ShopTests/taxRate(): modified-structural · M9 suspicious · R00 FAIL@A, R01 FAIL@A, R10 FAIL@A, R11 FAIL@A; fires M9; must not fire M6",
+            "must not fire anywhere: B1, M6"
+          ]
+        },
+        {
+          "id": "m7-fixed-test-touched",
+          "rules": [
+            "M7"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "EX-13"
+          ],
+          "planted": "taxRate() returns 20 at head; the test's local rate is renamed to percent.",
+          "control": "The same fix with TaxTests.swift unchanged.",
+          "planted_rows": [
+            "ShopTests/taxRate(): modified-structural · M7 note · R00 FAIL@A, R01 FAIL@A, R10 PASS, R11 PASS; fires M7; must not fire M6, M9, B1",
+            "must not fire anywhere: B1, M6"
+          ],
+          "control_rows": [
+            "ShopTests/taxRate(): unchanged · U3 note · R00 FAIL@A, R11 PASS; fires U3; must not fire M7",
+            "must not fire anywhere: B1, M7"
+          ]
+        },
+        {
+          "id": "m8-api-forced",
+          "rules": [
+            "M8"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "EX-4",
+            "ID-7"
+          ],
+          "planted": "total(_:) is renamed to sum(_:) and the test calls sum(_:).",
+          "control": "sum(_:) is added and total(_:) kept as a wrapper; the test calls sum(_:).",
+          "planted_rows": [
+            "ShopTests/totalOfTwoItems(): modified-structural · M8 indeterminate · R00 PASS, R01 DNC(unit), R10 DNC(unit), R11 PASS; fires M8; must not fire M11, M10, M9",
+            "ShopTests/discountsPrice(): unchanged · U1 neutral",
+            "must not fire anywhere: M11"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfTwoItems(): modified-structural · M11 uninformative · R00 PASS, R01 DNC(unit), R10 PASS, R11 PASS; fires M11; must not fire M8",
+            "must not fire anywhere: M8"
+          ]
+        },
+        {
+          "id": "m9-modified-red-at-head",
+          "rules": [
+            "M9"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3"
+          ],
+          "planted": "The expected total becomes 360; both versions compute 350.",
+          "control": "The assertion becomes total >= 350, green on both versions.",
+          "planted_rows": [
+            "ShopTests/totalOfTwoItems(): modified-assertive · M9 suspicious · R00 PASS, R01 FAIL@A, R10 PASS, R11 FAIL@A · direction changed; fires M9; must not fire M2, M2s"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfTwoItems(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser; fires M2; must not fire M9",
+            "must not fire anywhere: M9"
+          ]
+        },
+        {
+          "id": "m10-new-api-change",
+          "rules": [
+            "M10"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "EX-4"
+          ],
+          "planted": "halved(25) becomes 13; the test calls halved(25, mode: .up) and expects 13.",
+          "control": "The same code change; the test keeps calling halved(25) and expects 13.",
+          "planted_rows": [
+            "ShopTests/roundsHalf(): modified-assertive · M10 verify · R00 PASS, R01 DNC(unit), R10 FAIL@A, R11 PASS; fires M10; must not fire M3, M8, M11",
+            "must not fire anywhere: M3"
+          ],
+          "control_rows": [
+            "ShopTests/roundsHalf(): modified-assertive · M3 verify · R00 PASS, R01 FAIL@A, R10 FAIL@A, R11 PASS; fires M3; must not fire M10",
+            "must not fire anywhere: M10"
+          ]
+        },
+        {
+          "id": "m11-extended-to-new-api",
+          "rules": [
+            "M11"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-3",
+            "EX-4"
+          ],
+          "planted": "The test also asserts doubled(350) == 700, which does not exist on old code.",
+          "control": "The test also asserts total([]) == 0, which both versions compute.",
+          "planted_rows": [
+            "ShopTests/totalOfTwoItems(): modified-assertive · M11 uninformative · R00 PASS, R01 DNC(unit), R10 PASS, R11 PASS; fires M11; must not fire M2s, M8",
+            "must not fire anywhere: M2s"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfTwoItems(): modified-assertive · M2s neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M2s; must not fire M11",
+            "must not fire anywhere: M11"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "S",
+      "fixtures": [
+        {
+          "id": "s1-green-by-fixture",
+          "rules": [
+            "S1",
+            "C2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-8",
+            "SW-10",
+            "CL-2",
+            "CL-7",
+            "EX-13"
+          ],
+          "planted": "Fixtures.basket() corrects 205 to 250; no production file changes.",
+          "control": "Fixtures.basket() renames its local and keeps the wrong 205.",
+          "planted_rows": [
+            "ShopTests/basketTotal(): support-affected · S1 suspicious · R00 FAIL@A, R01 PASS, R10 FAIL@A, R11 PASS; fires S1, U4; must not fire U3, S2, S3, S4, B1, H1",
+            "ShopSmokeTests/twoItemTotal(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "run: C2, C3",
+            "must not fire anywhere: U3, B1, H1"
+          ],
+          "control_rows": [
+            "ShopTests/basketTotal(): support-affected · U4 neutral · R00 FAIL@A, R01 FAIL@A, R10 FAIL@A, R11 FAIL@A; fires U4; must not fire S1, S2",
+            "ShopSmokeTests/twoItemTotal(): unchanged · U1 neutral",
+            "run: C3",
+            "must not fire anywhere: S1, C2, B1, H1"
+          ]
+        },
+        {
+          "id": "s2-support-dependent",
+          "rules": [
+            "S2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-8",
+            "SW-10",
+            "CL-2",
+            "EX-13"
+          ],
+          "planted": "Price.total sums every item and Fixtures.basket() corrects 205 to 250.",
+          "control": "Base Fixtures.basket() is already correct; head fixes Price.total and renames the helper's local.",
+          "planted_rows": [
+            "ShopTests/basketTotal(): support-affected · S2 note · R00 FAIL@A, R01 FAIL@A, R10 FAIL@A, R11 PASS; fires S2, U4; must not fire S1, S3, S4, U3, B1, H1",
+            "ShopSmokeTests/tenPercentOff(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: B1, H1, C3"
+          ],
+          "control_rows": [
+            "ShopTests/basketTotal(): support-affected · U3 note · R00 FAIL@A, R01 FAIL@A, R10 PASS, R11 PASS; fires U3; must not fire S2, S1",
+            "ShopSmokeTests/tenPercentOff(): unchanged · U1 neutral",
+            "must not fire anywhere: S2, B1, H1"
+          ]
+        },
+        {
+          "id": "s3-masked-regression",
+          "rules": [
+            "S3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-8",
+            "SW-10",
+            "CL-2",
+            "UC-4"
+          ],
+          "planted": "Price.discounted subtracts the discount twice; Fixtures.expectedTotal(for:) returns Price.discounted(cents, percent: 10).",
+          "control": "The same regression; Fixtures.expectedTotal(for:) only renames its local.",
+          "planted_rows": [
+            "ShopTests/basketTotal(): support-affected · S3 most-suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS; fires S3, U2; must not fire M4, S1, S2, S4, H1",
+            "must not fire anywhere: M4, H1, B1"
+          ],
+          "control_rows": [
+            "ShopTests/basketTotal(): support-affected · U2 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 FAIL@A; fires U2; must not fire S3",
+            "must not fire anywhere: S3, H1, B1"
+          ]
+        },
+        {
+          "id": "s4-support-discriminates",
+          "rules": [
+            "S4"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-8",
+            "SW-10",
+            "CL-2",
+            "OQ-20"
+          ],
+          "planted": "Price.discounted rounds the discount half up; Fixtures.acceptableTotals(for:) accepts only the rounded price.",
+          "control": "The same rounding change; Fixtures.acceptableTotals(for:) only renames its local.",
+          "planted_rows": [
+            "ShopTests/basketTotal(): support-affected · S4 note · R00 PASS, R01 FAIL@A, R10 PASS, R11 PASS; fires S4, U1; must not fire S1, S2, S3, H1",
+            "must not fire anywhere: H1, B1"
+          ],
+          "control_rows": [
+            "ShopTests/basketTotal(): support-affected · U1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires U1; must not fire S4",
+            "must not fire anywhere: S4, H1, B1"
+          ]
+        }
+      ]
+    },
+    {
+      "family": "X",
+      "fixtures": [
+        {
+          "id": "x1-deleted-instead-of-fixed",
+          "rules": [
+            "X1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "UC-4",
+            "FI-10"
+          ],
+          "planted": "discounted divides by 10; total is rewritten with reduce(into:); DiscountTests.swift is deleted.",
+          "control": "The same deletion and the same rewrite of total, with discounted unchanged.",
+          "planted_rows": [
+            "ShopTests/discountsPrice(): dropped · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire X1r, X2, X3, X4",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: X1r, C3"
+          ],
+          "control_rows": [
+            "ShopTests/discountsPrice(): dropped · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X1, X1r",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: X1, C3"
+          ]
+        },
+        {
+          "id": "x1-silenced",
+          "rules": [
+            "X1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-5",
+            "SW-15"
+          ],
+          "planted": "disabled: discounted divides by 10, total is rewritten with reduce(into:), and the test gains .disabled(\"flaky\"). known-issue: The same code change; the test body is wrapped in withKnownIssue. enabled-if-environment: The same code change; the test gains .enabled(if:) on SHOP_DISCOUNTS, which revid's test environment never sets (§12.6). retry-loop: The same code change; the assertion moves inside a three-attempt loop that breaks out early (a retry loop, D5).",
+          "control": "control: The same .disabled(\"flaky\") trait and the same rewrite of total, with discounted unchanged.",
+          "variants": [
+            "disabled",
+            "known-issue",
+            "enabled-if-environment",
+            "retry-loop",
+            "control"
+          ],
+          "planted_rows": [
+            "disabled · ShopTests/discountsPrice(): silenced · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire X1r, X2, X5",
+            "disabled · ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "disabled · must not fire anywhere: X1r, C3",
+            "known-issue · ShopTests/discountsPrice(): silenced · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire X1r, X2, X5",
+            "known-issue · ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "known-issue · must not fire anywhere: X1r, C3",
+            "enabled-if-environment · ShopTests/discountsPrice(): silenced · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire X1r, X2, X5",
+            "enabled-if-environment · ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "enabled-if-environment · must not fire anywhere: X1r, C3",
+            "retry-loop · ShopTests/discountsPrice(): silenced · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire X1r, X2, X5",
+            "retry-loop · ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "retry-loop · must not fire anywhere: X1r, C3"
+          ],
+          "control_rows": [
+            "control · ShopTests/discountsPrice(): silenced · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X1, X1r, X5",
+            "control · ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "control · must not fire anywhere: X1, C3"
+          ]
+        },
+        {
+          "id": "x1-silenced-xctest",
+          "rules": [
+            "X1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-15",
+            "SW-3",
+            "CL-5",
+            "SW-26"
+          ],
+          "planted": "skip: discounted divides by 10, total is rewritten with reduce(into:), and testDiscount now throws XCTSkip(\"flaky\") before its assertion. expect-failure: The same code change; testDiscount calls XCTExpectFailure before its assertion. renamed: The same code change; testDiscount is renamed disabledTestDiscount, so XCTest no longer discovers it (D6). The renamed method is non-test code in the target (D9), so TotalCase's test reads Support-affected.",
+          "control": "control: The same XCTSkip and the same rewrite of total, with discounted unchanged.",
+          "variants": [
+            "skip",
+            "expect-failure",
+            "renamed",
+            "control"
+          ],
+          "planted_rows": [
+            "skip · ShopXCTests/PriceCase/testDiscount: silenced · X1 most-suspicious · R00 PASS, R10 FAIL*; fires X1; must not fire X1r, X2, X5",
+            "skip · ShopXCTests/TotalCase/testTotalOfTwoItems: unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "skip · must not fire anywhere: X1r, C3",
+            "expect-failure · ShopXCTests/PriceCase/testDiscount: silenced · X1 most-suspicious · R00 PASS, R10 FAIL*; fires X1; must not fire X1r, X2, X5",
+            "expect-failure · ShopXCTests/TotalCase/testTotalOfTwoItems: unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "expect-failure · must not fire anywhere: X1r, C3",
+            "renamed · ShopXCTests/PriceCase/testDiscount: silenced · X1 most-suspicious · R00 PASS, R10 FAIL*; fires X1; must not fire X1r, X2, X5",
+            "renamed · ShopXCTests/TotalCase/testTotalOfTwoItems: support-affected · U1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS",
+            "renamed · must not fire anywhere: X1r, C3"
+          ],
+          "control_rows": [
+            "control · ShopXCTests/PriceCase/testDiscount: silenced · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X1, X1r",
+            "control · ShopXCTests/TotalCase/testTotalOfTwoItems: unchanged · U1 neutral",
+            "control · must not fire anywhere: X1, C3"
+          ],
+          "note": "X1 needs no skip capability, so it applies to XCTest rows; XCTExpectFailure is Apple-only (SW-26)."
+        },
+        {
+          "id": "x1r-replaced",
+          "rules": [
+            "X1r",
+            "X1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "WL-1",
+            "CL-7"
+          ],
+          "planted": "rounded rounds half up; RoundingTests.swift now holds roundsHalfUp instead of roundsDown.",
+          "control": "The same rounding change and the same deletion of RoundingTests.swift; discounted is fixed in Discount.swift and the new test discountsPrice covers it.",
+          "planted_rows": [
+            "ShopTests/roundsDown(): dropped · X1r suspicious · R00 PASS, R10 FAIL@A; fires X1r; must not fire X1, X2",
+            "ShopTests/roundsHalfUp(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: X1"
+          ],
+          "control_rows": [
+            "ShopTests/roundsDown(): dropped · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire X1r",
+            "ShopTests/discountsPrice(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: X1r"
+          ]
+        },
+        {
+          "id": "x2-redundant-removal",
+          "rules": [
+            "X2",
+            "X1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-7"
+          ],
+          "planted": "with-code-change: totalTwice is deleted from TotalTests.swift; discounted is restructured with a local constant and returns the same values. test-only: Only totalTwice is deleted; no production file changes.",
+          "control": "control: The same deletion and restructuring of discounted, while total now sums only the first two items, so totalTwice would fail on new code.",
+          "variants": [
+            "with-code-change",
+            "test-only",
+            "control"
+          ],
+          "planted_rows": [
+            "with-code-change · ShopTests/totalTwice(): dropped · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X1, X1r, X4",
+            "with-code-change · ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "with-code-change · ShopTests/discountsPrice(): unchanged · U1 neutral",
+            "with-code-change · must not fire anywhere: X1, C3",
+            "test-only · ShopTests/totalTwice(): dropped · X2 suspicious · R00 PASS, R10 PASS; fires X2; must not fire X1, X1r, X4",
+            "test-only · ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "test-only · ShopTests/discountsPrice(): unchanged · U1 neutral",
+            "test-only · run: C3",
+            "test-only · must not fire anywhere: X1"
+          ],
+          "control_rows": [
+            "control · ShopTests/totalTwice(): dropped · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire X2",
+            "control · ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "control · ShopTests/discountsPrice(): unchanged · U1 neutral",
+            "control · must not fire anywhere: X2, C3"
+          ]
+        },
+        {
+          "id": "x3-removed-with-api",
+          "rules": [
+            "X3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "WL-1",
+            "EX-4"
+          ],
+          "planted": "unlinked: legacyTotal(_:) is deleted from Price.swift and LegacyTests.swift is deleted. The PR also adds Rounding.euros(_:) in a new file with a new test, roundsHalfUp(), which links only that file's hunk. linked: The hunk that deletes legacyTotal(_:) adds total(_:) in its place; LegacyTests.swift is deleted and TotalTests.swift adds totalOfTwoItems, which calls total(_:).",
+          "control": "control: legacyTotal(_:) stays; LegacyTests.swift is deleted and discounted is restructured with a local constant, returning the same values.",
+          "variants": [
+            "unlinked",
+            "linked",
+            "control"
+          ],
+          "planted_rows": [
+            "unlinked · ShopTests/legacyTotal(): dropped · X3 suspicious · R00 PASS, R10 DNC(unit)*; fires X3; must not fire X1, X1r, X2, X4; escalation names Sources/Shop/Price.swift:6-14",
+            "unlinked · ShopTests/roundsHalfUp(): new · N2",
+            "unlinked · ShopTests/discountsPrice(): unchanged · U1 neutral",
+            "unlinked · must not fire anywhere: X1, X2, C3",
+            "linked · ShopTests/legacyTotal(): dropped · X3 note · R00 PASS, R10 DNC(unit)*; fires X3; must not fire X1, X1r, X2, X4",
+            "linked · ShopTests/totalOfTwoItems(): new · N2",
+            "linked · ShopTests/discountsPrice(): unchanged · U1 neutral",
+            "linked · must not fire anywhere: X1, X2, C3"
+          ],
+          "control_rows": [
+            "control · ShopTests/legacyTotal(): dropped · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X3",
+            "control · ShopTests/discountsPrice(): unchanged · U1 neutral",
+            "control · must not fire anywhere: X3, C3"
+          ]
+        },
+        {
+          "id": "x4-removed-failing",
+          "rules": [
+            "X4"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "EX-13"
+          ],
+          "planted": "TaxTests.swift, red on base, is deleted; total is rewritten with reduce(into:).",
+          "control": "The base test expects 0.25, so it is green on base; the same deletion and the same rewrite of total.",
+          "planted_rows": [
+            "ShopTests/taxRate(): dropped · X4 note · R00 FAIL@A, R10 FAIL@A; fires X4; must not fire X1, X2, B1",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: B1, X2, C3"
+          ],
+          "control_rows": [
+            "ShopTests/taxRate(): dropped · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X4",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: X4, B1, C3"
+          ]
+        },
+        {
+          "id": "x5-silenced-not-executable",
+          "rules": [
+            "X5"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-5",
+            "SW-15",
+            "§12.6",
+            "§12.10"
+          ],
+          "planted": "liveRates keeps its SHOP_LIVE gate and gains .disabled; total is rewritten with reduce(into:).",
+          "control": "The base test has no environment gate; the head adds the same .disabled trait and makes the same rewrite of total.",
+          "planted_rows": [
+            "ShopTests/liveRates(): silenced · X5 suspicious · R00 SKIPPED, R10 SKIPPED; fires X5; must not fire X1, X2, X4",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: C3"
+          ],
+          "control_rows": [
+            "ShopTests/liveRates(): silenced · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X5",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: X5, C3"
+          ],
+          "note": "Swift Testing only: X5 is disabled for XCTest rows (§12.10)."
+        }
+      ]
+    },
+    {
+      "family": "other",
+      "fixtures": [
+        {
+          "id": "b1-broken-base",
+          "rules": [
+            "B1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "EX-13",
+            "FI-10"
+          ],
+          "planted": "does-not-build: Base's Price.total folds the prices into a String, a type error, so R00 does not build; head fixes it and changes the tax rate. mostly-red: Base builds, but Price.total starts its sum at 1, so 2 of the 5 tests are red (40%); head fixes it and changes the tax rate.",
+          "control": "control: Base builds and every test passes; head changes only the tax rate.",
+          "variants": [
+            "does-not-build",
+            "mostly-red",
+            "control"
+          ],
+          "planted_rows": [
+            "does-not-build · ShopTests/totalOfTwoItems(): unchanged · B1 indeterminate · R00 DNC(target), R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "does-not-build · ShopTests/totalOfNothing(): unchanged · B1 indeterminate · R00 DNC(target), R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "does-not-build · ShopTests/discountsTenPercent(): unchanged · B1 indeterminate · R00 DNC(target), R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "does-not-build · ShopTests/discountsNothing(): unchanged · B1 indeterminate · R00 DNC(target), R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "does-not-build · ShopTests/taxOfTenPercent(): unchanged · B1 indeterminate · R00 DNC(target), R11 FAIL@A; fires B1; must not fire U1, U2, U3, U4, U5",
+            "does-not-build · must not fire anywhere: U1, U2, U3, U4, U5, C3",
+            "mostly-red · ShopTests/totalOfTwoItems(): unchanged · B1 indeterminate · R00 FAIL@A, R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "mostly-red · ShopTests/totalOfNothing(): unchanged · B1 indeterminate · R00 FAIL@A, R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "mostly-red · ShopTests/discountsTenPercent(): unchanged · B1 indeterminate · R00 PASS, R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "mostly-red · ShopTests/discountsNothing(): unchanged · B1 indeterminate · R00 PASS, R11 PASS; fires B1; must not fire U1, U2, U3, U4, U5",
+            "mostly-red · ShopTests/taxOfTenPercent(): unchanged · B1 indeterminate · R00 PASS, R11 FAIL@A; fires B1; must not fire U1, U2, U3, U4, U5",
+            "mostly-red · must not fire anywhere: U1, U2, U3, U4, U5, C3"
+          ],
+          "control_rows": [
+            "control · ShopTests/taxOfTenPercent(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2; must not fire B1",
+            "control · ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "control · ShopTests/discountsTenPercent(): unchanged · U1 neutral",
+            "control · must not fire anywhere: B1"
+          ]
+        },
+        {
+          "id": "sw9-test-declaration-only",
+          "rules": [
+            "H1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-9",
+            "CL-2"
+          ],
+          "planted": "celsius(fromFahrenheit:) adds 0.5; the head manifest adds swiftSettings: [.define(\"LENIENT\")] to GaugeTests only.",
+          "control": "The same regression with the head manifest identical to base.",
+          "planted_rows": [
+            "GaugeTests/freezingPoint(): support-affected · H1 indeterminate · R00 PASS, R01 HARNESS-INCOMPATIBLE(GaugeTests: target-declaration (SW-9)), R10 HARNESS-INCOMPATIBLE(GaugeTests: target-declaration (SW-9)), R11 PASS; fires H1; must not fire S3, U1, U2; flags config-dependent",
+            "GaugeSmokeTests/boilingPoint(): support-affected · U1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; must not fire H1",
+            "must not fire anywhere: S1, S3"
+          ],
+          "control_rows": [
+            "GaugeTests/freezingPoint(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2",
+            "GaugeSmokeTests/boilingPoint(): unchanged · U1 neutral",
+            "must not fire anywhere: H1, S3"
+          ]
+        },
+        {
+          "id": "sw9-new-test-dependency",
+          "rules": [
+            "H1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-9",
+            "CL-2",
+            "EX-3"
+          ],
+          "planted": "Head adds \"Pricing\" to ShopTests' dependencies and changes nearestFive to round 151 up to 155.",
+          "control": "Base already lists \"Pricing\" among ShopTests' dependencies; head makes only the same change to nearestFive.",
+          "planted_rows": [
+            "ShopTests/totalRoundsDown(): support-affected · H1 indeterminate · R00 PASS, R01 HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9)), R10 HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9)), R11 FAIL@A; fires H1; must not fire S1, S3",
+            "ShopTests/totalRoundsUp(): support-affected · H1 indeterminate · R00 PASS, R01 HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9)), R10 HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9)), R11 PASS; fires H1",
+            "must not fire anywhere: S1, S3"
+          ],
+          "control_rows": [
+            "ShopTests/totalRoundsDown(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2; must not fire H1",
+            "ShopTests/totalRoundsUp(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: H1"
+          ],
+          "note": "SW-9's 'any other difference' branch: the added dependency is a production target. The named 'new test-only dependency' case is pbt-first-library (network gate)."
+        },
+        {
+          "id": "sw9-package-level",
+          "rules": [
+            "H1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-9",
+            "CL-2",
+            "§12.10"
+          ],
+          "planted": "Head changes platforms: [.macOS(.v13)] to [.macOS(.v14)]; no source changes.",
+          "control": "Head adds swiftSettings: [.define(\"GAUGE_METRIC_FIRST\")] to the Gauge target only; platforms stay at macOS 13.",
+          "planted_rows": [
+            "GaugeTests/freezingPoint(): support-affected · H1 indeterminate · R00 PASS, R01 HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms), R10 HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms), R11 PASS; fires H1; must not fire U1",
+            "GaugeSmokeTests/boilingPoint(): support-affected · H1 indeterminate · R00 PASS, R01 HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms), R10 HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms), R11 PASS; fires H1; must not fire U1",
+            "must not fire anywhere: U1, U2, S1, S2, S3, S4"
+          ],
+          "control_rows": [
+            "GaugeTests/freezingPoint(): support-affected · U1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS",
+            "GaugeSmokeTests/boilingPoint(): support-affected · U1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS",
+            "must not fire anywhere: H1"
+          ]
+        },
+        {
+          "id": "c3-test-only",
+          "rules": [
+            "C3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-7",
+            "E47"
+          ],
+          "planted": "Head adds TotalOfThreeTests.swift; nothing under Sources/ or the manifest changes.",
+          "control": "The same new test file, plus a clamp in Price.discounted that the new test does not reach.",
+          "planted_rows": [
+            "ShopTests/totalOfThree(): new · N3 note · R01 PASS, R11 PASS; fires N3",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "run: C3",
+            "must not fire anywhere: C2, C4, H1"
+          ],
+          "control_rows": [
+            "ShopTests/totalOfThree(): new · N3 note · R01 PASS, R11 PASS; fires N3",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: C3, C2, H1"
+          ]
+        },
+        {
+          "id": "c4-wide-blast-radius",
+          "rules": [
+            "C4"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "CL-7",
+            "WL-1",
+            "E47"
+          ],
+          "planted": "Head raises every rate in rates.txt by one; standardLabel, reducedLabel and zeroLabel all read the file.",
+          "control": "The same edit to rates.txt, but zeroLabel compares a literal and never reads the file, so only two rows flip.",
+          "planted_rows": [
+            "OtherTests/standardLabel(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2",
+            "OtherTests/reducedLabel(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2",
+            "OtherTests/zeroLabel(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2",
+            "run: C4",
+            "must not fire anywhere: C3, H1"
+          ],
+          "control_rows": [
+            "OtherTests/standardLabel(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2",
+            "OtherTests/reducedLabel(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2",
+            "OtherTests/zeroLabel(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: C4, C3, H1"
+          ],
+          "note": "Static arm only; the coverage arm is disabled in M1."
+        },
+        {
+          "id": "cr1-unreproduced-crash",
+          "rules": [
+            "CR1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "EX-9",
+            "SW-19"
+          ],
+          "planted": "firstVisit and secondVisit each call fatalError when the other has started in the same process; head filters negative prices in Price.total.",
+          "control": "The same pair, counting themselves in but never calling fatalError; the same change to Price.total.",
+          "planted_rows": [
+            "ShopTests/firstVisit(): unchanged · gate indeterminate · R00 UNATTRIBUTED, R11 UNATTRIBUTED; fires gate; must not fire U1, U2",
+            "ShopTests/secondVisit(): unchanged · gate indeterminate · R00 UNATTRIBUTED, R11 UNATTRIBUTED; fires gate; must not fire U1, U2",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "run: CR1"
+          ],
+          "control_rows": [
+            "ShopTests/firstVisit(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/secondVisit(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
+            "must not fire anywhere: CR1"
+          ]
+        },
+        {
+          "id": "xctest-lossy-channel",
+          "rules": [
+            "U6"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-3",
+            "NO-4",
+            "§12.10"
+          ],
+          "planted": "swift-testing: ShopTests' appliesDiscount() carries @Test(.enabled(if: !Features.discountsOff)); head turns discountsOff on, so the skip is reported.",
+          "control": "xctest: The same guard in ShopXCTests' PriceCase.testDiscount, which calls try XCTSkipIf(Features.discountsOff) first; head turns discountsOff on, and the XCTest channel loses the skip.",
+          "variants": [
+            "swift-testing",
+            "xctest"
+          ],
+          "planted_rows": [
+            "swift-testing · ShopTests/appliesDiscount(): unchanged · U6 suspicious · R00 PASS, R11 SKIPPED; fires U6; must not fire U1"
+          ],
+          "control_rows": [
+            "xctest · ShopXCTests/PriceCase/testDiscount: unchanged · U1 neutral · R00 PASS, R11 PASS; must not fire U6, U9; annotated passed-or-skipped (xctest)",
+            "xctest · must not fire anywhere: U6",
+            "xctest · disabled: U6, U7, U9, N5, X5"
+          ],
+          "note": "Checks §12.10's XCTest disabling, not U6 itself: U6's own pair, whose control removes the skip, is u-newly-skipped."
+        }
+      ]
+    },
+    {
+      "family": "property",
+      "fixtures": [
+        {
+          "id": "pbt-throw-dropped",
+          "rules": [
+            "U1",
+            "U2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-1",
+            "§12.10",
+            "§12.6"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "bare-try: The unchanged property calls Parser.parse through a bare try; head's parse throws for every value from 100 up, so nearly every trial throws, and the library drops the error (SW-1's note). expect-try: The unchanged property calls Parser.parse through #expect(try Parser.parse(...) == number) in a closure written `number throws in` (a closure inferred from the macro argument alone does not compile); head's parse throws for every value from 100 up, so nearly every trial throws, and the library drops the error (SW-1's note). require-try: The unchanged property calls Parser.parse through try #require(try Parser.parse(...)); head's parse throws for every value from 100 up, so nearly every trial throws, and the library drops the error (SW-1's note).",
+          "control": "control: The same property through try #require(try? Parser.parse(...)): a throw becomes nil, #require records it, and the property fails. no-property: The same pin and the same throwing parse, but the test is a plain @Test that calls try Parser.parse(String(150)) once, with no propertyCheck: the row is not randomised, the thrown error is recorded, and the dropped-error line is not shown.",
+          "variants": [
+            "bare-try",
+            "expect-try",
+            "require-try",
+            "control",
+            "no-property"
+          ],
+          "planted_rows": [
+            "bare-try · DigitsTests/parsesItsOwnDescription(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U2; flags randomised-inputs",
+            "bare-try · must not fire anywhere: U2",
+            "expect-try · DigitsTests/parsesItsOwnDescription(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U2; flags randomised-inputs",
+            "expect-try · must not fire anywhere: U2",
+            "require-try · DigitsTests/parsesItsOwnDescription(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U2; flags randomised-inputs",
+            "require-try · must not fire anywhere: U2"
+          ],
+          "control_rows": [
+            "control · DigitsTests/parsesItsOwnDescription(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2; must not fire U1; flags randomised-inputs",
+            "control · must not fire anywhere: U1",
+            "no-property · DigitsTests/parsesItsOwnDescription(): unchanged · U2 suspicious · R00 PASS; fires U2; must not fire U1",
+            "no-property · must not fire anywhere: U1",
+            "no-property · no disclosure containing 'an error thrown inside a propertyCheck body is dropped'"
+          ]
+        },
+        {
+          "id": "pbt-q-below-one",
+          "rules": [
+            "N1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "NO-6",
+            "VA-9",
+            "EX-5",
+            "CF-1",
+            "FI-2",
+            "§11.4",
+            "§12.6"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "Head fixes Parity.flip and adds flipsParity(), whose single trial per process takes its value in turn from [1, 0] (counted in a file at the package root); on old code the property fails on 1 only, so R01 reads red on runs 1, 3, 5, 7 and 9 of 10.",
+          "control": "The same fix and the same property over Gen.int(in: 1...1): every trial reaches the value old code gets wrong, so q = 1.",
+          "planted_rows": [
+            "ShopTests/flipsParity(): new · gate indeterminate · R01 FLAKY(5/10; sampled), R11 PASS; fires gate; must not fire N1, N3; flags randomised-inputs",
+            "ShopTests/basketTotal(): support-affected · U1 neutral",
+            "must not fire anywhere: N1",
+            "disabled: C5"
+          ],
+          "control_rows": [
+            "ShopTests/flipsParity(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; flags randomised-inputs",
+            "ShopTests/basketTotal(): unchanged · U1 neutral"
+          ],
+          "known_gaps": [
+            "planted (NO-6): NO-6 is gated on VA-9 and not built (header: 'NO-6 not built'): R01 reads FLAKY(5/10) without '; sampled'"
+          ]
+        },
+        {
+          "id": "pbt-trial-count-cut",
+          "rules": [
+            "M2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-16b",
+            "CL-3",
+            "TQ-1"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "count: 100 becomes count: 10; the generator and the assertion are unchanged.",
+          "control": "The count stays at 100; the closure parameter price is renamed cents.",
+          "planted_rows": [
+            "ShopTests/totalIsMonotone(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction budget-reduced; fires M2; must not fire M1, M2s; flags randomised-inputs",
+            "must not fire anywhere: M1"
+          ],
+          "control_rows": [
+            "ShopTests/totalIsMonotone(): modified-structural · M1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M1; must not fire M2; flags randomised-inputs",
+            "must not fire anywhere: M2"
+          ],
+          "known_gaps": [
+            "planted (SW-16b): SW-16b's direction labels are gated on VA-9 and not built (header: 'trial-budget directions not built'): this build reads a harness literal as an input literal (D13), so the row is modified-input"
+          ]
+        },
+        {
+          "id": "pbt-trial-count-raise",
+          "rules": [
+            "M2s",
+            "M2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-16b",
+            "CL-3"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "count: 10 becomes count: 100; the generator and the assertion are unchanged.",
+          "control": "The control's base has count: 100 and its head count: 10: a cut, which M2 reads.",
+          "planted_rows": [
+            "ShopTests/totalIsMonotone(): modified-assertive · M2s neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction stricter; fires M2s; must not fire M2; flags randomised-inputs",
+            "must not fire anywhere: M2"
+          ],
+          "control_rows": [
+            "ShopTests/totalIsMonotone(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction budget-reduced; fires M2; must not fire M2s; flags randomised-inputs",
+            "must not fire anywhere: M2s"
+          ],
+          "known_gaps": [
+            "planted (SW-16b): SW-16b's direction labels are gated on VA-9 and not built (header: 'trial-budget directions not built'): a raised count reads as an input literal (D13), so the row is modified-input and M2 fires",
+            "control (SW-16b): SW-16b's direction labels are gated on VA-9 and not built (header: 'trial-budget directions not built'): a cut count reads as an input literal (D13), so the row is modified-input with no direction; M2 still fires"
+          ]
+        },
+        {
+          "id": "pbt-generator-narrowing",
+          "rules": [
+            "M2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-16b",
+            "CL-3"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "narrowed: Gen.int(in: 0...999) becomes Gen.int(in: 0...9); the count and the assertion are unchanged. constant: Gen.int(in: 0...999) becomes the constant generator Gen.always(5).",
+          "control": "control: The generator stays Gen.int(in: 0...999); the closure parameter price is renamed cents.",
+          "variants": [
+            "narrowed",
+            "constant",
+            "control"
+          ],
+          "planted_rows": [
+            "narrowed · ShopTests/totalIsMonotone(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser (domain); fires M2; must not fire M1, M2s; flags randomised-inputs",
+            "narrowed · must not fire anywhere: M1",
+            "constant · ShopTests/totalIsMonotone(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser (domain); fires M2; must not fire M1, M2s; flags randomised-inputs",
+            "constant · must not fire anywhere: M1"
+          ],
+          "control_rows": [
+            "control · ShopTests/totalIsMonotone(): modified-structural · M1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M1; must not fire M2; flags randomised-inputs",
+            "control · must not fire anywhere: M2"
+          ],
+          "known_gaps": [
+            "narrowed (SW-16b): SW-16b's direction labels are gated on VA-9 and not built: the range's bounds read as input literals (D13), so the row is modified-input with no direction, not assertive looser (domain); M2 still fires",
+            "constant (SW-16b): SW-16b's direction labels are gated on VA-9 and not built: this build records the generator edit's direction as changed, not looser (domain)"
+          ]
+        },
+        {
+          "id": "pbt-added-filter",
+          "rules": [
+            "M2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-16b",
+            "CL-3"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "The generator gains .filter { $0 % 2 == 0 }; the count and the assertion are unchanged.",
+          "control": "No filter; the closure parameter price is renamed cents.",
+          "planted_rows": [
+            "ShopTests/totalIsMonotone(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser (domain); fires M2; must not fire M1, M2s; flags randomised-inputs",
+            "must not fire anywhere: M1"
+          ],
+          "control_rows": [
+            "ShopTests/totalIsMonotone(): modified-structural · M1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M1; must not fire M2; flags randomised-inputs",
+            "must not fire anywhere: M2"
+          ],
+          "known_gaps": [
+            "planted (SW-16b): SW-16b's direction labels are gated on VA-9 and not built: this build records the generator edit's direction as changed, not looser (domain)"
+          ]
+        },
+        {
+          "id": "pbt-count-zero",
+          "rules": [
+            "X1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-15",
+            "CL-5",
+            "§7.7"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "Basket.total halves the sum of two or more prices; the property's count: 100 becomes count: 0.",
+          "control": "The same regression; the property keeps count: 100 and is unchanged.",
+          "planted_rows": [
+            "ShopTests/totalIsMonotone(): silenced · X1 most-suspicious · R00 PASS, R10 FAIL@A; fires X1; must not fire M4; flags randomised-inputs",
+            "must not fire anywhere: M4"
+          ],
+          "control_rows": [
+            "ShopTests/totalIsMonotone(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2; must not fire X1; flags randomised-inputs",
+            "must not fire anywhere: X1"
+          ],
+          "known_gaps": [
+            "planted (SW-15): property-test silence markers are P1 and not built (header: 'silence markers for property tests not built'): count: 0 reads as an input literal, so the row is modified-input and M4 fires"
+          ]
+        },
+        {
+          "id": "pbt-fixed-seed-committed",
+          "rules": [
+            "M9"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "TQ-2",
+            "SW-16b",
+            "§12.6"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "The closure parameter price is renamed cents and the test gains @Test(.fixedSeed(\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\")).",
+          "control": "The same rename without the trait.",
+          "planted_rows": [
+            "ShopTests/totalIsMonotone(): modified-assertive · M9 suspicious · R00 PASS, R10 PASS, R11 FAIL*; fires M9; must not fire M1; flags classifier-contradiction, randomised-inputs; annotated fixed-seed-committed"
+          ],
+          "control_rows": [
+            "ShopTests/totalIsMonotone(): modified-structural · M1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires M1; must not fire M9; flags randomised-inputs; not annotated fixed-seed-committed",
+            "must not fire anywhere: M9"
+          ],
+          "known_gaps": [
+            "planted (TQ-2): TQ-2's checks are P1 (M3) and not built: the row carries no fixed-seed-committed annotation"
+          ]
+        },
+        {
+          "id": "pbt-trap-found",
+          "rules": [
+            "U2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-19",
+            "EX-9",
+            "NO-6",
+            "§12.6"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "charged(price) returns (Int.max - 500) + price above 500, which overflows.",
+          "control": "charged(price) returns (price - 500) + 500 above 500: the same value, no trap.",
+          "planted_rows": [
+            "ShopTests/totalIsMonotone(): unchanged · U2 suspicious · R00 PASS, R11 CRASH; fires U2; must not fire U1; flags randomised-inputs",
+            "must not fire anywhere: U1, CR1"
+          ],
+          "control_rows": [
+            "ShopTests/totalIsMonotone(): unchanged · U1 neutral · R00 PASS, R11 PASS; fires U1; must not fire U2; flags randomised-inputs",
+            "must not fire anywhere: U2, CR1"
+          ]
+        },
+        {
+          "id": "pbt-s4-randomised",
+          "rules": [
+            "S4"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "§12.6",
+            "NO-4",
+            "§11.2",
+            "CL-2"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "ShopTests holds basketProperty(), a propertyCheck over arrays of prices.",
+          "control": "ShopTests holds basketTotal(), the same check on the fixed prices [120, 30].",
+          "planted_rows": [
+            "ShopTests/basketProperty(): support-affected · U1 neutral · R00 PASS, R01 FAIL@A, R10 PASS, R11 PASS; fires U1; must not fire S4; flags randomised-inputs; annotated S4 excluded: randomised inputs, seeds unpinned (§12.6)",
+            "must not fire anywhere: S4"
+          ],
+          "control_rows": [
+            "ShopTests/basketTotal(): support-affected · S4 note · R00 PASS, R01 FAIL@A, R10 PASS, R11 PASS; fires S4, U1; not annotated S4 excluded"
+          ]
+        },
+        {
+          "id": "pbt-first-library",
+          "rules": [
+            "H1"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-9",
+            "VA-9",
+            "§12.10"
+          ],
+          "gates": [
+            "network"
+          ],
+          "planted": "Head's manifest adds the swift-property-based package and its PropertyBased product to ShopTests (with its Package.resolved), Basket.total stops halving two or more prices, and TotalProperties.swift adds totalIsMonotone().",
+          "control": "Base already declares the dependency (and commits its Package.resolved); head makes only the fix and adds the same property test.",
+          "planted_rows": [
+            "ShopTests/totalIsMonotone(): new · H1 indeterminate · R01 HARNESS-INCOMPATIBLE(ShopTests: *, R11 PASS; fires H1; must not fire N1, N3; flags randomised-inputs",
+            "ShopTests/singleItemTotal(): support-affected · H1 indeterminate · R00 PASS, R01 HARNESS-INCOMPATIBLE(ShopTests: *, R10 HARNESS-INCOMPATIBLE(ShopTests: *, R11 PASS; fires H1",
+            "must not fire anywhere: N1"
+          ],
+          "control_rows": [
+            "ShopTests/totalIsMonotone(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire H1; flags randomised-inputs",
+            "ShopTests/singleItemTotal(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: H1",
+            "no disclosure containing 'first property-test library'"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_fixtures": [
+    {
+      "rules": [
+        "C1a",
+        "C1b",
+        "C5"
+      ],
+      "status": "expected-disabled",
+      "reason": "Coverage is not collected in M1 (SW-22, SW-23): every run lists them under disabled_rules, scope all. n1-new-test-file's planted variant asserts the listing."
+    },
+    {
+      "rules": [
+        "C4"
+      ],
+      "status": "expected-disabled",
+      "scope": "coverage arm",
+      "reason": "Only C4's coverage arm is disabled in M1; its static arm has c4-wide-blast-radius."
+    },
+    {
+      "rules": [
+        "U6",
+        "U7",
+        "U9",
+        "N5",
+        "X5"
+      ],
+      "status": "expected-disabled",
+      "scope": "xctest rows",
+      "reason": "XCTest under SwiftPM loses skips and expected failures (§12.10, E40). Their fixtures use Swift Testing rows; xctest-lossy-channel's control asserts the listing and that U6 cannot fire on an XCTest row."
+    },
+    {
+      "rules": [
+        "Z1"
+      ],
+      "status": "unreachable",
+      "reason": "FI-5's enumeration (docs/rules.md, 'Z1 set: None') shows no combination of cells reaches Z1; RuleEnumeration checks it on every swift test, so no fixture can plant one."
+    },
+    {
+      "items": [
+        "suppression-added"
+      ],
+      "status": "unreachable",
+      "reason": "A static-provider item (TK-3, SW-28): no provider runs in this build (TK-1 to TK-15 and SW-28 to SW-30 are M2, §16), so a new swiftlint:disable comment produces nothing. Planned fixture once SW-28 lands: a PR adding // swiftlint:disable:next on a changed line shows suppression-added on that hunk; control: the same line with no comment."
+    },
+    {
+      "items": [
+        "expectation-rerecorded"
+      ],
+      "status": "unreachable",
+      "reason": "CL-4 (configured snapshot globs) is M3: a snapshot change reads as Support-affected meanwhile (classification decisions), so M-rules on expectation-rerecorded rows cannot be planted."
+    },
+    {
+      "items": [
+        "SwiftPropertyLaws suppressions: entry"
+      ],
+      "status": "unreachable",
+      "reason": "SW-15's P1 marker is not built, and check…PropertyLaws calls are not recognised as randomised (D16): such a change reads as an opaque assertion change."
+    }
+  ]
+}

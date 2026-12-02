@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "m11-extended-to-new-api",
+  "family": "M",
+  "rules": ["M11"],
+  "requirements": ["CL-3", "EX-4"],
+  "summary": "A PR adds Price.doubled(_:) and extends totalOfTwoItems with an assertion that calls it (an added assertion: stricter). The old version passes on both versions and the new version cannot compile on old code (R01 DNC(unit)), so the row reads M11. The control adds the same function but extends the test with an assertion on existing API (total([]) == 0): the new spec passes on old code, the row reads M2s, and M11 must not fire. DiscountTests.swift is a second, unchanged file in the target.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The test also asserts doubled(350) == 700, which does not exist on old code.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-assertive",
+          "primary": "M11",
+          "level": "uninformative",
+          "cells": { "R00": "PASS", "R10": "PASS", "R01": "DNC(unit)", "R11": "PASS" },
+          "fires": ["M11"],
+          "must_not_fire": ["M2s", "M8"]
+        }
+      ],
+      "must_not_fire": ["M2s"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The test also asserts total([]) == 0, which both versions compute.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-assertive",
+          "primary": "M2s",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2s"],
+          "must_not_fire": ["M11"]
+        }
+      ],
+      "must_not_fire": ["M11"]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "pbt-s4-randomised",
+  "family": "property",
+  "rules": ["S4"],
+  "requirements": ["§12.6", "NO-4", "§11.2", "CL-2"],
+  "summary": "A PR removes a one-cent fee from Basket.total and tightens the test helper plausibleTotal (in ShopTests' Support.swift) from total >= sum to total == sum. Every ShopTests row is Support-affected and reads S4's shape: R00 PASS, R10 PASS, R01 FAIL@A, R11 PASS. On the randomised row basketProperty() S4 is excluded while seeds are unpinned (§12.6, E40): the row carries 'S4 excluded: randomised inputs, seeds unpinned (§12.6)' and U1 stands. The control makes the same edit with the non-randomised basketTotal(): S4 fires and the row carries no 'S4 excluded' annotation.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "ShopTests holds basketProperty(), a propertyCheck over arrays of prices.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketProperty()",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "FAIL@A", "R10": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["S4"],
+          "flags": ["randomised-inputs"],
+          "annotations": ["S4 excluded: randomised inputs, seeds unpinned (§12.6)"]
+        }
+      ],
+      "must_not_fire": ["S4"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "ShopTests holds basketTotal(), the same check on the fixed prices [120, 30].",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S4",
+          "level": "note",
+          "cells": { "R00": "PASS", "R01": "FAIL@A", "R10": "PASS", "R11": "PASS" },
+          "fires": ["S4", "U1"],
+          "absent_annotations": ["S4 excluded"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "id": "pbt-trial-count-raise",
+  "family": "property",
+  "rules": ["M2s", "M2"],
+  "requirements": ["SW-16b", "CL-3"],
+  "summary": "A PR refactors Basket.total (same results) and raises the trial count of totalIsMonotone() from count: 10 to count: 100. SW-16b reads a raise as assertive, stricter, so M2s fires and M2 must not: the false alarm SW-16b exists to stop. The control cuts the count instead (100 to 10, from its own base): assertive, budget-reduced, so M2 fires and M2s does not. This build reads both counts as input literals, so each variant carries a known gap that excuses only the lines that follow from that.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "count: 10 becomes count: 100; the generator and the assertion are unchanged.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-assertive",
+          "primary": "M2s",
+          "level": "neutral",
+          "direction": "stricter",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2s"],
+          "must_not_fire": ["M2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M2"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "SW-16b",
+        "reason": "SW-16b's direction labels are gated on VA-9 and not built (header: 'trial-budget directions not built'): a raised count reads as an input literal (D13), so the row is modified-input and M2 fires",
+        "mismatches": ["ShopTests/totalIsMonotone(): class modified-input, expected modified-assertive", "ShopTests/totalIsMonotone(): primary M2, expected M2s", "ShopTests/totalIsMonotone(): level suspicious, expected neutral", "ShopTests/totalIsMonotone(): direction none, expected stricter", "ShopTests/totalIsMonotone(): M2s did not fire", "ShopTests/totalIsMonotone(): M2 fired", "M2 fired"]
+      }
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The control's base has count: 100 and its head count: 10: a cut, which M2 reads.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "budget-reduced",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M2s"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M2s"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "SW-16b",
+        "reason": "SW-16b's direction labels are gated on VA-9 and not built (header: 'trial-budget directions not built'): a cut count reads as an input literal (D13), so the row is modified-input with no direction; M2 still fires",
+        "mismatches": ["ShopTests/totalIsMonotone(): class modified-input, expected modified-assertive", "ShopTests/totalIsMonotone(): direction none, expected budget-reduced"]
+      }
+    }
+  ]
+}

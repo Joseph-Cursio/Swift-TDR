@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "m2s-tightened",
+  "family": "M",
+  "rules": ["M2s"],
+  "requirements": ["SW-16", "CL-3"],
+  "summary": "A PR refactors Price.total (same results) and tightens totalOfTwoItems from total >= 350 to total == 350 (SW-16: stricter). Neither code version tells the two assertions apart, so the row reads M2s, not M2. The control makes the opposite edit (== to >=, looser): M2, and M2s must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The assertion goes from >= 350 to == 350; both versions compute 350.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-assertive",
+          "primary": "M2s",
+          "level": "neutral",
+          "direction": "stricter",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2s"],
+          "must_not_fire": ["M1", "M2"]
+        }
+      ],
+      "must_not_fire": ["M2"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The base asserts == 350 and the head >= 350: the same pair of assertions in the looser direction.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "looser",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M1", "M2s"]
+        }
+      ],
+      "must_not_fire": ["M2s"]
+    }
+  ]
+}

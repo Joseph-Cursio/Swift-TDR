@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "m3-intended-change",
+  "family": "M",
+  "rules": ["M3"],
+  "requirements": ["CL-3", "§6.4"],
+  "summary": "A PR changes Price.halved to round a half cent up instead of down and updates roundsHalf's expected value from 12 to 13: the old spec passes on old code and fails on new (R10 FAIL@A), the new spec fails on old code (R01 FAIL@A) and passes on new, so the row reads M3. The control makes the same code change but edits the test only structurally (a renamed local), keeping 12: the new version is red at head, the row reads M9, and M3 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "halved(25) becomes 13 instead of 12 and the test's expected value follows.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsHalf()",
+          "class": "modified-assertive",
+          "primary": "M3",
+          "level": "verify",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["M3"],
+          "must_not_fire": ["M9", "M2", "M4"]
+        }
+      ],
+      "must_not_fire": ["M9"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same rounding change; the test renames its local and still expects 12.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsHalf()",
+          "class": "modified-structural",
+          "primary": "M9",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "PASS", "R11": "FAIL@A" },
+          "fires": ["M9"],
+          "must_not_fire": ["M3"]
+        }
+      ],
+      "must_not_fire": ["M3"]
+    }
+  ]
+}

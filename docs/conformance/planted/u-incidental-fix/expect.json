@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": "u-incidental-fix",
+  "family": "U",
+  "rules": ["U3", "U4"],
+  "requirements": ["§7.7", "EX-13"],
+  "summary": "Base Parity.isEven(_:) tests for odd numbers, so the unchanged test evenNumbers() is red at its assertion on the base; head fixes the function without touching the test: R00 FAIL@A, R11 PASS reads U3. Five held Price.total tests keep the red share of R00 at one in six, under EX-13's broken-base share. The control changes Price.total(_:) instead (same behaviour), so evenNumbers() stays red at the same assertion: U4, and U3 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head's isEven(_:) checks number % 2 == 0.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/evenNumbers()",
+          "class": "unchanged",
+          "primary": "U3",
+          "level": "note",
+          "cells": { "R00": "FAIL@A", "R11": "PASS" },
+          "fires": ["U3"],
+          "must_not_fire": ["U4", "U5", "B1"]
+        },
+        {
+          "test": "ShopTests/totalOfNothing()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfOneItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfThreeItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalWithAFreeItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["U4", "B1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Head leaves isEven(_:) alone and turns Price.total(_:)'s reduce into a loop.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/evenNumbers()",
+          "class": "unchanged",
+          "primary": "U4",
+          "level": "neutral",
+          "cells": { "R00": "FAIL@A", "R11": "FAIL@A" },
+          "fires": ["U4"],
+          "must_not_fire": ["U3", "U5", "B1"]
+        },
+        {
+          "test": "ShopTests/totalOfNothing()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfOneItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfThreeItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalWithAFreeItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["U3", "B1"]
+    }
+  ]
+}

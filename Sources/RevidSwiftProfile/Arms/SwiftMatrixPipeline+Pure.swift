@@ -119,7 +119,9 @@ extension SwiftMatrixPipeline {
     }
 
     /// EX-4: the cells repair gives the tests of `side`'s tree: DNC(target) in a target given
-    /// up; DNC(unit) or DNC(collateral) in an excluded file (``DNCAssignment``).
+    /// up; DNC(unit) or DNC(collateral) in an excluded file (``DNCAssignment``). The issue's
+    /// details are the compiler's diagnostics in the test's body or context, which X3 reads
+    /// (E46, E97).
     static func repairCells(_ side: SwiftRevisionAnalysis.Side, state: WorkspaceState) -> [TestRunResult] {
         let sources = Dictionary(side.sources.map { ($0.path, $0.contents) }) { first, _ in first }
         return side.snapshot.entries.compactMap { entry in
@@ -133,16 +135,17 @@ extension SwiftMatrixPipeline {
                 return nil
             }
             let context = DNCContextFinder.context(ofTestAt: entry.span.start, in: sources[entry.file] ?? "")
+            let spans = [entry.span] + context
             guard let outcome = DNCAssignment.outcome(
-                file: entry.file, spans: [entry.span] + context, excluded: state.excluded,
-                diagnosticLines: state.diagnosticLines
+                file: entry.file, spans: spans, excluded: state.excluded, diagnosticLines: state.diagnosticLines
             ) else {
                 return nil
             }
             let line = (state.diagnosticLines[entry.file] ?? []).min() ?? entry.span.start
             let issue = IssueEvidence(
                 location: IssueLocation(path: entry.file, line: line),
-                message: "the file did not compile in this workspace and was excluded (EX-4)"
+                message: "the file did not compile in this workspace and was excluded (EX-4)",
+                details: state.diagnostics(in: entry.file, spans: spans)
             )
             return pending.result(CellResult(outcome: outcome, issues: [issue]))
         }

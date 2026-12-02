@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "u-regression",
+  "family": "U",
+  "rules": ["U2", "U1"],
+  "requirements": ["§7.7", "FI-1"],
+  "summary": "A refactor of Price.total(_:) skips the first item, and the unchanged test totalOfTwoItems() goes from PASS to FAIL at its assertion: U2. The control refactors reduce into a loop that keeps the behaviour, so the test holds (U1) and U2 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head's total(_:) loops from index 1, dropping the first item.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"],
+          "must_not_fire": ["U1", "U5"]
+        }
+      ],
+      "must_not_fire": ["U1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Head's total(_:) loops over every item: the same sums.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U2"]
+        }
+      ],
+      "must_not_fire": ["U2"]
+    }
+  ]
+}

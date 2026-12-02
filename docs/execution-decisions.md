@@ -557,8 +557,9 @@ claimed hunks are the links of rows matching N1, M3, M5 or M10, which read no cr
 pass 2 claims the same set. N3 is raised when it links an unclaimed hunk. X1r: a dropped or
 silenced P→R row shares a hunk with a claimed row or with a `possible-split` partner; otherwise
 X1, which stays most-suspicious when linkage is not built (disclosed). X2 is raised in a
-test-only PR. X3 is raised when its R10 diagnostics name a changed base symbol and no new or
-modified row links those hunks; when they name none it stays note.
+test-only PR. X3 is raised when its R10 diagnostics refer to a changed base symbol and no new or
+modified row links those hunks; when they refer to none it stays note. The diagnostics are the
+compiler's messages repair kept for the test's body and context, read as references by E97's rules.
 
 **E47. Run-level findings.** Test-only means every changed path is test, test-support,
 resource/snapshot or provider config; manifest and unclassified paths count as possible
@@ -1612,3 +1613,124 @@ absent for a run that did not sleep. Like E94's block this joins schema 1.3, unp
 landed, as an optional property; `docs/schema/revid-pr.schema.json` is regenerated and Appendix A's
 goldens, which carry no timing, are byte-identical. The sleep is not attributed to a phase: a phase
 sees only the continuous clock, and the line says the phases running then count it.
+
+## Planted fixtures (M0)
+
+§13.3's planted-defect arm and planted property-test fixtures, which M0 commits: fixtures that
+falsify each rule, never rates (§13.1). `docs/conformance/planted/catalogue.json` lists every fixture
+by family (U, N, M, S, X, other, property) with what it plants, what its control changes and the
+rows each must show; three are built end to end so far (`n1-new-test-file`,
+`sw9-test-declaration-only`, `pbt-throw-dropped`) and pass against this build.
+
+### Decisions
+
+**E96. Planted fixtures are committed trees with an answer key, each with a control (§13.3, §13.1).**
+- *Format.* One directory per fixture under `docs/conformance/planted/<id>/`: a `base/` tree, one
+  directory per variant with a `head/` overlay and an optional `base/` overlay, and `expect.json`
+  (format 1). Overlays keep a fixture's diff readable as the files that change; deletions are listed
+  in the key (`delete_at_head`). Both commits use a fixed author, committer and date, so the SHAs are
+  the same on every run (NFR-1). Nothing there is built or linted with the root package: SwiftPM reads
+  `Sources/` and `Tests/` only and SwiftLint is limited to them; doc-lint reads the fixtures' Swift
+  sources like the inventory fixture's (E82), so they carry no requirement IDs.
+- *Answer key.* Per variant, the rows by `Module/Suite/name()` with class, primary, level, cells
+  (exact labels, or a prefix ending in `*`), the assertion direction (CL-3, SW-16), rules that must
+  fire and must not fire, flags, annotations that must and must not appear, and substrings of a
+  finding's why_benign and escalation (so a WL-1 raise is checked for the hunk it names); the run
+  findings; header disclosures that must and must not appear, and disabled rules. An absent field is
+  not checked, and an unknown key is an error, so a typo never weakens a fixture silently. Absence
+  checks are what let a control falsify an annotation or a disclosure (TQ-2's `fixed-seed-committed`,
+  E40's `S4 excluded`, E98's first-library line, SW-1's dropped-error line).
+- *Falsifying by construction.* Every fixture names the rules it falsifies, and each must fire in
+  one variant and be forbidden in another (a control: the same fixture with the planted defect
+  removed), or, for an escalation such as N3's, be primary at two levels. `PlantedFixtureLint` checks
+  this, that every rule ID exists in the §7.7 table, that no key expects a rule M1 disables (C1a, C1b,
+  C5; listed instead under `disabled`) or one XCTest rows lose on an `xctest` row (U6, U7, U9, N5, X5,
+  §12.10), and that the prose passes the FI-9 deny list. `PlantedFixtureFormatTests` runs it on every
+  directory in `swift test`, and checks that the catalogue gives every enabled table rule a fixture
+  and every other one a reason, and that its implemented entries are exactly the committed fixtures.
+  Once every fixture was committed, the catalogue's prose and rows became generated from the keys,
+  so they cannot drift from what is checked: `PlantedCatalogueGenerator` (in the test target) makes
+  `catalogue.json` and the README's counts and fixture tables from each fixture's `expect.json` plus
+  `catalogue-source.json`, which holds only what a key cannot (the family and fixture order, notes,
+  planned entries with their whole entry, the unreachable and expected-disabled rules, and the
+  README's two short phrases per fixture). `PlantedCatalogueDocumentTests` compares both with the
+  committed files byte for byte, and `REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue`
+  rewrites them, as the other goldens are rewritten; the README's block lies between `generated`
+  markers. A known gap's mismatch lines are copied from the mismatch lines a run of the harness reports.
+- *Harness.* `PlantedArmTests` (`REVID_E2E=1`) takes every variant of every fixture, sorted, commits
+  it into a temporary repository (`GitFixture`), runs the real `revid pr --format json` (`CLIRun`; the
+  binary built next to the test bundle, or `REVID_BIN`) and compares the report with the key
+  (`PlantedCheck`, whose comparison `PlantedCheckTests` falsifies in turn). `REVID_PLANTED` limits a
+  run to the fixtures it names (comma-separated ids).
+- *Known gaps.* Where the PRD's behaviour is not built (SW-16b's directions and NO-6's labels, both
+  gated on VA-9; SW-15's P1 property markers; TQ-2's checks), the key still states the PRD's
+  behaviour and carries `known_gap`, which lists the exact mismatch lines this build produces. The
+  harness expects those lines as a known issue and checks every other line of the key as usual, so a
+  gap never hides a regression it does not name; a listed line that stops occurring fails, and the
+  test fails once the build matches and the gap is removed. A rule out of this build's reach gets a reason
+  in the catalogue instead of a fixture: Z1 (FI-5 shows no combination reaches it), suppression-added
+  (a TK-3 provider item; no provider runs before M2), expectation-rerecorded rows (CL-4, M3).
+- *Property fixtures.* They pin swift-property-based with `exact: "2.0.1"` and commit its
+  `Package.resolved` (revision `7d405e7`); 2.0.1 is the last release in SW-1's affected range, so the
+  thrown-error fixture reads PASS on purpose, with §12.10's disclosure. Resolution fetches the pin, so
+  these fixtures carry the `network` gate and also need `REVID_NETWORK=1`. `#expect(try f() == x)`
+  inside a `propertyCheck` closure compiles only when the closure is written `number throws in`:
+  the closure's throwing is not inferred from a `try` inside the macro's argument (Swift 6.4).
+- *What the first runs showed.* All three fixtures matched on their first run, with the debug and the
+  release binary (about 30 s per variant). The SW-9 fixture confirms per-target gating: the changed
+  test target's R01 and R10 read `HARNESS-INCOMPATIBLE(GaugeTests: target-declaration (SW-9))` while
+  a sibling test target whose declaration did not change keeps ordinary hybrid cells, though both
+  are Support-affected under the manifest change.
+- *Independence.* §13.1 asks that whoever seeds defects not be a tool author. These fixtures are
+  written by the tool's authors, so they serve falsification and regression only; the enriched and
+  random-sample arms keep their own independent answer keys.
+
+**E97. A repaired file's DNC cell keeps the compiler's diagnostics (EX-4, X3, E46).** Repair used to
+keep only the file and line of each error it excluded a file for, and the DNC cell carried a fixed
+EX-4 message, so X3's diagnostic hunks found no names and X3 was never raised to suspicious in a real
+run (`x3-removed-with-api`, unlinked variant). `WorkspaceState` now records each excluded file's
+messages per line over every round, and the DNC issue's `details` are the diagnostics on a line of
+the test's own span or its context (`DNCContextFinder`'s spans, the ones that decide DNC(unit)), by
+line then message, each `path:line: message`. The issue's message, location and order are unchanged,
+so clustering (E48) and the renderers read as before; the JSON document carries the details.
+`SwiftDiagnosticNames` reads an issue's message and its details, a detail without its
+`path:line: ` prefix, so a quote in the test file's path pairs with nothing. A DNC(collateral)
+cell has no diagnostic in its spans, so its details are empty.
+- *References, not quoted words.* A diagnostic quotes more than what it is about, and a hunk is
+  named by its innermost declaration, so an insertion into `Price` is named `Price` (E44). Read as
+  bare names, `type 'Price' has no member 'legacyTotal'` named the hunk inserting another member into
+  `Price` too, and a new test linking that hunk kept X3 at note; `cannot convert value of type 'Int'
+  to expected argument type 'Money'` named a hunk inserting a member into `Money`, and X3 was raised
+  naming it; argument labels (`extra argument 'rate'`) named any changed symbol so spelled. Each
+  quoted span is now read by the words before it. After `type` it is a type in context, never a
+  reference, but it is the container of the message's member references when it is the message's
+  only type; `cannot find type 'X' in scope` refers to `X`. After `member`, `method`, `property`,
+  `subscript` or `case` it is a member, a reference only with that container, matched against
+  symbols of that name in that type (`'init'` as the type's initializer): without one, as in `no
+  exact matches in call to instance method 'append'`, it could be any type's member, a library's
+  included, so it names nothing. After `argument`, `parameter`, `label(s)`, `module`, `have` or
+  `expected` it names nothing, and neither does a keyword. Any other span is a name on its own,
+  matched by name as E45's references are. A conversion or labelling error therefore names no hunk
+  and X3 stays note, which E46 already does when the diagnostics name nothing.
+
+**E98. §12.10's first property-test library line (VA-9 (d), SW-9).** §12.10 discloses that a
+repository's first property-test library, added as a new test-only dependency, gates its test
+target, "shown when an R01 cell is HARNESS-INCOMPATIBLE for this cause"; it was not built
+(`pbt-first-library`). `PropertyTestLibrary` reads both manifests' syntax (never run, D19). A target
+carries the library when its head declaration names a library product, and SW-9 gates it for its
+own declaration (`target-declaration`, or `target-missing` for a target head adds). The cause
+targets are the test targets that carry it, and the gated test targets that depend on a
+test-support target (SW-10) that carries it, since SW-9 gates those for it too (generators often
+live in test support). The cause needs a base whose manifest names no property-test library
+anywhere (a `.package`, a library product, dependency statements included) and none of whose tests
+D16 reads as randomised, whatever library supplies `propertyCheck`: a base that already has property
+tests is not getting its first. A package-level gate is a different cause. The line names the
+targets with such a gated R01 cell, after the hybrid selection lines.
+- *Recognising the library.* It is the one whose `propertyCheck` D16 reads, swift-property-based.
+  A `.product` is the library's when its name is the library's product, `PropertyBased` (which a
+  fork or a vendored copy keeps), or its `package:` is the library's identity (or a registry identity
+  ending in it), or names a `.package` declaration of the same manifest that is the library: one
+  whose URL's, path's or registry ID's last component is the identity, or whose `name:` is the
+  library's own package name, `PropertyBased`; that declaration's identity and `name:` are both
+  names a product may use. A library that provides a `propertyCheck` under another product and
+  package is not recognised: D16 still reads its tests as randomised, but the line is not shown.

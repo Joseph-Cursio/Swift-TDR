@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "m1-m2-structural-or-looser",
+  "family": "M",
+  "rules": ["M1", "M2"],
+  "requirements": ["CL-3", "SW-16", "§6.4"],
+  "summary": "A PR refactors Price.total (reduce becomes a loop, same results) and edits totalOfTwoItems. In the planted variant the edit is structural (CL-3): a local is renamed and the expected-value constant is inlined, so the assertion set is unchanged and the row reads M1. In the control the edit loosens == to >= (SW-16): the row is modified-assertive with direction looser, both versions pass both specs, and it reads M2 instead of M1.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The local total becomes sum and the constant expected is inlined as 350: a structural edit.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-structural",
+          "primary": "M1",
+          "level": "neutral",
+          "direction": "none",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M1"],
+          "must_not_fire": ["M2", "M2s"]
+        }
+      ],
+      "must_not_fire": ["M2", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same refactor, but the assertion is loosened from == to >= with the same expected value.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "looser",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M1", "M2s"]
+        }
+      ],
+      "must_not_fire": ["M1", "C3"]
+    }
+  ]
+}

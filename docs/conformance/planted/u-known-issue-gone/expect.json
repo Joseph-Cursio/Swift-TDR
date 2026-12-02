@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "u-known-issue-gone",
+  "family": "U",
+  "rules": ["U7"],
+  "requirements": ["SW-1a", "§12.10"],
+  "summary": "The unchanged test roundsHalfUp() wraps #expect(Price.rounded(250) == 300) in withKnownIssue in both revisions. Base truncates, so the known issue reproduces (XFAIL); head rounds halves up, so the issue is no longer recorded and Swift Testing reports the unrecorded known issue (XPASS, SW-1a): U7. The control leaves the rounding alone and changes Price.total(_:) only: XFAIL on both sides, and U7 must not fire. The control's primary is not asserted: no rule names Unchanged XFAIL to XFAIL, so it reads Indeterminate (an open PRD question in the execution decisions).",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head's rounded(_:) adds 50 before truncating.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsHalfUp()",
+          "class": "unchanged",
+          "primary": "U7",
+          "level": "note",
+          "cells": { "R00": "XFAIL", "R11": "XPASS" },
+          "fires": ["U7"],
+          "must_not_fire": ["U2", "U6"],
+          "framework": "swift-testing"
+        }
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Head keeps the truncating rounded(_:) and turns Price.total(_:)'s reduce into a loop.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsHalfUp()",
+          "class": "unchanged",
+          "cells": { "R00": "XFAIL", "R11": "XFAIL" },
+          "must_not_fire": ["U7"],
+          "framework": "swift-testing"
+        }
+      ],
+      "must_not_fire": ["U7"]
+    }
+  ]
+}

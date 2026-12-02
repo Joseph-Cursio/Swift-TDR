@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "id": "cr1-unreproduced-crash",
+  "family": "other",
+  "rules": ["CR1"],
+  "requirements": ["EX-9", "SW-19"],
+  "summary": "Two unchanged Swift Testing tests share an in-process counter: each counts itself in, waits half a second and calls fatalError when another test of the pair has started in the same process. Run together in one test process (SW-19) the process crashes; rerun one per process (EX-9) neither crashes, so both read UNATTRIBUTED in R00 and R11, their rows are Indeterminate under the determinacy gate (§6.7), and the run-level rule CR1 fires for each arm whose crash no isolated rerun reproduces (here R00 and R11, since the tests and the crash are on both sides). The PR itself only changes Price.total. The control is the same pair with the fatalError calls replaced by an expectation that holds, so no process crashes and CR1 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "firstVisit and secondVisit each call fatalError when the other has started in the same process; head filters negative prices in Price.total.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/firstVisit()",
+          "class": "unchanged",
+          "primary": "gate",
+          "level": "indeterminate",
+          "cells": { "R00": "UNATTRIBUTED", "R11": "UNATTRIBUTED" },
+          "fires": ["gate"],
+          "must_not_fire": ["U1", "U2"]
+        },
+        {
+          "test": "ShopTests/secondVisit()",
+          "class": "unchanged",
+          "primary": "gate",
+          "level": "indeterminate",
+          "cells": { "R00": "UNATTRIBUTED", "R11": "UNATTRIBUTED" },
+          "fires": ["gate"],
+          "must_not_fire": ["U1", "U2"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "run_fires": ["CR1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same pair, counting themselves in but never calling fatalError; the same change to Price.total.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/firstVisit()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/secondVisit()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["CR1"]
+    }
+  ]
+}

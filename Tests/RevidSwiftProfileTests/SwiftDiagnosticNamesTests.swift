@@ -39,10 +39,14 @@ struct SwiftDiagnosticNamesTests {
         )
     }
 
-    @Test("Single-quoted identifiers are read from the messages; labels and expressions are not")
-    func names() {
-        #expect(SwiftDiagnosticNames.names(in: Self.issues) == ["Money", "convert", "truncated"])
-        #expect(SwiftDiagnosticNames.names(in: [IssueEvidence(location: nil, message: "the link failed")]).isEmpty)
+    @Test("Quoted declarations are read from the messages; a member keeps its type; labels and types are not")
+    func references() {
+        #expect(SwiftDiagnosticNames.references(in: Self.issues) == [
+            SwiftDiagnosticReference(name: "convert", container: "Money"),
+            SwiftDiagnosticReference(name: "truncated", container: nil),
+        ])
+        #expect(SwiftDiagnosticNames.references(in: [IssueEvidence(location: nil, message: "the link failed")])
+            .isEmpty)
     }
 
     @Test("Names match base symbols only; every input row gets an entry, merged by key")

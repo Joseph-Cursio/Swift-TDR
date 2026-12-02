@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "m4-loosened-to-pass",
+  "family": "M",
+  "rules": ["M4"],
+  "requirements": ["UC-4", "CL-3"],
+  "summary": "A PR regresses Price.discounted (it divides by 1000, so a 10% discount takes 1%) and loosens discountsPrice from == 900 to >= 900 so it passes (SW-16 and D12: == to >= is looser): only the old spec catches the new code (R10 FAIL@A, R01 PASS), and the row reads M4. The control makes the same loosening alongside a behaviour-preserving refactor of discounted: the old spec passes on the new code too, the row reads M2, and M4 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "discounted(1000, percent: 10) becomes 990 and the assertion becomes >= 900, direction looser.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "modified-assertive",
+          "primary": "M4",
+          "level": "suspicious",
+          "direction": "looser",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "PASS", "R11": "PASS" },
+          "fires": ["M4"],
+          "must_not_fire": ["M2", "M3", "M9"]
+        }
+      ],
+      "must_not_fire": ["M2"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "discounted is refactored without a behaviour change; the assertion is loosened the same way (== 900 to >= 900, looser).",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "looser",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M4"]
+        }
+      ],
+      "must_not_fire": ["M4"]
+    }
+  ]
+}

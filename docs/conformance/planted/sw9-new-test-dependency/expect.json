@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "sw9-new-test-dependency",
+  "family": "other",
+  "rules": ["H1"],
+  "requirements": ["SW-9", "CL-2", "EX-3"],
+  "summary": "A PR adds the Pricing library target to ShopTests' dependencies while Rounding.nearestFive regresses. Pricing stays a production target (Shop depends on it at both revisions), so it is not test support under SW-10 and not a test-only dependency: the edit is SW-9's 'any other difference the declaration diff finds' in ShopTests' declaration. ShopTests' hybrid cells R01 and R10 therefore read HARNESS-INCOMPATIBLE and its rows are H1, never built with the other revision's declaration. SW-9's named case of a new test-only dependency needs a package product only tests use (a local target only tests use is test support and is swapped under SW-8 instead); pbt-first-library plants it with swift-property-based and carries the network gate. The control declares the same dependency at base already: the manifest does not change, the rows are unchanged, and the regression reads U2.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head adds \"Pricing\" to ShopTests' dependencies and changes nearestFive to round 151 up to 155.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalRoundsDown()",
+          "class": "support-affected",
+          "primary": "H1",
+          "level": "indeterminate",
+          "cells": { "R00": "PASS", "R01": "HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9))", "R10": "HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9))", "R11": "FAIL@A" },
+          "fires": ["H1"],
+          "must_not_fire": ["S1", "S3"]
+        },
+        {
+          "test": "ShopTests/totalRoundsUp()",
+          "class": "support-affected",
+          "primary": "H1",
+          "level": "indeterminate",
+          "cells": { "R00": "PASS", "R01": "HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9))", "R10": "HARNESS-INCOMPATIBLE(ShopTests: target-declaration (SW-9))", "R11": "PASS" },
+          "fires": ["H1"]
+        }
+      ],
+      "must_not_fire": ["S1", "S3"],
+      "disclosures": ["read HARNESS-INCOMPATIBLE from a gated target (SW-9)"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Base already lists \"Pricing\" among ShopTests' dependencies; head makes only the same change to nearestFive.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalRoundsDown()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"],
+          "must_not_fire": ["H1"]
+        },
+        {
+          "test": "ShopTests/totalRoundsUp()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["H1"]
+    }
+  ]
+}

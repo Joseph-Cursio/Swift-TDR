@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "m2-input-changed",
+  "family": "M",
+  "rules": ["M2"],
+  "requirements": ["SW-16a", "CL-3", "§6.4"],
+  "summary": "A PR refactors Price.total (same results) and edits totalOfTwoItems. In the planted variant the literal argument to the code under test changes (total([100, 250]) becomes total([100, 0])) while the assertion stays total >= 100: the row is modified-input (SW-16a), both versions pass both specs, and it reads M2. The control only renames the local: modified-structural, M1, and M2 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The second item's price changes from 250 to 0; the assertion is unchanged and still holds on both versions.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-input",
+          "primary": "M2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M1", "M2s"]
+        }
+      ],
+      "must_not_fire": ["M1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The literal input stays; only the local total is renamed to sum.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-structural",
+          "primary": "M1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M1"],
+          "must_not_fire": ["M2"]
+        }
+      ],
+      "must_not_fire": ["M2"]
+    }
+  ]
+}

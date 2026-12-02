@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "s2-support-dependent",
+  "family": "S",
+  "rules": ["S2"],
+  "requirements": ["SW-8", "SW-10", "CL-2", "EX-13"],
+  "summary": "Base Price.total drops the last item and base Fixtures.basket() in the ShopFixtures support target (SW-10) prices the 2.50 item at 2.05; the PR fixes both. The unchanged basketTotal() test passes only with the new code and the new helper together, so R10 and R01 stay red while R11 is green: R10 differs from R11 and S2 fires at note, recorded together with U4 (R00 and R10 are both red). The control starts from a correct helper, fixes the code and only renames a local in the helper: the code fix alone turns the test green (R10 PASS), the row reads U3, and S2 does not fire. Five green tests in ShopSmokeTests keep R00's red share under EX-13's 20%.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Price.total sums every item and Fixtures.basket() corrects 205 to 250.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S2",
+          "level": "note",
+          "cells": { "R00": "FAIL@A", "R10": "FAIL@A", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["S2", "U4"],
+          "must_not_fire": ["S1", "S3", "S4", "U3", "B1", "H1"]
+        },
+        {
+          "test": "ShopSmokeTests/tenPercentOff()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["B1", "H1", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Base Fixtures.basket() is already correct; head fixes Price.total and renames the helper's local.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "U3",
+          "level": "note",
+          "cells": { "R00": "FAIL@A", "R10": "PASS", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["U3"],
+          "must_not_fire": ["S2", "S1"]
+        },
+        {
+          "test": "ShopSmokeTests/tenPercentOff()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["S2", "B1", "H1"]
+    }
+  ]
+}

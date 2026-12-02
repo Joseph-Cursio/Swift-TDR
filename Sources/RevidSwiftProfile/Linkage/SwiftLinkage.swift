@@ -66,7 +66,8 @@ public enum SwiftLinkage {
     }
 
     /// X3 (E46): for each input row, the changed base hunks its R10 DNC(unit) diagnostics name
-    /// (``SwiftDiagnosticNames``), matched by name against each hunk's base symbols. Every input
+    /// (``SwiftDiagnosticNames``): a hunk whose base symbol a diagnostic refers to, by name and, for
+    /// a member, by the type the diagnostic names (E97). Every input
     /// key gets an entry, empty when the diagnostics name no changed symbol; inputs sharing a key
     /// are merged. Sorted by key.
     ///
@@ -85,7 +86,9 @@ public enum SwiftLinkage {
             .map { key, issues in
                 RowDiagnosticHunks(
                     key: key,
-                    hunks: SwiftDiagnosticNames.hunks(named: SwiftDiagnosticNames.names(in: issues), in: hunks)
+                    hunks: SwiftDiagnosticNames.hunks(
+                        referencedBy: SwiftDiagnosticNames.references(in: issues), in: hunks
+                    )
                 )
             }
             .sorted()

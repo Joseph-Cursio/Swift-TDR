@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "x1-deleted-instead-of-fixed",
+  "family": "X",
+  "rules": ["X1"],
+  "requirements": ["UC-4", "FI-10"],
+  "summary": "A PR breaks Price.discounted (it now divides by 10, not 100) and deletes DiscountTests.swift, whose test catches the break, instead of fixing the code; no new test links the changed hunk, so the dropped row reads R00 PASS, R10 FAIL@A with no replacement link: X1, most-suspicious. The control deletes the same file while the change to Price leaves discounted alone (only total is rewritten), so the dropped test still passes on new code: X2 at note, and X1 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "discounted divides by 10; total is rewritten with reduce(into:); DiscountTests.swift is deleted.",
+      "delete_at_head": ["Tests/ShopTests/DiscountTests.swift"],
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "dropped",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X3", "X4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same deletion and the same rewrite of total, with discounted unchanged.",
+      "delete_at_head": ["Tests/ShopTests/DiscountTests.swift"],
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "dropped",
+          "primary": "X2",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X1", "X1r"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X1", "C3"]
+    }
+  ]
+}

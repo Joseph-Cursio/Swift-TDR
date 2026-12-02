@@ -1,0 +1,3 @@
+standard=21
+reduced=6
+zero=1

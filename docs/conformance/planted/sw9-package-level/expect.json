@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "sw9-package-level",
+  "family": "other",
+  "rules": ["H1"],
+  "requirements": ["SW-9", "CL-2", "§12.10"],
+  "summary": "A PR raises the package's platforms from macOS 13 to macOS 14, a package-level field every target inherits. SW-9 compares it as part of every test target's declaration, so the hybrid cells R01 and R10 of both test targets read HARNESS-INCOMPATIBLE naming the inherited field (platforms), CL-2 marks every test Support-affected, and every row is H1: no U-, S- or X-rule is determinate in this PR (§12.10). The control changes only the production target's declaration (a define): the test targets' declarations are equal, so their rows keep ordinary hybrid cells and H1 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head changes platforms: [.macOS(.v13)] to [.macOS(.v14)]; no source changes.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "GaugeTests/freezingPoint()",
+          "class": "support-affected",
+          "primary": "H1",
+          "level": "indeterminate",
+          "cells": { "R00": "PASS", "R01": "HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms)", "R10": "HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms)", "R11": "PASS" },
+          "fires": ["H1"],
+          "must_not_fire": ["U1"]
+        },
+        {
+          "test": "GaugeSmokeTests/boilingPoint()",
+          "class": "support-affected",
+          "primary": "H1",
+          "level": "indeterminate",
+          "cells": { "R00": "PASS", "R01": "HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms)", "R10": "HARNESS-INCOMPATIBLE(package-level manifest difference (SW-9): platforms)", "R11": "PASS" },
+          "fires": ["H1"],
+          "must_not_fire": ["U1"]
+        }
+      ],
+      "must_not_fire": ["U1", "U2", "S1", "S2", "S3", "S4"],
+      "disclosures": ["Package.swift changed: every test is Support-affected"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Head adds swiftSettings: [.define(\"GAUGE_METRIC_FIRST\")] to the Gauge target only; platforms stay at macOS 13.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "GaugeTests/freezingPoint()",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "GaugeSmokeTests/boilingPoint()",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["H1"]
+    }
+  ]
+}

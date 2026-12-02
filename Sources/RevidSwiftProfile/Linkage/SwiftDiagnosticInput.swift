@@ -5,7 +5,8 @@ import RevidCore
 public struct SwiftDiagnosticInput: Hashable, Sendable {
     /// The row's key (`MatrixRow.key`).
     public var key: TestKey
-    /// The R10 DNC(unit) cell's issues: the compiler diagnostics in the test's body or context.
+    /// The R10 DNC(unit) cell's issues, whose details are the compiler diagnostics in the test's
+    /// body or context (E97).
     public var issues: [IssueEvidence]
 
     /// An input from its parts.

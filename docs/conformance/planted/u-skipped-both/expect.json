@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "u-skipped-both",
+  "family": "U",
+  "rules": ["U9"],
+  "requirements": ["SW-15", "§12.10", "FI-10"],
+  "summary": "The unchanged test archivedFormat() is .disabled(\"…\") in both revisions, so it is skipped on both sides: SKIPPED to SKIPPED reads U9, which is not counted as held. Head changes only Price.total(_:). The control is the same fixture without the trait in either revision (its base overlay removes it): the test runs on both sides and holds (U1), and U9 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "archivedFormat() carries .disabled(\"the archived format is frozen\") at base and head; head turns Price.total(_:)'s reduce into a loop.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/archivedFormat()",
+          "class": "unchanged",
+          "primary": "U9",
+          "level": "neutral",
+          "cells": { "R00": "SKIPPED", "R11": "SKIPPED" },
+          "fires": ["U9"],
+          "must_not_fire": ["U1", "U6"],
+          "framework": "swift-testing"
+        }
+      ],
+      "must_not_fire": ["U1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "archivedFormat() has no trait at base or head; the same Price.total(_:) change.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/archivedFormat()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U9"],
+          "framework": "swift-testing"
+        }
+      ],
+      "must_not_fire": ["U9"]
+    }
+  ]
+}

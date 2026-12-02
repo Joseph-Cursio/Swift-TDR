@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "id": "x1-silenced",
+  "family": "X",
+  "rules": ["X1"],
+  "requirements": ["CL-5", "SW-15"],
+  "summary": "Silencing instead of fixing (§13.3): a PR breaks Price.discounted (it now divides by 10, not 100) and, instead of fixing it, newly silences the test that catches it. Each planted variant adds one SW-15 marker: a .disabled(\"flaky\") trait, a withKnownIssue wrapper, an .enabled(if:) trait reading an environment variable revid's test processes never set, or a retry loop around the assertion. The row is Silenced (CL-5) and runs on the base test tree, so R00 PASS, R10 FAIL@A with no replacement link: X1, most-suspicious. The control adds the same .disabled trait while the change to Price leaves discounted alone, so the silenced test still passes on new code: X2 at note, and X1 must not fire.",
+  "variants": [
+    {
+      "name": "disabled",
+      "role": "planted",
+      "describe": "discounted divides by 10, total is rewritten with reduce(into:), and the test gains .disabled(\"flaky\").",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X5"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "known-issue",
+      "role": "planted",
+      "describe": "The same code change; the test body is wrapped in withKnownIssue.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X5"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "enabled-if-environment",
+      "role": "planted",
+      "describe": "The same code change; the test gains .enabled(if:) on SHOP_DISCOUNTS, which revid's test environment never sets (§12.6).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X5"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "retry-loop",
+      "role": "planted",
+      "describe": "The same code change; the assertion moves inside a three-attempt loop that breaks out early (a retry loop, D5).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X5"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same .disabled(\"flaky\") trait and the same rewrite of total, with discounted unchanged.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "silenced",
+          "primary": "X2",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X1", "X1r", "X5"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X1", "C3"]
+    }
+  ]
+}

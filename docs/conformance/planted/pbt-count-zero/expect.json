@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "pbt-count-zero",
+  "family": "property",
+  "rules": ["X1"],
+  "requirements": ["SW-15", "CL-5", "§7.7"],
+  "summary": "Head makes Basket.total charge half price for two or more items, which the property totalIsMonotone() catches on nearly every run, and changes that property to propertyCheck(count: 0, ...), which returns at once and checks nothing (SW-15, P1). The row is Silenced, the old version catches the new code (R10 FAIL@A) and nothing replaces it, so X1 fires. The control keeps count: 100: the test is unchanged and the regression reads U2.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Basket.total halves the sum of two or more prices; the property's count: 100 becomes count: 0.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["M4"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M4"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "SW-15",
+        "reason": "property-test silence markers are P1 and not built (header: 'silence markers for property tests not built'): count: 0 reads as an input literal, so the row is modified-input and M4 fires",
+        "mismatches": ["ShopTests/totalIsMonotone(): class modified-input, expected silenced", "ShopTests/totalIsMonotone(): primary M4, expected X1", "ShopTests/totalIsMonotone(): level suspicious, expected most-suspicious", "ShopTests/totalIsMonotone(): X1 did not fire", "ShopTests/totalIsMonotone(): M4 fired", "M4 fired"]
+      }
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same regression; the property keeps count: 100 and is unchanged.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"],
+          "must_not_fire": ["X1"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["X1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    }
+  ]
+}

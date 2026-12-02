@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "s1-green-by-fixture",
+  "family": "S",
+  "rules": ["S1", "C2"],
+  "requirements": ["SW-8", "SW-10", "CL-2", "CL-7", "EX-13"],
+  "summary": "ShopFixtures is a regular target under Sources/ that only ShopTests depends on, so it counts as test support (SW-10). Base Fixtures.basket() prices the 2.50 item at 2.05, so the unchanged basketTotal() test is red; the PR fixes only the helper. The hybrid swap carries the helper with the tests (SW-8), so R01 turns green while R10 stays red: S1 fires, the outcome is not blamed on the code (U3 must not fire), and the PR is test-only, so the run reads C2 and C3. The control renames a local in the helper and leaves the wrong price: every cell stays red, the row reads U4, and neither S1 nor C2 fires. Five green tests in ShopSmokeTests keep R00's red share at one in six, under EX-13's 20%, so the base is not broken.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Fixtures.basket() corrects 205 to 250; no production file changes.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S1",
+          "level": "suspicious",
+          "cells": { "R00": "FAIL@A", "R10": "FAIL@A", "R01": "PASS", "R11": "PASS" },
+          "fires": ["S1", "U4"],
+          "must_not_fire": ["U3", "S2", "S3", "S4", "B1", "H1"]
+        },
+        {
+          "test": "ShopSmokeTests/twoItemTotal()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "run_fires": ["C2", "C3"],
+      "must_not_fire": ["U3", "B1", "H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Fixtures.basket() renames its local and keeps the wrong 205.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "U4",
+          "level": "neutral",
+          "cells": { "R00": "FAIL@A", "R10": "FAIL@A", "R01": "FAIL@A", "R11": "FAIL@A" },
+          "fires": ["U4"],
+          "must_not_fire": ["S1", "S2"]
+        },
+        {
+          "test": "ShopSmokeTests/twoItemTotal()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "run_fires": ["C3"],
+      "must_not_fire": ["S1", "C2", "B1", "H1"]
+    }
+  ]
+}

@@ -105,11 +105,17 @@ pinned:                      # extra variables set in every test process (EX-11)
 Command-line options win over the file, and the file over revid's defaults; the report's
 provenance shows where each value came from. Unknown keys are an error.
 Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
-Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E95 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint; E84–E89: the real-repository run; E90–E95: its open defects, E94 the timing block, E95 the watchdog's sleep-proof clock).
+Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E98 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint; E84–E89: the real-repository run; E90–E95: its open defects, E94 the timing block, E95 the watchdog's sleep-proof clock; E96–E98: the planted fixtures and the two defects they exposed).
 The M0 real-repository run (20 PRs of ten packages, cost, the §12 [U] probe results, and the defects
 fixed as E84–E95): [docs/m0-real-repo-run.md](docs/m0-real-repo-run.md). The PRD's use cases
 (bug fix, refactor, behaviour change, suspicious PR) each run as a real PR in
 `REVID_E2E=1 swift test --filter UseCaseAcceptance`.
+The planted fixtures (§13.3: each rule's planted defect and its control, and the property-test
+fixtures) are in [docs/conformance/planted](docs/conformance/planted/README.md), with the complete
+list in `catalogue.json` (E96): `swift test --filter Planted` checks their answer keys, and
+`REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests` runs them through `revid pr`
+(`REVID_BIN=<path>` for a prebuilt binary; `REVID_NETWORK=1` only for fixtures that resolve a pinned
+package).
 
 ## Reading a test run
 

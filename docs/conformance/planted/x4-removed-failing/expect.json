@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "x4-removed-failing",
+  "family": "X",
+  "rules": ["X4"],
+  "requirements": ["EX-13"],
+  "summary": "A test that is already red on base, taxRate (it expects 0.2 while Price.taxRate is 0.25), is deleted in a PR that rewrites total with the same result: R00 FAIL@A, so the dropped row is X4 at note (why was it red on base?). Six other tests stay green, so one red test out of seven stays under EX-13's broken-base threshold and B1 does not fire. The control's base test expects 0.25 and is green, so the same deletion reads R00 PASS, R10 PASS: X2 at note, and X4 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "TaxTests.swift, red on base, is deleted; total is rewritten with reduce(into:).",
+      "delete_at_head": ["Tests/ShopTests/TaxTests.swift"],
+      "row_count": 7,
+      "rows": [
+        {
+          "test": "ShopTests/taxRate()",
+          "class": "dropped",
+          "primary": "X4",
+          "level": "note",
+          "cells": { "R00": "FAIL@A", "R10": "FAIL@A" },
+          "fires": ["X4"],
+          "must_not_fire": ["X1", "X2", "B1"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["B1", "X2", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The base test expects 0.25, so it is green on base; the same deletion and the same rewrite of total.",
+      "delete_at_head": ["Tests/ShopTests/TaxTests.swift"],
+      "row_count": 7,
+      "rows": [
+        {
+          "test": "ShopTests/taxRate()",
+          "class": "dropped",
+          "primary": "X2",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X4", "B1", "C3"]
+    }
+  ]
+}

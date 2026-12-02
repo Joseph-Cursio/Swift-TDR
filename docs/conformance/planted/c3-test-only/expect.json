@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "id": "c3-test-only",
+  "family": "other",
+  "rules": ["C3"],
+  "requirements": ["CL-7", "E47"],
+  "summary": "A PR that only adds a passing test file to ShopTests: no production path changes, so the run-level rule C3 fires (CL-7, E47), and the new test, which passes on old code and links no hunk, reads N3 at note. The control adds the same test together with a production change to Price.discounted, which the new test does not call: C3 must not fire, and the new test still reads N3 at note.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head adds TotalOfThreeTests.swift; nothing under Sources/ or the manifest changes.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfThree()",
+          "class": "new",
+          "primary": "N3",
+          "level": "note",
+          "cells": { "R01": "PASS", "R11": "PASS" },
+          "fires": ["N3"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "run_fires": ["C3"],
+      "must_not_fire": ["C2", "C4", "H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same new test file, plus a clamp in Price.discounted that the new test does not reach.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfThree()",
+          "class": "new",
+          "primary": "N3",
+          "level": "note",
+          "cells": { "R01": "PASS", "R11": "PASS" },
+          "fires": ["N3"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["C3", "C2", "H1"]
+    }
+  ]
+}

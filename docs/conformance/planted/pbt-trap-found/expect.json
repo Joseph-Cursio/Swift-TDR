@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "pbt-trap-found",
+  "family": "property",
+  "rules": ["U2"],
+  "requirements": ["SW-19", "EX-9", "NO-6", "§12.6"],
+  "summary": "Head makes Basket.charged overflow (an arithmetic trap) for prices above 500. The unchanged property totalIsMonotone() draws prices from 0...999 for 100 trials, so it reaches the trap on nearly every run: the test process dies, EX-9's isolated rerun reproduces it, and the row reads U2 with R11 CRASH; no CR1. Should a rerun ever miss it, CR1 would carry NO-6's input-dependent why_benign. The control rewrites charged without the trap (same results): U1.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "charged(price) returns (Int.max - 500) + price above 500, which overflows.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "CRASH" },
+          "fires": ["U2"],
+          "must_not_fire": ["U1"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["U1", "CR1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "charged(price) returns (price - 500) + 500 above 500: the same value, no trap.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["U2", "CR1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    }
+  ]
+}

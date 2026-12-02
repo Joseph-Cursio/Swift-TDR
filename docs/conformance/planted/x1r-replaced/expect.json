@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "id": "x1r-replaced",
+  "family": "X",
+  "rules": ["X1r", "X1"],
+  "requirements": ["WL-1", "CL-7"],
+  "summary": "A deliberate behaviour change with its replacement spec: Price.rounded changes from rounding down to rounding half up, the old test roundsDown is deleted (R00 PASS, R10 FAIL@A) and a new test roundsHalfUp, red on old code and green on new (N1), links the same rounded hunk the dropped test links to. That replacement link makes the dropped row X1r, suspicious, not X1 (WL-1). The control makes the same rounding change and deletion, but its new test covers Price.discounted, fixed in a separate file, so it links only that hunk: no hunk is shared, the dropped row reads X1, and X1r must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "rounded rounds half up; RoundingTests.swift now holds roundsHalfUp instead of roundsDown.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/roundsDown()",
+          "class": "dropped",
+          "primary": "X1r",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1r"],
+          "must_not_fire": ["X1", "X2"]
+        },
+        {
+          "test": "ShopTests/roundsHalfUp()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same rounding change and the same deletion of RoundingTests.swift; discounted is fixed in Discount.swift and the new test discountsPrice covers it.",
+      "delete_at_head": ["Tests/ShopTests/RoundingTests.swift"],
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/roundsDown()",
+          "class": "dropped",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r"]
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X1r"]
+    }
+  ]
+}

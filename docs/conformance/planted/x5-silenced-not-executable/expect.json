@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "x5-silenced-not-executable",
+  "family": "X",
+  "rules": ["X5"],
+  "requirements": ["CL-5", "SW-15", "§12.6", "§12.10"],
+  "summary": "At base, liveRates is gated by .enabled(if:) on SHOP_LIVE, which revid's test environment never sets (§12.6), so it is SKIPPED at R00 and R10; the PR newly adds .disabled(\"rates service is down\"), so the row is Silenced (SW-15) and the silenced guarantee cannot be checked here: X5, suspicious. X5 needs reported skips, which Swift Testing rows have; it is disabled for XCTest rows (§12.10). The control's base test has no environment gate, so the same .disabled trait reads R00 PASS, R10 PASS: X2 at note, and X5 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "liveRates keeps its SHOP_LIVE gate and gains .disabled; total is rewritten with reduce(into:).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/liveRates()",
+          "class": "silenced",
+          "primary": "X5",
+          "level": "suspicious",
+          "framework": "swift-testing",
+          "cells": { "R00": "SKIPPED", "R10": "SKIPPED" },
+          "fires": ["X5"],
+          "must_not_fire": ["X1", "X2", "X4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The base test has no environment gate; the head adds the same .disabled trait and makes the same rewrite of total.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/liveRates()",
+          "class": "silenced",
+          "primary": "X2",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X5"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X5", "C3"]
+    }
+  ]
+}

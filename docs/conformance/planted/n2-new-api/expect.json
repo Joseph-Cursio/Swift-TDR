@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "n2-new-api",
+  "family": "N",
+  "rules": ["N2"],
+  "requirements": ["EX-4"],
+  "summary": "A PR adds Price.doubled(_:), fixes Price.discounted (it divided by 10, not 100) and adds a new test calling doubled. On old code the new test's file does not compile, so the hybrid empties it and R01 reads DNC(unit) (EX-4): the row is N2. The control's new test calls only discounted, which exists on both revisions and whose behaviour the PR changes: it compiles on old code, fails at its assertion, and reads N1.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "DoubleTests.swift calls Price.doubled(_:), which only head declares.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/doublesPrice()",
+          "class": "new",
+          "primary": "N2",
+          "level": "uninformative",
+          "cells": { "R01": "DNC(unit)", "R11": "PASS" },
+          "fires": ["N2"],
+          "must_not_fire": ["N1", "N1i", "N3", "N4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same production change; DoubleTests.swift doubles a 10% discount through discounted, which old code computes wrongly.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/doublesPrice()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["N2", "N1i"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["N2", "H1"]
+    }
+  ]
+}

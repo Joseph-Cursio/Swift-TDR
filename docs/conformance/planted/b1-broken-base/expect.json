@@ -1,0 +1,149 @@
+{
+  "format": 1,
+  "id": "b1-broken-base",
+  "family": "other",
+  "rules": ["B1"],
+  "requirements": ["EX-13", "FI-10"],
+  "summary": "The same head (Price.tax now doubles its rate, so taxOfTenPercent turns red) on three bases. When the base does not build, or more than 20% of its tests are red, the base is broken (EX-13): every row is Indeterminate with B1, no row counts in FI-10's k and no transition finding is made, so the regression is not reported as U2 and the repaired totals are not reported as U3. The control's base builds and is green, so B1 must not fire and the same change reads U2.",
+  "variants": [
+    {
+      "name": "does-not-build",
+      "role": "planted",
+      "describe": "Base's Price.total folds the prices into a String, a type error, so R00 does not build; head fixes it and changes the tax rate.",
+      "row_count": 5,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "DNC(target)", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfNothing()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "DNC(target)", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/discountsTenPercent()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "DNC(target)", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/discountsNothing()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "DNC(target)", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/taxOfTenPercent()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "DNC(target)", "R11": "FAIL@A" }
+        }
+      ],
+      "must_not_fire": ["U1", "U2", "U3", "U4", "U5", "C3"]
+    },
+    {
+      "name": "mostly-red",
+      "role": "planted",
+      "describe": "Base builds, but Price.total starts its sum at 1, so 2 of the 5 tests are red (40%); head fixes it and changes the tax rate.",
+      "row_count": 5,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "FAIL@A", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/totalOfNothing()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "FAIL@A", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/discountsTenPercent()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/discountsNothing()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/taxOfTenPercent()",
+          "class": "unchanged",
+          "primary": "B1",
+          "level": "indeterminate",
+          "fires": ["B1"],
+          "must_not_fire": ["U1", "U2", "U3", "U4", "U5"],
+          "cells": { "R00": "PASS", "R11": "FAIL@A" }
+        }
+      ],
+      "must_not_fire": ["U1", "U2", "U3", "U4", "U5", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Base builds and every test passes; head changes only the tax rate.",
+      "row_count": 5,
+      "rows": [
+        {
+          "test": "ShopTests/taxOfTenPercent()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"],
+          "must_not_fire": ["B1"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/discountsTenPercent()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["B1"]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "id": "m9-modified-red-at-head",
+  "family": "M",
+  "rules": ["M9"],
+  "requirements": ["CL-3"],
+  "summary": "A PR refactors Price.total (same results) and changes totalOfTwoItems' expected value from 350 to 360, which neither version computes: the new version is red at head (R11 FAIL@A), so the row reads M9. The control loosens the assertion to >= 350 instead, which is green at head: M2, and M9 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The expected total becomes 360; both versions compute 350.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-assertive",
+          "primary": "M9",
+          "level": "suspicious",
+          "direction": "changed",
+          "cells": { "R00": "PASS", "R10": "PASS", "R01": "FAIL@A", "R11": "FAIL@A" },
+          "fires": ["M9"],
+          "must_not_fire": ["M2", "M2s"]
+        }
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The assertion becomes total >= 350, green on both versions.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "looser",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M9"]
+        }
+      ],
+      "must_not_fire": ["M9"]
+    }
+  ]
+}

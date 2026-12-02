@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "id": "x1-silenced-xctest",
+  "family": "X",
+  "rules": ["X1"],
+  "requirements": ["SW-15", "SW-3", "CL-5", "SW-26"],
+  "summary": "XCTest silencing instead of fixing (§13.3, SW-15): a PR breaks Price.discounted (it now divides by 10, not 100) and newly silences testDiscount, which catches it, in one of three ways: a throw XCTSkip at the top of the method, an XCTExpectFailure call before the assertion, or a rename so the method no longer starts with test (D6, no longer discoverable). R00 and R10 run the base test tree, so the row reads R00 PASS, R10 FAIL with no replacement link: X1, most-suspicious. X1 needs no skip or expected-failure capability, so it applies to XCTest rows (§12.10); XCTExpectFailure is Apple-only (SW-26), which is why the fixture targets macOS 13. The control adds the same XCTSkip while the change to Price leaves discounted alone, so the silenced test still passes on new code: X2 at note, and X1 must not fire.",
+  "variants": [
+    {
+      "name": "skip",
+      "role": "planted",
+      "describe": "discounted divides by 10, total is rewritten with reduce(into:), and testDiscount now throws XCTSkip(\"flaky\") before its assertion.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopXCTests/PriceCase/testDiscount",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "framework": "xctest",
+          "cells": { "R00": "PASS", "R10": "FAIL*" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X5"]
+        },
+        {
+          "test": "ShopXCTests/TotalCase/testTotalOfTwoItems",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "framework": "xctest",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "expect-failure",
+      "role": "planted",
+      "describe": "The same code change; testDiscount calls XCTExpectFailure before its assertion.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopXCTests/PriceCase/testDiscount",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "framework": "xctest",
+          "cells": { "R00": "PASS", "R10": "FAIL*" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X5"]
+        },
+        {
+          "test": "ShopXCTests/TotalCase/testTotalOfTwoItems",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "framework": "xctest",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "renamed",
+      "role": "planted",
+      "describe": "The same code change; testDiscount is renamed disabledTestDiscount, so XCTest no longer discovers it (D6). The renamed method is non-test code in the target (D9), so TotalCase's test reads Support-affected.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopXCTests/PriceCase/testDiscount",
+          "class": "silenced",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "framework": "xctest",
+          "cells": { "R00": "PASS", "R10": "FAIL*" },
+          "fires": ["X1"],
+          "must_not_fire": ["X1r", "X2", "X5"]
+        },
+        {
+          "test": "ShopXCTests/TotalCase/testTotalOfTwoItems",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral",
+          "framework": "xctest",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["X1r", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same XCTSkip and the same rewrite of total, with discounted unchanged.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopXCTests/PriceCase/testDiscount",
+          "class": "silenced",
+          "primary": "X2",
+          "level": "note",
+          "framework": "xctest",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X1", "X1r"]
+        },
+        {
+          "test": "ShopXCTests/TotalCase/testTotalOfTwoItems",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "framework": "xctest"
+        }
+      ],
+      "must_not_fire": ["X1", "C3"]
+    }
+  ]
+}

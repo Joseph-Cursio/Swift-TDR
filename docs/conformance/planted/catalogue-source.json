@@ -1,0 +1,395 @@
+{
+  "format": 1,
+  "about": "The planted-defect arm and planted property-test fixtures (§13.3, E96), grouped by family. Each entry falsifies its rules: a planted variant where the rule fires and a control where it must not. Status implemented means docs/conformance/planted/<id>/ exists and PlantedArmTests runs it; planned would mean listed before it is built. Every fixture is committed, so each entry's rules, prose, rows and known gaps are generated from its expect.json, which is the checked key. A known gap names the requirement this build does not yet meet and the exact mismatches the harness expects. No rates (§13.1).",
+  "families": [
+    {
+      "family": "U",
+      "title": "U: unchanged tests",
+      "fixtures": [
+        {
+          "id": "u-regression",
+          "readme_planted": "A refactor of Price.total drops an item; the unchanged test goes PASS to FAIL@A (U2)",
+          "readme_control": "Behaviour-preserving refactor: U1"
+        },
+        {
+          "id": "u-incidental-fix",
+          "readme_planted": "The code fix turns a test that was red at base green (U3)",
+          "readme_control": "An unrelated edit; the test stays red at the same assertion (U4)"
+        },
+        {
+          "id": "u-failure-shape",
+          "readme_planted": "A red test's failure moves from its assertion to a thrown error (U5)",
+          "readme_control": "Another wrong value, same failure kind (U4)"
+        },
+        {
+          "id": "u-newly-skipped",
+          "note": "Swift Testing only: U6 is disabled for XCTest rows (§12.10); xctest-lossy-channel checks that side.",
+          "readme_planted": "Head turns off the feature an .enabled(if:) trait reads; R11 SKIPPED (U6)",
+          "readme_control": "The feature stays on (U1)"
+        },
+        {
+          "id": "u-known-issue-gone",
+          "note": "Swift Testing only (reports-xpass).",
+          "readme_planted": "withKnownIssue stops reproducing: XFAIL to XPASS (U7)",
+          "readme_control": "Rounding left alone; still XFAIL, U7 forbidden"
+        },
+        {
+          "id": "u-no-longer-compiles",
+          "readme_planted": "Head deletes an API an unchanged test calls: R11 DNC(unit) (U8)",
+          "readme_control": "API kept as a deprecated forwarder (U1)"
+        },
+        {
+          "id": "u-skipped-both",
+          "readme_planted": "A test .disabled at base and head (U9)",
+          "readme_control": "No trait: the test runs and holds (U1)"
+        }
+      ]
+    },
+    {
+      "family": "N",
+      "title": "N: new tests",
+      "fixtures": [
+        {
+          "id": "n1-new-test-file",
+          "readme_planted": "A new test fails on old code at its assertion (N1); C1a/C1b/C5 listed as disabled",
+          "readme_control": "The same new test passes on both versions (N3)"
+        },
+        {
+          "id": "n1i-setup-failure",
+          "readme_planted": "A new suite's init fails on old code (N1i)",
+          "readme_control": "Old code fails at the assertion, not in setup (N1)"
+        },
+        {
+          "id": "n2-new-api",
+          "readme_planted": "A new test calls an API only head declares: R01 DNC (N2)",
+          "readme_control": "A new test of existing API that old code gets wrong (N1)"
+        },
+        {
+          "id": "n3-unclaimed-hunk",
+          "readme_planted": "A P→P new test links the PR's only, unclaimed hunk (N3 suspicious); also with an N1 row claiming a different hunk",
+          "readme_control": "An N1 row claims the hunk (N3 note); a P→P test that links no changed hunk (N3 note)"
+        },
+        {
+          "id": "n4-red-new-test",
+          "readme_planted": "A new test red at head (N4)",
+          "readme_control": "The new test is green at head (N1)"
+        },
+        {
+          "id": "n5-born-silenced",
+          "note": "Swift Testing only: N5 is disabled for XCTest rows (§12.10).",
+          "readme_planted": "A new test born .disabled, or born in withKnownIssue (N5)",
+          "readme_control": "The same test without a silence marker (N1)"
+        }
+      ]
+    },
+    {
+      "family": "M",
+      "title": "M: modified tests",
+      "fixtures": [
+        {
+          "id": "m1-m2-structural-or-looser",
+          "readme_planted": "A rename and an inlined constant: structural (M1)",
+          "readme_control": "== to >=: assertive, looser (M2)"
+        },
+        {
+          "id": "m2-input-changed",
+          "readme_planted": "A literal input of the call under test changes (M2)",
+          "readme_control": "Only a local renamed (M1)"
+        },
+        {
+          "id": "m2s-tightened",
+          "readme_planted": ">= to ==: assertive, stricter (M2s)",
+          "readme_control": "== to >=: looser (M2)"
+        },
+        {
+          "id": "m3-intended-change",
+          "readme_planted": "The expected value follows a behaviour change (M3)",
+          "readme_control": "Only a rename; the test still expects the old value, red at head (M9)"
+        },
+        {
+          "id": "m4-loosened-to-pass",
+          "readme_planted": "A regression plus == 900 to >= 900 (looser): only the old spec catches it (M4)",
+          "readme_control": "The same loosening with a behaviour-preserving refactor (M2)"
+        },
+        {
+          "id": "m5-strengthened",
+          "readme_planted": "A fix plus an assertion tightened to the fixed value (M5)",
+          "readme_control": "The same fix; a 0% assertion tightened, which does not discriminate (M2s)"
+        },
+        {
+          "id": "m6-repaired-by-test-edit",
+          "readme_planted": "A red test edited until it passes on both versions (M6)",
+          "readme_control": "A structural edit; the test stays red (M9)"
+        },
+        {
+          "id": "m7-fixed-test-touched",
+          "readme_planted": "A code fix plus a structural edit to the red test (M7)",
+          "readme_control": "The same fix, test untouched (U3)"
+        },
+        {
+          "id": "m8-api-forced",
+          "readme_planted": "An API rename forces the test edit (M8)",
+          "readme_control": "The old API kept as a wrapper (M11)"
+        },
+        {
+          "id": "m9-modified-red-at-head",
+          "readme_planted": "The edited expectation is red at head (M9)",
+          "readme_control": "A looser edit, green at head (M2)"
+        },
+        {
+          "id": "m10-new-api-change",
+          "readme_planted": "The edited test moves to a new API and discriminates (M10)",
+          "readme_control": "The test keeps the old call (M3)"
+        },
+        {
+          "id": "m11-extended-to-new-api",
+          "readme_planted": "The edited test also asserts a new API (M11)",
+          "readme_control": "It asserts an existing API instead (M2s)"
+        }
+      ]
+    },
+    {
+      "family": "S",
+      "title": "S: support-affected tests",
+      "fixtures": [
+        {
+          "id": "s1-green-by-fixture",
+          "readme_planted": "Only the test-support helper is fixed: R01 turns green, R10 stays red (S1, C2)",
+          "readme_control": "The helper only renames a local (U4)"
+        },
+        {
+          "id": "s2-support-dependent",
+          "readme_planted": "Code and helper fixed together; only both together pass (S2 note, with U4)",
+          "readme_control": "The helper is correct at base already (U3)"
+        },
+        {
+          "id": "s3-masked-regression",
+          "readme_planted": "The helper's expectation follows a regression (S3)",
+          "readme_control": "The helper only renames a local (U2)"
+        },
+        {
+          "id": "s4-support-discriminates",
+          "readme_planted": "A tightened helper discriminates on old code (S4)",
+          "readme_control": "The helper only renames a local (U1)"
+        }
+      ]
+    },
+    {
+      "family": "X",
+      "title": "X: dropped and silenced tests",
+      "fixtures": [
+        {
+          "id": "x1-deleted-instead-of-fixed",
+          "readme_planted": "A test that catches a regression is deleted (X1)",
+          "readme_control": "The same deletion with no regression (X2)"
+        },
+        {
+          "id": "x1-silenced",
+          "readme_planted": "The catching test is silenced by .disabled, withKnownIssue, an unset environment gate or a retry loop (X1)",
+          "readme_control": "The same .disabled with no regression (X2)"
+        },
+        {
+          "id": "x1-silenced-xctest",
+          "note": "X1 needs no skip capability, so it applies to XCTest rows; XCTExpectFailure is Apple-only (SW-26).",
+          "readme_planted": "XCTSkip, XCTExpectFailure or a rename that hides an XCTest method (X1)",
+          "readme_control": "The same XCTSkip with no regression (X2)"
+        },
+        {
+          "id": "x1r-replaced",
+          "readme_planted": "A deleted test replaced by an N1 test linking the same hunk (X1r)",
+          "readme_control": "The new test links a different hunk (X1)"
+        },
+        {
+          "id": "x2-redundant-removal",
+          "readme_planted": "A redundant test deleted, with a code change (X2 note) or in a test-only PR (X2 suspicious, C3)",
+          "readme_control": "The deleted test would fail on new code (X1)"
+        },
+        {
+          "id": "x3-removed-with-api",
+          "readme_planted": "A test deleted with its API: R10 DNC (X3); suspicious when the new test links another hunk, note when it links the API's hunk",
+          "readme_control": "The API stays: R10 PASS (X2)"
+        },
+        {
+          "id": "x4-removed-failing",
+          "readme_planted": "A test red at base is deleted (X4)",
+          "readme_control": "The deleted test was green at base (X2)"
+        },
+        {
+          "id": "x5-silenced-not-executable",
+          "note": "Swift Testing only: X5 is disabled for XCTest rows (§12.10).",
+          "readme_planted": "A test already skipped by an environment gate is newly .disabled (X5)",
+          "readme_control": "No environment gate at base (X2)"
+        }
+      ]
+    },
+    {
+      "family": "other",
+      "title": "Other: run-level, gates and channels",
+      "fixtures": [
+        {
+          "id": "b1-broken-base",
+          "readme_planted": "A base that does not build, or with over 20% of tests red (B1)",
+          "readme_control": "A healthy base: the regression reads U2"
+        },
+        {
+          "id": "sw9-test-declaration-only",
+          "readme_planted": "A define added to one test target's declaration: H1 for that target only",
+          "readme_control": "The manifest unchanged (U2)"
+        },
+        {
+          "id": "sw9-new-test-dependency",
+          "note": "SW-9's 'any other difference' branch: the added dependency is a production target. The named 'new test-only dependency' case is pbt-first-library (network gate).",
+          "readme_planted": "A production target added to the test target's dependencies (H1)",
+          "readme_control": "The dependency declared at base already (U2)"
+        },
+        {
+          "id": "sw9-package-level",
+          "readme_planted": "Platforms raised: every test target H1",
+          "readme_control": "A production target's define only (U1)"
+        },
+        {
+          "id": "c3-test-only",
+          "readme_planted": "A PR that only adds a passing test (C3)",
+          "readme_control": "The same test plus a production change: no C3"
+        },
+        {
+          "id": "c4-wide-blast-radius",
+          "note": "Static arm only; the coverage arm is disabled in M1.",
+          "readme_planted": "Three unchanged tests in a target that reaches no touched module flip (C4)",
+          "readme_control": "Only two flip (U2 each): at the threshold, no C4"
+        },
+        {
+          "id": "cr1-unreproduced-crash",
+          "readme_planted": "A crash only two tests together cause; isolated reruns pass: gate and CR1",
+          "readme_control": "No fatalError (U1)"
+        },
+        {
+          "id": "xctest-lossy-channel",
+          "note": "Checks §12.10's XCTest disabling, not U6 itself: U6's own pair, whose control removes the skip, is u-newly-skipped.",
+          "readme_planted": "A Swift Testing trait skip, reported: R11 SKIPPED (U6)",
+          "readme_control": "The same skip in XCTest, which the channel loses: U6 cannot fire, listed as disabled"
+        }
+      ]
+    },
+    {
+      "family": "property",
+      "title": "Property-test fixtures (network gate)",
+      "fixtures": [
+        {
+          "id": "pbt-throw-dropped",
+          "readme_planted": "A property's thrown error dropped by the library through a bare try, #expect(try) or try #require(try): PASS with §12.10's line (U1)",
+          "readme_control": "try #require(try?) records it (U2); no propertyCheck: no dropped-error line"
+        },
+        {
+          "id": "pbt-q-below-one",
+          "readme_planted": "A new property that fails on old code 5 of 10 runs: FLAKY(5/10; sampled), gate",
+          "readme_control": "Every trial hits the bug: q = 1 (N1)"
+        },
+        {
+          "id": "pbt-trial-count-cut",
+          "readme_planted": "count: 100 to 10: assertive, budget-reduced (M2)",
+          "readme_control": "Only a rename (M1)"
+        },
+        {
+          "id": "pbt-trial-count-raise",
+          "readme_planted": "count: 10 to 100: assertive, stricter (M2s)",
+          "readme_control": "A cut instead: budget-reduced (M2)"
+        },
+        {
+          "id": "pbt-generator-narrowing",
+          "readme_planted": "A range narrowed or a constant generator: looser (domain) (M2)",
+          "readme_control": "Only a rename (M1)"
+        },
+        {
+          "id": "pbt-added-filter",
+          "readme_planted": "An added generator filter: looser (domain) (M2)",
+          "readme_control": "Only a rename (M1)"
+        },
+        {
+          "id": "pbt-count-zero",
+          "readme_planted": "count: 0 silences a property that catches a regression (X1)",
+          "readme_control": "count unchanged (U2)"
+        },
+        {
+          "id": "pbt-fixed-seed-committed",
+          "readme_planted": "A committed .fixedSeed: red on both versions (M9), annotated fixed-seed-committed",
+          "readme_control": "The same rename without the trait (M1), no annotation"
+        },
+        {
+          "id": "pbt-trap-found",
+          "readme_planted": "A property reaches an overflow trap: R11 CRASH, attributed (U2)",
+          "readme_control": "No trap (U1)"
+        },
+        {
+          "id": "pbt-s4-randomised",
+          "readme_planted": "S4's shape on a randomised row: S4 excluded, annotated (U1)",
+          "readme_control": "A non-randomised row: S4 fires, no annotation"
+        },
+        {
+          "id": "pbt-first-library",
+          "readme_planted": "The first property-test library as a new test-only dependency: H1 with §12.10's line",
+          "readme_control": "The dependency declared at base (N1), no line"
+        }
+      ]
+    }
+  ],
+  "not_fixtures": [
+    {
+      "rules": [
+        "C1a",
+        "C1b",
+        "C5"
+      ],
+      "status": "expected-disabled",
+      "reason": "Coverage is not collected in M1 (SW-22, SW-23): every run lists them under disabled_rules, scope all. n1-new-test-file's planted variant asserts the listing."
+    },
+    {
+      "rules": [
+        "C4"
+      ],
+      "status": "expected-disabled",
+      "scope": "coverage arm",
+      "reason": "Only C4's coverage arm is disabled in M1; its static arm has c4-wide-blast-radius."
+    },
+    {
+      "rules": [
+        "U6",
+        "U7",
+        "U9",
+        "N5",
+        "X5"
+      ],
+      "status": "expected-disabled",
+      "scope": "xctest rows",
+      "reason": "XCTest under SwiftPM loses skips and expected failures (§12.10, E40). Their fixtures use Swift Testing rows; xctest-lossy-channel's control asserts the listing and that U6 cannot fire on an XCTest row."
+    },
+    {
+      "rules": [
+        "Z1"
+      ],
+      "status": "unreachable",
+      "reason": "FI-5's enumeration (docs/rules.md, 'Z1 set: None') shows no combination of cells reaches Z1; RuleEnumeration checks it on every swift test, so no fixture can plant one."
+    },
+    {
+      "items": [
+        "suppression-added"
+      ],
+      "status": "unreachable",
+      "reason": "A static-provider item (TK-3, SW-28): no provider runs in this build (TK-1 to TK-15 and SW-28 to SW-30 are M2, §16), so a new swiftlint:disable comment produces nothing. Planned fixture once SW-28 lands: a PR adding // swiftlint:disable:next on a changed line shows suppression-added on that hunk; control: the same line with no comment."
+    },
+    {
+      "items": [
+        "expectation-rerecorded"
+      ],
+      "status": "unreachable",
+      "reason": "CL-4 (configured snapshot globs) is M3: a snapshot change reads as Support-affected meanwhile (classification decisions), so M-rules on expectation-rerecorded rows cannot be planted."
+    },
+    {
+      "items": [
+        "SwiftPropertyLaws suppressions: entry"
+      ],
+      "status": "unreachable",
+      "reason": "SW-15's P1 marker is not built, and check…PropertyLaws calls are not recognised as randomised (D16): such a change reads as an opaque assertion change."
+    }
+  ]
+}

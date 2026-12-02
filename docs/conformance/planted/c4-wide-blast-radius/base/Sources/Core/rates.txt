@@ -1,0 +1,3 @@
+standard=20
+reduced=5
+zero=0

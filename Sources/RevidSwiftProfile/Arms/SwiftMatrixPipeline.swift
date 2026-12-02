@@ -249,7 +249,8 @@ public enum SwiftMatrixPipeline {
         }
     }
 
-    /// RP-1: what the tier leaves out and how the channels read.
+    /// RP-1: what the tier leaves out and how the channels read; §12.10's first property-test
+    /// library line (E98).
     static func runDisclosures(
         tier: Tier, arms: [ArmResult], rows: [MatrixRow], analysis: SwiftRevisionAnalysis
     ) -> [String] {
@@ -263,6 +264,8 @@ public enum SwiftMatrixPipeline {
                 + "(dropped, silenced and support-affected rows) is not shown (EX-1)")
         }
         lines += HybridSelectionDisclosure.lines(arms, rows: rows)
+        let libraryTargets = PropertyTestLibrary.causeTargets(base: analysis.base, head: analysis.head)
+        lines += PropertyTestLibrary.disclosure(rows: rows, targets: libraryTargets).map { [$0] } ?? []
         lines += repairDisclosures(arms)
         let entries = analysis.base.snapshot.entries + analysis.head.snapshot.entries
         if entries.contains(where: { $0.framework == SwiftArmRunner.xctest }) {

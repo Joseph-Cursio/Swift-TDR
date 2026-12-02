@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "u-no-longer-compiles",
+  "family": "U",
+  "rules": ["U8"],
+  "requirements": ["EX-4", "SW-11"],
+  "summary": "Head deletes Price.legacyTotal(_:), which the unchanged test legacyTotal() still calls. Compile repair excludes LegacyTests.swift in the head arm (SW-11), so the test's R11 cell is DNC(unit): U8. totalOfTwoItems() in another file still runs. The control keeps legacyTotal(_:) as a deprecated function forwarding to total(_:): the test compiles and holds (U1), and U8 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head's Price has no legacyTotal(_:).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/legacyTotal()",
+          "class": "unchanged",
+          "primary": "U8",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "DNC(unit)" },
+          "fires": ["U8"],
+          "must_not_fire": ["U1", "U2"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["B1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Head marks legacyTotal(_:) deprecated and forwards it to total(_:).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/legacyTotal()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" },
+          "fires": ["U1"],
+          "must_not_fire": ["U8"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["U8", "B1"]
+    }
+  ]
+}

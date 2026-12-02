@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "id": "x2-redundant-removal",
+  "family": "X",
+  "rules": ["X2", "X1"],
+  "requirements": ["CL-7"],
+  "summary": "A test that overlaps another, totalTwice, is deleted while its behaviour still holds: R00 PASS, R10 PASS. In a PR that also changes code (discounted is restructured, with the same result) the dropped row is X2 at note. In a test-only PR the same deletion raises X2 to suspicious, because a removal in a test-only PR is how a later behaviour change gets laundered, and the run finding C3 fires. The control breaks total for three or more items while deleting the same test, so the deleted test fails on new code: X1, and X2 must not fire.",
+  "variants": [
+    {
+      "name": "with-code-change",
+      "role": "planted",
+      "describe": "totalTwice is deleted from TotalTests.swift; discounted is restructured with a local constant and returns the same values.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/totalTwice()",
+          "class": "dropped",
+          "primary": "X2",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X1", "X1r", "X4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X1", "C3"]
+    },
+    {
+      "name": "test-only",
+      "role": "planted",
+      "describe": "Only totalTwice is deleted; no production file changes.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/totalTwice()",
+          "class": "dropped",
+          "primary": "X2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X1", "X1r", "X4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "run_fires": ["C3"],
+      "must_not_fire": ["X1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same deletion and restructuring of discounted, while total now sums only the first two items, so totalTwice would fail on new code.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/totalTwice()",
+          "class": "dropped",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A" },
+          "fires": ["X1"],
+          "must_not_fire": ["X2"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X2", "C3"]
+    }
+  ]
+}

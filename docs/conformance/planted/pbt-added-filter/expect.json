@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "pbt-added-filter",
+  "family": "property",
+  "rules": ["M2"],
+  "requirements": ["SW-16b", "CL-3"],
+  "summary": "A PR refactors Basket.total (same results) and adds .filter { $0 % 2 == 0 } to the generator of totalIsMonotone(). SW-16b reads an added filter as assertive, looser (domain), so M2 fires with its targeted-generator why_benign. This build already reads the row as modified-assertive and fires M2, but records the direction as changed, so the planted variant carries a known gap that excuses only that line. The control renames the closure parameter only (M1). M2's why_benign is the §7.7 text verbatim, which always carries the targeted-generator clause, so the key checks the direction, which is what SW-16b changes.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The generator gains .filter { $0 % 2 == 0 }; the count and the assertion are unchanged.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "looser (domain)",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M1", "M2s"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "SW-16b",
+        "reason": "SW-16b's direction labels are gated on VA-9 and not built: this build records the generator edit's direction as changed, not looser (domain)",
+        "mismatches": ["ShopTests/totalIsMonotone(): direction changed, expected looser (domain)"]
+      }
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "No filter; the closure parameter price is renamed cents.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-structural",
+          "primary": "M1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M1"],
+          "must_not_fire": ["M2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M2"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    }
+  ]
+}

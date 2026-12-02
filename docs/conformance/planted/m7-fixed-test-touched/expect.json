@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "m7-fixed-test-touched",
+  "family": "M",
+  "rules": ["M7"],
+  "requirements": ["CL-3", "EX-13"],
+  "summary": "taxRate() is red at base because Price.taxRate returns 25 instead of 20. The PR fixes the code and also renames a local in the test (a structural edit): the old spec goes red to green and the new spec is green on new code, so the row reads M7. The control makes the same fix and leaves the test alone: the row is unchanged and reads U3, and M7 must not fire. Five unchanged totals tests keep the one red base row under EX-13's broken-base share (1 of 6).",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "taxRate() returns 20 at head; the test's local rate is renamed to percent.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/taxRate()",
+          "class": "modified-structural",
+          "primary": "M7",
+          "level": "note",
+          "cells": { "R00": "FAIL@A", "R10": "PASS", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["M7"],
+          "must_not_fire": ["M6", "M9", "B1"]
+        }
+      ],
+      "must_not_fire": ["B1", "M6"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same fix with TaxTests.swift unchanged.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/taxRate()",
+          "class": "unchanged",
+          "primary": "U3",
+          "level": "note",
+          "cells": { "R00": "FAIL@A", "R11": "PASS" },
+          "fires": ["U3"],
+          "must_not_fire": ["M7"]
+        }
+      ],
+      "must_not_fire": ["B1", "M7"]
+    }
+  ]
+}

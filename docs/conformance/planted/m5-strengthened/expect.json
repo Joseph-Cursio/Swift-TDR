@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "m5-strengthened",
+  "family": "M",
+  "rules": ["M5"],
+  "requirements": ["CL-3", "SW-16"],
+  "summary": "A PR fixes Price.discounted (it divided by 10, so a 10% discount took everything) and strengthens discountsPrice from >= 0 to == 900: the old spec passes on both versions and the new spec fails on old code (R01 FAIL@A), so the row reads M5. The control makes the same fix but strengthens an assertion on a 0% discount, which the old code already computes correctly: the new spec passes on old code, the row reads M2s, and M5 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The fix makes discounted(1000, percent: 10) 900 instead of 0; the assertion goes from >= 0 to == 900.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "modified-assertive",
+          "primary": "M5",
+          "level": "expected",
+          "cells": { "R00": "PASS", "R10": "PASS", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["M5"],
+          "must_not_fire": ["M2", "M2s", "M9"]
+        }
+      ],
+      "must_not_fire": ["M2s"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same fix; the test asserts a 0% discount, tightened from >= 1000 to == 1000.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "modified-assertive",
+          "primary": "M2s",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2s"],
+          "must_not_fire": ["M5", "M2"]
+        }
+      ],
+      "must_not_fire": ["M5"]
+    }
+  ]
+}

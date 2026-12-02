@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "pbt-trial-count-cut",
+  "family": "property",
+  "rules": ["M2"],
+  "requirements": ["SW-16b", "CL-3", "TQ-1"],
+  "summary": "A PR refactors Basket.total (same results) and cuts the trial count of the property totalIsMonotone() from count: 100 to count: 10. Both versions pass on both code versions. SW-16b reads a trial-count cut as assertive, budget-reduced, a looser direction, so M2 fires. The control keeps the count and only renames the closure parameter: modified-structural, M1.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "count: 100 becomes count: 10; the generator and the assertion are unchanged.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "direction": "budget-reduced",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M2"],
+          "must_not_fire": ["M1", "M2s"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M1"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "SW-16b",
+        "reason": "SW-16b's direction labels are gated on VA-9 and not built (header: 'trial-budget directions not built'): this build reads a harness literal as an input literal (D13), so the row is modified-input",
+        "mismatches": ["ShopTests/totalIsMonotone(): class modified-input, expected modified-assertive", "ShopTests/totalIsMonotone(): direction none, expected budget-reduced"]
+      }
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The count stays at 100; the closure parameter price is renamed cents.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-structural",
+          "primary": "M1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M1"],
+          "must_not_fire": ["M2"],
+          "flags": ["randomised-inputs"]
+        }
+      ],
+      "must_not_fire": ["M2"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    }
+  ]
+}

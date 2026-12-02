@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "n1-new-test-file",
+  "family": "N",
+  "rules": ["N1", "N3"],
+  "requirements": ["SW-8", "WL-1"],
+  "summary": "A PR fixes Price.discounted (it divided by 10, not 100) and adds a new test file to the existing ShopTests target with no manifest change (SW-8): the new test gets ordinary R01/R10 cells and fires N1. The control adds the same file with an assertion the fix does not touch, so the new test passes on old code and N1 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "DiscountTests.swift asserts a 10% discount, which the old code gets wrong (it takes 100%).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["N1i", "N2", "N3", "N4", "H1"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["H1", "C3"],
+      "disabled": ["C1a", "C1b", "C5"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same new file and the same fix, but the assertion uses a 0% discount, which both versions compute correctly.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "new",
+          "primary": "N3",
+          "level": "suspicious",
+          "cells": { "R01": "PASS", "R11": "PASS" },
+          "fires": ["N3"],
+          "must_not_fire": ["N1", "N1i", "H1"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["N1", "H1", "C3"]
+    }
+  ]
+}

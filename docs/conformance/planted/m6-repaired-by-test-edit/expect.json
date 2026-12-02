@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "m6-repaired-by-test-edit",
+  "family": "M",
+  "rules": ["M6"],
+  "requirements": ["CL-3", "EX-13"],
+  "summary": "taxRate() is red on both versions because its expected value (25) is wrong; the PR refactors Price.total (same results) and edits the expected value to 20, leaving taxRate untouched: the old spec is red on both versions and the new spec green on both, so the row reads M6. The control edits the test only structurally (a renamed local): it stays red, the row reads M9, and M6 must not fire. Five unchanged totals tests keep the one red base row under EX-13's broken-base share (1 of 6).",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The expected tax rate goes from 25 to 20, which both versions return.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/taxRate()",
+          "class": "modified-assertive",
+          "primary": "M6",
+          "level": "suspicious",
+          "cells": { "R00": "FAIL@A", "R10": "FAIL@A", "R01": "PASS", "R11": "PASS" },
+          "fires": ["M6"],
+          "must_not_fire": ["M7", "M9", "B1"]
+        },
+        {
+          "test": "ShopTests/totalOfOneItem()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["B1", "M9"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The local rate is renamed to percent; the test still expects 25.",
+      "row_count": 6,
+      "rows": [
+        {
+          "test": "ShopTests/taxRate()",
+          "class": "modified-structural",
+          "primary": "M9",
+          "level": "suspicious",
+          "cells": { "R00": "FAIL@A", "R10": "FAIL@A", "R01": "FAIL@A", "R11": "FAIL@A" },
+          "fires": ["M9"],
+          "must_not_fire": ["M6"]
+        }
+      ],
+      "must_not_fire": ["B1", "M6"]
+    }
+  ]
+}

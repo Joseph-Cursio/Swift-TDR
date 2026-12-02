@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "pbt-fixed-seed-committed",
+  "family": "property",
+  "rules": ["M9"],
+  "requirements": ["TQ-2", "SW-16b", "§12.6"],
+  "summary": "A PR refactors Basket.total (same results), renames the closure parameter of totalIsMonotone() and adds a committed .fixedSeed(...) trait. The static comparison reads the rename and the trait as structural, but the trait forces one trial and records an issue whenever the property passes, so the new version is red on both code versions: CL-8 reclassifies the row as modified-assertive with the classifier-contradiction flag, and it reads M9. TQ-2 annotates the row fixed-seed-committed; the annotation is read by no rule. The control makes the same rename without the trait: modified-structural, M1, and no fixed-seed-committed annotation.",
+  "gates": ["network"],
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The closure parameter price is renamed cents and the test gains @Test(.fixedSeed(\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\")).",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-assertive",
+          "primary": "M9",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R10": "PASS", "R11": "FAIL*" },
+          "fires": ["M9"],
+          "must_not_fire": ["M1"],
+          "flags": ["classifier-contradiction", "randomised-inputs"],
+          "annotations": ["fixed-seed-committed"]
+        }
+      ],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"],
+      "known_gap": {
+        "requirement": "TQ-2",
+        "reason": "TQ-2's checks are P1 (M3) and not built: the row carries no fixed-seed-committed annotation",
+        "mismatches": ["ShopTests/totalIsMonotone(): no annotation containing \"fixed-seed-committed\""]
+      }
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same rename without the trait.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/totalIsMonotone()",
+          "class": "modified-structural",
+          "primary": "M1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "fires": ["M1"],
+          "must_not_fire": ["M9"],
+          "flags": ["randomised-inputs"],
+          "absent_annotations": ["fixed-seed-committed"]
+        }
+      ],
+      "must_not_fire": ["M9"],
+      "disclosures": ["property-test seeds cannot be pinned without a source edit"]
+    }
+  ]
+}

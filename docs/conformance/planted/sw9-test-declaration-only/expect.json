@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "sw9-test-declaration-only",
+  "family": "other",
+  "rules": ["H1"],
+  "requirements": ["SW-9", "CL-2"],
+  "summary": "A PR changes only the GaugeTests target's declaration (it gains a LENIENT define the unchanged test reads under #if) while the code regresses: the hybrid cells of GaugeTests are HARNESS-INCOMPATIBLE, the row is H1, and S3 does not fire although the declaration change hides the regression (SW-9, §12.10). GaugeSmokeTests, whose declaration did not change, keeps ordinary hybrid cells. The control makes the same code change with the manifest unchanged: no cell is HARNESS-INCOMPATIBLE and the regression reads U2.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "celsius(fromFahrenheit:) adds 0.5; the head manifest adds swiftSettings: [.define(\"LENIENT\")] to GaugeTests only.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "GaugeTests/freezingPoint()",
+          "class": "support-affected",
+          "primary": "H1",
+          "level": "indeterminate",
+          "cells": { "R00": "PASS", "R01": "HARNESS-INCOMPATIBLE(GaugeTests: target-declaration (SW-9))", "R10": "HARNESS-INCOMPATIBLE(GaugeTests: target-declaration (SW-9))", "R11": "PASS" },
+          "fires": ["H1"],
+          "must_not_fire": ["S3", "U1", "U2"],
+          "flags": ["config-dependent"]
+        },
+        {
+          "test": "GaugeSmokeTests/boilingPoint()",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R01": "PASS", "R10": "PASS", "R11": "PASS" },
+          "must_not_fire": ["H1"]
+        }
+      ],
+      "must_not_fire": ["S1", "S3"],
+      "disclosures": ["read HARNESS-INCOMPATIBLE from a gated target (SW-9)"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same regression with the head manifest identical to base.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "GaugeTests/freezingPoint()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"]
+        },
+        {
+          "test": "GaugeSmokeTests/boilingPoint()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["H1", "S3"]
+    }
+  ]
+}

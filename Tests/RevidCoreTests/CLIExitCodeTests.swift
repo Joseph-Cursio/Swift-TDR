@@ -8,12 +8,13 @@ struct CLIRun {
     var stdout: String
     var stderr: String
 
-    /// Runs the `revid` executable built next to the test bundle with `arguments`.
-    static func revid(_ arguments: [String]) throws -> Self {
+    /// Runs the `revid` executable built next to the test bundle with `arguments`, or `binary`
+    /// when given (the planted suite's `REVID_BIN`, E96).
+    static func revid(_ arguments: [String], binary given: URL? = nil) throws -> Self {
         let process = Process()
         // Unwrapped into a non-optional first: assigned straight to the optional
         // `executableURL`, #require would infer `URL?` and check nothing.
-        let binary: URL = try #require(binaryURL(), "build the revid executable first (swift build)")
+        let binary: URL = try #require(given ?? binaryURL(), "build the revid executable first (swift build)")
         process.executableURL = binary
         process.arguments = arguments
         let outputPipe = Pipe()

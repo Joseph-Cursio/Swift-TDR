@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "id": "c4-wide-blast-radius",
+  "family": "other",
+  "rules": ["C4"],
+  "requirements": ["CL-7", "WL-1", "E47"],
+  "summary": "A PR edits Sources/Core/rates.txt, a resource of the Core target, so the only touched production module is Core. OtherTests depends on Other alone, yet three of its unchanged tests read rates.txt from the source tree through #filePath, so all three flip from PASS to FAIL in a test target that reaches no touched module. That is more than C4's static threshold of 2 rows counted in k (E47), so the run-level rule C4 fires with the three rows as members, and each row reads U2. In the control only two tests read the file (the third uses a literal): at the threshold, not above it, so C4 must not fire while the two rows still read U2. C4's coverage arm is disabled in M1.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head raises every rate in rates.txt by one; standardLabel, reducedLabel and zeroLabel all read the file.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "OtherTests/standardLabel()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"]
+        },
+        {
+          "test": "OtherTests/reducedLabel()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"]
+        },
+        {
+          "test": "OtherTests/zeroLabel()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"]
+        }
+      ],
+      "run_fires": ["C4"],
+      "must_not_fire": ["C3", "H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same edit to rates.txt, but zeroLabel compares a literal and never reads the file, so only two rows flip.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "OtherTests/standardLabel()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"]
+        },
+        {
+          "test": "OtherTests/reducedLabel()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R11": "FAIL@A" },
+          "fires": ["U2"]
+        },
+        {
+          "test": "OtherTests/zeroLabel()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["C4", "C3", "H1"]
+    }
+  ]
+}

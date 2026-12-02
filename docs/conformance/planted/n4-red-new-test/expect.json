@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "id": "n4-red-new-test",
+  "family": "N",
+  "rules": ["N4"],
+  "summary": "A PR makes Price.discounted treat a negative discount as none and adds a new test that asserts a value the head code does not produce (900 for -10%, where head gives 1000): the test fails at head, so the row is N4 whatever its R01 cell reads. The control asserts the value head produces: it passes at head, fails on old code at its assertion, and reads N1.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "NegativeDiscountTests.swift expects 900 for a -10% discount; head returns 1000 and old code 1100.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/rejectsNegative()",
+          "class": "new",
+          "primary": "N4",
+          "level": "suspicious",
+          "cells": { "R01": "FAIL@A", "R11": "FAIL@A" },
+          "fires": ["N4"],
+          "must_not_fire": ["N1", "N1i", "N2", "N3"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["N1", "H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "NegativeDiscountTests.swift expects 1000 for a -10% discount, which head returns.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/rejectsNegative()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["N4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["N4", "H1"]
+    }
+  ]
+}

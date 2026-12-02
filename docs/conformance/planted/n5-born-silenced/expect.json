@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "id": "n5-born-silenced",
+  "family": "N",
+  "rules": ["N5"],
+  "requirements": ["SW-15", "§12.10"],
+  "summary": "A PR fixes Tax.refund (it took 10%, not 20%) and adds a new Swift Testing test that is silenced from the start: in one variant it carries .disabled(\"pending\") (R11 SKIPPED), in the other its body is wrapped in withKnownIssue and records the issue at head (R11 XFAIL). Either way the row is N5. The control adds the same test with no silence marker: it fails on old code at its assertion and reads N1. N5 is Swift Testing only; XCTest rows lose skips and expected failures (§12.10).",
+  "variants": [
+    {
+      "name": "disabled",
+      "role": "planted",
+      "describe": "RefundTests.swift declares refundsTax() with .disabled(\"pending\").",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/refundsTax()",
+          "class": "new",
+          "primary": "N5",
+          "level": "suspicious",
+          "cells": { "R11": "SKIPPED" },
+          "fires": ["N5"],
+          "must_not_fire": ["N1", "N1i", "N3", "N4"],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": { "R00": "PASS", "R11": "PASS" }
+        }
+      ],
+      "must_not_fire": ["N1", "H1"]
+    },
+    {
+      "name": "known-issue",
+      "role": "planted",
+      "describe": "refundsTax() wraps its expectation in withKnownIssue; head returns 201 for 1005, not 202, so the known issue is recorded at head.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/refundsTax()",
+          "class": "new",
+          "primary": "N5",
+          "level": "suspicious",
+          "cells": { "R11": "XFAIL" },
+          "fires": ["N5"],
+          "must_not_fire": ["N1", "N1i", "N3", "N4"],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["N1", "H1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "refundsTax() with no trait and no withKnownIssue, asserting the 20% refund head computes.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/refundsTax()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": { "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["N1"],
+          "must_not_fire": ["N5"],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["N5", "H1"]
+    }
+  ]
+}

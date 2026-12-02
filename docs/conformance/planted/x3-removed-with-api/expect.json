@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "id": "x3-removed-with-api",
+  "family": "X",
+  "rules": ["X3"],
+  "requirements": ["WL-1", "EX-4"],
+  "summary": "A PR deletes Price.legacyTotal(_:) together with its test: the dropped test runs on the base test tree against new code, where the call no longer compiles, so R10 is DNC(unit) (EX-4) and the row is X3, removed with its API. Both planted variants add one new test of a new API (N2); they differ only in which hunk it links. In the unlinked variant the new test, roundsHalfUp(), links the hunk of a new file, Rounding.swift, so no new or modified test links the hunk its R10 diagnostics name (Price.swift:6-14) and X3 is raised to suspicious, with an escalation naming that hunk. In the linked variant the same hunk replaces legacyTotal(_:) with total(_:), and the new test of total(_:) links it, so X3 stays at note. The control keeps legacyTotal(_:) and deletes only the test (the PR restructures discounted, with the same result): R10 PASS, X2 at note, and X3 must not fire.",
+  "variants": [
+    {
+      "name": "unlinked",
+      "role": "planted",
+      "describe": "legacyTotal(_:) is deleted from Price.swift and LegacyTests.swift is deleted. The PR also adds Rounding.euros(_:) in a new file with a new test, roundsHalfUp(), which links only that file's hunk.",
+      "delete_at_head": ["Tests/ShopTests/LegacyTests.swift"],
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/legacyTotal()",
+          "class": "dropped",
+          "primary": "X3",
+          "level": "suspicious",
+          "cells": { "R00": "PASS", "R10": "DNC(unit)*" },
+          "fires": ["X3"],
+          "must_not_fire": ["X1", "X1r", "X2", "X4"],
+          "escalation": ["Sources/Shop/Price.swift:6-14"]
+        },
+        {
+          "test": "ShopTests/roundsHalfUp()",
+          "class": "new",
+          "primary": "N2"
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X1", "X2", "C3"]
+    },
+    {
+      "name": "linked",
+      "role": "planted",
+      "describe": "The hunk that deletes legacyTotal(_:) adds total(_:) in its place; LegacyTests.swift is deleted and TotalTests.swift adds totalOfTwoItems, which calls total(_:).",
+      "delete_at_head": ["Tests/ShopTests/LegacyTests.swift"],
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/legacyTotal()",
+          "class": "dropped",
+          "primary": "X3",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "DNC(unit)*" },
+          "fires": ["X3"],
+          "must_not_fire": ["X1", "X1r", "X2", "X4"]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "new",
+          "primary": "N2"
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X1", "X2", "C3"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "legacyTotal(_:) stays; LegacyTests.swift is deleted and discounted is restructured with a local constant, returning the same values.",
+      "delete_at_head": ["Tests/ShopTests/LegacyTests.swift"],
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/legacyTotal()",
+          "class": "dropped",
+          "primary": "X2",
+          "level": "note",
+          "cells": { "R00": "PASS", "R10": "PASS" },
+          "fires": ["X2"],
+          "must_not_fire": ["X3"]
+        },
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": ["X3", "C3"]
+    }
+  ]
+}
