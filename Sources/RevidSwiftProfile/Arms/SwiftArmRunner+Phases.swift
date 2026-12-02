@@ -29,7 +29,10 @@ extension SwiftArmRunner {
         }
         let crashedProcess = !run.outcome.timedOut
             && (run.reading?.processes.contains { !$0.completed } ?? !run.outcome.termination.succeeded)
+        let previous = activity
+        activity = .rerun
         let isolated = isolateSwiftTesting(pending)
+        activity = previous
         phase.tests += isolated.tests
         phase.warnings += isolated.warnings
         phase.reruns = isolated.reruns
@@ -72,10 +75,13 @@ extension SwiftArmRunner {
             phase.warnings.append("no XCTest results: every XCTest test is rerun alone")
             pending = candidates.map(PendingTest.init)
         }
+        let previous = activity
+        activity = .rerun
         for test in pending.prefix(settings.isolatedRerunLimit) {
             phase.reruns += 1
             phase.tests.append(test.result(runAlone(test, framework: Self.xctest).cell))
         }
+        activity = previous
         let overflow = pending.dropFirst(settings.isolatedRerunLimit)
         if !overflow.isEmpty {
             phase.warnings.append("\(overflow.count) XCTest tests left without an outcome were not rerun "

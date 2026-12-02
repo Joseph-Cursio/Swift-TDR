@@ -24,7 +24,13 @@ struct SwiftArmRunner {
     let toolchainLine: String
     /// NFR-1, E89: the run's scratch scrub, applied before a console is bounded (NO-2).
     let scrubber: RunPathScrubber?
+    /// NFR-15, SM-8 (E94): times each test process; its readings go only to ``timing``.
+    let clock: RunClock
     private(set) var invocations = 0
+    /// E94: the processes' wall seconds since the pipeline last took them (``takeTiming()``).
+    private(set) var timing = TestProcessTiming()
+    /// What the next process is for; the runner's own phases set it.
+    var activity = TestProcessTiming.Activity.run
 
     init(
         arm: Arm,
@@ -34,7 +40,8 @@ struct SwiftArmRunner {
         settings: ArmSettings,
         streamVersion: String,
         toolchainLine: String,
-        scrubber: RunPathScrubber? = nil
+        scrubber: RunPathScrubber? = nil,
+        clock: RunClock = .monotonic
     ) {
         self.arm = arm
         self.packageRoot = packageRoot
@@ -44,6 +51,13 @@ struct SwiftArmRunner {
         self.streamVersion = streamVersion
         self.toolchainLine = toolchainLine
         self.scrubber = scrubber
+        self.clock = clock
+    }
+
+    /// E94: the processes timed since the last call, which starts a new tally.
+    mutating func takeTiming() -> TestProcessTiming {
+        defer { timing = TestProcessTiming() }
+        return timing
     }
 
     var paths: PackagePaths { PackagePaths(root: packageRoot, run: scrubber) }
@@ -105,7 +119,10 @@ struct SwiftArmRunner {
     /// of its channel, so one test's crash cannot take another's repeat with it and a crash
     /// counts as a red run. Returns one list of results per repetition.
     mutating func repeated(_ tests: [PendingTest], times: Int) -> [[TestRunResult]] {
-        (0..<max(0, times)).map { _ in
+        let previous = activity
+        activity = .repeated
+        defer { activity = previous }
+        return (0..<max(0, times)).map { _ in
             tests.map { test in
                 test.result(runAlone(test, framework: framework(of: test.key)).cell)
             }
@@ -122,8 +139,9 @@ struct SwiftArmRunner {
 
     // MARK: - Invocations
 
-    /// Runs one `swift test` with a fresh home and temporary directory and the watchdog.
-    mutating func swiftTest(_ arguments: [String], channelFile: String) -> Invocation {
+    /// Runs one `swift test` with a fresh home and temporary directory and the watchdog, and times
+    /// it for `framework`'s channel (E94).
+    mutating func swiftTest(_ arguments: [String], channelFile: String, framework: String) -> Invocation {
         invocations += 1
         let directory = path("runs/\(invocations)")
         let home = FilePath.join(directory, "home")
@@ -144,7 +162,10 @@ struct SwiftArmRunner {
             inactivityTimeout: settings.watchdog,
             activityPaths: [channel]
         )
-        return Invocation(outcome: try? SupervisedProcess.run(request), channelFile: channel, logPath: log)
+        let start = clock.now()
+        let outcome = try? SupervisedProcess.run(request)
+        timing.record(clock.elapsed(since: start), channel: framework, activity: activity)
+        return Invocation(outcome: outcome, channelFile: channel, logPath: log)
     }
 
     static let channelPlaceholder = "<channel-file>"
@@ -154,7 +175,7 @@ struct SwiftArmRunner {
             "--disable-xctest", "--event-stream-output-path", Self.channelPlaceholder,
             "--event-stream-version", streamVersion,
         ] + filters.flatMap { ["--filter", $0] }
-        let invocation = swiftTest(arguments, channelFile: "events.jsonl")
+        let invocation = swiftTest(arguments, channelFile: "events.jsonl", framework: Self.swiftTesting)
         let (outcome, channel, log) = (invocation.outcome, invocation.channelFile, invocation.logPath)
         var warnings: [String] = []
         var reading: RunReading?
@@ -180,7 +201,7 @@ struct SwiftArmRunner {
     mutating func xctestRun(filters: [String]) -> SwiftTestRun {
         let arguments = ["--parallel", "--disable-swift-testing", "--xunit-output", Self.channelPlaceholder]
             + filters.flatMap { ["--filter", $0] }
-        let invocation = swiftTest(arguments, channelFile: "xunit.xml")
+        let invocation = swiftTest(arguments, channelFile: "xunit.xml", framework: Self.xctest)
         let (outcome, channel, log) = (invocation.outcome, invocation.channelFile, invocation.logPath)
         let console = read(log)
         var warnings: [String] = []

@@ -84,7 +84,8 @@ Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/Rev
 follow `docs/execution-decisions.md` (E1–E12): `SwiftTestingStreamReader` reads the event stream at
 the pinned versions 6.3 / 6.4 only (SW-2; no underscored field is decoded), one segment per test
 process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3). Failure
-sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`.
+sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`; a
+`#fileID`-spelled path names its test file through `FileIDIndex` (E90).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
 a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures.
 
@@ -92,16 +93,20 @@ a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures.
 production revision written by `GitRepository.export` (never the checkout). Each hosts its pure arm, then
 its hybrid: `OverlayPlan`/`HybridOverlay` swap the other revision's test and test-support roots in (SW-8),
 `ManifestDrift` gates targets whose declarations differ (static, SW-9; an unchanged non-static manifest
-that reads no files gates per target on the convention layout, E86), and `SwiftWorkspace.repair` empties
+that reads no files gates per target on the convention layout, E86; one notion of static, E91), and `SwiftWorkspace.repair` empties
 files that do not compile (whole build, then `--target T` rounds; `SwiftBuildLogParser`, `DNCContextFinder`,
 EX-4). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invocation (a hybrid only its
-selection, which the pure partner reruns, EX-2/EX-6), with EX-9 reruns by whole runner ID; `MatrixBuilder`
+selection, which the pure partner reruns, EX-2/EX-6; a skipped hybrid runs and swaps nothing and
+`HybridSelectionDisclosure` says so, E92), with EX-9 reruns by whole runner ID; `MatrixBuilder`
 (RevidCore) applies FI-10 pairs per class and EX-5 repeat requests; `MatrixRenderer` prints it, headline
 first. Every command runs under `SupervisedProcess`: its own session (`ProcessSession` kills descendants in
-other process groups and orphans), an activity watchdog, and `CleanupRegistry` for SIGINT/SIGTERM. Test
+other process groups and orphans), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
+`SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and
 UserDefaults; E15). Report paths under the run's scratch directory read `<run>` and SwiftPM's
-`/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89); `PackagePaths` applies it before a log is bounded.
+`/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89), the machine's temporary-directory root `<tmp>`
+(`TemporaryRoot`, E93); `PackagePaths` applies it before a log is bounded. A failed build's log is on its arm
+(`build_log`), not in its DNC(target) cells (E93).
 A production revision with no committed `Package.resolved` resolves under EX-10's cutoff in its workspace
 (`CutoffResolution`, E81) before the first build, so its hybrid inherits the pins (SW-9).
 Build-log captures for the parser tests are in `Probes/HybridProbe/Captures/swift-6.4/`.
@@ -122,7 +127,7 @@ runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRe
 `FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and
 `HunkViewRenderer` (E51); TQ-6's `LeadOrder` (E52) lives in `FindingsReport.lead` and decides whether
 the table or the hunk view prints first. `--format json` writes `PRReportDocument` (E53, RP-5): a
-snake_case wire model with `schema_version`, separate from the internal Codable types. Its schema is
+snake_case wire model with `schema_version` (1.3: E93's `build_log`, E94's `timing`), separate from the internal Codable types. Its schema is
 built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked
 in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files
 regenerated. `docs/conformance/ledger-pr42-m1.json` is Appendix A's document (E55). `LedgerGoldenTests` holds Appendix A's
@@ -130,6 +135,17 @@ M1-variant golden. `--format markdown` is `MarkdownComment` (RP-4, E56, `Reporti
 terminal's entries, hunk view and provenance lines. Anything a test, runner or repository supplies goes through
 `MarkdownText.code` / `htmlCode` / `fenced`, never `prose` (NFR-14; the hostile-input test enforces it).
 Appendix A's comment and terminal report are golden too (`ledger-pr42-m1.md`, `.txt`).
+
+Timing (NFR-1, NFR-15, SM-8, E94): `RunClock` (RevidCore/Timing, `MatrixRequest.clock`; tests inject a ticking
+one) times every `swift build` (`SwiftWorkspace.buildTime`), every `swift test` by channel and activity
+(`SwiftArmRunner.timing`, `TestProcessTiming`) and the pipeline's phases; `ArmContext.book` files each under the arm
+whose tree it served (`ArmTiming`: export, resolution, swap, build + repair rounds, rebuild, tests, selection tests,
+reruns, repeats). `RunTiming` lives only in `MatrixReport.timing`, never in arms, rows or keys; `TimingRenderer`
+prints it last (text after the warnings, the comment in a final `<details>`), the JSON as top-level `timing`
+(absent when unmeasured, so goldens never carry it). Head build+test is R11's resolution + build + own tests.
+A test comparing two runs compares everything but the block (`TimingStrip` in the tests) and says so.
+`RunClock` also reads `SuspendingClock` (`awake`); a run whose two clocks differ by more than 1 s records
+`RunTiming.suspendedSeconds` (the "asleep" line, JSON `suspended_seconds`, E95).
 
 Configuration (CF-1–CF-3, E57–E61) lives in `Sources/RevidCore/Config/`: `ConfigLoader` reads the **base**
 commit's `.revid.yml` (or `--config`'s file), `RevidConfig.parse` (Yams node tree, every error with its line)

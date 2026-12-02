@@ -187,8 +187,10 @@ public struct MatrixBuilder: Sendable {
             return ArmCell(arm: arm, cell: CellResult(outcome: .notMeaningful))
 
         case .buildFailed:
+            // NO-2, E93: a DNC cell's evidence is the build's diagnostics; the arm's bounded build log
+            // is stated once, on the arm (RP-5's `build_log`), not copied into every row.
             let cell = Self.reading(for: key, in: result.tests)?.cell
-                ?? CellResult(outcome: .dncTarget, issues: result.buildDiagnostics, log: result.buildLog)
+                ?? CellResult(outcome: .dncTarget, issues: result.buildDiagnostics)
             return ArmCell(arm: arm, cell: cell)
 
         case .ran:

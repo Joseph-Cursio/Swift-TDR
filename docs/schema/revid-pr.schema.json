@@ -19,6 +19,9 @@
           },
           "type" : "array"
         },
+        "build_log" : {
+          "type" : "string"
+        },
         "channels" : {
           "items" : {
             "type" : "string"
@@ -112,7 +115,7 @@
         },
         "selection" : {
           "additionalProperties" : false,
-          "description" : "A hybrid's selection, rerun by its pure partner (EX-6).",
+          "description" : "A hybrid's own selection, or the selection a pure arm ran for its hybrid partner (EX-6); absent on a pure arm whose own test tree did not rebuild to rerun it, whose run: selection cells read INFRA (E92).",
           "properties" : {
             "hybrid" : {
               "enum" : [
@@ -188,7 +191,7 @@
     },
     "Cell" : {
       "additionalProperties" : false,
-      "description" : "One arm's cell for a row.",
+      "description" : "One arm's cell for a row. run: selection is a pure arm's cell for a row its hybrid partner ran (EX-6): the cell of its rerun of that selection, or, when its own test tree did not rebuild to rerun it, an INFRA cell saying so, and its arm entry then has no selection (E92).",
       "properties" : {
         "full_run" : {
           "$ref" : "#/$defs/FullRunCell"
@@ -2311,6 +2314,162 @@
       ],
       "type" : "object"
     },
+    "TimedArm" : {
+      "additionalProperties" : false,
+      "description" : "One arm's phases; each is booked to the arm whose test tree it served.",
+      "properties" : {
+        "arm" : {
+          "enum" : [
+            "R00",
+            "R01",
+            "R10",
+            "R11"
+          ],
+          "type" : "string"
+        },
+        "build" : {
+          "$ref" : "#/$defs/TimedPhase"
+        },
+        "export" : {
+          "$ref" : "#/$defs/TimedPhase"
+        },
+        "rebuild" : {
+          "$ref" : "#/$defs/TimedPhase"
+        },
+        "repair_rounds" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
+        "repeats" : {
+          "$ref" : "#/$defs/TimedPhase"
+        },
+        "reruns" : {
+          "$ref" : "#/$defs/TimedPhase"
+        },
+        "resolution" : {
+          "$ref" : "#/$defs/TimedPhase"
+        },
+        "seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "selection_tests" : {
+          "items" : {
+            "$ref" : "#/$defs/TimedChannel"
+          },
+          "type" : "array"
+        },
+        "swap" : {
+          "$ref" : "#/$defs/TimedPhase"
+        },
+        "tests" : {
+          "items" : {
+            "$ref" : "#/$defs/TimedChannel"
+          },
+          "type" : "array"
+        }
+      },
+      "required" : [
+        "arm",
+        "build",
+        "export",
+        "rebuild",
+        "repair_rounds",
+        "repeats",
+        "reruns",
+        "resolution",
+        "seconds",
+        "selection_tests",
+        "swap",
+        "tests"
+      ],
+      "type" : "object"
+    },
+    "TimedChannel" : {
+      "additionalProperties" : false,
+      "description" : "One channel's test invocations.",
+      "properties" : {
+        "channel" : {
+          "type" : "string"
+        },
+        "seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "times" : {
+          "minimum" : 0,
+          "type" : "integer"
+        }
+      },
+      "required" : [
+        "channel",
+        "seconds",
+        "times"
+      ],
+      "type" : "object"
+    },
+    "TimedPhase" : {
+      "additionalProperties" : false,
+      "description" : "A phase's wall seconds and how many times it ran.",
+      "properties" : {
+        "seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "times" : {
+          "minimum" : 0,
+          "type" : "integer"
+        }
+      },
+      "required" : [
+        "seconds",
+        "times"
+      ],
+      "type" : "object"
+    },
+    "Timing" : {
+      "additionalProperties" : false,
+      "description" : "NFR-1, NFR-15, SM-8: wall seconds from a monotonic clock, kept apart from the byte-identical report; absent when nothing was measured. suspended_seconds (E95): the time the machine slept inside the total, present only when the run slept.",
+      "properties" : {
+        "arms" : {
+          "items" : {
+            "$ref" : "#/$defs/TimedArm"
+          },
+          "type" : "array"
+        },
+        "classification_seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "findings_seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "head_build_test_seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "multiplier" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "suspended_seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        },
+        "total_seconds" : {
+          "minimum" : 0,
+          "type" : "number"
+        }
+      },
+      "required" : [
+        "arms",
+        "classification_seconds",
+        "findings_seconds",
+        "total_seconds"
+      ],
+      "type" : "object"
+    },
     "Verdict" : {
       "additionalProperties" : false,
       "description" : "The findings engine's verdict on a row (FI-1, FI-10).",
@@ -2452,7 +2611,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.2",
+  "$id" : "urn:revid:schema:pr-report:1.3",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2498,12 +2657,15 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.2"
+        "1.3"
       ],
       "type" : "string"
     },
     "test_quality" : {
       "$ref" : "#/$defs/TestQuality"
+    },
+    "timing" : {
+      "$ref" : "#/$defs/Timing"
     }
   },
   "required" : [

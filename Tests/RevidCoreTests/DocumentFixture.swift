@@ -24,6 +24,7 @@ enum DocumentFixture {
             tests: [TestRunResult(key: key, runnerID: "LibTests.S/t()", file: nil, cell: CellResult(outcome: .pass))],
             channels: ["swift-testing-stream", "xunit"],
             fingerprint: fingerprint,
+            buildLog: arm == .r10 ? "Package.swift:5:8: error: 'f' is unavailable" : nil,
             buildDiagnostics: [issue], isolatedReruns: 1, unreproducedCrash: arm == .r11, warnings: ["a warning"],
             selection: arm.isHybrid ? nil : SelectionSummary(hybrid: .r01, keys: [key], isFull: false),
             repair: RepairReport(
@@ -107,13 +108,20 @@ enum DocumentFixture {
     }
 
     /// Every report the document tests validate: the golden, the kitchen sink, a report without
-    /// findings, and each FI-9 variant.
+    /// findings, two timed reports (E94) and each FI-9 variant.
     static func all() throws -> [(name: String, report: MatrixReport)] {
         var plain = try report()
         plain.findings = nil
         plain.linkage = nil
         var reports: [(name: String, report: MatrixReport)] = [
             ("ledger-pr42", try LedgerGoldenTests.report()), ("kitchen sink", try report()), ("no findings", plain),
+            // E94: the timing block, with and without a head build+test.
+            ("timed", TimingFixture.timed(try report())),
+            // E95: the second slept.
+            ("timed, head not built", TimingFixture.timed(plain, RunTiming(
+                totalSeconds: 9, classificationSeconds: 1, findingsSeconds: 0, arms: [ArmTiming(arm: .r00)],
+                headBuildTestSeconds: nil, suspendedSeconds: 4
+            ))),
         ]
         for variant in FindingsDenyListTests.variants {
             reports.append((variant.name, try ReportFixture.report(variant.rows, context: variant.context)))

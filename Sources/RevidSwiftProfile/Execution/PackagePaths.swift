@@ -6,11 +6,15 @@ struct PackagePaths: Sendable {
     /// The package root as the runner spells it, without a trailing slash; `nil` keeps paths.
     var root: String?
     /// NFR-1, E89: the run's scratch scrub, applied by ``scrub(_:)`` after the root, so a log is
-    /// scrubbed before it is bounded (NO-2). `nil` still rewrites SwiftPM's temporary directories.
+    /// scrubbed before it is bounded (NO-2). `nil` still rewrites SwiftPM's temporary directories
+    /// and the temporary-directory root (E93).
     var run: RunPathScrubber?
+    /// E93: the temporary-directory root scrubbed when ``run`` is `nil` (the run's own otherwise).
+    var temporaryRoot: TemporaryRoot
 
-    init(root: String?, run: RunPathScrubber? = nil) {
+    init(root: String?, run: RunPathScrubber? = nil, temporaryRoot: TemporaryRoot = .process) {
         self.run = run
+        self.temporaryRoot = run?.temporaryRoot ?? temporaryRoot
         var trimmed = root
         while let value = trimmed, value.count > 1, value.hasSuffix("/") {
             trimmed = String(value.dropLast())
@@ -30,9 +34,9 @@ struct PackagePaths: Sendable {
     }
 
     /// `text` with every `<root>/` removed, so a crash line or log names package paths
-    /// relative to the root (E10); then the run's scratch directory and SwiftPM's temporary
-    /// directories are scrubbed (``run``, E89), so ``CellResult/boundedLog(_:)`` never cuts
-    /// inside a per-run path.
+    /// relative to the root (E10); then the run's scratch directory, the temporary-directory root
+    /// and SwiftPM's temporary directories are scrubbed (``run``, E89, E93), so
+    /// ``CellResult/boundedLog(_:)`` never cuts inside a per-run or per-machine path.
     func scrub(_ text: String) -> String {
         var scrubbed = text
         if let root {
@@ -40,7 +44,8 @@ struct PackagePaths: Sendable {
                 scrubbed = scrubbed.replacingOccurrences(of: spelling + "/", with: "")
             }
         }
-        return run.map { $0.scrub(scrubbed) } ?? RunPathScrubber.temporaryDirectories(in: scrubbed)
+        return run.map { $0.scrub(scrubbed) }
+            ?? RunPathScrubber.machinePaths(in: scrubbed, temporaryRoot: temporaryRoot)
     }
 
     /// macOS reports `/tmp` and `/var` under `/private`; accept either spelling.

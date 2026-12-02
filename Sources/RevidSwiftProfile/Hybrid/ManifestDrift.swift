@@ -7,6 +7,11 @@
 /// one revision only is still `target-missing`, and a gated declared support target gates every
 /// convention test target. A manifest that reads files (``FileReadFinder``) may declare targets
 /// from the swapped tree, so every hybrid cell is gated even then.
+///
+/// E91: "static" is one notion, ``ManifestDigest/isStatic``, the layout's: when both revisions'
+/// targets were read, they are compared per target (SW-9) whatever the manifest reads from the
+/// environment, and a manifest that reads files is not comparable whether its targets were read
+/// or not.
 struct ManifestDrift: Hashable, Sendable {
     /// Reasons every hybrid cell is HARNESS-INCOMPATIBLE (package-level differences, or a
     /// manifest whose targets cannot be compared), sorted. Empty when none.
@@ -22,8 +27,8 @@ struct ManifestDrift: Hashable, Sendable {
 
     /// E86: the reason when a manifest that is not static changed.
     static let changedDynamic = "the manifest is not static (D19) and changed, so its declarations cannot be compared"
-    /// E86: the reason when an unchanged manifest reads files.
-    static let readsFiles = "the manifest reads files, so its targets may follow the swapped tree (D19)"
+    /// E86, E91: the reason when a manifest reads files (unchanged, or with its targets read).
+    static let readsFiles = "the manifest reads files, so its declarations may follow the swapped tree (D19)"
 
     init(base: SwiftPackageSide, head: SwiftPackageSide) {
         packageLevel = []
@@ -44,6 +49,11 @@ struct ManifestDrift: Hashable, Sendable {
             }
             unreadButUnchanged = true
             gated = Self.targetGates(old: old, new: new, base: PackageTargets(base), head: PackageTargets(head))
+            return
+        }
+        // E91: the targets were read, but what the manifest declares may still follow the tree.
+        guard !old.readsFiles, !new.readsFiles else {
+            setPackageLevel([Self.readsFiles], difference: false)
             return
         }
         var reasons: [String] = []

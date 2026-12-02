@@ -7,7 +7,9 @@ import Testing
 /// where they are real path components, and before a log is bounded (NO-2).
 @Suite("Run path scrub: SwiftPM temporary directories and bounded logs (NFR-1, E89)")
 struct RunPathScrubberTests {
-    private static let scrubber = RunPathScrubber(scratch: "/var/T/revid-arms/ABC")
+    /// No temporary-directory root (E93), so the expectations do not depend on the machine's `TMPDIR`.
+    private static let noRoot = TemporaryRoot(paths: [])
+    private static let scrubber = RunPathScrubber(scratch: "/var/T/revid-arms/ABC", temporaryRoot: noRoot)
 
     @Test("E89: a file, a type or a member named TemporaryDirectory keeps its spelling", arguments: [
         "Tests/FooTests/Support/TemporaryDirectory.swift:20: error: XCTAssertTrue failed",
@@ -30,7 +32,7 @@ struct RunPathScrubberTests {
     ])
     func temporaryDirectories(text: String, expected: String) {
         #expect(Self.scrubber.scrub(text) == expected)
-        #expect(PackagePaths(root: "/w").scrub(text) == expected)
+        #expect(PackagePaths(root: "/w", temporaryRoot: Self.noRoot).scrub(text) == expected)
     }
 
     /// A failed manifest build's log, as `SwiftWorkspace` bounds it, for a run whose scratch is

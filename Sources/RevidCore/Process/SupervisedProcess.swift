@@ -19,15 +19,21 @@ import Glibc
 /// killed as they appear; a command that has not exited after a grace period is killed with
 /// its whole session. Processes orphaned in the session (a test's background child) are
 /// killed as they are found, and whatever is left when the command exits is killed (NFR-7).
+///
+/// Every deadline is read from a ``SupervisionClock`` that stops while the machine sleeps (E95):
+/// the processes are frozen with it, so a sleep is not inactivity.
 public enum SupervisedProcess {
-    /// How long a command may take to exit after its descendants were killed.
+    /// How long a command may take to exit after its descendants were killed (on the supervision
+    /// clock, E95).
     static let gracePeriod = 30.0
     static let pollInterval = 0.2
     /// How often the session's processes are listed.
     static let scanInterval = 1.0
 
-    /// Runs `request` to completion and reports how it ended.
-    public static func run(_ request: ProcessRequest) throws -> ProcessOutcome {
+    /// Runs `request` to completion and reports how it ended. Inactivity, the grace period and the
+    /// scan interval are measured on `clock`, which by default stops while the machine sleeps
+    /// (SW-20, E95): a command frozen with the machine is not killed as stalled when it wakes.
+    public static func run(_ request: ProcessRequest, clock: SupervisionClock = .awake) throws -> ProcessOutcome {
         let pid = try CleanupRegistry.shared.spawn { try spawn(request) }
         let session = ProcessSession(leader: pid)
         defer {
@@ -35,37 +41,33 @@ public enum SupervisedProcess {
             CleanupRegistry.shared.unregister(session: pid)
         }
         var watch = ActivityWatch(paths: [request.logPath] + request.activityPaths)
-        var lastActivity = Date()
-        var lastScan = Date.distantPast
+        var watchdog = Watchdog(
+            timeout: request.inactivityTimeout, gracePeriod: gracePeriod, scanInterval: scanInterval, start: clock.now()
+        )
         var members: Set<pid_t> = []
-        var killedAt: Date?
         while true {
             if let termination = reap(pid) {
-                return ProcessOutcome(termination: termination, timedOut: killedAt != nil, logPath: request.logPath)
+                return ProcessOutcome(termination: termination, timedOut: watchdog.fired, logPath: request.logPath)
             }
-            let now = Date()
+            let now = clock.now()
             if watch.changed() {
-                lastActivity = now
+                watchdog.activity(at: now)
             }
-            if now.timeIntervalSince(lastScan) >= scanInterval {
-                lastScan = now
+            if watchdog.scanDue(at: now) {
                 session.killOrphans()
                 let current = Set(session.members().map(\.pid))
                 if current != members {
                     members = current
-                    lastActivity = now
+                    watchdog.activity(at: now)
                 }
-                if killedAt != nil {
+                if watchdog.fired {
                     session.killMembers(sparingLeader: true)
                 }
             }
-            if let killedAt {
-                if now.timeIntervalSince(killedAt) > gracePeriod {
-                    session.killMembers(sparingLeader: false)
-                }
-            } else if let timeout = request.inactivityTimeout, now.timeIntervalSince(lastActivity) > timeout {
-                killedAt = now
-                session.killMembers(sparingLeader: true)
+            switch watchdog.action(at: now) {
+            case .wait: break
+            case .killDescendants: session.killMembers(sparingLeader: true)
+            case .killSession: session.killMembers(sparingLeader: false)
             }
             Thread.sleep(forTimeInterval: pollInterval)
         }

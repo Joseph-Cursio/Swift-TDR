@@ -23,9 +23,13 @@ public struct SwiftRevisionAnalysis: Sendable {
             self.partitions = partitions
         }
 
-        /// NO-3: failure sites for this side's runs.
+        /// NO-3: failure sites for this side's runs; a `#fileID`-spelled issue path names a test
+        /// file through the side's own layout and paths (NO-2, E90).
         public var locator: FailureSiteLocator {
-            FailureSiteLocator(entries: snapshot.entries, sources: sources)
+            FailureSiteLocator(
+                entries: snapshot.entries, sources: sources,
+                fileIDs: FileIDIndex(paths: package.paths, layout: package.layout)
+            )
         }
     }
 

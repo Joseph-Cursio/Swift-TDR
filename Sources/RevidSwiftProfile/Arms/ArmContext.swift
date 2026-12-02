@@ -23,6 +23,9 @@ struct ArmContext {
     /// EX-10, SW-9: the resolution cutoff's outcome per production revision with no committed
     /// `Package.resolved`.
     var cutoffs: [Revision: CutoffOutcome] = [:]
+    /// NFR-15, SM-8 (E94): each arm's phases, booked as they run; read only into the report's
+    /// separate timing block (NFR-1).
+    var timing: [Arm: ArmTiming] = [:]
 
     init(
         scratch: String,
@@ -41,6 +44,38 @@ struct ArmContext {
     /// NFR-1, E89: the run's scratch scrub. Workspaces and runners apply it before a log is
     /// bounded; the pipeline applies it to every arm and row.
     var scrubber: RunPathScrubber { RunPathScrubber(scratch: scratch) }
+
+    /// E94: the request's monotonic clock.
+    var clock: RunClock { request.clock }
+
+    /// E94: changes `arm`'s timing.
+    mutating func book(_ arm: Arm, _ change: (inout ArmTiming) -> Void) {
+        var entry = timing[arm] ?? ArmTiming(arm: arm)
+        change(&entry)
+        timing[arm] = entry
+    }
+
+    /// E94: books the runner's test processes since it was last read to `arm`, as its own run or
+    /// (a pure arm rerunning its partner's selection, EX-6) as its selection runs.
+    mutating func bookTests(_ arm: Arm, runner: inout SwiftArmRunner, asSelection: Bool = false) {
+        let processes = runner.takeTiming()
+        book(arm) { $0.absorb(processes, asSelection: asSelection) }
+    }
+
+    /// EX-4: the first entry into `arm`'s test tree (``SwiftWorkspace/repair(_:)``), booked as its
+    /// build (E94): the wall seconds, the build processes and the repair rounds.
+    mutating func repair(_ arm: Arm, _ scope: RepairScope, workspace: inout SwiftWorkspace) -> WorkspaceState {
+        _ = workspace.takeBuildTime()
+        let start = clock.now()
+        let state = workspace.repair(scope)
+        let seconds = clock.elapsed(since: start)
+        let processes = workspace.takeBuildTime()
+        book(arm) { timing in
+            timing.build.add(seconds, times: processes.times)
+            timing.repairRounds += state.rounds.count
+        }
+        return state
+    }
 
     func commit(_ revision: Revision) -> String {
         revision == .base ? request.selection.base : request.selection.head

@@ -26,6 +26,7 @@ public enum MatrixRenderer {
         }
         lines += ["", "Provenance:"] + provenance(report)
         lines += report.warnings.map { "warning: \($0)" }
+        lines += timingLines(report)
         return lines.joined(separator: "\n") + "\n"
     }
 
@@ -48,7 +49,14 @@ public enum MatrixRenderer {
         lines += ["", "Provenance:"] + provenance(report)
         lines += FindingsProvenance.lines(findings, linkage: report.linkage).map { "  · \($0)" }
         lines += report.warnings.map { "warning: \($0)" }
+        lines += timingLines(report)
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// NFR-1 (E94): the timing block, after everything that is byte-identical across runs, behind a
+    /// blank line; nothing when the report carries no timing.
+    static func timingLines(_ report: MatrixReport) -> [String] {
+        report.timing.map { [""] + TimingRenderer.lines($0) } ?? []
     }
 
     /// RP-5: the report as the versioned JSON document (``PRReportDocument``, E53), keys sorted
@@ -220,8 +228,8 @@ public enum MatrixRenderer {
             }
             lines += overlay.gated.map { "    HARNESS-INCOMPATIBLE: \($0.name) (\($0.reason))" }
         }
-        if let selection = arm.selection, !arm.arm.isHybrid {
-            lines.append("    selection run for \(selection.hybrid.rawValue): \(selection.keys.count) test(s) (EX-6)")
+        if let line = selectionLine(arm) {
+            lines.append(line)
         }
         for round in arm.repair?.rounds ?? [] {
             let build = round.target.map { "\($0) alone" } ?? "whole build"
@@ -231,5 +239,21 @@ public enum MatrixRenderer {
         }
         lines += (arm.repair?.failedTargets ?? []).map { "    \($0.target): DNC(target) (\($0.reason))" }
         return lines
+    }
+
+    /// EX-6, E92: a pure arm's rerun of its hybrid partner's selection, read as the header's partner
+    /// clause reads it (``SelectionRerun``): a selection whose tree did not rebuild is not called run.
+    static func selectionLine(_ arm: ArmResult) -> String? {
+        switch SelectionRerun(arm) {
+        case .noSelection:
+            return nil
+
+        case .ran(let selection):
+            return "    selection run for \(selection.hybrid.rawValue): \(selection.keys.count) test(s) (EX-6)"
+
+        case .notRebuilt(let selection):
+            return "    no selection run for \(selection.hybrid.rawValue): \(arm.arm.rawValue) did not rebuild with "
+                + "its own test tree written back, so its \(selection.keys.count) selection test(s) read INFRA (EX-6)"
+        }
     }
 }

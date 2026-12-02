@@ -92,15 +92,15 @@ public struct XCTestResultReader: Sendable {
         let unmatched = issues.filter { Self.isUnmatchedExpectedFailure($0.fullText) }
         let red = issues.filter { !Self.isUnmatchedExpectedFailure($0.fullText) }
         if red.isEmpty {
-            return CellResult(outcome: .xpass, issues: unmatched.map { evidence($0, site: nil) })
+            return CellResult(outcome: .xpass, issues: unmatched.map { evidence($0, key: key, site: nil) })
         }
         let hasUnexpected = (console.unexpected[id] ?? 0) > 0
         let isThrown = { (issue: ConsoleIndex.Issue) in Self.isThrown(issue.message, unexpected: hasUnexpected) }
         let thrown = red.filter(isThrown)
         let failures = red.filter { !isThrown($0) }
         let failureEvidence = failures.map { issue in
-            let site = locator?.site(of: location(issue), test: key, file: testFile(key, issue: issue))
-            return evidence(issue, site: site ?? .outside)
+            let site = locator?.site(of: location(issue, key: key), test: key, file: testFile(key, issue: issue))
+            return evidence(issue, key: key, site: site ?? .outside)
         }
         let sites = failureEvidence.compactMap(\.site)
         // E3 as amended by E43: FAIL(setup), FAIL@A, ERROR, FAIL(outside).
@@ -113,7 +113,7 @@ public struct XCTestResultReader: Sendable {
         } else {
             .fail(site: .outside)
         }
-        return CellResult(outcome: outcome, issues: failureEvidence + thrown.map { evidence($0, site: nil) })
+        return CellResult(outcome: outcome, issues: failureEvidence + thrown.map { evidence($0, key: key, site: nil) })
     }
 
     /// E9: a failure the console did not explain reads FAIL(outside) with xUnit's message.
@@ -132,9 +132,9 @@ public struct XCTestResultReader: Sendable {
     }
 
     /// XCTest's console names no declaring file; a failure in the test body is in it, so the
-    /// failure's own file is tried as the test's file.
+    /// failure's own file is tried as the test's file (a `#fileID` spelling resolved, E90).
     private func testFile(_ key: TestKey, issue: ConsoleIndex.Issue) -> String? {
-        guard let path = location(issue)?.path, let locator, locator.knows(key, file: path) else {
+        guard let path = location(issue, key: key)?.path, let locator, locator.knows(key, file: path) else {
             return nil
         }
         return path
@@ -159,15 +159,23 @@ public struct XCTestResultReader: Sendable {
         return unexpected && !message.hasPrefix("XCT") && !message.hasPrefix("failed")
     }
 
-    private func location(_ issue: ConsoleIndex.Issue) -> IssueLocation? {
-        paths.relative(issue.path).map { IssueLocation(path: $0, line: issue.line) }
+    /// NO-2: an issue's location relative to the package root; a `#fileID`-spelled path
+    /// (`file: StaticString = #file` in Swift 6 mode) names the test file of `key`'s module
+    /// it identifies, when the locator knows one (E90).
+    private func location(_ issue: ConsoleIndex.Issue, key: TestKey) -> IssueLocation? {
+        paths.relative(issue.path).map { path in
+            let location = IssueLocation(path: path, line: issue.line)
+            return locator?.resolved(location, test: key) ?? location
+        }
     }
 
-    private func evidence(_ issue: ConsoleIndex.Issue, site: FailureSite?) -> IssueEvidence {
+    private func evidence(_ issue: ConsoleIndex.Issue, key: TestKey, site: FailureSite?) -> IssueEvidence {
         var details = issue.continuation
         while details.last?.isEmpty == true {
             details.removeLast()
         }
-        return IssueEvidence(location: location(issue), message: issue.message, details: details, site: site)
+        return IssueEvidence(
+            location: location(issue, key: key), message: issue.message, details: details, site: site
+        )
     }
 }

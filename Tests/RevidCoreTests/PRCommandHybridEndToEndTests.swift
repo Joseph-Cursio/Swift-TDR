@@ -108,8 +108,11 @@ struct PRCommandHybridEndToEndTests {
         #expect(run.stdout.contains("R11 ran the same selection"))
         // EX-2: the manifest change makes every row Support-affected, New or Dropped, so the
         // hybrids run the rows meaningful in them less the preassigned ones: R01 skips the two
-        // DNC rows and extra() (6 − 3), R10 skips the two New rows (7 − 2).
-        #expect(run.stdout.contains("R01 ran 3 test(s), the rows meaningful in it (EX-2)"))
+        // DNC rows and extra() (6 − 3), and says so (E92); the two New rows are not meaningful
+        // in R10, which runs the other 5.
+        #expect(run.stdout.contains("R01 ran 3 of the 6 row(s) meaningful in it (EX-2); the other 3 were not run: "
+            + "2 read DNC after repair (EX-4) and 1 read HARNESS-INCOMPATIBLE from a gated target (SW-9); "
+            + "R11 ran the same selection"))
         #expect(run.stdout.contains("R10 ran 5 test(s), the rows meaningful in it (EX-2)"))
         #expect(!run.stdout.contains("revid-arms/"))
     }
@@ -132,8 +135,9 @@ struct PRCommandHybridEndToEndTests {
             $0.hasPrefix("indeterminate CalcTests/halvesOddUp() +3 more new — DNC(target) — PASS ×4 R01 DNC(target)")
         })
         #expect(run.stdout.contains("R01 DNC(target): test target CalcTests not loaded: round limit (1) (EX-4)"))
-        // EX-2: only CalcXCTests' row is left for R01 to run.
-        #expect(run.stdout.contains("R01 ran 1 test(s), the rows meaningful in it (EX-2)"))
+        // EX-2: only CalcXCTests' row is left for R01 to run; E92 counts the rest.
+        #expect(run.stdout.contains("R01 ran 1 of the "))
+        #expect(!run.stdout.contains("R01 ran 1 test(s), the rows meaningful in it (EX-2)"))
     }
 
     /// The head of the shared-helper scenario: the helper uses a new API, a new test target
@@ -201,6 +205,9 @@ struct PRCommandHybridEndToEndTests {
         #expect(run.status == ExitStatus.completed.rawValue)
         #expect(run.stdout.contains("Package.swift is not static"))
         #expect(run.stdout.contains("the manifest is not static but is the same at both revisions"))
+        // E92: no row is meaningful in R10 (production change, one New test), so only R01 swapped.
+        #expect(run.stdout.contains("; R01 swaps the test roots found by SwiftPM convention"))
+        #expect(run.stdout.contains("· R10 was skipped: "))
         #expect(!run.stdout.contains("package-level manifest difference"))
         #expect(Self.rows(run.stdout).contains {
             $0.hasPrefix("expected CalcTests/halvesOddUp() (repeated) new — FAIL@A — PASS N1 Demonstrates change")
@@ -226,5 +233,11 @@ struct PRCommandHybridEndToEndTests {
         ))
         #expect(!run.stdout.contains("swapped in: "))
         #expect(!run.stdout.contains("repair round"))
+        // E92: the provenance reads both hybrids as skipped, with no selection rerun.
+        #expect(run.stdout.contains("· R01 was skipped: no row is meaningful in it, so its test tree was not "
+            + "swapped in, no test ran in it and R11 ran no selection for it (EX-2, EX-6)"))
+        #expect(run.stdout.contains("· R10 was skipped: "))
+        #expect(!run.stdout.contains("ran the same selection"))
+        #expect(!run.stdout.contains("selection run for"))
     }
 }

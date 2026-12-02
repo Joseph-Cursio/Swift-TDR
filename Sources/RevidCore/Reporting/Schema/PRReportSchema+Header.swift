@@ -1,4 +1,9 @@
 extension PRReportSchema {
+    /// EX-6, E92: an arm's `selection`, absent on a pure arm whose own tree did not rebuild.
+    static let armSelectionDescription = "A hybrid's own selection, or the selection a pure arm ran for its "
+        + "hybrid partner (EX-6); absent on a pure arm whose own test tree did not rebuild to rerun it, whose "
+        + "run: selection cells read INFRA (E92)."
+
     /// RP-1's header: versions, commits, tier, arms, repetition, controls, rules, linkage.
     static var header: [String: JSONValue] {
         let strings = Schema.array(Schema.string)
@@ -29,7 +34,9 @@ extension PRReportSchema {
                 "unreproduced_crash": .required(Schema.boolean),
                 "warnings": .required(strings),
                 "build_diagnostics": .required(Schema.array(Schema.ref("Issue"))),
-                "selection": .optional(Schema.object("A hybrid's selection, rerun by its pure partner (EX-6).", [
+                // NO-2, E93: a failed build's bounded log, once per arm, not in its DNC(target) cells.
+                "build_log": .optional(Schema.string),
+                "selection": .optional(Schema.object(Self.armSelectionDescription, [
                     "hybrid": .required(Schema.cases(Arm.self)),
                     "keys": .required(Schema.array(Schema.ref("TestKey"))),
                     "is_full": .required(Schema.boolean),

@@ -4,7 +4,9 @@ public extension PRReportDocument {
         public var outcome: Outcome
         /// `FAIL@A`, `DNC(unit)`, `FLAKY(2/3)`: the outcome's §6.5 label.
         public var label: String
-        /// EX-6: `full`, or `selection` for a hybrid cell run on its selection only.
+        /// EX-6: `full`, or `selection` for a pure arm's cell for a row its hybrid partner ran; that cell
+        /// is the swap-back INFRA when the arm's own tree did not rebuild, and its arm entry then has no
+        /// `selection` (E92).
         public var run: CellRun
         public var provenance: Provenance
         public var issues: [IssueEvidence]

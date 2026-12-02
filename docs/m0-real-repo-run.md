@@ -1,8 +1,8 @@
 # M0 real-repository run
 
 What `revid pr` did on 20 merged PRs of ten public SwiftPM packages, what that cost, which revid
-defects it exposed (fixed as E84–E89 in `docs/execution-decisions.md`, or left open), and what the
-M0 probes measured for the **[U]** items of §12 that the §16 M0 row lists.
+defects it exposed (fixed as E84–E89 in `docs/execution-decisions.md`, then E90–E94 after the v2
+reruns and E95 after the v3 reruns, or left open), and what the M0 probes measured for the **[U]** items of §12 that the §16 M0 row lists.
 
 This is **not** the M0 corpus. The PRs were picked by hand, two per package, on one machine and one
 toolchain. No figure below is a corpus figure for VA-7, SM-13 or NFR-15; each is a single
@@ -16,9 +16,10 @@ observation, given so the corpus study knows what to expect and what to record.
 | Toolchain | Apple Swift 6.4 (swiftlang-6.4.0.34.1, clang-2100.3.34.1), swift-driver 1.168.6 |
 | revid v1 | Release build before the fixes (`--version` 0.1.0-dev), schema 1.2 |
 | revid v2 | Release build of the working tree with E84–E89 as first written, before the review amendments (`--version` 0.1.0-dev), schema 1.2 |
+| revid v3 | Release build of the working tree with E84–E89 as amended and E90–E94 (`--version` 0.1.0-dev), schema 1.3, with the timing block (E94); five PRs rerun (see "v3 reruns") |
 | Command | `revid pr --package-path <clone> --base <first parent> --head <merge commit> --format json`, Tier 2, no `.revid.yml` in any package, profile defaults |
 | Resolution | Packages with no `Package.resolved` resolved under EX-10's cutoff, set to the run date (2026-12-01), not the PR's merge date |
-| Timing | Wall seconds from the driver script (`date +%s` around the command); `/usr/bin/time` for a few runs. The JSON has no per-arm timings |
+| Timing | Wall seconds from the driver script (`date +%s` around the command); `/usr/bin/time` for a few runs. The v1 and v2 JSON has no per-arm timings; v3's has E94's `timing` block |
 
 **How the PRs were chosen.** For each package, the 40 most recent merged PRs were listed and two
 were picked by hand: where one existed, a PR that adds or changes tests next to a production fix,
@@ -131,10 +132,10 @@ on new or modified tests (v2, or v1 where all four arms ran), 33 tests:
 | Discriminating: N1, M3, M5 | 12 | N1: 961 (2), 451 (1), 522 (2), 248 (1); M3: 170 (5); M5: 412 (1) |
 | Pass on both: N3 | 7 | 961 (6), 451 (1) |
 | N2, new API that does not compile on old code | 12 | 224 |
-| N1i, fails on old code for an incidental reason | 1 | 451 (a revid defect: should be N1, see open defects) |
+| N1i, fails on old code for an incidental reason | 1 | 451 (a revid defect, fixed by E90: v3 reads N1) |
 | M4, loosened to pass | 1 | 170 |
 
-12 of 33 (36%) discriminate; 13 of 33 once the 451 defect is fixed. The 7 new tests of http-types
+12 of 33 (36%) discriminate; 13 of 33 (39%) with E90, as the v3 rerun of 451 reads. The 7 new tests of http-types
 155 and service-lifecycle 250 were not measured by revid (v1 gated their hybrids and they were not
 rerun); a manual R01 showed 1 of the 6 in 155 failing on old code and the 1 in 250 hanging there.
 VA-7 reads this share over bug-fix and behaviour-change PRs only, with PR types labelled blind; no
@@ -142,9 +143,10 @@ such labelling was done here.
 
 ## Cost
 
-The JSON records no per-arm build or test time, so the cost study (NFR-15: median and p90; NFR-20:
-header timing) cannot be read from reports. Every number below is either whole-run wall time or a
-separate probe.
+The v1 and v2 JSON records no per-arm build or test time, so the cost study (NFR-15: median and
+p90; NFR-20: header timing) cannot be read from those reports. Every number in this section is
+either whole-run wall time or a separate probe; E94's per-arm timings from the v3 reruns are under
+"v3 reruns".
 
 **Whole-run wall time.**
 
@@ -194,8 +196,9 @@ build + test was timed under revid's conditions. As a bound only, revid's Tier 2
 probe's cold build-only time was 5.7× (algorithms 224), 7.4× (swift-log 522), 7.6× (argument-parser
 961), 10.4× (numerics 352) and 14.1× (custom-dump 170). These ratios overstate the NFR-15 ratio,
 because the denominator has no test run and no dependency resolution and the numerator includes two
-exports, two resolutions and EX-5 repetitions. The corpus study needs per-arm timings in the report
-or a timed baseline next to each run.
+exports, two resolutions and EX-5 repetitions. The v3 reports carry E94's head build+test and
+multiplier (451 4.89×, 522 3.93×, 367 2.21×, 933 1.91×; see "v3 reruns"), single observations
+whose denominator has a fresh build directory but warm SwiftPM caches.
 
 **Repair rounds (SW-11).** 3 rounds in 80 v1 arm slots, each a single round: algorithms 224 R01
 (14 diagnostics, 1 file emptied, its 12 tests DNC(unit)) and case-paths 216 R00 and R11 (136
@@ -329,57 +332,154 @@ resolved every reference; `REVID_E2E=1 swift test --filter EndToEnd` passed (30 
 including the hybrid end-to-end tests `unchangedDynamicManifest` and `emptySelectionSkipsSwap`), and
 so did `REVID_E2E=1 swift test --filter UseCaseAcceptance` (UC-1 to UC-4).
 
+## Defects from the v2 reruns, fixed (E90–E94)
+
+The v2 reruns left five open items in this report; all five are fixed. The decisions are in
+`docs/execution-decisions.md` under "Open defects from the real-repository run".
+
+| Decision | Defect (v2) | PRs affected | After the fix (v3 rerun) |
+|---|---|---|---|
+| E90 (amends E8) | A `#fileID`-spelled XCTest issue path (`AsyncAlgorithmsTests/TestDebounce.swift`, from a helper's `file: StaticString = #file` in Swift 6 mode) was not matched to the test file, so a failure inside the test's own body read outside: N1i instead of N1 | 451 | `FileIDIndex` resolves `<module>/<File>.swift` to the package path when exactly one Swift file of the test's own target has that name; `test_upstreamFailureWithoutOutstandingDemand` reads FAIL@A at `Tests/AsyncAlgorithmsTests/TestDebounce.swift:69` and N1, and the headline discriminating 2 (v2: 1) |
+| E91 (amends E27, E86) | Two notions of "static": the drift gate also refused `FileManager`, `ProcessInfo` and `Context`, which the layout accepted, so the header said both "targets read from Package.swift" and "the manifest is not static", and any manifest change would have gated every hybrid cell | 451 (latent) | One notion (`ManifestReader` reads the targets); dependency statements that use nothing the manifest declares are left out of "code outside Package(...)"; 451's header has the "targets read" line only |
+| E92 (amends E86, E88) | A skipped or empty hybrid still got "R01 ran 0 test(s) … R11 ran the same selection" and, in 367, the E86 line said the hybrids swap the convention roots when neither swapped | 933, 367, 496, 522's R10; algorithms 224's all-DNC selection | "R01 was skipped: no row is meaningful in it, so its test tree was not swapped in, no test ran in it and R11 ran no selection for it (EX-2, EX-6)"; no `selection` on either arm of a skipped pair; the E86 line names only hybrids that swapped (367 has none); the partner clause says when the partner did not run the selection |
+| E93 (amends E53, E89) | The DNC(target) log tail kept the machine's `$TMPDIR` root, and each of the 110 R11 cells carried its own copy of the build log | 166 | The temporary-directory root reads `<tmp>`; the build log is stated once, as R11's `build_log` (schema 1.3); no `/var/folders` in any v3 output; 831,055 bytes with the timing block (v2: 1,082,261) |
+| E94 | No per-arm build or test timings (the old gap 8), so NFR-15 and SM-8 could not be read from runs | all | A separate timing block (text, comment, JSON `timing`): per arm, export, resolution, swaps, first build with repair rounds, re-entry builds, test runs per channel, selection runs, EX-9 reruns and EX-5 repeats; classification, findings, total, R11's head build+test and the multiplier. NFR-20 still has nothing to time (no static provider) |
+
+## v3 reruns (E90–E94)
+
+`revid-v3` (release build of the working tree) reran five PRs with the command above, JSON for each
+and text once for async-algorithms 451; custom-dump 166 ran twice. Every run exited 0.
+
+**The machine slept during some runs.** The lid was closed (`AppleClamshellState` Yes) and
+`pmset -g log` shows maintenance sleeps, two of them "Dark Wake Thermal Emergency". E94's clock
+(`ContinuousClock`) counts sleep, as E94 says, so a run that slept shows the sleep inside whichever
+phase was running. The figures below come only from runs with no sleep inside the timed part; the
+others are listed with the sleep they contain.
+
+| PR | Wall (s) | Sleep inside the run | Total (s) | Head build+test (s) | Multiplier | Headline (chg/disc/held/indet) |
+|---|---|---|---|---|---|---|
+| async-algorithms 451 (JSON) | 166 | none | 162.7 | 33.3 | 4.89× | 2/2/358/91 |
+| custom-dump 166 (JSON, 2nd run) | 29 | none | 26.8 | – (R11 build-failed) | – | 0/0/0/110 |
+| argument-parser 933 (JSON, rerun) | 92 | 9 s (thermal) | 88.8 | 46.6 | 1.91× | 0/0/541/0 |
+| swift-system 367 (JSON) | 42 | none | 40.2 | 18.2 | 2.21× | 0/0/78/15 |
+| swift-log 522 (JSON) | 51 | none | 49.5 | 12.6 | 3.93× | 2/2/172/0 |
+
+The headlines match v2 except 451, whose discriminating count rose from 1 to 2 (E90).
+
+**Per-arm timings** (seconds; "first build" counts the `swift build` processes, the `--show-bin-path`
+query included; no run needed a repair round or an EX-9 rerun):
+
+| PR | Arm | Total | Export | Resolution | Swap | First build | Own tests (Swift Testing / XCTest) | Selection run | Rebuild after swap | EX-5 repeats |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 451 | R00 | 51.4 | 0.3 | 5.2 | 0.3 | 18.2 (2) | 2.6 / 9.9 | 10.4 | 4.6 | – |
+| 451 | R01 | 31.4 | – | – | 0.8 (2) | 4.6 | – / 11.1 | – | 4.4 | 10.5 (4) |
+| 451 | R10 | 15.5 | – | – | 0.5 | 4.7 | – / 10.3 | – | – | – |
+| 451 | R11 | 59.0 | 0.3 | 2.5 | 0.3 | 18.1 (2) | 2.8 / 9.9 | 10.8 | 4.2 | 10.2 (4) |
+| 166 | R00 | 22.2 | 0.3 | – | – | 15.7 (2) | 2.8 / 3.3 | – | – | – |
+| 166 | R11 | 2.1 | 0.3 | – | – | 1.8 (2, failed) | – | – | – | – |
+| 933 | R00 | 36.7 | 0.3 | 0.9 | – | 24.3 (2) | 3.6 / 7.7 | – | – | – |
+| 933 | R11 | 46.9 | 0.3 | 0.9 | – | 34.0 (2) | 3.6 / 8.1 | – | – | – |
+| 367 | R00 | 18.9 | 0.3 | 0.9 | – | 12.3 (2) | 2.1 / 3.3 | – | – | – |
+| 367 | R11 | 18.5 | 0.3 | 0.9 | – | 11.8 (2) | 1.9 / 3.6 | – | – | – |
+| 522 | R00 | 13.6 | 0.3 | 0.9 | – | 10.2 (2) | 2.1 / – | – | – | – |
+| 522 | R01 | 12.0 | – | – | 0.5 | 3.8 | 1.7 / – | – | – | 6.1 (4) |
+| 522 | R11 | 20.5 | 0.3 | 0.9 | – | 9.5 (2) | 2.1 / – | 1.5 | – | 6.1 (4) |
+
+Hybrids that were skipped (166's R01 and R10 are HARNESS-INCOMPATIBLE; 933's and 367's both; 522's
+R10) book nothing. Classification took 0.5–1.2 s and findings 1.6–2.9 s per run.
+
+Single observations from these runs, not corpus figures:
+
+- **Plausibility against wall time.** In each run without sleep, the arms plus classification and
+  findings come within 1.5 s of the block's total, and the total within 1.5–3.3 s of the driver's
+  wall time (`date +%s`, whole seconds); the rest is process start, workspace removal and rendering,
+  which E94 leaves out. 933's rerun holds its 9 s sleep inside the total, probably in R11's first
+  build (34.0 s against R00's 24.3 s). In the two
+  runs that slept inside the timed part the block absorbed the sleep: 451's text run (wall 741 s,
+  575 s of sleep) booked 532.6 s to R01's XCTest run against 11.1 s in the JSON run, and the first
+  933 run (wall 919 s, 723 s of sleep) gave a total of 915.7 s. In the first 166 run (wall 54 s) the
+  26 s sleep began about 26 s in, as the timed part ended, so its total read 27.1 s, against 26.8 s
+  for the second run.
+- **Multiplier (SM-8, NFR-15's ratio).** 4.89× (451) and 3.93× (522), where at least one hybrid ran a
+  selection and EX-5 repeated rows; 2.21× (367) and 1.91× (933), where E92 skipped both hybrids and
+  the run is R00 plus R11. "Head build+test" is R11's resolution, first build and own test run in a
+  fresh build directory with SwiftPM's shared caches warm from R00 (E94), so it is not a cold-cache
+  figure. On this reading 451 and 522 are above NFR-15's 3× and 933 and 367 below it.
+- **Where the time goes in 451.** The two first builds are 36.3 s of 162.7 s; each hybrid build cost
+  about 0.25× of a first build (4.6 and 4.7 s against 18.2 s), in line with the swap probe's
+  0.19–0.41; the three rebuilds after a swap back (EX-6 selection runs and EX-5 repeats) 13.1 s; the
+  six XCTest runs (one process per test under `--parallel`, the two selection runs included) about
+  10 s each, and the two EX-5 repeat sets 20.7 s. In 522 the hybrid build was 0.37× of R00's
+  first build.
+- **custom-dump 166 determinism.** The two JSON reports differ only inside `timing`: with it removed
+  (`jq -S 'del(.timing)'`) they are byte-identical (`cmp`). `timing` is the last top-level key. R11's
+  `build_log` reads `<tmp>/TemporaryDirectory.<tmp>/vfs.yaml`; no R11 cell carries a log.
+- **451's header** has "targets read from Package.swift without running it (D19)" and no E86 line;
+  "R01 ran 361 test(s) … R11 ran the same selection" and "R10 ran 358 test(s) … R00 ran the same
+  selection". The new tests read N1, N1 and N3 ("2 of 3 discriminate"), with the `#fileID` test's
+  issues at lines 69 and 72 of `Tests/AsyncAlgorithmsTests/TestDebounce.swift`.
+- **933 and 367** say "R01 was skipped …" and "R10 was skipped …", carry no `selection` on any arm and
+  no "selection run for" line; 367 has no E86 line. **522** says "R01 ran 2 test(s) … R11 ran the
+  same selection" and "R10 was skipped … R00 ran no selection for it".
+- **Sleep changed results, not only timings.** The first 933 run, with 723 s of sleep, read 458 held
+  and 83 indeterminate instead of 541 held: 82 R11 cells NOT-RUN and one FLAKY(1/3) "showed no
+  progress for 120 s while it ran alone", after 65 EX-9 rerun processes. A second 451 text run with
+  about 1,500 s of sleep (one thermal-emergency sleep of 1,027 s) booked 1,031.6 s to R00's rebuild
+  after the swap back, which failed, so R00's selection cells read INFRA and 449 rows indeterminate;
+  the disclosure said so correctly (E92's partner clause). Open items 2 and 3 below. Those reports
+  are kept outside the repository with the sleep log, and none of their figures is used above.
+
 ## Open defects and gaps
 
 Found in the v2 reruns, not fixed:
 
-1. **A `#fileID`-spelled XCTest issue path is not matched to the test file** (async-algorithms 451,
-   medium). `test_upstreamFailureWithoutOutstandingDemand` fails on old code inside its own body
-   (lines 69–73, "expected failure but got finish at tick 4"), but the issue path reads
-   `AsyncAlgorithmsTests/TestDebounce.swift` because the helper takes `file: StaticString = #file`,
-   which is `#fileID` in Swift 6 mode. `FailureSiteLocator` requires `location.path == file`, so the
-   site reads outside, the row N1i (note) instead of N1 (expected), and the headline discriminating 1
-   instead of 2. It is the only issue path across the ten v2 reports not rooted at `Tests/`,
-   `Sources/` or `Package`.
-2. **Two notions of "static" disagree** (451, medium, latent). `ManifestDigest.isStatic` also
-   requires the manifest to avoid `FileManager`, `ProcessInfo` and `Context`; `ManifestReader`
-   accepted async-algorithms' manifest, whose only dynamic code is the common
-   `if Context.environment["SWIFTCI_USE_LOCAL_DEPS"] == nil { … }`. The header then says both
-   "targets read from Package.swift without running it" and "the manifest is not static but is the
-   same at both revisions … test-support targets outside Tests/ stay at the production revision",
-   while the overlay did swap three `Sources/` support roots. If such a manifest changes, every
-   hybrid cell is gated although the targets were read and could be compared.
-3. **An empty hybrid selection still gets the EX-2/EX-6 sentence** "R01 ran 0 test(s) … R11 ran the
-   same selection, and those rows compare its selection cells" (933, 367, 496, 522's R10; low). In
-   367 the E86 line also says the hybrids swap the convention test roots when neither swapped.
-4. **A bug fix that corrects wrong assertions in helper methods reads S3** "Regression masked by a
+1. **A bug fix that corrects wrong assertions in helper methods reads S3** "Regression masked by a
    support change", most-suspicious (numerics 352; design). The cells are genuine (R01 and R10
    FAIL(outside)), but `testCosh<T>` / `testSinh<T>` are the assertion bodies of `testDouble` and
    `testFloat`. D9 makes them support items, so the rows are support-affected rather than
    modified-assertive (where M3 would apply). A rule-table or D9 question, not an engine defect.
-5. **The DNC(target) log tail keeps the `$TMPDIR` prefix** (custom-dump 166, low). E89 scrubs the
-   `TemporaryDirectory.<suffix>` component only; each of the 110 R11 cells still carries
-   `/var/folders/…/T/TemporaryDirectory.<tmp>/…`. Deterministic per machine, not across machines.
-   The JSON is 1.08 MB (v1 1.28 MB), about 2.7 KB of it per row from that one cell.
+
+Found in the v3 reruns (item 2 is fixed by E95, item 3 by E92):
+
+2. **The activity watchdog counted system sleep as no progress** (933's and 451's sleeping runs,
+   medium; fixed by E95). `SupervisedProcess` measured inactivity with `Date()`, so after a sleep longer
+   than the 120 s watchdog a test or build process that was frozen with the machine was stopped as
+   stalled: NOT-RUN and FLAKY cells, EX-9 reruns, or a failed rebuild that read INFRA. E95 reads every
+   supervision deadline (the inactivity timeout, the grace period, the scan interval) from
+   `SuspendingClock`, which stops while the machine sleeps, so a sleep no longer changes the rows; the
+   timing block stays on `ContinuousClock` and says how long the run slept. Not yet rerun on a
+   sleeping machine.
+3. **A pure arm whose swap back failed printed "selection run for R10: 358 test(s) (EX-6)"** in its
+   provenance (451's second text run, low; fixed by E92). The disclosure line said R00 "ran no selection
+   for it and those rows read INFRA in it", and the cells read INFRA; `MatrixRenderer` printed the line
+   from the arm's recorded selection, which `runPartnerSelection` keeps when the swap back fails. The
+   clause, the provenance line, the Markdown comment and the JSON arm entry now read one
+   `SelectionRerun`: such an arm prints "no selection run for R10: R00 did not rebuild with its own test
+   tree written back, so its 358 selection test(s) read INFRA (EX-6)" and its JSON entry has no
+   `selection`. Not yet rerun on 451.
 
 Recorded in `docs/execution-decisions.md`, not changed:
 
-6. Under the D19 convention fallback, a manifest-excluded non-Swift file under `Sources/<T>` reads
+4. Under the D19 convention fallback, a manifest-excluded non-Swift file under `Sources/<T>` reads
    production and gets an unlinked hunk (swift-system 367's `CMakeLists.txt`).
-7. A head that does not build has no finding of its own (custom-dump 166): §7.7 has only B1, for the
+5. A head that does not build has no finding of its own (custom-dump 166): §7.7 has only B1, for the
    base. The headline, lead and only group cite R01 HARNESS-INCOMPATIBLE; nothing above the arm
    status says the head does not build.
 
 Gaps for the corpus study:
 
-8. No per-arm build or test timings in the report (the Arm schema has no timing field), so NFR-15
-   and NFR-20 cannot be read from runs.
-9. The resolution cutoff defaulted to the run date. EX-10 asks for the PR's merge date in the
-   evaluation corpus; corpus runs must pass `--resolution-cutoff`.
+6. The resolution cutoff defaulted to the run date (v3: 2026-12-02, today's UTC date when it ran).
+   EX-10 asks for the PR's merge date in the evaluation corpus; corpus runs must pass
+   `--resolution-cutoff`.
+7. Timings are single samples on one machine; the corpus study needs runs with the machine kept awake
+   (lid open, or the run on a desktop), and should discard or rerun any run whose sleep log overlaps
+   it. Since E95 a run that slept for more than a second says so in its own timing block (the
+   "asleep … of the total" line, JSON `timing.suspended_seconds`), so such runs can be found from the
+   report without the sleep log; their phase figures still include the sleep.
 
 ## Plausibility: where the report read right or wrong for the PR
 
-Read right (v1 or v2):
+Read right (v1, v2 or v3):
 
 - **Production-only PRs** (algorithms 246, numerics 358, swift-system 367, swift-log 496,
   http-types 150, service-lifecycle 265, argument-parser 933): every row held. In 246, 358 and 367
@@ -392,7 +492,8 @@ Read right (v1 or v2):
 - **After the fixes**: swift-log 522 (2 N1, matching 5 expectation failures in a manual R01),
   argument-parser 961 (2 N1, 6 N3, 263 support rows held through the hybrids), custom-dump 170
   (5 M3 and a real M4), case-paths 248 (N1), swift-system 412 (M5 with an R01 CRASH, matching a
-  manual R01 precondition failure).
+  manual R01 precondition failure), async-algorithms 451 in v3 (2 N1 and 1 N3, the `#fileID` test
+  included, E90).
 
 Read wrong, or weaker than the PR deserved:
 
@@ -412,9 +513,9 @@ Read wrong, or weaker than the PR deserved:
 - **Config-dependent rows**: rows that read NOT-RUN in both pure arms are Indeterminate by the rules
   but numerous: 36 of 131 rows (28%) in swift-system 412 (Linux and Windows tests), 91 of 452 in
   async-algorithms 451 (a trait off by default), 19 of 89 in numerics.
-- **Numerics 352**: S3 most-suspicious for a bug fix (open item 4).
-- **Async-algorithms 451**: N1i where N1 is right (open item 1).
-- **Custom-dump 166**: nothing above the arm status says the head does not build (open item 7).
+- **Numerics 352**: S3 most-suspicious for a bug fix (open item 1).
+- **Async-algorithms 451**: N1i where N1 is right in v2; fixed by E90, v3 reads N1.
+- **Custom-dump 166**: nothing above the arm status says the head does not build (open item 5).
 - **Minor**: in algorithms 224 every DNC(unit) row points at the emptied file's first error (line
   20), including tests 30 lines further down.
 
@@ -423,8 +524,10 @@ Read wrong, or weaker than the PR deserved:
 - 10 packages, 2 PRs each, picked by hand rather than drawn with a seed: no share here estimates a
   population figure, and the test-change and discrimination shares are biased upward by the choice.
 - One machine (Apple M1, macOS 27.3), one toolchain (Swift 6.4), one run per configuration except
-  the custom-dump 166 determinism check. Timings come from a warm machine and are single samples.
-- No per-arm timings; the incrementality probe measured builds only, without test runs or repair.
+  the custom-dump 166 determinism checks and the v3 runs repeated because the machine slept. Timings come from a warm machine and are single samples.
+- Per-arm timings exist only for the five v3 reruns, one sample each, four of them with no sleep
+  and one with a 9 s sleep; the incrementality probe measured builds only, without test runs or
+  repair.
 - 10 of the 20 PRs were rerun after the fixes. The rest (algorithms 224 and 246, numerics 358,
   swift-system 412 except as text, async-algorithms 399, http-types 155 and 150, service-lifecycle
   250 and 265, case-paths 216) keep their v1 reports; 155, 250 and 412 would change under E86.

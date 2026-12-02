@@ -14,6 +14,8 @@ public struct MatrixRequest: Sendable {
     public var config: ResolvedConfig?
     /// CL-2, SW-14: `--support-scope`; `callgraph` narrows Support-affected by context members.
     public var supportScope: SupportScope = .target
+    /// NFR-15, SM-8 (E94): the monotonic clock the run's timing block is read from; tests inject one.
+    public var clock: RunClock = .monotonic
 
     public init(
         repository: GitRepository,

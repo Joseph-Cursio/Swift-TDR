@@ -26,21 +26,38 @@ extension SwiftMatrixPipeline {
             }
             return
         }
-        if drift.unreadButUnchanged {
-            context.disclosures.append(Self.unchangedManifestDisclosure)
-        }
+        var swapped: [Arm] = []
         for hybrid in hybrids {
             enter(hybrid, rows: rows, gated: drift.gated, context: &context)
+            if context.workspaces[hybrid.production]?.states[hybrid.tests] != nil {
+                swapped.append(hybrid)
+            }
             if let partner = ComparisonPairs.partner(of: hybrid) {
                 runPartnerSelection(partner, for: hybrid, context: &context)
             }
         }
+        context.disclosures += manifestDisclosures(drift, swapped: swapped)
     }
 
-    /// E86: the header line when a manifest that is not static is the same at both revisions.
-    static let unchangedManifestDisclosure = "the manifest is not static but is the same at both revisions, so no "
-        + "target declaration differs (SW-9); the hybrids swap the test roots found by SwiftPM convention, and "
-        + "test-support targets outside Tests/ stay at the production revision unless .revid.yml declares them (D19)"
+    /// E86, E91, E92: the drift's header lines: E86's line only when the targets were not read
+    /// (the layout's convention line is in the header then), never beside "targets read from …
+    /// without running it", and only when some hybrid in `swapped` had its test tree swapped in
+    /// (a hybrid E88 skipped, or one whose overlay could not be applied, swapped nothing).
+    static func manifestDisclosures(_ drift: ManifestDrift, swapped: [Arm]) -> [String] {
+        drift.unreadButUnchanged && !swapped.isEmpty ? [unchangedManifestDisclosure(swapped: swapped)] : []
+    }
+
+    /// E86: the header line when a manifest that is not static is the same at both revisions,
+    /// naming the hybrids that swapped (E92).
+    static func unchangedManifestDisclosure(swapped: [Arm]) -> String {
+        let subject = swapped.count > 1 ? "the hybrids swap" : swapped.map(\.rawValue).joined() + " swaps"
+        return "the manifest is not static but is the same at both revisions, so no target declaration differs "
+            + "(SW-9); \(subject) the test roots found by SwiftPM convention, and test-support targets outside "
+            + "Tests/ stay at the production revision unless .revid.yml declares them (D19)"
+    }
+
+    /// E86's line when both hybrids swapped.
+    static let unchangedManifestDisclosure = unchangedManifestDisclosure(swapped: [.r01, .r10])
 
     /// Swaps `hybrid`'s test tree into its production workspace, repairs and runs its selection.
     static func enter(_ hybrid: Arm, rows: [MatrixRow], gated: [String: String], context: inout ArmContext) {
@@ -59,15 +76,13 @@ extension SwiftMatrixPipeline {
         )
         context.plans[hybrid] = plan
         guard !skipSwap(hybrid, rows: rows, packageRoot: workspace.packageRoot, context: &context) else { return }
-        guard !submoduleInOverlay(plan, context: context), swap(&workspace, to: hybrid, context: context) else {
+        guard enterOverlay(hybrid, plan: plan, workspace: &workspace, context: &context) else {
             context.workspaces[production] = workspace
-            context.results[hybrid] = ArmResult(
-                arm: hybrid, status: .harnessIncompatible,
-                statusDetail: "a submodule sits in the swapped test tree (EX-3)", overlay: plan.summary
-            )
+            context.results[hybrid] = overlayFailed(hybrid, plan: plan)
             return
         }
-        let state = workspace.repair(RepairScope(PackageTargets(testSide.package), only: Set(plan.swappedTargets)))
+        let scope = RepairScope(PackageTargets(testSide.package), only: Set(plan.swappedTargets))
+        let state = context.repair(hybrid, scope, workspace: &workspace)
         workspace.states[hybrid.tests] = state
         context.workspaces[production] = workspace
         var runner = runner(for: hybrid, packageRoot: workspace.packageRoot, context: context)
@@ -86,12 +101,34 @@ extension SwiftMatrixPipeline {
         context.selections[hybrid] = selection
         let phase = selection.keys.isEmpty
             ? ChannelPhase() : runner.run(selection: selection, preassigned: Set(preassigned.map(\.key)))
+        context.bookTests(hybrid, runner: &runner)
         context.runners[hybrid] = runner
         context.results[hybrid] = ArmResult(
             arm: hybrid, status: .ran, tests: phase.tests + preassigned, channels: runner.channels,
             fingerprint: fingerprint, isolatedReruns: phase.reruns, unreproducedCrash: phase.unreproducedCrash,
             warnings: phase.warnings, selection: summary(selection, hybrid: hybrid, context: context),
             repair: state.report, overlay: plan.summary
+        )
+    }
+
+    /// EX-3: checks the overlay for submodules and swaps `hybrid`'s tree in, timed as its swap (E94;
+    /// the check counts no swap of its own). `false` when a submodule sits in it or it cannot be
+    /// written.
+    static func enterOverlay(
+        _ hybrid: Arm, plan: OverlayPlan, workspace: inout SwiftWorkspace, context: inout ArmContext
+    ) -> Bool {
+        let start = context.clock.now()
+        let submodule = submoduleInOverlay(plan, context: context)
+        let seconds = context.clock.elapsed(since: start)
+        context.book(hybrid) { $0.swap.add(seconds, times: 0) }
+        return !submodule && timedSwap(&workspace, to: hybrid, context: &context)
+    }
+
+    /// EX-3: a hybrid whose overlay could not be entered.
+    static func overlayFailed(_ hybrid: Arm, plan: OverlayPlan) -> ArmResult {
+        ArmResult(
+            arm: hybrid, status: .harnessIncompatible,
+            statusDetail: "a submodule sits in the swapped test tree (EX-3)", overlay: plan.summary
         )
     }
 
@@ -102,46 +139,48 @@ extension SwiftMatrixPipeline {
         return ArmResult(arm: hybrid, status: status, statusDetail: detail)
     }
 
-    /// E88: a hybrid with no row to run is recorded as ran with no tests; its tree is not swapped
-    /// in or built, so the partner's selection run finds its own tree on disk. `false` when some
-    /// row is meaningful in it.
+    /// E88: a hybrid with no row to run is recorded as ran with no tests and no selection (E92);
+    /// its tree is not swapped in or built, and its partner reruns nothing for it. `false` when
+    /// some row is meaningful in it.
     static func skipSwap(_ hybrid: Arm, rows: [MatrixRow], packageRoot: String, context: inout ArmContext) -> Bool {
         let hybridFull = context.request.settings.hybridFull
         guard selectedRows(rows, hybrid: hybrid, preassigned: [], hybridFull: hybridFull).isEmpty else {
             return false
         }
         let runner = runner(for: hybrid, packageRoot: packageRoot, context: context)
-        let selection = TestSelection(rowKeys: [], swiftTesting: [], xctest: [])
-        context.selections[hybrid] = selection
         context.runners[hybrid] = runner
+        // E92: no selection is recorded, so the partner reruns nothing for it and the report
+        // reads the arm as skipped (`HybridSelectionDisclosure`).
         context.results[hybrid] = ArmResult(
             arm: hybrid, status: .ran,
             statusDetail: "no row is meaningful in \(hybrid.rawValue), so its test tree was not swapped in (EX-2)",
-            channels: runner.channels, fingerprint: runner.fingerprint(),
-            selection: summary(selection, hybrid: hybrid, context: context)
+            channels: runner.channels, fingerprint: runner.fingerprint()
         )
         return true
     }
 
-    /// EX-6: the pure partner runs the hybrid's selection, in its own test tree's state.
+    /// EX-6: the pure partner runs the hybrid's selection, in its own test tree's state. E92: an
+    /// empty selection (a hybrid E88 skipped, or one whose meaningful rows all had a cell from
+    /// repair or a gate) is not rerun: the partner records no selection and its tree stays as it is.
     static func runPartnerSelection(_ partner: Arm, for hybrid: Arm, context: inout ArmContext) {
         guard context.results[hybrid]?.status == .ran, let selection = context.selections[hybrid],
+              !selection.keys.isEmpty,
               var result = context.results[partner], result.status == .ran,
               var workspace = context.workspaces[partner.production], var runner = context.runners[partner] else {
             return
         }
-        let ready = swap(&workspace, to: partner, context: context)
+        let ready = timedSwap(&workspace, to: partner, context: &context)
         context.workspaces[partner.production] = workspace
         let summary = summary(selection, hybrid: hybrid, context: context)
         let preassigned = context.preassigned[partner] ?? []
         if !ready {
-            let cell = CellResult(outcome: .infra(raw: "the \(partner.rawValue) workspace did not rebuild as before"))
+            let cell = CellResult(outcome: SelectionRerun.swapBackFailure(partner))
             result.selectionTests = summary.keys.map { key in
                 TestRunResult(key: key, runnerID: key.description, file: nil, cell: cell)
             }
         } else {
-            let phase = selection.keys.isEmpty
-                ? ChannelPhase() : runner.run(selection: selection, preassigned: Set(preassigned.map(\.key)))
+            let phase = runner.run(selection: selection, preassigned: Set(preassigned.map(\.key)))
+            context.bookTests(partner, runner: &runner, asSelection: true)
             let selected = preassigned.filter { selection.contains($0.key) }
             result.selectionTests = (phase.tests + selected).sorted(by: TestRunResult.precedes)
             result.warnings = (result.warnings + phase.warnings.map { "selection run: \($0)" }).sorted()
@@ -150,6 +189,25 @@ extension SwiftMatrixPipeline {
         }
         result.selection = summary
         context.results[partner] = result
+    }
+
+    /// ``swap(_:to:context:)``, timed (E94) and booked to `arm`, whose tree it puts on disk: the
+    /// re-entry build to ``ArmTiming/rebuild``, the rest to ``ArmTiming/swap``. A tree already on
+    /// disk is no swap and books nothing.
+    static func timedSwap(_ workspace: inout SwiftWorkspace, to arm: Arm, context: inout ArmContext) -> Bool {
+        guard workspace.testsOnDisk != arm.tests else {
+            return true
+        }
+        _ = workspace.takeBuildTime()
+        let start = context.clock.now()
+        let ready = swap(&workspace, to: arm, context: context)
+        let seconds = context.clock.elapsed(since: start)
+        let rebuilt = workspace.takeBuildTime()
+        context.book(arm) { timing in
+            timing.swap.add(seconds - rebuilt.seconds)
+            timing.rebuild += rebuilt
+        }
+        return ready
     }
 
     /// Puts `arm`'s test tree on disk in its production workspace: the overlay for a hybrid,

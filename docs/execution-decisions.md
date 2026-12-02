@@ -362,7 +362,8 @@ arguments other than `name`, `products`, `dependencies` and `targets`, each targ
 (trivia stripped, trailing commas dropped, `Target.testTarget` read as `.testTarget`, `path:`
 left to the layout's root comparison, `plugins: []` dropped) and every token outside the call.
 The tools-version line is read up to any line break (CRLF manifests). A difference in the first two or the last, or a manifest that is not
-static or uses the identifier `FileManager`, `ProcessInfo` or `Context` (string contents do not count),
+static or uses the identifier `FileManager`, `ProcessInfo` or `Context` (string contents do not count;
+since E91 static is the layout's reading, the environment does not count and a file read always gates),
 makes both hybrid arms
 HARNESS-INCOMPATIBLE (package-level). Otherwise a test or test-support target is gated when it
 exists at one revision only (`target-missing`), its kind or call differs (`target-declaration`),
@@ -1359,3 +1360,255 @@ manifest-excluded `CMakeLists.txt`) is production and gets an unlinked hunk, sin
 read `exclude:`; a head that does not build (R11 build-failed) has no run-level finding of its own,
 since §7.7 has no rule for it (only B1 for the base), so its rows are Indeterminate and the arm status
 says why.
+
+## Open defects from the real-repository run
+
+**E90. A `#fileID`-spelled issue path names the test file it identifies (NO-2, NO-3; amends E8).**
+In Swift 6 language mode `#file` is `#fileID`, so an XCTest helper taking `file: StaticString = #file`
+reports `<Module>/<File>.swift` (swift-async-algorithms #451's `AsyncAlgorithmsTests/TestDebounce.swift`),
+and a Swift Testing location whose file path is not under the reported package root falls back to its
+file ID. E8 compared the path with the test's file verbatim, so a failure inside the body read
+`outside` and the row N1i instead of N1. `FileIDIndex` now holds each revision's test-target Swift
+files by module (the side's own layout and paths, IN-6), and `FailureSiteLocator` reads a path as the
+package path it names when it has exactly two components, the first is the test's own target module,
+the path is not itself a test file's package path, and exactly one Swift file of that target has the
+name; the test's declaring file is read the same way. Anything else keeps its spelling: relative and
+absolute paths go through the package root as before, another module's file ID (a test-support target,
+production) is not the test's file, and a name two files of the target share (`Tests/T/A.swift`,
+`Tests/T/Nested/A.swift`) stays unmatched, since either could be meant, so its failure still reads
+`outside`. The resolution happens where the readers build a location (`XCTestResultReader`,
+`SwiftTestingOutcomeMapper`), so the evidence location (NO-2), the setup check, the run result's file
+that EX-9 and ID-3 match on, and the stream reader's no-inventory warning all see the package path.
+WL-1's `[stack]` linkage (`StackLinker`) compares frame paths with production hunks; the Swift profile
+feeds it no frames (E4, E45), and a file ID it might carry would name another module, so it is unchanged.
+
+**E91. One notion of a static manifest (D19, SW-9; amends E27 and E86).** E27 also called a manifest
+not static when it named `FileManager`, `ProcessInfo` or `Context`, while the layout read the targets
+of any manifest `ManifestReader` accepts, so swift-async-algorithms #451 (whose only dynamic code is
+`if Context.environment["SWIFTCI_USE_LOCAL_DEPS"] == nil { package.dependencies += […] } else { … }`)
+had a header saying both "targets read from Package.swift without running it" and E86's "the manifest
+is not static but is the same at both revisions …", an overlay that swapped its three `Sources/`
+support roots, and, had the manifest changed, every hybrid cell gated although its targets were read.
+A manifest is now static exactly when `ManifestReader` reads its targets (D19, E85), which is when
+`SwiftPackageLayout.parse` gives a manifest layout: `ManifestDigest.isStatic` is that reading, so the
+layout and its header line, the overlay (`PackageTargets`, built from the layout) and `ManifestDrift`
+share one answer; the identifier test is gone. Reading the environment (`ProcessInfo`, `Context`)
+changes neither whether the targets were read nor whether they can be compared: every arm of a run
+builds with revid's own environment and runs its tests with `SwiftDeterminismControls.testEnvironment`,
+and a workspace is an export with no `.git` (`Context.gitInformation` is nil in every arm), so the
+manifest computes the same from them in every arm. A file-scope `if` (on the environment or anything
+else) keeps the targets read when its branches leave `.targets` alone apart from E85's settings loop;
+one that appends a target (swift-case-paths' `if ProcessInfo.processInfo.environment["OMIT_MACRO_TESTS"]
+== nil { … package.targets.append(…) }`) stays not static, since which branch runs is not evaluated.
+Such a block is compared as code outside `Package(...)` (E27), except dependency statements
+(`DependencyStatements`), which are left out as `Package(dependencies:)` is: `P.dependencies += e`,
+`= e`, `.append(e)` or `.append(contentsOf: e)`, `P` the name bound to the one `Package(...)` call,
+or a file-scope run-time `if` / `#if` block every branch of which holds only those (or such blocks),
+when the whole item, its run-time condition included, holds no closure, no call to a function named
+in lower case with no receiver (a `#if` condition such as `os(Windows)` is not a call), no use of
+anything the manifest itself declares that runs its own code (`ManifestDeclarations`), and references
+`P` only as those receivers (a member name such as `.package(url:)` is not a reference). The manifest's
+own code is any function, operator function or subscript it declares, any type (whose initializers,
+members and lazily initialized static properties run code), any member of a type or extension, and a
+computed or property-wrapped file-scope variable, however the statement reaches it: through a receiver
+(`Deps.local()`), as an implicit member (`[.local()]`), by an upper-case name (`Local()`), with no call
+(`+= localDependencies`), or as the statement's own `+=` or `append`; such a function may hold E85's
+settings loop, which leaves the targets read, so a statement that reaches it would otherwise change
+every target's settings unseen. A stored file-scope variable is not: a manifest is top-level code, so its
+initializer ran at its declaration, which is compared as outside code, and `+= remote` changed to
+`+= local` (two stored arrays) still gates nothing. SW-9 keeps the production revision's manifest and
+`Package.resolved`, so a requirement never reaches a hybrid from the other revision, and a test target's
+own dependency (`.product(name:package:)`) is part of its call and still compared. Every hybrid cell
+is HARNESS-INCOMPATIBLE (package-level), in this order, when a revision has no manifest; when the
+targets were not read at a revision and the texts differ (E86's "the manifest is not static (D19) and
+changed"); when either manifest names a file-reading API (`FileReadFinder`), whether or not its
+targets were read, since what it declares (settings and package arguments, the targets too when they
+were not read) may follow the tree it is evaluated in, the swapped one in a hybrid ("manifest not
+comparable (SW-9): the manifest reads files, so its declarations may follow the swapped tree (D19)";
+E86 said "targets"); and, the targets read at both, when the tools version, a compared `Package(...)`
+argument or the remaining code outside the call differs (E27). Otherwise the targets are compared one
+by one: on the read layouts, or, when neither was read and the texts are identical, on E86's
+convention layout. E86's header line now prints only in that last case
+(`SwiftMatrixPipeline.manifestDisclosures`), beside the layout's convention line, never beside
+"targets read from … without running it". For #451's shape a change to a test target gates that target
+(and E27's propagation), a new test target is `target-missing`, a swift-collections bump in the
+`Context` block gates nothing, and a change to the availability-macro constants every target uses is
+still "code outside Package(...)".
+
+**E92. The provenance names only the runs and swaps that happened (EX-2, EX-6; amends E86 and E88).**
+A hybrid E88 skipped (no row meaningful in it) still got EX-6's sentence "R01 ran 0 test(s), the rows
+meaningful in it (EX-2); R11 ran the same selection, and those rows compare its selection cells", and its
+partner a "selection run for R01: 0 test(s)" line and an empty `selection` in the JSON (swift-argument-parser
+#933, swift-system #367, swift-log #496, swift-log #522's R10); in #367 E86's line also said "the hybrids
+swap the test roots found by SwiftPM convention" though neither had. A skipped hybrid now records no
+selection, its partner reruns nothing and records none, and `HybridSelectionDisclosure` reads a hybrid
+that ran with no selection as skipped: "R01 was skipped: no row is meaningful in it, so its test tree was
+not swapped in, no test ran in it and R11 ran no selection for it (EX-2, EX-6)"; its status detail (E88) is
+unchanged. E86's line is printed only when some hybrid had its test tree swapped in (a repair state was
+recorded for it, which a skipped hybrid, a submodule in the overlay and a failed overlay never have), and
+names it: "the hybrids swap" for both, "R01 swaps" for one. A hybrid that was swapped in but whose
+meaningful rows all had a cell from repair (DNC, EX-4) or a gate (HARNESS-INCOMPATIBLE, SW-9) ran nothing
+either (swift-algorithms #224: twelve New tests that did not compile on old code read "R01 ran 0 test(s),
+the rows meaningful in it"): its partner no longer swaps its own tree back and rebuilds to run an empty
+selection, and the line counts the rows from the hybrid's own results: "R01 ran none of the 12 row(s)
+meaningful in it (EX-2): 12 read DNC after repair (EX-4), so R11 ran no selection for it (EX-6)". A
+selection that left some meaningful rows out the same way says how many ran and why the rest did not
+("R01 ran 3 of the 6 row(s) meaningful in it (EX-2); the other 3 were not run: 2 read DNC after repair
+(EX-4) and 1 read HARNESS-INCOMPATIBLE from a gated target (SW-9); R11 ran the same selection, …"); with
+`--hybrid-full` the count is of the rows of its test tree. A selection that left none out keeps EX-6's
+sentence when the partner ran it. The partner's clause reads the partner's own result: "R11 ran the same
+selection, …" only when it recorded the selection (`runPartnerSelection` does so only for a partner that
+ran its own tests; EX-10's later fingerprint check may mark it INFRA, and it still ran the selection) and
+its tree was written back; a partner whose tree did not rebuild has every selection cell INFRA ("R11 did
+not rebuild with its own test tree written back, so it ran no selection for it and those rows read
+INFRA in it (EX-6)"); and a partner that did not run its own tests, which does not stop the other
+hybrid (R11 build-failed leaves R01 to run beside R00), is named with its status ("R11 is build-failed,
+so it ran no selection for it (EX-6)"), in place of the sentence in both the full and the partial form. What
+those rows read is said from both arms' final status, the condition `MatrixBuilder` applies: "…, and those rows
+compare its selection cells" only while neither arm is marked INFRA by EX-10's fingerprint check
+(`SwiftMatrixPipeline.comparability`, the one step that changes an arm's status after a selection is recorded;
+R00, when it ran, is its reference and is never marked, so the reachable pair is R01 and R11). A partner
+marked INFRA after its rerun has every cell INFRA: "R11 ran the same selection, but it is infra (EX-10), so
+those rows read INFRA in it, not its selection cells (EX-6)". Beside a hybrid marked INFRA the partner's cells
+for those rows come from its full run: "R11 ran the same selection, but R01 is infra (EX-10), so those rows
+read INFRA in R01 and R11's full-run cells, not its selection cells (EX-6)", and a not-rebuilt partner's
+clause ends the same way after a semicolon; with both marked, "…, but both arms are infra (EX-10), so those
+rows read INFRA in both (EX-6)". `PartnerClauseFingerprintTests` runs `comparability` and `MatrixBuilder` and
+checks each clause against the row's R11 cell. The partner's own entry reads the same answer: `SelectionRerun` (RevidCore/Matrix) reads a pure arm's result
+as `ran` (a selection recorded, its cells from a run), `notRebuilt` (a selection recorded, every cell the
+swap-back INFRA `SelectionRerun.swapBackFailure` writes) or `noSelection` (no selection: the hybrid skipped or ran
+nothing, the partner not run, build-failed or INFRA before it), and the header's partner clause, the
+provenance's arm line and the JSON arm entry all take it from there. A real run's R00 had printed
+"selection run for R10: 358 test(s) (EX-6)" beside the clause "R00 did not rebuild with its own test tree
+written back, so it ran no selection for it and those rows read INFRA in it": the line read the recorded
+selection, which the pipeline keeps, since the INFRA cells are the rows' R00 cells. Now `ran` prints that
+line (a partner EX-10 marked INFRA afterwards included), `notRebuilt` prints "no selection run for R10: R00
+did not rebuild with its own test tree written back, so its 358 selection test(s) read INFRA (EX-6)", and
+`noSelection` prints nothing; the JSON arm entry of a pure arm carries `selection` only for `ran` (a hybrid's own
+selection is always written), so a document never says a selection ran that its `disclosures` say did not.
+A not-rebuilt partner's cells for those rows still read `run: selection`, with the swap-back INFRA and the
+full run's cell as `full_run`: `run` names the EX-6 slot the row's cell fills, and an INFRA cell there says
+the rerun did not happen, so the findings still treat the row as selection-dependent. The schema's `Cell`
+description and the arm `selection` description say that such a cell has no arm `selection` to join to.
+The text, the Markdown comment (which reuses the provenance) and the JSON's `disclosures` and
+`selection` fields all read from these, and the wire model is unchanged (`selection` was already optional; only those two
+descriptions changed, and the schema is regenerated).
+
+**E93. The temporary-directory root reads `<tmp>`, and a failed build's log is stated once, on its arm
+(NFR-1, NO-2, RP-5; amends E53 and E89).** E89 made two runs on one machine byte-identical, but the
+DNC(target) log of swift-custom-dump #166 still named the machine's temporary-directory root
+(`"-vfsoverlay", "/var/folders/wg/…/T/TemporaryDirectory.<tmp>/vfs.yaml"`), which differs from one
+macOS user to the next (`/tmp` on Linux). `TemporaryRoot` reads the root from `TMPDIR` and
+`NSTemporaryDirectory()` (on macOS the latter need not follow the former, E15), each without its
+trailing slash, with and without `/private`, and resolved through its symbolic links (`/tmp` →
+`/private/tmp`); `/` and an empty value are no root. `RunPathScrubber` replaces it with `<tmp>` after
+the run's scratch directory (which lies under it, so `<run>` keeps precedence) and before SwiftPM's
+`TemporaryDirectory.` suffix, and `PackagePaths` applies the same scrub, with or without a run, so it
+happens before NO-2's 4 KiB bound and a cut never starts inside a machine path:
+`<tmp>/TemporaryDirectory.<tmp>/vfs.yaml`. Only a whole path prefix is replaced: a path starts there
+(nothing that can belong to a path, a letter, digit, `_ - ~ + @ . /` or the `>` of a placeholder,
+stands before it; or a file URL's `file://` does, as Foundation prints `NSURL=file:///var/…/T/x` and a
+test's `temporaryDirectory` URL; or a response file's `@` or a one-letter option glued to its value,
+`-L`, `-I`, `-F`, `-o`, itself standing after a character no path holds, as a compiler or linker prints
+`'-L/var/…/T/lib'`), and it ends there or a `/` follows (a period followed by no name character ends it
+too), so with the root `/tmp` `/Users/me/tmp/x`, `Tests/T/tmp/F.swift`, `/tmpfiles`, `/tmp.d`,
+`<run>/tmp/home`, `my-x/tmp/a`, `me@/tmp/c` and `http://host/tmp/a` keep their spelling, while
+`file:///private/tmp/a` reads `file://<tmp>/a` and `-L/tmp/x` reads `-L<tmp>/x`. Toolchain and SDK paths (`/Applications/Xcode.app/…`) are kept: they name the toolchain the
+arm's fingerprint already records (EX-10), not a per-machine scratch location.
+The same failed-manifest log was copied into every row: 110 R11 cells of about 2.7 KB each in #166.
+NO-2 asks for diagnostics on a DNC cell and a bounded log only for CRASH, TIMEOUT and INFRA (as
+`CellResult.log` already said), so `MatrixBuilder` now gives a build-failed arm's DNC(target) cells the
+build's diagnostics and no log, and the arm entry carries the log once as `build_log` (optional; E53
+had kept build logs out of the document, and now keeps only raw per-test results out). Cells a test run
+or repair gives (EX-4) keep their own evidence. RP-5's schema goes to 1.3: under E53 this is an
+addition, since the cell's `log` was always optional and stays in the schema; a consumer that read a
+DNC(target) cell's log finds it under `header.arms[]` with the cell's arm key. The text report and the
+Markdown comment never printed logs and are unchanged. A rerun of #166 at this decision wrote
+827,773 bytes (v2: 1,082,261), and two runs, the second with `TMPDIR` pointing at another directory so
+that SwiftPM's temporary directories lived there, were byte-identical (`cmp`).
+
+**E94. Per-arm timings in a separate block (NFR-1, NFR-15, SM-8; gap 8 of the real-repository run).**
+The report had no timings, so NFR-15 (Tier 2 wall-clock against a cold head `build + test`), SM-8's cost
+multiplier and the M0 cost study could only be read from a driver script's `date +%s`. `revid pr` now
+times its phases with a monotonic clock (`RunClock.monotonic`, `ContinuousClock`, which keeps counting
+while the machine sleeps; `MatrixRequest.clock`, so tests inject a ticking one). `SwiftWorkspace` times
+each `swift build` process, `SwiftArmRunner` each `swift test` process by channel and by what it was
+for (a channel's run, an EX-9 rerun, an EX-5 repeat), and `SwiftMatrixPipeline` the export, EX-10's
+resolution, the swaps, compile repair as a whole, the classification, the findings and the total. Each
+phase is booked to the arm whose test tree it served (`ArmTiming`): `export` and `resolution` (pure
+arms); `swap`, writing the tree (a hybrid's overlay with EX-3's submodule check, or a pure arm's tree
+written back), without the build that follows; `build`, the first entry into the tree, compile repair's
+rounds included (EX-4), its count the `swift build` processes (the `--show-bin-path` query included)
+and `repair_rounds` the rounds that excluded files; `rebuild`, the re-entry builds after a swap back
+(EX-6's selection run, EX-5's repeats); `tests`, the arm's own run per channel (the whole tree for a
+pure arm, the selection for a hybrid); `selection_tests`, a pure arm's runs of its partner's selection
+(EX-6); `reruns`, EX-9's processes (each test alone, and the rest together again); `repeats`, EX-5's.
+SM-8's head build+test is R11's `resolution` + `build` + `tests`: R11 builds in a fresh workspace with
+an empty build directory, though SwiftPM's shared caches are warm from R00 (repositories are not
+fetched again), so "cold" means a fresh build directory, not an empty cache; its export, reruns,
+selection runs, re-entry builds and repeats are left out, since a plain `build` + `test` of the head does
+none of them. It is absent when R11 did not build and run its tests (its status after its own run:
+EX-10's later comparability check changes nothing it cost). The multiplier is the total ÷ head
+build+test, the total running from the start of the run to the finished report, classification and
+findings included (NFR-15 compares the whole `revid pr` wall-clock), the workspaces' removal and the
+rendering excluded. No static provider (NFR-20) and no coverage (SM-8's instrumented figures) exists
+yet, so it is SM-8's figure without coverage.
+NFR-1 puts timing in a separate block, so `RunTiming` lives only in `MatrixReport.timing`: nothing in
+an arm, row, key or fingerprint carries a duration. The text report prints the block after the
+warnings, behind a blank line, from the line `Timing (wall clock, which differs from run to run, so it
+stands apart from the report above, NFR-1):` to the end: a line per arm with the phases that ran, then
+classification, findings and other (what no phase accounts for: the toolchain probe, keying, the
+repeat requests, the report), the total, the head build+test and the multiplier; the Markdown comment
+ends with the same lines in `<details><summary>Timing</summary>`, after A.2's footer; the JSON writes a
+top-level `timing` object (`total_seconds`, `classification_seconds`, `findings_seconds`, optional
+`head_build_test_seconds` and `multiplier`, and `arms[]` with each phase's `seconds` and `times`, the
+channels sorted), which sorted keys put last; seconds are rounded to the millisecond, the multiplier to
+two decimals. A report built outside the pipeline has no timing and prints no block, so Appendix A's
+goldens are unchanged. Two runs of the same commits are compared on everything except the block (`jq
+'del(.timing)'`; the text up to the blank line before the heading; the comment up to the timing
+`<details>`), as the tests do (`TimingStrip`). The addition joins E93's schema 1.3 (both land in the same
+increment, before any 1.3 document was published); the property is optional, so a 1.3 reader that does
+not know it loses nothing else. On swift-log #522 (Tier 2, a debug build of revid) the block read R00
+13.3 s, R01 12.6 s, R10 nothing ran (skipped, E88), R11 20.8 s, findings 23.0 s (the debug build's
+linkage), total 79.3 s, head build+test 12.8 s, multiplier 6.19×: one observation, not a corpus figure.
+
+**E95. Supervision measures time on a clock that stops while the machine sleeps; the timing block says
+how long a run slept (SW-20, EX-9, NFR-7, NFR-1, NFR-15; amends E16 and E94).** `SupervisedProcess`
+read the watchdog's inactivity, its 30 s grace period and its 1 s scan interval from `Date()`, the wall
+clock. A sleep freezes the test and build processes with the machine, so on wake they had "printed
+nothing" for the length of the sleep: swift-argument-parser #933's first v3 run (723 s asleep) read 82
+R11 cells NOT-RUN and one FLAKY(1/3) after 65 EX-9 reruns, and a swift-async-algorithms #451 text run
+booked 1,031.6 s to R00's rebuild after the swap back, killed it and read its selection INFRA; awake
+reruns read none of that. Every deadline in process supervision is now read from a `SupervisionClock`
+(RevidCore/Process), by default `.awake`, Swift's `SuspendingClock`, and kept by `Watchdog`, a value
+type that takes the clock's readings (the scan, the timeout that kills the descendants, the grace
+period that kills the session), so it is tested with an injected clock: `WatchdogTests` stalls the
+supervision clock for 2.5 s of a command's 3 s of silence under a 1.5 s timeout and the command is not
+killed (with `Date()` it is, and the test fails). The Swift runtime reads `SuspendingClock` from
+`CLOCK_UPTIME_RAW` on Darwin (`mach_absolute_time`, which stops while the machine sleeps) and from
+`CLOCK_MONOTONIC` on Linux (which does not count a suspend), and `ContinuousClock` from
+`CLOCK_MONOTONIC_RAW` (`mach_continuous_time`) and `CLOCK_BOOTTIME`, which do; all four are monotonic,
+so a clock change cannot fire the watchdog either. On Darwin this was checked against
+`clock_gettime_nsec_np` (macOS 27.3, Swift 6.4: the two clocks agreed with `CLOCK_UPTIME_RAW` and
+`CLOCK_MONOTONIC_RAW`, about 838,000 s apart since boot, the time the machine had slept); the Linux
+mapping is the runtime's and was not run here. The watchdog still counts every moment the machine is
+awake, a dark wake included, so 120 s of silence while awake is inactivity as before (E16). Nothing else
+in supervision measures a deadline: `ProcessSession` only lists and kills, `CleanupRegistry`'s pause
+before its second removal pass and its parking are sleeps, not measurements, `SwiftArmRunner`,
+`SwiftWorkspace` and `CutoffResolution` pass their timeouts to the request, the supervision loop's
+0.2 s poll is a sleep, and the two other `Date` uses are not timeouts: the repair's modification
+time on touched sources is a file time (`SwiftWorkspace.touchRemaining`) and EX-10's cutoff a calendar
+day (`ResolutionCutoff`).
+E94's timing block keeps `ContinuousClock`, since NFR-15 compares wall-clock figures, so a sleep stays
+inside the phase that was running and the total. To make it visible, `RunClock` also reads the
+suspending clock (`RunClock.awake`; a test clock without one reports nothing), the pipeline marks both
+at the start of the run, and when the continuous clock's elapsed time exceeds the suspending clock's by
+more than 1 s (`RunClock.suspensionThreshold`; on both systems the two differ only by the time asleep,
+and the block prints tenths of a second) `RunTiming.suspendedSeconds` records the difference. The text
+block prints it after the total, "asleep 723.5 s of the total: the machine slept during the run, and the
+phases running then count it; the watchdog does not (SW-20, E95)", the Markdown comment's `<details>`
+the same line, and the JSON's `timing` object an optional `suspended_seconds` (to the millisecond),
+absent for a run that did not sleep. Like E94's block this joins schema 1.3, unpublished when both
+landed, as an optional property; `docs/schema/revid-pr.schema.json` is regenerated and Appendix A's
+goldens, which carry no timing, are byte-identical. The sleep is not attributed to a phase: a phase
+sees only the continuous clock, and the line says the phases running then count it.

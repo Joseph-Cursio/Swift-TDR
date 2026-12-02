@@ -20,7 +20,9 @@ struct SwiftTestingOutcomeMapper {
             return nil
         }
         let declared = observation.declaredLocation
+        // E90: a `#fileID` spelling (a file path outside the package root) names a test file.
         let file = paths.relative(declared?.filePath, fallback: declared?.fileID)
+            .map { locator?.resolved(file: $0, test: key) ?? $0 }
         func done(_ cell: CellResult) -> TestRunResult {
             TestRunResult(key: key, runnerID: observation.runnerID, file: file, cell: cell)
         }
@@ -60,7 +62,8 @@ struct SwiftTestingOutcomeMapper {
     ) -> CellResult {
         let red = issues.filter { [.failure, .thrown, .timeLimit].contains($0.kind) }
         if !red.isEmpty {
-            let declaration = location(observation.declaredLocation) ?? locator?.declaration(of: key, file: file)
+            let declaration = location(observation.declaredLocation, key: key)
+                ?? locator?.declaration(of: key, file: file)
             return redCell(red, key: key, file: file, declaration: declaration)
         }
         if observation.cancelled || (!observation.started && observation.suiteCancelled) {
@@ -68,18 +71,18 @@ struct SwiftTestingOutcomeMapper {
         }
         let notRecorded = issues.filter { $0.kind == .knownIssueNotRecorded }
         if !notRecorded.isEmpty {
-            return CellResult(outcome: .xpass, issues: notRecorded.map { evidence($0, site: nil) })
+            return CellResult(outcome: .xpass, issues: notRecorded.map { evidence($0, key: key, site: nil) })
         }
         let known = issues.filter { $0.kind == .known }
         if !known.isEmpty {
-            return CellResult(outcome: .xfail, issues: known.map { evidence($0, site: nil) })
+            return CellResult(outcome: .xfail, issues: known.map { evidence($0, key: key, site: nil) })
         }
         if !observation.started, observation.skipped {
-            let evidence = skipEvidence(observation.skipMessages, observation.declaredLocation)
+            let evidence = skipEvidence(observation.skipMessages, observation.declaredLocation, key: key)
             return CellResult(outcome: .skipped, issues: evidence)
         }
         if !observation.started, let skip = observation.suiteSkip {
-            return CellResult(outcome: .skipped, issues: skipEvidence(skip.messages, skip.location))
+            return CellResult(outcome: .skipped, issues: skipEvidence(skip.messages, skip.location, key: key))
         }
         return CellResult(outcome: .pass)
     }
@@ -97,13 +100,13 @@ struct SwiftTestingOutcomeMapper {
         let evidence = red.map { issue in
             var evidence = switch issue.kind {
             case .thrown:
-                evidence(issue, site: nil)
+                evidence(issue, key: key, site: nil)
 
             case .timeLimit:
-                evidence(issue, site: .outside)
+                evidence(issue, key: key, site: .outside)
 
             default:
-                evidence(issue, site: site(of: issue, key: key, file: file))
+                evidence(issue, key: key, site: site(of: issue, key: key, file: file))
             }
             if evidence.location == nil, let declaration {
                 evidence.location = declaration
@@ -134,30 +137,35 @@ struct SwiftTestingOutcomeMapper {
         guard let locator else {
             return .outside
         }
-        return locator.site(of: location(issue.issue.sourceLocation), test: key, file: file)
+        return locator.site(of: location(issue.issue.sourceLocation, key: key), test: key, file: file)
     }
 
     /// NO-2: a skip's evidence is the runner's skip message, at the skipped declaration.
-    private func skipEvidence(_ messages: [StreamMessage], _ declared: StreamSourceLocation?) -> [IssueEvidence] {
+    private func skipEvidence(
+        _ messages: [StreamMessage], _ declared: StreamSourceLocation?, key: TestKey
+    ) -> [IssueEvidence] {
         guard let headline = messages.first?.text else {
             return []
         }
-        return [IssueEvidence(location: location(declared), message: headline)]
+        return [IssueEvidence(location: location(declared, key: key), message: headline)]
     }
 
-    private func evidence(_ issue: ObservedIssue, site: FailureSite?) -> IssueEvidence {
+    private func evidence(_ issue: ObservedIssue, key: TestKey, site: FailureSite?) -> IssueEvidence {
         let headline = issue.messages.first { $0.symbol != "details" }?.text ?? ""
         let details = issue.messages.filter { $0.symbol == "details" }.map(\.text)
         return IssueEvidence(
-            location: location(issue.issue.sourceLocation), message: headline, details: details, site: site
+            location: location(issue.issue.sourceLocation, key: key), message: headline, details: details, site: site
         )
     }
 
-    private func location(_ location: StreamSourceLocation?) -> IssueLocation? {
+    /// NO-2: a location relative to the package root, else the runner's file ID; a file ID
+    /// names the test file of `key`'s module it identifies, when the locator knows one (E90).
+    private func location(_ location: StreamSourceLocation?, key: TestKey) -> IssueLocation? {
         guard let location, let line = location.line,
               let path = paths.relative(location.filePath, fallback: location.fileID) else {
             return nil
         }
-        return IssueLocation(path: path, line: line, column: location.column)
+        let found = IssueLocation(path: path, line: line, column: location.column)
+        return locator?.resolved(found, test: key) ?? found
     }
 }

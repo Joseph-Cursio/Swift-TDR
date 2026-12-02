@@ -24,7 +24,7 @@ extension PRReportSchema {
                 "stack_frames": .optional(Schema.array(Schema.string)),
                 "provenance": .required(Schema.cases(Provenance.self)),
             ]),
-            "Cell": Schema.object("One arm's cell for a row.", cellProperties(full: false)),
+            "Cell": Schema.object(Self.cellDescription, cellProperties(full: false)),
             "FullRunCell": Schema.object("The pure partner's full-run cell (EX-6).", cellProperties(full: true)),
             "RowFacts": Schema.object("Static row facts (§11.2, CL-3, D2, D9).", [
                 "direction": .optional(Schema.cases(AssertionDirection.self)),
@@ -68,6 +68,12 @@ extension PRReportSchema {
             ]),
         ]
     }
+
+    /// EX-6, E92: a `run: selection` cell is the partner's cell for a row its hybrid ran, also when the
+    /// partner's own tree did not rebuild and its arm entry therefore carries no `selection`.
+    static let cellDescription = "One arm's cell for a row. run: selection is a pure arm's cell for a row its "
+        + "hybrid partner ran (EX-6): the cell of its rerun of that selection, or, when its own test tree did not "
+        + "rebuild to rerun it, an INFRA cell saying so, and its arm entry then has no selection (E92)."
 
     private static func cellProperties(full: Bool) -> [String: SchemaProperty] {
         var properties: [String: SchemaProperty] = [

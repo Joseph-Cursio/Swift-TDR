@@ -2,7 +2,8 @@ import RevidCore
 
 /// NO-3: where a recorded failure sits relative to its test body, from the arm's own
 /// inventory: inside the test's declaration → `assertion`; inside setup code
-/// (``SetupSpanFinder``) → `setup`; anywhere else → `outside` (E8).
+/// (``SetupSpanFinder``) → `setup`; anywhere else → `outside` (E8). A `#fileID`-spelled
+/// issue path names a file of the test's own target through ``fileIDs`` (E90).
 public struct FailureSiteLocator: Sendable {
     private struct Place: Hashable {
         var module: String
@@ -13,24 +14,40 @@ public struct FailureSiteLocator: Sendable {
 
     private var testSpans: [Place: LineSpan] = [:]
     private var setupSpans: [String: [LineSpan]] = [:]
+    /// NO-2, NO-3, E90: the test files a `#fileID`-spelled issue path can name.
+    public private(set) var fileIDs: FileIDIndex
 
     /// `entries` are the arm's inventory (file paths relative to the package root);
-    /// `setupSpans` the setup code of each test file, by the same paths.
-    public init(entries: [InventoryEntry], setupSpans: [String: [LineSpan]]) {
+    /// `setupSpans` the setup code of each test file, by the same paths; `fileIDs` the
+    /// revision's test files by module, for `#fileID`-spelled issue paths (E90).
+    public init(entries: [InventoryEntry], setupSpans: [String: [LineSpan]], fileIDs: FileIDIndex = .empty) {
         for entry in entries {
             testSpans[Self.place(entry.key, file: entry.file)] = entry.span
         }
         self.setupSpans = setupSpans
+        self.fileIDs = fileIDs
     }
 
     /// The locator for an arm's inventory and its test sources.
-    public init(entries: [InventoryEntry], sources: [SourceFile]) {
+    public init(entries: [InventoryEntry], sources: [SourceFile], fileIDs: FileIDIndex = .empty) {
         var spans: [String: [LineSpan]] = [:]
         for source in sources {
             let found = SetupSpanFinder.spans(in: source.contents)
             if !found.isEmpty { spans[source.path] = found }
         }
-        self.init(entries: entries, setupSpans: spans)
+        self.init(entries: entries, setupSpans: spans, fileIDs: fileIDs)
+    }
+
+    /// NO-2, E90: `location` with a `#fileID`-spelled path (`<Module>/<File>.swift`) replaced by
+    /// the package path of the one file of `key`'s module with that name; any other path,
+    /// relative or absolute, is kept, and so is a name the module's files share.
+    public func resolved(_ location: IssueLocation, test key: TestKey) -> IssueLocation {
+        fileIDs.resolved(location, module: key.module)
+    }
+
+    /// E90: `file`, a test's declaring file as a runner spelled it, as a package path.
+    public func resolved(file: String, test key: TestKey) -> String {
+        fileIDs.packagePath(file, module: key.module)
     }
 
     /// Whether the inventory has the test declared in `file`.
@@ -61,16 +78,17 @@ public struct FailureSiteLocator: Sendable {
     }
 
     /// The site of a failure at `location` for the test `key` declared in `file`.
+    /// A `#fileID`-spelled `location` or `file` is read as the package path it names (E90).
     public func site(of location: IssueLocation?, test key: TestKey, file: String?) -> FailureSite {
-        guard let location else {
+        guard let place = location.map({ resolved($0, test: key) }) else {
             return .outside
         }
-        if let file,
-           let span = testSpans[Self.place(key, file: file)],
-           location.path == file, (span.start...span.end).contains(location.line) {
+        if let declaring = file.map({ resolved(file: $0, test: key) }),
+           let span = testSpans[Self.place(key, file: declaring)],
+           place.path == declaring, (span.start...span.end).contains(place.line) {
             return .assertion
         }
-        let inSetup = setupSpans[location.path]?.contains { ($0.start...$0.end).contains(location.line) } ?? false
+        let inSetup = setupSpans[place.path]?.contains { ($0.start...$0.end).contains(place.line) } ?? false
         return inSetup ? .setup : .outside
     }
 }

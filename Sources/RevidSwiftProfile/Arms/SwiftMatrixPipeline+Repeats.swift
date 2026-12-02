@@ -45,7 +45,7 @@ extension SwiftMatrixPipeline {
                   var runner = context.runners[arm], let result = context.results[arm] else {
                 continue
             }
-            let ready = swap(&workspace, to: arm, context: context)
+            let ready = timedSwap(&workspace, to: arm, context: &context)
             context.workspaces[arm.production] = workspace
             guard ready else {
                 context.disclosures.append("\(arm.rawValue)'s workspace did not rebuild as before, so its cells "
@@ -54,6 +54,7 @@ extension SwiftMatrixPipeline {
             }
             let targets = repeatTargets(wanted, rows: rows, arm: arm, result: result)
             let runs = runner.repeated(targets.map(\.test), times: times)
+            context.bookTests(arm, runner: &runner)
             context.runners[arm] = runner
             for target in targets {
                 repeats[arm, default: [:]][target.row] = runs.compactMap { run in

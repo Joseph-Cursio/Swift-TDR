@@ -221,7 +221,9 @@ struct PRCommandFindingsEndToEndTests {
         #expect(try #require(lines.firstIndex { $0.hasPrefix("Tests (") }) > hunks)
         let first = try CLIRun.revid(arguments + ["--format", "json"])
         let second = try CLIRun.revid(arguments + ["--format", "json"])
-        #expect(first.stdout == second.stdout)
+        // NFR-1, E94: the two runs are byte-identical except the timing block, which they both carry.
+        #expect(try TimingStrip.json(Data(first.stdout.utf8)) == TimingStrip.json(Data(second.stdout.utf8)))
+        try Self.expectTiming(first.stdout)
         #expect(first.stdout.contains("\"findings\""))
         let errors = try SchemaValidator.standard().errors(in: Data(first.stdout.utf8))
         #expect(errors.isEmpty, "\(errors.prefix(10))")
@@ -236,6 +238,40 @@ struct PRCommandFindingsEndToEndTests {
         #expect(MarkdownInspection.bodyRows(comment.stdout).contains {
             $0.contains("/redOnHead()`") && $0.contains("N4 Red new test")
         })
-        #expect(comment.stdout.hasSuffix("</sub>\n"))
+        try Self.expectTimingBlocks(text: run.stdout, comment: comment.stdout)
+    }
+
+    /// E94: the timing block closes the text report, and the comment after A.2's footer.
+    static func expectTimingBlocks(text: String, comment: String) throws {
+        #expect(comment.hasSuffix("</details>\n"))
+        #expect(comment.contains("<details><summary>Timing</summary>"))
+        #expect(TimingStrip.markdown(comment).hasSuffix("</sub>\n"))
+        #expect(text.contains("\n\n" + TimingRenderer.heading + "\n"))
+        #expect(TimingStrip.text(text) != text)
+    }
+
+    /// E94: a real run's timing block: every Tier 0 arm built and ran, R11's head build+test is its
+    /// resolution, build and own test run, and the multiplier is total ÷ head build+test.
+    static func expectTiming(_ json: String) throws {
+        let document = try #require(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        let timing = try #require(document["timing"] as? [String: Any])
+        let total = try #require(timing["total_seconds"] as? Double)
+        let head = try #require(timing["head_build_test_seconds"] as? Double)
+        let multiplier = try #require(timing["multiplier"] as? Double)
+        #expect(head > 0 && head < total)
+        #expect(abs(multiplier - total / head) < 0.01)
+        let arms = try #require(timing["arms"] as? [[String: Any]])
+        #expect(arms.compactMap { $0["arm"] as? String } == ["R00", "R11"])
+        for arm in arms {
+            let build = try #require(arm["build"] as? [String: Any])
+            #expect((build["times"] as? Int ?? 0) >= 2, "the bin-path query and at least one build")
+            #expect((build["seconds"] as? Double ?? 0) > 0)
+            let tests = try #require(arm["tests"] as? [[String: Any]])
+            #expect(tests.compactMap { $0["channel"] as? String } == ["swift-testing"])
+        }
+        let r11 = try #require(arms.last)
+        let parts = ["resolution", "build"].compactMap { (r11[$0] as? [String: Any])?["seconds"] as? Double }
+        let tested = (r11["tests"] as? [[String: Any]] ?? []).compactMap { $0["seconds"] as? Double }
+        #expect(abs(head - (parts + tested).reduce(0, +)) < 0.01)
     }
 }

@@ -1,5 +1,6 @@
 /// RP-4's Markdown PR comment (A.2, E56): the headline, then the findings table and the hunk view in
-/// TQ-6's order, the lower levels in `<details>`, and the provenance footer (RP-1, RP-2).
+/// TQ-6's order, the lower levels in `<details>`, and the provenance footer (RP-1, RP-2); then, when
+/// the run was timed, NFR-1's separate timing block in `<details>` (E94).
 public enum MarkdownComment {
     /// The comment's first line.
     public static let heading = "### Review Evidence"
@@ -19,6 +20,11 @@ public enum MarkdownComment {
             blocks.append(MarkdownText.fenced(report.warnings))
         }
         blocks += MarkdownProvenance.blocks(report)
+        // NFR-1 (E94): the timing block comes last, so everything above it is byte-identical across runs.
+        if let timing = report.timing {
+            let body = MarkdownText.fenced(TimingRenderer.lines(timing).map(MarkdownProvenance.unindented))
+            blocks.append(details(summary: "Timing", body: body))
+        }
         return blocks.filter { !$0.isEmpty }.map { $0.joined(separator: "\n") }.joined(separator: "\n\n") + "\n"
     }
 

@@ -46,7 +46,7 @@ old tests) and R11 (new code, new tests). It writes each commit's tree to a scra
 (the checkout is never touched), builds it, and runs its Swift Testing and XCTest tests under
 pinned controls (deterministic hashing, UTC, POSIX locale, a fresh home per process; on macOS
 Foundation's temporary directory and UserDefaults are still shared) and a 120 s inactivity
-watchdog. The hybrid arms swap the other revision's test tree into the same workspace and
+watchdog, which does not count the time the machine sleeps. The hybrid arms swap the other revision's test tree into the same workspace and
 rebuild incrementally; test files that do not compile against the other code are emptied and
 their tests read DNC(unit) or DNC(collateral), and targets whose manifest declarations differ
 read HARNESS-INCOMPATIBLE. A hybrid runs only the rows meaningful in it, and its pure partner
@@ -68,9 +68,18 @@ collapsed, groups by cause, at most 50 entries), and the hunk view (`WHERE TO LO
 production hunk with the tests linked to it, their levels and their old → new cells). The table
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise
 the hunk view does, and the `lead:` line says why. The evidence and a provenance block follow.
-`--format json` writes a versioned document (`schema_version` 1.2) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.3) whose JSON Schema is
 [docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
+Every format ends with a timing block: per arm, the wall seconds of writing the workspace,
+dependency resolution, swapping test trees, the build (with its compile-repair rounds), each
+channel's test run, the selection runs, rebuilds after a swap, isolated reruns and repeats; then the
+total, the head build+test (R11's resolution, build and own test run) and the cost multiplier
+(total ÷ head build+test), and, when the machine slept during the run, how long it slept (the
+phases running then still count it). Everything above it is byte-identical across runs of the same commits;
+the block is not, so compare runs without it: `jq 'del(.timing)'` on the JSON (its top-level
+`timing` object), the text up to the blank line before `Timing (wall clock, …`, the comment up to
+its `Timing` details.
 `--format markdown` writes the PR comment: the headline, at most five suspicious-or-above
 entries with why each was flagged and why it might be benign, the hunk view, one collapsed
 section per lower level, and the provenance. Test names, messages and paths only ever appear as
@@ -96,9 +105,9 @@ pinned:                      # extra variables set in every test process (EX-11)
 Command-line options win over the file, and the file over revid's defaults; the report's
 provenance shows where each value came from. Unknown keys are an error.
 Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
-Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E81 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint).
+Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E95 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint; E84–E89: the real-repository run; E90–E95: its open defects, E94 the timing block, E95 the watchdog's sleep-proof clock).
 The M0 real-repository run (20 PRs of ten packages, cost, the §12 [U] probe results, and the defects
-fixed as E84–E89): [docs/m0-real-repo-run.md](docs/m0-real-repo-run.md). The PRD's use cases
+fixed as E84–E95): [docs/m0-real-repo-run.md](docs/m0-real-repo-run.md). The PRD's use cases
 (bug fix, refactor, behaviour change, suspicious PR) each run as a real PR in
 `REVID_E2E=1 swift test --filter UseCaseAcceptance`.
 

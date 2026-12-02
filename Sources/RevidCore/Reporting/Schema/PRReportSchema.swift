@@ -24,6 +24,8 @@ public enum PRReportSchema {
                 "rows": SchemaProperty.required(Schema.array(Schema.ref("Row"))),
                 "hunks": SchemaProperty.required(Schema.array(Schema.ref("Hunk"))),
                 "changed_paths": SchemaProperty.required(Schema.array(Schema.ref("ChangedPath"))),
+                // NFR-1, E94: the separate timing block; absent when nothing was measured.
+                "timing": SchemaProperty.optional(Schema.ref("Timing")),
             ]
         )
         guard case .object(var members) = root else {
@@ -44,6 +46,7 @@ public enum PRReportSchema {
             .merging(hunks) { first, _ in first }
             .merging(header) { first, _ in first }
             .merging(summary) { first, _ in first }
+            .merging(timing) { first, _ in first }
     }
 
     /// The schema as JSON, keys sorted (NFR-1), ending in a newline.

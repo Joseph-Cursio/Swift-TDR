@@ -17,11 +17,16 @@ struct SwiftWorkspace {
     let settings: ArmSettings
     /// NFR-1, E89: the run's scratch scrub, applied before a failure log is bounded (NO-2).
     let scrubber: RunPathScrubber?
+    /// NFR-15, SM-8 (E94): times each build; its readings go only to ``buildTime``.
+    let clock: RunClock
     /// Which revision's test tree is on disk.
     var testsOnDisk: Revision
     /// Repair state per test tree, once entered.
     var states: [Revision: WorkspaceState] = [:]
     private(set) var builds = 0
+    /// E94: every `swift build` process's wall seconds since the pipeline last took them
+    /// (``takeBuildTime()``), the `--show-bin-path` query included.
+    private(set) var buildTime = PhaseTime()
     private var binPath: String?
 
     init(
@@ -30,7 +35,8 @@ struct SwiftWorkspace {
         packageRoot: String,
         logDirectory: String,
         settings: ArmSettings,
-        scrubber: RunPathScrubber? = nil
+        scrubber: RunPathScrubber? = nil,
+        clock: RunClock = .monotonic
     ) {
         self.production = production
         self.workspaceRoot = workspaceRoot
@@ -38,7 +44,14 @@ struct SwiftWorkspace {
         self.logDirectory = logDirectory
         self.settings = settings
         self.scrubber = scrubber
+        self.clock = clock
         self.testsOnDisk = production
+    }
+
+    /// E94: the builds timed since the last call, which starts a new tally.
+    mutating func takeBuildTime() -> PhaseTime {
+        defer { buildTime = PhaseTime() }
+        return buildTime
     }
 
     var paths: PackagePaths { PackagePaths(root: packageRoot, run: scrubber) }
@@ -50,6 +63,7 @@ struct SwiftWorkspace {
         builds += 1
         let log = FilePath.join(logDirectory, "builds/\(builds)-\(label).log")
         try? FileManager.default.createDirectory(atPath: FilePath.parent(log), withIntermediateDirectories: true)
+        let start = clock.now()
         let outcome = try? SupervisedProcess.run(ProcessRequest(
             executable: "swift",
             arguments: ["build"] + arguments + Self.buildSystem + ["--no-color-diagnostics"],
@@ -58,6 +72,7 @@ struct SwiftWorkspace {
             logPath: log,
             inactivityTimeout: settings.buildInactivity
         ))
+        buildTime.add(clock.elapsed(since: start))
         let text = FileManager.default.contents(atPath: log).flatMap { String(bytes: $0, encoding: .utf8) } ?? ""
         let succeeded = outcome.map { $0.termination.succeeded && !$0.timedOut } ?? false
         return BuildResult(succeeded: succeeded, timedOut: outcome?.timedOut ?? false, log: text)

@@ -5,7 +5,10 @@ import RevidCore
 /// scratch workspaces, repeats the cells that flipped and joins everything into the matrix
 /// (EX-1–EX-6, EX-9, EX-10, EX-13, SW-8, SW-9, SW-11, NFR-4, NFR-7).
 ///
-/// One workspace per production revision hosts its pure arm, then its hybrid (SW-8).
+/// One workspace per production revision hosts its pure arm, then its hybrid (SW-8). Each phase
+/// is timed with the request's monotonic clock into the report's separate timing block (NFR-1,
+/// NFR-15, SM-8, E94), never into the arms, rows or anything else the report is built from; the
+/// block also says how long the machine slept during the run (E95).
 public enum SwiftMatrixPipeline {
     /// FI-10: XCTest under SwiftPM reads a skip and an expected failure as a pass.
     static let lossyFrameworks: Set<String> = [SwiftArmRunner.xctest]
@@ -15,7 +18,10 @@ public enum SwiftMatrixPipeline {
     /// - Throws: ``UnsupportedToolchainError`` when the toolchain has no supported stream
     ///   version; the classification's git and manifest errors.
     public static func run(_ request: MatrixRequest) throws -> MatrixReport {
+        let clock = request.clock
+        let started = clock.mark()
         let analysis = try analysis(request)
+        let classificationSeconds = clock.elapsed(since: started.now)
         let toolchain = SwiftToolchain.versionLine(environment: ProcessInfo.processInfo.environment)
         let streamVersion = try pinnedStreamVersion(toolchain: toolchain)
 
@@ -39,11 +45,30 @@ public enum SwiftMatrixPipeline {
         )
         runPure(.base, context: &context)
         runPure(.head, context: &context)
+        let headRan = context.results[.r11]?.status == .ran
         let pureBuilder = MatrixBuilder(tier: .zero, arms: Array(context.results.values))
         let pureRows = pureBuilder.rows(for: analysis.result)
         let baseBroken = pureBuilder.baseBroken(pureRows)
         runHybrids(pureRows, context: &context)
 
+        var matrix = matrix(request, analysis: analysis, baseBroken: baseBroken, context: &context)
+        let findingsStart = clock.now()
+        applyFindings(to: &matrix, request: request, analysis: analysis, baseBroken: baseBroken)
+        let findingsSeconds = clock.elapsed(since: findingsStart)
+        matrix.config = request.config?.report
+        matrix.timing = timing(
+            context, classificationSeconds: classificationSeconds, findingsSeconds: findingsSeconds,
+            totalSeconds: clock.elapsed(since: started.now), headRan: headRan
+        )
+        matrix.timing?.suspendedSeconds = clock.suspendedSeconds(since: started)
+        return matrix
+    }
+
+    /// The arms keyed and scrubbed, the matrix's rows with EX-5's repeats, and the report before
+    /// the findings engine runs.
+    static func matrix(
+        _ request: MatrixRequest, analysis: SwiftRevisionAnalysis, baseBroken: String?, context: inout ArmContext
+    ) -> MatrixReport {
         let scrubber = context.scrubber
         let tool = Self.header(request).versionLine
         let arms = comparability(request.tier.arms.compactMap { context.results[$0] }).map(scrubber.scrub)
@@ -61,12 +86,26 @@ public enum SwiftMatrixPipeline {
         if repeating {
             rows = repeatCells(rows, requests: requests, context: &context).map(scrubber.scrub)
         }
-        var matrix = report(
+        return report(
             request, context: context, builder: builder, rows: rows, repeatedRows: rows.count(where: \.repeated)
         )
-        applyFindings(to: &matrix, request: request, analysis: analysis, baseBroken: baseBroken)
-        matrix.config = request.config?.report
-        return matrix
+    }
+
+    /// NFR-15, SM-8 (E94): the run's timing block: the tier's arms in arm order, and SM-8's head
+    /// build+test from R11 when it built and ran its tests (`headRan`, R11's status after its own
+    /// run; EX-10's comparability, applied later, does not change what it cost).
+    static func timing(
+        _ context: ArmContext,
+        classificationSeconds: Double,
+        findingsSeconds: Double,
+        totalSeconds: Double,
+        headRan: Bool
+    ) -> RunTiming {
+        let arms = context.request.tier.arms.map { context.timing[$0] ?? ArmTiming(arm: $0) }
+        return RunTiming(
+            totalSeconds: totalSeconds, classificationSeconds: classificationSeconds, findingsSeconds: findingsSeconds,
+            arms: arms, headBuildTestSeconds: headRan ? context.timing[.r11]?.buildAndTestSeconds : nil
+        )
     }
 
     /// The classification `request` runs on, with `.revid.yml`'s declarations (CF-1, E59) and
@@ -115,7 +154,7 @@ public enum SwiftMatrixPipeline {
             controls: SwiftDeterminismControls.controls(configured: request.settings.pinned),
             changedPaths: analysis.result.changedPaths,
             disclosures: analysis.result.disclosures.map(prDisclosure) + context.disclosures
-                + runDisclosures(tier: request.tier, arms: arms, analysis: analysis)
+                + runDisclosures(tier: request.tier, arms: arms, rows: rows, analysis: analysis)
                 + propertyBasedDisclosures(context),
             warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings + armWarnings
         )
@@ -211,7 +250,9 @@ public enum SwiftMatrixPipeline {
     }
 
     /// RP-1: what the tier leaves out and how the channels read.
-    static func runDisclosures(tier: Tier, arms: [ArmResult], analysis: SwiftRevisionAnalysis) -> [String] {
+    static func runDisclosures(
+        tier: Tier, arms: [ArmResult], rows: [MatrixRow], analysis: SwiftRevisionAnalysis
+    ) -> [String] {
         var lines: [String] = []
         if !tier.arms.contains(.r01) {
             lines.append("tier \(tier.rawValue): R01 not run, so whether new and modified tests tell old code "
@@ -221,7 +262,7 @@ public enum SwiftMatrixPipeline {
             lines.append("tier \(tier.rawValue): R10 not run, so whether the new code meets the old tests "
                 + "(dropped, silenced and support-affected rows) is not shown (EX-1)")
         }
-        lines += selectionDisclosures(arms)
+        lines += HybridSelectionDisclosure.lines(arms, rows: rows)
         lines += repairDisclosures(arms)
         let entries = analysis.base.snapshot.entries + analysis.head.snapshot.entries
         if entries.contains(where: { $0.framework == SwiftArmRunner.xctest }) {
@@ -229,18 +270,6 @@ public enum SwiftMatrixPipeline {
                 + "(passed-or-skipped, SW-3)")
         }
         return lines
-    }
-
-    /// EX-6: which selection each hybrid was compared on.
-    static func selectionDisclosures(_ arms: [ArmResult]) -> [String] {
-        arms.filter(\.arm.isHybrid).compactMap { arm in
-            guard let selection = arm.selection, let partner = ComparisonPairs.partner(of: arm.arm) else {
-                return nil
-            }
-            let scope = selection.isFull ? "the whole test tree (--hybrid-full)" : "the rows meaningful in it (EX-2)"
-            return "\(arm.arm.rawValue) ran \(selection.keys.count) test(s), \(scope); \(partner.rawValue) ran the "
-                + "same selection, and those rows compare its selection cells (EX-6)"
-        }
     }
 
     /// EX-4, NO-5: what repair does, and that swiftbuild reports failing files a few at a time.

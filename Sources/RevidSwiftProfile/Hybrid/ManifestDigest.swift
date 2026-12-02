@@ -3,24 +3,27 @@ import SwiftSyntax
 
 /// SW-9, D19: what of a manifest decides whether a hybrid workspace can be built, read from
 /// its syntax (never run): the tools version, the `Package(...)` arguments every target
-/// inherits, each target call's tokens (trivia stripped) and every token outside the call.
+/// inherits, each target call's tokens (trivia stripped) and every token outside the call
+/// other than dependency statements (``DependencyStatements``, E91).
 struct ManifestDigest: Hashable, Sendable {
     /// `Package(...)` arguments that do not reach a test target's build: they are not compared.
     static let ignoredPackageArguments: Set<String> = ["name", "products", "dependencies", "targets"]
-    /// Identifiers that make a manifest's result depend on more than its text.
-    static let dynamicIdentifiers: Set<String> = ["FileManager", "ProcessInfo", "Context"]
 
     var toolsVersion: String
-    /// The manifest is static (D19) and reads nothing but its own text.
+    /// E91 (D19): the targets were read from the text, exactly when ``ManifestReader`` reads them,
+    /// which is when `SwiftPackageLayout.parse` gives a manifest layout; the layout, its header
+    /// line, the overlay (``PackageTargets``) and ``ManifestDrift`` share this one notion. Reading
+    /// the environment (`ProcessInfo`, `Context`) does not count: every arm of a run sees the same.
     var isStatic: Bool
-    /// E86: the manifest names a file-reading API (``FileReadFinder``).
+    /// E86, E91: the manifest names a file-reading API (``FileReadFinder``), so what it declares
+    /// may follow the tree it is evaluated in, the swapped one in a hybrid.
     var readsFiles: Bool
     /// Compared `Package(...)` arguments by label, as token text.
     var packageArguments: [String: String]
     /// Each target call by name, canonical: `path:` left out (roots are compared from the
     /// layout) and `plugins: []` dropped.
     var targets: [String: String]
-    /// Tokens outside the `Package(...)` call.
+    /// Tokens outside the `Package(...)` call, without dependency statements (E91).
     var outside: String
 
     init(_ manifest: String) {
@@ -30,11 +33,7 @@ struct ManifestDigest: Hashable, Sendable {
         finder.walk(tree)
         let call = finder.packageCalls.count == 1 ? finder.packageCalls.first : nil
         let tokens = Self.canonical(Array(tree.tokens(viewMode: .sourceAccurate)))
-        let identifiers = tree.tokens(viewMode: .sourceAccurate).compactMap { token -> String? in
-            if case .identifier(let name) = token.tokenKind { return name.filter { $0 != "`" } }
-            return nil
-        }
-        isStatic = ManifestReader.read(manifest) != nil && Self.dynamicIdentifiers.isDisjoint(with: identifiers)
+        isStatic = ManifestReader.read(manifest) != nil
         readsFiles = FileReadFinder.readsFiles(tree)
         var arguments: [String: String] = [:]
         var calls: [String: String] = [:]
@@ -53,9 +52,14 @@ struct ManifestDigest: Hashable, Sendable {
         packageArguments = arguments
         targets = calls
         if let call {
-            let range = call.position..<call.endPosition
-            outside = Self.canonical(tree.tokens(viewMode: .sourceAccurate).filter { !range.contains($0.position) })
-                .joined(separator: " ")
+            // E91: dependency statements are left out like `Package(dependencies:)`.
+            let name = DependencyStatements.packageName(of: call)
+            let dependencyItems = name.map { DependencyStatements.items(in: tree, package: $0) } ?? []
+            let ranges = [call.position..<call.endPosition] + dependencyItems.map { $0.position..<$0.endPosition }
+            let kept = tree.tokens(viewMode: .sourceAccurate).filter { token in
+                !ranges.contains { $0.contains(token.position) }
+            }
+            outside = Self.canonical(Array(kept)).joined(separator: " ")
         } else {
             outside = tokens.joined(separator: " ")
         }

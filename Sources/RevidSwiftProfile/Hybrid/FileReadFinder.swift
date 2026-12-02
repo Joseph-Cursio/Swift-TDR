@@ -1,8 +1,9 @@
 import SwiftSyntax
 
-/// E86: whether a manifest names a file-reading API, which can make its targets follow the tree
-/// it is evaluated in: the type `FileManager`, or a `contentsOf:` / `contentsOfFile:` argument of
-/// an initializer (`String(contentsOf:)`, `Data(contentsOf:)`, `NSString.init(contentsOfFile:)`,
+/// E86, E91: whether a manifest names a file-reading API, which can make what it declares (its
+/// targets, when they were not read, and its settings either way) follow the tree it is evaluated
+/// in: the type `FileManager`, or a `contentsOf:` / `contentsOfFile:` argument of an initializer
+/// (`String(contentsOf:)`, `Data(contentsOf:)`, `NSString.init(contentsOfFile:)`,
 /// `.init(contentsOf:)`, an unapplied `String.init(contentsOf:)`). The same label on a method
 /// (`append(contentsOf:)`, `insert(contentsOf:at:)`) reads nothing. A function the manifest
 /// declares itself is read through its body, which is in the same file. Every `#if` branch is

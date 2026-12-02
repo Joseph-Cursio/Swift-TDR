@@ -4,39 +4,26 @@ import RevidCore
 /// SW-8: the pure arms, each in its production revision's workspace, with compile repair (EX-4) and,
 /// for a revision with no committed `Package.resolved`, the resolution cutoff (EX-10, SW-9).
 extension SwiftMatrixPipeline {
-    /// Writes `revision`'s workspace, builds and repairs it, and runs its tests once.
+    /// Writes `revision`'s workspace, builds and repairs it, and runs its tests once, booking each
+    /// phase's wall time to the arm (E94).
     static func runPure(_ revision: Revision, context: inout ArmContext) {
         let arm = Arm(production: revision, tests: revision)
         let request = context.request
         let workspaceRoot = FilePath.join(context.scratch, "\(revision.rawValue)/workspace")
         let packageRoot = FilePath.join(workspaceRoot, request.packagePrefix)
-        do {
-            context.exports[revision] = try request.repository.export(context.commit(revision), to: workspaceRoot)
-        } catch {
-            let detail = "could not write the workspace: \(error)"
-            context.results[arm] = ArmResult(arm: arm, status: .infra, statusDetail: detail)
+        guard writeWorkspace(arm, to: workspaceRoot, context: &context) else {
             return
         }
-        let export = context.exports[revision] ?? ExportReport()
-        context.disclosures += exportDisclosures(export, arm: arm, revision: revision)
         if !FileManager.default.fileExists(atPath: FilePath.join(packageRoot, ResolvedFile.name)) {
-            var resolution = CutoffResolution(
-                packageRoot: packageRoot, cutoff: request.settings.resolutionCutoff,
-                logDirectory: FilePath.join(context.scratch, revision.rawValue),
-                inactivityTimeout: request.settings.buildInactivity
-            )
-            if let outcome = resolution.apply() {
-                context.cutoffs[revision] = outcome
-                context.disclosures += outcome.disclosures(revision: revision)
-            }
+            resolveUnderCutoff(arm, packageRoot: packageRoot, context: &context)
         }
         let side = context.analysis.side(revision)
         var workspace = SwiftWorkspace(
             production: revision, workspaceRoot: workspaceRoot, packageRoot: packageRoot,
             logDirectory: FilePath.join(context.scratch, revision.rawValue), settings: request.settings,
-            scrubber: context.scrubber
+            scrubber: context.scrubber, clock: context.clock
         )
-        let state = workspace.repair(RepairScope(PackageTargets(side.package)))
+        let state = context.repair(arm, RepairScope(PackageTargets(side.package)), workspace: &workspace)
         workspace.states[revision] = state
         context.adoptPureWorkspace(workspace)
         var runner = runner(for: arm, packageRoot: packageRoot, context: context)
@@ -50,12 +37,55 @@ extension SwiftMatrixPipeline {
         let preassigned = repairCells(side, state: state)
         context.preassigned[arm] = preassigned
         let phase = runner.run(selection: nil, preassigned: Set(preassigned.map(\.key)))
+        context.bookTests(arm, runner: &runner)
         context.runners[arm] = runner
         context.results[arm] = ArmResult(
             arm: arm, status: .ran, tests: phase.tests + preassigned, channels: runner.channels,
             fingerprint: fingerprint, isolatedReruns: phase.reruns, unreproducedCrash: phase.unreproducedCrash,
             warnings: phase.warnings, repair: state.report
         )
+    }
+
+    /// NFR-4: writes `arm`'s production revision to `workspaceRoot`, timed (E94); `false`, with the
+    /// arm INFRA, when it cannot be written.
+    static func writeWorkspace(_ arm: Arm, to workspaceRoot: String, context: inout ArmContext) -> Bool {
+        let revision = arm.production
+        let request = context.request
+        let start = context.clock.now()
+        let exported = Result { try request.repository.export(context.commit(revision), to: workspaceRoot) }
+        let seconds = context.clock.elapsed(since: start)
+        context.book(arm) { $0.export.add(seconds) }
+        switch exported {
+        case .success(let report):
+            context.exports[revision] = report
+            context.disclosures += exportDisclosures(report, arm: arm, revision: revision)
+            return true
+
+        case .failure(let error):
+            let detail = "could not write the workspace: \(error)"
+            context.results[arm] = ArmResult(arm: arm, status: .infra, statusDetail: detail)
+            return false
+        }
+    }
+
+    /// EX-10, SW-9: resolves a revision with no committed `Package.resolved` under the cutoff in its
+    /// workspace, timed (E94).
+    static func resolveUnderCutoff(_ arm: Arm, packageRoot: String, context: inout ArmContext) {
+        let revision = arm.production
+        let settings = context.request.settings
+        var resolution = CutoffResolution(
+            packageRoot: packageRoot, cutoff: settings.resolutionCutoff,
+            logDirectory: FilePath.join(context.scratch, revision.rawValue),
+            inactivityTimeout: settings.buildInactivity
+        )
+        let start = context.clock.now()
+        let outcome = resolution.apply()
+        let seconds = context.clock.elapsed(since: start)
+        context.book(arm) { $0.resolution.add(seconds) }
+        if let outcome {
+            context.cutoffs[revision] = outcome
+            context.disclosures += outcome.disclosures(revision: revision)
+        }
     }
 
     static func runner(for arm: Arm, packageRoot: String, context: ArmContext) -> SwiftArmRunner {
@@ -67,7 +97,8 @@ extension SwiftMatrixPipeline {
             settings: context.request.settings,
             streamVersion: context.streamVersion,
             toolchainLine: context.toolchain,
-            scrubber: context.scrubber
+            scrubber: context.scrubber,
+            clock: context.clock
         )
     }
 

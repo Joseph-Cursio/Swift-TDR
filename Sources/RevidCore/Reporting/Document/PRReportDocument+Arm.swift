@@ -1,6 +1,7 @@
 public extension PRReportDocument {
     /// One arm as it ran (RP-1, EX-3, EX-4, EX-6, EX-9, EX-10) and its IN-2 key. Raw per-test results
-    /// and build logs stay out: every test's cell is in its row.
+    /// stay out: every test's cell is in its row. A failed build's bounded log is here once (NO-2,
+    /// E93), not in each of its DNC(target) cells.
     struct ArmEntry: Hashable, Sendable, Encodable {
         public var arm: Arm
         public var status: ArmStatus
@@ -16,6 +17,11 @@ public extension PRReportDocument {
         public var unreproducedCrash: Bool
         public var warnings: [String]
         public var buildDiagnostics: [IssueEvidence]
+        /// NO-2, E93: the tail of the build log when the build failed (``ArmResult/buildLog``).
+        public var buildLog: String?
+        /// EX-2, EX-6: a hybrid's own selection, or the selection a pure arm ran for its hybrid partner;
+        /// absent for a pure arm that ran none, its own tree not rebuilt included (``SelectionRerun``, E92),
+        /// whose cells for those rows still read `run: selection`, with the swap-back INFRA.
         public var selection: SelectionSummary?
         public var repair: RepairReport?
         public var overlay: OverlaySummary?
@@ -38,7 +44,8 @@ public extension PRReportDocument {
             unreproducedCrash = arm.unreproducedCrash
             warnings = arm.warnings
             buildDiagnostics = arm.buildDiagnostics
-            selection = arm.selection
+            buildLog = arm.buildLog
+            selection = arm.arm.isHybrid ? arm.selection : SelectionRerun(arm).ranSelection
             repair = arm.repair
             overlay = arm.overlay
             key = arm.key?.key

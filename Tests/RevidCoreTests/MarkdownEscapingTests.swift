@@ -72,6 +72,9 @@ struct MarkdownEscapingTests {
         for row in Inspect.tableLines(text) {
             #expect(Inspect.unescapedPipes(row) == 8, "\(name): \(row)")
         }
-        #expect(text.hasSuffix("</sub>\n"), "\(name): an unclosed fence would swallow the footer")
+        // E94: a timed report's comment ends with its timing block, after the footer.
+        let footed = TimingStrip.markdown(text)
+        #expect(footed.hasSuffix("</sub>\n"), "\(name): an unclosed fence would swallow the footer")
+        #expect(footed == text || text.hasSuffix("</details>\n"), "\(name): the timing block comes last")
     }
 }

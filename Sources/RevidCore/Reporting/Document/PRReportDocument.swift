@@ -3,11 +3,12 @@ import Foundation
 /// RP-5 (E53): the JSON document `revid pr --format json` writes, published as
 /// `docs/schema/revid-pr.schema.json`. It holds the header, the headline, TQ-6's lead decision,
 /// TQ-1's block, the run-level findings, NZ-1's groups, every row with its cells, evidence and
-/// findings, the hunks with their evidence items, and the changed paths. Breaking changes bump
-/// the major version; additions bump the minor.
+/// findings, the hunks with their evidence items, and the changed paths; and, when the run was
+/// timed, NFR-1's separate timing block (E94). Breaking changes bump the major version; additions
+/// bump the minor.
 public struct PRReportDocument: Hashable, Sendable, Encodable {
     /// The schema version this document follows.
-    public static let currentSchemaVersion = "1.2"
+    public static let currentSchemaVersion = "1.3"
 
     public var schemaVersion: String
     public var header: Header
@@ -23,6 +24,9 @@ public struct PRReportDocument: Hashable, Sendable, Encodable {
     public var rows: [Row]
     public var hunks: [Hunk]
     public var changedPaths: [ChangedPath]
+    /// NFR-1, NFR-15, SM-8 (E94): the run's timing, the one part that differs between two runs of the
+    /// same commits; absent when nothing was measured.
+    public var timing: Timing?
 
     public init(_ report: MatrixReport) {
         schemaVersion = Self.currentSchemaVersion
@@ -35,6 +39,7 @@ public struct PRReportDocument: Hashable, Sendable, Encodable {
         rows = report.rows.sorted { $0.key < $1.key }.map(Row.init)
         hunks = report.findings == nil ? [] : HunkView.entries(report, all: true).entries.map(Hunk.init)
         changedPaths = report.changedPaths
+        timing = report.timing.map(Timing.init)
     }
 
     /// The document as JSON (E53's encoding).

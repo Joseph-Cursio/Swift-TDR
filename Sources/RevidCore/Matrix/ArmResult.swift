@@ -10,7 +10,8 @@ public struct ArmResult: Hashable, Sendable, Codable {
     /// The channels read, e.g. `swift-testing-event-stream 6.4 (in-process parallel)`.
     public var channels: [String]
     public var fingerprint: EnvironmentFingerprint
-    /// A bounded tail of the build log when the build failed (NO-2).
+    /// A bounded tail of the build log when the build failed (NO-2), reported once on the arm, not
+    /// in its DNC(target) cells (E93).
     public var buildLog: String?
     /// The build's diagnostics when it failed, read from the whole log: the evidence of the
     /// arm's DNC cells (NO-2).
