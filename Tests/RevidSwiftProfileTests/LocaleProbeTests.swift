@@ -48,7 +48,7 @@ struct LocaleProbeTests {
 
     static let expected = #"Locale.current=en_US@rg=gbzzzz;fw=mon;mu=celsius;hours=h23; 1234.5 formats as "#
         + #""1\u{202F}234,5"; XCTest's runner (com.apple.dt.xctest.tool) sets AppleLanguages=(en-GB, fr); "#
-        + #"Swift Testing's runner (swiftpm-testing-helper) sets AppleLocale=de_DE (this host); LC_ALL=en_US_POSIX"#
+        + #"Swift Testing's runner (swiftpm-testing-helper) sets AppleLocale=de_DE (this host); LC_ALL=C"#
 
     /// Every reason `LocaleProbe.run` can give, as it spells them (the timeout at its default 10 s).
     static let failureReasons = [
@@ -161,7 +161,7 @@ struct LocaleProbeTests {
         #expect(FileManager.default.fileExists(atPath: home))
         #expect(FileManager.default.fileExists(atPath: FilePath.join(directory, "tmp")))
         #expect(environment["TZ"] == "UTC")
-        #expect(environment["LC_ALL"] == "en_US_POSIX")
+        #expect(environment["LC_ALL"] == "C")
         #expect(environment["FEATURE"] == "on")
         let allowed = Set(SwiftDeterminismControls.passedThrough + Array(SwiftDeterminismControls.pinned.keys)
             + ["HOME", "CFFIXED_USER_HOME", "TMPDIR", "FEATURE", "PWD", "SHLVL", "OLDPWD", "_"])
@@ -214,9 +214,9 @@ struct LocaleProbeTests {
         let report = LocaleProbeReport(identifier: "en_US", sample: "1,234.5", runnerSettings: [])
         let reason = "the probe exited with status 3"
         let cases: [(LocaleReading, String)] = [
-            (.read(report), #"Locale.current=en_US; 1234.5 formats as "1,234.5"; LC_ALL=en_US_POSIX"#),
-            (.notConfigured, "Locale.current not read (no probe command); LC_ALL=en_US_POSIX"),
-            (.failed(reason), "Locale.current not read (the probe exited with status 3); LC_ALL=en_US_POSIX"),
+            (.read(report), #"Locale.current=en_US; 1234.5 formats as "1,234.5"; LC_ALL=C"#),
+            (.notConfigured, "Locale.current not read (no probe command); LC_ALL=C"),
+            (.failed(reason), "Locale.current not read (the probe exited with status 3); LC_ALL=C"),
         ]
         for (reading, value) in cases {
             let fingerprint = SwiftToolchain.fingerprint(versionLine: "Swift 6.4", channels: [], locale: reading)
@@ -232,7 +232,7 @@ struct LocaleProbeTests {
         var texts = cases.map(\.1) + [Self.expected, warning, mayMask]
         for failure in Self.failureReasons {
             let failed = LocaleReading.failed(failure)
-            #expect(failed.fingerprintValue == "Locale.current not read (\(failure)); LC_ALL=en_US_POSIX")
+            #expect(failed.fingerprintValue == "Locale.current not read (\(failure)); LC_ALL=C")
             texts.append(failed.fingerprintValue)
             texts.append(try #require(failed.warning))
         }

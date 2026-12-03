@@ -13,7 +13,8 @@ Every build and test invocation copies revid's (Swift 6.4):
   --event-stream-output-path F --event-stream-version 6.4` for Swift Testing and `--parallel
   --disable-swift-testing --xunit-output F` for XCTest (`SwiftArmRunner`), each with revid's test
   environment (`SwiftDeterminismControls.testEnvironment`: PATH and the toolchain variables only, a
-  fresh HOME / CFFIXED_USER_HOME / TMPDIR, `SWIFT_DETERMINISTIC_HASHING=1 TZ=UTC LC_ALL=en_US_POSIX`);
+  fresh HOME / CFFIXED_USER_HOME / TMPDIR, `SWIFT_DETERMINISTIC_HASHING=1 TZ=UTC LC_ALL=en_US_POSIX`,
+  revid's pin when the study ran; since E105 revid pins `LC_ALL=C`, which macOS's C library reads the same);
 - coverage collection (SW-22): the instrumented bundles run with `LLVM_PROFILE_FILE=<dir>/%p.profraw`,
   then `xcrun llvm-profdata merge -sparse` and `xcrun llvm-cov export` (the Xcode toolchain's, which
   matches the compiler). SwiftPM's own path (`swift test --enable-code-coverage`, which merges and

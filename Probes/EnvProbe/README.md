@@ -18,7 +18,8 @@ so no call can raise a dialog; a call that would need one fails with -25308 inst
 1. directly and under revid's test environment (`SwiftDeterminismControls.testEnvironment`: only
    `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER`, `LOGNAME` pass through; fresh `HOME`,
    `CFFIXED_USER_HOME` and `TMPDIR`; `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`,
-   `LC_ALL=en_US_POSIX`), on both channels as revid invokes them;
+   `LC_ALL=en_US_POSIX`, revid's pin until E105, which pins `C`; macOS's C library reads both as "C"),
+   on both channels as revid invokes them;
 2. under revid's environment with `AppleLocale = en_US_POSIX` in the redirected home's
    `.GlobalPreferences.plist` (§12.6's "per-arm home's global defaults");
 3. through each launch-argument route to `AppleLocale` under revid's environment (`routes.txt`);

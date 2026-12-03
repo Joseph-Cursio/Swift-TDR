@@ -3,11 +3,14 @@ import RevidCore
 
 /// EX-11, §12.6: the controls pinned in every test process, and the environment it gets.
 public enum SwiftDeterminismControls {
-    /// Variables pinned in every arm and rerun.
+    /// Variables pinned in every arm and rerun. `LC_ALL` is `C` (E105): the one locale POSIX guarantees,
+    /// and what the C library used anyway under §12.6's `en_US_POSIX`, which is not a C-library locale on
+    /// macOS (glibc ships none either; SW-26, not measured). Foundation's `Locale.current` does not
+    /// follow it on macOS (E102).
     public static let pinned: [String: String] = [
         "SWIFT_DETERMINISTIC_HASHING": "1",
         "TZ": "UTC",
-        "LC_ALL": "en_US_POSIX",
+        "LC_ALL": "C",
     ]
 
     /// Variables passed through from revid's own environment: what finds the toolchain, and
@@ -23,7 +26,7 @@ public enum SwiftDeterminismControls {
         ),
         DeterminismControl(
             name: "time zone and locale",
-            setting: "TZ=UTC, LC_ALL=en_US_POSIX",
+            setting: "TZ=UTC, LC_ALL=C",
             mayMask: "locale and time-zone bugs; Foundation's Locale.current does not follow LC_ALL on macOS "
                 + "(the fingerprint's locale is Locale.current as a probe process in the tests' environment reads "
                 + "it), and AppleLocale is not pinned"

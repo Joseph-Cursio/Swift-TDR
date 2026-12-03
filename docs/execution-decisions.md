@@ -206,8 +206,8 @@ XCTest cells always come from one process per test. Each runs only when the arm'
 tests of that framework.
 
 **E15. Every test process gets the pinned controls and nothing else (EX-11, NFR-5) (amended by
-E102: the fingerprint reads the effective Locale.current).** The environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
-revid's own, `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`, `LC_ALL=en_US_POSIX`, and a new `HOME`,
+E102: the fingerprint reads the effective Locale.current; by E105: `LC_ALL=C`).** The environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
+revid's own, `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`, `LC_ALL=C` (`en_US_POSIX` until E105), and a new `HOME`,
 `CFFIXED_USER_HOME` and `TMPDIR` for every process, reruns included. Nothing else is passed, so
 no credential reaches a test. The build runs with revid's environment: it needs the developer's
 package caches and credentials, and it is not a test run. **Not isolated on macOS:**
@@ -2076,7 +2076,7 @@ every test process saw en_US.
 ### Decisions
 
 **E102. The fingerprint's locale is Locale.current as a probe process reads it in the test environment,
-once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15).**
+once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: its value ends `; LC_ALL=C`).**
 - *The old reading.* E15's `defaults read -g AppleLocale` ran with a probe home nothing created, so
   `defaults` exited 1 and every header said "AppleLocale not set" while every test saw en_US (#23,
   `docs/m0-measurements.md` #15 (4)). It ran once per pure arm and once per hybrid, not once per run as
@@ -2110,9 +2110,9 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15).**
   with exit 0 is a reading even when the watchdog fired. The fingerprint's `locale` reads, verbatim:
   - read: `Locale.current=<id>; 1234.5 formats as "<sample>"`, then per setting
     `; <channel>'s runner (<domain>) sets <key>=<value>` (with ` (this host)` for a host-specific
-    value), then `; LC_ALL=en_US_POSIX`;
-  - no probe command (in-process callers): `Locale.current not read (no probe command); LC_ALL=en_US_POSIX`;
-  - a failure: `Locale.current not read (<reason>); LC_ALL=en_US_POSIX`, where the reason is one of
+    value), then `; LC_ALL=C` (`; LC_ALL=en_US_POSIX` until E105; the same below);
+  - no probe command (in-process callers): `Locale.current not read (no probe command); LC_ALL=C`;
+  - a failure: `Locale.current not read (<reason>); LC_ALL=C`, where the reason is one of
     "the probe could not be started", "the probe showed no progress for 10 s and was stopped", "the
     probe exited with status N", "the probe was stopped by signal N", "the probe's output could not be
     read" and "revid's own executable could not be found". The report's warnings then add "the locale
@@ -2174,7 +2174,7 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15).**
 - §12.6's **[U]** "may not follow LC_ALL" is measured (#15 (4)): it does not. Can it become **[V]**?
 - The `LC_ALL=en_US_POSIX` pin does nothing on macOS (EX-11): there is no `en_US_POSIX` C locale under
   `/usr/share/locale`, and every capture under revid's environment has a null C-library locale. Keep it,
-  change it to `en_US.UTF-8` or `C`, or disclose it? Recorded, not changed here.
+  change it to `en_US.UTF-8` or `C`, or disclose it? Recorded, not changed here (answered by E105: `C`).
 - The AppleLocale pin question (#15 (4)) is unchanged.
 
 ## Supervised children's signals and EX-2 batch candidates (#24, #25)
@@ -2254,3 +2254,52 @@ amends E31).**
   one batch per test reruns each selected test once and gives it one cell, gives a preassigned test none
   though its pattern runs, and never touches unselected tests (before the fix: 10 alone runs and two or three
   cells per test, the test's failures).
+
+## The LC_ALL pin (#26)
+
+The PRD question #15 (4) found (`docs/m0-measurements.md`, "Defects and PRD questions found"; E102's
+questions for the PRD): §12.6's `LC_ALL=en_US_POSIX` pins nothing on macOS.
+
+### Decisions
+
+**E105. Every test process gets `LC_ALL=C` (EX-11, §12.6, EX-10, NFR-1; amends E15 and E102).**
+- *The problem.* `en_US_POSIX` is a Foundation (ICU) locale identifier, not a C-library locale name:
+  macOS has no `/usr/share/locale/en_US_POSIX`, so `setlocale(LC_ALL, "")` fails and the C library stays
+  in "C" (#15 (4): every capture under revid's environment has a null C-library locale), and Foundation's
+  `Locale.current` does not follow `LC_ALL` on macOS at all (E102). So the header's "TZ=UTC,
+  LC_ALL=en_US_POSIX" and the fingerprint's `; LC_ALL=en_US_POSIX` named a pin that did not exist (#26).
+- *Measured* (macOS 27.3, a C program calling `setlocale(LC_ALL, "")` under `env -i`): under `en_US_POSIX`
+  the call fails (returns null), leaving the C library in "C" with `MB_CUR_MAX` 1 and codeset US-ASCII;
+  no `LC_ALL` at all and `C` return "C" with the same state; `C.UTF-8` and `en_US.UTF-8` exist and give
+  `MB_CUR_MAX` 4 and UTF-8.
+- *The choice: `C`.* The locale POSIX guarantees on every system, so it pins the C library on Linux too
+  (SW-26, not measured: glibc's locales are named like `en_US.UTF-8`, and it ships no `en_US_POSIX`); and on macOS it is what test
+  processes already got, so no test runs differently: only the header, the fingerprint and the arms' keys
+  change. `C.UTF-8` would be nearer a developer's shell but would change how today's tests run (multibyte C
+  functions) and may be missing on Linux (glibc builds in only `C` and `POSIX`; since 2.35 it ships
+  `C.UTF-8`'s source, which must still be installed); keeping `en_US_POSIX` with a disclosure keeps a value no C
+  library accepts; dropping `LC_ALL` behaves like `C` today but only while nothing else passes `LANG`
+  or `LC_*` through. revid's own git commands already run under `LC_ALL=C` (`GitProcess`).
+- *What changes.* `SwiftDeterminismControls.pinned["LC_ALL"]` and the control's setting read `C`: the
+  header's controls line says `TZ=UTC, LC_ALL=C`, the fingerprint's `locale` ends `; LC_ALL=C`, and its
+  `pinned` field (built from the same table, shown only in the JSON's arms, and part of every arm key)
+  reads `LC_ALL=C SWIFT_DETERMINISTIC_HASHING=1 TZ=UTC`. Two arms of one run always share them, so no
+  comparison inside a run changes (EX-10); a fingerprint recorded before E105 differs from one after in
+  those two values. Foundation's `Locale.current` is unchanged (the
+  account's AppleLocale, E102), and the control's "may mask" text already says it does not follow
+  `LC_ALL` on macOS.
+- *Unchanged.* Appendix A's ledger fixture and goldens (`LedgerFixture`, `docs/conformance/ledger-pr42-m1.*`)
+  keep §12.6's `en_US_POSIX`: they are the PRD's document, not revid's controls. The M0 probes'
+  scripts (`Probes/EnvProbe/run.sh`, `Probes/CrashProbe/run.sh`, `Probes/CostStudy/coverage/lib.sh`) keep
+  the value their committed captures and results were taken under (the EnvProbe and coverage READMEs
+  and `docs/m0-measurements.md` say so; CrashProbe's README names no locale); macOS's C library reads both as "C".
+- *Tests.* `SwiftArmPartsTests` runs `perl`'s `setlocale(LC_ALL, "")` under `testEnvironment` through
+  `SupervisedProcess` and expects the pinned name back (under `en_US_POSIX` it printed "rejected" after
+  perl's own "Setting locale failed" warnings); the environment and fingerprint expectations in
+  `SwiftArmPartsTests` and `LocaleProbeTests` read `LC_ALL=C`.
+
+### Departures and questions for the PRD
+
+- §12.6's controls table and Appendix A's header pin `LC_ALL=en_US_POSIX`; revid pins `LC_ALL=C`. Should
+  the PRD's table say `C` (or name a UTF-8 locale and accept that it changes how tests run and may be
+  missing on Linux)?

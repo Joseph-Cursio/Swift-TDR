@@ -132,7 +132,8 @@ either, so their facts survive only in the committed summaries.
 
 **4. Effective locale, home redirect, Keychain and AppleLocale (§12.6, EX-10; #20's §12.6 half).**
 EnvProbe's two tests (one per channel) each write a report of what their process sees. revid's
-environment is reproduced from `SwiftDeterminismControls.testEnvironment` with `env -i`, and the
+environment is reproduced from `SwiftDeterminismControls.testEnvironment` with `env -i` (as it was then,
+with `LC_ALL=en_US_POSIX`; `C` since E105), and the
 probe also runs through the real `revid pr` on a two-commit repository (8 test processes over R00,
 R01, R10 and R11, all identical). 16 per-process reports in all; every other case is n=1.
 
@@ -558,7 +559,7 @@ during #19).
 | A TIMEOUT on a randomised R01 cell reads N1i "incidental" | SW-20, §6.5 | PRD question |
 | SwiftMutator's not-covered mutants are only in a header list, not `activated: false` results | SW-33 | PRD question |
 | Pinning AppleLocale needs revid to launch the runner itself | §12.6 | PRD question |
-| `LC_ALL=en_US_POSIX` is not a macOS C locale (no `/usr/share/locale/en_US_POSIX`); the pin does nothing for libc and Foundation | §12.6, EX-11 | PRD question (#26) |
+| `LC_ALL=en_US_POSIX` is not a macOS C locale (no `/usr/share/locale/en_US_POSIX`); the pin does nothing for libc and Foundation | §12.6, EX-11 | Fixed (E105, #26): `LC_ALL=C` |
 | The fingerprint's locale is a probe process's `Locale.current` in the test environment plus the runners' preference domains, not the runner process's own (a probe through `swift test` would cost a build per run): is that "the effective locale"? | §12.6, EX-10, E102 | PRD question |
 | §12.6's **[U]** "`Locale.current` may not follow `LC_ALL`" is measured (it does not): can it become **[V]**? | §12.6 | PRD question |
 | SW-22's separate instrumented build costs a second cold build per side | SW-22, VA-2 | PRD question |
