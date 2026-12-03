@@ -103,13 +103,13 @@
         },
         {
           "id": "m3-intended-change",
-          "readme_planted": "The expected value follows a behaviour change (M3)",
+          "readme_planted": "The expected value follows a behaviour change (M3), also inside a suite's own assertion helper (E106)",
           "readme_control": "Only a rename; the test still expects the old value, red at head (M9)"
         },
         {
           "id": "m4-loosened-to-pass",
-          "readme_planted": "A regression plus == 900 to >= 900 (looser): only the old spec catches it (M4)",
-          "readme_control": "The same loosening with a behaviour-preserving refactor (M2)"
+          "readme_planted": "A regression plus == 900 to >= 900 (looser): only the old spec catches it (M4), also inside a suite's own assertion helper (E106)",
+          "readme_control": "The same loosening with a behaviour-preserving refactor (M2); the helper also called from another suite stays support (S3)"
         },
         {
           "id": "m5-strengthened",

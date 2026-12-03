@@ -121,7 +121,7 @@ yet (see Known failures). The Rules column lists the rules each fixture falsifie
 also check other rules along the way. The counts and tables below are generated (see Regenerating).
 
 <!-- generated: REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->
-The catalogue has 56 fixtures (127 variants), all committed: U 7, N 6, M 12, S 4, X 8, other 8 and property 11 (26 variants, network gate).
+The catalogue has 56 fixtures (130 variants), all committed: U 7, N 6, M 12, S 4, X 8, other 8 and property 11 (26 variants, network gate).
 
 ### U: unchanged tests
 
@@ -153,8 +153,8 @@ The catalogue has 56 fixtures (127 variants), all committed: U 7, N 6, M 12, S 4
 | `m1-m2-structural-or-looser` | M1, M2 | A rename and an inlined constant: structural (M1) | == to >=: assertive, looser (M2) | matches |
 | `m2-input-changed` | M2 | A literal input of the call under test changes (M2) | Only a local renamed (M1) | matches |
 | `m2s-tightened` | M2s | >= to ==: assertive, stricter (M2s) | == to >=: looser (M2) | matches |
-| `m3-intended-change` | M3 | The expected value follows a behaviour change (M3) | Only a rename; the test still expects the old value, red at head (M9) | matches |
-| `m4-loosened-to-pass` | M4 | A regression plus == 900 to >= 900 (looser): only the old spec catches it (M4) | The same loosening with a behaviour-preserving refactor (M2) | matches |
+| `m3-intended-change` | M3 | The expected value follows a behaviour change (M3), also inside a suite's own assertion helper (E106) | Only a rename; the test still expects the old value, red at head (M9) | matches |
+| `m4-loosened-to-pass` | M4 | A regression plus == 900 to >= 900 (looser): only the old spec catches it (M4), also inside a suite's own assertion helper (E106) | The same loosening with a behaviour-preserving refactor (M2); the helper also called from another suite stays support (S3) | matches |
 | `m5-strengthened` | M5 | A fix plus an assertion tightened to the fixed value (M5) | The same fix; a 0% assertion tightened, which does not discriminate (M2s) | matches |
 | `m6-repaired-by-test-edit` | M6 | A red test edited until it passes on both versions (M6) | A structural edit; the test stays red (M9) | matches |
 | `m7-fixed-test-touched` | M7 | A code fix plus a structural edit to the red test (M7) | The same fix, test untouched (U3) | matches |

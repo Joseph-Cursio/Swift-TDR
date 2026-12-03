@@ -40,23 +40,33 @@ final class BodyFactsExtractor: SyntaxVisitor {
     private var markers: [SilenceMarker] = []
     private var callsPropertyCheck = false
     private var containsIfConfig = false
+    /// E106: stretches whose bindings are named `label::name`.
+    private let bindingLabels: [BindingLabel]
+    /// E106: the folded helpers of a composite body.
+    private var foldedHelpers: FoldedHelperExits
 
-    private init(body: CodeBlockSyntax) {
+    private init(body: CodeBlockSyntax, bindingLabels: [BindingLabel]) {
         self.body = body
         self.locals = LocalBindingTable.resolve(in: body)
+        self.bindingLabels = bindingLabels
+        self.foldedHelpers = FoldedHelperExits(body: body, labels: bindingLabels)
         super.init(viewMode: .sourceAccurate)
     }
 
     /// Extracts the facts of `body`. `hasSyntaxErrors` is the declaration's own parse state (D12).
-    static func extract(from body: CodeBlockSyntax, hasSyntaxErrors: Bool) -> ExtractedBody {
-        let extractor = Self(body: body)
+    /// E106: a binding declared inside one of `bindingLabels` is named `label::name`.
+    static func extract(
+        from body: CodeBlockSyntax, hasSyntaxErrors: Bool, bindingLabels: [BindingLabel] = []
+    ) -> ExtractedBody {
+        let extractor = Self(body: body, bindingLabels: bindingLabels)
         extractor.walk(body)
         return extractor.result(hasSyntaxErrors: hasSyntaxErrors || body.hasError)
     }
 
     private func result(hasSyntaxErrors: Bool) -> ExtractedBody {
         let lastAssertion = assertions.last?.position
-        let earlyExits = lastAssertion.map { last in returnPositions.count { $0 < last } } ?? 0
+        let earlyExits = (lastAssertion.map { last in returnPositions.count { $0 < last } } ?? 0)
+            + foldedHelpers.earlyExits(assertions: assertions.map(\.position))
         let facts = BodyFacts(
             assertions: assertions.map(\.fact),
             tryOptionalCount: tryOptionalCount,
@@ -76,7 +86,20 @@ final class BodyFactsExtractor: SyntaxVisitor {
 
     /// D12, D13: the bindings, with the initializer literals that read as expected values.
     private func bindingFacts() -> [LocalBindingFact] {
-        bindingUses.facts(locals: locals, inputLiteralRanges: inputLiteralRanges)
+        let facts = bindingUses.facts(locals: locals, inputLiteralRanges: inputLiteralRanges)
+        guard !bindingLabels.isEmpty else {
+            return facts
+        }
+        let positions = Dictionary(zip(locals.ids, locals.bindings.map(\.position))) { first, _ in first }
+        return facts.map { fact in
+            guard let position = positions[fact.id],
+                  let label = bindingLabels.first(where: { $0.range.contains(position) }) else {
+                return fact
+            }
+            var labelled = fact
+            labelled.name = label.label + "::" + fact.name
+            return labelled
+        }
     }
 
     // MARK: Assertions and calls
@@ -124,6 +147,8 @@ final class BodyFactsExtractor: SyntaxVisitor {
     override func visit(_ node: ReturnStmtSyntax) -> SyntaxVisitorContinueKind {
         if !SyntaxQueries.isInsideClosureOrFunction(node, below: body) {
             returnPositions.append(node.position)
+        } else {
+            foldedHelpers.record(node)
         }
         return .visitChildren
     }
@@ -208,7 +233,9 @@ final class BodyFactsExtractor: SyntaxVisitor {
             return false
         }
         var fact = recognised.fact
-        fact.conditionDepth = AssertionContext.conditionDepth(node, in: body)
+        fact.conditionDepth = AssertionContext.conditionDepth(
+            node, in: body, transparent: foldedHelpers.declarations
+        )
         fact.isConditional = fact.conditionDepth > 0
         fact.isSwallowed = AssertionContext.isSwallowed(node, in: body)
         assertions.append((fact, node.position))

@@ -1,0 +1,98 @@
+import RevidCore
+import SwiftSyntax
+
+/// One test target read once: every declaration the visitor found, with the syntax kept so the
+/// target's inventory can be built with or without folded assertion helpers (E106). ``inventory(folding:)``
+/// with no helpers is ID-1's inventory (``ModuleInventory``).
+struct ModuleScan {
+    let module: String
+    private let index: ModuleTypeIndex
+    private var declared: [InventoryEntry] = []
+    private var tests: [DeclaredTest] = []
+    private var references: [ContextReferences] = []
+    private var declarations: [ContextDeclaration] = []
+    private var undiscovered: [UndiscoveredFunction] = []
+    private var supportItems: [SupportItem] = []
+    private var records: [XCTestMethodRecord] = []
+    private var helpers: [HelperDeclaration] = []
+    private var protocolMemberNames: [String] = []
+
+    /// `files` are the target's parsed files, in path order.
+    init(module: String, files: [(path: String, tree: SourceFileSyntax)]) {
+        self.module = module
+        index = ModuleTypeIndexer.index(files)
+        for file in files {
+            let visitor = TestDeclarationVisitor(module: module, file: file.path, tree: file.tree, index: index)
+            visitor.walk(file.tree)
+            declared += visitor.entries
+            tests += visitor.declaredTests
+            references += visitor.entryReferences
+            undiscovered += visitor.undiscovered
+            supportItems += visitor.supportItems
+            declarations += visitor.contextDeclarations
+            records += visitor.xctestMethods
+            helpers += visitor.helperDeclarations
+            protocolMemberNames += visitor.protocolMemberNames
+        }
+    }
+
+    /// E106: the helpers that qualify structurally in this target at this revision.
+    func candidates() -> [AssertionHelperID: AssertionHelperCandidate] {
+        AssertionHelperQualifier.candidates(in: AssertionHelperQualifier.Module(
+            name: module,
+            helpers: helpers,
+            tests: tests,
+            testKeys: declared.map(\.key),
+            testReferences: references,
+            declarations: declarations,
+            protocolMemberNames: protocolMemberNames,
+            typeNames: index.declarations.keys.sorted().compactMap { $0.split(separator: ".").last.map(String.init) }
+        ))
+    }
+
+    /// The target's inventory with `folded` (this target's agreed helpers, E106) counted in their
+    /// callers' bodies: each caller's entry is folded (``AssertionHelperFolding``) and reaches what the
+    /// helper refers to, and the helper is neither a support item (no D9 cause) nor a context
+    /// declaration (SW-14). With no helpers it is ID-1's inventory.
+    func inventory(folding folded: [AssertionHelperCandidate] = []) -> ModuleInventory {
+        var byName: [String: AssertionHelperCandidate] = [:]
+        for candidate in folded where candidate.id.module == module {
+            byName[candidate.id.name] = candidate
+        }
+        func isFolded(names: [String], suitePath: [String]) -> Bool {
+            names.count == 1 && byName[names[0]]?.id.suitePath == suitePath
+        }
+        let kept = declarations.filter { !isFolded(names: $0.names, suitePath: $0.suitePath) }
+        let context = TestContextBuilder(declarations: kept, index: index)
+        func entry(_ original: InventoryEntry, function: FunctionDeclSyntax, references: ContextReferences)
+            -> InventoryEntry {
+            let called = references.names.sorted().compactMap { byName[$0] }
+            guard let body = function.body, !called.isEmpty else {
+                return context.applying(to: original, references: references)
+            }
+            var reached = references
+            for helper in called {
+                reached.names.formUnion(helper.declaration.references.names)
+                reached.resources.formUnion(helper.declaration.references.resources)
+            }
+            let foldedEntry = AssertionHelperFolding.folded(original, function: function, body: body, helpers: called)
+            return context.applying(to: foldedEntry, references: reached)
+        }
+        var inventory = ModuleInventory()
+        inventory.entries = declared.indices.map { offset in
+            entry(declared[offset], function: tests[offset].function, references: references[offset])
+        }
+        let inherited = InheritedXCTestEntries.entries(module: module, index: index, records: records)
+        inventory.entries += inherited.map { inheritedEntry, function in
+            entry(inheritedEntry, function: function, references: ContextReferenceVisitor.references(of: function))
+        }
+        inventory.undiscovered = undiscovered
+        inventory.supportItems = supportItems.filter { item in
+            item.kind != .declaration || !isFolded(names: item.names, suitePath: item.suitePath)
+        }
+        inventory.assumedClassCount = index.assumedClassCount
+        let callers = inventory.entries.compactMap(\.fold).flatMap(\.helpers).map(\.name)
+        inventory.foldedHelperCount = Set(callers).count
+        return inventory
+    }
+}

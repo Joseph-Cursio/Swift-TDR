@@ -96,7 +96,7 @@ struct RunTimingTests {
         let plain = try PRReportDocumentTests.json(untimed)
         #expect(plain["timing"] == nil)
         let document = try PRReportDocumentTests.json(timed)
-        #expect(document["schema_version"] as? String == "1.4")
+        #expect(document["schema_version"] as? String == "1.5")
         let timing = try #require(document["timing"] as? [String: Any])
         #expect(timing["total_seconds"] as? Double == 250)
         #expect(timing["head_build_test_seconds"] as? Double == 73.5)

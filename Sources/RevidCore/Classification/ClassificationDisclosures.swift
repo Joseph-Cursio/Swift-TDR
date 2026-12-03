@@ -168,7 +168,7 @@ public enum ClassificationDisclosures {
     /// D16: whether the entry's body calls a SwiftPropertyLaws `check…PropertyLaws(` function.
     /// Such a call is an opaque assertion-like call (D12), so its native form names it.
     static func callsPropertyLaws(_ entry: InventoryEntry) -> Bool {
-        entry.body.assertions.contains { assertion in
+        entry.comparedBody.assertions.contains { assertion in
             let name = assertion.kind
             return name.count > "checkPropertyLaws".count && name.hasPrefix("check") && name.hasSuffix("PropertyLaws")
         }

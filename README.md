@@ -68,7 +68,7 @@ collapsed, groups by cause, at most 50 entries), and the hunk view (`WHERE TO LO
 production hunk with the tests linked to it, their levels and their old → new cells). The table
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise
 the hunk view does, and the `lead:` line says why. The evidence and a provenance block follow.
-`--format json` writes a versioned document (`schema_version` 1.4) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.5) whose JSON Schema is
 [docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Every format ends with a timing block: per arm, the wall seconds of writing the workspace,

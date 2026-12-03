@@ -78,7 +78,7 @@ struct HeadBuildFailureEndToEndTests {
         let document = try #require(
             try JSONSerialization.jsonObject(with: Data(json.stdout.utf8)) as? [String: Any]
         )
-        #expect(document["schema_version"] as? String == "1.4")
+        #expect(document["schema_version"] as? String == "1.5")
         let headline = try #require(document["headline"] as? [String: Any])
         #expect(headline["head_broken"] as? String == "Sources/Calc/Calc.swift does not build")
         #expect(headline["changed"] == nil)

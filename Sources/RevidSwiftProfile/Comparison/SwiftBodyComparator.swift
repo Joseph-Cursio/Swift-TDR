@@ -19,12 +19,13 @@ public struct SwiftBodyComparator: BodyComparator {
         // Stateless: every comparison reads only the two entries it is given.
     }
 
-    /// CL-3, D12, D13: structural, assertive (with direction) or input.
+    /// CL-3, D12, D13: structural, assertive (with direction) or input. E106: a test that folds
+    /// assertion helpers is compared by its composite body (``InventoryEntry/comparedBody``).
     public func compare(base: InventoryEntry, head: InventoryEntry) -> BodyComparison {
-        if base.body.hasSyntaxErrors || head.body.hasSyntaxErrors {
+        if base.comparedBody.hasSyntaxErrors || head.comparedBody.hasSyntaxErrors {
             return BodyComparison(kind: .assertive, direction: .unknown, reasons: ["syntax errors"])
         }
-        let (baseBody, headBody) = Self.pairingLocals(base: base.body, head: head.body)
+        let (baseBody, headBody) = Self.pairingLocals(base: base.comparedBody, head: head.comparedBody)
         let findings = Self.assertionFindings(base: baseBody.assertions, head: headBody.assertions)
             + Self.weakeningFindings(base: baseBody, head: headBody)
         if let direction = Self.combine(findings.map(\.direction)) {

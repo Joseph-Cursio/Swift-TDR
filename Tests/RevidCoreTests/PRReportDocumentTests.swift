@@ -68,7 +68,7 @@ struct PRReportDocumentTests {
     @Test("Appendix A's document: version, lead, rows by key, all four cells, hunks in the hunk view's order")
     func goldenContent() throws {
         let document = PRReportDocument(try LedgerGoldenTests.report())
-        #expect(document.schemaVersion == "1.4")
+        #expect(document.schemaVersion == "1.5")
         #expect(document.lead?.view == .table)
         #expect(document.rows.count == 215)
         #expect(document.rows.map(\.id) == document.rows.map(\.id).sorted())
@@ -122,7 +122,7 @@ struct PRReportDocumentTests {
         let first = try MatrixRenderer.json(report)
         #expect(first == (try MatrixRenderer.json(report)))
         let text = try #require(String(bytes: first, encoding: .utf8))
-        #expect(text.contains("\"schema_version\" : \"1.4\""))
+        #expect(text.contains("\"schema_version\" : \"1.5\""))
         #expect(text.contains("\"suite_path\""))
         #expect(text.contains("\"R00\""))
         #expect(!text.contains("\"suitePath\""))

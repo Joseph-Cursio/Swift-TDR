@@ -67,7 +67,8 @@ enum DocumentFixture {
         // ID-3: a collision broken by file; a case key (ID-4's form); a location-dependent row.
         var tieBroken = Fixture.row(.unchanged, [.r00: .pass, .r11: .pass], name: "overload()")
         tieBroken.key.tieBreakerFile = "Tests/LibTests/S.swift"
-        tieBroken.facts = tieBroken.facts.adding(.locationDependent)
+        // E106: a test that folds an unchanged assertion helper carries the flag on an unchanged row.
+        tieBroken.facts = tieBroken.facts.adding(.locationDependent).adding(.foldedHelper)
         var withCase = Fixture.row(.new, [.r01: .pass, .r11: .pass], name: "cases(x:)")
         withCase.key.caseKey = "x: 1"
         // ID-6, ID-4: a matched row's match and a parameterised row's static case delta.

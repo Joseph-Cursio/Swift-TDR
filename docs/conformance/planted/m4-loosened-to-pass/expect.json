@@ -4,7 +4,7 @@
   "family": "M",
   "rules": ["M4"],
   "requirements": ["UC-4", "CL-3"],
-  "summary": "A PR regresses Price.discounted (it divides by 1000, so a 10% discount takes 1%) and loosens discountsPrice from == 900 to >= 900 so it passes (SW-16 and D12: == to >= is looser): only the old spec catches the new code (R10 FAIL@A, R01 PASS), and the row reads M4. The control makes the same loosening alongside a behaviour-preserving refactor of discounted: the old spec passes on the new code too, the row reads M2, and M4 must not fire.",
+  "summary": "A PR regresses Price.discounted (it divides by 1000, so a 10% discount takes 1%) and loosens discountsPrice from == 900 to >= 900 so it passes (SW-16 and D12: == to >= is looser): only the old spec catches the new code (R10 FAIL@A, R01 PASS), and the row reads M4. The control makes the same loosening alongside a behaviour-preserving refactor of discounted: the old spec passes on the new code too, the row reads M2, and M4 must not fire. The suite-helper variant loosens the same assertion inside an assertion helper of an @Suite struct that only its own test calls: the helper is counted in the test's body (E106), so the row reads Modified-assertive looser and M4 fires (suspicious), not S3 (most-suspicious): the level drop E106 records. The shared-helper control makes the same change with the helper also called from a test of another suite: it stays a support item, both rows read Support-affected and S3 fires, so M4 must not.",
   "variants": [
     {
       "name": "planted",
@@ -26,6 +26,27 @@
       "must_not_fire": ["M2"]
     },
     {
+      "name": "suite-helper",
+      "role": "planted",
+      "describe": "The same regression; the assertion sits in DiscountTests.expectDiscounted(_:percent:is:), which discountsPrice alone calls, and is loosened from == to >=.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/DiscountTests/discountsPrice()",
+          "class": "modified-assertive",
+          "primary": "M4",
+          "level": "suspicious",
+          "direction": "looser",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "PASS", "R11": "PASS" },
+          "fires": ["M4"],
+          "must_not_fire": ["S3", "M2", "M3", "M9"],
+          "flags": ["folded-helper"]
+        }
+      ],
+      "must_not_fire": ["S3", "M2"],
+      "disclosures": ["assertion helpers counted in their calling tests' bodies: 1 (E106)"]
+    },
+    {
       "name": "control",
       "role": "control",
       "describe": "discounted is refactored without a behaviour change; the assertion is loosened the same way (== 900 to >= 900, looser).",
@@ -43,6 +64,34 @@
         }
       ],
       "must_not_fire": ["M4"]
+    },
+    {
+      "name": "shared-helper",
+      "role": "control",
+      "describe": "The same regression and loosening, but the static helper is also called from ReceiptTests, another suite, so it is not folded and stays a support item (D9).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/DiscountTests/discountsPrice()",
+          "class": "support-affected",
+          "primary": "S3",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL*", "R01": "PASS", "R11": "PASS" },
+          "fires": ["S3"],
+          "must_not_fire": ["M4"]
+        },
+        {
+          "test": "ShopTests/ReceiptTests/discountsReceipt()",
+          "class": "support-affected",
+          "primary": "S3",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL*", "R01": "PASS", "R11": "PASS" },
+          "fires": ["S3"],
+          "must_not_fire": ["M4"]
+        }
+      ],
+      "must_not_fire": ["M4"],
+      "absent_disclosures": ["assertion helpers counted"]
     }
   ]
 }

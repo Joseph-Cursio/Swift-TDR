@@ -31,9 +31,20 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
     /// ID-1, SW-14: SHA-256 over the members with their trivia-stripped texts, so a change to
     /// any member changes it while ``bodyHash`` stays. Empty when the profile did not compute it.
     public var contextHash: String
+    /// E106 (CL-3): the assertion helpers counted in this test's body, set by classification only
+    /// when both revisions agree on them. Not part of ID-1: never encoded, so `revid inventory`
+    /// output is unchanged, and ``bodyHash`` stays the declaration's own (ID-5, D6 pair on it).
+    public var fold: AssertionFold?
 
     /// Whether the test is parameterised; v1 gives it one row (ID-4).
     public var isParameterized: Bool { arguments != nil }
+
+    /// CL-3, E106: the hash that decides Modified: the fold's when the test folds a helper, else
+    /// ``bodyHash``.
+    public var foldedBodyHash: String { fold?.hash ?? bodyHash }
+
+    /// CL-3, E106: the facts the comparator reads: the fold's composite body, else ``body``.
+    public var comparedBody: BodyFacts { fold?.body ?? body }
 
     public init(
         key: TestKey,
@@ -48,7 +59,8 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
         body: BodyFacts = BodyFacts(),
         flags: Set<RowFlag> = [],
         contextMembers: [String] = [],
-        contextHash: String = ""
+        contextHash: String = "",
+        fold: AssertionFold? = nil
     ) {
         self.key = key
         self.file = file
@@ -63,6 +75,7 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
         self.flags = flags
         self.contextMembers = Array(Set(contextMembers)).sorted()
         self.contextHash = contextHash
+        self.fold = fold
     }
 
     private enum CodingKeys: String, CodingKey {

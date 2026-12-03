@@ -1893,7 +1893,7 @@
     },
     "RowFacts" : {
       "additionalProperties" : false,
-      "description" : "Static row facts (§11.2, CL-3, D2, D9).",
+      "description" : "Static row facts (§11.2, CL-3, D2, D9). The flag folded-helper (1.5, E106) marks a test whose body includes an assertion helper of its own suite.",
       "properties" : {
         "direction" : {
           "enum" : [
@@ -1910,6 +1910,7 @@
             "enum" : [
               "classifier-contradiction",
               "config-dependent",
+              "folded-helper",
               "location-dependent",
               "narrowed",
               "randomised-inputs"
@@ -2621,7 +2622,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.4",
+  "$id" : "urn:revid:schema:pr-report:1.5",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2667,7 +2668,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.4"
+        "1.5"
       ],
       "type" : "string"
     },

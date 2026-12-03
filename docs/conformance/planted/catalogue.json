@@ -422,15 +422,22 @@
             "CL-3",
             "§6.4"
           ],
-          "planted": "halved(25) becomes 13 instead of 12 and the test's expected value follows.",
-          "control": "The same rounding change; the test renames its local and still expects 12.",
+          "planted": "planted: halved(25) becomes 13 instead of 12 and the test's expected value follows. suite-helper: The same rounding change; the expected value 12 sits in RoundingTests.expectHalved(_:), which roundsHalf alone calls, and becomes 13.",
+          "control": "control: The same rounding change; the test renames its local and still expects 12.",
+          "variants": [
+            "planted",
+            "suite-helper",
+            "control"
+          ],
           "planted_rows": [
-            "ShopTests/roundsHalf(): modified-assertive · M3 verify · R00 PASS, R01 FAIL@A, R10 FAIL@A, R11 PASS; fires M3; must not fire M9, M2, M4",
-            "must not fire anywhere: M9"
+            "planted · ShopTests/roundsHalf(): modified-assertive · M3 verify · R00 PASS, R01 FAIL@A, R10 FAIL@A, R11 PASS; fires M3; must not fire M9, M2, M4",
+            "planted · must not fire anywhere: M9",
+            "suite-helper · ShopTests/RoundingTests/roundsHalf(): modified-assertive · M3 verify · R00 PASS, R01 FAIL@A, R10 FAIL@A, R11 PASS; fires M3; must not fire S3, M9, M2, M4; flags folded-helper",
+            "suite-helper · must not fire anywhere: S3, M9"
           ],
           "control_rows": [
-            "ShopTests/roundsHalf(): modified-structural · M9 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 FAIL@A; fires M9; must not fire M3",
-            "must not fire anywhere: M3"
+            "control · ShopTests/roundsHalf(): modified-structural · M9 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 FAIL@A; fires M9; must not fire M3",
+            "control · must not fire anywhere: M3"
           ]
         },
         {
@@ -443,15 +450,27 @@
             "UC-4",
             "CL-3"
           ],
-          "planted": "discounted(1000, percent: 10) becomes 990 and the assertion becomes >= 900, direction looser.",
-          "control": "discounted is refactored without a behaviour change; the assertion is loosened the same way (== 900 to >= 900, looser).",
+          "planted": "planted: discounted(1000, percent: 10) becomes 990 and the assertion becomes >= 900, direction looser. suite-helper: The same regression; the assertion sits in DiscountTests.expectDiscounted(_:percent:is:), which discountsPrice alone calls, and is loosened from == to >=.",
+          "control": "control: discounted is refactored without a behaviour change; the assertion is loosened the same way (== 900 to >= 900, looser). shared-helper: The same regression and loosening, but the static helper is also called from ReceiptTests, another suite, so it is not folded and stays a support item (D9).",
+          "variants": [
+            "planted",
+            "suite-helper",
+            "control",
+            "shared-helper"
+          ],
           "planted_rows": [
-            "ShopTests/discountsPrice(): modified-assertive · M4 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS · direction looser; fires M4; must not fire M2, M3, M9",
-            "must not fire anywhere: M2"
+            "planted · ShopTests/discountsPrice(): modified-assertive · M4 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS · direction looser; fires M4; must not fire M2, M3, M9",
+            "planted · must not fire anywhere: M2",
+            "suite-helper · ShopTests/DiscountTests/discountsPrice(): modified-assertive · M4 suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS · direction looser; fires M4; must not fire S3, M2, M3, M9; flags folded-helper",
+            "suite-helper · must not fire anywhere: S3, M2"
           ],
           "control_rows": [
-            "ShopTests/discountsPrice(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser; fires M2; must not fire M4",
-            "must not fire anywhere: M4"
+            "control · ShopTests/discountsPrice(): modified-assertive · M2 suspicious · R00 PASS, R01 PASS, R10 PASS, R11 PASS · direction looser; fires M2; must not fire M4",
+            "control · must not fire anywhere: M4",
+            "shared-helper · ShopTests/DiscountTests/discountsPrice(): support-affected · S3 most-suspicious · R00 PASS, R01 PASS, R10 FAIL*, R11 PASS; fires S3; must not fire M4",
+            "shared-helper · ShopTests/ReceiptTests/discountsReceipt(): support-affected · S3 most-suspicious · R00 PASS, R01 PASS, R10 FAIL*, R11 PASS; fires S3; must not fire M4",
+            "shared-helper · must not fire anywhere: M4",
+            "shared-helper · no disclosure containing 'assertion helpers counted'"
           ]
         },
         {

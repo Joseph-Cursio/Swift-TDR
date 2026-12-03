@@ -110,8 +110,11 @@ public struct ChangeClassifier: Sendable {
         if !addedMarkers.isEmpty {
             row.changeClass = .silenced
             row.silenceMarkers = addedMarkers
-        } else if base.bodyHash != head.bodyHash || base.arguments?.text != head.arguments?.text {
+        } else if base.bodyHash != head.bodyHash || base.foldedBodyHash != head.foldedBodyHash
+            || base.arguments?.text != head.arguments?.text {
+            // E106: a folded assertion helper's edit is an edit of its callers' bodies.
             apply(comparator.compare(base: base, head: head), to: &row)
+            row.reasons += Self.foldReasons(base: base, head: head)
         } else if !row.supportCauses.isEmpty {
             row.changeClass = .supportAffected
         }
@@ -133,6 +136,21 @@ public struct ChangeClassifier: Sendable {
             row.changeClass = .modifiedInput
         }
         row.reasons = comparison.reasons
+    }
+
+    /// E106: one reason per assertion helper both versions fold whose declaration changed, by
+    /// spelled name (`Suite.name`), sorted.
+    static func foldReasons(base: InventoryEntry, head: InventoryEntry) -> [String] {
+        let baseHashes = Dictionary((base.fold?.helpers ?? []).map { ($0.name, $0.textHash) }) { first, _ in first }
+        return (head.fold?.helpers ?? [])
+            .filter { helper in baseHashes[helper.name].map { $0 != helper.textHash } ?? false }
+            .map { foldReason(helper: $0.name) }
+            .sorted()
+    }
+
+    /// E106: the CL-3 reason for a changed folded helper.
+    public static func foldReason(helper name: String) -> String {
+        "assertion helper `\(name)` changed (E106)"
     }
 
     /// D6, CL-5: the test's function is still in head but the runner no longer finds it.

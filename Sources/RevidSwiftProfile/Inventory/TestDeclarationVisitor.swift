@@ -40,6 +40,12 @@ final class TestDeclarationVisitor: SyntaxVisitor {
     private(set) var entryReferences: [ContextReferences] = []
     /// SW-7: every XCTest method found, for one identity per subclass that inherits it.
     private(set) var xctestMethods: [XCTestMethodRecord] = []
+    /// E106: the syntax of each of ``entries``, in the same order.
+    private(set) var declaredTests: [DeclaredTest] = []
+    /// E106: the functions declared directly in a suite type, the assertion-helper candidates.
+    private(set) var helperDeclarations: [HelperDeclaration] = []
+    /// E106: the names protocols of the target declare as requirements, which a helper may witness.
+    private(set) var protocolMemberNames: [String] = []
 
     init(module: String, file: String, tree: SourceFileSyntax, index: ModuleTypeIndex) {
         self.module = module
@@ -117,7 +123,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             ))
         } else {
             addSupportItem(node)
-            addCandidateIfUndiscovered(node, body: body)
+            let isXCTestCandidate = addCandidateIfUndiscovered(node, body: body)
+            recordHelperDeclaration(node, body: body, isUndiscoveredXCTestCandidate: isXCTestCandidate)
         }
         // Local functions and types inside a body are never tests.
         return .skipChildren
@@ -127,7 +134,10 @@ final class TestDeclarationVisitor: SyntaxVisitor {
 
     // Tests cannot live in protocols; the whole protocol is one support item, so a
     // requirement is never read as a test.
-    override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind { support(node) }
+    override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind {
+        protocolMemberNames += node.memberBlock.members.flatMap { ContextDeclaration.declaredNames(of: $0.decl) }
+        return support(node)
+    }
 
     override func visit(_: ImportDeclSyntax) -> SyntaxVisitorContinueKind { .skipChildren }
 
@@ -230,10 +240,35 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         ))
     }
 
-    /// D6: a function the runner would not discover but that looks like a test.
-    private func addCandidateIfUndiscovered(_ node: FunctionDeclSyntax, body: CodeBlockSyntax) {
-        guard let scope = scopes.last else {
+    /// E106: a function declared directly in a suite type, for ``AssertionHelperQualifier``.
+    private func recordHelperDeclaration(
+        _ node: FunctionDeclSyntax, body: CodeBlockSyntax, isUndiscoveredXCTestCandidate: Bool
+    ) {
+        guard let scope = scopes.last, scope.isXCTestCase || scope.isTestContext,
+              let declaration = contextDeclarations.last else {
             return
+        }
+        helperDeclarations.append(HelperDeclaration(
+            suitePath: suitePath,
+            name: SwiftDeclarationVisitor.plain(node.name),
+            file: file,
+            span: span(of: node),
+            function: node,
+            body: body,
+            fullText: declaration.text,
+            references: declaration.references,
+            isUndiscoveredXCTestCandidate: isUndiscoveredXCTestCandidate,
+            isConfigDependentByPlacement: !ifConfigClauses.isEmpty || scope.hasAvailability
+                || TestSyntax.hasAvailability(node.attributes)
+        ))
+    }
+
+    /// D6: a function the runner would not discover but that looks like a test. Returns whether
+    /// it was recorded as an XCTest candidate (E106 does not fold those).
+    @discardableResult
+    private func addCandidateIfUndiscovered(_ node: FunctionDeclSyntax, body: CodeBlockSyntax) -> Bool {
+        guard let scope = scopes.last else {
+            return false
         }
         let name: String
         if scope.isXCTestCase {
@@ -243,13 +278,13 @@ final class TestDeclarationVisitor: SyntaxVisitor {
                   node.signature.parameterClause.parameters.isEmpty,
                   !node.name.text.hasPrefix("test"),
                   !TestSyntax.lifecycleMethods.contains(node.name.text) else {
-                return
+                return false
             }
             name = node.name.text
         } else if scope.isTestContext {
             name = labelledName(node)
         } else {
-            return
+            return false
         }
         undiscovered.append(UndiscoveredFunction(
             key: TestKey(module: module, suitePath: suitePath, name: name),
@@ -257,6 +292,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             bodyHash: BodyHasher.hash(body),
             isEmptyBody: TestEntryFactory.isEmpty(body)
         ))
+        return scope.isXCTestCase
     }
 
     private func isXCTestMethod(_ node: FunctionDeclSyntax) -> Bool {
@@ -294,5 +330,6 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         )
         entries.append(TestEntryFactory.entry(for: node, body: body, attribute: attribute, context: context))
         entryReferences.append(ContextReferenceVisitor.references(of: node))
+        declaredTests.append(DeclaredTest(function: node, body: body))
     }
 }

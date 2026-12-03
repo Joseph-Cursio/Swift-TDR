@@ -3,14 +3,14 @@ import RevidSwiftProfile
 import Testing
 
 /// Classifies two in-memory revisions of a package's test files, without git: the
-/// snapshots come from ``SwiftTestInventory/snapshot(of:)``, the changed paths from
+/// snapshots come from ``SwiftTestInventory/snapshots(base:head:)`` (with E106's folded
+/// assertion helpers, as classification reads them), the changed paths from
 /// ``SwiftClassification/changedPaths(base:head:packagePrefix:)``, and the rows from the
 /// core classifier with ``SwiftBodyComparator``.
 enum RevisionPairFixture {
     /// Every row, by key, for `base` → `head` (`[path: contents]`).
     static func classify(base: [String: String], head: [String: String]) -> ClassificationResult {
-        let baseSnapshot = SwiftTestInventory.snapshot(of: files(base))
-        let headSnapshot = SwiftTestInventory.snapshot(of: files(head))
+        let (baseSnapshot, headSnapshot) = SwiftTestInventory.snapshots(base: files(base), head: files(head))
         let paths = SwiftClassification.changedPaths(
             base: base.mapValues { ContentHash.sha256($0) },
             head: head.mapValues { ContentHash.sha256($0) },

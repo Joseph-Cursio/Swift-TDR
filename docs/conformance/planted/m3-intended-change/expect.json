@@ -4,7 +4,7 @@
   "family": "M",
   "rules": ["M3"],
   "requirements": ["CL-3", "§6.4"],
-  "summary": "A PR changes Price.halved to round a half cent up instead of down and updates roundsHalf's expected value from 12 to 13: the old spec passes on old code and fails on new (R10 FAIL@A), the new spec fails on old code (R01 FAIL@A) and passes on new, so the row reads M3. The control makes the same code change but edits the test only structurally (a renamed local), keeping 12: the new version is red at head, the row reads M9, and M3 must not fire.",
+  "summary": "A PR changes Price.halved to round a half cent up instead of down and updates roundsHalf's expected value from 12 to 13: the old spec passes on old code and fails on new (R10 FAIL@A), the new spec fails on old code (R01 FAIL@A) and passes on new, so the row reads M3. The control makes the same code change but edits the test only structurally (a renamed local), keeping 12: the new version is red at head, the row reads M9, and M3 must not fire. The suite-helper variant makes the same change with the expectation in an assertion helper of an @Suite struct that only its own test calls: the helper is counted in roundsHalf's body (E106), so the row reads Modified-assertive with the folded-helper flag, a failure inside the helper reads at the assertion, M3 fires and S3 (the reading before E106) must not.",
   "variants": [
     {
       "name": "planted",
@@ -23,6 +23,26 @@
         }
       ],
       "must_not_fire": ["M9"]
+    },
+    {
+      "name": "suite-helper",
+      "role": "planted",
+      "describe": "The same rounding change; the expected value 12 sits in RoundingTests.expectHalved(_:), which roundsHalf alone calls, and becomes 13.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/RoundingTests/roundsHalf()",
+          "class": "modified-assertive",
+          "primary": "M3",
+          "level": "verify",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["M3"],
+          "must_not_fire": ["S3", "M9", "M2", "M4"],
+          "flags": ["folded-helper"]
+        }
+      ],
+      "must_not_fire": ["S3", "M9"],
+      "disclosures": ["assertion helpers counted in their calling tests' bodies: 1 (E106)"]
     },
     {
       "name": "control",

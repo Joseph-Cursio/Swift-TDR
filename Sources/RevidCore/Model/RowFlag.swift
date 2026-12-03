@@ -11,4 +11,7 @@ public enum RowFlag: String, CaseIterable, Hashable, Sendable, Codable {
     /// CL-2, SW-14: under `--support-scope callgraph`, the call graph left out support causes
     /// the target-wide default would have given this row.
     case narrowed
+    /// E106 (CL-3): the test's body includes at least one assertion helper of its own suite, so a
+    /// change to that helper reads as a change to the test, not as Support-affected.
+    case foldedHelper = "folded-helper"
 }

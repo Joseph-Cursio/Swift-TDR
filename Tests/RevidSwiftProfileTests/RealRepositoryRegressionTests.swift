@@ -132,4 +132,132 @@ struct RealRepositoryRegressionTests {
         ))
         #expect(arm.buildDiagnostics.first?.message == "/var/T/TemporaryDirectory.<tmp>/x")
     }
+
+    // MARK: E106: swift-numerics 352
+
+    /// swift-numerics 352's test class, trimmed: the generic helpers `testCosh` / `testSinh` hold the
+    /// assertions `testFloat`, `testDouble` and `testFloat80` (under `#if`) run; the PR corrects one
+    /// expectation in each and adds two cases. `head` is the PR's version.
+    private static func elementaryFunctionTests(head: Bool) -> String {
+        let coshCases = head
+            ? """
+                XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
+                    huge = Complex<T>.cosh(Complex(-x, -.pi/4))
+                    XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+                    XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
+                    huge = Complex<T>.cosh(Complex(x, -.pi/4))
+                    XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+                    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
+                """
+            : "XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))"
+        let sinhCases = head
+            ? """
+                XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
+                    huge = Complex<T>.sinh(Complex(-x, -.pi/4))
+                    XCTAssert(huge.real.isApproximatelyEqual(to: -mag))
+                    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
+                    huge = Complex<T>.sinh(Complex(x, -.pi/4))
+                    XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+                    XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))
+                """
+            : "XCTAssert(huge.imaginary.isApproximatelyEqual(to: -mag))"
+        return elementaryFunctionTemplate
+            .replacingOccurrences(of: "{coshCases}", with: coshCases)
+            .replacingOccurrences(of: "{sinhCases}", with: sinhCases)
+    }
+
+    /// ``elementaryFunctionTests(head:)``'s class with `{coshCases}` and `{sinhCases}` for the
+    /// lines the PR changes.
+    private static let elementaryFunctionTemplate = """
+        import XCTest
+        import ComplexModule
+        import RealModule
+
+        final class ElementaryFunctionTests: XCTestCase {
+          func testExp<T: Real & FixedWidthFloatingPoint>(_ type: T.Type) {
+            XCTAssertEqual(1, Complex<T>.exp(Complex( 0, 0)))
+            XCTAssertFalse(Complex<T>.exp(Complex(.infinity, .nan)).isFinite)
+          }
+
+          func testCosh<T: Real & FixedWidthFloatingPoint>(_ type: T.Type) {
+            XCTAssertEqual(1, Complex<T>.cosh(Complex( 0, 0)))
+            XCTAssertFalse(Complex<T>.cosh(Complex( .infinity, 0)).isFinite)
+            let x = T.log(.greatestFiniteMagnitude) + T.log(18/8)
+            let mag = T.greatestFiniteMagnitude/T.sqrt(2) * (9/8)
+            var huge = Complex<T>.cosh(Complex(x, .pi/4))
+            XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+            XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
+            huge = Complex<T>.cosh(Complex(-x, .pi/4))
+            XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+            {coshCases}
+          }
+
+          func testSinh<T: Real & FixedWidthFloatingPoint>(_ type: T.Type) {
+            XCTAssertEqual(0, Complex<T>.sinh(Complex( 0, 0)))
+            XCTAssertFalse(Complex<T>.sinh(Complex( .infinity, 0)).isFinite)
+            let x = T.log(.greatestFiniteMagnitude) + T.log(18/8)
+            let mag = T.greatestFiniteMagnitude/T.sqrt(2) * (9/8)
+            var huge = Complex<T>.sinh(Complex(x, .pi/4))
+            XCTAssert(huge.real.isApproximatelyEqual(to: mag))
+            XCTAssert(huge.imaginary.isApproximatelyEqual(to: mag))
+            huge = Complex<T>.sinh(Complex(-x, .pi/4))
+            XCTAssert(huge.real.isApproximatelyEqual(to: -mag))
+            {sinhCases}
+          }
+
+          func testPowN<T: Real & FixedWidthFloatingPoint>(_ type: T.Type) {
+            XCTAssertEqual(Complex<T>.pow(.zero, -1), .infinity)
+          }
+
+          func testFloat() {
+            testExp(Float.self)
+            testCosh(Float.self)
+            testSinh(Float.self)
+            testPowN(Float.self)
+          }
+
+          func testDouble() {
+            testExp(Double.self)
+            testCosh(Double.self)
+            testSinh(Double.self)
+            testPowN(Double.self)
+          }
+
+        #if (arch(i386) || arch(x86_64)) && !os(Windows) && !os(Android)
+          func testFloat80() {
+            testExp(Float80.self)
+            testCosh(Float80.self)
+            testSinh(Float80.self)
+            testPowN(Float80.self)
+          }
+        #endif
+
+          func testConstants() {
+            XCTAssertEqual(Complex<Double>.zero, Complex(0, 0))
+          }
+        }
+        """
+
+    @Test("E106: swift-numerics 352's generic helpers fold, so its callers read Modified-assertive, not S3's support")
+    func numerics352Helpers() throws {
+        let path = "Tests/ComplexTests/ElementaryFunctionTests.swift"
+        let result = RevisionPairFixture.classifyFile(
+            path, base: Self.elementaryFunctionTests(head: false), head: Self.elementaryFunctionTests(head: true)
+        )
+        for name in ["testFloat", "testDouble", "testFloat80"] {
+            let row = try RevisionPairFixture.row("ComplexTests.ElementaryFunctionTests/\(name)", in: result)
+            #expect(row.changeClass == .modifiedAssertive)
+            #expect(row.flags.contains(.foldedHelper))
+            #expect(row.supportCauses.isEmpty)
+            #expect(row.flags.contains(.configDependent) == (name == "testFloat80"))
+            #expect(row.reasons.suffix(2) == [
+                "assertion helper `ElementaryFunctionTests.testCosh` changed (E106)",
+                "assertion helper `ElementaryFunctionTests.testSinh` changed (E106)",
+            ])
+        }
+        let other = try RevisionPairFixture.row("ComplexTests.ElementaryFunctionTests/testConstants", in: result)
+        #expect(other.changeClass == .unchanged)
+        #expect(other.supportCauses.isEmpty)
+        #expect(result.disclosures.contains("assertion helpers counted in their calling tests' bodies: 4 (E106)"))
+    }
 }

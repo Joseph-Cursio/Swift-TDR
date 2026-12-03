@@ -1,9 +1,10 @@
 import RevidCore
 
 /// NO-3: where a recorded failure sits relative to its test body, from the arm's own
-/// inventory: inside the test's declaration → `assertion`; inside setup code
-/// (``SetupSpanFinder``) → `setup`; anywhere else → `outside` (E8). A `#fileID`-spelled
-/// issue path names a file of the test's own target through ``fileIDs`` (E90).
+/// inventory: inside the test's declaration, or inside an assertion helper the test folds
+/// (E106, amends E8) → `assertion`; inside setup code (``SetupSpanFinder``) → `setup`;
+/// anywhere else → `outside` (E8). A `#fileID`-spelled issue path names a file of the test's
+/// own target through ``fileIDs`` (E90).
 public struct FailureSiteLocator: Sendable {
     private struct Place: Hashable {
         var module: String
@@ -12,7 +13,23 @@ public struct FailureSiteLocator: Sendable {
         var file: String
     }
 
+    /// A test's identity without its declaring file or tie-breaker.
+    private struct Identity: Hashable {
+        var module: String
+        var suitePath: [String]
+        var name: String
+
+        init(_ key: TestKey) {
+            module = key.module
+            suitePath = key.suitePath
+            name = key.name
+        }
+    }
+
     private var testSpans: [Place: LineSpan] = [:]
+    /// E106: the declarations of the assertion helpers each test folds, matched on the issue's
+    /// path alone (an XCTest issue names no declaring file).
+    private var helperSpans: [Identity: [FoldedHelper]] = [:]
     private var setupSpans: [String: [LineSpan]] = [:]
     /// NO-2, NO-3, E90: the test files a `#fileID`-spelled issue path can name.
     public private(set) var fileIDs: FileIDIndex
@@ -23,6 +40,9 @@ public struct FailureSiteLocator: Sendable {
     public init(entries: [InventoryEntry], setupSpans: [String: [LineSpan]], fileIDs: FileIDIndex = .empty) {
         for entry in entries {
             testSpans[Self.place(entry.key, file: entry.file)] = entry.span
+            if let helpers = entry.fold?.helpers, !helpers.isEmpty {
+                helperSpans[Identity(entry.key), default: []] += helpers
+            }
         }
         self.setupSpans = setupSpans
         self.fileIDs = fileIDs
@@ -86,6 +106,12 @@ public struct FailureSiteLocator: Sendable {
         if let declaring = file.map({ resolved(file: $0, test: key) }),
            let span = testSpans[Self.place(key, file: declaring)],
            place.path == declaring, (span.start...span.end).contains(place.line) {
+            return .assertion
+        }
+        let inHelper = helperSpans[Identity(key)]?.contains { helper in
+            helper.file == place.path && (helper.span.start...helper.span.end).contains(place.line)
+        } ?? false
+        if inHelper {
             return .assertion
         }
         let inSetup = setupSpans[place.path]?.contains { ($0.start...$0.end).contains(place.line) } ?? false

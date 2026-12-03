@@ -21,6 +21,46 @@ extension SwiftTestInventory {
     /// as an XCTest class only because its superclass is outside the target, the snapshot
     /// carries a note with the count (D21, NFR-23).
     static func snapshot(of files: [SourceFile], testModule: (String) -> String?) -> InventorySnapshot {
+        snapshot(of: scans(of: files, testModule: testModule).map { $0.inventory() })
+    }
+
+    /// E106: both revisions' inventories with the assertion helpers they agree on folded into
+    /// their callers (``AssertionHelperFolding``). A helper folds when it qualifies structurally
+    /// at both revisions (``AssertionHelperQualifier``, keyed by module, suite path and name) and
+    /// has an assertion recognised by form at either; anything else stays D9 support at both, as
+    /// in ``snapshot(of:testModule:)``. Each snapshot then notes how many helpers it folded.
+    static func snapshots(
+        base: [SourceFile],
+        baseModule: (String) -> String?,
+        head: [SourceFile],
+        headModule: (String) -> String?
+    ) -> (base: InventorySnapshot, head: InventorySnapshot) {
+        let baseScans = scans(of: base, testModule: baseModule)
+        let headScans = scans(of: head, testModule: headModule)
+        var baseCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
+        var headCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
+        for scan in baseScans {
+            baseCandidates.merge(scan.candidates()) { first, _ in first }
+        }
+        for scan in headScans {
+            headCandidates.merge(scan.candidates()) { first, _ in first }
+        }
+        let agreed = Set(baseCandidates.keys).intersection(headCandidates.keys).filter { id in
+            baseCandidates[id]?.hasRecognisedAssertion == true || headCandidates[id]?.hasRecognisedAssertion == true
+        }
+        func folded(_ candidates: [AssertionHelperID: AssertionHelperCandidate]) -> [AssertionHelperCandidate] {
+            agreed.sorted().compactMap { candidates[$0] }
+        }
+        let baseFolded = folded(baseCandidates)
+        let headFolded = folded(headCandidates)
+        return (
+            snapshot(of: baseScans.map { $0.inventory(folding: baseFolded) }),
+            snapshot(of: headScans.map { $0.inventory(folding: headFolded) })
+        )
+    }
+
+    /// One scan per test module, in module order; each file parsed once, in path order.
+    private static func scans(of files: [SourceFile], testModule: (String) -> String?) -> [ModuleScan] {
         var filesByModule: [String: [(path: String, tree: SourceFileSyntax)]] = [:]
         for file in files.sorted(by: { $0.path < $1.path }) {
             guard let module = testModule(file.path) else {
@@ -28,16 +68,22 @@ extension SwiftTestInventory {
             }
             filesByModule[module, default: []].append((file.path, Parser.parse(source: file.contents)))
         }
+        return filesByModule.keys.sorted().map { ModuleScan(module: $0, files: filesByModule[$0] ?? []) }
+    }
+
+    /// The snapshot of the modules' inventories, in module order.
+    private static func snapshot(of inventories: [ModuleInventory]) -> InventorySnapshot {
         var entries: [InventoryEntry] = []
         var undiscovered: [UndiscoveredFunction] = []
         var supportItems: [SupportItem] = []
         var assumedClassCount = 0
-        for module in filesByModule.keys.sorted() {
-            let inventory = ModuleInventory(module: module, files: filesByModule[module] ?? [])
+        var foldedHelperCount = 0
+        for inventory in inventories {
             entries += inventory.entries
             undiscovered += inventory.undiscovered
             supportItems += inventory.supportItems
             assumedClassCount += inventory.assumedClassCount
+            foldedHelperCount += inventory.foldedHelperCount
         }
         return InventorySnapshot(
             entries: IdentityResolver.resolveCollisions(entries),
@@ -47,8 +93,17 @@ extension SwiftTestInventory {
             supportItems: supportItems.sorted { lhs, rhs in
                 sortKey(lhs).lexicographicallyPrecedes(sortKey(rhs))
             },
-            notes: assumedClassNote(assumedClassCount).map { [$0] } ?? []
+            notes: [assumedClassNote(assumedClassCount), foldedHelperNote(foldedHelperCount)].compactMap(\.self)
         )
+    }
+
+    /// E106: the snapshot note for the assertion helpers counted in their callers' bodies; `nil`
+    /// for none. A count only, so no repository text reaches the header (NFR-14).
+    static func foldedHelperNote(_ count: Int) -> String? {
+        guard count > 0 else {
+            return nil
+        }
+        return "assertion helpers counted in their calling tests' bodies: \(count) (E106)"
     }
 
     /// D21: the snapshot note for classes assumed to be XCTest classes; `nil` for none.

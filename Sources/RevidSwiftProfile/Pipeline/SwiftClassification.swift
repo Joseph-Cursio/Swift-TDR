@@ -44,7 +44,9 @@ public enum SwiftClassification {
     }
 
     /// ``classify(repository:base:head:packagePrefix:)``, keeping each side's inventory and test
-    /// sources: running an arm needs them for failure sites (NO-3) and test selection.
+    /// sources: running an arm needs them for failure sites (NO-3) and test selection. The
+    /// inventories have the assertion helpers both revisions agree on folded into their callers
+    /// (E106), unlike `revid inventory`'s.
     public static func analyze(
         repository: GitRepository,
         base: String,
@@ -80,8 +82,11 @@ public enum SwiftClassification {
             undecodablePaths: undecodable
         )
 
-        let baseSnapshot = SwiftTestInventory.snapshot(of: sources.base, layout: baseLayout)
-        let headSnapshot = SwiftTestInventory.snapshot(of: sources.head, layout: headLayout)
+        // E106: both inventories at once, so an assertion helper both revisions agree on is
+        // folded into its callers at both; these are the snapshots every later step reads.
+        let (baseSnapshot, headSnapshot) = SwiftTestInventory.snapshots(
+            base: sources.base, baseLayout: baseLayout, head: sources.head, headLayout: headLayout
+        )
         var result = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
             base: baseSnapshot,
             head: headSnapshot,

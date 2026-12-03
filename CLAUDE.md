@@ -84,6 +84,16 @@ graph over the target's support declarations; member spelling is RevidCore's `Co
 by `--support-scope callgraph` (CL-2, E79), where `SupportAnalysis` narrows named support items and literal-named
 resources to the rows that reach them and flags the rest `narrowed`; manifest, test-support-target and nameless
 causes stay target-wide.
+Assertion helpers (E106, #13): classification reads both revisions at once
+(`SwiftTestInventory.snapshots(base:baseLayout:head:headLayout:)`, from `SwiftClassification.analyze`; one `ModuleScan`
+per target keeps the syntax), and a function declared in a test suite type (or an extension of it) that only that
+suite's tests call directly (arguments that bind to its parameters, `CallLabelMatcher`), unique by base name in the module, qualifying at both revisions
+(`AssertionHelperQualifier`) with an assertion recognised by form at either, is folded into its callers
+(`AssertionHelperFolding`: its declaration prepended to the caller's statements for `BodyFactsExtractor`). The caller's
+`InventoryEntry.fold` (`AssertionFold`: `FoldedHelper`s, the fold hash, the composite `BodyFacts`) is never encoded;
+`bodyHash` stays raw (ID-5, D6 pair on it); `ChangeClassifier` reads `foldedBodyHash`, the comparator `comparedBody`;
+the folded helper is no support item or context declaration; callers carry `folded-helper`; failures and diagnostics
+inside a folded helper read `assertion` / DNC(unit). `revid inventory` (`snapshot(of:layout:)`) never folds.
 `docs/classification-decisions.md` (D1–D24) is binding for classification behaviour.
 
 Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)
@@ -143,7 +153,8 @@ runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRe
 the table or the hunk view prints first. A head whose own build failed (R11 build-failed) is `HeadBuildFailure`
 (E100, `FindingsReport.headBroken`; `MatrixHeadline.headBroken` without findings): the head line after B1, no k,
 the lead says why, and a gate naming its arms outranks H1. `--format json` writes `PRReportDocument` (E53, RP-5): a
-snake_case wire model with `schema_version` (1.4: E93's `build_log`, E94's `timing`, E100's `head_broken`), separate
+snake_case wire model with `schema_version` (1.5: E93's `build_log`, E94's `timing`, E100's `head_broken`, E106's
+`folded-helper` flag), separate
 from the internal Codable types. Its schema is
 built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked
 in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files

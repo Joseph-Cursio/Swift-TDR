@@ -133,7 +133,7 @@ scope, say) becomes an issue of every test under it, at `setup` (or ERROR when i
 suite's declaration), whether or not they then ran: the runner counts it as a failure, and
 dropping it would leave those rows green. Each test's own issues still decide by E3.
 
-**E8. Failure sites come from the arm's own inventory (NO-3).** A failure inside the test's
+**E8. Failure sites come from the arm's own inventory (NO-3) (amended by E106: a failure inside an assertion helper the test folds is `assertion`).** A failure inside the test's
 declared span is `assertion`; inside setup code is `setup`; anywhere else is `outside`. Setup
 code is every initializer in the test files (suite `init`s and fixture types alike) and every
 XCTest `setUp` / `setUpWithError` override (`SetupSpanFinder`). Errors have no site. Without an
@@ -2303,3 +2303,168 @@ questions for the PRD): §12.6's `LC_ALL=en_US_POSIX` pins nothing on macOS.
 - §12.6's controls table and Appendix A's header pin `LC_ALL=en_US_POSIX`; revid pins `LC_ALL=C`. Should
   the PRD's table say `C` (or name a UTF-8 locale and accept that it changes how tests run and may be
   missing on Linux)?
+
+## Assertion helpers folded into their tests (#13)
+
+The design question the M0 real-repository run raised (`docs/m0-real-repo-run.md`, open item 1 and
+"Numerics 352"): a bug fix that corrects the assertions of a suite's own helper methods read S3,
+most-suspicious.
+
+### Decisions
+
+**E106. A suite's assertion helper called only by its own tests is part of their bodies for CL-3 (CL-3,
+CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
+- *The problem.* swift-numerics 352 corrects wrong expectations in the generic helpers `testCosh<T>` /
+  `testSinh<T>` of `ElementaryFunctionTests`, the assertion bodies `testFloat`, `testDouble` and
+  `testFloat80` run. D9 made them support items, so the three rows read Support-affected; with R10 and
+  R01 genuinely red (FAIL(outside)) they read S3 "Regression masked by a support change", most-suspicious,
+  for a bug fix. Counted as assertion edits they read Modified-assertive and M3 (#13).
+- *The rule, per revision* (`AssertionHelperQualifier`, profile-side). A function H with base name `n`
+  is a structural candidate when it has a body and sits directly in a test suite type S (an XCTest class,
+  or a Swift Testing suite: `@Suite`, or a type with `@Test` members) or in an extension of S anywhere in
+  the target (nested types are their own suites; file-scope functions never qualify; static, instance and
+  generic helpers may); it is not a test, not a lifecycle method, not named like a method an XCTest class
+  inherits from `XCTestCase`, `XCTest` or `NSObject` and calls bare (`wait`, `measure`, `expectation`,
+  `fulfillment`, `record`, `value`, …: `AssertionHelperQualifier.inheritedNames`, since a helper may
+  overload one by argument type alone), not an XCTest D6 candidate, and carries
+  none of `override`, `dynamic`, `@objc`, `@IBAction`, `@_dynamicReplacement`, `@_implements` (others such
+  as `@MainActor`, `@available`, `@discardableResult` are fine); its body calls no `propertyCheck` (D16),
+  so S4's randomised exclusion keeps its meaning; `n` is declared once in the module (no other support
+  declaration, test, overload, `#if` / `#else` twin, type or protocol requirement has that base name); no
+  support declaration refers to `n` (another helper, setUp, a stored property or its closure, a default
+  argument, suite attributes, file-scope code, a nested type's member, H itself); at least one test refers
+  to it, every test that does is a test of S (for an inherited XCTest identity, the declaring method's
+  suite), and each refers to it only by a direct call from its body: `n(…)`, `self.n(…)`, `Self.n(…)` or
+  `S.n(…)` (`HelperCallVisitor`), whose arguments bind to H's parameters (`CallLabelMatcher`: labelled
+  arguments in order, defaults skipped, variadics, a closure literal only to a function-typed parameter,
+  the trailing closure by SE-0286's forward scan). A call that cannot bind is of another function, so it
+  disqualifies H, as do a member access on another base, an unapplied reference, `#selector`, a key path,
+  a type named `n`, a mention outside the body (a trait), a local declaration named `n` in the test, and a
+  local function among a calling test's own statements with a name H refers to (in the composite below it
+  would capture H's reference to the suite member). A helper called by a folded helper has a non-test referrer, so it stays D9 support:
+  no transitive folding (sound: its edit still marks its target).
+- *Agreement and the assertion condition.* H, keyed by module, suite path and name, is folded only when it
+  is a structural candidate at both revisions and has an assertion `AssertionRecognizer` recognises by
+  form (relation not `opaque`) at base or at head (`SwiftTestInventory.snapshots`). Opaque assert*, expect*,
+  verify*, check* calls do not qualify a helper alone (they match `expectation(description:)` and
+  `checkout()`); once folded, its opaque assertions join the multiset like any. Anything else stays D9
+  support at both revisions, exactly as before. So a helper new at head, removed at head, moved to file
+  scope or another type, or gaining a non-test caller is not folded (Support-affected, as D9 reads it,
+  never Modified-looser from a one-sided fold); a helper gutted to no assertion at head still folds, and
+  its callers read Modified-assertive, looser (changed when a return preceded the removed assertions,
+  below); a test turned into a helper (or back) is a test at one
+  revision, and a test is never a candidate, so nothing agrees and nothing folds.
+- *Mechanics.* `revid inventory` does not fold: ID-1, SW-13 and `docs/conformance/inventory-fixture.json`
+  are byte for byte unchanged. Classification reads both revisions at once
+  (`SwiftTestInventory.snapshots(base:baseLayout:head:headLayout:)`, from `SwiftClassification.analyze`,
+  before `ChangeClassifier`); each target is scanned once (`ModuleScan`, which keeps the syntax), and the
+  folded snapshots are the ones `SwiftRevisionAnalysis` stores, so failure sites, DNC assignment and every
+  later step see the agreed fold. RevidCore gains `InventoryEntry.fold` (`AssertionFold`: the
+  `FoldedHelper`s, each with its `Suite.Path.name`, file, span and the hash of its full declaration text
+  with its `#if` chain; the fold hash, SHA-256 over the raw body hash and each helper's spelled name and
+  declaration text in sorted order, so a changed default argument or constraint is seen; and the composite
+  facts). It is never encoded, and `bodyHash` stays the declaration's own, so ID-5's `TestMatcher` and D6's
+  `NoLongerDiscoverableMatcher` still pair on raw hashes (a test renamed in the PR that edits its helper
+  still pairs by identical body and reads Modified). `ChangeClassifier` reads a row Modified when the raw
+  body hash, the fold hash (`foldedBodyHash`) or the arguments differ; `SwiftBodyComparator` compares
+  `comparedBody`. The composite (`AssertionHelperFolding`) is the folded helpers' declarations, sorted by
+  suite path and name and each once however often it is called, prepended to the caller's statements and
+  read by `BodyFactsExtractor`; prepending keeps the caller's early-exit count (a trailing
+  `if done { return }` after the call is no new early return) and its lexical scope for `let` and `var` (a
+  caller's local named like the helper's tolerance property is not captured; a local function is visible
+  in its whole statement list, hence the rule above). A helper's own returns before its last assertion are
+  early exits of the caller, read as in a test body of its own: a `return` leaves only the helper, so it
+  skips the helper's later assertions and not the caller's. A helper loosened by an early `return` reads
+  looser; as in a test body, an assertion added or removed after an existing return in the helper also
+  changes the count, so that edit reads `changed` (assertion added or removed, with the early return). The
+  helper's declaration adds no condition depth (`AssertionContext.conditionDepth`'s
+  `transparent`), so a test that starts calling an agreed helper in place of the same assertion inline does
+  not read "assertion now conditional", and a conditional assertion replaced by the call reads stricter. Each helper's locals read `Suite.name::local` in
+  the facts, so D12's name pairing never pairs the locals of two helpers. `isEmptyBody` stays the caller's
+  (D2); the helper's silence markers join the caller's (D4: a helper gaining `withKnownIssue` or `XCTSkip`
+  makes its callers Silenced); a helper under `#if` or `@available` (its own, its type's or its
+  extension's), or with `#if` in its body, makes its callers `config-dependent` (D15); every caller carries
+  the new `RowFlag.foldedHelper` at both revisions. The folded helper is neither a support item (no D9
+  cause) nor a context declaration: its references join each caller's before `TestContextBuilder` applies
+  (SW-14), so its callees stay context members and callgraph scope still reaches them. Inherited XCTest
+  identities fold like their declaring method. `SupportAnalysis` and `SupportItemReach` are untouched.
+- *Failure sites and DNC (amends E8, SW-11's reading).* `FailureSiteLocator` reads a failure inside the
+  span of a helper the test folds as `assertion`, matched on the issue's path alone and keyed by the test's
+  identity (XCTest's console names no declaring file). Only N1 reads the site, so a new test failing inside
+  its folded helper reads N1, not N1i; helpers kept as support still read outside. In
+  `SwiftMatrixPipeline.repairCells` a diagnostic inside a folded helper's span is the caller's own:
+  DNC(unit), whether the helper is in the test's file or in another excluded file, and its diagnostics join
+  the issue's details.
+- *Disclosure.* The flag `folded-helper` appears in the classify text's `flags:`, the classify JSON (still
+  0.1: an added value of an existing field) and the PR JSON's `facts.flags`, so the PR schema goes to 1.5.
+  Each snapshot notes "assertion helpers counted in their calling tests' bodies: N (E106)" when N > 0 (a
+  count, so no repository text reaches the header, NFR-14; both revisions give the same N, shown once). A
+  Modified row whose folded helper changed adds the reason "assertion helper `Suite.name` changed (E106)"
+  per helper, sorted; reasons reach only the classify text and JSON, never the Markdown comment. Both
+  templates pass the deny list (FI-9).
+- *Tests.* `AssertionHelperQualificationTests` (an XCTest class, an extension in another file, a Swift
+  Testing `@Suite`, static (in an XCTest class and a Swift Testing suite), generic, `self.` / `Self.` /
+  `S.` calls, a nested suite, an inherited identity qualify; opaque-only helpers, a setUp, helper,
+  stored-closure or default-argument referrer, a subclass or other-type caller, `other.n()`, an unapplied
+  reference and a local `n` do not); `AssertionHelperExclusionTests` (an overload, a same-named property
+  elsewhere, `#if` twins, recursion, no callers, `override` / `@objc` / `dynamic` / `@IBAction`,
+  `#selector`, a trait mention, file-scope, nested non-suite and property-check helpers, an XCTest D6
+  candidate and a Swift Testing `setUp` do not qualify; `@MainActor`, `@available` and
+  `@discardableResult` do not stop one); `AssertionHelperFoldingTests` (agreement: a non-test caller
+  gained at head, a move to file scope, a helper new at head, a gutted helper, a test turned into a helper;
+  folding: a corrected expectation reads changed with the reason, an added assertion stricter, a widened
+  tolerance looser, a helper literal input, a renamed parameter structural, an inlined helper still
+  Modified, `withKnownIssue` Silenced, `#if` and `@available` config-dependent, non-callers Unchanged with
+  their entries identical to `revid inventory`'s; the d13-2 early-exit and shadowing regressions, which
+  fail when the helpers are appended instead; ID-5's rename); `AssertionHelperFactsTests` (an early return
+  added in a helper reads looser, a late one or one in a closure does not; extracting an assertion into an
+  agreed helper adds no depth, a conditional assertion replaced by the call reads stricter; a caller's
+  local function named like a helper's reference keeps it support, one nested in a closure does not;
+  helpers named `wait` or `measure` never qualify, even when they overload the inherited method by type;
+  calls through defaults, variadics and trailing closures bind (a trailing closure skipping a defaulted
+  closure parameter), a wrong label, an extra argument or a closure for an `Int` parameter does not); `AssertionHelperFoldingDisclosureTests` (`revid inventory` not folding;
+  the note and reason wording; NFR-1 across runs, file order and declaration order); `FoldedHelperSiteTests` (a helper line
+  reads assertion for its caller and outside for another test or a support-kept helper; DNC(unit) for a
+  diagnostic in a folded helper in the same file or another); `RealRepositoryRegressionTests`' "E106:
+  swift-numerics 352's generic helpers" (trimmed base and head: `testFloat`, `testDouble`, `testFloat80`
+  read Modified-assertive with `folded-helper`, no helper cause and both helpers named, `testFloat80` also
+  config-dependent, the class's other test Unchanged; it fails with the fold disabled);
+  `FoldedHelperFindingsTests` (352's cells read M3 folded and S3 as support; a helper loosened to mask a
+  regression reads M4 folded, S3 as support); planted variants `m3-intended-change/suite-helper` (M3 fires,
+  S3 does not), `m4-loosened-to-pass/suite-helper` (M4 fires, S3 does not: the level drop as tested
+  behaviour) and the control `m4-loosened-to-pass/shared-helper` (the helper also called from another
+  suite stays support: S3, not M4).
+- *Unchanged.* `revid inventory` and its fixture, the raw `bodyHash`, ID-5 and D6 pairing, file-scope
+  helpers (D9 support as before), helpers called by helpers, `SupportAnalysis` and `SupportItemReach`, the
+  rule table and `docs/rules.md`.
+- *Departures from the request's design.* The D6 exclusion applies to XCTest D6 candidates only: D6 makes
+  every non-test function of a Swift Testing suite a candidate, so applying it there would rule out every
+  Swift Testing helper; a helper's D6 entry could only pair with a base test of the same key, which the
+  uniqueness rule forbids, so leaving them in is sound. Uniqueness also counts type names and protocol
+  requirement names (a helper may witness one). Each `FoldedHelper` carries its own declaration hash, so
+  the classifier can name the changed helpers. Where-to-look in the PR report gains no helper entry: a
+  Modified caller whose helper sits in another file no longer points at that file (known gap).
+
+### Departures and questions for the PRD
+
+- *CL-2.* A folded helper's edit no longer marks the whole target: tests that do not call it lose
+  Support-affected, so S1, S3 and S4 can no longer fire for them.
+- *D9.* Non-test code in a test file is test support unless it is a folded assertion helper.
+- *CL-3.* A test's "body" includes the folded helpers' declarations; should §6.4 define an assertion helper?
+- *NO-3.* "At the assertion" covers the spans of the helpers a test folds.
+- *SW-11.* DNC(unit) covers a diagnostic in a folded helper.
+- *The level drop.* A helper loosened to mask a regression reads M4 "Loosened to pass" (suspicious), not S3
+  (most-suspicious), with the direction recorded and the helper named in the reasons. Should M4 be raised
+  when its loosening sits in a folded helper?
+- *Call-site context is not lifted.* A `guard … return` before a call is no early exit of the helper's
+  assertions, and a call inside an `if` does not make them conditional. A helper folds once however often
+  it is called, so a caller that drops two of three calls reads only what the call sites change (a literal
+  argument reads input, an opaque `check*` call "assertion removed"), not the helper's assertions removed.
+- Should file-scope helpers (common with Swift Testing) qualify? Should opaque-only helpers (`assertClose`)?
+- TQ-1's buckets and VA-7's test-change share shift: 352 now counts as a test-changing PR with M3 rows.
+- *Residuals.* String selectors and `NSSelectorFromString` (an XCTest class's methods are reachable by
+  name at run time), an imported function, or a method a class suite inherits from a superclass outside
+  the target other than XCTestCase, with the helper's base name and labels that also bind (an overload by
+  type alone; `inheritedNames` covers XCTestCase, XCTest and NSObject), protocol witnesses whose protocol is outside the target, and a renamed file whose only
+  non-private anchor in `SupportItemReach` was a folded helper (it loses that anchor). Holding both
+  revisions' syntax until agreement roughly doubles the classifier's peak memory for test sources.

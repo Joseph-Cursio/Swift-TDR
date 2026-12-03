@@ -23,11 +23,18 @@ enum AssertionContext {
     /// its `else if` chain); and a `guard … else { continue }` or `if c { continue }` (or `break`,
     /// with or without an `else`) counts its clauses for every later statement of its block (so it
     /// matches `for … where`), also from inside a nested `do` block.
-    static func conditionDepth(_ node: some SyntaxProtocol, in body: some SyntaxProtocol) -> Int {
+    ///
+    /// E106: a function in `transparent` (a folded helper's declaration in a composite body) adds
+    /// nothing: its assertions read at the depth they have in the helper, as they would inlined.
+    static func conditionDepth(
+        _ node: some SyntaxProtocol, in body: some SyntaxProtocol, transparent: Set<SyntaxIdentifier> = []
+    ) -> Int {
         var depth = 0
         var child = Syntax(node)
         while child.id != body.id, let ancestor = child.parent {
-            depth += branchDepth(ancestor, child: child)
+            if !transparent.contains(ancestor.id) {
+                depth += branchDepth(ancestor, child: child)
+            }
             if let statements = ancestor.as(CodeBlockItemListSyntax.self) {
                 depth += skippingStatementsDepth(before: child, in: statements)
             }

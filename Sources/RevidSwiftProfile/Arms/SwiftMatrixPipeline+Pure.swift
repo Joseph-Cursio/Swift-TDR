@@ -121,9 +121,10 @@ extension SwiftMatrixPipeline {
     }
 
     /// EX-4: the cells repair gives the tests of `side`'s tree: DNC(target) in a target given
-    /// up; DNC(unit) or DNC(collateral) in an excluded file (``DNCAssignment``). The issue's
-    /// details are the compiler's diagnostics in the test's body or context, which X3 reads
-    /// (E46, E97).
+    /// up; DNC(unit) or DNC(collateral) in an excluded file (``DNCAssignment``). An assertion
+    /// helper the test folds is part of its body (SW-11, E106): a diagnostic in its declaration,
+    /// in the test's file or in another excluded file, gives DNC(unit). The issue's details are
+    /// the compiler's diagnostics in the test's body or context, which X3 reads (E46, E97).
     static func repairCells(_ side: SwiftRevisionAnalysis.Side, state: WorkspaceState) -> [TestRunResult] {
         let sources = Dictionary(side.sources.map { ($0.path, $0.contents) }) { first, _ in first }
         return side.snapshot.entries.compactMap { entry in
@@ -137,10 +138,10 @@ extension SwiftMatrixPipeline {
                 return nil
             }
             let context = DNCContextFinder.context(ofTestAt: entry.span.start, in: sources[entry.file] ?? "")
-            let spans = [entry.span] + context
-            guard let outcome = DNCAssignment.outcome(
-                file: entry.file, spans: spans, excluded: state.excluded, diagnosticLines: state.diagnosticLines
-            ) else {
+            let helpers = entry.fold?.helpers ?? []
+            let spans = [entry.span] + context + helpers.filter { $0.file == entry.file }.map(\.span)
+            let elsewhere = helpers.filter { $0.file != entry.file }
+            guard let outcome = dncOutcome(entry.file, spans: spans, helpersElsewhere: elsewhere, state: state) else {
                 return nil
             }
             let line = (state.diagnosticLines[entry.file] ?? []).min() ?? entry.span.start
@@ -148,8 +149,29 @@ extension SwiftMatrixPipeline {
                 location: IssueLocation(path: entry.file, line: line),
                 message: "the file did not compile in this workspace and was excluded (EX-4)",
                 details: state.diagnostics(in: entry.file, spans: spans)
+                    + elsewhere.flatMap { state.diagnostics(in: $0.file, spans: [$0.span]) }
             )
             return pending.result(CellResult(outcome: outcome, issues: [issue]))
         }
+    }
+
+    /// EX-4, SW-11: ``DNCAssignment``'s outcome for a test in `file`, raised to DNC(unit) when a
+    /// folded assertion helper declared in another excluded file has a diagnostic (E106).
+    private static func dncOutcome(
+        _ file: String, spans: [LineSpan], helpersElsewhere: [FoldedHelper], state: WorkspaceState
+    ) -> Outcome? {
+        let own = DNCAssignment.outcome(
+            file: file, spans: spans, excluded: state.excluded, diagnosticLines: state.diagnosticLines
+        )
+        guard own == .dncCollateral else {
+            return own
+        }
+        let helperHit = helpersElsewhere.contains { helper in
+            DNCAssignment.outcome(
+                file: helper.file, spans: [helper.span], excluded: state.excluded,
+                diagnosticLines: state.diagnosticLines
+            ) == .dncUnit
+        }
+        return helperHit ? .dncUnit : own
     }
 }

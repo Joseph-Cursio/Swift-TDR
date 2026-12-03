@@ -121,7 +121,8 @@ Package-level data that does not make a PR unbuildable but does affect rows:
 **Test-change share (VA-7's static screen).** 9 of 20 drawn PRs (45%) have a new or modified test
 row; 9 of 18 buildable PRs. Exclusions: 2 (compiler or language change), neither with a new or
 modified test. swift-numerics 352 changes tests only inside helper methods, which D9 reads as
-support, so it is not counted. The selection favoured test-changing PRs, so 45% says nothing about
+support, so it is not counted (since E106 its helpers fold into their tests, so it would count; not
+rerun). The selection favoured test-changing PRs, so 45% says nothing about
 VA-7's "> 50% of PRs have no test change" threshold.
 
 **What the new and modified tests did (after the fixes).** In the 7 PRs where revid ran the hybrids
@@ -440,6 +441,11 @@ Found in the v2 reruns, not fixed:
    FAIL(outside)), but `testCosh<T>` / `testSinh<T>` are the assertion bodies of `testDouble` and
    `testFloat`. D9 makes them support items, so the rows are support-affected rather than
    modified-assertive (where M3 would apply). A rule-table or D9 question, not an engine defect.
+   Resolved by E106: a suite's assertion helper that only its own tests call is folded into their
+   bodies, so the three rows read Modified-assertive with the `folded-helper` flag
+   (`RealRepositoryRegressionTests`' trimmed 352 shape), a failure inside a folded helper reads at the
+   assertion (`FoldedHelperSiteTests`), and 352's cells give M3 (`FoldedHelperFindingsTests`, on
+   synthetic cells). Not yet rerun on 352 itself. The figures above are the run's, before E106.
 
 Found in the v3 reruns (item 2 is fixed by E95, item 3 by E92):
 
@@ -522,7 +528,8 @@ Read wrong, or weaker than the PR deserved:
 - **Config-dependent rows**: rows that read NOT-RUN in both pure arms are Indeterminate by the rules
   but numerous: 36 of 131 rows (28%) in swift-system 412 (Linux and Windows tests), 91 of 452 in
   async-algorithms 451 (a trait off by default), 19 of 89 in numerics.
-- **Numerics 352**: S3 most-suspicious for a bug fix (open item 1).
+- **Numerics 352**: S3 most-suspicious for a bug fix (open item 1; resolved by E106, which reads the
+  rows Modified-assertive and M3).
 - **Async-algorithms 451**: N1i where N1 is right in v2; fixed by E90, v3 reads N1.
 - **Custom-dump 166**: nothing above the arm status says the head does not build (open item 5).
 - **Minor**: in algorithms 224 every DNC(unit) row points at the emptied file's first error (line

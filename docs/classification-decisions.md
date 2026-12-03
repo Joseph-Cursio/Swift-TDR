@@ -90,7 +90,7 @@ literal: the product of the counts for several collections, and the minimum for
 Anything else reads "case delta: not static". When the `arguments:` text is unchanged there is no
 case delta at all (`nil`), static or not.
 
-**D9. Non-test code in test files is test support.** For each test target, the profile
+**D9. Non-test code in test files is test support (amended by E106: an assertion helper of a suite that only its own tests call, folded at both revisions, is part of their bodies instead).** For each test target, the profile
 reports *support items*: every declaration in a test-target file that is not a test
 function, an import, or a bare type shell. That covers helpers, stored properties,
 `setUp` / `tearDown`, `init`, file-scope functions and globals, and suite attributes.

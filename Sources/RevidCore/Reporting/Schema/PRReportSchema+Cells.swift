@@ -26,7 +26,7 @@ extension PRReportSchema {
             ]),
             "Cell": Schema.object(Self.cellDescription, cellProperties(full: false)),
             "FullRunCell": Schema.object("The pure partner's full-run cell (EX-6).", cellProperties(full: true)),
-            "RowFacts": Schema.object("Static row facts (§11.2, CL-3, D2, D9).", [
+            "RowFacts": Schema.object(Self.rowFactsDescription, [
                 "direction": .optional(Schema.cases(AssertionDirection.self)),
                 "flags": .required(Schema.array(Schema.cases(RowFlag.self))),
                 "links": .required(Schema.array(Schema.object("A link to another row (D2).", [
@@ -68,6 +68,10 @@ extension PRReportSchema {
             ]),
         ]
     }
+
+    /// E106: the flag `folded-helper` (1.5) marks a test whose body includes its suite's assertion helpers.
+    static let rowFactsDescription = "Static row facts (§11.2, CL-3, D2, D9). The flag folded-helper (1.5, E106) "
+        + "marks a test whose body includes an assertion helper of its own suite."
 
     /// EX-6, E92: a `run: selection` cell is the partner's cell for a row its hybrid ran, also when the
     /// partner's own tree did not rebuild and its arm entry therefore carries no `selection`.
