@@ -2468,3 +2468,312 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   type alone; `inheritedNames` covers XCTestCase, XCTest and NSObject), protocol witnesses whose protocol is outside the target, and a renamed file whose only
   non-private anchor in `SupportItemReach` was a folded helper (it loses that anchor). Holding both
   revisions' syntax until agreement roughly doubles the classifier's peak memory for test sources.
+
+## The M0 corpus draw tool (`corpus`)
+
+§13.3's random-sample arm and §16 M0's corpus items ("Not started" in `docs/m0-measurements.md`): N
+ordinary merged PRs from public SwiftPM repositories, drawn with a committed seed at pinned SHAs, split by
+repository into a tuning split and evaluation draws, with the cheap static screens per PR and buildability by
+cause. The tool stops at a run sheet with empty key columns: VA-7's PR-type labels, the answer key and every
+other judgement are human work.
+
+### Decisions
+
+**E107. `corpus` draws M0's random-sample arm reproducibly from a committed frame, screens it statically
+and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9, NFR-1).**
+- *The owner's choices.*
+  - *The frame keeps test-less repositories*: whether base and head declare a test target is a recorded
+    column and a stratum (`no-test-target`), never a filter, because §13.3 draws "without regard to test
+    quality" and VA-7's no-test-change bar is read on drawn PRs.
+  - *Two-stage capped sampling*: m repositories by seeded hash rank, then up to k PRs from each, because a
+    PR-level draw is dominated by a few large repositories. Every PR records the integers its inclusion
+    probability needs (`repos_drawn` m, `repos_in_split` M, `prs_drawn_in_repo`, `prs_available_in_repo`),
+    so every figure can be reweighted.
+  - *The landed pair is primary*: head is the merge commit; base is its first parent for a merge commit or
+    a squash, and `merge~c` for a rebase merge of c commits (the c first-parent commits matched in order to
+    the PR's own non-merge commits by author email, author time and subject; `git patch-id --stable` only
+    for the detail, since a rebase onto a moved base changes the patch ID of a commit whose context moved).
+    A fast-forward (no commit created: the merge commit is the PR's head or in its pull ref's history) has
+    the branch's own commits as parents, so neither reading applies: its base is the default branch's
+    commit before the push (see *The static screen*). The reviewed pair (head `headRefOid`, base its merge-base with the landed base) is
+    recorded too when `refs/pull/N/head` was fetched. The landed pair is on the default branch, a plain clone
+    has it, and the M0 real-repository run used it (`docs/m0-real-repo-run.md`).
+  - *Swift, in this package*: a language-neutral `RevidCorpus` library target, a `corpus` executable
+    (ArgumentParser) and `RevidCorpusTests`. The Swift screen is a public facade in `RevidSwiftProfile`
+    (`SwiftStaticScreen`); RevidCore gains nothing, and no network code enters RevidCore or
+    `RevidSwiftProfile`. It runs under `swift test`, SwiftLint and doc-lint like the rest.
+- *The frame.* SwiftPackageIndex/PackageList's `packages.json` at a commit SHA (`--packagelist`, or the
+  current `main` resolved and recorded), its bytes' SHA-256 recorded: an enumeration someone else curates and
+  versions, so the frame can be rebuilt byte for byte. Each URL is screened with aliased GraphQL queries
+  through `gh api graphql`, 25 per batch, sequentially, with at most 5 tries: after 2, 4, 8, 16 s on a transient
+  failure (HTTP 502, 503, 504, a reset connection, a timeout, GraphQL's "something went wrong while executing
+  your query"), after 60, 120, 240, 480 s on a secondary rate limit. Repository identity is GraphQL's `databaseId` (stable across renames). Exclusions,
+  each counted in `frame.json` and none silent: `not-found` (including URLs that are not GitHub
+  repositories, never queried), `duplicate` (a later URL, in sorted URL order, resolving to a `databaseId` an
+  earlier one has; decided second, so each repository keeps exactly one record), `inaccessible` (a FORBIDDEN
+  alias: the repository exists but GitHub will not show it, so it cannot be screened), `archived`, `fork`,
+  `mirror`, `no-default-branch`; any other GraphQL error stops the frame. Everything else is eligible, including repositories with no merged PRs:
+  they are frame units contributing zero PRs, and a drawn one records 0 available.
+- *"Ordinary".* The PRD never defines it. Here: merged (`mergedAt` set; `merge_commit_sha` alone is set on
+  unmerged PRs too), base branch the repository's default branch at frame time, author not a bot (GraphQL
+  `__typename` `Bot` or a login ending `[bot]`), not a GitHub-generated revert (title beginning `Revert "`),
+  with a merge commit, merged inside the window. Each in-window PR that is not ordinary is kept in
+  `prs/<database_id>.json` with its reason (`bot`, `revert`, `not-default-branch`, `no-merge-commit`); PRs
+  merged outside the window are only counted. Titles and bodies are never committed (privacy, copyright);
+  only the derived reason is. A base other than the frame-time default branch that no longer exists (GraphQL
+  `baseRef` null: deleted, or a default branch renamed since) reads `retired-base-branch`, counted apart from
+  `not-default-branch`, so the bias against PRs merged before a rename is visible.
+- *Unreachable repositories.* A drawn repository whose PR file is fetched after the frame and that GitHub no
+  longer resolves or refuses access to (a null repository whose every error is NOT_FOUND or FORBIDDEN: a
+  deletion, a takedown or an access block, states the frame itself reads as `not-found` and `inaccessible`)
+  or resolves to another `databaseId` (deleted and the name reused) is never skipped: its
+  `prs/<database_id>.json` records `unavailable` (`not-found` | `inaccessible` when any error is FORBIDDEN |
+  `identity-changed`) and no PRs, the draw keeps it in `repos` with `unavailable` and 0 available, and
+  `corpus draw` prints it. Skipping it, or stopping on it, would drop a stage-one unit or leave a re-roll as the
+  only way out, and either biases every inclusion probability; any other host error stops the draw, since a
+  transient or unknown failure is retried rather than recorded.
+- *The window.* `[as_of − window_days, as_of]` by the UTC calendar day of `mergedAt`, default 730 days.
+  `--as-of` is required: the logic never reads the clock (NFR-1), so a frame is a function of its inputs.
+  The window must be closed: `corpus frame` refuses an `--as-of` that is not a past UTC day, and a draw
+  refuses to fetch a PR file before the frame's window has closed (the command line passes today's UTC day
+  in; `--offline` passes none, since it fetches nothing), because a PR merged later on the `as_of` day would
+  change the file.
+- *The split.* By repository: tuning when the first 8 bytes of `SHA256("<seed>|split|<databaseId>")`, read as
+  a big-endian `UInt64`, fall below the per-mille share of 2^64 (`--tuning-permille`, default 300; an integer,
+  so no floating point decides membership). The repositories the M0 real-repository run and the planted
+  property fixtures read (`docs/corpus/contamination.json`: those ten plus swift-gen and
+  swift-property-based) are forced to tuning with `split_reason` `contamination`, matched case-insensitively
+  on GraphQL's `nameWithOwner` or the URL's owner/name, and counted: their PRs were looked at by the tool's
+  authors, so they are never evaluation data.
+- *The seed.* Default `PackageList@<commit>` (nothing up the sleeve), recorded in the frame; a draw's seed
+  defaults to `<frame seed>|<draw name>`. Ranking is by SHA-256 hex (`ContentHash.sha256` of
+  `"<seed>|<purpose>|<id>"`), never `shuffled(using:)` or a system generator, because Swift has no seedable
+  standard generator whose output is promised across releases.
+- *The draw is a pure function* of the frame, the PR files, the parameters and the earlier draws: the
+  eligible repositories of the split ranked by `SHA256("<seed>|repo|<databaseId>")`, the first m taken; per
+  repository the ordinary PRs not in an earlier draw ranked by `SHA256("<seed>|pr|<databaseId>|<number>")`,
+  the first k taken. Evaluation draws are disjoint from tuning by repository (the split) and from every
+  earlier draw by PR (the earlier draws, read in ledger order), as §13.3 asks; two evaluation draws may share
+  repositories. Adding a candidate never reorders the others. `corpus draw --replay` recomputes a committed
+  draw offline, with the identity its ledger entry recorded, and exits 1 when the bytes differ. A draw reads
+  `ledger.json` once, before fetching; when its bytes differ at write time (a build opened a draw, or another
+  draw was appended, during the fetch) the draw is refused with nothing written, since its selection excluded
+  the old ledger's draws; the fetched PR files stay for the retry. A build that opens an evaluation draw
+  re-reads `ledger.json` just before writing the opening, so a draw appended while its checks ran is kept.
+- *The frame is frozen once a draw exists.* Each draw records `frame_sha256` (SHA-256 of the frame's
+  canonical encoding: `frame.json` followed by `frame-repos.jsonl` sorted by URL, as `corpus frame` writes
+  them; for a frame the tool wrote this is the files' bytes, while reformatting, unknown keys or reordered lines
+  do not change it, since the draw reads only the decoded content) in `draw.json` and its ledger entry; a new
+  draw under a frame whose digest differs from any earlier draw's is refused, and `--replay` compares the
+  digest first and reports a differing frame with exit 1 even when the recomputed bytes would match, and also
+  when the changed frame cannot be recomputed at all (it selects a repository with no committed PR file, or
+  another window), naming why.
+- *Draw writes.* A draw name is one plain directory name (letters, digits, `.`, `_`, `-`, not starting with
+  `.` or `-`), checked before anything is read, so `draws/<name>` never resolves elsewhere. The ledger entry is
+  written first, then `draw.json` and `sheet.tsv`; when those fail the draw directory is removed and the
+  previous ledger bytes restored, so no draw directory exists without its entry. A leftover `draws/<name>`
+  with no ledger entry (an interrupted draw) is refused with its path, never overwritten; `screen`, `fetch`,
+  `sheet` and `--replay` refuse a draw the ledger does not name.
+- *What counts as a run* (§13.3's "committed before that draw's first run", §13.1's "before any run", §16 M0's
+  "before any tool run"). Static screens may run on any draw, opened or not: they are the static diff screen
+  §13.3's strata are defined by, and stratifying or reweighting needs them before keys. `corpus build` is a
+  tool run: on an evaluation draw it refuses unless `--open` is passed, the checkout is not dirty
+  (`revid_dirty` false, so `revid_commit` reproduces the run) and the draw directory has no uncommitted or
+  untracked change in this repository's git (its `draw.json` tracked, so a git-ignored directory is refused);
+  it records `opened`, with `opened_revid_commit` (the checkout's `HEAD`) and `opened_revid_binary` (the
+  binary's SHA-256), in the ledger before the first PR runs.
+  An opened draw is never redrawn, and an evaluation draw never rebuilds a built PR; a build may resume the
+  PRs not built yet. Once opened, the build's own `build.json`, `build-timing.json` and `sheet.tsv` are not
+  counted as uncommitted (a deleted one is), so a resume does not need the partial results committed first.
+  An opened draw whose `build.json` is missing, or says `not-run` for a PR that `build-timing.json` records as
+  run, is refused before revid runs, so a deleted or rolled-back record cannot make a built PR build again;
+  and `--only` naming a PR with no clone or landed pair is refused before anything is written, so a missing
+  clone never turns a recorded result back into `not-run`.
+- *Comparability.* Every screen and build ignores the corpus repository's own `.revid.yml`: the screen passes
+  empty classification declarations, the build passes `--config docs/corpus/revid.yml` (comments only, no
+  keys). Each side records whether the repository had one (`revid_yml_base/head`).
+- *Tool identity.* Every frame, draw, screen and build records revid's commit (`git rev-parse HEAD` of the
+  repository holding the current directory). The frame, screen and build also record whether its tracked tree
+  was dirty (`revid_dirty`); a draw's dirty flag is in its ledger entry, not in `draw.json`. The draw, screen
+  and build also record the rule table's fingerprint (SHA-256 prefix 12 of the rule catalogue text, as
+  `FindingsEngine` computes it), because §13.3 reads a rule changed after a draw only on the next draw; a
+  frame does not depend on the rules and carries none. Screens and builds add `swift --version`'s first line.
+  The commit is the checkout's, never read from the `--revid` binary: `revid --version` names no commit
+  (`0.1.0-dev` on every commit), so the build establishes no more than this: it refuses a binary whose
+  `revid rules` output differs from this checkout's rule document (so `rule_table` describes the binary too),
+  and it refuses to resume a draw under a different toolchain line, `revid --version`, revid binary (its
+  SHA-256, `revid_binary_sha256` in `build.json`; an opened draw's ledger entry records it as
+  `opened_revid_binary`) or `revid.yml` (its SHA-256, `revid_config_sha256`). `revid_commit` and
+  `opened_revid_commit` name the binary's source only when it was built from that clean checkout, which the
+  README tells the operator to do just before `corpus build`. `revid_dirty` ignores tracked changes to the
+  files the corpus commands write themselves (`frame.json`, `frame-repos.jsonl`, `ledger.json`, `prs/`,
+  `draws/`); an edited `revid.yml` (a build input) or `contamination.json` (a frame input) makes it dirty.
+- *The static screen* (`SwiftStaticScreen.screen`, `PRScreener`): per PR, `missing-commit` when the clone or a
+  commit the landed pair needs is absent; the merge method (first, a fast-forward: the merge commit is the PR's
+  `headRefOid` or an ancestor of its pull ref, so GitHub recorded the pushed head as the merge commit; the
+  landed base is the latest of the branch's first-parent fork point `tip~c` (c GitHub's commit count, which
+  counts the branch's merge commits as its first-parent chain does), the merge commit's second parent (a
+  "merge main into feature" head, whose main side is the newer base) and `baseRefOid`, among those that are
+  proper ancestors of the merge commit, when one descends from all the others: `fast-forward`; else `unknown`
+  on the fork point, never `squash`, which would land only the last commit; then two parents: `merge`; one parent and one commit:
+  `squash`, since both land the same pair; more commits: the PR's own commits are its c non-merge commits
+  since its merge base with the first parent (GitHub's count includes merge commits, which a rebase does not
+  replay), `rebase` with base `merge~c` when the c first-parent commits ending at the merge commit match them
+  in order by author email, author time and subject, else `squash`, or `unknown` when the merge commit matches
+  one of them but the run does not; one own commit is a `squash`; without the pull ref: `unknown`, base the
+  first parent); then `SwiftClassification.analyze` on the landed pair with empty
+  declarations and the default `target` support scope (CL-2), `ManifestDrift` and its static digest (E91),
+  the selected manifest's tools version, `PropertyTestLibrary` and the layout's test modules. It never runs a
+  manifest (D19, NFR-8). No `Package.swift` at either side (D23) reads `no-manifest`. `classes` counts rows
+  per change class, `randomised_changed_rows` counts rows flagged `randomised-inputs` whose class adds or
+  changes the test (new, modified, expectation re-recorded; VA-9 (a) reads changed tests, not every row),
+  `property_library_new_targets` names the targets that newly declare a property-test library (VA-9 (d)),
+  `test_declaration_diff` and `inherited_field_diff` read SW-9's declaration diff (§16 M0's declaration
+  share), and `strata` lists the §13.3 strata the PR is in, plus `new` (a PR that adds tests: §13.3's list
+  leaves it out, but VA-7's test change and VA-9's new and modified rows count it). `no-test-change` is VA-7's: no row is modified,
+  expectation-rerecorded, new, dropped or silenced (a support-affected row alone does not count as a change).
+- *Fetching.* Full clones only (never partial or blobless, so every object the screen and the build read is
+  local), under `<clones>/<database_id>`, outside this repository and any other git work tree (refused inside
+  one, checked from the nearest existing ancestor: clones are never committed); each PR's `refs/pull/N/head` into `refs/corpus/pull/N`; any merge commit, parent or head commit
+  still missing fetched by name; the gitlinks of the merge commit, its first parent, the landed base the
+  screen will read (`MergeMethodInference` run after the pull ref is fetched: `merge~c` for a rebase of c own
+  commits, a fast-forward's base) and `merge~(GitHub's commit count)` (the rebase base when the pull ref is
+  missing and the branch held no merge commit) initialised
+  and their recorded commits fetched into `<root>/<path>`, where `GitRepository.export` reads them (E13),
+  nested to depth 3. A submodule path must be relative, without `.` or `..` components, and with no symbolic
+  link on the way (checked with lstat), so a planted link cannot point a fetch at another repository; a
+  submodule URL must name an allowed scheme (`scheme://`). Git runs with `LC_ALL=C`, no hooks, no fsmonitor,
+  no prompts (`GIT_TERMINAL_PROMPT=0`, ssh in batch mode, `SSH_ASKPASS_REQUIRE=never`, empty `core.askPass`
+  and `credential.helper`), only https (`GIT_ALLOW_PROTOCOL=https` and `protocol.allow=never` with
+  `protocol.https.allow=always`, so a `.gitmodules` URL naming a local path or `ext::` is refused), and the
+  `GIT_DIR` family, the askpass and ssh programs, every configuration-injecting variable
+  (`GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>`, ...) and the variables that change
+  discovery, history or TLS verification (`GIT_CEILING_DIRECTORIES`, `GIT_SHALLOW_FILE`,
+  `GIT_REPLACE_REF_BASE`, `GIT_SSL_NO_VERIFY`, `GIT_TEMPLATE_DIR`, ...) removed; replace refs are off
+  (`GIT_NO_REPLACE_OBJECTS=1`) and the user's global and system configuration is ignored
+  (`GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`), so a `url.<base>.insteadOf`, `http.proxy` or
+  `diff.algorithm` in `~/.gitconfig` changes neither what is fetched nor the patch IDs. A proxy therefore
+  comes from the standard `https_proxy` variables, which git's curl reads, and a clone owned by another user
+  is refused by git's ownership check (`safe.directory` set globally no longer applies). Failures are reported, never fatal; the screen reads what is missing.
+- *Buildability* (`corpus build`, §16 M0, EX-10): serially, one PR at a time (two arms never overlap on one
+  machine, the owner decision in the v0.6 revision notes), `revid pr --tier 0 --format json
+  --resolution-cutoff <merged_day> --config <corpus>/revid.yml` on the landed pair (E81: the merge day, one
+  value for both revisions). Exit 2 reads `tool-error` (standard error's first line the evidence), and so does
+  revid killed by a signal (no exit code; the evidence names the signal); exit 3 or an `infra` arm reads
+  `infra`; otherwise R00 and R11 decide `base-broken`, `head-broken` or `both-broken`, and
+  both built reads `builds`, or `builds-with-repair` when EX-4's compile repair excluded a file or gave up a
+  target (the repaired side keeps a cause, as the real-repository run counted it). `BuildCauseClassifier`
+  gives each broken or repaired side one cause by ordered patterns, first match wins: `cutoff-failed` from
+  revid's own disclosure that the cutoff "could not be met" (E81), `dependency-resolution` from SwiftPM
+  resolution and fetch errors, `platform` from unavailable modules, SDKs and deployment targets,
+  `compiler-or-language` from a located compiler `error:` or a tools-version or PackageDescription error, then
+  `cutoff-failed` from the disclosure that a side with no `Package.resolved` had its cutoff "not applied"
+  (§16 M0's own cause, "no Package.resolved and the cutoff fails"), else `other`. The rule chosen: "not
+  applied" means the cutoff's `swift package resolve` failed, and the build then resolves the same manifest
+  itself, so that failure is the side's failure only when the build names nothing more specific; a SwiftPM
+  line that locates it (a package that cannot be accessed, a host, a version, a clone) reads
+  `dependency-resolution`, and a compiler or platform error reads as such, or §16 M0's dependency-resolution
+  count would lose every repository without a lock file. A side that built still records either cutoff
+  disclosure as `cutoff-failed`, its status staying `builds`, since E81 says M0 counts it as a buildability
+  cause. Build diagnostics without a file (a linker or driver error) are
+  matched by the patterns too but are never the located compiler error, so they read `other` unless another
+  pattern names them, and an `other` side's evidence falls back to them. The deciding line is kept as evidence, scrubbed of absolute paths
+  and escapes and capped at 300 characters. `build.json`, `build-timing.json` and `sheet.tsv` are written
+  after each PR, so a stopped build resumes; an existing sheet is read (and refused when it does not read)
+  before the first PR runs, so an unreadable sheet stops a build before revid, not after each PR. Each entry
+  records the landed pair revid ran on (`landed_base`, `landed_head`): a re-screen may move a PR's pair (the
+  pull ref fetched later turns `unknown` into `rebase`), and an entry whose pair the screen no longer names
+  reads `stale-pair` in the sheet with no causes, is printed by `screen` and `build`, is rebuilt on a tuning
+  draw, and is kept on an evaluation draw, whose recorded pair is the one its status counts for.
+- *Mechanics.* `docs/corpus/` holds `contamination.json`, `revid.yml`, `frame.json`, `frame-repos.jsonl`,
+  `prs/<database_id>.json`, `ledger.json` and per draw `draws/<name>/{draw.json, screen.json, build.json,
+  build-timing.json, sheet.tsv}` (formats in `docs/corpus/README.md`). JSON is pretty-printed with sorted
+  snake_case keys and a trailing newline, JSON Lines one compact sorted-keys object per line, every array in
+  the order its format states (sorted unless stated otherwise; `merge_parents` stays in parent order, since
+  the first parent is the landed base; draw.json `repos` by rank; screen and build `prs` in draw order;
+  `ledger.json` `draws` in creation order), absent values omitted rather than `null`; timing lives only in `build-timing.json` (NFR-1, as E94 keeps
+  revid's). The sheet is one row per drawn PR in draw order with the screen and build columns and the empty
+  key columns `va7_pr_type_labeller_1`, `va7_pr_type_labeller_2`, `notes`; every field has tabs, CR and LF
+  replaced by a space (NFR-14's spirit), and a field holding a `"` is quoted as spreadsheets quote it.
+  `test_declaration_diff` puts SW-9's two screen fields in one word: `inherited-field` when
+  `inherited_field_diff` differs (the test declarations are then not compared), else `test-declaration`,
+  `none` or `not-compared`. A sheet read back must be UTF-8 (UTF-16 with a byte-order mark is decoded; a
+  UTF-8 byte-order mark is dropped) with the `pr` header and every key column, or it is refused rather than
+  read as empty key columns. It is read as spreadsheets write it: a quoted cell may hold tabs and line breaks
+  (they become spaces) and `""` reads as `"`; a quoted cell left open, or a data row whose first field is not
+  a PR id, is refused, so a cell a spreadsheet split across lines is never cut to its first line.
+  Regeneration refuses key columns for a PR the draw does not have.
+  No revid row, cell or finding ever reaches it, so VA-7's labels stay
+  independent of the matrix. Draw, screen, build and `corpus sheet` regenerate it, keeping the key columns
+  already filled in, by PR id. `--corpus` overrides the default `docs/corpus` of the repository holding the
+  current directory (`CorpusLocation`). Every refusal, missing input, git or host error exits 2 with one
+  `error:` line (RP-8's mapping, usage exit 64 read as 2, as `revid` does), and `corpus ledger` refuses a
+  `--corpus` directory that does not exist rather than reading it as an empty ledger; a replay mismatch
+  exits 1. Every
+  fixed output string passes the deny list (FI-9).
+- *Safety.* `corpus build` runs third-party manifests, build plugins, macros and tests as the current user
+  (§10.3, NFR-8, NFR-9; NFR-10's macOS isolation is unresolved), so `docs/corpus/README.md` says to run it
+  under a separate macOS user or VM without credentials. Frame, draw, fetch and screen run nothing from a
+  corpus repository.
+- *Tests.* `SplitAssignerTests` (determinism, the share, contamination forced to tuning),
+  `DrawSelectorTests` (purity and byte-identical `draw.json`, an unrelated candidate not reordering the
+  ranking, inclusion integers, disjointness across draws), `LedgerTests` (creation order, a name never twice,
+  opened once), `PullRequestEnumeratorTests` (bot, revert, non-default and retired base, no merge commit,
+  outside the window, pagination, a not-found, FORBIDDEN or identity-changed repository, an unavailable file),
+  `FrameBuilderTests` (canned GraphQL with a not-found alias and its error, a FORBIDDEN alias, another error
+  stopping the frame, a renamed repository, duplicates), `GitHubCLIHostTests` (502, 503, 504 and GraphQL's
+  timeout retried, the rate-limit delays), `RunSheetTests` (sanitising, empty key columns, CR and CRLF lines,
+  UTF-16 and unreadable sheets, quoted multi-line and doubled-quote cells, an open quote, a stray row), `CorpusCodingTests`, `CorpusOperationsTests` (frame, draw, offline draw and
+  replay against a fake host; an unreachable, inaccessible or identity-changed repository, another host
+  error, an orphan draw directory, a failed write restoring the ledger, a ledger changed during the fetch, a
+  name outside `draws/`, an open window, a changed frame, one that cannot be recomputed),
+  `ToolIdentityTests` (the dirty flag: corpus outputs ignored, its inputs and code not),
+  `CorpusGitEnvironmentTests` (the removed variables, the pinned configuration, a global `insteadOf`
+  ignored), `MergeMethodInferenceTests` (merge, squash, rebase of three commits, a rebase whose context
+  changed, a rebased branch with a merge commit and the gitlinks fetch initialises for it, a partial match,
+  unknown without the pull ref, a one-commit PR, fast-forwards of a linear branch and of a "merge main into
+  feature" head, an ambiguous fast-forward) and `PRScreenerTests` (classes, manifests, a non-static manifest, a first
+  property-test library, randomised changed rows, D23 `no-manifest`, `missing-commit`) on git fixture
+  repositories, `FetchDrawTests` and `ScreenDrawTests` (local origins: pull refs, missing commits, submodules,
+  refusal inside this or another work tree, the https-only transport, a symlinked submodule path, VA-7's
+  no-test-change; a rerun byte-identical), `BuildCauseClassifierTests` (each cause on canned lines, precedence,
+  unlocated diagnostics, a cutoff not applied yielding to a named cause, scrubbing), `BuildEntryReaderTests` (status mapping from hand-written revid JSON with
+  the real wire names, unlocated diagnostics, a signal), `BuildRecorderTests` (the exact revid arguments,
+  resume, toolchain, binary, configuration and rule-table refusals, the evaluation refusals without `--open`,
+  from a dirty checkout and with a dirty or untracked draw directory, opening, a missing or rolled-back record,
+  `--only` without a clone, an unreadable sheet before revid, the landed pair recorded and a stale pair rebuilt
+  on tuning and kept on evaluation, key columns kept across regeneration), `CommandSummaryTests` (the
+  subcommands' lines, the default corpus location, a missing corpus directory) and
+  `CorpusDenyListTests` (every string literal of the corpus sources). No test touches the network or a real
+  revid binary.
+
+### Departures and questions for the PRD
+
+- *"Ordinary"* is undefined in §13.3; the definition above (default-branch base, no bots, no GitHub reverts,
+  a merge commit, a 730-day window) is a committed choice. Should the PRD define it, and should release,
+  docs-only or backport PRs be excluded too?
+- *"Run"*: here static screens may run on evaluation draws before their keys, and `corpus build` opens a draw.
+  Does §16 M0's "Keys for the M1 draw committed before any tool run" mean the same?
+- *Stratification and the pool check are deferred* until M0 has per-rule firing-rate estimates from the
+  tuning split: the strata are recorded per PR and the inclusion integers per draw, but no stratified draw,
+  population stratum sizes (they need the whole evaluation pool screened, a clone per repository) or check of
+  the evaluation pool against the planned draws (and the revision notes' fallback, one final split opened
+  once) is built yet.
+- *Not collected*: VA-8's PR-branch commit lists (only `head_ref_oid` and `commit_count`; the reviewed pair
+  needs the pull ref), VA-9 (b) and (c) (they need matrix reruns) and (e) (per repository; no revision is
+  named), changed-hunk coverage and mutation scores (VA-7, SM-13).
+- *No pre-existing-failure screen*: tests that fail at every revision of a repository (the real-repository
+  run's argument-parser and case-paths cases) are not recorded as their own column yet.
+- *Clustering*: PRs cluster by repository, and evaluation draws may share repositories, while SM-1's Wilson
+  interval assumes independent PRs. Should SM-1 read a cluster-robust interval, or cap k at 1 for evaluation
+  draws?
+- *The toolchain* is recorded per build and a draw is never built under two, but no exact toolchain is
+  enforced (NFR-29); which 6.4.x line is "the supported toolchain" for M0's buildability share?
+- *The split ratio* (300 per mille) and the tuning split's size (at least 10 repositories for NFR-15 and §16
+  M0) are this decision's, not the PRD's.
+- *Strata*: §13.3 names resource and snapshot paths as two strata, but the classification has one IN-6 class,
+  `resource/snapshot`, and the screen declares no snapshot globs, so they are one stratum,
+  `resource-or-snapshot-paths`.
+- *Causes*: resource limits, timeouts and network failures read `other` (§16 M0 lists five causes); a
+  repaired build counts as built with a cause; a head-only failure (R11, E100) is an unbuildable PR like a
+  base failure.

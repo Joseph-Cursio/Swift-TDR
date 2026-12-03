@@ -12,6 +12,8 @@ that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
 | `RevidCore` | Language-neutral model: outcomes, change classes, arms and tiers, verdict levels, test identity, per-run cell results and capability flags, the FI-9 deny-list | §6, §7, §9, §11.2 |
 | `RevidSwiftProfile` | The Swift profile: runner-ID parsing, the package layout read from `Package.swift`, the SwiftSyntax test inventory, and the readers that turn a `swift test` run into outcomes | §11, §12 |
 | `revid` | The CLI | §9 |
+| `RevidCorpus` | M0's random-sample corpus: the frame, seeded draws and the ledger, fetching, the static screens, buildability by cause and run sheets (E107; the Swift screen is `RevidSwiftProfile`'s `SwiftStaticScreen`) | §13.3, §16 M0 |
+| `corpus` | Its CLI: `frame`, `draw`, `fetch`, `screen`, `build`, `sheet`, `ledger` (`docs/corpus/README.md`) | §13.3 |
 | `Probes/StreamProbe` | The M0 probe package (not built by the root package) and what Swift 6.4 reported for it | §16 M0 |
 
 ## Build and test

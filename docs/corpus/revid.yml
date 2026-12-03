@@ -1,0 +1,3 @@
+# The corpus configuration: every corpus build passes this file to `revid pr --config`, so a corpus
+# repository's own .revid.yml never changes its results. It sets no keys on purpose: profile
+# defaults throughout, the same for every pull request.

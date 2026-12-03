@@ -1,0 +1,16 @@
+{
+  "repositories" : [
+    "apple/swift-algorithms",
+    "apple/swift-argument-parser",
+    "apple/swift-async-algorithms",
+    "apple/swift-http-types",
+    "apple/swift-log",
+    "apple/swift-numerics",
+    "apple/swift-system",
+    "pointfreeco/swift-case-paths",
+    "pointfreeco/swift-custom-dump",
+    "pointfreeco/swift-gen",
+    "swift-server/swift-service-lifecycle",
+    "x-sheep/swift-property-based"
+  ]
+}

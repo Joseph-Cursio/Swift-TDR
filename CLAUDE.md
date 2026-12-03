@@ -50,6 +50,15 @@ REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests  # every planted
 REVID_E2E=1 REVID_BIN=.build/release/revid swift test --filter PlantedArmTests  # same, against a prebuilt binary
 REVID_E2E=1 REVID_PLANTED=x3-removed-with-api,n2-new-api swift test --filter PlantedArmTests  # only these fixtures
 REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue    # regenerates planted catalogue.json and its README tables
+swift run corpus frame --as-of YYYY-MM-DD [--packagelist <sha>]   # network (gh): docs/corpus/frame.json, frame-repos.jsonl
+swift run corpus draw --name <n> --split tuning|evaluation --repos <m> --per-repo <k> [--offline]
+swift run corpus draw --name <n> --replay                     # offline; exit 1 when draw.json's bytes differ
+swift run corpus fetch --draw <n> --clones <dir>               # network; clones outside this repository
+swift run corpus screen --draw <n> --clones <dir>              # offline static screens: screen.json, sheet.tsv
+swift run corpus build --draw <n> --clones <dir> --revid .build/release/revid [--open] [--only <id,...>]  # runs third-party code
+swift run corpus sheet --draw <n>                             # regenerates sheet.tsv, keeping its key columns
+swift run corpus ledger                                       # every subcommand takes --corpus <dir> (default docs/corpus)
+swift test --filter RevidCorpusTests                          # the corpus tool's tests (no network)
 ```
 
 `classify` reads committed trees only (`git ls-tree` / `cat-file`, NFR-4). With the default
@@ -197,3 +206,21 @@ notes, planned entries, the unreachable and expected-disabled rules, the README'
 lines it excuses (`PlantedCheck.triage`); everything else in that key is still checked. A new fixture needs its
 directory, an entry in `catalogue-source.json`, a regeneration, and a run; property fixtures pin
 swift-property-based 2.0.1 with a committed `Package.resolved` and carry the `network` gate.
+
+The corpus tool (§13.3's random-sample arm, §16 M0, E107) is `RevidCorpus` plus the `corpus` executable, one file
+per subcommand; its files and workflow are in `docs/corpus/README.md`. The frame is SwiftPackageIndex/PackageList
+at a pinned commit screened through `gh` (`GitHubCLIHost`, behind the `CorpusHost` protocol the tests fake;
+`FrameBuilder`, `PullRequestEnumerator` with `OrdinaryRules`); the split and the draw are pure SHA-256 ranks
+(`SplitAssigner`, `RankHash`, `DrawSelector`, never a system RNG) of the frame, the committed `prs/` files and the
+earlier draws in `ledger.json`, and `corpus draw --replay` checks the bytes (and the frame's digest: the frame is
+frozen once a draw exists). `CorpusGit` (git with `LC_ALL=C`, no hooks, no prompts, https only, the `GIT_DIR` family
+and configuration-injecting variables removed, the user's global and system config ignored) fetches and infers the
+merge method (`MergeMethodInference`: the landed pair is primary; a rebase is matched by author, author time and
+subject; a fast-forward lands on the default branch's commit before the push, never read as a squash); the Swift screen is `RevidSwiftProfile`'s public `SwiftStaticScreen` facade (empty
+declarations, never runs a manifest); `BuildRecorder` runs `revid pr --tier 0` serially and `BuildCauseClassifier`
+gives each side a cause (each entry records the landed pair it ran on; `revid_commit` is the checkout's `HEAD`, and
+the binary's `revid rules` must match the checkout's). `CorpusCoding` encodes every JSON and JSON Lines file (sorted
+keys, snake_case; callers order arrays as `docs/corpus/README.md` states, and `merge_parents` keeps parent order,
+NFR-1); `RunSheet` writes and reads the TSV sheet (quoted cells as spreadsheets write them) and never carries matrix
+output. An evaluation draw is built only with `--open` from a clean checkout and a committed draw directory, which
+opens it in the ledger. Network code stays in `RevidCorpus`; nothing corpus-specific goes in RevidCore.

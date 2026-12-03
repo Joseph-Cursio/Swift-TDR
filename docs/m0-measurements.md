@@ -49,7 +49,7 @@ scrubbed of personal paths.
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost | Still open | Not measured | Still not measured |
 | VA-9 randomised-row counts | Still open | Not measured; none of the ten M0 packages has a property test | Still not measured |
-| Corpus items (random-sample arm, buildability, VA-7 profile, SM-13 strata, the ≥ 10-repository cost study) | Still open | Not started | Still not measured |
+| Corpus items (random-sample arm, buildability, VA-7 profile, SM-13 strata, the ≥ 10-repository cost study) | Still open | Not started; the draw tool for the random-sample arm and buildability exists (`corpus`, E107), no frame or draw is committed yet | Still not measured |
 
 ## #15: the committed probe package (SW-1a, WL-1, EX-9, §12.6)
 

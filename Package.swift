@@ -22,6 +22,7 @@ let package = Package(
     products: [
         .executable(name: "revid", targets: ["revid"]),
         .executable(name: "doc-lint", targets: ["doc-lint"]),
+        .executable(name: "corpus", targets: ["corpus"]),
         .library(name: "RevidCore", targets: ["RevidCore"]),
         .library(name: "RevidSwiftProfile", targets: ["RevidSwiftProfile"])
     ],
@@ -73,6 +74,22 @@ let package = Package(
             dependencies: ["DocLint"],
             swiftSettings: swiftSettings
         ),
+        // M0's random-sample arm (§13.3, §16): the corpus frame, seeded draws and run sheets. The
+        // GitHub and network code lives here only, never in RevidCore or RevidSwiftProfile.
+        .target(
+            name: "RevidCorpus",
+            dependencies: ["RevidCore", "RevidSwiftProfile"],
+            swiftSettings: swiftSettings
+        ),
+        .executableTarget(
+            name: "corpus",
+            dependencies: [
+                "RevidCorpus",
+                "RevidCore",
+                .product(name: "ArgumentParser", package: "swift-argument-parser")
+            ],
+            swiftSettings: swiftSettings
+        ),
         .testTarget(
             name: "DocLintTests",
             dependencies: ["DocLint", "RevidCore"],
@@ -86,6 +103,11 @@ let package = Package(
         .testTarget(
             name: "RevidSwiftProfileTests",
             dependencies: ["RevidSwiftProfile", "RevidCore"],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "RevidCorpusTests",
+            dependencies: ["RevidCorpus", "RevidCore", "RevidSwiftProfile"],
             swiftSettings: swiftSettings
         )
     ]
