@@ -1,5 +1,0 @@
-direct: en_US
-revid environment: en_US
-revid environment, AppleLocale in the redirected home: en_US
-revid environment, home directory not created (as the fingerprint reads it): nothing (exit 1)
-revid pr header: locale: LC_ALL=en_US_POSIX, AppleLocale not set (Foundation's Locale.current follows the system languages)

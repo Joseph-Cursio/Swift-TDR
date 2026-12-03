@@ -29,6 +29,8 @@ public struct ArmSettings: Hashable, Sendable {
     /// EX-10, SW-9: `--resolution-cutoff`, the day a revision with no committed `Package.resolved`
     /// resolves under (default: the run date, UTC).
     public var resolutionCutoff: ResolutionCutoff
+    /// EX-10, E102: how revid pr starts the locale probe; .notConfigured in in-process callers.
+    public var localeProbe: LocaleProbeLaunch
 
     public init(
         scratchRoot: String,
@@ -42,7 +44,8 @@ public struct ArmSettings: Hashable, Sendable {
         repairRounds: Int = 5,
         hybridFull: Bool = false,
         pinned: [String: String] = [:],
-        resolutionCutoff: ResolutionCutoff = .runDate()
+        resolutionCutoff: ResolutionCutoff = .runDate(),
+        localeProbe: LocaleProbeLaunch = .notConfigured
     ) {
         self.watchdog = watchdog
         self.buildInactivity = buildInactivity
@@ -56,5 +59,6 @@ public struct ArmSettings: Hashable, Sendable {
         self.hybridFull = hybridFull
         self.pinned = pinned
         self.resolutionCutoff = resolutionCutoff
+        self.localeProbe = localeProbe
     }
 }

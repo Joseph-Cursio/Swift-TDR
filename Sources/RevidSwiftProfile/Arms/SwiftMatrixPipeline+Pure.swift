@@ -99,7 +99,8 @@ extension SwiftMatrixPipeline {
             streamVersion: context.streamVersion,
             toolchainLine: context.toolchain,
             scrubber: context.scrubber,
-            clock: context.clock
+            clock: context.clock,
+            locale: context.locale
         )
     }
 

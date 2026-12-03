@@ -26,6 +26,8 @@ struct SwiftArmRunner {
     let scrubber: RunPathScrubber?
     /// NFR-15, SM-8 (E94): times each test process; its readings go only to ``timing``.
     let clock: RunClock
+    /// EX-10, E102: the run's one locale reading, which the fingerprint gives.
+    let locale: LocaleReading
     private(set) var invocations = 0
     /// E94: the processes' wall seconds since the pipeline last took them (``takeTiming()``).
     private(set) var timing = TestProcessTiming()
@@ -44,7 +46,8 @@ struct SwiftArmRunner {
         streamVersion: String,
         toolchainLine: String,
         scrubber: RunPathScrubber? = nil,
-        clock: RunClock = .monotonic
+        clock: RunClock = .monotonic,
+        locale: LocaleReading = .notConfigured
     ) {
         self.arm = arm
         self.packageRoot = packageRoot
@@ -55,6 +58,7 @@ struct SwiftArmRunner {
         self.toolchainLine = toolchainLine
         self.scrubber = scrubber
         self.clock = clock
+        self.locale = locale
     }
 
     /// E94: the processes timed since the last call, which starts a new tally.
@@ -80,14 +84,10 @@ struct SwiftArmRunner {
         return names
     }
 
-    /// EX-10: the arm's fingerprint.
+    /// EX-10, E102: the arm's fingerprint; its locale is the run's one probe reading.
     func fingerprint() -> EnvironmentFingerprint {
-        let probe = SwiftDeterminismControls.testEnvironment(
-            home: path("probe/home"), temporary: path("probe/tmp"), configured: settings.pinned
-        )
-        return SwiftToolchain.fingerprint(
-            versionLine: toolchainLine, channels: channels, appleLocale: SwiftToolchain.appleLocale(environment: probe),
-            configured: settings.pinned
+        SwiftToolchain.fingerprint(
+            versionLine: toolchainLine, channels: channels, locale: locale, configured: settings.pinned
         )
     }
 

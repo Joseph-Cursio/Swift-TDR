@@ -169,7 +169,8 @@ struct PRCommand: ParsableCommand {
             repairRounds: repairRounds,
             hybridFull: hybridFull,
             pinned: resolved.pinned,
-            resolutionCutoff: resolutionCutoff.flatMap(ResolutionCutoff.init) ?? .runDate()
+            resolutionCutoff: resolutionCutoff.flatMap(ResolutionCutoff.init) ?? .runDate(),
+            localeProbe: LocaleProbeCommand.launch
         )
         if keepWorkspaces {
             FileHandle.standardError.write(Data("workspaces are kept under \(CleanCommand.scratchRoot)\n".utf8))

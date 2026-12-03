@@ -1,13 +1,13 @@
-Test Suite 'Selected tests' started at 2026-12-02 14:30:38.639.
-Test Suite 'XCTestEnvTests.xctest' started at 2026-12-02 14:30:38.639.
-Test Suite 'XCTestEnvProbes' started at 2026-12-02 14:30:38.639.
+Test Suite 'Selected tests' started at 2026-12-02 22:11:00.279.
+Test Suite 'XCTestEnvTests.xctest' started at 2026-12-02 22:11:00.280.
+Test Suite 'XCTestEnvProbes' started at 2026-12-02 22:11:00.280.
 Test Case '-[XCTestEnvTests.XCTestEnvProbes testReportEnvironment]' started.
-Test Case '-[XCTestEnvTests.XCTestEnvProbes testReportEnvironment]' passed (0.527 seconds).
-Test Suite 'XCTestEnvProbes' passed at 2026-12-02 14:30:39.167.
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.527 (0.528) seconds
-Test Suite 'XCTestEnvTests.xctest' passed at 2026-12-02 14:30:39.167.
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.527 (0.528) seconds
-Test Suite 'Selected tests' passed at 2026-12-02 14:30:39.167.
-	 Executed 1 test, with 0 failures (0 unexpected) in 0.527 (0.529) seconds
-EnvProbe report: /private/tmp/revid-env-probe-out/xctest-41637.json
+Test Case '-[XCTestEnvTests.XCTestEnvProbes testReportEnvironment]' passed (0.536 seconds).
+Test Suite 'XCTestEnvProbes' passed at 2026-12-02 22:11:00.816.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.536 (0.536) seconds
+Test Suite 'XCTestEnvTests.xctest' passed at 2026-12-02 22:11:00.816.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.536 (0.537) seconds
+Test Suite 'Selected tests' passed at 2026-12-02 22:11:00.816.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.536 (0.537) seconds
+EnvProbe report: /private/tmp/revid-env-probe-out/xctest-57770.json
 exit 0

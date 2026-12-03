@@ -26,6 +26,9 @@ struct ArmContext {
     /// NFR-15, SM-8 (E94): each arm's phases, booked as they run; read only into the report's
     /// separate timing block (NFR-1).
     var timing: [Arm: ArmTiming] = [:]
+    /// EX-10, E102: the run's one locale reading, shared by every arm's fingerprint; read nothing
+    /// until the pipeline sets it.
+    var locale: LocaleReading = .notConfigured
 
     init(
         scratch: String,

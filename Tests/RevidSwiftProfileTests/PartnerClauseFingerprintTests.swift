@@ -55,7 +55,7 @@ struct PartnerClauseFingerprintTests {
     ]
 
     private static func fingerprint(differs: Bool) -> EnvironmentFingerprint {
-        EnvironmentFingerprint(["AppleLocale": differs ? "de_DE" : "en_US", "toolchain": "6.4"])
+        EnvironmentFingerprint(["locale": differs ? "de_DE" : "en_US", "toolchain": "6.4"])
     }
 
     /// The arms after ``SwiftMatrixPipeline/comparability(_:)``, in tier order.

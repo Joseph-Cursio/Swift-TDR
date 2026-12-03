@@ -24,8 +24,9 @@ public enum SwiftDeterminismControls {
         DeterminismControl(
             name: "time zone and locale",
             setting: "TZ=UTC, LC_ALL=en_US_POSIX",
-            mayMask: "locale and time-zone bugs; Foundation's Locale.current may not follow LC_ALL on macOS, "
-                + "and AppleLocale is not pinned"
+            mayMask: "locale and time-zone bugs; Foundation's Locale.current does not follow LC_ALL on macOS "
+                + "(the fingerprint's locale is Locale.current as a probe process in the tests' environment reads "
+                + "it), and AppleLocale is not pinned"
         ),
         DeterminismControl(
             name: "fresh home",

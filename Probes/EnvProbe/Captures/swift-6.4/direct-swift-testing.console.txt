@@ -6,7 +6,7 @@
 􀄵  Testing Library Version: 2084
 􀄵  Target Platform: arm64e-apple-macos14.0
 􀟈  Test "Report what this Swift Testing process sees" started.
-EnvProbe report: /private/tmp/revid-env-probe-out/swift-testing-41166.json
-􁁛  Test "Report what this Swift Testing process sees" passed after 0.573 seconds.
-􁁛  Test run with 1 test in 0 suites passed after 0.573 seconds.
+EnvProbe report: /private/tmp/revid-env-probe-out/swift-testing-57262.json
+􁁛  Test "Report what this Swift Testing process sees" passed after 0.592 seconds.
+􁁛  Test run with 1 test in 0 suites passed after 0.593 seconds.
 exit 0

@@ -31,6 +31,10 @@ public enum SwiftMatrixPipeline {
         CleanupRegistry.shared.register(directory: scratch)
         CleanupRegistry.shared.register { removeLockFiles(ofRun: runName) }
         try ScratchRuns.claim(scratch)
+        let locale = LocaleProbe.run(
+            request.settings.localeProbe, directory: FilePath.join(scratch, "locale-probe"),
+            configured: request.settings.pinned
+        )
         defer {
             if !request.settings.keepWorkspaces {
                 try? FileManager.default.removeItem(atPath: scratch)
@@ -43,6 +47,7 @@ public enum SwiftMatrixPipeline {
         var context = ArmContext(
             scratch: scratch, analysis: analysis, streamVersion: streamVersion, toolchain: toolchain, request: request
         )
+        context.locale = locale
         runPure(.base, context: &context)
         runPure(.head, context: &context)
         let headRan = context.results[.r11]?.status == .ran
@@ -157,6 +162,7 @@ public enum SwiftMatrixPipeline {
                 + runDisclosures(tier: request.tier, arms: arms, rows: rows, analysis: analysis)
                 + propertyBasedDisclosures(context),
             warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings + armWarnings
+                + [context.locale.warning].compactMap(\.self)
         )
     }
 

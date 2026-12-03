@@ -44,8 +44,8 @@ public struct RunTiming: Hashable, Sendable, Codable {
         return totalSeconds / headBuildTestSeconds
     }
 
-    /// What no phase accounts for: the toolchain probe, keying and scrubbing the arms, the repeat
-    /// requests and building the report.
+    /// What no phase accounts for: the toolchain and locale probes, keying and scrubbing the arms, the
+    /// repeat requests and building the report.
     public var otherSeconds: Double {
         max(0, totalSeconds - classificationSeconds - findingsSeconds - arms.reduce(0) { $0 + $1.seconds })
     }

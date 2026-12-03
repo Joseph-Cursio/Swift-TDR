@@ -114,10 +114,12 @@ session (`ProcessSession` kills descendants in
 other process groups and orphans), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
 `SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and
-UserDefaults; E15). Report paths under the run's scratch directory read `<run>` and SwiftPM's
-`/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89), the machine's temporary-directory root `<tmp>`
-(`TemporaryRoot`, E93); `PackagePaths` applies it before a log is bounded. A failed build's log is on its arm
-(`build_log`), not in its DNC(target) cells (E93).
+UserDefaults; E15). EX-10's locale is `LocaleProbe` (E102): `revid pr` runs its own hidden
+`revid locale-probe <file>` once per run under `testEnvironment` (`ArmSettings.localeProbe`, `.notConfigured` in
+in-process tests), and `LocaleReading` gives the fingerprint's `locale` value. Report paths under the run's scratch
+directory read `<run>` and SwiftPM's `/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89), the
+machine's temporary-directory root `<tmp>` (`TemporaryRoot`, E93); `PackagePaths` applies it before a log is
+bounded. A failed build's log is on its arm (`build_log`), not in its DNC(target) cells (E93).
 A production revision with no committed `Package.resolved` resolves under EX-10's cutoff in its workspace
 (`CutoffResolution`, E81) before the first build, so its hybrid inherits the pins (SW-9).
 Build-log captures for the parser tests are in `Probes/HybridProbe/Captures/swift-6.4/`.

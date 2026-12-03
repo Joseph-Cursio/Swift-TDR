@@ -36,7 +36,7 @@ scrubbed of personal paths.
 | §12.6 effective locale and home redirect | Reproduced from committed probe | `Locale.current` ignores `LC_ALL` (en_US under revid); `TZ=UTC` honoured; `NSHomeDirectory()` follows `HOME`; `NSTemporaryDirectory()` and `UserDefaults` do not | #15 (4) |
 | §12.6 AppleLocale pin | Measured | The per-arm home's global defaults do nothing. A launch argument works, but only if revid launches the runner itself (`swiftpm-testing-helper` or `xcrun xctest -XCTest`), not through `swift test` | #15 (4) |
 | §12.6 fresh-home row: Keychain | Partly measured | Under the redirect there is no default keychain (-25307); with user interaction off, `SecItemAdd` fails (-25308). Reads of existing login-keychain items and the interaction-allowed case are still **[U]** | #15 (4) |
-| EX-10 fingerprint locale | Defect found, open | The header says "AppleLocale not set" while every test process sees en_US | #15 (4) |
+| EX-10 fingerprint locale | Fixed (E102) | The header said "AppleLocale not set" while every test process saw en_US | #15 (4) |
 | SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02×). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs). Instrumented hybrids cost what plain ones cost | #16 |
 | SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; opt-in, as SW-23 says | #16 |
 | NFR-15 | Still open | Not readable: no cold head build + test was timed. Plain Tier 2 ÷ E94's warm head build+test: median 4.40× (n=9) | #16 |
@@ -166,14 +166,16 @@ R01, R10 and R11, all identical). 16 per-process reports in all; every other cas
   `-XCTest All` on a Swift Testing bundle runs its Swift Testing tests with it; without `-XCTest`
   the argument is rejected. Pinning AppleLocale therefore means revid launches the runner itself,
   on SwiftPM's undocumented helper arguments at 6.4.
-- **Open defect: the fingerprint misreports the locale (EX-10).** The `revid pr` header says
-  "AppleLocale not set (Foundation's Locale.current follows the system languages)", but every test
-  process saw en_US. `SwiftArmRunner.fingerprint()` runs `defaults read -g AppleLocale` with `HOME`
-  at `<arm>/probe/home`, which nothing creates, so `defaults` exits 1 (`defaults.txt`). Creating that
-  directory is not the fix: `defaults read -g` would then report en_US, but that is the global-domain
+- **Defect at 227c27c, fixed by E102: the fingerprint misreported the locale (EX-10).** The `revid pr`
+  header said "AppleLocale not set (Foundation's Locale.current follows the system languages)", but
+  every test process saw en_US. `SwiftArmRunner.fingerprint()` ran `defaults read -g AppleLocale` with
+  `HOME` at `<arm>/probe/home`, which nothing created, so `defaults` exited 1 (`defaults.txt`). Creating
+  that directory was not the fix: `defaults read -g` would then report en_US, but that is the global-domain
   variable, not the effective `Locale.current`, which also follows AppleLanguages and, on the helper
   routes, the argument domain. §12.6 and EX-10 ask for the effective locale, so the fingerprint
-  should record the `Locale.current` of a small probe launched exactly as the test runner is.
+  should record the `Locale.current` of a small probe launched exactly as the test runner is. E102
+  does that; the pre-fix capture (`defaults.txt`) is at commit 227c27c, and the captures now show the
+  fixed header (`fingerprint.txt`).
 
 Caveats: single observations except where n is given; the AppleLocale helper route depends on
 undocumented SwiftPM internals; the CrashProbe runs added crash reports to the account's
@@ -547,13 +549,17 @@ during #19).
 
 | Item | Where | Status |
 |---|---|---|
-| The fingerprint records "AppleLocale not set" (its probe home is never created) and records the variable, not the effective `Locale.current` | EX-10, `SwiftArmRunner.fingerprint()` | Open (#23) |
+| The fingerprint records "AppleLocale not set" (its probe home is never created) and records the variable, not the effective `Locale.current` | EX-10, `SwiftArmRunner.fingerprint()` | Fixed (E102) |
+| Every supervised child starts with SIGINT and SIGTERM ignored: `CleanupRegistry` sets them to `SIG_IGN` and `SupervisedProcess.spawn` does not reset them (no `POSIX_SPAWN_SETSIGDEF`), so test processes under `revid pr` differ from a direct `swift test` | EX-11, E15, `SupervisedProcess` (found by E102's tests) | Open |
 | CR1 fires when tests past the rerun limit were never rerun; its evidence counts the selection's rerun and says "none crashed" | EX-9, `CrashAttribution`, `ChannelPhase.absorb` | Fixed (E101) |
 | Pending reruns follow `TestKey` order, so a free function's trap is past the limit | EX-9 | Fixed (E101) |
 | A finished alone rerun's outcome is discarded (E17), so a long shrink reads UNATTRIBUTED | EX-9, E17, SW-20 | PRD question |
 | A TIMEOUT on a randomised R01 cell reads N1i "incidental" | SW-20, §6.5 | PRD question |
 | SwiftMutator's not-covered mutants are only in a header list, not `activated: false` results | SW-33 | PRD question |
 | Pinning AppleLocale needs revid to launch the runner itself | §12.6 | PRD question |
+| `LC_ALL=en_US_POSIX` is not a macOS C locale (no `/usr/share/locale/en_US_POSIX`); the pin does nothing for libc and Foundation | §12.6, EX-11 | PRD question |
+| The fingerprint's locale is a probe process's `Locale.current` in the test environment plus the runners' preference domains, not the runner process's own (a probe through `swift test` would cost a build per run): is that "the effective locale"? | §12.6, EX-10, E102 | PRD question |
+| §12.6's **[U]** "`Locale.current` may not follow `LC_ALL`" is measured (it does not): can it become **[V]**? | §12.6 | PRD question |
 | SW-22's separate instrumented build costs a second cold build per side | SW-22, VA-2 | PRD question |
 
 ## Still not measured

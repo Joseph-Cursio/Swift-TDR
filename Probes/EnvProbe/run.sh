@@ -3,8 +3,9 @@
 # directory, preferences and Keychain (§12.6, EX-10, EX-11), directly, under revid's test
 # environment, through the real `revid pr`, and with each route that could pin AppleLocale.
 # Writes Captures/swift-<version>/ next to this script: one scrubbed JSON report per test process
-# (<case>.<framework>.json), each case's console, routes.txt (AppleLocale routes), defaults.txt
-# (what `defaults read -g AppleLocale` gives revid's fingerprint) and summary.txt (the table).
+# (<case>.<framework>.json), each case's console, routes.txt (AppleLocale routes), fingerprint.txt
+# (the fingerprint's locale beside what `revid locale-probe` and the test processes read, E102) and
+# summary.txt (the table).
 #
 # Every report adds and deletes a dummy Keychain item (`revid-m0-probe-<UUID>`) and a
 # `UserDefaults` suite (`revid-m0-envprobe-<UUID>`) and checks that both are gone. Captured paths
@@ -187,21 +188,34 @@ else
     echo "revid-pr: skipped, no revid binary at $revid (set REVID_BIN)" | tee "$out/revid-pr.console.txt"
 fi
 
-# 5. What revid's fingerprint reads (SwiftToolchain.appleLocale: `defaults read -g AppleLocale`).
+# 5. The fingerprint's locale (E102): the `revid pr` header's locale line, what `revid locale-probe`
+# writes under revid's environment (as `revid pr` starts it, LocaleProbe.run), and how many of the
+# `revid pr` test processes read the same Locale.current.
 {
-    printf 'direct: '; defaults read -g AppleLocale 2>&1
-    printf 'revid environment: '; revid_env "$work/cases/defaults" defaults read -g AppleLocale 2>&1
-    printf 'revid environment, AppleLocale in the redirected home: '
-    revid_env "$work/cases/revid-env-home-globaldefaults" defaults read -g AppleLocale 2>&1
-    # SwiftArmRunner.fingerprint() points HOME at <arm>/probe/home, which nothing creates.
-    printf 'revid environment, home directory not created (as the fingerprint reads it): '
-    missing="$work/cases/fingerprint/probe/home"
-    env -i PATH="${PATH:-/usr/bin:/bin:/usr/sbin:/sbin}" HOME="$missing" CFFIXED_USER_HOME="$missing" \
-        TMPDIR="$work/cases/fingerprint/probe/tmp/" SWIFT_DETERMINISTIC_HASHING=1 TZ=UTC LC_ALL=en_US_POSIX \
-        defaults read -g AppleLocale 2>&1 || echo "nothing (exit $?)"
     printf 'revid pr header: '; grep -m 1 'locale:' "$out/revid-pr.console.txt" | sed 's/^ *//'
-} > "$out/defaults.txt"
-scrub "$out/defaults.txt"
+    if [ -x "$revid" ]; then
+        probe="$work/cases/locale-probe"
+        mkdir -p "$probe"
+        revid_env "$probe" "$revid" locale-probe "$probe/locale.json" > "$probe/console.txt" 2>&1
+        status=$?
+        printf 'revid locale-probe under revid environment (exit %s): ' "$status"
+        cat "$probe/locale.json" 2>/dev/null; echo
+        identifier=$(/usr/bin/python3 -I -c 'import json, sys
+print(json.load(open(sys.argv[1]))["identifier"])' "$probe/locale.json" 2>/dev/null)
+        total=0; same=0
+        for file in "$out"/revid-pr.*.json; do
+            [ -f "$file" ] || continue
+            total=$((total + 1))
+            current=$(/usr/bin/python3 -I -c 'import json, sys
+print(json.load(open(sys.argv[1]))["locale"]["current"])' "$file")
+            [ "$current" = "$identifier" ] && same=$((same + 1))
+        done
+        echo "$same of $total test processes read Locale.current=$identifier"
+    else
+        echo "revid locale-probe: skipped, no revid binary at $revid (set REVID_BIN)"
+    fi
+} > "$out/fingerprint.txt"
+scrub "$out/fingerprint.txt"
 
 /usr/bin/python3 -I "$here/summarize.py" "$out" > "$out/summary.txt"
 # A home path left in a search-path list (PATH, MANPATH, ...) says what is installed there.

@@ -205,8 +205,8 @@ event stream; XCTest runs with `--parallel --disable-swift-testing` and xUnit, i
 XCTest cells always come from one process per test. Each runs only when the arm's inventory has
 tests of that framework.
 
-**E15. Every test process gets the pinned controls and nothing else (EX-11, NFR-5).** The
-environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
+**E15. Every test process gets the pinned controls and nothing else (EX-11, NFR-5) (amended by
+E102: the fingerprint reads the effective Locale.current).** The environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
 revid's own, `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`, `LC_ALL=en_US_POSIX`, and a new `HOME`,
 `CFFIXED_USER_HOME` and `TMPDIR` for every process, reruns included. Nothing else is passed, so
 no credential reaches a test. The build runs with revid's environment: it needs the developer's
@@ -217,7 +217,8 @@ whatever `CFFIXED_USER_HOME` says. State a test writes there carries over betwee
 and stays on the machine; the header's control line says so. Isolating them needs a sandbox
 profile or another user, which is not built. `AppleLocale` is not pinned (its mechanism is a
 §12.6 **[U]**); the fingerprint records it as a test process reads it (`defaults read -g`), or
-that it is not set, beside `LC_ALL`, since `Locale.current` follows it, not `LC_ALL`.
+that it is not set, beside `LC_ALL`, since `Locale.current` follows it, not `LC_ALL`
+(superseded by E102).
 
 **E16. Supervision: a session per command, and an activity watchdog (SW-20, EX-9, NFR-7).**
 Every command revid runs is spawned as the leader of a new session (`POSIX_SPAWN_SETSID`).
@@ -2064,3 +2065,112 @@ SW-20, CR1, NFR-1, RP-5; amends E17, E47, E75).**
 - The started-set size in real async packages is unmeasured (`Probes/WidthProbe` is synthetic).
 - #18's question (a property shrink under the watchdog) stays open: a shrink that finishes alone and
   stops every group is set aside and reads UNATTRIBUTED.
+
+## The fingerprint's locale (#23)
+
+The defect #15 (4) found (`docs/m0-measurements.md`): the fingerprint said "AppleLocale not set" while
+every test process saw en_US.
+
+### Decisions
+
+**E102. The fingerprint's locale is Locale.current as a probe process reads it in the test environment,
+once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15).**
+- *The old reading.* E15's `defaults read -g AppleLocale` ran with a probe home nothing created, so
+  `defaults` exited 1 and every header said "AppleLocale not set" while every test saw en_US (#23,
+  `docs/m0-measurements.md` #15 (4)). It ran once per pure arm and once per hybrid, not once per run as
+  its comment said. Even with the home created it reads the account's global variable, not
+  `Locale.current`.
+- *Evidence* (`Probes/EnvProbe`, captures at commit 227c27c). 13 of 13 test processes without a locale
+  argument read the account's en_US, under `LC_ALL=en_US_POSIX` and under a redirected home whose global
+  preferences set en_US_POSIX. Only the argument domain changed it (3 of 3 route processes), and revid
+  passes none.
+- *The probe.* `revid pr` starts its own executable as `revid locale-probe <file>` (hidden from
+  `--help`) once per run, before the first arm: under `SwiftDeterminismControls.testEnvironment` plus
+  `.revid.yml`'s pinned variables, with a home and temporary directory it creates under the run's
+  scratch directory, and under `SupervisedProcess` with a 10 s inactivity limit (a hang costs at most
+  about 40 s with the 30 s grace period). A self-exec costs about 10 ms. When revid cannot find its own
+  executable (`Bundle.main.executablePath`, else `arguments[0]` made absolute when it names a path) the
+  probe is not run and the run warns.
+- *What it writes.* `Locale.current.identifier`, 1234.5 from a default decimal `NumberFormatter`, and
+  any AppleLanguages / AppleLocale that XCTest's (`com.apple.dt.xctest.tool`) or Swift Testing's
+  (`swiftpm-testing-helper`) own preference domain sets for the current user, for any host or this
+  host. Those domains are read explicitly because the probe's process name differs from the runners'
+  (the EnvProbe captures' `bundleIdentifier` and `processName`). CFPreferences consults a runner's own
+  domain before the global one; that search order is documented, not measured. A value that is not a
+  string or an array of strings is written as its type name only, never `String(describing:)`, which
+  can print an address (NFR-1).
+- *Parent-side handling.* The parent reads at most 64 KiB of the file (a longer one is unreadable),
+  decodes it and validates it: the identifier 1–256 scalars, the sample 1–64, else the output is
+  unreadable; settings of any other domain or key are dropped, two settings with the same domain, key
+  and host make the output unreadable (the probe writes each at most once, so at most 8 are kept),
+  each value is cut to 256 scalars (with `…`), and everything is escaped (every scalar outside
+  printable ASCII, and `"` and `\`, as `\u{XXXX}`) and sorted by domain, key, host and value. No path, PID or time enters a reading. A valid file
+  with exit 0 is a reading even when the watchdog fired. The fingerprint's `locale` reads, verbatim:
+  - read: `Locale.current=<id>; 1234.5 formats as "<sample>"`, then per setting
+    `; <channel>'s runner (<domain>) sets <key>=<value>` (with ` (this host)` for a host-specific
+    value), then `; LC_ALL=en_US_POSIX`;
+  - no probe command (in-process callers): `Locale.current not read (no probe command); LC_ALL=en_US_POSIX`;
+  - a failure: `Locale.current not read (<reason>); LC_ALL=en_US_POSIX`, where the reason is one of
+    "the probe could not be started", "the probe showed no progress for 10 s and was stopped", "the
+    probe exited with status N", "the probe was stopped by signal N", "the probe's output could not be
+    read" and "revid's own executable could not be found". The report's warnings then add "the locale
+    probe failed (<reason>), so the fingerprint's locale gives only LC_ALL, which Foundation's
+    Locale.current does not follow on macOS (EX-10, E102)". A failure is never replaced by an
+    in-process read, which would change the provenance silently.
+- *Why not in revid's own process.* Pinned variables would not reach the reader, and off macOS
+  Foundation follows LANG / LC_ALL, so revid's own environment would give the wrong answer.
+- *Why not a probe package through `swift test`.* A package build per run (seconds to tens of seconds
+  while NFR-15 is open), a build failure mode and a cache revid does not keep. Its gains over this probe
+  are SwiftPM's DYLD variables, which do not affect `Locale.current`, and the runner's process name,
+  which the explicit domain read covers.
+- *A run-level fact.* Like the toolchain line, every arm of a run shares the one reading, so EX-10
+  cannot see a locale change within a run and a probe failure never makes an arm INFRA. A failure does
+  change that run's arm keys (IN-2): runs differ, not arms. AppleLocale is no longer recorded on its
+  own. The header's "time zone and locale" control now says Foundation's `Locale.current` does not
+  follow LC_ALL on macOS (FI-9: the new strings pass `DenyList`).
+- *Limits.* User formatting overrides that do not change the identifier (24-hour time, date formats)
+  are not captured, and no date sample is taken (time zone has its own field, and a date sample would
+  churn every key on each OS / ICU update). Argument-domain values a runner might get are not seen. The
+  runner domain names are SwiftPM 6.4's. On Linux the probe is revid's Foundation, not the tested
+  toolchain's, and it may fail to start when revid needs `LD_LIBRARY_PATH`, which the test environment
+  does not pass; that shows as a warning, never as a wrong value. In-process callers read "not read (no
+  probe command)".
+- *§12.6's [U]* ("may not follow LC_ALL") is answered by #15 (4): it does not.
+- *Tests.* `LocaleProbeTests` (the sample under de_DE and en_US, the escape rule, a fake probe's
+  reading with a keyword-carrying identifier and a narrow no-break space, the foreign domain and unknown
+  key dropped, a setting written twice in either order or 10,000 times, a file over 64 KiB, the
+  environment the probe gets with its home and temporary directory, every failure reason, the timeout
+  and a file written before it, no command spawning nothing, the exact strings and FI-9 for every
+  failure reason's value and warning, and the probe's own file twice byte-equal);
+  `SkippedHybridDisclosureTests` (a skipped hybrid's
+  fingerprint gives the run's reading and spawns nothing); `LocaleProbeCLITests` (the hidden
+  subcommand writes its file, prints nothing, and is not in `--help`); `LocaleFingerprintEndToEndTests`
+  (`REVID_E2E=1`: on both channels and both arms of a tier-0 run, the test process's `Locale.current`
+  and 1234.5 sample are the fingerprint's, and both arms' values are equal). A Swift Testing
+  `Issue.record` comment is the issue's `details` in the report (its `message` reads "Issue recorded"),
+  an `XCTFail` text its `message`, so the end-to-end test reads both.
+- *The signal case sends SIGKILL, not SIGTERM.* `CleanupRegistry.installSignalHandlers` sets SIGINT and
+  SIGTERM to `SIG_IGN`, and `SupervisedProcess.spawn` sets only `POSIX_SPAWN_SETSID` (no
+  `POSIX_SPAWN_SETSIGDEF`), so an ignored disposition carries over through `posix_spawn` and `exec`.
+  Once any `SwiftMatrixPipeline.run` in the process has installed the handlers (other suites in the
+  same `swift test` process do), every supervised child starts with SIGINT and SIGTERM ignored: the
+  probe, whose `kill -TERM $$` then exits 0 and reads "the probe's output could not be read", and every
+  test process under `revid pr`, which a direct `swift test` does not do (EX-11, E15). The cause is not
+  `sh`: a `posix_spawn`ed `sh -c 'kill -TERM $$'` ends by signal 15 under a default parent and exits 0
+  under one that ignores SIGTERM. This predates E102 and is an open defect, not changed here (the
+  measurements' defects table); the likely fix is `posix_spawnattr_setsigdefault` for SIGINT and
+  SIGTERM with `POSIX_SPAWN_SETSIGDEF`.
+
+### Departures and questions for the PRD
+
+- §12.6 (the controls table) and EX-10: the fingerprint records the `Locale.current` of a probe process
+  in the test environment, plus the runner domains' locale keys, not of the runner process itself.
+  §12.6 asks that "the fingerprint records the effective locale, not only the variable". The
+  measurements' open defect (#15 (4), and #23) asked for "a small probe launched exactly as the test
+  runner is", which taken literally would need a probe package through `swift test`, a build per run.
+  Does this probe's reading meet §12.6's "effective locale"?
+- §12.6's **[U]** "may not follow LC_ALL" is measured (#15 (4)): it does not. Can it become **[V]**?
+- The `LC_ALL=en_US_POSIX` pin does nothing on macOS (EX-11): there is no `en_US_POSIX` C locale under
+  `/usr/share/locale`, and every capture under revid's environment has a null C-library locale. Keep it,
+  change it to `en_US.UTF-8` or `C`, or disclose it? Recorded, not changed here.
+- The AppleLocale pin question (#15 (4)) is unchanged.

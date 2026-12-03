@@ -155,6 +155,24 @@ struct SkippedHybridDisclosureTests {
         #expect(!MatrixRenderer.armDetailLines(partner).contains { $0.contains("selection run for") })
     }
 
+    @Test("E102: a skipped hybrid's fingerprint gives the run's locale reading and spawns no probe")
+    func skippedFingerprintReadsTheRunLocale() throws {
+        let root = try Self.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+        var context = Self.context(root: root)
+        let reading = LocaleReading.read(LocaleProbeReport(identifier: "de_DE", sample: "1.234,5", runnerSettings: []))
+        context.locale = reading
+        context.results[.r11] = ArmResult(arm: .r11, status: .ran)
+        context.workspaces[.head] = Self.workspace(.head, at: root)
+        context.runners[.r11] = SwiftMatrixPipeline.runner(for: .r11, packageRoot: root, context: context)
+        let rows = [Self.row("t()", .unchanged)]
+
+        #expect(SwiftMatrixPipeline.skipSwap(.r01, rows: rows, packageRoot: root, context: &context))
+        let r01 = try #require(context.results[.r01])
+        #expect(r01.fingerprint["locale"] == reading.fingerprintValue)
+        #expect(!FileManager.default.fileExists(atPath: FilePath.join(root, "R01/probe")))
+    }
+
     @Test("E92: the new lines carry no deny-listed wording (FI-9)")
     func denyList() {
         let rows = (1...3).map { Self.row("n\($0)()", .new) }

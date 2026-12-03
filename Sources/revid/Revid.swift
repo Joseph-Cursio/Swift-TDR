@@ -13,7 +13,7 @@ struct Revid: ParsableCommand {
         version: "0.1.0-dev",
         subcommands: [
             InventoryCommand.self, ClassifyCommand.self, PRCommand.self, ConfigCommand.self, RulesCommand.self,
-            SchemaCommand.self, CleanCommand.self,
+            SchemaCommand.self, CleanCommand.self, LocaleProbeCommand.self,
         ]
     )
 

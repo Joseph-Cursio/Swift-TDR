@@ -182,7 +182,7 @@ struct ConfigDeclarationsTests {
         #expect(environment["TZ"] == "UTC")
         #expect(environment["HOME"] == "/h")
         let fingerprint = SwiftToolchain.fingerprint(
-            versionLine: "Swift 6.4", channels: [], appleLocale: nil, configured: configured
+            versionLine: "Swift 6.4", channels: [], locale: .notConfigured, configured: configured
         )
         #expect(fingerprint["pinned"]?.contains("FEATURE=on") == true)
         #expect(fingerprint["pinned"]?.contains("TZ=UTC") == true)

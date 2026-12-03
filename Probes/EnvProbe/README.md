@@ -24,10 +24,12 @@ so no call can raise a dialog; a call that would need one fails with -25308 inst
 3. through each launch-argument route to `AppleLocale` under revid's environment (`routes.txt`);
 4. through the real `revid pr` on a two-commit repository whose head modifies the Swift Testing
    test, so every arm runs (`revid-pr.*`);
-5. `defaults read -g AppleLocale` as revid's fingerprint reads it (`defaults.txt`).
+5. the fingerprint's locale (E102): the `revid pr` header's locale line, what `revid locale-probe`
+   writes under revid's environment, and how many of the `revid pr` test processes read the same
+   `Locale.current` (`fingerprint.txt`).
 
 It writes `Captures/swift-<toolchain>/`: each process's report (`<case>.<framework>.json`), each
-case's console, `routes.txt`, `defaults.txt`, and `summary.txt`, the table over every report.
+case's console, `routes.txt`, `fingerprint.txt`, and `summary.txt`, the table over every report.
 Paths are scrubbed (`<home>`, `<work>`, `<darwin-user-dir>`, `<host>`, `<user>`). When xctest
 rejects an argument it prints its whole environment; every line of that dump except the variables
 revid sets reads `<environment line removed>`, because the account's `PATH` lists what is installed
@@ -64,10 +66,13 @@ This package is not part of the root package and is not linted.
   §12.6 Keychain question therefore stays open; this is not NFR-10's macOS isolation mechanism,
   which is unmeasured. The process never turns interaction back on; that is a process-wide setting
   and ends with the process.
-- **Fingerprint.** revid's header says "AppleLocale not set" because its `defaults read -g`
-  runs with a home directory that does not exist; the test processes, whose homes exist, see the
-  account's `en_US` (`defaults.txt`). Creating that home would make `defaults read -g` report
-  `en_US`, but that is still the global-domain variable, not the effective `Locale.current`
-  (which also follows AppleLanguages and, on the helper routes, the argument domain). §12.6 and
-  EX-10 ask for the effective locale: the fingerprint would have to run a small probe launched
-  exactly as the test runner is and record its `Locale.current`.
+- **Fingerprint (at 227c27c; fixed by E102).** revid's header said "AppleLocale not set" because
+  its `defaults read -g` ran with a home directory that did not exist; the test processes, whose
+  homes exist, saw the account's `en_US` (`defaults.txt`, at that commit). Creating that home would
+  have made `defaults read -g` report `en_US`, but that is still the global-domain variable, not the
+  effective `Locale.current` (which also follows AppleLanguages and, on the helper routes, the
+  argument domain). §12.6 and EX-10 ask for the effective locale: the fingerprint had to run a small
+  probe launched exactly as the test runner is and record its `Locale.current`. Since E102 the fingerprint
+  records the `Locale.current` of `revid locale-probe` run once per run in the tests' environment, plus
+  the runners' own preference domains (`fingerprint.txt`; the pre-fix `defaults.txt` is at commit
+  227c27c).

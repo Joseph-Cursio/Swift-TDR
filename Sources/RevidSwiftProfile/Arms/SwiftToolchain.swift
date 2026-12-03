@@ -41,50 +41,21 @@ enum SwiftToolchain {
         #endif
     }
 
-    /// EX-10, §12.6: the fingerprint. `locale` records the effective locale as well as the
-    /// variable: Foundation's `Locale.current` on macOS follows the global AppleLocale default,
-    /// not LC_ALL (`appleLocale`, read once per run).
+    /// EX-10, §12.6 (E102): the fingerprint; locale is Locale.current as the run's probe process read it
+    /// in the test environment, beside LC_ALL.
     static func fingerprint(
-        versionLine: String, channels: [String], appleLocale: String?, configured: [String: String] = [:]
+        versionLine: String, channels: [String], locale: LocaleReading, configured: [String: String] = [:]
     ) -> EnvironmentFingerprint {
         let all = SwiftDeterminismControls.pinned.merging(configured) { own, _ in own }
         let pinned = all.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
-        var locale = "LC_ALL=" + (SwiftDeterminismControls.pinned["LC_ALL"] ?? "")
-        #if os(macOS)
-        locale += appleLocale.map { ", AppleLocale=\($0) (what Foundation's Locale.current follows)" }
-            ?? ", AppleLocale not set (Foundation's Locale.current follows the system languages)"
-        #endif
         return EnvironmentFingerprint([
             "os": ProcessInfo.processInfo.operatingSystemVersionString,
             "architecture": architecture,
             "toolchain": versionLine,
-            "locale": locale,
+            "locale": locale.fingerprintValue,
             "timeZone": SwiftDeterminismControls.pinned["TZ"] ?? "",
             "pinned": pinned.joined(separator: " "),
             "channels": channels.joined(separator: "; "),
         ])
-    }
-
-    /// The global AppleLocale default as a test process sees it, from `defaults read -g`;
-    /// `nil` off macOS or when it is not set.
-    static func appleLocale(environment: [String: String]) -> String? {
-        #if os(macOS)
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
-        process.arguments = ["read", "-g", "AppleLocale"]
-        process.environment = environment
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-        guard (try? process.run()) != nil else {
-            return nil
-        }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        let value = String(bytes: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return process.terminationStatus == 0 && !value.isEmpty ? value : nil
-        #else
-        nil
-        #endif
     }
 }
