@@ -1,0 +1,35 @@
+{
+  "as_of" : "2026-12-01",
+  "counts" : {
+    "by_exclusion" : {
+      "archived" : 684,
+      "duplicate" : 0,
+      "fork" : 502,
+      "inaccessible" : 0,
+      "mirror" : 0,
+      "no-default-branch" : 0,
+      "not-found" : 55
+    },
+    "by_split" : {
+      "evaluation" : 8038,
+      "tuning" : 3414
+    },
+    "by_status" : {
+      "eligible" : 11452,
+      "excluded" : 1241
+    },
+    "contamination" : 12
+  },
+  "format" : 1,
+  "packagelist_commit" : "b78920ec9cc43d727eaffe07484c7b402c825d08",
+  "packages_sha256" : "5b6a3784017e2390fec0cb4f527e0cc89604298b0758b486fd10b5098f4be908",
+  "revid_commit" : "ba21523c6e2973e82b1e4772c249ec7934eac922",
+  "revid_dirty" : false,
+  "seed" : "PackageList@b78920ec9cc43d727eaffe07484c7b402c825d08",
+  "source" : "SwiftPackageIndex/PackageList",
+  "tuning_permille" : 300,
+  "url_count" : 12693,
+  "window_days" : 730,
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}
