@@ -43,7 +43,7 @@ scrubbed of personal paths.
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
 | SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
-| §16 M0 crash-rerun cost (EX-9, SW-19) | Partly measured (2 packages) | A rerun costs 1.34–1.76 s (per run); a trap that leaves ≥ 100 tests pending costs the full 100-rerun budget, 137–179 s per run. EX-9's acceptance fails past 100 pending and CR1 misfires | #19 |
+| §16 M0 crash-rerun cost (EX-9, SW-19) | Partly measured (2 packages) | A rerun costs 1.34–1.76 s (per run); at 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101 (3–9 rerun processes, 6.7–16.2 s per run) | #19 |
 | NFR-19 peak extra disk | Measured (5 PRs) | The peak is within 2 % of two trees plus their `.build`, slightly over it in 5 of 6 runs (≤ 1.8 %) | #20 |
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
@@ -473,13 +473,36 @@ UNATTRIBUTED.
 
 **Answers.** §16 M0's crash-rerun cost, partly: 2 packages (M0 asks for ≥ 10), 11 counted trap runs, a
 synthetic trap at the start of the run, Swift Testing only (XCTest under `--parallel` already isolates
-each test). A crashed Swift Testing process with ≥ 100 pending tests costs about 100 `swift test`
+each test). At 30354c6 a crashed Swift Testing process with ≥ 100 pending tests cost about 100 `swift test`
 invocations, medians 140–176 s and 5.6–11.6× head build+test (per run 137–179 s, 5.4–11.9×). EX-9's acceptance ("its neighbours get real
-outcomes") fails whenever more than 100 tests are pending. Defects, not fixed: CR1 ignores the overflow
-(`CrashAttribution.unreproducedCrash`); its evidence sums reruns and ORs the flag across the full run and
-the selection batches (`ChannelPhase.absorb`); pending reruns follow `TestKey` order, so whether the
-culprit is found depends on its name (rerunning the tests that had started first would fix this case);
+outcomes") failed whenever more than 100 tests were pending. Defects found at 30354c6 (since fixed by
+E101, below): CR1 ignored the overflow
+(`CrashAttribution.unreproducedCrash`); its evidence summed reruns and ORed the flag across the full run and
+the selection batches (`ChannelPhase.absorb`); pending reruns followed `TestKey` order, so whether the
+culprit was found depended on its name (rerunning the tests that had started first would fix this case);
 and running bundles directly or batching would cut most of the cost.
+
+**After E101.** The same three trap variants re-measured with E101's reruns: the release build, the
+same two-commit repositories (`run.sh`, `summarize.py`), n = 3 each, one run at a time, 1-minute load
+4.7–11.6 before and after the runs; per run, medians and cells in `Probes/CostStudy/results/crash-rerun.md`,
+"After E101". Median / nearest-rank p90 (the maximum, as n = 3), from E94's block.
+R11's `reruns` count every rerun process (alone, half and together) plus the selection's one alone run,
+which is CRASH every time; before E101 that was 102 processes in every run:
+
+| Variant | n | R11 rerun processes | R11 reruns (s) | ÷ head B+T | Whole run (s) | Before E101: reruns (s) / whole run (s) |
+|---|---|---|---|---|---|---|
+| swift-log, `free` | 3 | 4 / 6 | 7.2 / 9.8 | 0.47 / 0.63 | 59.6 / 63.9 | 150.9 / 156.2 and 197.9 / 204.7 |
+| swift-log, `first` | 3 | 10 / 10 | 14.2 / 15.1 | 1.11 / 1.14 | 59.5 / 59.6 | 140.2 / 142.8 and 186.3 / 189.4 |
+| argument-parser, `free` | 3 | 8 / 9 | 15.1 / 16.2 | 0.46 / 0.49 | 112.7 / 115.1 | 175.5 / 179.1 and 275.6 / 277.7 |
+
+Per run, R11's rerun processes were 6, 4, 4 (swift-log `free`), 10, 10, 9 (`first`) and 9, 8, 8
+(argument-parser), so 3–9 for the full run alone; they vary because which tests had started when the
+trap fired depends on timing. A rerun process still costs about one `swift test` invocation (medians
+1.44–1.86 s). In every run the planted test is CRASH in R01 and R11 with primary N4, no cell in any arm
+is UNATTRIBUTED (every other R11 row has a real outcome: swift-log 182 PASS; argument-parser 553 PASS
+and the 22 pre-existing ERROR rows), CR1 does not fire (the only run finding is C3, a test-only PR), no
+arm records an unreproduced crash, and neither the header nor any arm has a warning. Whole run ÷ head
+build+test: 3.88 / 4.11, 4.52 / 4.64 and 3.44 / 3.49.
 
 ## #20: peak extra disk (NFR-19)
 
@@ -525,8 +548,8 @@ during #19).
 | Item | Where | Status |
 |---|---|---|
 | The fingerprint records "AppleLocale not set" (its probe home is never created) and records the variable, not the effective `Locale.current` | EX-10, `SwiftArmRunner.fingerprint()` | Open (#23) |
-| CR1 fires when tests past the rerun limit were never rerun; its evidence counts the selection's rerun and says "none crashed" | EX-9, `CrashAttribution`, `ChannelPhase.absorb` | Open (#21) |
-| Pending reruns follow `TestKey` order, so a free function's trap is past the limit | EX-9 | Open (#22) |
+| CR1 fires when tests past the rerun limit were never rerun; its evidence counts the selection's rerun and says "none crashed" | EX-9, `CrashAttribution`, `ChannelPhase.absorb` | Fixed (E101) |
+| Pending reruns follow `TestKey` order, so a free function's trap is past the limit | EX-9 | Fixed (E101) |
 | A finished alone rerun's outcome is discarded (E17), so a long shrink reads UNATTRIBUTED | EX-9, E17, SW-20 | PRD question |
 | A TIMEOUT on a randomised R01 cell reads N1i "incidental" | SW-20, §6.5 | PRD question |
 | SwiftMutator's not-covered mutants are only in a header list, not `activated: false` results | SW-33 | PRD question |

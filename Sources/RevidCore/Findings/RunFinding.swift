@@ -5,7 +5,8 @@ public struct RunFinding: Hashable, Sendable, Codable {
     public var title: String
     public var whyFlagged: String
     public var whyBenign: String
-    /// What the run showed, e.g. `R11: a test process crashed; 3 tests rerun alone, none crashed`.
+    /// What the run showed, e.g. `R11: a test process crashed; 3 tests running in it were rerun alone, none
+    /// crashed` (CR1, E101).
     public var evidence: String?
     /// The rows it rests on, sorted.
     public var members: [TestKey]

@@ -1,56 +1,76 @@
 import RevidCore
 
-/// EX-9's decisions for Swift Testing, free of processes: who gets CRASH, TIMEOUT or
-/// UNATTRIBUTED after a run left tests unresolved, and when a crash is CR1's unreproduced one.
-/// ``SwiftArmRunner`` supplies the process runs as closures.
+/// EX-9's decisions for Swift Testing, free of processes (E75, E101): who gets CRASH, TIMEOUT or
+/// UNATTRIBUTED after a run left tests unresolved, and which crashed processes are CR1's
+/// unreproduced ones. ``SwiftArmRunner`` supplies the process runs as closures.
 enum CrashAttribution {
-    /// EX-9: each pending test alone (CRASH when its process dies, TIMEOUT when the watchdog
-    /// stops it); the others then run together once more, in the arm's own process model, for
-    /// a real outcome; what still has none is UNATTRIBUTED. Tests past `limit` are not rerun:
-    /// UNATTRIBUTED, with a warning.
+    /// E101: EX-9's reruns from `start` (the pending tests, the run that left them, the budget of rerun
+    /// processes and the halving threshold), alone, half and together runs all counting as processes.
+    ///
+    /// The suspects (``PendingTest/running``) are narrowed first: a crashed group of more than
+    /// ``AttributionState/splitAbove``, or of more than the budget can run alone, is halved, each half
+    /// one process per chunk holding fresh suspects only, when the budget holds both halves' chunks and
+    /// one more; otherwise each suspect runs alone in key order (CRASH when its process dies, TIMEOUT
+    /// when the watchdog stops it), keeping one process for the pool. The pool (tests that had not
+    /// started, and suspects that finished alone) then runs together, in the arm's own process model,
+    /// for real outcomes; a test running when that run crashes becomes a fresh suspect, so a lost start
+    /// event corrects itself. A suspect that already ran alone and is running again is set aside, after
+    /// the crashed run's fresh suspects have run alone without one crashing (``AttributionHold``). When
+    /// the pool is empty, the suspects the budget never ran alone run together in the kept process.
+    /// What has no outcome at the end is UNATTRIBUTED, with a warning. A crashed process is CR1's
+    /// (``ChannelPhase/unreproducedCrash``) when none of its running tests crashed alone and every one
+    /// ran alone or got a cell from a smaller group (with none running, every test it left got a cell).
     /// - Parameters:
+    ///   - split: cuts a group into chunks whose filter fits one `--filter`.
     ///   - alone: runs one test in a fresh process.
-    ///   - together: runs the survivors in one process and returns the results it read.
-    static func isolate(
-        _ pending: [PendingTest],
-        limit: Int,
+    ///   - together: runs a chunk in one process.
+    static func attribute(
+        _ start: AttributionState,
+        split: ([PendingTest]) -> [[PendingTest]],
         alone: (PendingTest) -> AloneRun,
-        together: ([PendingTest]) -> [TestRunResult]
+        together: ([PendingTest]) -> TogetherRun
     ) -> ChannelPhase {
-        var phase = ChannelPhase()
-        let limited = Array(pending.prefix(limit))
-        let overflow = pending.dropFirst(limit)
-        if !overflow.isEmpty {
-            phase.warnings.append("\(overflow.count) tests left without an outcome were not rerun "
-                + "(limit \(limit)): UNATTRIBUTED")
-        }
-        phase.tests += overflow.map { $0.result(CellResult(outcome: .unattributed)) }
-
-        var survivors: [PendingTest] = []
-        for test in limited {
-            phase.reruns += 1
-            switch alone(test) {
-            case .timedOut(let cell), .crashed(let cell):
-                phase.tests.append(test.result(cell))
-
-            case .finished:
-                survivors.append(test)
+        var state = start
+        while true {
+            if !state.groups.isEmpty {
+                let group = state.groups.removeFirst()
+                state.step(group, split: split, alone: alone, together: together)
+            } else {
+                state.settleHolds()
+                guard !state.pool.isEmpty else {
+                    break
+                }
+                let taken = state.pool.sorted(by: PendingTest.precedes)
+                state.pool = []
+                state.runGroup(taken, split: split, together: together)
             }
         }
-        guard !survivors.isEmpty else {
-            return phase
-        }
-        let results = together(survivors)
-        for test in survivors {
-            let cell = SwiftTestRun.match(test, in: results)?.cell ?? CellResult(outcome: .unattributed)
-            phase.tests.append(test.result(cell))
-        }
-        return phase
+        state.runNotRerun(split: split, together: together)
+        return state.finish()
     }
 
-    /// EX-9, CR1: a test process died and no isolated rerun reproduced a CRASH, so the crash
-    /// came only from tests running together.
-    static func unreproducedCrash(crashedProcess: Bool, isolated: [TestRunResult]) -> Bool {
-        crashedProcess && !isolated.contains { $0.outcome == .crash }
+    /// W1 (E101): suspects of a run with a reading that never ran alone.
+    static func notRerunWarning(_ count: Int, _ budget: RerunBudget) -> String {
+        "\(count) tests that were running when a test process died or was stopped were not rerun alone "
+            + "(\(budget.phrase)): UNATTRIBUTED"
+    }
+
+    /// W1b (E101): suspects of a run that wrote no results that never ran alone.
+    static func blindNotRerunWarning(_ count: Int, _ budget: RerunBudget) -> String {
+        "\(count) tests of a run that wrote no results were not rerun alone (\(budget.phrase)): UNATTRIBUTED"
+    }
+
+    /// W2 (E101): tests EX-9's reruns left without an outcome; the budget is named when earlier EX-2
+    /// batches had spent some of it.
+    static func leftOverWarning(_ count: Int, _ budget: RerunBudget? = nil) -> String {
+        let note = budget.flatMap { $0.reduced ? " (\($0.phrase))" : nil } ?? ""
+        return "\(count) tests still had no outcome after EX-9's reruns\(note): UNATTRIBUTED"
+    }
+
+    /// W3 (E101): crashed processes CR1 cannot judge, because tests they left without an outcome were
+    /// never examined (``AttributionState`` says when a process is examined).
+    static func notEvaluatedWarning(_ processes: Int, _ budget: RerunBudget) -> String {
+        "CR1 is not evaluated for \(processes) crashed test processes: some tests they left without an outcome "
+            + "got none from EX-9's reruns (\(budget.phrase))"
     }
 }

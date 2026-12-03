@@ -1,6 +1,6 @@
 /// E47: the run-level rules C2, C3, C4 (static arm) and CR1.
 public enum RunRuleEvaluator {
-    /// E47: the run-level findings in rule order: C2, C3, C4, then CR1 per crashed arm.
+    /// E47: the run-level findings in rule order: C2, C3, C4, then CR1 per crashed arm (per run's record, E101).
     public static func findings(rows: [MatrixRow], table: RuleTable, context: FindingsContext) -> [RunFinding] {
         var found: [RunFinding] = []
         let diff = context.productionDiff
@@ -24,17 +24,35 @@ public enum RunRuleEvaluator {
             ))
         }
         if let spec = table.spec(.cr1) {
-            for arm in context.arms where arm.unreproducedCrash {
-                let members = arm.tests.filter { $0.cell?.outcome == .unattributed }.map(\.key)
+            // E101: one finding per arm, one phrase per run's record; members are every record's suspects.
+            for arm in context.arms where !arm.unreproducedCrashes.isEmpty {
+                let records = arm.unreproducedCrashes
                 found.append(RunFinding(
                     spec: spec,
-                    evidence: "\(arm.arm.rawValue): a test process crashed; \(arm.isolatedReruns) tests rerun alone, "
-                        + "none crashed",
-                    members: members
+                    evidence: records.map { crashEvidence($0, arm: arm.arm) }.joined(separator: "; "),
+                    members: records.flatMap(\.suspects)
                 ))
             }
         }
         return found
+    }
+
+    /// CR1's phrase for one run's record (E101): `R11: a test process crashed; 3 tests running in it
+    /// were rerun alone, none crashed`, with `R11 (rerunning R01's selection)` for a selection run.
+    static func crashEvidence(_ record: UnreproducedCrash, arm: Arm) -> String {
+        let label = record.rerunFor.map { "\(arm.rawValue) (rerunning \($0.rawValue)'s selection)" } ?? arm.rawValue
+        let crashed = record.processes == 1 ? "a test process crashed" : "\(record.processes) test processes crashed"
+        let pronoun = record.processes == 1 ? "it" : "them"
+        let running = record.suspects.count
+        let alone = record.rerunAlone.count
+        if running == 0 {
+            return "\(label): \(crashed) with no test running"
+        }
+        if alone == running {
+            return "\(label): \(crashed); \(running) tests running in \(pronoun) were rerun alone, none crashed"
+        }
+        return "\(label): \(crashed); \(running) tests running in \(pronoun) were rerun alone or in smaller groups "
+            + "(\(alone) alone), none crashed alone"
     }
 
     /// C2: a row in both trees whose R00 and R11 cells are determinate and read differently.

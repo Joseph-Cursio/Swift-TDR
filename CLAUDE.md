@@ -94,8 +94,8 @@ sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and 
 `#fileID`-spelled path names its test file through `FileIDIndex` (E90).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
 a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures. The other M0 probes
-(`Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe`, `CostStudy`) are not read by tests; their results are
-in `docs/m0-measurements.md`.
+(`Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe`, `CostStudy`, `WidthProbe`) are not read by tests; their
+results are in `docs/m0-measurements.md` (`WidthProbe`'s, E101's in-flight count, in its README).
 
 `revid pr` (E13–E33) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, then one `SwiftWorkspace` per
 production revision written by `GitRepository.export` (never the checkout). Each hosts its pure arm, then
@@ -105,9 +105,12 @@ that reads no files gates per target on the convention layout, E86; one notion o
 files that do not compile (whole build, then `--target T` rounds; `SwiftBuildLogParser`, `DNCContextFinder`,
 EX-4). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invocation (a hybrid only its
 selection, which the pure partner reruns, EX-2/EX-6; a skipped hybrid runs and swaps nothing and
-`HybridSelectionDisclosure` says so, E92), with EX-9 reruns by whole runner ID; `MatrixBuilder`
-(RevidCore) applies FI-10 pairs per class and EX-5 repeat requests; `MatrixRenderer` prints it, headline
-first. Every command runs under `SupervisedProcess`: its own session (`ProcessSession` kills descendants in
+`HybridSelectionDisclosure` says so, E92), with EX-9 reruns by whole runner ID (E101:
+`CrashAttribution.attribute` reruns the tests that were running alone, halves a crashed group of more than 8,
+runs the rest together, at most 100 rerun processes per run; CR1 needs every running test examined, recorded
+per run as `UnreproducedCrash`); `MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
+requests; `MatrixRenderer` prints it, headline first. Every command runs under `SupervisedProcess`: its own
+session (`ProcessSession` kills descendants in
 other process groups and orphans), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
 `SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and

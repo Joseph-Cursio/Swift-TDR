@@ -8,8 +8,13 @@ public struct ArmSettings: Hashable, Sendable {
     public var buildInactivity: Double
     /// EX-5: runs per repeated cell, the first included (default 3).
     public var repetitions: Int
-    /// EX-9: at most this many tests are rerun one per process; the rest read UNATTRIBUTED.
-    public var isolatedRerunLimit: Int
+    /// EX-9 (E101): at most this many rerun processes per run of an arm's Swift Testing tests (per
+    /// batch for XCTest); what they do not reach reads UNATTRIBUTED.
+    public var rerunProcessLimit: Int
+    /// E101: a crashed group of more suspects is halved before tests run alone. A half costs one
+    /// process; with one trap, halving n suspects costs about 2·log2(n/8) + 8 processes against n
+    /// alone.
+    public var rerunSplitAbove: Int
     /// Where workspaces, homes and logs go; removed afterwards unless ``keepWorkspaces``.
     public var scratchRoot: String
     public var keepWorkspaces: Bool
@@ -30,7 +35,8 @@ public struct ArmSettings: Hashable, Sendable {
         watchdog: Double = 120,
         buildInactivity: Double = 900,
         repetitions: Int = 3,
-        isolatedRerunLimit: Int = 100,
+        rerunProcessLimit: Int = 100,
+        rerunSplitAbove: Int = 8,
         keepWorkspaces: Bool = false,
         hybridRepetitions: Int? = nil,
         repairRounds: Int = 5,
@@ -41,7 +47,8 @@ public struct ArmSettings: Hashable, Sendable {
         self.watchdog = watchdog
         self.buildInactivity = buildInactivity
         self.repetitions = repetitions
-        self.isolatedRerunLimit = isolatedRerunLimit
+        self.rerunProcessLimit = rerunProcessLimit
+        self.rerunSplitAbove = rerunSplitAbove
         self.scratchRoot = scratchRoot
         self.keepWorkspaces = keepWorkspaces
         self.hybridRepetitions = hybridRepetitions ?? repetitions

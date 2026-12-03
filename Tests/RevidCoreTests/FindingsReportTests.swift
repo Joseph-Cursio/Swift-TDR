@@ -129,20 +129,80 @@ struct FindingsReportTests {
         #expect(report.runFindings.map(\.rule) == [.c04])
     }
 
-    @Test("E47: CR1 is one finding per arm with an unreproduced crash")
-    func crash() throws {
+    /// CR1's run findings for R11 with `records`.
+    private static func crashFindings(_ records: [UnreproducedCrash]) throws -> [RunFinding] {
         var context = Fixture.context()
         context.arms = [
             ArmResult(
                 arm: .r11, status: .ran, fingerprint: EnvironmentFingerprint([:]), isolatedReruns: 3,
-                unreproducedCrash: true
+                unreproducedCrashes: records
             ),
         ]
         let row = Fixture.row(.unchanged, [.r00: .pass, .r11: .pass])
-        let report = try Fixture.evaluate([row], context: context).report
-        #expect(report.runFindings.map(\.line) == [
-            "CR1 Unreproduced crash (note): R11: a test process crashed; 3 tests rerun alone, none crashed",
+        return try Fixture.evaluate([row], context: context).report.runFindings
+    }
+
+    private static let crashKeys = ["a()", "b()", "c()"].map { Fixture.key($0) }
+
+    @Test("E47, E101: CR1 is one finding per arm with an unreproduced crash; its members are the suspects")
+    func crash() throws {
+        let record = UnreproducedCrash(processes: 1, suspects: Self.crashKeys, rerunAlone: Self.crashKeys)
+        let findings = try Self.crashFindings([record])
+        #expect(findings.map(\.line) == [
+            "CR1 Unreproduced crash (note): R11: a test process crashed; 3 tests running in it were rerun alone, "
+                + "none crashed",
         ])
+        #expect(findings.first?.members == Self.crashKeys)
+    }
+
+    @Test("E101: CR1's phrase with no test running, in smaller groups, and for several processes")
+    func crashShapes() throws {
+        let keys = Self.crashKeys
+        let shapes: [(UnreproducedCrash, String)] = [
+            (
+                UnreproducedCrash(processes: 1, suspects: [], rerunAlone: []),
+                "R11: a test process crashed with no test running"
+            ),
+            (
+                UnreproducedCrash(processes: 1, suspects: keys, rerunAlone: [keys[0]]),
+                "R11: a test process crashed; 3 tests running in it were rerun alone or in smaller groups (1 alone), "
+                    + "none crashed alone"
+            ),
+            (
+                UnreproducedCrash(processes: 2, suspects: keys, rerunAlone: keys),
+                "R11: 2 test processes crashed; 3 tests running in them were rerun alone, none crashed"
+            ),
+            (
+                UnreproducedCrash(processes: 3, suspects: keys, rerunAlone: []),
+                "R11: 3 test processes crashed; 3 tests running in them were rerun alone or in smaller groups "
+                    + "(0 alone), none crashed alone"
+            ),
+        ]
+        for (record, evidence) in shapes {
+            let findings = try Self.crashFindings([record])
+            #expect(findings.map(\.evidence) == [evidence])
+            #expect(DenyList.violations(in: evidence).isEmpty)
+        }
+    }
+
+    @Test("E101: a selection run's record names the hybrid; two records join on one line, members unioned")
+    func crashSelection() throws {
+        let keys = Self.crashKeys
+        let selection = UnreproducedCrash(processes: 1, suspects: [keys[2]], rerunAlone: [keys[2]], rerunFor: .r01)
+        let only = try Self.crashFindings([selection])
+        #expect(only.map(\.evidence) == [
+            "R11 (rerunning R01's selection): a test process crashed; 1 tests running in it were rerun alone, "
+                + "none crashed",
+        ])
+        let own = UnreproducedCrash(processes: 1, suspects: [keys[0], keys[1]], rerunAlone: [keys[0], keys[1]])
+        let both = try Self.crashFindings([selection, own])
+        #expect(both.count == 1)
+        #expect(both.first?.evidence == "R11: a test process crashed; 2 tests running in it were rerun alone, none "
+            + "crashed; R11 (rerunning R01's selection): a test process crashed; 1 tests running in it were rerun "
+            + "alone, none crashed")
+        #expect(both.first?.members == keys)
+        let line = both.first?.line ?? ""
+        #expect(DenyList.violations(in: line).isEmpty)
     }
 
     @Test("FI-9: the report's templates and the Appendix A golden pass the deny list")

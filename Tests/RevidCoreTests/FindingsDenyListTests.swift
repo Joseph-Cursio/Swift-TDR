@@ -16,7 +16,11 @@ struct FindingsDenyListTests {
         crashed.arms = [
             ArmResult(
                 arm: .r11, status: .ran, fingerprint: EnvironmentFingerprint([:]), isolatedReruns: 3,
-                unreproducedCrash: true, key: ArmKeyFixture.key(.r11, fingerprint: EnvironmentFingerprint([:]))
+                unreproducedCrashes: [
+                    UnreproducedCrash(processes: 1, suspects: [Fixture.key("t()")], rerunAlone: [Fixture.key("t()")]),
+                    UnreproducedCrash(processes: 2, suspects: [Fixture.key("t()")], rerunAlone: [], rerunFor: .r01),
+                ],
+                key: ArmKeyFixture.key(.r11, fingerprint: EnvironmentFingerprint([:]))
             ),
         ]
         var blast = Fixture.linkage(["t0()": [hunk]])

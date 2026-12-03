@@ -31,7 +31,12 @@ extension PRReportSchema {
                 ]))),
                 "tests_read": .required(Schema.count),
                 "isolated_reruns": .required(Schema.count),
-                "unreproduced_crash": .required(Schema.boolean),
+                "unreproduced_crash": .required(Schema.described(
+                    Schema.boolean,
+                    "True when CR1 fired for this arm (E101): a crashed test process of its own run, or of its run "
+                        + "of a hybrid's selection (EX-6), whose running tests were all rerun alone or given an "
+                        + "outcome in a smaller group, none crashing alone."
+                )),
                 "warnings": .required(strings),
                 "build_diagnostics": .required(Schema.array(Schema.ref("Issue"))),
                 // NO-2, E93: a failed build's bounded log, once per arm, not in its DNC(target) cells.

@@ -176,3 +176,69 @@ Left out of the medians: swift-argument-parser.1.
 | swift-argument-parser-pass | 1 | ABSENT / PASS / ABSENT / PASS | N3 | ERROR 22, PASS 553 | NOT-MEANINGFUL 575 | none | none |
 | swift-argument-parser-pass | 2 | ABSENT / PASS / ABSENT / PASS | N3 | ERROR 22, PASS 553 | NOT-MEANINGFUL 575 | none | none |
 | swift-argument-parser-pass | 3 | ABSENT / PASS / ABSENT / PASS | N3 | ERROR 22, PASS 553 | NOT-MEANINGFUL 575 | none | none |
+
+## After E101
+
+The three trap variants re-measured with E101's reruns (`docs/execution-decisions.md`, E101): a release
+build of the E101 working tree on `227c27c`, the same two-commit repositories and scripts, n = 3 per
+variant, one run at a time, 2026-12-02 18:08–18:20 local, 1-minute load 4.7–11.6. The controls were not
+rerun (no crash, so E101 does not touch them). R11's "Reruns (n)" counts every rerun process (alone,
+half and together) plus the selection run's one alone rerun. The tables are
+`summarize.py OUT swift-log swift-log-first swift-argument-parser`, no run left out. In these runs no suspect went
+without an alone run, nothing was held and every half fit one `--filter`, so E101's later changes to
+those cases (the kept process for suspects never run alone, holds whose suspects were never run alone,
+halving that counts chunks) would not change them.
+
+### Per run
+
+| Variant | Run | Exit | Wall (s) | Load 1-min before→after | Arm | Own tests (s) | Selection tests (s) | Reruns (n) | Reruns (s) | Repeats (n, s) | Reruns ÷ own tests (cut short) | Reruns ÷ head B+T | Head B+T (s) | Total (s) | Multiplier |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| swift-log | 1 | 0 | 67.6 | 4.71→6.98 | R01 | 1.70 | 0.00 | 1 | 1.5 | 2, 2.9 | 0.9 | 0.09 | 15.6 | 63.9 | 4.11 |
+| swift-log | 1 | 0 | 67.6 | 4.71→6.98 | R11 | 2.11 | 1.68 | 6 | 9.8 | 2, 3.1 | 4.6 | 0.63 | 15.6 | 63.9 | 4.11 |
+| swift-log | 2 | 0 | 63.3 | 6.98→11.53 | R01 | 1.68 | 0.00 | 1 | 1.7 | 2, 3.1 | 1.0 | 0.11 | 15.4 | 59.6 | 3.88 |
+| swift-log | 2 | 0 | 63.3 | 6.98→11.53 | R11 | 1.67 | 1.68 | 4 | 7.2 | 2, 3.4 | 4.3 | 0.47 | 15.4 | 59.6 | 3.88 |
+| swift-log | 3 | 0 | 60.1 | 11.53→7.76 | R01 | 1.67 | 0.00 | 1 | 1.7 | 2, 3.0 | 1.0 | 0.11 | 14.7 | 56.7 | 3.85 |
+| swift-log | 3 | 0 | 60.1 | 11.53→7.76 | R11 | 1.70 | 1.66 | 4 | 6.7 | 2, 2.9 | 4.0 | 0.46 | 14.7 | 56.7 | 3.85 |
+| swift-log-first | 1 | 0 | 62.8 | 7.76→6.07 | R01 | 1.69 | 0.00 | 1 | 1.3 | 2, 2.6 | 0.8 | 0.10 | 13.2 | 59.6 | 4.52 |
+| swift-log-first | 1 | 0 | 62.8 | 7.76→6.07 | R11 | 1.69 | 1.28 | 10 | 15.1 | 2, 2.6 | 8.9 | 1.14 | 13.2 | 59.6 | 4.52 |
+| swift-log-first | 2 | 0 | 62.8 | 6.07→5.34 | R01 | 1.68 | 0.00 | 1 | 1.3 | 2, 3.3 | 0.8 | 0.10 | 12.8 | 59.5 | 4.64 |
+| swift-log-first | 2 | 0 | 62.8 | 6.07→5.34 | R11 | 1.69 | 1.66 | 10 | 14.2 | 2, 2.9 | 8.4 | 1.11 | 12.8 | 59.5 | 4.64 |
+| swift-log-first | 3 | 0 | 60.7 | 5.34→7.88 | R01 | 1.67 | 0.00 | 1 | 1.7 | 2, 2.9 | 1.0 | 0.13 | 12.8 | 57.5 | 4.48 |
+| swift-log-first | 3 | 0 | 60.7 | 5.34→7.88 | R11 | 1.67 | 1.29 | 9 | 13.0 | 2, 2.6 | 7.8 | 1.01 | 12.8 | 57.5 | 4.48 |
+| swift-argument-parser | 1 | 0 | 116.9 | 6.90→6.49 | R01 | 2.72 | 0.00 | 1 | 1.7 | 2, 3.4 | 0.6 | 0.05 | 32.7 | 112.7 | 3.44 |
+| swift-argument-parser | 1 | 0 | 116.9 | 6.90→6.49 | R11 | 4.13 | 1.71 | 9 | 16.2 | 2, 3.4 | 3.9 | 0.49 | 32.7 | 112.7 | 3.44 |
+| swift-argument-parser | 2 | 0 | 115.9 | 6.49→11.42 | R01 | 2.52 | 0.00 | 1 | 1.7 | 2, 3.4 | 0.7 | 0.05 | 32.6 | 111.7 | 3.42 |
+| swift-argument-parser | 2 | 0 | 115.9 | 6.49→11.42 | R11 | 4.20 | 1.71 | 8 | 14.9 | 2, 3.4 | 3.5 | 0.46 | 32.6 | 111.7 | 3.42 |
+| swift-argument-parser | 3 | 0 | 119.4 | 11.42→11.63 | R01 | 2.71 | 0.00 | 1 | 1.7 | 2, 3.4 | 0.6 | 0.05 | 33.0 | 115.1 | 3.49 |
+| swift-argument-parser | 3 | 0 | 119.4 | 11.42→11.63 | R11 | 3.97 | 1.71 | 8 | 15.1 | 2, 3.4 | 3.8 | 0.46 | 33.0 | 115.1 | 3.49 |
+
+### Medians and p90 (nearest rank) per variant
+
+| Variant | Arm | n | Reruns (n) | Reruns (s) | s per rerun | Own tests (s) | Reruns ÷ own tests (cut short) | R00 whole Swift Testing run, no crash (s) | Reruns ÷ R00 whole run | Reruns ÷ head B+T |
+|---|---|---|---|---|---|---|---|---|---|---|
+| swift-log | R01 | 3 | 1.00 / 1.00 | 1.66 / 1.67 | 1.66 / 1.67 | 1.68 / 1.70 | 0.99 / 1.00 | 2.29 / 2.69 | 0.73 / 0.80 | 0.11 / 0.11 |
+| swift-log | R11 | 3 | 4.00 / 6.00 | 7.18 / 9.75 | 1.68 / 1.80 | 1.70 / 2.11 | 4.30 / 4.63 | 2.29 / 2.69 | 3.24 / 3.62 | 0.47 / 0.63 |
+| swift-log-first | R01 | 3 | 1.00 / 1.00 | 1.28 / 1.66 | 1.28 / 1.66 | 1.68 / 1.69 | 0.77 / 1.00 | 2.09 / 2.10 | 0.61 / 0.80 | 0.10 / 0.13 |
+| swift-log-first | R11 | 3 | 10.00 / 10.00 | 14.20 / 15.07 | 1.44 / 1.51 | 1.69 / 1.69 | 8.43 / 8.91 | 2.09 / 2.10 | 6.79 / 7.19 | 1.11 / 1.14 |
+| swift-argument-parser | R01 | 3 | 1.00 / 1.00 | 1.70 / 1.71 | 1.70 / 1.71 | 2.71 / 2.72 | 0.63 / 0.68 | 4.70 / 4.82 | 0.36 / 0.37 | 0.05 / 0.05 |
+| swift-argument-parser | R11 | 3 | 8.00 / 9.00 | 15.10 / 16.18 | 1.86 / 1.89 | 4.13 / 4.20 | 3.80 / 3.92 | 4.70 / 4.82 | 3.23 / 3.45 | 0.46 / 0.49 |
+
+| Variant | n | Head B+T (s) | Total (s) | Wall (s) | Multiplier (total ÷ head B+T) | Reruns' share of total |
+|---|---|---|---|---|---|---|
+| swift-log | 3 | 15.39 / 15.57 | 59.64 / 63.94 | 63.30 / 67.60 | 3.88 / 4.11 | 0.15 / 0.18 |
+| swift-log-first | 3 | 12.83 / 13.17 | 59.48 / 59.59 | 62.80 / 62.80 | 4.52 / 4.64 | 0.26 / 0.27 |
+| swift-argument-parser | 3 | 32.75 / 32.96 | 112.71 / 115.11 | 116.90 / 119.40 | 3.44 / 3.49 | 0.15 / 0.16 |
+
+### Cells
+
+| Variant | Run | Planted test R00 / R01 / R10 / R11 | Primary | Other rows R11 | Other rows R01 | CR1 | Warnings |
+|---|---|---|---|---|---|---|---|
+| swift-log | 1 | ABSENT / CRASH / ABSENT / CRASH | N4 | PASS 182 | NOT-MEANINGFUL 182 | none | none |
+| swift-log | 2 | ABSENT / CRASH / ABSENT / CRASH | N4 | PASS 182 | NOT-MEANINGFUL 182 | none | none |
+| swift-log | 3 | ABSENT / CRASH / ABSENT / CRASH | N4 | PASS 182 | NOT-MEANINGFUL 182 | none | none |
+| swift-log-first | 1 | ABSENT / CRASH / ABSENT / CRASH | N4 | PASS 182 | NOT-MEANINGFUL 182 | none | none |
+| swift-log-first | 2 | ABSENT / CRASH / ABSENT / CRASH | N4 | PASS 182 | NOT-MEANINGFUL 182 | none | none |
+| swift-log-first | 3 | ABSENT / CRASH / ABSENT / CRASH | N4 | PASS 182 | NOT-MEANINGFUL 182 | none | none |
+| swift-argument-parser | 1 | ABSENT / CRASH / ABSENT / CRASH | N4 | ERROR 22, PASS 553 | NOT-MEANINGFUL 575 | none | none |
+| swift-argument-parser | 2 | ABSENT / CRASH / ABSENT / CRASH | N4 | ERROR 22, PASS 553 | NOT-MEANINGFUL 575 | none | none |
+| swift-argument-parser | 3 | ABSENT / CRASH / ABSENT / CRASH | N4 | ERROR 22, PASS 553 | NOT-MEANINGFUL 575 | none | none |

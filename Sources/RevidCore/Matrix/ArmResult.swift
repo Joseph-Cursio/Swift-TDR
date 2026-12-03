@@ -16,10 +16,11 @@ public struct ArmResult: Hashable, Sendable, Codable {
     /// The build's diagnostics when it failed, read from the whole log: the evidence of the
     /// arm's DNC cells (NO-2).
     public var buildDiagnostics: [IssueEvidence]
-    /// Tests rerun one per process after a crash or hang (EX-9).
+    /// Alone runs after a crash or hang, its own runs' and its selection runs' (EX-9, E101).
     public var isolatedReruns: Int
-    /// A process crashed and no test crashed when run alone: CR1 (EX-9).
-    public var unreproducedCrash: Bool
+    /// CR1 (EX-9, E101): one record per run of the arm (its own, and each hybrid selection it reran,
+    /// EX-6) with a crashed test process whose running tests were all examined, none crashing alone.
+    public var unreproducedCrashes: [UnreproducedCrash]
     /// Sorted.
     public var warnings: [String]
     /// EX-2, EX-6: the selection this arm ran for a hybrid (a hybrid arm's own selection, or
@@ -47,7 +48,7 @@ public struct ArmResult: Hashable, Sendable, Codable {
         buildLog: String? = nil,
         buildDiagnostics: [IssueEvidence] = [],
         isolatedReruns: Int = 0,
-        unreproducedCrash: Bool = false,
+        unreproducedCrashes: [UnreproducedCrash] = [],
         warnings: [String] = [],
         selection: SelectionSummary? = nil,
         selectionTests: [TestRunResult] = [],
@@ -65,7 +66,7 @@ public struct ArmResult: Hashable, Sendable, Codable {
         self.buildLog = buildLog
         self.buildDiagnostics = buildDiagnostics
         self.isolatedReruns = isolatedReruns
-        self.unreproducedCrash = unreproducedCrash
+        self.unreproducedCrashes = UnreproducedCrash.merged(unreproducedCrashes)
         self.warnings = warnings.sorted()
         self.selection = selection
         self.selectionTests = selectionTests.sorted(by: TestRunResult.precedes)
@@ -74,4 +75,7 @@ public struct ArmResult: Hashable, Sendable, Codable {
         self.key = key
         self.resolutionCutoff = resolutionCutoff
     }
+
+    /// CR1 fired for this arm (E101): it has at least one ``unreproducedCrashes`` record.
+    public var unreproducedCrash: Bool { !unreproducedCrashes.isEmpty }
 }

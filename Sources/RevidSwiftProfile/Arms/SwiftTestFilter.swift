@@ -58,6 +58,29 @@ enum SwiftTestFilter {
         return batches
     }
 
+    /// E101: `tests` cut, in order, into runs of consecutive tests whose `swiftTesting(_:)` patterns,
+    /// joined with `|`, fit `limit` bytes, so each chunk's filter is one `--filter` (a
+    /// pool of thousands would otherwise pass ARG_MAX). Never returns an empty chunk.
+    static func chunks(_ tests: [PendingTest], limit: Int = batchLimit) -> [[PendingTest]] {
+        var chunks: [[PendingTest]] = []
+        var current: [PendingTest] = []
+        var bytes = 0
+        for test in tests {
+            let size = swiftTesting(test).utf8.count
+            if !current.isEmpty, bytes + 1 + size > limit {
+                chunks.append(current)
+                current = []
+                bytes = 0
+            }
+            bytes += current.isEmpty ? size : 1 + size
+            current.append(test)
+        }
+        if !current.isEmpty {
+            chunks.append(current)
+        }
+        return chunks
+    }
+
     private static func escape(_ text: String) -> String {
         NSRegularExpression.escapedPattern(for: text)
     }

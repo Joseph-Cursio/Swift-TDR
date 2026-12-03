@@ -11,9 +11,10 @@ public extension PRReportDocument {
         /// EX-10's fingerprint fields, in the profile's order.
         public var fingerprint: [EnvironmentFingerprint.Field]
         public var testsRead: Int
-        /// EX-9: tests rerun alone after a crash, timeout or unattributed process exit.
+        /// EX-9: alone runs after a crash, timeout or unattributed process exit (E101).
         public var isolatedReruns: Int
-        /// CR1: a crash no isolated rerun reproduced.
+        /// CR1 (E101): a crashed test process whose running tests were all rerun alone or given an outcome
+        /// in a smaller group, none crashing alone; its own run or its run of a hybrid's selection.
         public var unreproducedCrash: Bool
         public var warnings: [String]
         public var buildDiagnostics: [IssueEvidence]

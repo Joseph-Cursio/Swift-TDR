@@ -6,7 +6,8 @@ Swift Testing test that calls `fatalError` is planted in a test target with many
 Testing tests, and the real `revid pr` runs on the two-commit repository. Results:
 `../results/crash-rerun.md`.
 
-What revid does (E17, E75; `SwiftArmRunner+Phases.swift`, `CrashAttribution.swift`): Swift Testing
+What revid did when this was measured (E17, E75; `SwiftArmRunner+Phases.swift`, `CrashAttribution.swift`;
+E101 has since replaced the order and the limit, see `docs/m0-measurements.md`, #19): Swift Testing
 runs every test in one process, so the trap ends the whole run. Every test the stream shows without
 `testEnded` (started or not) is pending. Pending tests are taken in `RunReading`'s order (sorted by
 `TestKey.description`, `Module.Suite/name()`), and the first `ArmSettings.isolatedRerunLimit` (100)

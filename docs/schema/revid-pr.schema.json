@@ -164,6 +164,7 @@
           "type" : "integer"
         },
         "unreproduced_crash" : {
+          "description" : "True when CR1 fired for this arm (E101): a crashed test process of its own run, or of its run of a hybrid's selection (EX-6), whose running tests were all rerun alone or given an outcome in a smaller group, none crashing alone.",
           "type" : "boolean"
         },
         "warnings" : {

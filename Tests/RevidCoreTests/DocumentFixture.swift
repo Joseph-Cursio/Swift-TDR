@@ -25,7 +25,10 @@ enum DocumentFixture {
             channels: ["swift-testing-stream", "xunit"],
             fingerprint: fingerprint,
             buildLog: arm == .r10 ? "Package.swift:5:8: error: 'f' is unavailable" : nil,
-            buildDiagnostics: [issue], isolatedReruns: 1, unreproducedCrash: arm == .r11, warnings: ["a warning"],
+            buildDiagnostics: [issue], isolatedReruns: 1,
+            unreproducedCrashes: arm == .r11
+                ? [UnreproducedCrash(processes: 1, suspects: [key], rerunAlone: [key])] : [],
+            warnings: ["a warning"],
             selection: arm.isHybrid ? nil : SelectionSummary(hybrid: .r01, keys: [key], isFull: false),
             repair: RepairReport(
                 rounds: [

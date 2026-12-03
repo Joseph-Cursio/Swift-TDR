@@ -8,7 +8,7 @@ import RevidCore
 /// the event stream, XCTest with `--parallel` and xUnit in every arm (EX-12). Every test
 /// process gets a fresh home and temporary directory and the pinned controls
 /// (``SwiftDeterminismControls``). Tests a dead or stopped process left without an outcome are
-/// rerun one per process (EX-9, ``isolate(_:)``).
+/// rerun (EX-9, E101: ``CrashAttribution/attribute(_:split:alone:together:)``).
 struct SwiftArmRunner {
     static let swiftTesting = "swift-testing"
     static let xctest = "xctest"
@@ -31,6 +31,9 @@ struct SwiftArmRunner {
     private(set) var timing = TestProcessTiming()
     /// What the next process is for; the runner's own phases set it.
     var activity = TestProcessTiming.Activity.run
+    /// E101: Swift Testing rerun processes left in the current ``run(selection:preassigned:)`` call,
+    /// shared by its EX-2 batches.
+    var rerunProcessesLeft = 0
 
     init(
         arm: Arm,
@@ -88,11 +91,12 @@ struct SwiftArmRunner {
         )
     }
 
-    /// Runs the arm's tests once (EX-5 phase 1) with EX-9's isolated reruns: the whole tree, or
-    /// only `selection` (EX-2). Tests in `preassigned` already have a cell (DNC, HARNESS-
-    /// INCOMPATIBLE) and are never run.
+    /// Runs the arm's tests once (EX-5 phase 1) with EX-9's reruns: the whole tree, or only
+    /// `selection` (EX-2). Swift Testing's reruns share one budget of rerun processes (E101). Tests in
+    /// `preassigned` already have a cell (DNC, HARNESS-INCOMPATIBLE) and are never run.
     mutating func run(selection: TestSelection?, preassigned: Set<TestKey>) -> ChannelPhase {
         var total = ChannelPhase()
+        rerunProcessesLeft = max(2, settings.rerunProcessLimit)
         let allEntries = side.snapshot.entries
         let candidates = { (framework: String) in
             allEntries.filter { entry in

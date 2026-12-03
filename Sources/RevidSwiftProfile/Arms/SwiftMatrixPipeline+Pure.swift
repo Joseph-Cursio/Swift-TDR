@@ -41,7 +41,8 @@ extension SwiftMatrixPipeline {
         context.runners[arm] = runner
         context.results[arm] = ArmResult(
             arm: arm, status: .ran, tests: phase.tests + preassigned, channels: runner.channels,
-            fingerprint: fingerprint, isolatedReruns: phase.reruns, unreproducedCrash: phase.unreproducedCrash,
+            fingerprint: fingerprint, isolatedReruns: phase.reruns,
+            unreproducedCrashes: phase.unreproducedCrash.map { [$0] } ?? [],
             warnings: phase.warnings, repair: state.report
         )
     }

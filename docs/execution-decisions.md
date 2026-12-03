@@ -237,8 +237,8 @@ spawned, every registered session is killed, the directories and lock files are 
 revid exits 128 + the signal. The main thread is parked from then on, so it cannot read a
 refused spawn as a result and finish first.
 
-**E17. EX-9 reruns.** Swift Testing tests a dead or stopped process left unresolved are rerun one
-per process, selected by their whole runner ID (`^Module.Suite/name()/File.swift:l:c$`), so a
+**E17. EX-9 reruns (amended by E101).** Swift Testing tests a dead or stopped process left
+unresolved are rerun one per process, selected by their whole runner ID (`^Module.Suite/name()/File.swift:l:c$`), so a
 same-named test in another file (ID-3) or an overload in the same file is not run with it. The
 process dies → CRASH; the watchdog stops it → TIMEOUT. The others are then run together once
 more in one process, the arm's own process model, and get that run's outcome; what is still
@@ -247,7 +247,7 @@ unresolved is UNATTRIBUTED. So a trapping test is CRASH and its neighbours get r
 header. An XCTest test the watchdog stopped (it reads "ended without a test result"), or every
 XCTest test when the run produced no xUnit file, is rerun alone the same way; a process that
 fails before reporting the test (a constructor that aborts, say) is CRASH for both frameworks.
-At most 100 tests are rerun alone; the rest are UNATTRIBUTED with a warning.
+E101 replaces the order and the limit.
 
 **E18. Cells per class (§6.6).** A row has an R00 cell when its class is not New and an R11
 cell when it is neither Dropped nor Silenced (R01 and R10 per §6.6, E30); a missing test reads `—` (ABSENT), a cell
@@ -568,7 +568,7 @@ R00 and R11 cells differ: with no production diff every FI-10 pair runs the same
 diagonal is the only movement; under B1 it is not evaluated, since R00 is not judged. C4 (static arm) fires when more than 2 rows counted in k sit in
 test targets that reach no touched production module; it is disabled without module reach. CR1
 is one finding per arm with an unreproduced crash; it replaces the old disclosure line. Run
-findings print on a `Run:` line.
+findings print on a `Run:` line. CR1's evidence and members are per run (E101).
 
 **E48. Clustering, the cap and the table (NZ-1, NZ-2, RP-3).** Each flagged row's primary gets
 one key, by precedence: gate/H1/B1 reason (run counts removed); Support-affected support files;
@@ -1104,7 +1104,8 @@ run's results is `SwiftTestRun.match` (what `result(for:)` did). `unreproducedCr
 `CrashAttributionTests` covers CR1 (a crashed process whose tests all pass alone), CRASH alone with
 real neighbour outcomes, TIMEOUT alone with its message, a survivor missing from the together run
 (UNATTRIBUTED) and the rerun limit. No end-to-end case for a crash that needs two tests overlapping:
-its timing would make it flaky. XCTest's path is unchanged (`--parallel` already isolates).
+its timing would make it flaky. XCTest's path is unchanged (`--parallel` already isolates). `attribute` replaces `isolate` and
+`unreproducedCrash` (E101).
 
 **E76. SW-11's give-up decision is `SwiftWorkspace.giveUpReason` (pure).** It returns the stopped
 build's reason, `link error` or `no location` when a round has nothing new to exclude, `round limit
@@ -1881,3 +1882,185 @@ headline statement, not a finding.
   FI-1: should it say which cause names an Indeterminate row when several block it? Should §7.7 gain a
   run-level "broken head" rule beside B1? It would need a level and an SM-1 bar, so it is left to the
   PRD.
+
+## EX-9 reruns after the M0 measurements (#21, #22)
+
+The two crash-rerun defects #19 found (`docs/m0-measurements.md`, "#19: crash-rerun cost on a real
+package"): pending tests rerun in key order up to a limit, and CR1 judged from the reruns that happened.
+
+### Decisions
+
+**E101. EX-9 reruns the tests that were running alone, halves a crashed group of more than 8, runs the
+rest together, within 100 rerun processes per run; CR1 needs every running test examined (EX-9, SW-19,
+SW-20, CR1, NFR-1, RP-5; amends E17, E47, E75).**
+- *The problem.* In #19 a Swift Testing trap at the start of a parallel run left 151–245 tests pending.
+  E17 reran the first 100 by `TestKey` order, and a free function's key sorts after every suite test's
+  (`.` < `/`), so a free trap was never reached: its cell read UNATTRIBUTED, the row was Indeterminate
+  instead of N4, and 70–144 innocent rows read UNATTRIBUTED (51–64 even when the trap sorted first).
+  Every trap used the whole budget, 137–179 s per run. CR1 fired with "101 tests rerun alone, none
+  crashed", wrong twice: `unreproducedCrash(crashedProcess:isolated:)` asked only whether some rerun
+  cell was CRASH, ignoring the overflow, and the 101 counted the partner's selection run, whose alone
+  rerun did crash. The correction to #21: `ChannelPhase.absorb` ORs the flag only across the EX-2
+  batches of one `run(selection:preassigned:)` call; `runPartnerSelection` dropped the selection run's
+  flag and added only its rerun count to `isolatedReruns`.
+- *How many tests are in flight.* A width probe (`Probes/WidthProbe`: one target, 150 async tests
+  sleeping, a sync suite and a free trap 100 ms in, Swift 6.4, 8 cores) counted the function records started and not ended when
+  the process died: 144–150 async and 6–7 sync tests, and the trap in flight 3 of 3 times. So the tests
+  that had started name the culprit, but in an async target there can be more of them than the old
+  limit, and key order again decides.
+- *Terms.* A **suspect** is a pending test that was running when its process died or was stopped
+  (`.startedWhenProcessDied`, which the outcome mapper sets for a watchdog stop too); in a run with no
+  reading (no channel file, or an unreadable one) every test it should have run is a suspect. A suspect
+  is fresh until it has run alone, and each test runs alone at most once per attribution. The **pool**
+  holds pending tests that are not suspects: they had not started, so they cannot have caused the
+  crash; a suspect that finished alone returns to it, because E17 takes its outcome from a together
+  run. A **crashed run** has a reading, was not stopped by the watchdog, and has an incomplete process
+  segment (today's expression without the blind fallback); a watchdog stop is a stopped run, and a
+  blind run is neither. The **budget** is at most `ArmSettings.rerunProcessLimit` rerun processes
+  (default 100, used as `max(2, limit)`) per `SwiftArmRunner.run(selection:preassigned:)` call for
+  Swift Testing, counting alone, half and together processes and shared across that call's EX-2
+  batches: the full run gets 100, a hybrid's selection run 100, and the partner's selection run 100.
+- *The algorithm* (`CrashAttribution.attribute`, pure; state in `AttributionState`, groups in
+  `AttributionGroup`, runs as `TogetherRun`). The first run's suspects, sorted, form one group,
+  halvable when that run crashed. While a group is queued (FIFO): it is halved when it is halvable,
+  has more than one test, has more than `ArmSettings.rerunSplitAbove` (8) or more than the budget
+  can run alone, and the budget holds both halves' chunks plus one process (at least 3 processes when
+  each half fits one `--filter`); each half (`(n + 1) / 2` first) runs in the chunks
+  `SwiftTestFilter.chunks` cuts, one process each, holding fresh suspects only, never pool tests.
+  Otherwise each test runs alone in key order: CRASH or TIMEOUT is final, a finished test goes to the
+  pool; with one process left a suspect is not run (one process is always kept for a together run).
+  With no group queued, the whole pool runs together, in key order, cut into chunks whose filter fits
+  one `--filter` (`SwiftTestFilter.chunks`, one process each). When the pool is empty as well, the
+  suspects that were never run alone run together in the process kept for it (in key order, chunked,
+  while processes are left): a cell is final, a test without one stays not rerun alone (it is not a new
+  suspect), and a crash of that run is one more crashed process. Without it the kept process went
+  unspent, and a culprit that crashed alone left its untried neighbours UNATTRIBUTED with budget left. In a half or pool run a cell is final; a test running when it died is a new suspect (halvable
+  only when that run crashed; a stopped or blind run is never halved), or, when it already ran alone,
+  set aside (E17's "set aside": never rerun alone again); a test not running in a run that completed
+  normally is left without an outcome, as a survivor missing from the together run was; the rest
+  return to the pool if the run made progress (a cell, a new suspect, or a test set aside or held)
+  and are left without an outcome otherwise. *A crash that fresh suspects may explain holds back the set-aside*
+  (#22): when a crashed half or pool run has fresh suspects, the tests running in it that already ran
+  alone are held (`AttributionHold`) instead. With no group queued, a hold one of whose fresh suspects
+  crashed alone returns its tests to the pool, since that suspect explains the crash; a hold with a
+  fresh suspect still in the pool waits for the pool run; a hold with a fresh suspect the budget never
+  ran alone returns its tests to the pool, since that suspect is not in the pool run and cannot crash
+  it; a hold whose fresh suspects have all run alone or got a cell, none crashing alone, sets its tests
+  aside. A stopped run, or a crashed run with no
+  fresh suspect, sets aside at once (#18). Without the hold, a second trap that had not started at the
+  first crash, and ran close after the first trap's neighbours in the pool run, left those neighbours
+  UNATTRIBUTED with budget left (3 to 7 innocents of a 200-test target in a sliding-window model).
+  Every process spends budget and a requeue needs progress (a release from a hold needs a fresh
+  suspect that crashed alone, at most one per culprit, or one never run alone, which happens only with
+  one process left), so the loop ends. What has no outcome is UNATTRIBUTED. Lists are sorted, sets serve membership only, and
+  queues are FIFO, so the same readings and process outcomes give the same calls and cells (NFR-1);
+  which tests had started depends on timing, as the pending set already did. *A lost start event
+  corrects itself:* the culprit then sits in the pool, the pool run crashes with it running, and it
+  becomes a fresh suspect that runs alone.
+- *CR1.* A crashed process is **explained** when one of its running tests crashed alone, and
+  **examined** when every running test ran alone or got a cell from a smaller group; one with no
+  running test is examined when every test it left without an outcome got a cell later (the first
+  run's pending tests, or a half or pool run's tests that had no cell). A test that finished alone has
+  no cell (E17 discards that outcome), so one that then ends UNATTRIBUTED leaves such a process
+  unexamined. A half or pool run that crashed with none of its tests running and made no progress
+  leaves its tests without an outcome, so it is not examined, nor is an earlier process whose running
+  tests were among them without having run alone (a first run whose half crashed so): CR1 never
+  claims a running test that was not rerun (#21), and those processes get the warning. An earlier
+  process whose running tests all ran alone without crashing is examined even when they end
+  UNATTRIBUTED, as CR1's pair is: its record names them. Unexplained, examined processes form the run's record,
+  `UnreproducedCrash` (RevidCore): the process count, the union of their running tests' keys
+  (`suspects`, sorted and unique) and those rerun alone (`rerunAlone`). `ArmResult.unreproducedCrashes`
+  holds one record per run: the arm's own and, for a pure arm, its run of a hybrid's selection
+  (`rerunFor`, EX-6), merged per run by `UnreproducedCrash.merged`; before, the selection run's flag
+  was dropped. `ArmResult.unreproducedCrash` is now computed (any record). CR1 is still one finding per
+  arm (E47), with one phrase per record joined by `; ` and the union of the records' suspects as
+  members (before: the arm's UNATTRIBUTED rows). The phrase is `<label>: <crashed> with no test
+  running` when no test was running, `<label>: <crashed>; <n> tests running in <it> were rerun alone,
+  none crashed` when all n ran alone, else `<label>: <crashed>; <n> tests running in <it> were rerun
+  alone or in smaller groups (<k> alone), none crashed alone`; the label is `R11` or `R11 (rerunning
+  R01's selection)`, `<crashed>` is `a test process crashed` or `<p> test processes crashed`, and
+  `<it>` is `it` or `them`. `isolatedReruns` keeps its meaning (alone runs, own plus selection), so the
+  provenance's "N rerun alone (EX-9)" is unchanged.
+- *Blind runs never give CR1.* A run with no reading used to count as crashed whenever it failed
+  (`!termination.succeeded`), so a failing run with no stream was a crash. Its tests are now all
+  suspects, run alone in key order (never halved), with the warning `no Swift Testing results: every
+  Swift Testing test is left for EX-9's reruns, and CR1 is not evaluated for that run`.
+- *A crash with nothing pending now gives CR1.* The old `guard !pending.isEmpty` returned before CR1
+  was evaluated, so a process that crashed after every test had ended was never judged. Attribution
+  now runs when tests are pending or the run crashed; a crash with no test running is an unexplained
+  process, examined once the tests it left have cells.
+- *Warnings* (on the arm, so the report prefixes `R11: `, or `R11: selection run: ` for a partner's
+  selection run), labelled W1 to W3 in the code's comments and test names: W1, suspects never run
+  alone, `<n> tests that were running when a test process died or was stopped were not rerun alone
+  (limit <L> rerun processes): UNATTRIBUTED` (W1b, a blind run's, `<n> tests of a run that wrote no
+  results were not rerun alone (limit <L> rerun processes): UNATTRIBUTED`); W2, tests left without an
+  outcome, `<n> tests still had no outcome after EX-9's reruns: UNATTRIBUTED`; W3, unexplained
+  processes that were not examined, `CR1 is not evaluated for <p> crashed test processes: some tests
+  they left without an outcome got none from EX-9's reruns (limit <L> rerun processes)`. The two old overflow warnings are gone from the Swift Testing path; XCTest's
+  stays. Every template passes the deny list (FI-9).
+- *The budget is per `run` call.* `SwiftArmRunner.rerunProcessesLeft` is set at the top of
+  `run(selection:preassigned:)` and spent by each Swift Testing batch; before, every EX-2 batch got the
+  full limit. `<L>` in the warnings is the configured limit (`max(2, rerunProcessLimit)`); when a later
+  batch began with less, the parenthesis reads `limit <L> rerun processes, <m> left for this batch`
+  (`RerunBudget`), and the left-without-an-outcome warning gains the same parenthesis, since its tests
+  may never have been rerun.
+- *Chunked together runs.* A together run had at most 100 filters; the pool can hold thousands, so
+  each chunk's patterns are joined into one `--filter` of at most `SwiftTestFilter.batchLimit` bytes
+  (the arms' M0 finding: a 1.2 MB argument list fails before `swift` runs), and results are matched through an index built once per run
+  (`SwiftTestRun.matcher`, the same fallbacks as `match(_:in:)`), not `first(where:)` per test.
+- *Types.* New: `UnreproducedCrash` (RevidCore/Matrix), `TogetherRun`, `AttributionGroup`,
+  `AttributionHold`, `CrashedProcess`, `RerunBudget`, `AttributionState` (RevidSwiftProfile/Arms). `PendingTest` gains `running`, `id`, `asRunning()` and
+  `precedes`; `ChannelPhase` gains `rerunProcesses` and holds an optional record instead of a flag;
+  `ArmSettings.isolatedRerunLimit` is renamed `rerunProcessLimit` and `rerunSplitAbove` (8) is added.
+  `isolate`, `isolateSwiftTesting` and `unreproducedCrash(crashedProcess:isolated:)` are removed.
+- *Implementation notes.* `attribute` takes `(_ start: AttributionState, split:alone:together:)`; the
+  pending tests, first run, limit, threshold and budget left go to `AttributionState.init`, because
+  SwiftLint's `function_parameter_count` allows five and the closures must stay non-escaping
+  parameters (they capture the runner's `inout self`, so they cannot be stored in a value).
+  `rerunProcessesLeft` is an internal `var`, since the Phases extension that spends it is in another
+  file. `TogetherRun.init(_: SwiftTestRun)` lives in `TogetherRun.swift` (one type per file).
+  `UnreproducedCrash.init` takes `rerunFor` last, with its default
+  (`function_default_parameter_at_end`). `ArmResult.init` merges the records it is given
+  (`UnreproducedCrash.merged`), so a caller passing one record per batch still stores one per run.
+- *RP-5.* `unreproduced_crash` keeps its shape (a required boolean) and gains a description stating its
+  new meaning: a crashed test process of the arm's own run, or of its run of a hybrid's selection,
+  whose running tests were all rerun alone or given an outcome in a smaller group, none crashing alone.
+  `schema_version` stays 1.4: the shape is unchanged and the change of meaning is stated, as E100 did.
+  The ledger goldens are unchanged (every arm there is `false`).
+- *Expected cost.* About 9 processes for #19's sync trap (8 alone, 1 together) and 16 for a 160-test
+  async crowd (10 halves, 5 alone, 1 together), against 101 before. Re-measured on #19's repositories:
+  3–9 processes for the full run, R11's reruns 6.7–16.2 s against 137–179 s per run
+  (`docs/m0-measurements.md`, "After E101").
+- *What does not change.* XCTest (`--parallel` already runs one process per test; only the tests the
+  watchdog stopped go pending, and they mostly hang again), apart from the renamed setting. TIMEOUT
+  comes only from alone runs. E17 still discards a finished alone outcome in favour of the together
+  run's. The tests: `CrashAttributionTests` and `CrashAttributionPropertyTests` drive a simulator
+  (traps, pairs, hangs, #18's shrink; async, sync or sliding-window running sets) through #19's sync
+  trap (199 suite tests and the free trap, 200 pending), an async crowd, CR1's pair, a pair split by
+  halving, #21's exhausted budget, a watchdog stop, the shrink, a blind run, the bound for limits 2,
+  3, 9 and 100, NFR-1's input order and chunking; `CrashAttributionHoldTests` through a second trap
+  that had not started at the first crash (1 to 5 and 12 positions after it), a held test set aside
+  when a pair splits, a half that crashes with none running, a crash with none running whose tests ran
+  alone and then had no cell, an earlier process recorded beside it, a held test whose other suspect
+  was never run alone, and a later batch's spent budget; `CrashAttributionBudgetTests` through the kept
+  process running suspects never run alone (passing, and crashing together) and halving that counts
+  chunks; `CrashRerunEndToEndTests` (`REVID_E2E=1`) runs a sync crowd with a limit of 16 rerun
+  processes and an async crowd with a limit of 20 through the pipeline, where the free trap must read CRASH with N4, its neighbours PASS, no
+  CR1 and no UNATTRIBUTED warning.
+
+### Departures and questions for the PRD
+
+- Tests that had not started run together, never alone, and halving narrows suspects with group
+  reruns: both depart from EX-9's "one per process".
+- CR1's "no isolated rerun reproduces" is read as "every running test rerun alone or given an outcome
+  in a smaller group"; otherwise CR1 is not evaluated, with a warning.
+- CR1 fires for a crash with no test running once the tests it left have outcomes (otherwise it is
+  not evaluated); a blind run never gives CR1.
+- A selection run's crash counts toward the pure arm's CR1.
+- The 100-process budget is the profile's; the PRD names none.
+- Known gap: a watchdog stop is not halved, so more than 99 hung suspects with the culprit sorting last
+  still read UNATTRIBUTED. Halving would cost 150 s per level (the watchdog's 120 s plus a run).
+- A flaky trap can use up the budget on halving: halving assumes a trap recurs whenever it runs.
+- The started-set size in real async packages is unmeasured (`Probes/WidthProbe` is synthetic).
+- #18's question (a property shrink under the watchdog) stays open: a shrink that finishes alone and
+  stops every group is set aside and reads UNATTRIBUTED.
