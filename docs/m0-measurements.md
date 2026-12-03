@@ -550,9 +550,10 @@ during #19).
 | Item | Where | Status |
 |---|---|---|
 | The fingerprint records "AppleLocale not set" (its probe home is never created) and records the variable, not the effective `Locale.current` | EX-10, `SwiftArmRunner.fingerprint()` | Fixed (E102) |
-| Every supervised child starts with SIGINT and SIGTERM ignored: `CleanupRegistry` sets them to `SIG_IGN` and `SupervisedProcess.spawn` does not reset them (no `POSIX_SPAWN_SETSIGDEF`), so test processes under `revid pr` differ from a direct `swift test` | EX-11, E15, `SupervisedProcess` (found by E102's tests) | Open (#24) |
+| Every supervised child starts with SIGINT and SIGTERM ignored: `CleanupRegistry` sets them to `SIG_IGN` and `SupervisedProcess.spawn` does not reset them (no `POSIX_SPAWN_SETSIGDEF`), so test processes under `revid pr` differ from a direct `swift test` | EX-11, E15, `SupervisedProcess` (found by E102's tests) | Fixed (E103, #24) |
 | CR1 fires when tests past the rerun limit were never rerun; its evidence counts the selection's rerun and says "none crashed" | EX-9, `CrashAttribution`, `ChannelPhase.absorb` | Fixed (E101) |
 | Pending reruns follow `TestKey` order, so a free function's trap is past the limit | EX-9 | Fixed (E101) |
+| A selection batch with no readable results takes every candidate of the selection as pending, not only its own tests | EX-2, EX-9, `SwiftArmRunner.run(selection:preassigned:)` (found by E101's design) | Fixed (E104, #25) |
 | A finished alone rerun's outcome is discarded (E17), so a long shrink reads UNATTRIBUTED | EX-9, E17, SW-20 | PRD question |
 | A TIMEOUT on a randomised R01 cell reads N1i "incidental" | SW-20, §6.5 | PRD question |
 | SwiftMutator's not-covered mutants are only in a header list, not `activated: false` results | SW-33 | PRD question |

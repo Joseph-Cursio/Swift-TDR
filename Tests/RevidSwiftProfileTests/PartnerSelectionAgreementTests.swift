@@ -97,7 +97,9 @@ struct PartnerSelectionAgreementTests {
             arm: .r01, status: .ran, tests: [Shared.result("n1()", .pass)],
             selection: SelectionSummary(hybrid: .r01, keys: [Shared.key("n1()")], isFull: false)
         )
-        context.selections[.r01] = TestSelection(rowKeys: [Shared.key("n1()")], swiftTesting: ["n1()"], xctest: [])
+        context.selections[.r01] = TestSelection(
+            rowKeys: [Shared.key("n1()")], swiftTesting: [.init("n1()", key: Shared.key("n1()"))], xctest: []
+        )
         SwiftMatrixPipeline.runPartnerSelection(.r11, for: .r01, context: &context)
         let partner = try #require(context.results[.r11])
         #expect(SelectionRerun(partner) == .notRebuilt(try #require(partner.selection)))

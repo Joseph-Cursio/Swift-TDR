@@ -10,8 +10,8 @@ extension SwiftMatrixPipeline {
         let preassigned = context.preassigned[hybrid] ?? []
         let partnerTests = ComparisonPairs.partner(of: hybrid).flatMap { context.results[$0]?.tests } ?? []
         var keys: [TestKey] = []
-        var swiftTesting: [String] = []
-        var xctest: [String] = []
+        var swiftTesting: [TestSelection.Pattern] = []
+        var xctest: [TestSelection.Pattern] = []
         let selected = selectedRows(
             rows, hybrid: hybrid, preassigned: preassigned, hybridFull: context.request.settings.hybridFull
         )
@@ -19,12 +19,14 @@ extension SwiftMatrixPipeline {
             guard let key = row.key(in: hybrid) else { continue }
             keys.append(key)
             if row.framework == SwiftArmRunner.xctest {
-                xctest.append(SwiftTestFilter.xctest(key))
+                xctest.append(TestSelection.Pattern(SwiftTestFilter.xctest(key), key: key))
             } else if let reading = MatrixBuilder.reading(for: key, in: partnerTests),
                       SwiftTestFilter.hasSourceLocation(reading.runnerID) {
-                swiftTesting.append(SwiftTestFilter.swiftTesting(PendingTest(reading)))
+                swiftTesting.append(TestSelection.Pattern(
+                    SwiftTestFilter.swiftTesting(PendingTest(reading)), key: key, file: key.tieBreakerFile
+                ))
             } else {
-                swiftTesting.append(SwiftTestFilter.swiftTesting(key))
+                swiftTesting.append(TestSelection.Pattern(SwiftTestFilter.swiftTesting(key), key: key))
             }
         }
         return TestSelection(rowKeys: keys, swiftTesting: swiftTesting, xctest: xctest)

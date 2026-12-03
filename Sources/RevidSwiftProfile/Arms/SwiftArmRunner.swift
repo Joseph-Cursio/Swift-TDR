@@ -36,6 +36,9 @@ struct SwiftArmRunner {
     /// E101: Swift Testing rerun processes left in the current ``run(selection:preassigned:)`` call,
     /// shared by its EX-2 batches.
     var rerunProcessesLeft = 0
+    /// EX-2: the most bytes one selection `--filter` may have (``SwiftTestFilter/batchLimit``;
+    /// tests set less to split a small selection, E104).
+    var filterBatchLimit = SwiftTestFilter.batchLimit
 
     init(
         arm: Arm,
@@ -93,27 +96,29 @@ struct SwiftArmRunner {
 
     /// Runs the arm's tests once (EX-5 phase 1) with EX-9's reruns: the whole tree, or only
     /// `selection` (EX-2). Swift Testing's reruns share one budget of rerun processes (E101). Tests in
-    /// `preassigned` already have a cell (DNC, HARNESS-INCOMPATIBLE) and are never run.
+    /// `preassigned` already have a cell (DNC, HARNESS-INCOMPATIBLE) and are never run. Each EX-2
+    /// batch's candidates are the tests its own patterns select (E104), so a batch with no readable
+    /// results leaves only those pending.
     mutating func run(selection: TestSelection?, preassigned: Set<TestKey>) -> ChannelPhase {
         var total = ChannelPhase()
         rerunProcessesLeft = max(2, settings.rerunProcessLimit)
         let allEntries = side.snapshot.entries
-        let candidates = { (framework: String) in
+        let candidates = { (framework: String, batch: FilterBatch?) in
             allEntries.filter { entry in
                 let key = PendingTest(entry).key
-                return entry.framework == framework && !preassigned.contains(key) && (selection?.contains(key) ?? true)
+                return entry.framework == framework && !preassigned.contains(key)
+                    && (batch?.contains(key, file: entry.file) ?? true)
             }
         }
-        let swiftTestingBatches: [String?] = selection.map { SwiftTestFilter.batches($0.swiftTesting) } ?? [nil]
-        if !entries(Self.swiftTesting).isEmpty {
-            for batch in swiftTestingBatches {
-                total.absorb(runSwiftTesting(filter: batch, candidates: candidates(Self.swiftTesting)))
-            }
-        }
-        let xctestBatches: [String?] = selection.map { SwiftTestFilter.batches($0.xctest) } ?? [nil]
-        if !entries(Self.xctest).isEmpty {
-            for batch in xctestBatches {
-                total.absorb(runXCTest(filter: batch, candidates: candidates(Self.xctest)))
+        for framework in [Self.swiftTesting, Self.xctest] where !entries(framework).isEmpty {
+            let batches: [FilterBatch?] = selection.map { $0.batches(framework, limit: filterBatchLimit) } ?? [nil]
+            for batch in batches {
+                let own = candidates(framework, batch)
+                total.absorb(
+                    framework == Self.xctest
+                        ? runXCTest(filter: batch?.filter, candidates: own)
+                        : runSwiftTesting(filter: batch?.filter, candidates: own)
+                )
             }
         }
         return total

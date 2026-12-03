@@ -43,19 +43,29 @@ enum SwiftTestFilter {
     /// sorted order: one `--filter` each. Each alternative keeps its own anchors. Never returns
     /// an empty batch: an empty selection gives no batches, so nothing runs.
     static func batches(_ patterns: [String], limit: Int = batchLimit) -> [String] {
-        var batches: [String] = []
-        var current = ""
+        groups(patterns, limit: limit).map { $0.joined(separator: "|") }
+    }
+
+    /// The patterns of each of ``batches(_:limit:)``'s batches, in the same order (E104): the
+    /// distinct patterns, sorted, cut where the next would take the joined batch past `limit`.
+    static func groups(_ patterns: [String], limit: Int = batchLimit) -> [[String]] {
+        var groups: [[String]] = []
+        var current: [String] = []
+        var bytes = 0
         for pattern in Array(Set(patterns)).sorted() {
-            if !current.isEmpty, current.utf8.count + 1 + pattern.utf8.count > limit {
-                batches.append(current)
-                current = ""
+            let size = pattern.utf8.count
+            if !current.isEmpty, bytes + 1 + size > limit {
+                groups.append(current)
+                current = []
+                bytes = 0
             }
-            current += current.isEmpty ? pattern : "|" + pattern
+            bytes += current.isEmpty ? size : 1 + size
+            current.append(pattern)
         }
         if !current.isEmpty {
-            batches.append(current)
+            groups.append(current)
         }
-        return batches
+        return groups
     }
 
     /// E101: `tests` cut, in order, into runs of consecutive tests whose `swiftTesting(_:)` patterns,

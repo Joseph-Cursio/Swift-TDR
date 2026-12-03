@@ -73,7 +73,9 @@ struct HybridPartnerDisclosureTests {
         context.workspaces[.head] = Shared.workspace(.head, at: root)
         let r01 = Self.ranHybrid(.r01, partial: false)
         context.results[.r01] = r01
-        context.selections[.r01] = TestSelection(rowKeys: [Shared.key("n1()")], swiftTesting: ["n1()"], xctest: [])
+        context.selections[.r01] = TestSelection(
+            rowKeys: [Shared.key("n1()")], swiftTesting: [.init("n1()", key: Shared.key("n1()"))], xctest: []
+        )
         SwiftMatrixPipeline.runPartnerSelection(.r11, for: .r01, context: &context)
         let partner = try #require(context.results[.r11])
         #expect(partner.selection == nil)

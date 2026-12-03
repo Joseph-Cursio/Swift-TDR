@@ -73,11 +73,15 @@ public final class CleanupRegistry: Sendable {
         state.withLock { $0.actions.append(action) }
     }
 
+    /// The signals revid handles itself. Their handlers set them to `SIG_IGN`, which a spawned
+    /// command would inherit; `SupervisedProcess` resets them to the default in every child (E103).
+    static let handledSignals = [SIGINT, SIGTERM]
+
     /// Installs the SIGINT / SIGTERM handlers once.
     public func installSignalHandlers() {
         state.withLock { state in
             guard state.sources.isEmpty else { return }
-            for signalNumber in [SIGINT, SIGTERM] {
+            for signalNumber in Self.handledSignals {
                 signal(signalNumber, SIG_IGN)
                 let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: .global())
                 source.setEventHandler { [weak self] in

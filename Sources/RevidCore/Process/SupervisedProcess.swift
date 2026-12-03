@@ -6,7 +6,8 @@ import Glibc
 #endif
 
 /// Runs a command as the leader of a session of its own, with its output in a file and an
-/// inactivity watchdog (EX-9, SW-20, E16).
+/// inactivity watchdog (EX-9, SW-20, E16). The command starts with SIGINT and SIGTERM at their
+/// default dispositions and no blocked signals, whatever revid's own handlers set (E103).
 ///
 /// Activity is any growth of the log or of the request's activity files, or any change in
 /// the session's set of processes. `swift test` buffers its console when it writes to a file,
@@ -108,7 +109,22 @@ public enum SupervisedProcess {
 
         posix_spawnattr_init(&attributes)
         defer { posix_spawnattr_destroy(&attributes) }
-        posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETSID))
+        // E103 (EX-11, E15): `CleanupRegistry` ignores SIGINT and SIGTERM in revid, and an ignored
+        // disposition survives `posix_spawn` and `exec`, so reset them to the default. A child also
+        // inherits the spawning thread's mask, and libdispatch and Swift concurrency threads block both,
+        // so it starts with nothing blocked.
+        var defaults = sigset_t()
+        sigemptyset(&defaults)
+        for signalNumber in CleanupRegistry.handledSignals {
+            sigaddset(&defaults, signalNumber)
+        }
+        posix_spawnattr_setsigdefault(&attributes, &defaults)
+        var mask = sigset_t()
+        sigemptyset(&mask)
+        posix_spawnattr_setsigmask(&attributes, &mask)
+        posix_spawnattr_setflags(
+            &attributes, Int16(POSIX_SPAWN_SETSID | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK)
+        )
 
         let argv = ([executable] + request.arguments).map { strdup($0) } + [nil]
         let envp = request.environment.sorted { $0.key < $1.key }.map { strdup("\($0.key)=\($0.value)") } + [nil]

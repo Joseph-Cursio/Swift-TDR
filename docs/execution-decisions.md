@@ -220,7 +220,8 @@ profile or another user, which is not built. `AppleLocale` is not pinned (its me
 that it is not set, beside `LC_ALL`, since `Locale.current` follows it, not `LC_ALL`
 (superseded by E102).
 
-**E16. Supervision: a session per command, and an activity watchdog (SW-20, EX-9, NFR-7).**
+**E16. Supervision: a session per command, and an activity watchdog (SW-20, EX-9, NFR-7) (amended by
+E103: every command starts with SIGINT and SIGTERM at their defaults and no blocked signals).**
 Every command revid runs is spawned as the leader of a new session (`POSIX_SPAWN_SETSID`).
 SwiftPM gives each test process a process group of its own, and a test's background child is
 reparented to launchd when its parent exits, but both stay in the session, so the session is
@@ -413,7 +414,8 @@ B1 is decided once, from the pure arms' first runs, before the hybrids run; the 
 selection runs and EX-5 repeats cannot change it (R00's full-run cell counts, not a selection
 cell).
 
-**E31. Selection and like with like (EX-2, EX-6).** A hybrid runs the rows meaningful in it
+**E31. Selection and like with like (EX-2, EX-6) (amended by E104: each batch's candidates are its own
+tests).** A hybrid runs the rows meaningful in it
 (every row of its test tree with `--hybrid-full`), less the tests repair or the overlay gave a
 cell. Swift Testing tests are selected by the whole runner ID the partner's full run reported
 (R01 shares R11's test tree, R10 shares R00's), else by key prefix; XCTest by `Module.Class/method`.
@@ -2149,7 +2151,7 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15).**
   and 1234.5 sample are the fingerprint's, and both arms' values are equal). A Swift Testing
   `Issue.record` comment is the issue's `details` in the report (its `message` reads "Issue recorded"),
   an `XCTFail` text its `message`, so the end-to-end test reads both.
-- *The signal case sends SIGKILL, not SIGTERM.* `CleanupRegistry.installSignalHandlers` sets SIGINT and
+- *The signal case sent SIGKILL, not SIGTERM (until E103).* `CleanupRegistry.installSignalHandlers` sets SIGINT and
   SIGTERM to `SIG_IGN`, and `SupervisedProcess.spawn` sets only `POSIX_SPAWN_SETSID` (no
   `POSIX_SPAWN_SETSIGDEF`), so an ignored disposition carries over through `posix_spawn` and `exec`.
   Once any `SwiftMatrixPipeline.run` in the process has installed the handlers (other suites in the
@@ -2157,9 +2159,9 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15).**
   probe, whose `kill -TERM $$` then exits 0 and reads "the probe's output could not be read", and every
   test process under `revid pr`, which a direct `swift test` does not do (EX-11, E15). The cause is not
   `sh`: a `posix_spawn`ed `sh -c 'kill -TERM $$'` ends by signal 15 under a default parent and exits 0
-  under one that ignores SIGTERM. This predates E102 and is an open defect, not changed here (the
-  measurements' defects table); the likely fix is `posix_spawnattr_setsigdefault` for SIGINT and
-  SIGTERM with `POSIX_SPAWN_SETSIGDEF`.
+  under one that ignores SIGTERM. This predates E102 and was an open defect, not changed here (the
+  measurements' defects table). Fixed by E103, which also resets the signal mask; the signal case sends
+  SIGTERM again.
 
 ### Departures and questions for the PRD
 
@@ -2174,3 +2176,81 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15).**
   `/usr/share/locale`, and every capture under revid's environment has a null C-library locale. Keep it,
   change it to `en_US.UTF-8` or `C`, or disclose it? Recorded, not changed here.
 - The AppleLocale pin question (#15 (4)) is unchanged.
+
+## Supervised children's signals and EX-2 batch candidates (#24, #25)
+
+Two defects in the arms' process handling: #24, found by E102's tests (`docs/m0-measurements.md`,
+"Defects and PRD questions found"), and #25, which E101's design found and left out of its scope.
+
+### Decisions
+
+**E103. Every supervised command starts with SIGINT and SIGTERM at their defaults and no blocked signals
+(EX-11, E15, NFR-7; amends E16).**
+- *The problem.* `CleanupRegistry.installSignalHandlers` sets SIGINT and SIGTERM to `SIG_IGN` (its
+  dispatch sources read them), and `SupervisedProcess.spawn` set only `POSIX_SPAWN_SETSID`. An ignored
+  disposition survives `posix_spawn` and `exec`, so once a pipeline had installed the handlers every
+  child, test processes included, started with both signals ignored: a test or tool that sends itself or
+  its children SIGTERM or SIGINT kept running, which a direct `swift test` does not do (#24, E102's note).
+- *The fix.* `spawn` resets `CleanupRegistry.handledSignals` (SIGINT, SIGTERM: the one list both use) to
+  `SIG_DFL` with `posix_spawnattr_setsigdefault` and `POSIX_SPAWN_SETSIGDEF`, and sets an empty signal mask
+  with `posix_spawnattr_setsigmask` and `POSIX_SPAWN_SETSIGMASK`. Only the signals revid itself changes
+  are reset: a disposition revid inherited (a `nohup`'s SIGHUP, say) passes through, as it would to a
+  direct `swift test` started from the same shell.
+- *Why the mask too* (measured on macOS 27.3, a `posix_spawn`ed `perl` reading its own mask): a thread of
+  libdispatch's pool or of Swift concurrency's cooperative pool blocks 20 signals (1, 2, 3, 6, 14, 15, 16,
+  18–26, 28–31: SIGINT and SIGTERM among them), and a spawned child inherits the spawning thread's mask;
+  the main thread and a plain `Thread` block none. `revid`'s commands run synchronously on the main thread,
+  so its own children inherited the mask revid was started with (empty from an ordinary shell); but a
+  caller in-process (Swift Testing runs tests on the cooperative pool, so `LocaleProbeTests` and every
+  pipeline test) spawned with SIGINT and SIGTERM blocked, and there resetting the disposition alone is not
+  enough: `sh -c 'kill -TERM $$'` still exits normally, the signal left pending.
+- *The mask is emptied, not passed through.* A shell passes on the mask it inherited (a parent blocking
+  SIGUSR1 that execs `sh`, `zsh` or `bash -c` gives their `perl` child SIGUSR1 blocked), so when revid
+  itself starts with signals blocked, its children now differ from a direct `swift test` started from the
+  same place. revid cannot tell an inherited mask from one its own pool threads added on another caller's
+  thread, and a test process that cannot receive SIGINT or SIGTERM is the defect, so every child starts
+  with nothing blocked. Dispositions are different: revid knows which two it changed, so only those are
+  reset.
+- *Foundation's `Process`* (git, `ps`, the toolchain query, `clean`) already resets them: its child of a
+  parent ignoring both ends by SIGTERM and by SIGINT. Only `SupervisedProcess` spawns with `posix_spawn`.
+- *Tests.* `SupervisedProcessTests` installs the handlers, checks that the test process ignores both
+  signals, then that `sh -c 'kill -TERM $$'` and `kill -INT $$` end by signal 15 and 2 with nothing after
+  the kill printed, and that a child spawned from a thread blocking SIGUSR1 has it unblocked (read by
+  `perl`, since a shell may clear its own mask); without the fix the signal checks fail, and without the
+  mask both do. `LocaleProbeTests`' signal case is back to SIGTERM (`kill -TERM $$` reads "the probe was
+  stopped by signal 15"), after installing the handlers itself.
+
+**E104. Each EX-2 batch's candidates are the tests its own patterns were built for (EX-2, EX-9, E101;
+amends E31).**
+- *The problem.* `SwiftArmRunner.run(selection:preassigned:)` passed every batch the candidates of the
+  whole selection for its framework. A batch that wrote no readable results then made every one of them a
+  running suspect (Swift Testing) or reran every one alone (XCTest): tests of other batches, which may
+  already have cells, ran again, so one test could have two cells in the arm, E101's shared budget was
+  spent on tests the failed batch never ran, and innocent tests joined a blind run's suspects (#25). It
+  needs a selection whose filter passes `SwiftTestFilter.batchLimit` (262,144 bytes, a few thousand
+  tests), so no M0 package hit it.
+- *The fix.* A `TestSelection` is built from `TestSelection.Pattern`s (a pattern and the row's key) and
+  keeps the bare keys each pattern was built for. `TestSelection.batches(_:limit:)` cuts a framework's
+  patterns with `SwiftTestFilter.groups(_:limit:)`, the grouping `SwiftTestFilter.batches(_:limit:)` now
+  joins, so the filters are byte for byte what they were, and gives each `FilterBatch` its filter and its
+  keys. `run` filters each batch's candidates by its keys; a whole-tree run (no selection) still takes every
+  entry. A key is held as the pattern selects: a prefix pattern holds the bare key (every test with that
+  module, suite path and name), a whole runner ID for a row with ID-3's tie-breaker holds the key with
+  that file (`TestSelection.Pattern.member`, `FilterBatch.contains(_:file:)`), so two same-named tests in
+  different files selected by their runner IDs belong to their own batches even when the cut falls
+  between their adjacent patterns.
+- *Known gap.* Two tied rows where one has a runner ID and the other only the prefix pattern (its
+  partner's reading had no source location): the prefix pattern selects both tests, so its batch runs and
+  holds both, and the other batch holds one of them too. This predates E104 (the prefix run itself reports
+  both) and needs a selection over the byte limit with the cut between them.
+- *Unchanged.* The batch order, the filters, the selection's keys and row keys, and XCTest's rerun limit,
+  which stays per batch (E101). `SwiftArmRunner.filterBatchLimit` (default `SwiftTestFilter.batchLimit`)
+  exists so tests can split a small selection.
+- *Tests.* `FilterBatchTests`: `TestSelection.batches` puts every selected key in exactly one batch of its
+  framework with the same filters as before (a tie-broken key under a prefix pattern by its bare key); two
+  tied rows' runner-ID patterns cut into two batches each hold only their own file's test, and a runner
+  whose batches are all blind reruns each once (before: twice, two cells each); `SwiftTestFilter.groups`
+  joins to `batches` at several limits; and a runner whose processes all fail (no package directory) with
+  one batch per test reruns each selected test once and gives it one cell, gives a preassigned test none
+  though its pattern runs, and never touches unselected tests (before the fix: 10 alone runs and two or three
+  cells per test, the test's failures).

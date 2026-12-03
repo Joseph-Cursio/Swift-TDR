@@ -108,7 +108,7 @@ struct PipelineTimingTests {
         let key = PendingTest(entry).key
         context.results[.r01] = ArmResult(arm: .r01, status: .ran)
         context.selections[.r01] = TestSelection(
-            rowKeys: [key], swiftTesting: [SwiftTestFilter.swiftTesting(key)], xctest: []
+            rowKeys: [key], swiftTesting: [.init(SwiftTestFilter.swiftTesting(key), key: key)], xctest: []
         )
         context.results[.r11] = ArmResult(arm: .r11, status: .ran)
         context.workspaces[.head] = Self.workspace(.head, root: root, clock: clock)

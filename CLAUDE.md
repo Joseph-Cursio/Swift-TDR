@@ -104,14 +104,15 @@ its hybrid: `OverlayPlan`/`HybridOverlay` swap the other revision's test and tes
 that reads no files gates per target on the convention layout, E86; one notion of static, E91), and `SwiftWorkspace.repair` empties
 files that do not compile (whole build, then `--target T` rounds; `SwiftBuildLogParser`, `DNCContextFinder`,
 EX-4). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invocation (a hybrid only its
-selection, which the pure partner reruns, EX-2/EX-6; a skipped hybrid runs and swaps nothing and
+selection, which the pure partner reruns, EX-2/EX-6; each `--filter` batch is a `FilterBatch` whose candidates
+are the tests its patterns select, E104; a skipped hybrid runs and swaps nothing and
 `HybridSelectionDisclosure` says so, E92), with EX-9 reruns by whole runner ID (E101:
 `CrashAttribution.attribute` reruns the tests that were running alone, halves a crashed group of more than 8,
 runs the rest together, at most 100 rerun processes per run; CR1 needs every running test examined, recorded
 per run as `UnreproducedCrash`); `MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
 requests; `MatrixRenderer` prints it, headline first. Every command runs under `SupervisedProcess`: its own
 session (`ProcessSession` kills descendants in
-other process groups and orphans), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
+other process groups and orphans), SIGINT/SIGTERM at their defaults and no blocked signals (E103), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
 `SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (macOS still shares Foundation's temp dir and
 UserDefaults; E15). EX-10's locale is `LocaleProbe` (E102): `revid pr` runs its own hidden

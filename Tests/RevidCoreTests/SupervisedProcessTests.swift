@@ -40,6 +40,41 @@ struct SupervisedProcessTests {
         _ = Self.log(outcome)
     }
 
+    #if canImport(Darwin)
+    @Test("E103: a command gets SIGINT and SIGTERM at their defaults, nothing blocked, though revid ignores both")
+    func signalDefaults() throws {
+        CleanupRegistry.shared.installSignalHandlers()
+        for signalNumber in [SIGINT, SIGTERM] {
+            var current = sigaction()
+            sigaction(signalNumber, nil, &current)
+            let handler = unsafeBitCast(current.__sigaction_u.__sa_handler, to: Int.self)
+            #expect(handler == unsafeBitCast(SIG_IGN, to: Int.self), "revid ignores signal \(signalNumber)")
+        }
+        for (name, number) in [("TERM", SIGTERM), ("INT", SIGINT)] {
+            let outcome = try SupervisedProcess.run(Self.request("kill -\(name) $$; echo survived"))
+            #expect(outcome.termination == .signalled(number), "\(name)")
+            #expect(Self.log(outcome).isEmpty)
+        }
+        // The spawning thread's blocked signals are not passed on either.
+        var blocked = sigset_t()
+        var previous = sigset_t()
+        sigemptyset(&blocked)
+        sigaddset(&blocked, SIGUSR1)
+        pthread_sigmask(SIG_BLOCK, &blocked, &previous)
+        defer { pthread_sigmask(SIG_SETMASK, &previous, nil) }
+        // Perl, not sh: a shell may clear its own mask at startup.
+        var request = Self.request("")
+        request.executable = "/usr/bin/perl"
+        request.arguments = [
+            "-MPOSIX", "-e",
+            "my $s = POSIX::SigSet->new; sigprocmask(SIG_BLOCK, undef, $s); print $s->ismember(SIGUSR1) ? 1 : 0",
+        ]
+        let outcome = try SupervisedProcess.run(request)
+        #expect(outcome.termination == .exited(0))
+        #expect(Self.log(outcome) == "0")
+    }
+    #endif
+
     @Test("The watchdog kills the silent descendant, and the command itself lives on to finish")
     func watchdogKillsDescendants() throws {
         let outcome = try SupervisedProcess.run(Self.request("sleep 30; echo after", timeout: 1))

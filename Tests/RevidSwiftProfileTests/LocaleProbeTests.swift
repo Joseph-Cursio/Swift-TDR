@@ -171,13 +171,14 @@ struct LocaleProbeTests {
 
     @Test("A probe that fails gives its reason")
     func failures() throws {
+        CleanupRegistry.shared.installSignalHandlers()
         let unreadable = "the probe's output could not be read"
         let long = String(repeating: "1", count: 65)
         let cases: [(LocaleProbeLaunch, String)] = [
             (Self.script("exit 3"), "the probe exited with status 3"),
-            // SIGKILL, not SIGTERM: once a pipeline in this process has installed `CleanupRegistry`'s
-            // handlers, supervised children inherit SIGTERM ignored (E102's Tests note, an open defect).
-            (Self.script("kill -KILL $$"), "the probe was stopped by signal 9"),
+            // SIGTERM reaches the probe even after a pipeline in this process installed `CleanupRegistry`'s
+            // handlers, which ignore it in revid (E103).
+            (Self.script("kill -TERM $$"), "the probe was stopped by signal 15"),
             (Self.script("true"), unreadable),
             (Self.writing("not json"), unreadable),
             (Self.writing(#"{"identifier":"","runnerSettings":[],"sample":"1"}"#), unreadable),
