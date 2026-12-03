@@ -1,0 +1,43 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 761395799,
+  "default_branch" : "main",
+  "fetched_merged_total" : 2,
+  "name_with_owner" : "kudit/Device",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "6bd0693fe4aec881d596a899ed2070b77d78206b",
+      "commit_count" : 12,
+      "head_ref_oid" : "425ddb08c15b02935890cc7ce21c3125d19d04c8",
+      "merge_commit" : "387404b10f25acaf1e8ac3afa4f3b9acfdd1e4c7",
+      "merge_parents" : [
+        "6bd0693fe4aec881d596a899ed2070b77d78206b",
+        "425ddb08c15b02935890cc7ce21c3125d19d04c8"
+      ],
+      "merged_at" : "2026-10-03T15:41:04Z",
+      "merged_day" : "2026-10-03",
+      "number" : 11,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "6bd0693fe4aec881d596a899ed2070b77d78206b",
+      "commit_count" : 5,
+      "head_ref_oid" : "7347965f38918e57656e7acb0a04dba508fa9f8f",
+      "merge_commit" : "8175e85745475ce998a0ad4003d392c5a9002b13",
+      "merge_parents" : [
+        "6bd0693fe4aec881d596a899ed2070b77d78206b"
+      ],
+      "merged_at" : "2026-10-03T14:14:02Z",
+      "merged_day" : "2026-10-03",
+      "number" : 12,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

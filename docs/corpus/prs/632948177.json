@@ -1,0 +1,44 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 632948177,
+  "default_branch" : "main",
+  "fetched_merged_total" : 6,
+  "name_with_owner" : "SchwarzIT/swift-network-debugger",
+  "outside_window_count" : 4,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "eea2027ebc8a86682c0fecfe69e3baa10063f9bc",
+      "commit_count" : 1,
+      "head_ref_oid" : "4cf928710b9c687fba2c17ea2fbb9ec90bc25247",
+      "merge_commit" : "a8d4af85d8e1821ac044a7a4b0277189f497c853",
+      "merge_parents" : [
+        "eea2027ebc8a86682c0fecfe69e3baa10063f9bc",
+        "4cf928710b9c687fba2c17ea2fbb9ec90bc25247"
+      ],
+      "merged_at" : "2025-09-16T09:56:37Z",
+      "merged_day" : "2025-09-16",
+      "number" : 6,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "a8d4af85d8e1821ac044a7a4b0277189f497c853",
+      "commit_count" : 2,
+      "head_ref_oid" : "691cb8bac011ef456408533ed1310221f7aee2f8",
+      "merge_commit" : "6142f6f069ebd041c945a7eca0f506b94be8de5f",
+      "merge_parents" : [
+        "a8d4af85d8e1821ac044a7a4b0277189f497c853",
+        "691cb8bac011ef456408533ed1310221f7aee2f8"
+      ],
+      "merged_at" : "2025-09-16T10:05:46Z",
+      "merged_day" : "2025-09-16",
+      "number" : 7,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

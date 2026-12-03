@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 88290341,
+  "default_branch" : "master",
+  "fetched_merged_total" : 6,
+  "name_with_owner" : "mischa-hildebrand/AlignedCollectionViewFlowLayout",
+  "outside_window_count" : 5,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "master",
+      "base_ref_oid" : "49330ef67177dba5c9e1a3efdd0df93d83f12ee7",
+      "commit_count" : 3,
+      "head_ref_oid" : "724765bce6b12e7f706e60394c30a7b68d5b0494",
+      "merge_commit" : "236094ac389234d528cc782c140bcb20724b86bf",
+      "merge_parents" : [
+        "49330ef67177dba5c9e1a3efdd0df93d83f12ee7",
+        "724765bce6b12e7f706e60394c30a7b68d5b0494"
+      ],
+      "merged_at" : "2025-03-14T14:38:09Z",
+      "merged_day" : "2025-03-14",
+      "number" : 37,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

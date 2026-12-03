@@ -1,0 +1,121 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 402241184,
+  "default_branch" : "main",
+  "fetched_merged_total" : 15,
+  "name_with_owner" : "brightdigit/SwiftTube",
+  "outside_window_count" : 8,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "v2.0.0",
+      "base_ref_oid" : "d37fb786ffcde3e20403381fea3ca3c23d3770d0",
+      "commit_count" : 32,
+      "exclusion" : "retired-base-branch",
+      "head_ref_oid" : "28f81f7e1d5737a11bc4b1ff554c2a03034d5d78",
+      "merge_commit" : "994753a51578f6c8383de43493f4870b4e60855c",
+      "merge_parents" : [
+        "d37fb786ffcde3e20403381fea3ca3c23d3770d0"
+      ],
+      "merged_at" : "2026-06-21T20:39:49Z",
+      "merged_day" : "2026-06-21",
+      "number" : 13,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "4b9a3eae80cef01943f80ec94dcc3fa6d3db5909",
+      "commit_count" : 2,
+      "head_ref_oid" : "9735088295d7148770ec682086012c9fba3a1486",
+      "merge_commit" : "2d2ae3c2559bd148e30e7de8cad08e7895b08c14",
+      "merge_parents" : [
+        "4b9a3eae80cef01943f80ec94dcc3fa6d3db5909"
+      ],
+      "merged_at" : "2026-06-22T11:46:23Z",
+      "merged_day" : "2026-06-22",
+      "number" : 14,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "2d2ae3c2559bd148e30e7de8cad08e7895b08c14",
+      "commit_count" : 4,
+      "head_ref_oid" : "59c207e1947336132421c024b59e78573a4ee29c",
+      "merge_commit" : "ab9357834a11ce45bee89a30cbd7bcd414c71289",
+      "merge_parents" : [
+        "2d2ae3c2559bd148e30e7de8cad08e7895b08c14"
+      ],
+      "merged_at" : "2026-07-23T12:53:31Z",
+      "merged_day" : "2026-07-23",
+      "number" : 16,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "v1.0.0",
+      "base_ref_oid" : "ebce30e058e5427bd406cd8dd81e2476520d3b61",
+      "commit_count" : 3,
+      "exclusion" : "retired-base-branch",
+      "head_ref_oid" : "cb4fdbf60af2e071ec082a4dc13b5575c7f6d2cf",
+      "merge_commit" : "ab5fb986fb7acff4878d6320a392735b9c7a1600",
+      "merge_parents" : [
+        "ebce30e058e5427bd406cd8dd81e2476520d3b61"
+      ],
+      "merged_at" : "2026-07-22T12:35:47Z",
+      "merged_day" : "2026-07-22",
+      "number" : 18,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "brightdigit-com-260621",
+      "base_ref_oid" : "06812e9bbe140c4f0052976a1651fb67bb8abd1f",
+      "commit_count" : 2,
+      "exclusion" : "retired-base-branch",
+      "head_ref_oid" : "2452091dd5d3abb17844ee5cefb6e71355d2525b",
+      "merge_commit" : "cb4fdbf60af2e071ec082a4dc13b5575c7f6d2cf",
+      "merge_parents" : [
+        "06812e9bbe140c4f0052976a1651fb67bb8abd1f"
+      ],
+      "merged_at" : "2026-07-22T01:53:47Z",
+      "merged_day" : "2026-07-22",
+      "number" : 19,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "v1.0.0",
+      "base_ref_oid" : "59c207e1947336132421c024b59e78573a4ee29c",
+      "commit_count" : 2,
+      "exclusion" : "retired-base-branch",
+      "head_ref_oid" : "d06468ed2043ce01f19b0deae2a44cc6b79842de",
+      "merge_commit" : "e14840dbb174b238523641022efe0853e74f705d",
+      "merge_parents" : [
+        "ab9357834a11ce45bee89a30cbd7bcd414c71289"
+      ],
+      "merged_at" : "2026-07-23T12:53:32Z",
+      "merged_day" : "2026-07-23",
+      "number" : 21,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "e14840dbb174b238523641022efe0853e74f705d",
+      "commit_count" : 1,
+      "head_ref_oid" : "d03240e3aaf30ca5136bb342611126eff771d906",
+      "merge_commit" : "cde2c7f5d5403e004618b3fdf5e032c1be0152f6",
+      "merge_parents" : [
+        "e14840dbb174b238523641022efe0853e74f705d"
+      ],
+      "merged_at" : "2026-07-27T14:24:58Z",
+      "merged_day" : "2026-07-27",
+      "number" : 23,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

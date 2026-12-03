@@ -1,0 +1,92 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 1244019917,
+  "default_branch" : "main",
+  "fetched_merged_total" : 5,
+  "name_with_owner" : "dsward2/LiveAudioServer",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "67af7e69f817ae9f8d87d6d5e27a1f0aad94bda6",
+      "commit_count" : 10,
+      "head_ref_oid" : "ee14ad55c40a7a8c29c7b4fffb5560ae9804a70e",
+      "merge_commit" : "ace4b344472c6dcea7c295affb952712a81195e2",
+      "merge_parents" : [
+        "67af7e69f817ae9f8d87d6d5e27a1f0aad94bda6",
+        "ee14ad55c40a7a8c29c7b4fffb5560ae9804a70e"
+      ],
+      "merged_at" : "2026-06-09T13:53:05Z",
+      "merged_day" : "2026-06-09",
+      "number" : 1,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "62fb88c41e8c12487f58b8f03148daa4920f4d59",
+      "commit_count" : 1,
+      "head_ref_oid" : "8cb51b5b9850dae4fe11f5b80cd9460d0c56d8c1",
+      "merge_commit" : "acce5a5364be6e18bd9773c2e641c4be5aa5c8a7",
+      "merge_parents" : [
+        "62fb88c41e8c12487f58b8f03148daa4920f4d59",
+        "8cb51b5b9850dae4fe11f5b80cd9460d0c56d8c1"
+      ],
+      "merged_at" : "2026-06-29T11:13:28Z",
+      "merged_day" : "2026-06-29",
+      "number" : 2,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "b2d8bc70520a3d36b6c9c1a6975f2d19c44f7077",
+      "commit_count" : 1,
+      "head_ref_oid" : "57ce1fe08dd46cf4c9e708d988896a5b42d26c74",
+      "merge_commit" : "1c9f4715e422b94371371ed3e1670ec1bf95e54f",
+      "merge_parents" : [
+        "b2d8bc70520a3d36b6c9c1a6975f2d19c44f7077",
+        "57ce1fe08dd46cf4c9e708d988896a5b42d26c74"
+      ],
+      "merged_at" : "2026-09-23T04:35:31Z",
+      "merged_day" : "2026-09-23",
+      "number" : 3,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "1c9f4715e422b94371371ed3e1670ec1bf95e54f",
+      "commit_count" : 1,
+      "head_ref_oid" : "dc47de849a807daf28bdbfc6c8bade80ff93006f",
+      "merge_commit" : "84a3aecd547b9ba030ae469db50985116c5ddbc0",
+      "merge_parents" : [
+        "1c9f4715e422b94371371ed3e1670ec1bf95e54f",
+        "dc47de849a807daf28bdbfc6c8bade80ff93006f"
+      ],
+      "merged_at" : "2026-09-23T04:42:08Z",
+      "merged_day" : "2026-09-23",
+      "number" : 4,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "84a3aecd547b9ba030ae469db50985116c5ddbc0",
+      "commit_count" : 1,
+      "head_ref_oid" : "289f2545a6ac081bd4e3eca96c0cb8ea6b02310a",
+      "merge_commit" : "3e2a77f74c24b6ee88848abe99679c06faa8ab41",
+      "merge_parents" : [
+        "84a3aecd547b9ba030ae469db50985116c5ddbc0",
+        "289f2545a6ac081bd4e3eca96c0cb8ea6b02310a"
+      ],
+      "merged_at" : "2026-10-03T17:53:37Z",
+      "merged_day" : "2026-10-03",
+      "number" : 5,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

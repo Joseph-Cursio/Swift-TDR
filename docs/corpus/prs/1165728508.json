@@ -1,0 +1,88 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 1165728508,
+  "default_branch" : "main",
+  "fetched_merged_total" : 5,
+  "name_with_owner" : "velocityiodev/velocityads-ios-sdk",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "8600d2bc59d7819a5e67fd16135de68272dbf32b",
+      "commit_count" : 1,
+      "head_ref_oid" : "0a1cf9180e6ad630b65a5ddc27cc1ff87b3add7d",
+      "merge_commit" : "42cdac0d73561411c63cf7e628a807ccd1b703d1",
+      "merge_parents" : [
+        "8600d2bc59d7819a5e67fd16135de68272dbf32b",
+        "0a1cf9180e6ad630b65a5ddc27cc1ff87b3add7d"
+      ],
+      "merged_at" : "2026-02-25T13:31:47Z",
+      "merged_day" : "2026-02-25",
+      "number" : 1,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "42cdac0d73561411c63cf7e628a807ccd1b703d1",
+      "commit_count" : 1,
+      "head_ref_oid" : "2ccb393c95188b68069d9d8933e38365f88d43c3",
+      "merge_commit" : "26435868622fe05cee6c19b89548fb69b74fa5ab",
+      "merge_parents" : [
+        "42cdac0d73561411c63cf7e628a807ccd1b703d1"
+      ],
+      "merged_at" : "2026-03-26T16:28:43Z",
+      "merged_day" : "2026-03-26",
+      "number" : 2,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "26435868622fe05cee6c19b89548fb69b74fa5ab",
+      "commit_count" : 4,
+      "head_ref_oid" : "58c25120a6503445fb4b37899fae073d4141542c",
+      "merge_commit" : "25bed862e3c6381097cde266c4739e6c7ef188b1",
+      "merge_parents" : [
+        "26435868622fe05cee6c19b89548fb69b74fa5ab"
+      ],
+      "merged_at" : "2026-03-31T20:41:27Z",
+      "merged_day" : "2026-03-31",
+      "number" : 3,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "25bed862e3c6381097cde266c4739e6c7ef188b1",
+      "commit_count" : 1,
+      "head_ref_oid" : "35e75456a9c38916074e1ef4f0d96413a603232f",
+      "merge_commit" : "56f260a4a242ad72ec902b75b08bc54d5089ffc9",
+      "merge_parents" : [
+        "25bed862e3c6381097cde266c4739e6c7ef188b1"
+      ],
+      "merged_at" : "2026-04-19T13:38:28Z",
+      "merged_day" : "2026-04-19",
+      "number" : 4,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "56f260a4a242ad72ec902b75b08bc54d5089ffc9",
+      "commit_count" : 1,
+      "head_ref_oid" : "b5f09921b32d043c33ff189c7eeb495b2ce82168",
+      "merge_commit" : "29ee3a21c3bf7012f07e4cd5a7553b31133546d5",
+      "merge_parents" : [
+        "56f260a4a242ad72ec902b75b08bc54d5089ffc9"
+      ],
+      "merged_at" : "2026-04-27T21:33:11Z",
+      "merged_day" : "2026-04-27",
+      "number" : 5,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

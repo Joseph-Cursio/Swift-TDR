@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 392015365,
+  "default_branch" : "main",
+  "fetched_merged_total" : 4,
+  "name_with_owner" : "medallia/digital-ios-sdk",
+  "outside_window_count" : 3,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "3a9e01d3fb772a62076627035a3380123cf8c2f8",
+      "commit_count" : 2,
+      "head_ref_oid" : "4d5a0ebb84b3774f6f6f2fa213d7cd5236304037",
+      "merge_commit" : "6c55de8fecbd2da451727e1a6e51a368fdd4c067",
+      "merge_parents" : [
+        "3a9e01d3fb772a62076627035a3380123cf8c2f8",
+        "4d5a0ebb84b3774f6f6f2fa213d7cd5236304037"
+      ],
+      "merged_at" : "2026-02-11T22:10:29Z",
+      "merged_day" : "2026-02-11",
+      "number" : 20,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

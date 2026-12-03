@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 113040876,
+  "default_branch" : "master",
+  "fetched_merged_total" : 2,
+  "name_with_owner" : "holzschu/lua_ios",
+  "outside_window_count" : 1,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "master",
+      "base_ref_oid" : "7b69091fad48be3cda1cd6e35ec1fead6671564a",
+      "commit_count" : 2,
+      "head_ref_oid" : "395fef6e50e45cb55b9ea7686cc48c0991002ba2",
+      "merge_commit" : "0a3d0c3adc86cd017887374674b3c55e0a0e1fe9",
+      "merge_parents" : [
+        "7b69091fad48be3cda1cd6e35ec1fead6671564a",
+        "395fef6e50e45cb55b9ea7686cc48c0991002ba2"
+      ],
+      "merged_at" : "2026-11-02T11:31:54Z",
+      "merged_day" : "2026-11-02",
+      "number" : 4,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

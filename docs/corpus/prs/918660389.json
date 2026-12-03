@@ -1,0 +1,124 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 918660389,
+  "default_branch" : "main",
+  "fetched_merged_total" : 7,
+  "name_with_owner" : "wtpalexander/audi-connect",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "0acff7ae933adc9dca4a8c4f38b0f9a85d61c32c",
+      "commit_count" : 1,
+      "head_ref_oid" : "96fb1da2917caee1c5d31b78ec8f3ef59da867f1",
+      "merge_commit" : "0021390bf782e502dd905466393e9dad446c5cef",
+      "merge_parents" : [
+        "0acff7ae933adc9dca4a8c4f38b0f9a85d61c32c",
+        "96fb1da2917caee1c5d31b78ec8f3ef59da867f1"
+      ],
+      "merged_at" : "2025-01-19T10:37:19Z",
+      "merged_day" : "2025-01-19",
+      "number" : 1,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "0021390bf782e502dd905466393e9dad446c5cef",
+      "commit_count" : 1,
+      "head_ref_oid" : "83759c006c99eef2090be4d0dab735a7eb4ff376",
+      "merge_commit" : "8d497a58bb1dc5c1121f7d39f15f905593e67e22",
+      "merge_parents" : [
+        "0021390bf782e502dd905466393e9dad446c5cef",
+        "83759c006c99eef2090be4d0dab735a7eb4ff376"
+      ],
+      "merged_at" : "2025-01-19T14:07:48Z",
+      "merged_day" : "2025-01-19",
+      "number" : 2,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "8d497a58bb1dc5c1121f7d39f15f905593e67e22",
+      "commit_count" : 2,
+      "head_ref_oid" : "40d56d42891274b94899a812a15c6204965ddbb6",
+      "merge_commit" : "6801898e4823f114c2f4ca251a4a8892c3d07b52",
+      "merge_parents" : [
+        "f5625d0d60e2ce64561d866981e50c6a3ba61bf0",
+        "40d56d42891274b94899a812a15c6204965ddbb6"
+      ],
+      "merged_at" : "2025-01-19T15:36:34Z",
+      "merged_day" : "2025-01-19",
+      "number" : 3,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "8d497a58bb1dc5c1121f7d39f15f905593e67e22",
+      "commit_count" : 1,
+      "head_ref_oid" : "10f57d8024ed61ea560efa84cb9d442d39044f04",
+      "merge_commit" : "f5625d0d60e2ce64561d866981e50c6a3ba61bf0",
+      "merge_parents" : [
+        "8d497a58bb1dc5c1121f7d39f15f905593e67e22",
+        "10f57d8024ed61ea560efa84cb9d442d39044f04"
+      ],
+      "merged_at" : "2025-01-19T15:24:59Z",
+      "merged_day" : "2025-01-19",
+      "number" : 4,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "f5625d0d60e2ce64561d866981e50c6a3ba61bf0",
+      "commit_count" : 1,
+      "head_ref_oid" : "c691e7cb608bc499c0fee647a34cf0e7fa323f5d",
+      "merge_commit" : "1c6c83691c7cc81a896d18138dcbe2750550247d",
+      "merge_parents" : [
+        "6801898e4823f114c2f4ca251a4a8892c3d07b52",
+        "c691e7cb608bc499c0fee647a34cf0e7fa323f5d"
+      ],
+      "merged_at" : "2025-01-22T20:23:52Z",
+      "merged_day" : "2025-01-22",
+      "number" : 5,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "24838ffda3ef609e2beb87ea044ee7606e49c23d",
+      "commit_count" : 2,
+      "head_ref_oid" : "70338b512a501321f60528cf45fddeaecb999de4",
+      "merge_commit" : "fab54ca4becf8a2dca8cc51d9d84c20b2855069c",
+      "merge_parents" : [
+        "24838ffda3ef609e2beb87ea044ee7606e49c23d",
+        "70338b512a501321f60528cf45fddeaecb999de4"
+      ],
+      "merged_at" : "2026-11-28T18:54:10Z",
+      "merged_day" : "2026-11-28",
+      "number" : 6,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "fab54ca4becf8a2dca8cc51d9d84c20b2855069c",
+      "commit_count" : 1,
+      "head_ref_oid" : "4800001116f5a5e6952e6f1d16843cb16fc11d13",
+      "merge_commit" : "69a0b03e4b8213ab3293206450b8088250e14e79",
+      "merge_parents" : [
+        "fab54ca4becf8a2dca8cc51d9d84c20b2855069c",
+        "4800001116f5a5e6952e6f1d16843cb16fc11d13"
+      ],
+      "merged_at" : "2026-11-29T20:47:59Z",
+      "merged_day" : "2026-11-29",
+      "number" : 7,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

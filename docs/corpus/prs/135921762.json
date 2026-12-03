@@ -1,0 +1,286 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 135921762,
+  "default_branch" : "main",
+  "fetched_merged_total" : 31,
+  "name_with_owner" : "GraphQLSwift/DataLoader",
+  "outside_window_count" : 14,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "7c32a6cc83e918f59d5df49ca0a976c50d20ea02",
+      "commit_count" : 3,
+      "head_ref_oid" : "68720a68c2639cf6738cb1fe56ebcf69b94ba515",
+      "merge_commit" : "56ae64af3df8e11dff8e277ec2f306fc829f506b",
+      "merge_parents" : [
+        "7c32a6cc83e918f59d5df49ca0a976c50d20ea02",
+        "68720a68c2639cf6738cb1fe56ebcf69b94ba515"
+      ],
+      "merged_at" : "2025-06-20T15:54:53Z",
+      "merged_day" : "2025-06-20",
+      "number" : 23,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "52b1f3d96adf2ddce348f698f46ec8e7827493dc",
+      "commit_count" : 3,
+      "head_ref_oid" : "9e142d01f7dd1a1b75c8f26aafbb882a9c92bd23",
+      "merge_commit" : "7c32a6cc83e918f59d5df49ca0a976c50d20ea02",
+      "merge_parents" : [
+        "52b1f3d96adf2ddce348f698f46ec8e7827493dc",
+        "9e142d01f7dd1a1b75c8f26aafbb882a9c92bd23"
+      ],
+      "merged_at" : "2025-06-20T15:43:44Z",
+      "merged_day" : "2025-06-20",
+      "number" : 24,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "56ae64af3df8e11dff8e277ec2f306fc829f506b",
+      "commit_count" : 3,
+      "head_ref_oid" : "30825e45ff10ec4783b62f1fcf255ad74569c231",
+      "merge_commit" : "3945e9c9262c3792a0a4c952761f4e0de70df563",
+      "merge_parents" : [
+        "56ae64af3df8e11dff8e277ec2f306fc829f506b",
+        "30825e45ff10ec4783b62f1fcf255ad74569c231"
+      ],
+      "merged_at" : "2025-06-20T16:00:14Z",
+      "merged_day" : "2025-06-20",
+      "number" : 25,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "6cbaae017b6b6729d7183e191698a22363742580",
+      "commit_count" : 4,
+      "head_ref_oid" : "0c379af1960e984fe62fff7e7ac9a822aa6b5f99",
+      "merge_commit" : "dbe2cef425f95523fae3634a4e9746a2af8d1d6f",
+      "merge_parents" : [
+        "6cbaae017b6b6729d7183e191698a22363742580",
+        "0c379af1960e984fe62fff7e7ac9a822aa6b5f99"
+      ],
+      "merged_at" : "2026-02-13T01:37:47Z",
+      "merged_day" : "2026-02-13",
+      "number" : 26,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "3945e9c9262c3792a0a4c952761f4e0de70df563",
+      "commit_count" : 8,
+      "head_ref_oid" : "cf261bac4d3e8ab2f30060d9bf3cc7c3c4b568c6",
+      "merge_commit" : "15ff3272acac747a127e578c8f23b727e1f4fb89",
+      "merge_parents" : [
+        "3945e9c9262c3792a0a4c952761f4e0de70df563",
+        "cf261bac4d3e8ab2f30060d9bf3cc7c3c4b568c6"
+      ],
+      "merged_at" : "2025-09-11T06:11:08Z",
+      "merged_day" : "2025-09-11",
+      "number" : 27,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "15ff3272acac747a127e578c8f23b727e1f4fb89",
+      "commit_count" : 1,
+      "head_ref_oid" : "fab5315946f2ce250a7dceb9e5489a599b42ce9b",
+      "merge_commit" : "6cbaae017b6b6729d7183e191698a22363742580",
+      "merge_parents" : [
+        "15ff3272acac747a127e578c8f23b727e1f4fb89",
+        "fab5315946f2ce250a7dceb9e5489a599b42ce9b"
+      ],
+      "merged_at" : "2026-01-07T06:12:38Z",
+      "merged_day" : "2026-01-07",
+      "number" : 28,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "dbe2cef425f95523fae3634a4e9746a2af8d1d6f",
+      "commit_count" : 1,
+      "head_ref_oid" : "f2dcbb25f040c799dbe156950a74a219bb7ebb3d",
+      "merge_commit" : "321c781b49bd0ec964398d9e0ce765f4dceaa030",
+      "merge_parents" : [
+        "dbe2cef425f95523fae3634a4e9746a2af8d1d6f",
+        "f2dcbb25f040c799dbe156950a74a219bb7ebb3d"
+      ],
+      "merged_at" : "2026-02-13T16:38:33Z",
+      "merged_day" : "2026-02-13",
+      "number" : 29,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "321c781b49bd0ec964398d9e0ce765f4dceaa030",
+      "commit_count" : 2,
+      "head_ref_oid" : "852b6570c2b04829ae17d9673d0b2d4a019ae689",
+      "merge_commit" : "e043f6eb4f0d73601d31094c27be8dea91b6d3a1",
+      "merge_parents" : [
+        "321c781b49bd0ec964398d9e0ce765f4dceaa030",
+        "852b6570c2b04829ae17d9673d0b2d4a019ae689"
+      ],
+      "merged_at" : "2026-04-06T00:57:28Z",
+      "merged_day" : "2026-04-06",
+      "number" : 30,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "e043f6eb4f0d73601d31094c27be8dea91b6d3a1",
+      "commit_count" : 1,
+      "head_ref_oid" : "7e17d5e98d4bc826fb8a64a89dcf713862ed7f3b",
+      "merge_commit" : "c15bdcb0ca5b396de4db4ee3649457c4985c26af",
+      "merge_parents" : [
+        "e043f6eb4f0d73601d31094c27be8dea91b6d3a1",
+        "7e17d5e98d4bc826fb8a64a89dcf713862ed7f3b"
+      ],
+      "merged_at" : "2026-04-17T19:21:55Z",
+      "merged_day" : "2026-04-17",
+      "number" : 32,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "c15bdcb0ca5b396de4db4ee3649457c4985c26af",
+      "commit_count" : 1,
+      "head_ref_oid" : "9a3c76b1743a81a53da2ffd25ca61e10fef7b032",
+      "merge_commit" : "7cbbb3344225c63c2accca3975561b31fb65021a",
+      "merge_parents" : [
+        "c15bdcb0ca5b396de4db4ee3649457c4985c26af",
+        "9a3c76b1743a81a53da2ffd25ca61e10fef7b032"
+      ],
+      "merged_at" : "2026-04-17T19:50:36Z",
+      "merged_day" : "2026-04-17",
+      "number" : 33,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "d380f0da7b6694c62fd5e7ef45776bf719f590d5",
+      "commit_count" : 1,
+      "head_ref_oid" : "12b481e10848a6da6c0a6ad37b2bd0b1c87ea941",
+      "merge_commit" : "d22e84d0644de9095406215f091deca62e3cf8f3",
+      "merge_parents" : [
+        "d380f0da7b6694c62fd5e7ef45776bf719f590d5",
+        "12b481e10848a6da6c0a6ad37b2bd0b1c87ea941"
+      ],
+      "merged_at" : "2026-04-22T05:49:02Z",
+      "merged_day" : "2026-04-22",
+      "number" : 34,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "7cbbb3344225c63c2accca3975561b31fb65021a",
+      "commit_count" : 1,
+      "head_ref_oid" : "3631941b65a5991e6040a62bdbd2ce237c057b65",
+      "merge_commit" : "d380f0da7b6694c62fd5e7ef45776bf719f590d5",
+      "merge_parents" : [
+        "7cbbb3344225c63c2accca3975561b31fb65021a",
+        "3631941b65a5991e6040a62bdbd2ce237c057b65"
+      ],
+      "merged_at" : "2026-04-18T20:22:48Z",
+      "merged_day" : "2026-04-18",
+      "number" : 35,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "d22e84d0644de9095406215f091deca62e3cf8f3",
+      "commit_count" : 1,
+      "head_ref_oid" : "29885401f33529fba21b5cc85985e606d553e608",
+      "merge_commit" : "6e6142359f16d20a6fa119dbf95f9f2d85ef9747",
+      "merge_parents" : [
+        "d22e84d0644de9095406215f091deca62e3cf8f3",
+        "29885401f33529fba21b5cc85985e606d553e608"
+      ],
+      "merged_at" : "2026-04-22T05:51:57Z",
+      "merged_day" : "2026-04-22",
+      "number" : 36,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "6e6142359f16d20a6fa119dbf95f9f2d85ef9747",
+      "commit_count" : 2,
+      "head_ref_oid" : "77a5166bc3d78632f01ddc61fcb533667cb8863a",
+      "merge_commit" : "e9fd5401c2a1cafefb2ea77bbecd7d77ef953672",
+      "merge_parents" : [
+        "6e6142359f16d20a6fa119dbf95f9f2d85ef9747",
+        "77a5166bc3d78632f01ddc61fcb533667cb8863a"
+      ],
+      "merged_at" : "2026-04-23T06:15:23Z",
+      "merged_day" : "2026-04-23",
+      "number" : 37,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "e9fd5401c2a1cafefb2ea77bbecd7d77ef953672",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "3fb7595607d023f19b384901a7d4b6ab9de0869d",
+      "merge_commit" : "e7f929f52e22227bd65aa3fdcfcdd8dd214bc015",
+      "merge_parents" : [
+        "e9fd5401c2a1cafefb2ea77bbecd7d77ef953672",
+        "3fb7595607d023f19b384901a7d4b6ab9de0869d"
+      ],
+      "merged_at" : "2026-06-15T23:17:41Z",
+      "merged_day" : "2026-06-15",
+      "number" : 38,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "e7f929f52e22227bd65aa3fdcfcdd8dd214bc015",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "ac427e490fab32ab1bc9576bf6f787eda2124300",
+      "merge_commit" : "c327216e50cbfd9d5c54578a2fe55ff33e853596",
+      "merge_parents" : [
+        "e7f929f52e22227bd65aa3fdcfcdd8dd214bc015",
+        "ac427e490fab32ab1bc9576bf6f787eda2124300"
+      ],
+      "merged_at" : "2026-06-29T22:30:59Z",
+      "merged_day" : "2026-06-29",
+      "number" : 39,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "c327216e50cbfd9d5c54578a2fe55ff33e853596",
+      "commit_count" : 2,
+      "head_ref_oid" : "0830e42a9ec0262d6edb75869e4b88aa0e616eee",
+      "merge_commit" : "2c51f4c599a6bc50765b93c36f5c9621977e4494",
+      "merge_parents" : [
+        "c327216e50cbfd9d5c54578a2fe55ff33e853596",
+        "0830e42a9ec0262d6edb75869e4b88aa0e616eee"
+      ],
+      "merged_at" : "2026-11-15T19:42:05Z",
+      "merged_day" : "2026-11-15",
+      "number" : 40,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

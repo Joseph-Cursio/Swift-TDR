@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 850275356,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "elegantchaos/ChaosTesting",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "a7523f7678b8a6b5b8edccb05330f32317413979",
+      "commit_count" : 2,
+      "head_ref_oid" : "301d533c43226d394ed5facfe0265ced6d8a3a28",
+      "merge_commit" : "acf62226583bf35d94537730087a25f95ca8d296",
+      "merge_parents" : [
+        "a7523f7678b8a6b5b8edccb05330f32317413979",
+        "301d533c43226d394ed5facfe0265ced6d8a3a28"
+      ],
+      "merged_at" : "2026-10-15T10:38:25Z",
+      "merged_day" : "2026-10-15",
+      "number" : 1,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

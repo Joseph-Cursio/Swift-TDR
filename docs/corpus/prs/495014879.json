@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 495014879,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "ikhvorost/M3U8Decoder",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "a8db615a5b702714fcb107af425814ea597693e7",
+      "commit_count" : 1,
+      "head_ref_oid" : "242e2ae7c53397c441583da9fdaae3d777221460",
+      "merge_commit" : "ae51e42bf5a4067eb8e9971c35eb21b71b8f4545",
+      "merge_parents" : [
+        "a8db615a5b702714fcb107af425814ea597693e7",
+        "242e2ae7c53397c441583da9fdaae3d777221460"
+      ],
+      "merged_at" : "2025-03-25T09:24:31Z",
+      "merged_day" : "2025-03-25",
+      "number" : 5,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

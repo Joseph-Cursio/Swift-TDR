@@ -1,0 +1,57 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 805177038,
+  "default_branch" : "main",
+  "fetched_merged_total" : 6,
+  "name_with_owner" : "sbooth/mpg123-binary-xcframework",
+  "outside_window_count" : 3,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "456d42bcf025a76499aa64cd7a801d91894579ab",
+      "commit_count" : 1,
+      "head_ref_oid" : "7c63f2ef0f883775dd2d838fa96676374bab773d",
+      "merge_commit" : "a678f1f21ed6f0350fc1ded94259ebe1f8e802b9",
+      "merge_parents" : [
+        "456d42bcf025a76499aa64cd7a801d91894579ab"
+      ],
+      "merged_at" : "2025-04-04T14:52:46Z",
+      "merged_day" : "2025-04-04",
+      "number" : 4,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "a678f1f21ed6f0350fc1ded94259ebe1f8e802b9",
+      "commit_count" : 1,
+      "head_ref_oid" : "70f8f3d1e6d516f21428e73e3117de4614d769c9",
+      "merge_commit" : "54f515998ff4604e87bd27cf15e57089881cf3ff",
+      "merge_parents" : [
+        "a678f1f21ed6f0350fc1ded94259ebe1f8e802b9"
+      ],
+      "merged_at" : "2025-11-30T03:18:14Z",
+      "merged_day" : "2025-11-30",
+      "number" : 5,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "54f515998ff4604e87bd27cf15e57089881cf3ff",
+      "commit_count" : 1,
+      "head_ref_oid" : "9ea3292fb09482f4398cbad4ebb82ecc28463116",
+      "merge_commit" : "acc2c651cbd8fff8bc8cdeb4faf14b35ba81adee",
+      "merge_parents" : [
+        "54f515998ff4604e87bd27cf15e57089881cf3ff"
+      ],
+      "merged_at" : "2026-02-13T13:34:51Z",
+      "merged_day" : "2026-02-13",
+      "number" : 6,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

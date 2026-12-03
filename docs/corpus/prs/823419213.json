@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 823419213,
+  "default_branch" : "main",
+  "fetched_merged_total" : 4,
+  "name_with_owner" : "AgoraIO/AgoraLite_iOS",
+  "outside_window_count" : 3,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "a010d747871c68172eaa72e4c49a1c9b0967d16a",
+      "commit_count" : 2,
+      "head_ref_oid" : "ca45aa0a2074bdd8df067f1b995d239cf4537bac",
+      "merge_commit" : "75d1e1a596343f5671b7071ea7699a9ee0969705",
+      "merge_parents" : [
+        "a010d747871c68172eaa72e4c49a1c9b0967d16a",
+        "ca45aa0a2074bdd8df067f1b995d239cf4537bac"
+      ],
+      "merged_at" : "2026-01-19T12:43:50Z",
+      "merged_day" : "2026-01-19",
+      "number" : 4,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

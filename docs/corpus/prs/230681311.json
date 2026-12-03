@@ -1,0 +1,60 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 230681311,
+  "default_branch" : "main",
+  "fetched_merged_total" : 13,
+  "name_with_owner" : "mattpolzin/VaporOpenAPI",
+  "outside_window_count" : 10,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "2c23383d0171081504758af4eaf9f626b5097d1e",
+      "commit_count" : 1,
+      "head_ref_oid" : "6863656cd10d5329f9bf9343551d64786d6eaea9",
+      "merge_commit" : "026e8b6f5a7703ee85f64da33301bd3cdb7d03af",
+      "merge_parents" : [
+        "2c23383d0171081504758af4eaf9f626b5097d1e",
+        "6863656cd10d5329f9bf9343551d64786d6eaea9"
+      ],
+      "merged_at" : "2025-03-25T20:03:21Z",
+      "merged_day" : "2025-03-25",
+      "number" : 22,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "026e8b6f5a7703ee85f64da33301bd3cdb7d03af",
+      "commit_count" : 1,
+      "head_ref_oid" : "d86529789215c3bfc1eb1f896efbe66713f1c68d",
+      "merge_commit" : "7535ecbab7f13ccd581621acee70b36e09101ad2",
+      "merge_parents" : [
+        "026e8b6f5a7703ee85f64da33301bd3cdb7d03af",
+        "d86529789215c3bfc1eb1f896efbe66713f1c68d"
+      ],
+      "merged_at" : "2025-09-15T16:07:35Z",
+      "merged_day" : "2025-09-15",
+      "number" : 23,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "7535ecbab7f13ccd581621acee70b36e09101ad2",
+      "commit_count" : 3,
+      "head_ref_oid" : "4f80a89df81152e01396d3806be8ec160dcde7ac",
+      "merge_commit" : "5278a9a95a3834f54580322bb19bbecc80b35574",
+      "merge_parents" : [
+        "7535ecbab7f13ccd581621acee70b36e09101ad2",
+        "4f80a89df81152e01396d3806be8ec160dcde7ac"
+      ],
+      "merged_at" : "2026-02-20T16:59:47Z",
+      "merged_day" : "2026-02-20",
+      "number" : 25,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

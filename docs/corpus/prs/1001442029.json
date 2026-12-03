@@ -1,0 +1,29 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 1001442029,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "alloy-ch/rcplus-alloy-ios-sdk-spm",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "develop",
+      "base_ref_oid" : "c2f09c5d83074da6860f3ab243712c20d52849d5",
+      "commit_count" : 1,
+      "exclusion" : "retired-base-branch",
+      "head_ref_oid" : "bb9b6a7058d19611c373cebeff454b6abe6c7b7c",
+      "merge_commit" : "2ae81aaec6ff68d93ec0fc9408dbebf35ec5953b",
+      "merge_parents" : [
+        "c2f09c5d83074da6860f3ab243712c20d52849d5",
+        "bb9b6a7058d19611c373cebeff454b6abe6c7b7c"
+      ],
+      "merged_at" : "2025-07-03T10:10:56Z",
+      "merged_day" : "2025-07-03",
+      "number" : 1,
+      "ordinary" : false
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

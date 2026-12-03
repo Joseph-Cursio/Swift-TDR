@@ -1,0 +1,60 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 788068410,
+  "default_branch" : "master",
+  "fetched_merged_total" : 3,
+  "name_with_owner" : "navanchauhan/swift-chess-neo",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "master",
+      "base_ref_oid" : "31542c11f3a8f6dfa0483e5b37f916dccd13e7dd",
+      "commit_count" : 2,
+      "head_ref_oid" : "1f0df29ee7b2408a69db07570a64da8372516b81",
+      "merge_commit" : "4707ca7065f23ad2dbd94da30bd496a7c2e3e24d",
+      "merge_parents" : [
+        "31542c11f3a8f6dfa0483e5b37f916dccd13e7dd",
+        "1f0df29ee7b2408a69db07570a64da8372516b81"
+      ],
+      "merged_at" : "2025-09-15T23:30:22Z",
+      "merged_day" : "2025-09-15",
+      "number" : 2,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "master",
+      "base_ref_oid" : "4707ca7065f23ad2dbd94da30bd496a7c2e3e24d",
+      "commit_count" : 3,
+      "head_ref_oid" : "fcdd59d093d999266ecc1796474fa18cfa144675",
+      "merge_commit" : "9fb34b51c7c1d2c835fe138f02f721ba6228763d",
+      "merge_parents" : [
+        "4707ca7065f23ad2dbd94da30bd496a7c2e3e24d",
+        "fcdd59d093d999266ecc1796474fa18cfa144675"
+      ],
+      "merged_at" : "2025-09-16T03:42:13Z",
+      "merged_day" : "2025-09-16",
+      "number" : 7,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "master",
+      "base_ref_oid" : "9fb34b51c7c1d2c835fe138f02f721ba6228763d",
+      "commit_count" : 2,
+      "head_ref_oid" : "64d6a7560e9996df2d6f8a86eb3705e45ce243b7",
+      "merge_commit" : "1a2031788da75026c1bb25fccffa38ab6ec8bdf5",
+      "merge_parents" : [
+        "9fb34b51c7c1d2c835fe138f02f721ba6228763d",
+        "64d6a7560e9996df2d6f8a86eb3705e45ce243b7"
+      ],
+      "merged_at" : "2025-09-16T04:18:33Z",
+      "merged_day" : "2025-09-16",
+      "number" : 8,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

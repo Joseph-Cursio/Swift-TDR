@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 1187199533,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "MxIris-Reverse-Engineering/swift-semantic-string",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "1b9f2cedc6057be1b69a9b7d0da7c904c1a4498e",
+      "commit_count" : 19,
+      "head_ref_oid" : "2a5c5ebf76530da5e64bbc63e8bfc060db1e848b",
+      "merge_commit" : "daea78f0c94305d69b3c59af337ea69eda53603b",
+      "merge_parents" : [
+        "1b9f2cedc6057be1b69a9b7d0da7c904c1a4498e",
+        "2a5c5ebf76530da5e64bbc63e8bfc060db1e848b"
+      ],
+      "merged_at" : "2026-08-02T08:35:11Z",
+      "merged_day" : "2026-08-02",
+      "number" : 1,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

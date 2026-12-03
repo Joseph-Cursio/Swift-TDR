@@ -1,0 +1,124 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 834790149,
+  "default_branch" : "main",
+  "fetched_merged_total" : 7,
+  "name_with_owner" : "drewmccormack/Forked",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "e049f43588fdf2b46a36a03b975017c9069da6e0",
+      "commit_count" : 2,
+      "head_ref_oid" : "bb7fb9cdcca92112665021d2efbfe67c6e690971",
+      "merge_commit" : "717770ae950118747c2042ff99dc8518d15cd227",
+      "merge_parents" : [
+        "e049f43588fdf2b46a36a03b975017c9069da6e0",
+        "bb7fb9cdcca92112665021d2efbfe67c6e690971"
+      ],
+      "merged_at" : "2024-12-15T15:18:24Z",
+      "merged_day" : "2024-12-15",
+      "number" : 10,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "6891b35a21963beb99b573b1f53cc92d458e65b7",
+      "commit_count" : 5,
+      "head_ref_oid" : "6bacf86ebbda91e8d0a6863781b906757253d8cc",
+      "merge_commit" : "4a8b658aa361cc53108b0a4c1121d8907b759c07",
+      "merge_parents" : [
+        "6891b35a21963beb99b573b1f53cc92d458e65b7",
+        "6bacf86ebbda91e8d0a6863781b906757253d8cc"
+      ],
+      "merged_at" : "2024-12-16T17:34:48Z",
+      "merged_day" : "2024-12-16",
+      "number" : 11,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "8682ba1c76b759ba51f3c9294c1310297b4928a9",
+      "commit_count" : 3,
+      "head_ref_oid" : "a4c3f4b1157b2f04554005a2bd863e3aa8a4c69e",
+      "merge_commit" : "202cce9764140c507066dea63e320b93ed9f9684",
+      "merge_parents" : [
+        "8682ba1c76b759ba51f3c9294c1310297b4928a9",
+        "a4c3f4b1157b2f04554005a2bd863e3aa8a4c69e"
+      ],
+      "merged_at" : "2024-12-19T10:17:43Z",
+      "merged_day" : "2024-12-19",
+      "number" : 15,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "38645de57b138bfcabb4c675f682469db3ed6ac3",
+      "commit_count" : 1,
+      "head_ref_oid" : "e12d8a50947a5a7f3ae8ea41bf220471ccc1f8c4",
+      "merge_commit" : "8682ba1c76b759ba51f3c9294c1310297b4928a9",
+      "merge_parents" : [
+        "38645de57b138bfcabb4c675f682469db3ed6ac3",
+        "e12d8a50947a5a7f3ae8ea41bf220471ccc1f8c4"
+      ],
+      "merged_at" : "2024-12-19T02:34:29Z",
+      "merged_day" : "2024-12-19",
+      "number" : 16,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "af52c371fbbfb5af623b3011c1ff60e9bb30c063",
+      "commit_count" : 4,
+      "head_ref_oid" : "20926a3162417eceefe463719355bc98f788f9e8",
+      "merge_commit" : "437b702263009c51cd2ae7003fedc6495137b9fc",
+      "merge_parents" : [
+        "af52c371fbbfb5af623b3011c1ff60e9bb30c063",
+        "20926a3162417eceefe463719355bc98f788f9e8"
+      ],
+      "merged_at" : "2025-01-10T07:58:15Z",
+      "merged_day" : "2025-01-10",
+      "number" : 20,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "ecb8cb5a0863bb14564ca638e36133a13ac5681c",
+      "commit_count" : 7,
+      "head_ref_oid" : "822df8693ce305545cb7d87ccbba8cb87f9f70e4",
+      "merge_commit" : "a011d3424f2dd9d8814183fbde5df0eee8609d64",
+      "merge_parents" : [
+        "243c078578ad42541c2dbcdcae2bc315f3a9e133",
+        "822df8693ce305545cb7d87ccbba8cb87f9f70e4"
+      ],
+      "merged_at" : "2025-01-10T16:14:19Z",
+      "merged_day" : "2025-01-10",
+      "number" : 21,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "cff485d59d71b35307db7015190c2b6c7b7fe4a4",
+      "commit_count" : 1,
+      "head_ref_oid" : "59b1615ad5dd21790b94e5d2c5421511f34b9f87",
+      "merge_commit" : "c94bb0706ab15127f00778858afefd7b9e0e0b91",
+      "merge_parents" : [
+        "cff485d59d71b35307db7015190c2b6c7b7fe4a4",
+        "59b1615ad5dd21790b94e5d2c5421511f34b9f87"
+      ],
+      "merged_at" : "2025-07-20T14:21:05Z",
+      "merged_day" : "2025-07-20",
+      "number" : 27,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

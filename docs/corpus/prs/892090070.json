@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 892090070,
+  "default_branch" : "main",
+  "fetched_merged_total" : 14,
+  "name_with_owner" : "vamsii777/SwiftTZ",
+  "outside_window_count" : 13,
+  "prs" : [
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "ff23fab53adc6243788aacade28ccc006a101650",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "18da4c4b1a9aa407c5786d89a3f8e3a246a1747c",
+      "merge_commit" : "cccb66333b4c99d07c492589d2200e11c089850e",
+      "merge_parents" : [
+        "ff23fab53adc6243788aacade28ccc006a101650"
+      ],
+      "merged_at" : "2025-06-07T05:47:57Z",
+      "merged_day" : "2025-06-07",
+      "number" : 14,
+      "ordinary" : false
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

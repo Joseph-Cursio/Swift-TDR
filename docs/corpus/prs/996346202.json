@@ -1,0 +1,27 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 996346202,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "t089/swift-hyperloglog",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "a43812ae357dcc900e1a1101c82b09ee0d1efefc",
+      "commit_count" : 4,
+      "head_ref_oid" : "36f3689d113f561ca964ceeea40ce0b3f3570763",
+      "merge_commit" : "ef18df415754140b3c2e1bb251b45f94bbe8f6d6",
+      "merge_parents" : [
+        "a43812ae357dcc900e1a1101c82b09ee0d1efefc"
+      ],
+      "merged_at" : "2025-06-07T08:52:47Z",
+      "merged_day" : "2025-06-07",
+      "number" : 1,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

@@ -1,0 +1,76 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 1289843771,
+  "default_branch" : "main",
+  "fetched_merged_total" : 4,
+  "name_with_owner" : "Ryu0118/swift-interaction",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "af431de1142c65000457151061e8c9f7ba9600e9",
+      "commit_count" : 2,
+      "exclusion" : "bot",
+      "head_ref_oid" : "b1dfe0cd2dbd18c7b64203d26a1b11fc3f776c16",
+      "merge_commit" : "5a51eb3b0c9ff697dfe11937bf5c9637e11be212",
+      "merge_parents" : [
+        "af431de1142c65000457151061e8c9f7ba9600e9",
+        "b1dfe0cd2dbd18c7b64203d26a1b11fc3f776c16"
+      ],
+      "merged_at" : "2026-07-05T11:19:40Z",
+      "merged_day" : "2026-07-05",
+      "number" : 1,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "5a8c3d71dd500827c443317ac53b08438db9c856",
+      "commit_count" : 3,
+      "head_ref_oid" : "421a8c393f6dee710f2c7d19c2fd1fa96fd483c6",
+      "merge_commit" : "a2306079edb72712e4e8b262b4d420d292200009",
+      "merge_parents" : [
+        "5a8c3d71dd500827c443317ac53b08438db9c856"
+      ],
+      "merged_at" : "2026-07-07T16:49:24Z",
+      "merged_day" : "2026-07-07",
+      "number" : 2,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "a2306079edb72712e4e8b262b4d420d292200009",
+      "commit_count" : 1,
+      "head_ref_oid" : "dd4f2e017c07e743be3fd3c8aaf1836ad212d072",
+      "merge_commit" : "c7535736d83e53af7d8617699c33ce1bb5b5ca7c",
+      "merge_parents" : [
+        "a2306079edb72712e4e8b262b4d420d292200009",
+        "dd4f2e017c07e743be3fd3c8aaf1836ad212d072"
+      ],
+      "merged_at" : "2026-10-25T04:06:54Z",
+      "merged_day" : "2026-10-25",
+      "number" : 3,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "c7535736d83e53af7d8617699c33ce1bb5b5ca7c",
+      "commit_count" : 1,
+      "head_ref_oid" : "89e52130e36d8d193ff59a28585126c56ee9b189",
+      "merge_commit" : "91be64d695e69abcb1fee73eab0f3c25e9b2d422",
+      "merge_parents" : [
+        "c7535736d83e53af7d8617699c33ce1bb5b5ca7c",
+        "89e52130e36d8d193ff59a28585126c56ee9b189"
+      ],
+      "merged_at" : "2026-10-25T08:10:42Z",
+      "merged_day" : "2026-10-25",
+      "number" : 4,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

@@ -1,0 +1,72 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 639005824,
+  "default_branch" : "main",
+  "fetched_merged_total" : 25,
+  "name_with_owner" : "hummingbird-project/swift-openapi-hummingbird",
+  "outside_window_count" : 21,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "4e86ccef6e9c8585ebad120bfd84e95b2f5ad93d",
+      "commit_count" : 1,
+      "head_ref_oid" : "6a0d459cf1dc9c000eda2bfae746dfc7208b1974",
+      "merge_commit" : "be7c08ef3800e391edca4c67e326f6be2adffbe7",
+      "merge_parents" : [
+        "4e86ccef6e9c8585ebad120bfd84e95b2f5ad93d"
+      ],
+      "merged_at" : "2024-12-05T09:18:50Z",
+      "merged_day" : "2024-12-05",
+      "number" : 23,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "be7c08ef3800e391edca4c67e326f6be2adffbe7",
+      "commit_count" : 1,
+      "head_ref_oid" : "07e50c237a9f8394ddca4e7842f3b76836e3e0bf",
+      "merge_commit" : "b248241b7edbff1dd836257557b66857d7f45f6a",
+      "merge_parents" : [
+        "be7c08ef3800e391edca4c67e326f6be2adffbe7"
+      ],
+      "merged_at" : "2024-12-18T13:30:44Z",
+      "merged_day" : "2024-12-18",
+      "number" : 24,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "b248241b7edbff1dd836257557b66857d7f45f6a",
+      "commit_count" : 3,
+      "head_ref_oid" : "d2f4736759cd5e55b519e175feac3c062a86f9ad",
+      "merge_commit" : "c464db1afe2c886083fd60e38f281150ac7e73e5",
+      "merge_parents" : [
+        "b248241b7edbff1dd836257557b66857d7f45f6a"
+      ],
+      "merged_at" : "2025-05-08T16:55:32Z",
+      "merged_day" : "2025-05-08",
+      "number" : 25,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "c464db1afe2c886083fd60e38f281150ac7e73e5",
+      "commit_count" : 4,
+      "head_ref_oid" : "f3a1626cf830d13c9ea2cf8a8f424522d4cc21f6",
+      "merge_commit" : "3a7da5097f1e610c5984e422fd2ec5a26f325c02",
+      "merge_parents" : [
+        "c464db1afe2c886083fd60e38f281150ac7e73e5"
+      ],
+      "merged_at" : "2026-09-26T12:52:30Z",
+      "merged_day" : "2026-09-26",
+      "number" : 27,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

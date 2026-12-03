@@ -1,0 +1,44 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 352009681,
+  "default_branch" : "main",
+  "fetched_merged_total" : 4,
+  "name_with_owner" : "jollyjinx/SFSymbolEnum",
+  "outside_window_count" : 2,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7",
+      "commit_count" : 1,
+      "head_ref_oid" : "a92ecf76a744e0046252c339dadd0685f7b21a93",
+      "merge_commit" : "44e5e8508c82d320788bd3cb49da9c8286b94850",
+      "merge_parents" : [
+        "5ddf967dc3fd012d9f28ea4e2166326c8f45eb6d",
+        "a92ecf76a744e0046252c339dadd0685f7b21a93"
+      ],
+      "merged_at" : "2025-10-24T09:34:00Z",
+      "merged_day" : "2025-10-24",
+      "number" : 4,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7",
+      "commit_count" : 1,
+      "head_ref_oid" : "7ad3bb3df1dca3df2426b1e6e197ed802c2e71c4",
+      "merge_commit" : "5ddf967dc3fd012d9f28ea4e2166326c8f45eb6d",
+      "merge_parents" : [
+        "ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7",
+        "7ad3bb3df1dca3df2426b1e6e197ed802c2e71c4"
+      ],
+      "merged_at" : "2025-10-24T09:28:08Z",
+      "merged_day" : "2025-10-24",
+      "number" : 5,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

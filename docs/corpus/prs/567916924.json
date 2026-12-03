@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 567916924,
+  "default_branch" : "main",
+  "fetched_merged_total" : 2,
+  "name_with_owner" : "Jnis/ViewOnTouch",
+  "outside_window_count" : 2,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

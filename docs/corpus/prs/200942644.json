@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 200942644,
+  "default_branch" : "master",
+  "fetched_merged_total" : 193,
+  "name_with_owner" : "typealiased/mockingbird",
+  "outside_window_count" : 193,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

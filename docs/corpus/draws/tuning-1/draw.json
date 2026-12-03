@@ -1,0 +1,3821 @@
+{
+  "frame_sha256" : "5b4f0b2e450dd3160f4a115d370d1d8347556113a03d8b9944307084eade2f65",
+  "k" : 3,
+  "m" : 150,
+  "name" : "tuning-1",
+  "packagelist_commit" : "b78920ec9cc43d727eaffe07484c7b402c825d08",
+  "prs" : [
+    {
+      "base_ref_oid" : "a010d747871c68172eaa72e4c49a1c9b0967d16a",
+      "commit_count" : 2,
+      "database_id" : 823419213,
+      "head_ref_oid" : "ca45aa0a2074bdd8df067f1b995d239cf4537bac",
+      "id" : "AgoraIO/AgoraLite_iOS#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "75d1e1a596343f5671b7071ea7699a9ee0969705",
+      "merge_parents" : [
+        "a010d747871c68172eaa72e4c49a1c9b0967d16a",
+        "ca45aa0a2074bdd8df067f1b995d239cf4537bac"
+      ],
+      "merged_day" : "2026-01-19",
+      "number" : 4,
+      "url" : "https://github.com/AgoraIO/AgoraLite_iOS/pull/4"
+    },
+    {
+      "base_ref_oid" : "a4ce3f82b0f3ae604b1d2236cfefcf600fd59c41",
+      "commit_count" : 3,
+      "database_id" : 228272863,
+      "head_ref_oid" : "0e4c6ebaa9f3e96ce0948e6ce23c6f23a83a3cbd",
+      "id" : "CaptureContext/swift-generic-color#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "926cdf5cfefcce66957f79d19902696980797845",
+      "merge_parents" : [
+        "a4ce3f82b0f3ae604b1d2236cfefcf600fd59c41"
+      ],
+      "merged_day" : "2026-08-04",
+      "number" : 5,
+      "url" : "https://github.com/CaptureContext/swift-generic-color/pull/5"
+    },
+    {
+      "base_ref_oid" : "926cdf5cfefcce66957f79d19902696980797845",
+      "commit_count" : 1,
+      "database_id" : 228272863,
+      "head_ref_oid" : "6e2bb8799278d4f999a90461fd0c73a4209d5339",
+      "id" : "CaptureContext/swift-generic-color#7",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "067b39d37f65dfe1a0a1f4c7a4f7eea775614796",
+      "merge_parents" : [
+        "926cdf5cfefcce66957f79d19902696980797845"
+      ],
+      "merged_day" : "2026-08-04",
+      "number" : 7,
+      "url" : "https://github.com/CaptureContext/swift-generic-color/pull/7"
+    },
+    {
+      "base_ref_oid" : "ed818f756dc6a376c49107d3db52d6e40bda5407",
+      "commit_count" : 2,
+      "database_id" : 216883032,
+      "head_ref_oid" : "7dbb1664fc5ff24db77e769ab62bd7004e244ba4",
+      "id" : "CombineCommunity/CombineExt#168",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "96a7610ca165e027b24710fc2f04c9ba8d2ce0e6",
+      "merge_parents" : [
+        "85aae44d90907772db08a4d28b36795cfca3a733"
+      ],
+      "merged_day" : "2026-01-20",
+      "number" : 168,
+      "url" : "https://github.com/CombineCommunity/CombineExt/pull/168"
+    },
+    {
+      "base_ref_oid" : "56ae64af3df8e11dff8e277ec2f306fc829f506b",
+      "commit_count" : 3,
+      "database_id" : 135921762,
+      "head_ref_oid" : "30825e45ff10ec4783b62f1fcf255ad74569c231",
+      "id" : "GraphQLSwift/DataLoader#25",
+      "inclusion" : {
+        "prs_available_in_repo" : 15,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "3945e9c9262c3792a0a4c952761f4e0de70df563",
+      "merge_parents" : [
+        "56ae64af3df8e11dff8e277ec2f306fc829f506b",
+        "30825e45ff10ec4783b62f1fcf255ad74569c231"
+      ],
+      "merged_day" : "2025-06-20",
+      "number" : 25,
+      "url" : "https://github.com/GraphQLSwift/DataLoader/pull/25"
+    },
+    {
+      "base_ref_oid" : "c15bdcb0ca5b396de4db4ee3649457c4985c26af",
+      "commit_count" : 1,
+      "database_id" : 135921762,
+      "head_ref_oid" : "9a3c76b1743a81a53da2ffd25ca61e10fef7b032",
+      "id" : "GraphQLSwift/DataLoader#33",
+      "inclusion" : {
+        "prs_available_in_repo" : 15,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "7cbbb3344225c63c2accca3975561b31fb65021a",
+      "merge_parents" : [
+        "c15bdcb0ca5b396de4db4ee3649457c4985c26af",
+        "9a3c76b1743a81a53da2ffd25ca61e10fef7b032"
+      ],
+      "merged_day" : "2026-04-17",
+      "number" : 33,
+      "url" : "https://github.com/GraphQLSwift/DataLoader/pull/33"
+    },
+    {
+      "base_ref_oid" : "6e6142359f16d20a6fa119dbf95f9f2d85ef9747",
+      "commit_count" : 2,
+      "database_id" : 135921762,
+      "head_ref_oid" : "77a5166bc3d78632f01ddc61fcb533667cb8863a",
+      "id" : "GraphQLSwift/DataLoader#37",
+      "inclusion" : {
+        "prs_available_in_repo" : 15,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "e9fd5401c2a1cafefb2ea77bbecd7d77ef953672",
+      "merge_parents" : [
+        "6e6142359f16d20a6fa119dbf95f9f2d85ef9747",
+        "77a5166bc3d78632f01ddc61fcb533667cb8863a"
+      ],
+      "merged_day" : "2026-04-23",
+      "number" : 37,
+      "url" : "https://github.com/GraphQLSwift/DataLoader/pull/37"
+    },
+    {
+      "base_ref_oid" : "aa257400ed783559167c495e91de5ae6557341c0",
+      "commit_count" : 1,
+      "database_id" : 1269874927,
+      "head_ref_oid" : "5bd51db5ddaf83e7697a8f399b1327b839231fcc",
+      "id" : "KoichiroKAMADA/Yashima#3",
+      "inclusion" : {
+        "prs_available_in_repo" : 23,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "7e6f5004ceb1dc9d71e5e8e538899bcdda00c42d",
+      "merge_parents" : [
+        "aa257400ed783559167c495e91de5ae6557341c0",
+        "5bd51db5ddaf83e7697a8f399b1327b839231fcc"
+      ],
+      "merged_day" : "2026-06-16",
+      "number" : 3,
+      "url" : "https://github.com/KoichiroKAMADA/Yashima/pull/3"
+    },
+    {
+      "base_ref_oid" : "9e615a35fe0dd3e6ea7e35f7ca6bbe3f5a21bb32",
+      "commit_count" : 1,
+      "database_id" : 1269874927,
+      "head_ref_oid" : "d24c2a4adbacd61a0a97d7e4ab3a47e17377dbf9",
+      "id" : "KoichiroKAMADA/Yashima#7",
+      "inclusion" : {
+        "prs_available_in_repo" : 23,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "7dbe99a85035842f1aeb3fa323b41ed2af10e53c",
+      "merge_parents" : [
+        "9e615a35fe0dd3e6ea7e35f7ca6bbe3f5a21bb32"
+      ],
+      "merged_day" : "2026-06-17",
+      "number" : 7,
+      "url" : "https://github.com/KoichiroKAMADA/Yashima/pull/7"
+    },
+    {
+      "base_ref_oid" : "6c1ea8a5519db000d2ebcd8fffa89a6420e112d1",
+      "commit_count" : 1,
+      "database_id" : 1269874927,
+      "head_ref_oid" : "05c93cf82597a9e1df4c0ca6a7a6d27420c7966f",
+      "id" : "KoichiroKAMADA/Yashima#15",
+      "inclusion" : {
+        "prs_available_in_repo" : 23,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "792bfc6cd467a4e8fc965b034939c4bce717617b",
+      "merge_parents" : [
+        "6c1ea8a5519db000d2ebcd8fffa89a6420e112d1"
+      ],
+      "merged_day" : "2026-06-29",
+      "number" : 15,
+      "url" : "https://github.com/KoichiroKAMADA/Yashima/pull/15"
+    },
+    {
+      "base_ref_oid" : "3aad2babd392a3fb16d80fb79307e1905ae862cc",
+      "commit_count" : 9,
+      "database_id" : 721680099,
+      "head_ref_oid" : "2308b37807362f9990ba2363502392d6620b3bc3",
+      "id" : "MountebankSwift/MountebankSwift#44",
+      "inclusion" : {
+        "prs_available_in_repo" : 14,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "f711f91a58726ffc8b3d3c8f43bb309f60061658",
+      "merge_parents" : [
+        "3aad2babd392a3fb16d80fb79307e1905ae862cc"
+      ],
+      "merged_day" : "2025-07-08",
+      "number" : 44,
+      "url" : "https://github.com/MountebankSwift/MountebankSwift/pull/44"
+    },
+    {
+      "base_ref_oid" : "418869b51ca3a9cc0e31b885e3ffd619d1c7f672",
+      "commit_count" : 1,
+      "database_id" : 721680099,
+      "head_ref_oid" : "24a8794bedea1eee10ef8621122a0c1d87a303f9",
+      "id" : "MountebankSwift/MountebankSwift#67",
+      "inclusion" : {
+        "prs_available_in_repo" : 14,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "bcffd5c1fd50c5fe96f47abbf3a594cac0388953",
+      "merge_parents" : [
+        "418869b51ca3a9cc0e31b885e3ffd619d1c7f672"
+      ],
+      "merged_day" : "2025-07-08",
+      "number" : 67,
+      "url" : "https://github.com/MountebankSwift/MountebankSwift/pull/67"
+    },
+    {
+      "base_ref_oid" : "051ec5cec12018ef1b1f36ad25e4bcca91f32c90",
+      "commit_count" : 3,
+      "database_id" : 721680099,
+      "head_ref_oid" : "bfe9d1c058c41ae5efa33bf06f1c59b87ab9aff4",
+      "id" : "MountebankSwift/MountebankSwift#90",
+      "inclusion" : {
+        "prs_available_in_repo" : 14,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "9ccc7bd7243fd7f2f143b9ece55905d7bb9e69ed",
+      "merge_parents" : [
+        "051ec5cec12018ef1b1f36ad25e4bcca91f32c90"
+      ],
+      "merged_day" : "2026-10-17",
+      "number" : 90,
+      "url" : "https://github.com/MountebankSwift/MountebankSwift/pull/90"
+    },
+    {
+      "base_ref_oid" : "1b9f2cedc6057be1b69a9b7d0da7c904c1a4498e",
+      "commit_count" : 19,
+      "database_id" : 1187199533,
+      "head_ref_oid" : "2a5c5ebf76530da5e64bbc63e8bfc060db1e848b",
+      "id" : "MxIris-Reverse-Engineering/swift-semantic-string#1",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "daea78f0c94305d69b3c59af337ea69eda53603b",
+      "merge_parents" : [
+        "1b9f2cedc6057be1b69a9b7d0da7c904c1a4498e",
+        "2a5c5ebf76530da5e64bbc63e8bfc060db1e848b"
+      ],
+      "merged_day" : "2026-08-02",
+      "number" : 1,
+      "url" : "https://github.com/MxIris-Reverse-Engineering/swift-semantic-string/pull/1"
+    },
+    {
+      "base_ref_oid" : "917c39b55e102dda1da62f0d1bff7f8c5b0af13d",
+      "commit_count" : 17,
+      "database_id" : 368003014,
+      "head_ref_oid" : "1dd190a3566d1250f113ed33ed09cec07c3b6067",
+      "id" : "Nef10/swift-dependency-updater#243",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "dec4f1ac59f17f5567f7e7664201daa30e12a9d1",
+      "merge_parents" : [
+        "50ffe9b543b92fe192a3d4c4bd91b0a2819c5617"
+      ],
+      "merged_day" : "2025-08-18",
+      "number" : 243,
+      "url" : "https://github.com/Nef10/swift-dependency-updater/pull/243"
+    },
+    {
+      "base_ref_oid" : "fca0943c8a92d219872c72b28f74e6f22a30c287",
+      "commit_count" : 23,
+      "database_id" : 33515718,
+      "head_ref_oid" : "7d7acce092ab1d6ddf70c0a33b03da01d2783934",
+      "id" : "OneSignal/OneSignal-iOS-SDK#1663",
+      "inclusion" : {
+        "prs_available_in_repo" : 129,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "23516e4069a12d670c0f579e72edcf6e19e67d57",
+      "merge_parents" : [
+        "fca0943c8a92d219872c72b28f74e6f22a30c287"
+      ],
+      "merged_day" : "2026-05-27",
+      "number" : 1663,
+      "url" : "https://github.com/OneSignal/OneSignal-iOS-SDK/pull/1663"
+    },
+    {
+      "base_ref_oid" : "31e4b90e210bf37821c1e76803ec865c4eaae0e6",
+      "commit_count" : 7,
+      "database_id" : 33515718,
+      "head_ref_oid" : "132e9ca6beb0a0cbb6e45b9a045935e6fc409868",
+      "id" : "OneSignal/OneSignal-iOS-SDK#1810",
+      "inclusion" : {
+        "prs_available_in_repo" : 129,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a196bd1c8fc7603124d387a1eabda55bd5563144",
+      "merge_parents" : [
+        "31e4b90e210bf37821c1e76803ec865c4eaae0e6"
+      ],
+      "merged_day" : "2026-11-17",
+      "number" : 1810,
+      "url" : "https://github.com/OneSignal/OneSignal-iOS-SDK/pull/1810"
+    },
+    {
+      "base_ref_oid" : "6c1d2e35e3a17995cc9bfaf271cb7ef16b1ae140",
+      "commit_count" : 1,
+      "database_id" : 33515718,
+      "head_ref_oid" : "e46b1b2708a2cbf94fd53fd08737801c1b8ab22a",
+      "id" : "OneSignal/OneSignal-iOS-SDK#1825",
+      "inclusion" : {
+        "prs_available_in_repo" : 129,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0790760855d89b8c05ec26296970e9cb2c89a57f",
+      "merge_parents" : [
+        "6c1d2e35e3a17995cc9bfaf271cb7ef16b1ae140"
+      ],
+      "merged_day" : "2026-11-24",
+      "number" : 1825,
+      "url" : "https://github.com/OneSignal/OneSignal-iOS-SDK/pull/1825"
+    },
+    {
+      "base_ref_oid" : "50fd299cd8b63d8744e7edc1514bb3b4ab64aaf0",
+      "commit_count" : 2,
+      "database_id" : 1331849184,
+      "head_ref_oid" : "47672652f13b70fa9335091751498b03ed895600",
+      "id" : "Outdooractive/gis-tools-csv#6",
+      "inclusion" : {
+        "prs_available_in_repo" : 9,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "12d0bbad1a1091fa1db7447252184fcdbc7c0989",
+      "merge_parents" : [
+        "50fd299cd8b63d8744e7edc1514bb3b4ab64aaf0"
+      ],
+      "merged_day" : "2026-10-26",
+      "number" : 6,
+      "url" : "https://github.com/Outdooractive/gis-tools-csv/pull/6"
+    },
+    {
+      "base_ref_oid" : "12d0bbad1a1091fa1db7447252184fcdbc7c0989",
+      "commit_count" : 1,
+      "database_id" : 1331849184,
+      "head_ref_oid" : "e5adef8c0abe3279f41f592440c62a4bd1b7b686",
+      "id" : "Outdooractive/gis-tools-csv#7",
+      "inclusion" : {
+        "prs_available_in_repo" : 9,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "e5adef8c0abe3279f41f592440c62a4bd1b7b686",
+      "merge_parents" : [
+        "12d0bbad1a1091fa1db7447252184fcdbc7c0989"
+      ],
+      "merged_day" : "2026-10-28",
+      "number" : 7,
+      "url" : "https://github.com/Outdooractive/gis-tools-csv/pull/7"
+    },
+    {
+      "base_ref_oid" : "dc25ec1b3ad2956ef7a0b0eee792f2ac3bb9cbf2",
+      "commit_count" : 1,
+      "database_id" : 1331849184,
+      "head_ref_oid" : "10d025db291bf76866ba12d50f7b3f279161653c",
+      "id" : "Outdooractive/gis-tools-csv#9",
+      "inclusion" : {
+        "prs_available_in_repo" : 9,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "549af720e66f0a38409c52776094cf6f7757b96d",
+      "merge_parents" : [
+        "dc25ec1b3ad2956ef7a0b0eee792f2ac3bb9cbf2"
+      ],
+      "merged_day" : "2026-10-30",
+      "number" : 9,
+      "url" : "https://github.com/Outdooractive/gis-tools-csv/pull/9"
+    },
+    {
+      "base_ref_oid" : "0c7f724f6de29c4fb102888dceeef2ac0b5e8d91",
+      "commit_count" : 2,
+      "database_id" : 197323771,
+      "head_ref_oid" : "84528b69662997acb7add66baf6be332d403fb74",
+      "id" : "Ramiz69/CameraButton#1",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "18194f58dc7385688c2c40d3370c5766a5c5ac9b",
+      "merge_parents" : [
+        "0c7f724f6de29c4fb102888dceeef2ac0b5e8d91",
+        "84528b69662997acb7add66baf6be332d403fb74"
+      ],
+      "merged_day" : "2026-10-19",
+      "number" : 1,
+      "url" : "https://github.com/Ramiz69/CameraButton/pull/1"
+    },
+    {
+      "base_ref_oid" : "18194f58dc7385688c2c40d3370c5766a5c5ac9b",
+      "commit_count" : 1,
+      "database_id" : 197323771,
+      "head_ref_oid" : "ca42e2a0dd5496cc973d3f6653811ec67413aead",
+      "id" : "Ramiz69/CameraButton#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "5d10919f80f6e4494694fc68d1ce48c8975e93ce",
+      "merge_parents" : [
+        "18194f58dc7385688c2c40d3370c5766a5c5ac9b",
+        "ca42e2a0dd5496cc973d3f6653811ec67413aead"
+      ],
+      "merged_day" : "2026-10-19",
+      "number" : 2,
+      "url" : "https://github.com/Ramiz69/CameraButton/pull/2"
+    },
+    {
+      "base_ref_oid" : "5a8c3d71dd500827c443317ac53b08438db9c856",
+      "commit_count" : 3,
+      "database_id" : 1289843771,
+      "head_ref_oid" : "421a8c393f6dee710f2c7d19c2fd1fa96fd483c6",
+      "id" : "Ryu0118/swift-interaction#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a2306079edb72712e4e8b262b4d420d292200009",
+      "merge_parents" : [
+        "5a8c3d71dd500827c443317ac53b08438db9c856"
+      ],
+      "merged_day" : "2026-07-07",
+      "number" : 2,
+      "url" : "https://github.com/Ryu0118/swift-interaction/pull/2"
+    },
+    {
+      "base_ref_oid" : "a2306079edb72712e4e8b262b4d420d292200009",
+      "commit_count" : 1,
+      "database_id" : 1289843771,
+      "head_ref_oid" : "dd4f2e017c07e743be3fd3c8aaf1836ad212d072",
+      "id" : "Ryu0118/swift-interaction#3",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "c7535736d83e53af7d8617699c33ce1bb5b5ca7c",
+      "merge_parents" : [
+        "a2306079edb72712e4e8b262b4d420d292200009",
+        "dd4f2e017c07e743be3fd3c8aaf1836ad212d072"
+      ],
+      "merged_day" : "2026-10-25",
+      "number" : 3,
+      "url" : "https://github.com/Ryu0118/swift-interaction/pull/3"
+    },
+    {
+      "base_ref_oid" : "c7535736d83e53af7d8617699c33ce1bb5b5ca7c",
+      "commit_count" : 1,
+      "database_id" : 1289843771,
+      "head_ref_oid" : "89e52130e36d8d193ff59a28585126c56ee9b189",
+      "id" : "Ryu0118/swift-interaction#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "91be64d695e69abcb1fee73eab0f3c25e9b2d422",
+      "merge_parents" : [
+        "c7535736d83e53af7d8617699c33ce1bb5b5ca7c",
+        "89e52130e36d8d193ff59a28585126c56ee9b189"
+      ],
+      "merged_day" : "2026-10-25",
+      "number" : 4,
+      "url" : "https://github.com/Ryu0118/swift-interaction/pull/4"
+    },
+    {
+      "base_ref_oid" : "eea2027ebc8a86682c0fecfe69e3baa10063f9bc",
+      "commit_count" : 1,
+      "database_id" : 632948177,
+      "head_ref_oid" : "4cf928710b9c687fba2c17ea2fbb9ec90bc25247",
+      "id" : "SchwarzIT/swift-network-debugger#6",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a8d4af85d8e1821ac044a7a4b0277189f497c853",
+      "merge_parents" : [
+        "eea2027ebc8a86682c0fecfe69e3baa10063f9bc",
+        "4cf928710b9c687fba2c17ea2fbb9ec90bc25247"
+      ],
+      "merged_day" : "2025-09-16",
+      "number" : 6,
+      "url" : "https://github.com/SchwarzIT/swift-network-debugger/pull/6"
+    },
+    {
+      "base_ref_oid" : "a8d4af85d8e1821ac044a7a4b0277189f497c853",
+      "commit_count" : 2,
+      "database_id" : 632948177,
+      "head_ref_oid" : "691cb8bac011ef456408533ed1310221f7aee2f8",
+      "id" : "SchwarzIT/swift-network-debugger#7",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6142f6f069ebd041c945a7eca0f506b94be8de5f",
+      "merge_parents" : [
+        "a8d4af85d8e1821ac044a7a4b0277189f497c853",
+        "691cb8bac011ef456408533ed1310221f7aee2f8"
+      ],
+      "merged_day" : "2025-09-16",
+      "number" : 7,
+      "url" : "https://github.com/SchwarzIT/swift-network-debugger/pull/7"
+    },
+    {
+      "base_ref_oid" : "648b7c45d67a1e8f5932b19c3b75cbd001897b62",
+      "commit_count" : 1,
+      "database_id" : 337306182,
+      "head_ref_oid" : "6292eefe8f2cca0db7290e2e1ef421e359712c24",
+      "id" : "The-Wand/Wand#23",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a0a0625a8b193a568d35638ff1ebc77400cb8712",
+      "merge_parents" : [
+        "648b7c45d67a1e8f5932b19c3b75cbd001897b62",
+        "6292eefe8f2cca0db7290e2e1ef421e359712c24"
+      ],
+      "merged_day" : "2025-05-03",
+      "number" : 23,
+      "url" : "https://github.com/The-Wand/Wand/pull/23"
+    },
+    {
+      "base_ref_oid" : "748f46ae888828fdd211e7c735979a2ba224f213",
+      "commit_count" : 1,
+      "database_id" : 337306182,
+      "head_ref_oid" : "627eeb803e7d0c96a14c2c048734599208905759",
+      "id" : "The-Wand/Wand#51",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a238c518132b571477e771d1e73ba477ceeb5ac6",
+      "merge_parents" : [
+        "748f46ae888828fdd211e7c735979a2ba224f213",
+        "627eeb803e7d0c96a14c2c048734599208905759"
+      ],
+      "merged_day" : "2026-05-24",
+      "number" : 51,
+      "url" : "https://github.com/The-Wand/Wand/pull/51"
+    },
+    {
+      "base_ref_oid" : "8ed44dc27a581d35c2bd769b0d07d079416ec9f1",
+      "commit_count" : 24,
+      "database_id" : 337306182,
+      "head_ref_oid" : "60a82dd5f34b64c9dccc205a50c31531982f3bce",
+      "id" : "The-Wand/Wand#61",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6500e3cd65543cbd3f4985bce8c74821500772e2",
+      "merge_parents" : [
+        "8ed44dc27a581d35c2bd769b0d07d079416ec9f1",
+        "60a82dd5f34b64c9dccc205a50c31531982f3bce"
+      ],
+      "merged_day" : "2026-10-30",
+      "number" : 61,
+      "url" : "https://github.com/The-Wand/Wand/pull/61"
+    },
+    {
+      "base_ref_oid" : "d2edf904a30c5b6fbd5bb64e7096702e3d9986ee",
+      "commit_count" : 1,
+      "database_id" : 816358583,
+      "head_ref_oid" : "31e7da81a23ea6e57173cb7c592a97976c062596",
+      "id" : "apple/swift-homomorphic-encryption#196",
+      "inclusion" : {
+        "prs_available_in_repo" : 140,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "ad190edb08df9e01db94808ee18df48ba6138208",
+      "merge_parents" : [
+        "d2edf904a30c5b6fbd5bb64e7096702e3d9986ee"
+      ],
+      "merged_day" : "2025-04-15",
+      "number" : 196,
+      "url" : "https://github.com/apple/swift-homomorphic-encryption/pull/196"
+    },
+    {
+      "base_ref_oid" : "0d3c9b42096c6ae6d35b59b4af1376902d10ee63",
+      "commit_count" : 1,
+      "database_id" : 816358583,
+      "head_ref_oid" : "dce6a15585e30831d81f92b6ac5defedd8972de5",
+      "id" : "apple/swift-homomorphic-encryption#263",
+      "inclusion" : {
+        "prs_available_in_repo" : 140,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "3a0555ca28eec6b95ffce12ac860532963ad2517",
+      "merge_parents" : [
+        "0d3c9b42096c6ae6d35b59b4af1376902d10ee63"
+      ],
+      "merged_day" : "2026-01-14",
+      "number" : 263,
+      "url" : "https://github.com/apple/swift-homomorphic-encryption/pull/263"
+    },
+    {
+      "base_ref_oid" : "55c558f598049ca4cde4cd801d19fb45425d799c",
+      "commit_count" : 1,
+      "database_id" : 816358583,
+      "head_ref_oid" : "1a91d1dcc9880b0a756b72eed8481e4196b3b6af",
+      "id" : "apple/swift-homomorphic-encryption#291",
+      "inclusion" : {
+        "prs_available_in_repo" : 140,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "147b847bbaa7da44cb14b76d80d20e698215124a",
+      "merge_parents" : [
+        "55c558f598049ca4cde4cd801d19fb45425d799c"
+      ],
+      "merged_day" : "2026-03-06",
+      "number" : 291,
+      "url" : "https://github.com/apple/swift-homomorphic-encryption/pull/291"
+    },
+    {
+      "base_ref_oid" : "6e484fd48378b294b2336bf711ac7e4c2afef0f8",
+      "commit_count" : 1,
+      "database_id" : 724386314,
+      "head_ref_oid" : "39ffff3bbb8611c642e646c49b976000d4082fe1",
+      "id" : "arasan01/swift-dependencies-extras#8",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "37b34089f2561f5efa8da0d2c8e36669b198b04c",
+      "merge_parents" : [
+        "6e484fd48378b294b2336bf711ac7e4c2afef0f8",
+        "39ffff3bbb8611c642e646c49b976000d4082fe1"
+      ],
+      "merged_day" : "2026-08-15",
+      "number" : 8,
+      "url" : "https://github.com/arasan01/swift-dependencies-extras/pull/8"
+    },
+    {
+      "base_ref_oid" : "4b9a3eae80cef01943f80ec94dcc3fa6d3db5909",
+      "commit_count" : 2,
+      "database_id" : 402241184,
+      "head_ref_oid" : "9735088295d7148770ec682086012c9fba3a1486",
+      "id" : "brightdigit/SwiftTube#14",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "2d2ae3c2559bd148e30e7de8cad08e7895b08c14",
+      "merge_parents" : [
+        "4b9a3eae80cef01943f80ec94dcc3fa6d3db5909"
+      ],
+      "merged_day" : "2026-06-22",
+      "number" : 14,
+      "url" : "https://github.com/brightdigit/SwiftTube/pull/14"
+    },
+    {
+      "base_ref_oid" : "2d2ae3c2559bd148e30e7de8cad08e7895b08c14",
+      "commit_count" : 4,
+      "database_id" : 402241184,
+      "head_ref_oid" : "59c207e1947336132421c024b59e78573a4ee29c",
+      "id" : "brightdigit/SwiftTube#16",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "ab9357834a11ce45bee89a30cbd7bcd414c71289",
+      "merge_parents" : [
+        "2d2ae3c2559bd148e30e7de8cad08e7895b08c14"
+      ],
+      "merged_day" : "2026-07-23",
+      "number" : 16,
+      "url" : "https://github.com/brightdigit/SwiftTube/pull/16"
+    },
+    {
+      "base_ref_oid" : "e14840dbb174b238523641022efe0853e74f705d",
+      "commit_count" : 1,
+      "database_id" : 402241184,
+      "head_ref_oid" : "d03240e3aaf30ca5136bb342611126eff771d906",
+      "id" : "brightdigit/SwiftTube#23",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "cde2c7f5d5403e004618b3fdf5e032c1be0152f6",
+      "merge_parents" : [
+        "e14840dbb174b238523641022efe0853e74f705d"
+      ],
+      "merged_day" : "2026-07-27",
+      "number" : 23,
+      "url" : "https://github.com/brightdigit/SwiftTube/pull/23"
+    },
+    {
+      "base_ref_oid" : "779c1786dc03734159fcf03105fa03662f7933c6",
+      "commit_count" : 1,
+      "database_id" : 1004683864,
+      "head_ref_oid" : "0aabb04b8388f2c8c96311cd66370395a0d74140",
+      "id" : "cmkilger/SwiftABNF#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "54d40cb76e37acace27a6f9a52f43f8615507298",
+      "merge_parents" : [
+        "779c1786dc03734159fcf03105fa03662f7933c6",
+        "0aabb04b8388f2c8c96311cd66370395a0d74140"
+      ],
+      "merged_day" : "2025-07-23",
+      "number" : 2,
+      "url" : "https://github.com/cmkilger/SwiftABNF/pull/2"
+    },
+    {
+      "base_ref_oid" : "bba84f04aa60f17f4c135c648990d7dc84ce07c2",
+      "commit_count" : 1,
+      "database_id" : 1004683864,
+      "head_ref_oid" : "c3ff35196fca22cab5e6dd8801da837362a58ef9",
+      "id" : "cmkilger/SwiftABNF#6",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "774cbf4dc553c40fa747b28601ae92fea8a65f55",
+      "merge_parents" : [
+        "bba84f04aa60f17f4c135c648990d7dc84ce07c2",
+        "c3ff35196fca22cab5e6dd8801da837362a58ef9"
+      ],
+      "merged_day" : "2026-03-09",
+      "number" : 6,
+      "url" : "https://github.com/cmkilger/SwiftABNF/pull/6"
+    },
+    {
+      "base_ref_oid" : "774cbf4dc553c40fa747b28601ae92fea8a65f55",
+      "commit_count" : 1,
+      "database_id" : 1004683864,
+      "head_ref_oid" : "0c6491eada0b35d46a56e21540f31b5f27ef0682",
+      "id" : "cmkilger/SwiftABNF#7",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "64b50e3fab53383df3a4079fe2a253db2a5c35bd",
+      "merge_parents" : [
+        "774cbf4dc553c40fa747b28601ae92fea8a65f55",
+        "0c6491eada0b35d46a56e21540f31b5f27ef0682"
+      ],
+      "merged_day" : "2026-03-09",
+      "number" : 7,
+      "url" : "https://github.com/cmkilger/SwiftABNF/pull/7"
+    },
+    {
+      "base_ref_oid" : "b1b2a8a4dfebc7e02151d8a29430fe0f5478b71d",
+      "commit_count" : 1,
+      "database_id" : 139937390,
+      "head_ref_oid" : "2a57303aab26a108f9f18d2841972341fe6ffefd",
+      "id" : "dankogai/swift-sion#8",
+      "inclusion" : {
+        "prs_available_in_repo" : 9,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "678a311c6dc04dd5ce1bef62c12623be25ec93aa",
+      "merge_parents" : [
+        "b1b2a8a4dfebc7e02151d8a29430fe0f5478b71d",
+        "2a57303aab26a108f9f18d2841972341fe6ffefd"
+      ],
+      "merged_day" : "2026-07-26",
+      "number" : 8,
+      "url" : "https://github.com/dankogai/swift-sion/pull/8"
+    },
+    {
+      "base_ref_oid" : "e2c9e0b6457a47f70529ec6032111607c37c68c1",
+      "commit_count" : 1,
+      "database_id" : 139937390,
+      "head_ref_oid" : "cda2784df9bb3ab7e9c270f2dd2fbae1f5082162",
+      "id" : "dankogai/swift-sion#11",
+      "inclusion" : {
+        "prs_available_in_repo" : 9,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "fd51df18e7e8c3048d303f9279f8fff3ed3336be",
+      "merge_parents" : [
+        "e2c9e0b6457a47f70529ec6032111607c37c68c1",
+        "cda2784df9bb3ab7e9c270f2dd2fbae1f5082162"
+      ],
+      "merged_day" : "2026-07-28",
+      "number" : 11,
+      "url" : "https://github.com/dankogai/swift-sion/pull/11"
+    },
+    {
+      "base_ref_oid" : "b948b72314b9e96fcc5d3c7c00ae247a411c7651",
+      "commit_count" : 1,
+      "database_id" : 139937390,
+      "head_ref_oid" : "fa04412f8512aa2ae222c6d5a7fa10b32cc2c780",
+      "id" : "dankogai/swift-sion#13",
+      "inclusion" : {
+        "prs_available_in_repo" : 9,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "07e3312075a35f2befff034514ecba4ac6fd18e5",
+      "merge_parents" : [
+        "b948b72314b9e96fcc5d3c7c00ae247a411c7651",
+        "fa04412f8512aa2ae222c6d5a7fa10b32cc2c780"
+      ],
+      "merged_day" : "2026-08-01",
+      "number" : 13,
+      "url" : "https://github.com/dankogai/swift-sion/pull/13"
+    },
+    {
+      "base_ref_oid" : "af52c371fbbfb5af623b3011c1ff60e9bb30c063",
+      "commit_count" : 4,
+      "database_id" : 834790149,
+      "head_ref_oid" : "20926a3162417eceefe463719355bc98f788f9e8",
+      "id" : "drewmccormack/Forked#20",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "437b702263009c51cd2ae7003fedc6495137b9fc",
+      "merge_parents" : [
+        "af52c371fbbfb5af623b3011c1ff60e9bb30c063",
+        "20926a3162417eceefe463719355bc98f788f9e8"
+      ],
+      "merged_day" : "2025-01-10",
+      "number" : 20,
+      "url" : "https://github.com/drewmccormack/Forked/pull/20"
+    },
+    {
+      "base_ref_oid" : "ecb8cb5a0863bb14564ca638e36133a13ac5681c",
+      "commit_count" : 7,
+      "database_id" : 834790149,
+      "head_ref_oid" : "822df8693ce305545cb7d87ccbba8cb87f9f70e4",
+      "id" : "drewmccormack/Forked#21",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a011d3424f2dd9d8814183fbde5df0eee8609d64",
+      "merge_parents" : [
+        "243c078578ad42541c2dbcdcae2bc315f3a9e133",
+        "822df8693ce305545cb7d87ccbba8cb87f9f70e4"
+      ],
+      "merged_day" : "2025-01-10",
+      "number" : 21,
+      "url" : "https://github.com/drewmccormack/Forked/pull/21"
+    },
+    {
+      "base_ref_oid" : "cff485d59d71b35307db7015190c2b6c7b7fe4a4",
+      "commit_count" : 1,
+      "database_id" : 834790149,
+      "head_ref_oid" : "59b1615ad5dd21790b94e5d2c5421511f34b9f87",
+      "id" : "drewmccormack/Forked#27",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "c94bb0706ab15127f00778858afefd7b9e0e0b91",
+      "merge_parents" : [
+        "cff485d59d71b35307db7015190c2b6c7b7fe4a4",
+        "59b1615ad5dd21790b94e5d2c5421511f34b9f87"
+      ],
+      "merged_day" : "2025-07-20",
+      "number" : 27,
+      "url" : "https://github.com/drewmccormack/Forked/pull/27"
+    },
+    {
+      "base_ref_oid" : "62fb88c41e8c12487f58b8f03148daa4920f4d59",
+      "commit_count" : 1,
+      "database_id" : 1244019917,
+      "head_ref_oid" : "8cb51b5b9850dae4fe11f5b80cd9460d0c56d8c1",
+      "id" : "dsward2/LiveAudioServer#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "acce5a5364be6e18bd9773c2e641c4be5aa5c8a7",
+      "merge_parents" : [
+        "62fb88c41e8c12487f58b8f03148daa4920f4d59",
+        "8cb51b5b9850dae4fe11f5b80cd9460d0c56d8c1"
+      ],
+      "merged_day" : "2026-06-29",
+      "number" : 2,
+      "url" : "https://github.com/dsward2/LiveAudioServer/pull/2"
+    },
+    {
+      "base_ref_oid" : "1c9f4715e422b94371371ed3e1670ec1bf95e54f",
+      "commit_count" : 1,
+      "database_id" : 1244019917,
+      "head_ref_oid" : "dc47de849a807daf28bdbfc6c8bade80ff93006f",
+      "id" : "dsward2/LiveAudioServer#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "84a3aecd547b9ba030ae469db50985116c5ddbc0",
+      "merge_parents" : [
+        "1c9f4715e422b94371371ed3e1670ec1bf95e54f",
+        "dc47de849a807daf28bdbfc6c8bade80ff93006f"
+      ],
+      "merged_day" : "2026-09-23",
+      "number" : 4,
+      "url" : "https://github.com/dsward2/LiveAudioServer/pull/4"
+    },
+    {
+      "base_ref_oid" : "84a3aecd547b9ba030ae469db50985116c5ddbc0",
+      "commit_count" : 1,
+      "database_id" : 1244019917,
+      "head_ref_oid" : "289f2545a6ac081bd4e3eca96c0cb8ea6b02310a",
+      "id" : "dsward2/LiveAudioServer#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "3e2a77f74c24b6ee88848abe99679c06faa8ab41",
+      "merge_parents" : [
+        "84a3aecd547b9ba030ae469db50985116c5ddbc0",
+        "289f2545a6ac081bd4e3eca96c0cb8ea6b02310a"
+      ],
+      "merged_day" : "2026-10-03",
+      "number" : 5,
+      "url" : "https://github.com/dsward2/LiveAudioServer/pull/5"
+    },
+    {
+      "base_ref_oid" : "a7523f7678b8a6b5b8edccb05330f32317413979",
+      "commit_count" : 2,
+      "database_id" : 850275356,
+      "head_ref_oid" : "301d533c43226d394ed5facfe0265ced6d8a3a28",
+      "id" : "elegantchaos/ChaosTesting#1",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "acf62226583bf35d94537730087a25f95ca8d296",
+      "merge_parents" : [
+        "a7523f7678b8a6b5b8edccb05330f32317413979",
+        "301d533c43226d394ed5facfe0265ced6d8a3a28"
+      ],
+      "merged_day" : "2026-10-15",
+      "number" : 1,
+      "url" : "https://github.com/elegantchaos/ChaosTesting/pull/1"
+    },
+    {
+      "base_ref_oid" : "37ff0e4d9ac8593f30a0d1cb7fe895d0cf3808da",
+      "commit_count" : 1,
+      "database_id" : 291059995,
+      "head_ref_oid" : "508b2975432aa3a97eaa4e7dfc4ba17545e2932c",
+      "id" : "fumito-ito/SwiftyRemoteConfig#90",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6ca01fd9e6aff725922019a60f35a52ebcb2a4a4",
+      "merge_parents" : [
+        "37ff0e4d9ac8593f30a0d1cb7fe895d0cf3808da",
+        "508b2975432aa3a97eaa4e7dfc4ba17545e2932c"
+      ],
+      "merged_day" : "2025-05-26",
+      "number" : 90,
+      "url" : "https://github.com/fumito-ito/SwiftyRemoteConfig/pull/90"
+    },
+    {
+      "base_ref_oid" : "c0e382461572d447c3cbfa678e7db6f8012e0b6d",
+      "commit_count" : 3,
+      "database_id" : 291059995,
+      "head_ref_oid" : "fac1b1b4271887b21ae86f19078db729fbbd9a03",
+      "id" : "fumito-ito/SwiftyRemoteConfig#96",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "22b572f096026af743dad2b03f5f4489cb1775c0",
+      "merge_parents" : [
+        "c0e382461572d447c3cbfa678e7db6f8012e0b6d",
+        "fac1b1b4271887b21ae86f19078db729fbbd9a03"
+      ],
+      "merged_day" : "2025-08-18",
+      "number" : 96,
+      "url" : "https://github.com/fumito-ito/SwiftyRemoteConfig/pull/96"
+    },
+    {
+      "base_ref_oid" : "07cbb89dbdec62ece64c44f0668c8675b2cc76b5",
+      "commit_count" : 2,
+      "database_id" : 1285699771,
+      "head_ref_oid" : "5707b291df114a3be72b325e39f6f46946538ee7",
+      "id" : "gaelic-ghost/MaxVol#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "2cbbaaf1a52899cb3f9b28691e162122644e19a8",
+      "merge_parents" : [
+        "07cbb89dbdec62ece64c44f0668c8675b2cc76b5",
+        "5707b291df114a3be72b325e39f6f46946538ee7"
+      ],
+      "merged_day" : "2026-07-01",
+      "number" : 2,
+      "url" : "https://github.com/gaelic-ghost/MaxVol/pull/2"
+    },
+    {
+      "base_ref_oid" : "2cbbaaf1a52899cb3f9b28691e162122644e19a8",
+      "commit_count" : 1,
+      "database_id" : 1285699771,
+      "head_ref_oid" : "f0b8fc689965d19a6a3f52f19f3e63400b5c5afc",
+      "id" : "gaelic-ghost/MaxVol#3",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "11c928884550fd8dc1280ee71953b4af2ff62ed2",
+      "merge_parents" : [
+        "2cbbaaf1a52899cb3f9b28691e162122644e19a8",
+        "f0b8fc689965d19a6a3f52f19f3e63400b5c5afc"
+      ],
+      "merged_day" : "2026-07-01",
+      "number" : 3,
+      "url" : "https://github.com/gaelic-ghost/MaxVol/pull/3"
+    },
+    {
+      "base_ref_oid" : "11c928884550fd8dc1280ee71953b4af2ff62ed2",
+      "commit_count" : 1,
+      "database_id" : 1285699771,
+      "head_ref_oid" : "0530a09197b5efbb78b935b79bba8e2c411f2902",
+      "id" : "gaelic-ghost/MaxVol#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "d3cbc2e5cb14983260c28a6fe95312797b2815f1",
+      "merge_parents" : [
+        "11c928884550fd8dc1280ee71953b4af2ff62ed2",
+        "0530a09197b5efbb78b935b79bba8e2c411f2902"
+      ],
+      "merged_day" : "2026-07-01",
+      "number" : 4,
+      "url" : "https://github.com/gaelic-ghost/MaxVol/pull/4"
+    },
+    {
+      "base_ref_oid" : "7b69091fad48be3cda1cd6e35ec1fead6671564a",
+      "commit_count" : 2,
+      "database_id" : 113040876,
+      "head_ref_oid" : "395fef6e50e45cb55b9ea7686cc48c0991002ba2",
+      "id" : "holzschu/lua_ios#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0a3d0c3adc86cd017887374674b3c55e0a0e1fe9",
+      "merge_parents" : [
+        "7b69091fad48be3cda1cd6e35ec1fead6671564a",
+        "395fef6e50e45cb55b9ea7686cc48c0991002ba2"
+      ],
+      "merged_day" : "2026-11-02",
+      "number" : 4,
+      "url" : "https://github.com/holzschu/lua_ios/pull/4"
+    },
+    {
+      "base_ref_oid" : "999fda1e52173f949a135ecb55aa46a36843a68b",
+      "commit_count" : 4,
+      "database_id" : 346719954,
+      "head_ref_oid" : "204b0c2dc4bef372efc6587a3d72558a714c21ac",
+      "id" : "hummingbird-project/swift-mustache#74",
+      "inclusion" : {
+        "prs_available_in_repo" : 8,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "2e2a84698dd8a5fff2fe28857f0f95bb03d21d64",
+      "merge_parents" : [
+        "999fda1e52173f949a135ecb55aa46a36843a68b"
+      ],
+      "merged_day" : "2025-10-22",
+      "number" : 74,
+      "url" : "https://github.com/hummingbird-project/swift-mustache/pull/74"
+    },
+    {
+      "base_ref_oid" : "d989b53f6d39ab4c881fef945ac3963936cf6977",
+      "commit_count" : 3,
+      "database_id" : 346719954,
+      "head_ref_oid" : "e2ef6efbbe86312dedb52b5959c5fc370f917866",
+      "id" : "hummingbird-project/swift-mustache#85",
+      "inclusion" : {
+        "prs_available_in_repo" : 8,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0b91b3127baee1d97c45a7390a49779256b4295d",
+      "merge_parents" : [
+        "d989b53f6d39ab4c881fef945ac3963936cf6977"
+      ],
+      "merged_day" : "2026-06-25",
+      "number" : 85,
+      "url" : "https://github.com/hummingbird-project/swift-mustache/pull/85"
+    },
+    {
+      "base_ref_oid" : "27c2deec56327ecfcbe90d76201d7e8b53d3d80a",
+      "commit_count" : 3,
+      "database_id" : 346719954,
+      "head_ref_oid" : "2fd6200b0a9d119de3f517d970836780c932c050",
+      "id" : "hummingbird-project/swift-mustache#100",
+      "inclusion" : {
+        "prs_available_in_repo" : 8,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "cf4053ee28e6a60cdf9317a6486c5ef5a0c01c1c",
+      "merge_parents" : [
+        "27c2deec56327ecfcbe90d76201d7e8b53d3d80a"
+      ],
+      "merged_day" : "2026-10-10",
+      "number" : 100,
+      "url" : "https://github.com/hummingbird-project/swift-mustache/pull/100"
+    },
+    {
+      "base_ref_oid" : "4e86ccef6e9c8585ebad120bfd84e95b2f5ad93d",
+      "commit_count" : 1,
+      "database_id" : 639005824,
+      "head_ref_oid" : "6a0d459cf1dc9c000eda2bfae746dfc7208b1974",
+      "id" : "hummingbird-project/swift-openapi-hummingbird#23",
+      "inclusion" : {
+        "prs_available_in_repo" : 4,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "be7c08ef3800e391edca4c67e326f6be2adffbe7",
+      "merge_parents" : [
+        "4e86ccef6e9c8585ebad120bfd84e95b2f5ad93d"
+      ],
+      "merged_day" : "2024-12-05",
+      "number" : 23,
+      "url" : "https://github.com/hummingbird-project/swift-openapi-hummingbird/pull/23"
+    },
+    {
+      "base_ref_oid" : "be7c08ef3800e391edca4c67e326f6be2adffbe7",
+      "commit_count" : 1,
+      "database_id" : 639005824,
+      "head_ref_oid" : "07e50c237a9f8394ddca4e7842f3b76836e3e0bf",
+      "id" : "hummingbird-project/swift-openapi-hummingbird#24",
+      "inclusion" : {
+        "prs_available_in_repo" : 4,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "b248241b7edbff1dd836257557b66857d7f45f6a",
+      "merge_parents" : [
+        "be7c08ef3800e391edca4c67e326f6be2adffbe7"
+      ],
+      "merged_day" : "2024-12-18",
+      "number" : 24,
+      "url" : "https://github.com/hummingbird-project/swift-openapi-hummingbird/pull/24"
+    },
+    {
+      "base_ref_oid" : "c464db1afe2c886083fd60e38f281150ac7e73e5",
+      "commit_count" : 4,
+      "database_id" : 639005824,
+      "head_ref_oid" : "f3a1626cf830d13c9ea2cf8a8f424522d4cc21f6",
+      "id" : "hummingbird-project/swift-openapi-hummingbird#27",
+      "inclusion" : {
+        "prs_available_in_repo" : 4,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "3a7da5097f1e610c5984e422fd2ec5a26f325c02",
+      "merge_parents" : [
+        "c464db1afe2c886083fd60e38f281150ac7e73e5"
+      ],
+      "merged_day" : "2026-09-26",
+      "number" : 27,
+      "url" : "https://github.com/hummingbird-project/swift-openapi-hummingbird/pull/27"
+    },
+    {
+      "base_ref_oid" : "a8db615a5b702714fcb107af425814ea597693e7",
+      "commit_count" : 1,
+      "database_id" : 495014879,
+      "head_ref_oid" : "242e2ae7c53397c441583da9fdaae3d777221460",
+      "id" : "ikhvorost/M3U8Decoder#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "ae51e42bf5a4067eb8e9971c35eb21b71b8f4545",
+      "merge_parents" : [
+        "a8db615a5b702714fcb107af425814ea597693e7",
+        "242e2ae7c53397c441583da9fdaae3d777221460"
+      ],
+      "merged_day" : "2025-03-25",
+      "number" : 5,
+      "url" : "https://github.com/ikhvorost/M3U8Decoder/pull/5"
+    },
+    {
+      "base_ref_oid" : "ad7a7852166eac30bb829f18f2cadb8454f74b61",
+      "commit_count" : 1,
+      "database_id" : 586945038,
+      "head_ref_oid" : "d3b949a9afb15112bcaf5ae5381a819dc6c57474",
+      "id" : "jaroshevskii/100-days-of-swiftui#3",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "1d2e3bf21408adf79c4344217e8f21b9cca9a26a",
+      "merge_parents" : [
+        "ad7a7852166eac30bb829f18f2cadb8454f74b61",
+        "d3b949a9afb15112bcaf5ae5381a819dc6c57474"
+      ],
+      "merged_day" : "2025-07-28",
+      "number" : 3,
+      "url" : "https://github.com/jaroshevskii/100-days-of-swiftui/pull/3"
+    },
+    {
+      "base_ref_oid" : "ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7",
+      "commit_count" : 1,
+      "database_id" : 352009681,
+      "head_ref_oid" : "a92ecf76a744e0046252c339dadd0685f7b21a93",
+      "id" : "jollyjinx/SFSymbolEnum#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "44e5e8508c82d320788bd3cb49da9c8286b94850",
+      "merge_parents" : [
+        "5ddf967dc3fd012d9f28ea4e2166326c8f45eb6d",
+        "a92ecf76a744e0046252c339dadd0685f7b21a93"
+      ],
+      "merged_day" : "2025-10-24",
+      "number" : 4,
+      "url" : "https://github.com/jollyjinx/SFSymbolEnum/pull/4"
+    },
+    {
+      "base_ref_oid" : "ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7",
+      "commit_count" : 1,
+      "database_id" : 352009681,
+      "head_ref_oid" : "7ad3bb3df1dca3df2426b1e6e197ed802c2e71c4",
+      "id" : "jollyjinx/SFSymbolEnum#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "5ddf967dc3fd012d9f28ea4e2166326c8f45eb6d",
+      "merge_parents" : [
+        "ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7",
+        "7ad3bb3df1dca3df2426b1e6e197ed802c2e71c4"
+      ],
+      "merged_day" : "2025-10-24",
+      "number" : 5,
+      "url" : "https://github.com/jollyjinx/SFSymbolEnum/pull/5"
+    },
+    {
+      "base_ref_oid" : "f7c26ac985c2bcf8e177dd6b75332e76055ea49d",
+      "commit_count" : 67,
+      "database_id" : 606174454,
+      "head_ref_oid" : "8a5993b36f707b65aed26a5b34617b147c8efa34",
+      "id" : "jrsaruo/MediaViewer#123",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "ef88c7eaa8f42ad44e48e74c8800a3b2e8bf8072",
+      "merge_parents" : [
+        "f7c26ac985c2bcf8e177dd6b75332e76055ea49d",
+        "8a5993b36f707b65aed26a5b34617b147c8efa34"
+      ],
+      "merged_day" : "2026-05-03",
+      "number" : 123,
+      "url" : "https://github.com/jrsaruo/MediaViewer/pull/123"
+    },
+    {
+      "base_ref_oid" : "5dac8e4b97929a26be2c201975f8a6af2a164b7c",
+      "commit_count" : 2,
+      "database_id" : 460095046,
+      "head_ref_oid" : "ff8f2a56e359daf165100c8c105ed1a3a2d94893",
+      "id" : "krzyzanowskim/STTextView#77",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0e248c088452cdccbd577a8d2905110297c3f679",
+      "merge_parents" : [
+        "5dac8e4b97929a26be2c201975f8a6af2a164b7c"
+      ],
+      "merged_day" : "2025-01-04",
+      "number" : 77,
+      "url" : "https://github.com/krzyzanowskim/STTextView/pull/77"
+    },
+    {
+      "base_ref_oid" : "041b1716756b4416aaaafa1022db4cefc9c42ccc",
+      "commit_count" : 1,
+      "database_id" : 460095046,
+      "head_ref_oid" : "c948c61d9b7c6fa72c5c6fe4a733da2046ae372a",
+      "id" : "krzyzanowskim/STTextView#107",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "d08a18f51cd57022cc6d69281bd92a0e7f01b5ed",
+      "merge_parents" : [
+        "041b1716756b4416aaaafa1022db4cefc9c42ccc"
+      ],
+      "merged_day" : "2026-03-20",
+      "number" : 107,
+      "url" : "https://github.com/krzyzanowskim/STTextView/pull/107"
+    },
+    {
+      "base_ref_oid" : "0ca8960392e3f0b6049dafaa1b436e0a6cca968c",
+      "commit_count" : 1,
+      "database_id" : 460095046,
+      "head_ref_oid" : "9eedf0d9e1499f8d8aa455b84cb2001f44047398",
+      "id" : "krzyzanowskim/STTextView#113",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "607c1fd44d5caba5081687def23768ec2e940221",
+      "merge_parents" : [
+        "0ca8960392e3f0b6049dafaa1b436e0a6cca968c"
+      ],
+      "merged_day" : "2026-07-18",
+      "number" : 113,
+      "url" : "https://github.com/krzyzanowskim/STTextView/pull/113"
+    },
+    {
+      "base_ref_oid" : "6bd0693fe4aec881d596a899ed2070b77d78206b",
+      "commit_count" : 12,
+      "database_id" : 761395799,
+      "head_ref_oid" : "425ddb08c15b02935890cc7ce21c3125d19d04c8",
+      "id" : "kudit/Device#11",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "387404b10f25acaf1e8ac3afa4f3b9acfdd1e4c7",
+      "merge_parents" : [
+        "6bd0693fe4aec881d596a899ed2070b77d78206b",
+        "425ddb08c15b02935890cc7ce21c3125d19d04c8"
+      ],
+      "merged_day" : "2026-10-03",
+      "number" : 11,
+      "url" : "https://github.com/kudit/Device/pull/11"
+    },
+    {
+      "base_ref_oid" : "6bd0693fe4aec881d596a899ed2070b77d78206b",
+      "commit_count" : 5,
+      "database_id" : 761395799,
+      "head_ref_oid" : "7347965f38918e57656e7acb0a04dba508fa9f8f",
+      "id" : "kudit/Device#12",
+      "inclusion" : {
+        "prs_available_in_repo" : 2,
+        "prs_drawn_in_repo" : 2,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "8175e85745475ce998a0ad4003d392c5a9002b13",
+      "merge_parents" : [
+        "6bd0693fe4aec881d596a899ed2070b77d78206b"
+      ],
+      "merged_day" : "2026-10-03",
+      "number" : 12,
+      "url" : "https://github.com/kudit/Device/pull/12"
+    },
+    {
+      "base_ref_oid" : "2c23383d0171081504758af4eaf9f626b5097d1e",
+      "commit_count" : 1,
+      "database_id" : 230681311,
+      "head_ref_oid" : "6863656cd10d5329f9bf9343551d64786d6eaea9",
+      "id" : "mattpolzin/VaporOpenAPI#22",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "026e8b6f5a7703ee85f64da33301bd3cdb7d03af",
+      "merge_parents" : [
+        "2c23383d0171081504758af4eaf9f626b5097d1e",
+        "6863656cd10d5329f9bf9343551d64786d6eaea9"
+      ],
+      "merged_day" : "2025-03-25",
+      "number" : 22,
+      "url" : "https://github.com/mattpolzin/VaporOpenAPI/pull/22"
+    },
+    {
+      "base_ref_oid" : "026e8b6f5a7703ee85f64da33301bd3cdb7d03af",
+      "commit_count" : 1,
+      "database_id" : 230681311,
+      "head_ref_oid" : "d86529789215c3bfc1eb1f896efbe66713f1c68d",
+      "id" : "mattpolzin/VaporOpenAPI#23",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "7535ecbab7f13ccd581621acee70b36e09101ad2",
+      "merge_parents" : [
+        "026e8b6f5a7703ee85f64da33301bd3cdb7d03af",
+        "d86529789215c3bfc1eb1f896efbe66713f1c68d"
+      ],
+      "merged_day" : "2025-09-15",
+      "number" : 23,
+      "url" : "https://github.com/mattpolzin/VaporOpenAPI/pull/23"
+    },
+    {
+      "base_ref_oid" : "7535ecbab7f13ccd581621acee70b36e09101ad2",
+      "commit_count" : 3,
+      "database_id" : 230681311,
+      "head_ref_oid" : "4f80a89df81152e01396d3806be8ec160dcde7ac",
+      "id" : "mattpolzin/VaporOpenAPI#25",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "5278a9a95a3834f54580322bb19bbecc80b35574",
+      "merge_parents" : [
+        "7535ecbab7f13ccd581621acee70b36e09101ad2",
+        "4f80a89df81152e01396d3806be8ec160dcde7ac"
+      ],
+      "merged_day" : "2026-02-20",
+      "number" : 25,
+      "url" : "https://github.com/mattpolzin/VaporOpenAPI/pull/25"
+    },
+    {
+      "base_ref_oid" : "3a9e01d3fb772a62076627035a3380123cf8c2f8",
+      "commit_count" : 2,
+      "database_id" : 392015365,
+      "head_ref_oid" : "4d5a0ebb84b3774f6f6f2fa213d7cd5236304037",
+      "id" : "medallia/digital-ios-sdk#20",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6c55de8fecbd2da451727e1a6e51a368fdd4c067",
+      "merge_parents" : [
+        "3a9e01d3fb772a62076627035a3380123cf8c2f8",
+        "4d5a0ebb84b3774f6f6f2fa213d7cd5236304037"
+      ],
+      "merged_day" : "2026-02-11",
+      "number" : 20,
+      "url" : "https://github.com/medallia/digital-ios-sdk/pull/20"
+    },
+    {
+      "base_ref_oid" : "976909b92ec929b53cd60d55ad57b029f54aa851",
+      "commit_count" : 9,
+      "database_id" : 681296564,
+      "head_ref_oid" : "d4a0999c373694b3d01befd6d88a5501581d1d38",
+      "id" : "meech-ward/AsyncCoreBluetooth#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "d4a0999c373694b3d01befd6d88a5501581d1d38",
+      "merge_parents" : [
+        "fd063ff4f6d1125600c459701d4c6deecdeacb25"
+      ],
+      "merged_day" : "2025-03-07",
+      "number" : 2,
+      "url" : "https://github.com/meech-ward/AsyncCoreBluetooth/pull/2"
+    },
+    {
+      "base_ref_oid" : "49330ef67177dba5c9e1a3efdd0df93d83f12ee7",
+      "commit_count" : 3,
+      "database_id" : 88290341,
+      "head_ref_oid" : "724765bce6b12e7f706e60394c30a7b68d5b0494",
+      "id" : "mischa-hildebrand/AlignedCollectionViewFlowLayout#37",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "236094ac389234d528cc782c140bcb20724b86bf",
+      "merge_parents" : [
+        "49330ef67177dba5c9e1a3efdd0df93d83f12ee7",
+        "724765bce6b12e7f706e60394c30a7b68d5b0494"
+      ],
+      "merged_day" : "2025-03-14",
+      "number" : 37,
+      "url" : "https://github.com/mischa-hildebrand/AlignedCollectionViewFlowLayout/pull/37"
+    },
+    {
+      "base_ref_oid" : "31542c11f3a8f6dfa0483e5b37f916dccd13e7dd",
+      "commit_count" : 2,
+      "database_id" : 788068410,
+      "head_ref_oid" : "1f0df29ee7b2408a69db07570a64da8372516b81",
+      "id" : "navanchauhan/swift-chess-neo#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "4707ca7065f23ad2dbd94da30bd496a7c2e3e24d",
+      "merge_parents" : [
+        "31542c11f3a8f6dfa0483e5b37f916dccd13e7dd",
+        "1f0df29ee7b2408a69db07570a64da8372516b81"
+      ],
+      "merged_day" : "2025-09-15",
+      "number" : 2,
+      "url" : "https://github.com/navanchauhan/swift-chess-neo/pull/2"
+    },
+    {
+      "base_ref_oid" : "4707ca7065f23ad2dbd94da30bd496a7c2e3e24d",
+      "commit_count" : 3,
+      "database_id" : 788068410,
+      "head_ref_oid" : "fcdd59d093d999266ecc1796474fa18cfa144675",
+      "id" : "navanchauhan/swift-chess-neo#7",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "9fb34b51c7c1d2c835fe138f02f721ba6228763d",
+      "merge_parents" : [
+        "4707ca7065f23ad2dbd94da30bd496a7c2e3e24d",
+        "fcdd59d093d999266ecc1796474fa18cfa144675"
+      ],
+      "merged_day" : "2025-09-16",
+      "number" : 7,
+      "url" : "https://github.com/navanchauhan/swift-chess-neo/pull/7"
+    },
+    {
+      "base_ref_oid" : "9fb34b51c7c1d2c835fe138f02f721ba6228763d",
+      "commit_count" : 2,
+      "database_id" : 788068410,
+      "head_ref_oid" : "64d6a7560e9996df2d6f8a86eb3705e45ce243b7",
+      "id" : "navanchauhan/swift-chess-neo#8",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "1a2031788da75026c1bb25fccffa38ab6ec8bdf5",
+      "merge_parents" : [
+        "9fb34b51c7c1d2c835fe138f02f721ba6228763d",
+        "64d6a7560e9996df2d6f8a86eb3705e45ce243b7"
+      ],
+      "merged_day" : "2025-09-16",
+      "number" : 8,
+      "url" : "https://github.com/navanchauhan/swift-chess-neo/pull/8"
+    },
+    {
+      "base_ref_oid" : "de6a6d98dc0278c11742d6a75234ffcfc738e3c4",
+      "commit_count" : 1,
+      "database_id" : 525730317,
+      "head_ref_oid" : "f6b0a6c8022a61e365d0ad75e017f91edd430498",
+      "id" : "nordicsemi/IOS-BLE-Library#25",
+      "inclusion" : {
+        "prs_available_in_repo" : 38,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "4ee377e11de5c875b663a4d754562b5ad7f93640",
+      "merge_parents" : [
+        "de6a6d98dc0278c11742d6a75234ffcfc738e3c4",
+        "f6b0a6c8022a61e365d0ad75e017f91edd430498"
+      ],
+      "merged_day" : "2025-01-30",
+      "number" : 25,
+      "url" : "https://github.com/nordicsemi/IOS-BLE-Library/pull/25"
+    },
+    {
+      "base_ref_oid" : "bf172c69c0d2488072808cf18314ada21d7864e9",
+      "commit_count" : 1,
+      "database_id" : 525730317,
+      "head_ref_oid" : "fbc9c5d7a9e6075daca04603f008faa3c49b6305",
+      "id" : "nordicsemi/IOS-BLE-Library#37",
+      "inclusion" : {
+        "prs_available_in_repo" : 38,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "c583f143aa0dfb4c017eff8f1531a3b1373b1056",
+      "merge_parents" : [
+        "bf172c69c0d2488072808cf18314ada21d7864e9",
+        "fbc9c5d7a9e6075daca04603f008faa3c49b6305"
+      ],
+      "merged_day" : "2025-09-19",
+      "number" : 37,
+      "url" : "https://github.com/nordicsemi/IOS-BLE-Library/pull/37"
+    },
+    {
+      "base_ref_oid" : "4cb52e9d3287cef368abf7aa5d76c0a80270649a",
+      "commit_count" : 1,
+      "database_id" : 525730317,
+      "head_ref_oid" : "bfe9811667208bacc6e2d5337d39a01622bc9931",
+      "id" : "nordicsemi/IOS-BLE-Library#40",
+      "inclusion" : {
+        "prs_available_in_repo" : 38,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "790ec02fc5735b57b3e7e9d5c8ba0053eb9049fa",
+      "merge_parents" : [
+        "4cb52e9d3287cef368abf7aa5d76c0a80270649a",
+        "bfe9811667208bacc6e2d5337d39a01622bc9931"
+      ],
+      "merged_day" : "2025-09-19",
+      "number" : 40,
+      "url" : "https://github.com/nordicsemi/IOS-BLE-Library/pull/40"
+    },
+    {
+      "base_ref_oid" : "a459886a0164bd0e7205f30518624c9bbbd6298f",
+      "commit_count" : 1,
+      "database_id" : 1424540342,
+      "head_ref_oid" : "b2230b55d47ede49f377db5b065c90db9d31f92a",
+      "id" : "openflocon/FloconSwift#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 45,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a1f97103e2b169f33337e82c1f2071acaaee7a13",
+      "merge_parents" : [
+        "a459886a0164bd0e7205f30518624c9bbbd6298f",
+        "b2230b55d47ede49f377db5b065c90db9d31f92a"
+      ],
+      "merged_day" : "2026-10-19",
+      "number" : 2,
+      "url" : "https://github.com/openflocon/FloconSwift/pull/2"
+    },
+    {
+      "base_ref_oid" : "82f460ff8d2055ed3c7e578edeb40e9812e71ae7",
+      "commit_count" : 7,
+      "database_id" : 1424540342,
+      "head_ref_oid" : "eca1b2bb9d35375c456d43f82507eeea50185275",
+      "id" : "openflocon/FloconSwift#7",
+      "inclusion" : {
+        "prs_available_in_repo" : 45,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "12f7d494359c7f0ffedfbd3366af0fa66599fa1c",
+      "merge_parents" : [
+        "82f460ff8d2055ed3c7e578edeb40e9812e71ae7",
+        "eca1b2bb9d35375c456d43f82507eeea50185275"
+      ],
+      "merged_day" : "2026-10-27",
+      "number" : 7,
+      "url" : "https://github.com/openflocon/FloconSwift/pull/7"
+    },
+    {
+      "base_ref_oid" : "d6920954371baa04bbb3c266e47122010f484d8e",
+      "commit_count" : 3,
+      "database_id" : 1424540342,
+      "head_ref_oid" : "0194be067403c3001901ead66c953f7f1f57e0c8",
+      "id" : "openflocon/FloconSwift#30",
+      "inclusion" : {
+        "prs_available_in_repo" : 45,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "bb7922da3d91f39c9d0557f731491ecd47edd684",
+      "merge_parents" : [
+        "d6920954371baa04bbb3c266e47122010f484d8e",
+        "0194be067403c3001901ead66c953f7f1f57e0c8"
+      ],
+      "merged_day" : "2026-11-05",
+      "number" : 30,
+      "url" : "https://github.com/openflocon/FloconSwift/pull/30"
+    },
+    {
+      "base_ref_oid" : "765206b5d806fc2a46f45e413ed71d4c4d94b95a",
+      "commit_count" : 2,
+      "database_id" : 159734764,
+      "head_ref_oid" : "c904db816faff895976ca6c708acf2ec3ae69239",
+      "id" : "optimizely/swift-sdk#604",
+      "inclusion" : {
+        "prs_available_in_repo" : 72,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6fd56c31b5da337482db9d3928d25649b0ad5f2a",
+      "merge_parents" : [
+        "765206b5d806fc2a46f45e413ed71d4c4d94b95a"
+      ],
+      "merged_day" : "2025-07-15",
+      "number" : 604,
+      "url" : "https://github.com/optimizely/swift-sdk/pull/604"
+    },
+    {
+      "base_ref_oid" : "7babd8c2739659308b9f6a3a99c818b3dad826dc",
+      "commit_count" : 3,
+      "database_id" : 159734764,
+      "head_ref_oid" : "eced04320055161f75e58f95014fb19391504d6b",
+      "id" : "optimizely/swift-sdk#649",
+      "inclusion" : {
+        "prs_available_in_repo" : 72,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "ec1bb379774e43cf5acfd6e9dca351d7f43841ce",
+      "merge_parents" : [
+        "7babd8c2739659308b9f6a3a99c818b3dad826dc"
+      ],
+      "merged_day" : "2026-07-07",
+      "number" : 649,
+      "url" : "https://github.com/optimizely/swift-sdk/pull/649"
+    },
+    {
+      "base_ref_oid" : "d46026f0ad9f98169eac94e92b34fce31312f384",
+      "commit_count" : 4,
+      "database_id" : 159734764,
+      "head_ref_oid" : "a87cc080a193d3feae0df1a8e6044b08f8dbd098",
+      "id" : "optimizely/swift-sdk#669",
+      "inclusion" : {
+        "prs_available_in_repo" : 72,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "710375451b7276086b22558dd292683a3789be22",
+      "merge_parents" : [
+        "d46026f0ad9f98169eac94e92b34fce31312f384"
+      ],
+      "merged_day" : "2026-10-28",
+      "number" : 669,
+      "url" : "https://github.com/optimizely/swift-sdk/pull/669"
+    },
+    {
+      "base_ref_oid" : "54c2460d3a5c90a44fda77dd9a5f46e214b03231",
+      "commit_count" : 42,
+      "database_id" : 1428965633,
+      "head_ref_oid" : "0e9010e404c5d811951310de2532f4b33b0b4143",
+      "id" : "petrvmakarov/swift-toast#1",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "d36daf46ca2a229d0b75a2fcfb36c3ed81f96ff5",
+      "merge_parents" : [
+        "54c2460d3a5c90a44fda77dd9a5f46e214b03231"
+      ],
+      "merged_day" : "2026-10-28",
+      "number" : 1,
+      "url" : "https://github.com/petrvmakarov/swift-toast/pull/1"
+    },
+    {
+      "base_ref_oid" : "5dd792e9cce8f552598ed22208032f935ed25393",
+      "commit_count" : 3,
+      "database_id" : 1428965633,
+      "head_ref_oid" : "7f9a4cd3e2183915b03974ea482213a8d393faf6",
+      "id" : "petrvmakarov/swift-toast#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "5456b2e2bb58696445685ed58e7d9a0c974f9567",
+      "merge_parents" : [
+        "5dd792e9cce8f552598ed22208032f935ed25393"
+      ],
+      "merged_day" : "2026-10-29",
+      "number" : 4,
+      "url" : "https://github.com/petrvmakarov/swift-toast/pull/4"
+    },
+    {
+      "base_ref_oid" : "5456b2e2bb58696445685ed58e7d9a0c974f9567",
+      "commit_count" : 6,
+      "database_id" : 1428965633,
+      "head_ref_oid" : "5b407d6b71f8dff14781ea8ccb9c12be7ace6c27",
+      "id" : "petrvmakarov/swift-toast#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "edfec0c23789b612f7c9adfa581dbf119e2451fa",
+      "merge_parents" : [
+        "5456b2e2bb58696445685ed58e7d9a0c974f9567"
+      ],
+      "merged_day" : "2026-10-29",
+      "number" : 5,
+      "url" : "https://github.com/petrvmakarov/swift-toast/pull/5"
+    },
+    {
+      "base_ref_oid" : "c3d6d39a3b74888fa690988dc5aa72252dd2dcc8",
+      "commit_count" : 4,
+      "database_id" : 96349829,
+      "head_ref_oid" : "029d8442a206c111c6689c6570364efe19e87532",
+      "id" : "prebid/prebid-mobile-ios#1155",
+      "inclusion" : {
+        "prs_available_in_repo" : 228,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a5a2d39005bb16b7aa254c5727d506aa68873d84",
+      "merge_parents" : [
+        "c3d6d39a3b74888fa690988dc5aa72252dd2dcc8"
+      ],
+      "merged_day" : "2025-06-03",
+      "number" : 1155,
+      "url" : "https://github.com/prebid/prebid-mobile-ios/pull/1155"
+    },
+    {
+      "base_ref_oid" : "0152ed614c822814cc6a91249c62f4356c01a354",
+      "commit_count" : 2,
+      "database_id" : 96349829,
+      "head_ref_oid" : "0cbd6e079c69305ccf9083b7420725bb4cb52f61",
+      "id" : "prebid/prebid-mobile-ios#1173",
+      "inclusion" : {
+        "prs_available_in_repo" : 228,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "38be24fed85547289d3a61b4066a1afa43e1bf51",
+      "merge_parents" : [
+        "0152ed614c822814cc6a91249c62f4356c01a354"
+      ],
+      "merged_day" : "2025-06-30",
+      "number" : 1173,
+      "url" : "https://github.com/prebid/prebid-mobile-ios/pull/1173"
+    },
+    {
+      "base_ref_oid" : "dea6d47a58940f3c8309d2ef925fc3e8e5a47167",
+      "commit_count" : 2,
+      "database_id" : 96349829,
+      "head_ref_oid" : "4efee3cb059aceb6989731ed95240bde18ef7d4b",
+      "id" : "prebid/prebid-mobile-ios#1224",
+      "inclusion" : {
+        "prs_available_in_repo" : 228,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0b0dc9962eac145f1e8ee7c692c735cd274eaacd",
+      "merge_parents" : [
+        "dea6d47a58940f3c8309d2ef925fc3e8e5a47167"
+      ],
+      "merged_day" : "2025-11-24",
+      "number" : 1224,
+      "url" : "https://github.com/prebid/prebid-mobile-ios/pull/1224"
+    },
+    {
+      "base_ref_oid" : "ba4efb6457f69f5f483094aa1230e8e76cc4999c",
+      "commit_count" : 5,
+      "database_id" : 873907972,
+      "head_ref_oid" : "1db24ef501f5980bacedbfb69d0211e4dbb47226",
+      "id" : "rarestype/swift-ip#10",
+      "inclusion" : {
+        "prs_available_in_repo" : 18,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "287172b6f249dfb08d8c730a7ebbd95bc7bb14c0",
+      "merge_parents" : [
+        "ba4efb6457f69f5f483094aa1230e8e76cc4999c"
+      ],
+      "merged_day" : "2026-03-05",
+      "number" : 10,
+      "url" : "https://github.com/rarestype/swift-ip/pull/10"
+    },
+    {
+      "base_ref_oid" : "d5dd76b7d7e0bb3d46437c7243cd061f5608cf16",
+      "commit_count" : 1,
+      "database_id" : 873907972,
+      "head_ref_oid" : "9e23eb0a08a09338ff64b977f31cb73f7834e359",
+      "id" : "rarestype/swift-ip#15",
+      "inclusion" : {
+        "prs_available_in_repo" : 18,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "9507069ddaead6a1667b4fba519b4ee7421164f3",
+      "merge_parents" : [
+        "d5dd76b7d7e0bb3d46437c7243cd061f5608cf16"
+      ],
+      "merged_day" : "2026-03-18",
+      "number" : 15,
+      "url" : "https://github.com/rarestype/swift-ip/pull/15"
+    },
+    {
+      "base_ref_oid" : "398e9852f251a690f74b977766a95edc151071a2",
+      "commit_count" : 1,
+      "database_id" : 873907972,
+      "head_ref_oid" : "68b8ae6e5d858586fea514302b4ebd58a126b702",
+      "id" : "rarestype/swift-ip#24",
+      "inclusion" : {
+        "prs_available_in_repo" : 18,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0ff49d0515675e79dc9094196c24a77324a90d88",
+      "merge_parents" : [
+        "398e9852f251a690f74b977766a95edc151071a2",
+        "68b8ae6e5d858586fea514302b4ebd58a126b702"
+      ],
+      "merged_day" : "2026-10-22",
+      "number" : 24,
+      "url" : "https://github.com/rarestype/swift-ip/pull/24"
+    },
+    {
+      "base_ref_oid" : "99eb2220c752a5e7c1a68f973595f61e18af80bb",
+      "commit_count" : 6,
+      "database_id" : 392431254,
+      "head_ref_oid" : "43c9bb27e003a561125701b23d6005c48c67bd6c",
+      "id" : "rryam/MusadoraKit#70",
+      "inclusion" : {
+        "prs_available_in_repo" : 37,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "f9ccf2ee549467da713ea8840af5608155c6960f",
+      "merge_parents" : [
+        "99eb2220c752a5e7c1a68f973595f61e18af80bb",
+        "43c9bb27e003a561125701b23d6005c48c67bd6c"
+      ],
+      "merged_day" : "2025-10-29",
+      "number" : 70,
+      "url" : "https://github.com/rryam/MusadoraKit/pull/70"
+    },
+    {
+      "base_ref_oid" : "4c6dbe2ec6bafff4bf6ebd588b73a894599b478b",
+      "commit_count" : 2,
+      "database_id" : 392431254,
+      "head_ref_oid" : "5e94f6a0b15ec54e95634910fd1761f295f1cebb",
+      "id" : "rryam/MusadoraKit#97",
+      "inclusion" : {
+        "prs_available_in_repo" : 37,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "eb4733217e91baf89855c3c2d470524437fc426b",
+      "merge_parents" : [
+        "4c6dbe2ec6bafff4bf6ebd588b73a894599b478b",
+        "5e94f6a0b15ec54e95634910fd1761f295f1cebb"
+      ],
+      "merged_day" : "2026-07-02",
+      "number" : 97,
+      "url" : "https://github.com/rryam/MusadoraKit/pull/97"
+    },
+    {
+      "base_ref_oid" : "7387d328cf309f912309ec50d2ca26e408065ebd",
+      "commit_count" : 1,
+      "database_id" : 392431254,
+      "head_ref_oid" : "8d6ce6e8d724641680ac9cc35a17a510ffc81270",
+      "id" : "rryam/MusadoraKit#107",
+      "inclusion" : {
+        "prs_available_in_repo" : 37,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "21bab1180628b89ac72df49261fc429a6bd3b7a1",
+      "merge_parents" : [
+        "7387d328cf309f912309ec50d2ca26e408065ebd",
+        "8d6ce6e8d724641680ac9cc35a17a510ffc81270"
+      ],
+      "merged_day" : "2026-11-28",
+      "number" : 107,
+      "url" : "https://github.com/rryam/MusadoraKit/pull/107"
+    },
+    {
+      "base_ref_oid" : "456d42bcf025a76499aa64cd7a801d91894579ab",
+      "commit_count" : 1,
+      "database_id" : 805177038,
+      "head_ref_oid" : "7c63f2ef0f883775dd2d838fa96676374bab773d",
+      "id" : "sbooth/mpg123-binary-xcframework#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a678f1f21ed6f0350fc1ded94259ebe1f8e802b9",
+      "merge_parents" : [
+        "456d42bcf025a76499aa64cd7a801d91894579ab"
+      ],
+      "merged_day" : "2025-04-04",
+      "number" : 4,
+      "url" : "https://github.com/sbooth/mpg123-binary-xcframework/pull/4"
+    },
+    {
+      "base_ref_oid" : "a678f1f21ed6f0350fc1ded94259ebe1f8e802b9",
+      "commit_count" : 1,
+      "database_id" : 805177038,
+      "head_ref_oid" : "70f8f3d1e6d516f21428e73e3117de4614d769c9",
+      "id" : "sbooth/mpg123-binary-xcframework#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "54f515998ff4604e87bd27cf15e57089881cf3ff",
+      "merge_parents" : [
+        "a678f1f21ed6f0350fc1ded94259ebe1f8e802b9"
+      ],
+      "merged_day" : "2025-11-30",
+      "number" : 5,
+      "url" : "https://github.com/sbooth/mpg123-binary-xcframework/pull/5"
+    },
+    {
+      "base_ref_oid" : "54f515998ff4604e87bd27cf15e57089881cf3ff",
+      "commit_count" : 1,
+      "database_id" : 805177038,
+      "head_ref_oid" : "9ea3292fb09482f4398cbad4ebb82ecc28463116",
+      "id" : "sbooth/mpg123-binary-xcframework#6",
+      "inclusion" : {
+        "prs_available_in_repo" : 3,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "acc2c651cbd8fff8bc8cdeb4faf14b35ba81adee",
+      "merge_parents" : [
+        "54f515998ff4604e87bd27cf15e57089881cf3ff"
+      ],
+      "merged_day" : "2026-02-13",
+      "number" : 6,
+      "url" : "https://github.com/sbooth/mpg123-binary-xcframework/pull/6"
+    },
+    {
+      "base_ref_oid" : "79f55f4fe976e009d6dab99dd283c6dca59738e6",
+      "commit_count" : 2,
+      "database_id" : 1210677836,
+      "head_ref_oid" : "0d244942afc72e17e9832a3bc6e81ae5b6edf451",
+      "id" : "searlsco/splint#32",
+      "inclusion" : {
+        "prs_available_in_repo" : 31,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "7c7527763c41a72baa16a6931e001db799425344",
+      "merge_parents" : [
+        "79f55f4fe976e009d6dab99dd283c6dca59738e6",
+        "0d244942afc72e17e9832a3bc6e81ae5b6edf451"
+      ],
+      "merged_day" : "2026-04-24",
+      "number" : 32,
+      "url" : "https://github.com/searlsco/splint/pull/32"
+    },
+    {
+      "base_ref_oid" : "8f71daecfd8f819281f07ffde2b33af91025a1d2",
+      "commit_count" : 1,
+      "database_id" : 1210677836,
+      "head_ref_oid" : "2081fbc58a2ceae371556e8d39736d6a5b0a1d49",
+      "id" : "searlsco/splint#33",
+      "inclusion" : {
+        "prs_available_in_repo" : 31,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6dfe3933968735bceddda5ac08469dbe2ec3ed23",
+      "merge_parents" : [
+        "8f71daecfd8f819281f07ffde2b33af91025a1d2",
+        "2081fbc58a2ceae371556e8d39736d6a5b0a1d49"
+      ],
+      "merged_day" : "2026-04-24",
+      "number" : 33,
+      "url" : "https://github.com/searlsco/splint/pull/33"
+    },
+    {
+      "base_ref_oid" : "38f71895e3dfe7eacc42fa3c01325f50a383e940",
+      "commit_count" : 3,
+      "database_id" : 1210677836,
+      "head_ref_oid" : "4b34c711814488de6443499d54409f285748dc15",
+      "id" : "searlsco/splint#55",
+      "inclusion" : {
+        "prs_available_in_repo" : 31,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "4b34c711814488de6443499d54409f285748dc15",
+      "merge_parents" : [
+        "6898a8bd480c88d36109ecb1d6f1195af18e66ba"
+      ],
+      "merged_day" : "2026-10-07",
+      "number" : 55,
+      "url" : "https://github.com/searlsco/splint/pull/55"
+    },
+    {
+      "base_ref_oid" : "648398263f932d04c2bab17777bee95b95757b7d",
+      "commit_count" : 1,
+      "database_id" : 995151862,
+      "head_ref_oid" : "30acf809ca6947c3f4d2c5fa9e9698243c189cb4",
+      "id" : "simonbs/TextDiffing#1",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "7cde1c761ae1e0ea9932497791d492167df0255d",
+      "merge_parents" : [
+        "648398263f932d04c2bab17777bee95b95757b7d"
+      ],
+      "merged_day" : "2025-06-03",
+      "number" : 1,
+      "url" : "https://github.com/simonbs/TextDiffing/pull/1"
+    },
+    {
+      "base_ref_oid" : "73f6041fae5f872cb74d23fe69e151b9190fd445",
+      "commit_count" : 2,
+      "database_id" : 995151862,
+      "head_ref_oid" : "e38280e7f4f0e72c5d0b215843fbb9a300c1377b",
+      "id" : "simonbs/TextDiffing#2",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "8ab049bcb7995e5d4bd63777bd51b832a7e3f81c",
+      "merge_parents" : [
+        "73f6041fae5f872cb74d23fe69e151b9190fd445"
+      ],
+      "merged_day" : "2025-06-03",
+      "number" : 2,
+      "url" : "https://github.com/simonbs/TextDiffing/pull/2"
+    },
+    {
+      "base_ref_oid" : "bc803dd8af5a52af4fcfcd672573ae4376c16aca",
+      "commit_count" : 1,
+      "database_id" : 995151862,
+      "head_ref_oid" : "2ee245caa4d1735dd9bb3b017c11d72beec3400d",
+      "id" : "simonbs/TextDiffing#3",
+      "inclusion" : {
+        "prs_available_in_repo" : 6,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "1d5a2f200983591c635e9ca069a44a2dcf493d1f",
+      "merge_parents" : [
+        "535da7002b65f3120c3908aacaca756bb762c14a"
+      ],
+      "merged_day" : "2026-01-31",
+      "number" : 3,
+      "url" : "https://github.com/simonbs/TextDiffing/pull/3"
+    },
+    {
+      "base_ref_oid" : "ca838ea762b32b8efc84c2265cfd695f1ac1252e",
+      "commit_count" : 1,
+      "database_id" : 1309754428,
+      "head_ref_oid" : "2aced9e3e3dd857708be8daf8521beaeeebbd90c",
+      "id" : "sonmbol/KMPObservableBridge#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "c0f861d01258f3505e5be3d67b111d2df8b62e2c",
+      "merge_parents" : [
+        "ca838ea762b32b8efc84c2265cfd695f1ac1252e",
+        "2aced9e3e3dd857708be8daf8521beaeeebbd90c"
+      ],
+      "merged_day" : "2026-07-25",
+      "number" : 5,
+      "url" : "https://github.com/sonmbol/KMPObservableBridge/pull/5"
+    },
+    {
+      "base_ref_oid" : "c0f861d01258f3505e5be3d67b111d2df8b62e2c",
+      "commit_count" : 1,
+      "database_id" : 1309754428,
+      "head_ref_oid" : "012cfc9ad2a113074e780580fc821f6208f45a35",
+      "id" : "sonmbol/KMPObservableBridge#11",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0949a33921c9f1885c4255cf3d281e00393fc103",
+      "merge_parents" : [
+        "c0f861d01258f3505e5be3d67b111d2df8b62e2c",
+        "012cfc9ad2a113074e780580fc821f6208f45a35"
+      ],
+      "merged_day" : "2026-07-25",
+      "number" : 11,
+      "url" : "https://github.com/sonmbol/KMPObservableBridge/pull/11"
+    },
+    {
+      "base_ref_oid" : "0b1a02c95ae3e47b33c0ca746b7f4f6c77df4295",
+      "commit_count" : 2,
+      "database_id" : 1309754428,
+      "head_ref_oid" : "0d624011763d9279103b52dc7dc17a97d4e5e29b",
+      "id" : "sonmbol/KMPObservableBridge#22",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6a4116898859e3cb0f9fe4f1460d6b105db5e949",
+      "merge_parents" : [
+        "0b1a02c95ae3e47b33c0ca746b7f4f6c77df4295"
+      ],
+      "merged_day" : "2026-08-05",
+      "number" : 22,
+      "url" : "https://github.com/sonmbol/KMPObservableBridge/pull/22"
+    },
+    {
+      "base_ref_oid" : "9a9d38ac04eefb38066443ca68c7a99da42a6d42",
+      "commit_count" : 3,
+      "database_id" : 24797553,
+      "head_ref_oid" : "716394d091618047dfe86b7da5106fb21ede412f",
+      "id" : "stephencelis/SQLite.swift#1319",
+      "inclusion" : {
+        "prs_available_in_repo" : 42,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "4445e4d57261ff6408f8243d365b1b84a013b4f5",
+      "merge_parents" : [
+        "9a9d38ac04eefb38066443ca68c7a99da42a6d42",
+        "716394d091618047dfe86b7da5106fb21ede412f"
+      ],
+      "merged_day" : "2025-06-12",
+      "number" : 1319,
+      "url" : "https://github.com/stephencelis/SQLite.swift/pull/1319"
+    },
+    {
+      "base_ref_oid" : "0006e2883f5e841daa77f4f4a5d7e312c408fc28",
+      "commit_count" : 1,
+      "database_id" : 24797553,
+      "head_ref_oid" : "0e469f24f1fad60e5a78c7c95c2b042312f03b76",
+      "id" : "stephencelis/SQLite.swift#1354",
+      "inclusion" : {
+        "prs_available_in_repo" : 42,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "a26a5f2c7be7e30d0f9c0a3ab41ec26cea6823cd",
+      "merge_parents" : [
+        "0006e2883f5e841daa77f4f4a5d7e312c408fc28",
+        "0e469f24f1fad60e5a78c7c95c2b042312f03b76"
+      ],
+      "merged_day" : "2026-03-08",
+      "number" : 1354,
+      "url" : "https://github.com/stephencelis/SQLite.swift/pull/1354"
+    },
+    {
+      "base_ref_oid" : "0a858c39e2fd56afb1534fd449e86b8d42eff912",
+      "commit_count" : 2,
+      "database_id" : 24797553,
+      "head_ref_oid" : "19f0bfe1e910b91273177d0b7049f3f18e714f2a",
+      "id" : "stephencelis/SQLite.swift#1377",
+      "inclusion" : {
+        "prs_available_in_repo" : 42,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "989fa8d73c2f574ee3e7b5d68e432d94c81ee945",
+      "merge_parents" : [
+        "0a858c39e2fd56afb1534fd449e86b8d42eff912",
+        "19f0bfe1e910b91273177d0b7049f3f18e714f2a"
+      ],
+      "merged_day" : "2026-09-22",
+      "number" : 1377,
+      "url" : "https://github.com/stephencelis/SQLite.swift/pull/1377"
+    },
+    {
+      "base_ref_oid" : "a43812ae357dcc900e1a1101c82b09ee0d1efefc",
+      "commit_count" : 4,
+      "database_id" : 996346202,
+      "head_ref_oid" : "36f3689d113f561ca964ceeea40ce0b3f3570763",
+      "id" : "t089/swift-hyperloglog#1",
+      "inclusion" : {
+        "prs_available_in_repo" : 1,
+        "prs_drawn_in_repo" : 1,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "ef18df415754140b3c2e1bb251b45f94bbe8f6d6",
+      "merge_parents" : [
+        "a43812ae357dcc900e1a1101c82b09ee0d1efefc"
+      ],
+      "merged_day" : "2025-06-07",
+      "number" : 1,
+      "url" : "https://github.com/t089/swift-hyperloglog/pull/1"
+    },
+    {
+      "base_ref_oid" : "96a49bf18487e60369333ee9385c6474c0256990",
+      "commit_count" : 6,
+      "database_id" : 170847881,
+      "head_ref_oid" : "0459081d79356e49370d29798dd92a1625f89679",
+      "id" : "vapor-community/HTMLKit#211",
+      "inclusion" : {
+        "prs_available_in_repo" : 64,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6345311ac4c980a5f2ea978ac0fc1d10e112afc3",
+      "merge_parents" : [
+        "96a49bf18487e60369333ee9385c6474c0256990"
+      ],
+      "merged_day" : "2026-02-05",
+      "number" : 211,
+      "url" : "https://github.com/vapor-community/HTMLKit/pull/211"
+    },
+    {
+      "base_ref_oid" : "636ad9a360262911504d1b2d717d36640a3e145f",
+      "commit_count" : 3,
+      "database_id" : 170847881,
+      "head_ref_oid" : "982f51316026c3015d038137ee0e2f935278c787",
+      "id" : "vapor-community/HTMLKit#215",
+      "inclusion" : {
+        "prs_available_in_repo" : 64,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "c731bc0ef9db7a3c2f8f705a6027de0dab86ab33",
+      "merge_parents" : [
+        "636ad9a360262911504d1b2d717d36640a3e145f"
+      ],
+      "merged_day" : "2026-04-24",
+      "number" : 215,
+      "url" : "https://github.com/vapor-community/HTMLKit/pull/215"
+    },
+    {
+      "base_ref_oid" : "653259e678258faa6e72bc4c525db3cb3587ac6a",
+      "commit_count" : 1,
+      "database_id" : 170847881,
+      "head_ref_oid" : "c0ce7d17e18a8a1c9723cd5cfc5cf2717961bacb",
+      "id" : "vapor-community/HTMLKit#222",
+      "inclusion" : {
+        "prs_available_in_repo" : 64,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "036bf32881deeeae46c055c91284cca0473a6239",
+      "merge_parents" : [
+        "653259e678258faa6e72bc4c525db3cb3587ac6a"
+      ],
+      "merged_day" : "2026-07-08",
+      "number" : 222,
+      "url" : "https://github.com/vapor-community/HTMLKit/pull/222"
+    },
+    {
+      "base_ref_oid" : "26435868622fe05cee6c19b89548fb69b74fa5ab",
+      "commit_count" : 4,
+      "database_id" : 1165728508,
+      "head_ref_oid" : "58c25120a6503445fb4b37899fae073d4141542c",
+      "id" : "velocityiodev/velocityads-ios-sdk#3",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "25bed862e3c6381097cde266c4739e6c7ef188b1",
+      "merge_parents" : [
+        "26435868622fe05cee6c19b89548fb69b74fa5ab"
+      ],
+      "merged_day" : "2026-03-31",
+      "number" : 3,
+      "url" : "https://github.com/velocityiodev/velocityads-ios-sdk/pull/3"
+    },
+    {
+      "base_ref_oid" : "25bed862e3c6381097cde266c4739e6c7ef188b1",
+      "commit_count" : 1,
+      "database_id" : 1165728508,
+      "head_ref_oid" : "35e75456a9c38916074e1ef4f0d96413a603232f",
+      "id" : "velocityiodev/velocityads-ios-sdk#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "56f260a4a242ad72ec902b75b08bc54d5089ffc9",
+      "merge_parents" : [
+        "25bed862e3c6381097cde266c4739e6c7ef188b1"
+      ],
+      "merged_day" : "2026-04-19",
+      "number" : 4,
+      "url" : "https://github.com/velocityiodev/velocityads-ios-sdk/pull/4"
+    },
+    {
+      "base_ref_oid" : "56f260a4a242ad72ec902b75b08bc54d5089ffc9",
+      "commit_count" : 1,
+      "database_id" : 1165728508,
+      "head_ref_oid" : "b5f09921b32d043c33ff189c7eeb495b2ce82168",
+      "id" : "velocityiodev/velocityads-ios-sdk#5",
+      "inclusion" : {
+        "prs_available_in_repo" : 5,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "29ee3a21c3bf7012f07e4cd5a7553b31133546d5",
+      "merge_parents" : [
+        "56f260a4a242ad72ec902b75b08bc54d5089ffc9"
+      ],
+      "merged_day" : "2026-04-27",
+      "number" : 5,
+      "url" : "https://github.com/velocityiodev/velocityads-ios-sdk/pull/5"
+    },
+    {
+      "base_ref_oid" : "c0e918e548cdf285535064c11c20fe3a496ba067",
+      "commit_count" : 2,
+      "database_id" : 880028990,
+      "head_ref_oid" : "cb48c3d1b6435c93f360d86b6e89dae05f1775b5",
+      "id" : "wickwirew/PureSQL#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 8,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "c1539d3af40e1699aecf6ab3b7aaba2f76612f4f",
+      "merge_parents" : [
+        "c0e918e548cdf285535064c11c20fe3a496ba067",
+        "cb48c3d1b6435c93f360d86b6e89dae05f1775b5"
+      ],
+      "merged_day" : "2025-11-03",
+      "number" : 4,
+      "url" : "https://github.com/wickwirew/PureSQL/pull/4"
+    },
+    {
+      "base_ref_oid" : "f89612e9bf1b332f515bd2c6328fcd193fa78d3f",
+      "commit_count" : 5,
+      "database_id" : 880028990,
+      "head_ref_oid" : "f13a4b8964007cba97b9418c8f249e52e1457860",
+      "id" : "wickwirew/PureSQL#9",
+      "inclusion" : {
+        "prs_available_in_repo" : 8,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "ca346965079efa32fe5838d374cc9b5f48b7ef22",
+      "merge_parents" : [
+        "f89612e9bf1b332f515bd2c6328fcd193fa78d3f",
+        "f13a4b8964007cba97b9418c8f249e52e1457860"
+      ],
+      "merged_day" : "2026-02-19",
+      "number" : 9,
+      "url" : "https://github.com/wickwirew/PureSQL/pull/9"
+    },
+    {
+      "base_ref_oid" : "3d098668fad951abb9ecc0887c12b826686fbd67",
+      "commit_count" : 9,
+      "database_id" : 880028990,
+      "head_ref_oid" : "eca97285e31e1bd238735d59a85b8addabf44b50",
+      "id" : "wickwirew/PureSQL#13",
+      "inclusion" : {
+        "prs_available_in_repo" : 8,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "e23885708106abbda9a245b939b82016bf2a0456",
+      "merge_parents" : [
+        "3d098668fad951abb9ecc0887c12b826686fbd67",
+        "eca97285e31e1bd238735d59a85b8addabf44b50"
+      ],
+      "merged_day" : "2026-11-30",
+      "number" : 13,
+      "url" : "https://github.com/wickwirew/PureSQL/pull/13"
+    },
+    {
+      "base_ref_oid" : "0acff7ae933adc9dca4a8c4f38b0f9a85d61c32c",
+      "commit_count" : 1,
+      "database_id" : 918660389,
+      "head_ref_oid" : "96fb1da2917caee1c5d31b78ec8f3ef59da867f1",
+      "id" : "wtpalexander/audi-connect#1",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "0021390bf782e502dd905466393e9dad446c5cef",
+      "merge_parents" : [
+        "0acff7ae933adc9dca4a8c4f38b0f9a85d61c32c",
+        "96fb1da2917caee1c5d31b78ec8f3ef59da867f1"
+      ],
+      "merged_day" : "2025-01-19",
+      "number" : 1,
+      "url" : "https://github.com/wtpalexander/audi-connect/pull/1"
+    },
+    {
+      "base_ref_oid" : "8d497a58bb1dc5c1121f7d39f15f905593e67e22",
+      "commit_count" : 2,
+      "database_id" : 918660389,
+      "head_ref_oid" : "40d56d42891274b94899a812a15c6204965ddbb6",
+      "id" : "wtpalexander/audi-connect#3",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "6801898e4823f114c2f4ca251a4a8892c3d07b52",
+      "merge_parents" : [
+        "f5625d0d60e2ce64561d866981e50c6a3ba61bf0",
+        "40d56d42891274b94899a812a15c6204965ddbb6"
+      ],
+      "merged_day" : "2025-01-19",
+      "number" : 3,
+      "url" : "https://github.com/wtpalexander/audi-connect/pull/3"
+    },
+    {
+      "base_ref_oid" : "8d497a58bb1dc5c1121f7d39f15f905593e67e22",
+      "commit_count" : 1,
+      "database_id" : 918660389,
+      "head_ref_oid" : "10f57d8024ed61ea560efa84cb9d442d39044f04",
+      "id" : "wtpalexander/audi-connect#4",
+      "inclusion" : {
+        "prs_available_in_repo" : 7,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "f5625d0d60e2ce64561d866981e50c6a3ba61bf0",
+      "merge_parents" : [
+        "8d497a58bb1dc5c1121f7d39f15f905593e67e22",
+        "10f57d8024ed61ea560efa84cb9d442d39044f04"
+      ],
+      "merged_day" : "2025-01-19",
+      "number" : 4,
+      "url" : "https://github.com/wtpalexander/audi-connect/pull/4"
+    },
+    {
+      "base_ref_oid" : "2dbbc736bb1a83cd1106e082d6c1b7cbac9c168c",
+      "commit_count" : 4,
+      "database_id" : 197334928,
+      "head_ref_oid" : "03cb9cc95779f95053d4d66d6a05a9e6d88e255c",
+      "id" : "zerobounce/zero-bounce-ios-sdk#13",
+      "inclusion" : {
+        "prs_available_in_repo" : 12,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "dfa7baed51663813cde641f797f26003eaa8da51",
+      "merge_parents" : [
+        "2dbbc736bb1a83cd1106e082d6c1b7cbac9c168c",
+        "03cb9cc95779f95053d4d66d6a05a9e6d88e255c"
+      ],
+      "merged_day" : "2026-10-17",
+      "number" : 13,
+      "url" : "https://github.com/zerobounce/zero-bounce-ios-sdk/pull/13"
+    },
+    {
+      "base_ref_oid" : "dfa7baed51663813cde641f797f26003eaa8da51",
+      "commit_count" : 14,
+      "database_id" : 197334928,
+      "head_ref_oid" : "21627d1338434d1f47e83ca94e5d553ac403c482",
+      "id" : "zerobounce/zero-bounce-ios-sdk#14",
+      "inclusion" : {
+        "prs_available_in_repo" : 12,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "7dbf3949a3831cb788f6a479d0363ed542f4b2c1",
+      "merge_parents" : [
+        "dfa7baed51663813cde641f797f26003eaa8da51",
+        "21627d1338434d1f47e83ca94e5d553ac403c482"
+      ],
+      "merged_day" : "2026-10-24",
+      "number" : 14,
+      "url" : "https://github.com/zerobounce/zero-bounce-ios-sdk/pull/14"
+    },
+    {
+      "base_ref_oid" : "db1416d6ac2b87e4c550afb2f6e549899f7d3ec5",
+      "commit_count" : 3,
+      "database_id" : 197334928,
+      "head_ref_oid" : "268f9cc601172c75197554524de0179c794f4ea8",
+      "id" : "zerobounce/zero-bounce-ios-sdk#16",
+      "inclusion" : {
+        "prs_available_in_repo" : 12,
+        "prs_drawn_in_repo" : 3,
+        "repos_drawn" : 150,
+        "repos_in_split" : 3414
+      },
+      "merge_commit" : "f5f9ddc8c0f0dbe45bfd3193c5d8f48f12e2cdf7",
+      "merge_parents" : [
+        "db1416d6ac2b87e4c550afb2f6e549899f7d3ec5",
+        "268f9cc601172c75197554524de0179c794f4ea8"
+      ],
+      "merged_day" : "2026-11-11",
+      "number" : 16,
+      "url" : "https://github.com/zerobounce/zero-bounce-ios-sdk/pull/16"
+    }
+  ],
+  "repos" : [
+    {
+      "database_id" : 834790149,
+      "name_with_owner" : "drewmccormack/Forked",
+      "prs_available" : 7,
+      "prs_drawn" : 3,
+      "rank_hash" : "002ffa3754387a9a4f96d1bef047bd6e4c0b19f1597f9e458a35d0f2999bbe7b"
+    },
+    {
+      "database_id" : 1331849184,
+      "name_with_owner" : "Outdooractive/gis-tools-csv",
+      "prs_available" : 9,
+      "prs_drawn" : 3,
+      "rank_hash" : "0030c07b16706160d887ae8c81b2a99797b1a6cc2d682e17490f7ea6c1cc07f0"
+    },
+    {
+      "database_id" : 495014879,
+      "name_with_owner" : "ikhvorost/M3U8Decoder",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "00516390e5bda7215355219100e14dab74181d7c87654d08e135275ca97cf424"
+    },
+    {
+      "database_id" : 197323771,
+      "name_with_owner" : "Ramiz69/CameraButton",
+      "prs_available" : 2,
+      "prs_drawn" : 2,
+      "rank_hash" : "0074bfbffb727af13d75e1ce7b84e05b5209a90fe44a79c12131e92b0847e822"
+    },
+    {
+      "database_id" : 79273461,
+      "name_with_owner" : "PerfectlySoft/Perfect-OpenLDAP",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0081a5229c40dc1ccd8dc26c9d3176db0269fe98af4445e5fcbae9434e8b22ee"
+    },
+    {
+      "database_id" : 191308670,
+      "name_with_owner" : "OpenCombine/OpenCombine",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0088dbb22869d5eaea280181da46e648871fa455141c54b6309db6b20f6940f5"
+    },
+    {
+      "database_id" : 143078185,
+      "name_with_owner" : "Frizlab/LinkHeaderParser",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "008feb64a4c7c932e203b27e4fdd9f934ecb930eb31f1ccde6ed39e1ebd2406c"
+    },
+    {
+      "database_id" : 200942644,
+      "name_with_owner" : "typealiased/mockingbird",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "00a27a296e599d37dab127200cd28b7997864d5108a4a29fe6b098353ed8857a"
+    },
+    {
+      "database_id" : 1424540342,
+      "name_with_owner" : "openflocon/FloconSwift",
+      "prs_available" : 45,
+      "prs_drawn" : 3,
+      "rank_hash" : "00a885c44835ee3601659243fdd65e45e28f2d8ce49f7045b947babbf6084f20"
+    },
+    {
+      "database_id" : 724386314,
+      "name_with_owner" : "arasan01/swift-dependencies-extras",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "00d097c24616b1402c2deb08f01ad26ee1b905480a8785059197ad4b595d908b"
+    },
+    {
+      "database_id" : 368003014,
+      "name_with_owner" : "Nef10/swift-dependency-updater",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "00d129a45c36f1496129b39eb78485194fa582afda363872ea817e54c181ff8f"
+    },
+    {
+      "database_id" : 1308160387,
+      "name_with_owner" : "ivan-magda/swift-ssrf-guard",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "00edbcfb3ed09d442e101afec75ba8b6eb0ea2f3c5678cec1edd95c00a72eff7"
+    },
+    {
+      "database_id" : 332237561,
+      "name_with_owner" : "hainayanda/Odeum",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0102e44e4d26fe21e3b2554cfd5cb99a7a5908f104d0c70aa22d3e8bf497039e"
+    },
+    {
+      "database_id" : 228272863,
+      "name_with_owner" : "CaptureContext/swift-generic-color",
+      "prs_available" : 2,
+      "prs_drawn" : 2,
+      "rank_hash" : "010469c8ef1bfb5cdf060e4ed852d2f1d2afdd7db8ab515d6b4e44a27eb66b2a"
+    },
+    {
+      "database_id" : 996346202,
+      "name_with_owner" : "t089/swift-hyperloglog",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "0125ce5b4201e39d32d1e8c1d84150e83b6229340dcff821e2af5f1a14b103e4"
+    },
+    {
+      "database_id" : 48579022,
+      "name_with_owner" : "novi/mecab-swift",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0135e544ffbbefa55e40299dfbfbb7e0afca6cea6bbcf6cc6bc86c58c8f4f378"
+    },
+    {
+      "database_id" : 995151862,
+      "name_with_owner" : "simonbs/TextDiffing",
+      "prs_available" : 6,
+      "prs_drawn" : 3,
+      "rank_hash" : "01532deaff73b0d42e29d819feb9c4062b8e6299264a31c23b55f6802bb8b8e8"
+    },
+    {
+      "database_id" : 113040876,
+      "name_with_owner" : "holzschu/lua_ios",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "016e464cb04b79a74321e0b3e88047d775423d08147132dfd705948ffeb4ba4a"
+    },
+    {
+      "database_id" : 1165728508,
+      "name_with_owner" : "velocityiodev/velocityads-ios-sdk",
+      "prs_available" : 5,
+      "prs_drawn" : 3,
+      "rank_hash" : "016f7abeb84cbdcd37e5b56756b9df8a553ce93d3ee8b15f29c98418c4f4220e"
+    },
+    {
+      "database_id" : 24797553,
+      "name_with_owner" : "stephencelis/SQLite.swift",
+      "prs_available" : 42,
+      "prs_drawn" : 3,
+      "rank_hash" : "017194f6f827f4638bee0ae82cddf35a494cc8172145c95b873897eb81391a39"
+    },
+    {
+      "database_id" : 281334672,
+      "name_with_owner" : "appdecentral/replicatingtypes",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "019bf91667a77f92714c27bb6027e068bf3a503786985a80b67280d14cfdbe9f"
+    },
+    {
+      "database_id" : 170847881,
+      "name_with_owner" : "vapor-community/HTMLKit",
+      "prs_available" : 64,
+      "prs_drawn" : 3,
+      "rank_hash" : "01b5302b92db5e049dbf40c6eb00117c164590b99537111e92e8e8b11536c061"
+    },
+    {
+      "database_id" : 328738924,
+      "name_with_owner" : "0xLet/Chain",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "01ca1d5d19e3e7fd5e461d7a1ac5672a133ca418cdbce708ad3070f28d348978"
+    },
+    {
+      "database_id" : 809351182,
+      "name_with_owner" : "metatronsw/FDec",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "01e04c6737ffd54e128b1371aa1767e84a0df8637e11d8ee6568c1667262350f"
+    },
+    {
+      "database_id" : 210639614,
+      "name_with_owner" : "koderinc/KDKeyboardTracker",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "01ea8ec57d8bf7249a45b52160207395aa1fcb5fa0dac4c9b30402387ce3f17c"
+    },
+    {
+      "database_id" : 230681311,
+      "name_with_owner" : "mattpolzin/VaporOpenAPI",
+      "prs_available" : 3,
+      "prs_drawn" : 3,
+      "rank_hash" : "0223725052bae25e6aefecbf5cd8b0d71365a4bd3074d6992bcc310d7c4430e8"
+    },
+    {
+      "database_id" : 581899807,
+      "name_with_owner" : "insidegui/MacPreviewUtils",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "022b192ccb55a6e96ab67770accf8f6bd20ec972fd24252a776b9c5b2d1c6039"
+    },
+    {
+      "database_id" : 61182448,
+      "name_with_owner" : "Bouke/INI",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "024cbf4d105091473ea82fe5898d3776dbb563a42fdc3d140a71a1a097df2817"
+    },
+    {
+      "database_id" : 721680099,
+      "name_with_owner" : "MountebankSwift/MountebankSwift",
+      "prs_available" : 14,
+      "prs_drawn" : 3,
+      "rank_hash" : "02823b336a8995a41a89aa90c8e3b0640c7058e54846112761a77ff88c6c8a09"
+    },
+    {
+      "database_id" : 823419213,
+      "name_with_owner" : "AgoraIO/AgoraLite_iOS",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "0290944cb8cb7274d23df68bf822a39d1c563f901b9514a5587bcf5856c81343"
+    },
+    {
+      "database_id" : 661481015,
+      "name_with_owner" : "bdh777psu/DRLSetlistFM",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0294ef527171cce7ae3ed2943fa0c3ac4e76d13d9381d6b0f840073813955b68"
+    },
+    {
+      "database_id" : 135921762,
+      "name_with_owner" : "GraphQLSwift/DataLoader",
+      "prs_available" : 15,
+      "prs_drawn" : 3,
+      "rank_hash" : "029c241c985216e52b95beb2cf3f52abd5247ad5399740ac410a068765295c72"
+    },
+    {
+      "database_id" : 135331364,
+      "name_with_owner" : "vapor-community/VaporMonitoring",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "02a9818bf234abe1064c448ecd5ecf790bdffd3b10e5d67aab77394d1494e97e"
+    },
+    {
+      "database_id" : 1309754428,
+      "name_with_owner" : "sonmbol/KMPObservableBridge",
+      "prs_available" : 7,
+      "prs_drawn" : 3,
+      "rank_hash" : "02ba7adff48f48e8e72a0623da13711e2911c9f25a8061ea015aa0b7bf885729"
+    },
+    {
+      "database_id" : 880028990,
+      "name_with_owner" : "wickwirew/PureSQL",
+      "prs_available" : 8,
+      "prs_drawn" : 3,
+      "rank_hash" : "02c6b3e31170eb709ac49cf59c861e03d3100e4944d9448170d7102b8b6e2b1e"
+    },
+    {
+      "database_id" : 230681081,
+      "name_with_owner" : "ThatsJustCheesy/InAnyCase",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "02c9f285bccba3eebd83bc0ce7345919e2a402ed8557e5c7f45c30a6f78313db"
+    },
+    {
+      "database_id" : 393365784,
+      "name_with_owner" : "googleads/swift-package-manager-google-user-messaging-platform",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "02cd94dba71c6168466e3389a16ce2bcfdcb2d34a1475fff46e2ef147ff9a87a"
+    },
+    {
+      "database_id" : 1004683864,
+      "name_with_owner" : "cmkilger/SwiftABNF",
+      "prs_available" : 5,
+      "prs_drawn" : 3,
+      "rank_hash" : "02e1be3bb246281ba51c0835a6289ec692d881ece0d4f07234c02e0b78b3bfe2"
+    },
+    {
+      "database_id" : 1195599808,
+      "name_with_owner" : "ErsanQ/NotificationKit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0306b84a621dad81bb1cdbd6921fbe73632be1970e7dfeaf5469f8902216c375"
+    },
+    {
+      "database_id" : 392015365,
+      "name_with_owner" : "medallia/digital-ios-sdk",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "032b5249d866c6ea85bdd6d2f4fd4c53658942fe1fcfa7ec8824df25c1d59b0a"
+    },
+    {
+      "database_id" : 290385372,
+      "name_with_owner" : "gwynne/swift-semver",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "032fb42d5a9d98e81aa53f0ab721918d9627ce7f60c6eee9036ca9d736b127a9"
+    },
+    {
+      "database_id" : 337306182,
+      "name_with_owner" : "The-Wand/Wand",
+      "prs_available" : 6,
+      "prs_drawn" : 3,
+      "rank_hash" : "033843695e7f96238018ed1c14ebed6df510d259b942ed98666ec8c1bf1ec5a5"
+    },
+    {
+      "database_id" : 204680081,
+      "name_with_owner" : "elegantchaos/TokenView",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03409b5b85c843b45ca3d8ed1688ee209d646a3184d9cda67260f7913e940302"
+    },
+    {
+      "database_id" : 114682450,
+      "name_with_owner" : "kyouko-taiga/LogicKit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03436268137aa90688aea32f0f8a62771a767e17bda440b2f135d6df8ce7b76a"
+    },
+    {
+      "database_id" : 567916924,
+      "name_with_owner" : "Jnis/ViewOnTouch",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03560929c7a08eb6d6f5c5fb6e6bbc6867fd9fad913852d4d30987c74857b532"
+    },
+    {
+      "database_id" : 197334928,
+      "name_with_owner" : "zerobounce/zero-bounce-ios-sdk",
+      "prs_available" : 12,
+      "prs_drawn" : 3,
+      "rank_hash" : "035f5d44d283302cca6e25c9a990c8dc9f607235e4bb93397e8813480276271b"
+    },
+    {
+      "database_id" : 1285699771,
+      "name_with_owner" : "gaelic-ghost/MaxVol",
+      "prs_available" : 5,
+      "prs_drawn" : 3,
+      "rank_hash" : "036b2e2363d797764b110f111bce68a2be48c2246be741250a278a63c220d7c9"
+    },
+    {
+      "database_id" : 873907972,
+      "name_with_owner" : "rarestype/swift-ip",
+      "prs_available" : 18,
+      "prs_drawn" : 3,
+      "rank_hash" : "03a8ed89e3ca0d21896387789f70f199e92cc69c33783e003c2a0ee37edc94cc"
+    },
+    {
+      "database_id" : 494759796,
+      "name_with_owner" : "danielt1263/RxResource",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03b138a50e357c3c70a8d0fd12731404dba462e594153eebb7f60a1ab237ae70"
+    },
+    {
+      "database_id" : 274484771,
+      "name_with_owner" : "apple/FHIRModels",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03cdaa4e77438f4367e143a05ccfee8d55d4f6b3afb7dce878064f56a9139855"
+    },
+    {
+      "database_id" : 761395799,
+      "name_with_owner" : "kudit/Device",
+      "prs_available" : 2,
+      "prs_drawn" : 2,
+      "rank_hash" : "03cdc8ad96173c6a41abfac473bc7dc76f93da9e16c54b420766ab6dd77cc5b9"
+    },
+    {
+      "database_id" : 915725910,
+      "name_with_owner" : "atacan/TelegramBotAPI",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03dae80fce2d4fa8a573538c50da5648277e7ae4e26a13e2d71e4c55d3b97b90"
+    },
+    {
+      "database_id" : 252437471,
+      "name_with_owner" : "sersoft-gmbh/SwiftDirector",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03e58b958fd9439061f52d456f83e6253687c59ebeadd9615b61fa3e16c3281e"
+    },
+    {
+      "database_id" : 168869992,
+      "name_with_owner" : "mxcl/LegibleError",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "03f944fc5288f3f355e7a0263499993c69baab34b813efc012d4c9b6d63d5952"
+    },
+    {
+      "database_id" : 85860914,
+      "name_with_owner" : "RxSwiftCommunity/RxReachability",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "04093241bce4564f481d86e03836e42061ac08cbb46dca5dfac25dca9c019953"
+    },
+    {
+      "database_id" : 1428965633,
+      "name_with_owner" : "petrvmakarov/swift-toast",
+      "prs_available" : 6,
+      "prs_drawn" : 3,
+      "rank_hash" : "041188671b811f75bc578c0eb4be07201ee12f801e406d1cb194ed33f97441fc"
+    },
+    {
+      "database_id" : 124020068,
+      "name_with_owner" : "jaredmpayne/SwiftArg",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0462c844a29d4cb95806b9600b3fdd5fdd3c477cbb8c53cc5c00799168a661d7"
+    },
+    {
+      "database_id" : 172285688,
+      "name_with_owner" : "dtaylor1701/XCSnippets",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0467bd7e2a9d0b5c1606b0823968bb5664df7c55ba2967c4cf96cb4e2ddfc5b9"
+    },
+    {
+      "database_id" : 827347445,
+      "name_with_owner" : "astzweig/swiftui-window-reference",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "046a778c0473a063f730a144e2fc9e028c715706c6cd7c2a302599a6b3f2f050"
+    },
+    {
+      "database_id" : 334656173,
+      "name_with_owner" : "dreymonde/DateBuilder",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "046bc3c175bfaed73725d08b5955f3df10ed76d42a4c7482aaed67973e8ea6de"
+    },
+    {
+      "database_id" : 850275356,
+      "name_with_owner" : "elegantchaos/ChaosTesting",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "046f36451af6ebf8613af0f930f604a7aa4c5e2b4cde4e717429d2838d04ca10"
+    },
+    {
+      "database_id" : 346719954,
+      "name_with_owner" : "hummingbird-project/swift-mustache",
+      "prs_available" : 8,
+      "prs_drawn" : 3,
+      "rank_hash" : "0474f5cb87fb524b375a93011d3007f536e47e6fbc44f247fea3c70535429e14"
+    },
+    {
+      "database_id" : 892090070,
+      "name_with_owner" : "vamsii777/SwiftTZ",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "04972891931b91a04c941aa4e6a0f02cdec7334df6402beb3b645b5124bbf69f"
+    },
+    {
+      "database_id" : 632948177,
+      "name_with_owner" : "SchwarzIT/swift-network-debugger",
+      "prs_available" : 2,
+      "prs_drawn" : 2,
+      "rank_hash" : "049ba34c6797857a221ae3ba48f5f735ca464334d7dcc8d4dba5d4b7ab315f9b"
+    },
+    {
+      "database_id" : 1289843771,
+      "name_with_owner" : "Ryu0118/swift-interaction",
+      "prs_available" : 3,
+      "prs_drawn" : 3,
+      "rank_hash" : "04a7c081287471a1a9e185d9f307b4cd3455cf462139011620a33a2cf973175f"
+    },
+    {
+      "database_id" : 402241184,
+      "name_with_owner" : "brightdigit/SwiftTube",
+      "prs_available" : 3,
+      "prs_drawn" : 3,
+      "rank_hash" : "04b8a532021639be86b30de0cdc8398da1b953c523083b09a2a8cc50c55b4bec"
+    },
+    {
+      "database_id" : 246330767,
+      "name_with_owner" : "heestand-xyz/VideoFrames",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "04c30d1add96589929c9f50bf58fe52f4a630c67055955751cf824a83f567180"
+    },
+    {
+      "database_id" : 525730317,
+      "name_with_owner" : "nordicsemi/IOS-BLE-Library",
+      "prs_available" : 38,
+      "prs_drawn" : 3,
+      "rank_hash" : "04cbabff236dbd7af7f556263f2af71b0ca8810b1bc612efd3ba6b88de91f30d"
+    },
+    {
+      "database_id" : 732502035,
+      "name_with_owner" : "jaroshevskii/swift-ice-cream-sandwich",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "04d6ada4882f6a20de6bb794f1bef3ddb88619066714d1df194df3fb8221aec9"
+    },
+    {
+      "database_id" : 1083120235,
+      "name_with_owner" : "matvdg/CurrencyKeyboardView",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "04df3400fcd67ff1ddf32e47d62bf72c91822d0b62c981282a791e063c5e0dc3"
+    },
+    {
+      "database_id" : 1288786404,
+      "name_with_owner" : "NagaYu/DualIntent",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "04e8d9991b2501b48fb82a28b24cff977adf111c39bca5889d2e51f3ee8e5f81"
+    },
+    {
+      "database_id" : 880737680,
+      "name_with_owner" : "jkl1337/SwiftPFFFT",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "05042fa3f56e1ecf1999606f0345d8accecd49c2fd217ade7e03893528dece6d"
+    },
+    {
+      "database_id" : 170319771,
+      "name_with_owner" : "agnosticdev/NetworkConnectivity",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "053fe1a797d723cbf7111b9e2cc369f6fc6f2fb30a6299862300448247097c6c"
+    },
+    {
+      "database_id" : 125672031,
+      "name_with_owner" : "EVOlution-App/ZeroMQSwift",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "05a7b2d17a407bca5d1758db761b0491d081ea2213dbded2c8dc37422bcd12c2"
+    },
+    {
+      "database_id" : 1468930452,
+      "name_with_owner" : "adrianabelarde/jiggicons-swift",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "05b4a8842b452aebe8f2e0e39a7d84339352355528bdd889ebea4582be119725"
+    },
+    {
+      "database_id" : 1244019917,
+      "name_with_owner" : "dsward2/LiveAudioServer",
+      "prs_available" : 5,
+      "prs_drawn" : 3,
+      "rank_hash" : "05b79bcc7fa932f1d247f5b511790b5465b972de7319cc9f9b0dbc0f15736f7c"
+    },
+    {
+      "database_id" : 976413303,
+      "name_with_owner" : "ATProtoKit/ATCommonTools",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "05c741edd0114aae420af22ddd9445bf6585aa893a5b77ece488a378ed303dde"
+    },
+    {
+      "database_id" : 853554341,
+      "name_with_owner" : "wabiverse/MetaversePlugin",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "05dadc1331b93ebc68a4b62ab2e4a85e40b6697d30c8435390aaf756373f711e"
+    },
+    {
+      "database_id" : 628728933,
+      "name_with_owner" : "mgriebling/UInt128",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "05e56d18bbe1f895b37e31c648633a80bc80b00188de165c41f7b50ab87b03a6"
+    },
+    {
+      "database_id" : 97031637,
+      "name_with_owner" : "gonzalezreal/Markup",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0626126d81ff27d858fbbe6fe3e8aaa49162615270a1b7891739ec0830e1d912"
+    },
+    {
+      "database_id" : 788068410,
+      "name_with_owner" : "navanchauhan/swift-chess-neo",
+      "prs_available" : 3,
+      "prs_drawn" : 3,
+      "rank_hash" : "0647b57ce4e16bd64e73ed5c5e91578f386b7bb068419553eb762010b667c1c9"
+    },
+    {
+      "database_id" : 639005824,
+      "name_with_owner" : "hummingbird-project/swift-openapi-hummingbird",
+      "prs_available" : 4,
+      "prs_drawn" : 3,
+      "rank_hash" : "06631cef8fd25f6b931d7c4b61bdf13cf18f21c8537b5a2e69521b6fc1da6613"
+    },
+    {
+      "database_id" : 1187199533,
+      "name_with_owner" : "MxIris-Reverse-Engineering/swift-semantic-string",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "0665aa43031ae961e021999e2f9757464dad28a56607896c9e1672cf537b1dfc"
+    },
+    {
+      "database_id" : 392431254,
+      "name_with_owner" : "rryam/MusadoraKit",
+      "prs_available" : 37,
+      "prs_drawn" : 3,
+      "rank_hash" : "068bccdf0fddd5f5b7660f0147d0f021ee1c72a5001833b327a7f281393b9be6"
+    },
+    {
+      "database_id" : 146299249,
+      "name_with_owner" : "YutoMizutani/CiNiiKit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "06a0c165e09372320e77ac4dd38d6f34a06643645a0d1ea75025c0d0ae3c701e"
+    },
+    {
+      "database_id" : 805177038,
+      "name_with_owner" : "sbooth/mpg123-binary-xcframework",
+      "prs_available" : 3,
+      "prs_drawn" : 3,
+      "rank_hash" : "06c8113c300a3fd6c70b351b01cb4547a6caadfbac70c73d3fe65532191fa5d1"
+    },
+    {
+      "database_id" : 410813174,
+      "name_with_owner" : "Kankoda/LicenseKit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "06cc3a31c7623210fe8bcbbedb1e8077b24830c8949c279cec4a739965d4d5ce"
+    },
+    {
+      "database_id" : 126771473,
+      "name_with_owner" : "hjuraev/VaporNotifications",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "06ccb0a5a76e3b3fb6ff19ff538d7c1b48b7361fde92083fdbce73ab2bab653a"
+    },
+    {
+      "database_id" : 265914406,
+      "name_with_owner" : "DnV1eX/GoogleCloudLogging",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "06da7c13de802b8e3087e5d4bb945fb550bcb5b7bb34cc3deda9f126b9e6779b"
+    },
+    {
+      "database_id" : 1370272676,
+      "name_with_owner" : "googleapis/swift-google-cloud-edgecontainer-v1",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "06db6a5793acd7aa153691baab6efb1d369918aadb38887c1b7a0bafb1b470e3"
+    },
+    {
+      "database_id" : 460095046,
+      "name_with_owner" : "krzyzanowskim/STTextView",
+      "prs_available" : 7,
+      "prs_drawn" : 3,
+      "rank_hash" : "06f5c45a62ca3bc1cea49cc0aee75ece8fed1dc6baacae15932e4cd6de30e315"
+    },
+    {
+      "database_id" : 652358589,
+      "name_with_owner" : "dziobaczy/SwiftBuilderMacro",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "06f8a3ef8078a3da11d856d29dfef2d27a6105c24b2db6bfac2a067a1d0febe6"
+    },
+    {
+      "database_id" : 810885565,
+      "name_with_owner" : "AliMark71/SegmentTreeKit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "073f4611013a95e7c1cadaeaf9b98245f52af8e5814fb1fade46c5b68db8a2a9"
+    },
+    {
+      "database_id" : 88290341,
+      "name_with_owner" : "mischa-hildebrand/AlignedCollectionViewFlowLayout",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "0743889c2c2f08d66dd956373b1cf5aef5a270f49d0a5634ac367636a0d96696"
+    },
+    {
+      "database_id" : 597328956,
+      "name_with_owner" : "LiYanan2004/AdaptiveGrid",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0743f687f7f1359ad79cf4327832e381d8f3e884453054dc6d7ebce245cee7ab"
+    },
+    {
+      "database_id" : 1361676632,
+      "name_with_owner" : "googleapis/swift-google-apps-script-type",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "075d178531b11971387c8483c457b0cd0cb3541cc852d0f6b849728c1a5833c1"
+    },
+    {
+      "database_id" : 816358583,
+      "name_with_owner" : "apple/swift-homomorphic-encryption",
+      "prs_available" : 140,
+      "prs_drawn" : 3,
+      "rank_hash" : "077cce0d5dae3ab7093e45d3825dfecb401cd501e3f516f09e6778407f9aafed"
+    },
+    {
+      "database_id" : 393365588,
+      "name_with_owner" : "googleads/swift-package-manager-google-mobile-ads",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "077e94c9acb7e8acdd192fa25a55b9870e10c62b1a44f9978021a092942d907b"
+    },
+    {
+      "database_id" : 33515718,
+      "name_with_owner" : "OneSignal/OneSignal-iOS-SDK",
+      "prs_available" : 129,
+      "prs_drawn" : 3,
+      "rank_hash" : "077f917c3142804f80412bb61da21ca362e57e9b4578c1dcf04b1ebe3320b1ad"
+    },
+    {
+      "database_id" : 681296564,
+      "name_with_owner" : "meech-ward/AsyncCoreBluetooth",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "078cb8e2caee23f6f0fd3a3dd3a027080d5caf48982e8ebeda1ce59c2b0d48ab"
+    },
+    {
+      "database_id" : 64630662,
+      "name_with_owner" : "lostatseajoshua/SwiftExpression",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "078dcc01a923c36e18a8799f4563fb345641bf4a14e8b13a12556081c0183ba8"
+    },
+    {
+      "database_id" : 655574703,
+      "name_with_owner" : "bullinnyc/CachedAsyncImage",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "078e7b8e7d7d1716c80ec2d6252d9a9f83682168d562de29b4f50a30f2acc658"
+    },
+    {
+      "database_id" : 48755327,
+      "name_with_owner" : "osteslag/Changeset",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "07a150e3e8c8fdbec1db3b863907386b28c41170705dc4a1f01926656be2ef60"
+    },
+    {
+      "database_id" : 779782671,
+      "name_with_owner" : "kukushechkin/OpenInTerminalButton",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "07a4a4050a69a2811b07f3e4f064cff08e95ad7c2a9be312a9668e332328729e"
+    },
+    {
+      "database_id" : 1175284542,
+      "name_with_owner" : "jvdvleuten/PhoenixNectar",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "07e07a440fdf4d475702a8b6a7447dc6afc1ff08380b80fd4bbc594f10d02c6c"
+    },
+    {
+      "database_id" : 823040997,
+      "name_with_owner" : "heestand-xyz/KeyColor",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "07e5c8c8f26e98b994d7e667a4cfcb8463bc692030387c2f56314f75e4cc2682"
+    },
+    {
+      "database_id" : 73416937,
+      "name_with_owner" : "ferranabello/Viperit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0810136e45036439969d7f03f74be92e24b44fcc2864b02e41306d75326573ef"
+    },
+    {
+      "database_id" : 159734764,
+      "name_with_owner" : "optimizely/swift-sdk",
+      "prs_available" : 72,
+      "prs_drawn" : 3,
+      "rank_hash" : "08358b6247fc53fdd98573147af08e2fd2642f7184c454ca24d707aa7228627d"
+    },
+    {
+      "database_id" : 141690348,
+      "name_with_owner" : "KeithPiTsui/PaversParsec",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "083f76347388be101558890e87838c0313e15f6b29d030cc7f5eae1ed32b8424"
+    },
+    {
+      "database_id" : 48025983,
+      "name_with_owner" : "tmandry/AXSwift",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "08549fddc27f4aa80feae97fea5202796a47181bae0564a03ccf55e9ebd9426c"
+    },
+    {
+      "database_id" : 76448979,
+      "name_with_owner" : "Obbut/AlmostForceUnwrap",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0857016da3e1b09a797a8bcc8a87052f792435b665d972c78a096a988273bdc1"
+    },
+    {
+      "database_id" : 475111472,
+      "name_with_owner" : "Mcrich23/Mcrich23-Toolkit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "08796878f495cb0e203642f8eb96b2e52fcd9fb768c9271ac1022404047de677"
+    },
+    {
+      "database_id" : 741678791,
+      "name_with_owner" : "ryanashcraft/swift-pid",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0899e0f90a3877aaba3c4eeeceedb2cb93b74ce3dd6a8815b5f1341779469de1"
+    },
+    {
+      "database_id" : 580495670,
+      "name_with_owner" : "LuizZak/swift-bezier",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "089a7bff093b1618ae11f47e28a5295fab9112617691d02b8258c1e577f6c0e5"
+    },
+    {
+      "database_id" : 1366717095,
+      "name_with_owner" : "googleapis/swift-google-cloud-accessapproval-v1",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "08c7002cf125cd93fe074b1002fb478fe6a3be9d9e89798a3192262a6a795a7f"
+    },
+    {
+      "database_id" : 31451973,
+      "name_with_owner" : "cxa/Piz",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "08fc4baebc55a97a14fcfb167d4bfe9c773a0f743ac1019a766b015149b9ebec"
+    },
+    {
+      "database_id" : 1222117583,
+      "name_with_owner" : "TokenMixAi/tokenmix-swift",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "09484ca627ac9c0306213d54731a67530a077c9dfdb096d292e6303729cd25d3"
+    },
+    {
+      "database_id" : 190832403,
+      "name_with_owner" : "3Qax/SwiftyOLED",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0959a35bb7beba1295f93de19a6f108243784971df0f6be29bf304c66608aae2"
+    },
+    {
+      "database_id" : 154645386,
+      "name_with_owner" : "shamatar/EthereumABI",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "095e76822b06c40281606b9148f99cab4059598bf7ca8adacb700907a8e9d87b"
+    },
+    {
+      "database_id" : 64702373,
+      "name_with_owner" : "Blackjacx/SHSearchBar",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "096cfa1df64b92013a670704b94f305e751bd99f8db13f4cedbb62bd39a99647"
+    },
+    {
+      "database_id" : 904854920,
+      "name_with_owner" : "MichK1/SwiftExecutionTimer",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "096f8d45be674259f99bab5eb12312e6b07fe6ca224be9d685eba134d3d80090"
+    },
+    {
+      "database_id" : 431302858,
+      "name_with_owner" : "AgoraIO-Community/Extension-VisionLab-DoreSegment-iOS",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0986acd06ab314cce387fa16d2bc7b663b7a220ecd25e98277027dc2ae12bd1b"
+    },
+    {
+      "database_id" : 62614527,
+      "name_with_owner" : "Kitura/Kitura-CORS",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "09a723b6d0f03a08c5112c68d392948d8f9dfb7d2528bd0c68a68dab9d264a2e"
+    },
+    {
+      "database_id" : 291059995,
+      "name_with_owner" : "fumito-ito/SwiftyRemoteConfig",
+      "prs_available" : 2,
+      "prs_drawn" : 2,
+      "rank_hash" : "09add69096ced3248f73e7965c19261f225bafd0d0a3ec986a319bc9ab64f9f5"
+    },
+    {
+      "database_id" : 1019117728,
+      "name_with_owner" : "bradhowes/auv3-support",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "09be07525fbb2d93e778ca93f9d0b1d92456cef6554204b46689d28f3869968c"
+    },
+    {
+      "database_id" : 1157951959,
+      "name_with_owner" : "AgapovOne/swift-lexbor",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "09cfa47a33031a7a6c8cc5e77b210d5a79bbee4de981275630f7cfeacf0f2c97"
+    },
+    {
+      "database_id" : 96349829,
+      "name_with_owner" : "prebid/prebid-mobile-ios",
+      "prs_available" : 228,
+      "prs_drawn" : 3,
+      "rank_hash" : "09e85991771afdae7319dfea3862e320d6bb367313125ffd1efeb832e0d8397c"
+    },
+    {
+      "database_id" : 476416836,
+      "name_with_owner" : "swiftviz/Scale",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0a0754f4c216b961591507884653ac29fb4a97837090892cefd48d5b281f981a"
+    },
+    {
+      "database_id" : 1063093251,
+      "name_with_owner" : "leodabus/HexaDecoder",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0a3072b152f586f8635828274c8824023d098a95fe883b9f900aa36f6ba3f589"
+    },
+    {
+      "database_id" : 216883032,
+      "name_with_owner" : "CombineCommunity/CombineExt",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "0a33f332acb56a072c12ffae042e79f5fc239cbc0f852e9a4b49d51f2a207a50"
+    },
+    {
+      "database_id" : 1360375805,
+      "name_with_owner" : "modern-swift-dev/cabinet-swift",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0a3830c3c81ec3b0e8c65da64f3237497610bebc27b602ac1788a5644a9bb9b6"
+    },
+    {
+      "database_id" : 352009681,
+      "name_with_owner" : "jollyjinx/SFSymbolEnum",
+      "prs_available" : 2,
+      "prs_drawn" : 2,
+      "rank_hash" : "0a48a711ded7e773a72403853d56c2bd0a93a95dc76ee9327bfe3603eb56cbbe"
+    },
+    {
+      "database_id" : 586945038,
+      "name_with_owner" : "jaroshevskii/100-days-of-swiftui",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "0a852d93f9fea3319a5b6b77f325269ff5e357aa4a169ba7da101a8f4e22a423"
+    },
+    {
+      "database_id" : 192011512,
+      "name_with_owner" : "ra1028/DiffableDataSources",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0a95cd51c35f610fa7fabd3dc35e010b128a8de567e245b488c81b67113db494"
+    },
+    {
+      "database_id" : 147768150,
+      "name_with_owner" : "Kaiede/SingleBoard",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0accf231a31b9c365c1b10a8139ea3094dc380485d644770e00687cca3c0a914"
+    },
+    {
+      "database_id" : 1210677836,
+      "name_with_owner" : "searlsco/splint",
+      "prs_available" : 31,
+      "prs_drawn" : 3,
+      "rank_hash" : "0ad6775a1387a5b2ec867df5960b5a994432702c7317beaa2a59776e62a54545"
+    },
+    {
+      "database_id" : 50125524,
+      "name_with_owner" : "moritzsternemann/SwipyCell",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0b2928a7f0ff9c71f37265055f621cf33efee2348b9d030628614f6d1e9e60b5"
+    },
+    {
+      "database_id" : 683517328,
+      "name_with_owner" : "mhasan341/LinkifyLabel",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0b29ce60138f1a4c11f20687f45f90aab93b3cca4629264715cd9c8d8733af65"
+    },
+    {
+      "database_id" : 30364742,
+      "name_with_owner" : "koher/PromiseK",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0b5852c97cb36ab30eb87b2ab441435b47b74786a6a7db4871a6c8e187709531"
+    },
+    {
+      "database_id" : 153762467,
+      "name_with_owner" : "luoxiu/Rainbow",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0b67bf5a38f39cea9c4d4724a222b33365921fd4edd505cc7400876cbba8f2ef"
+    },
+    {
+      "database_id" : 1269874927,
+      "name_with_owner" : "KoichiroKAMADA/Yashima",
+      "prs_available" : 23,
+      "prs_drawn" : 3,
+      "rank_hash" : "0b694af20959e92e69387290413553ee173a122bfa5afda24f4f3fafea49f319"
+    },
+    {
+      "database_id" : 676937992,
+      "name_with_owner" : "invia-flights/swift-feature-toggles",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0b6b3354f864cf6e6dfc5f3fab1bb43f3847b316f8eb95c450b8c5e5fb65a9f7"
+    },
+    {
+      "database_id" : 1042326776,
+      "name_with_owner" : "vamsii777/AMKit",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0be81bd0ec28af4322e13a9e3a41bfa6b4a6c89e64193ba7345aa4048112f3d1"
+    },
+    {
+      "database_id" : 92931700,
+      "name_with_owner" : "josefdolezal/ignorio",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0bf100d36b99886478ef84865520879b0e97ccf86d0707109439ac9b5e62cc18"
+    },
+    {
+      "database_id" : 268050859,
+      "name_with_owner" : "lipka/Keyboard",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0bfbf40550e36a5607c377108f09d64cb7ad73e9bb31ae924526e334514b16e6"
+    },
+    {
+      "database_id" : 139937390,
+      "name_with_owner" : "dankogai/swift-sion",
+      "prs_available" : 9,
+      "prs_drawn" : 3,
+      "rank_hash" : "0c093a1e505523a6c4646b334632b9096659030f6026775e0a958986347e9f7a"
+    },
+    {
+      "database_id" : 1001442029,
+      "name_with_owner" : "alloy-ch/rcplus-alloy-ios-sdk-spm",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0c1a44e674bcbf5e1a9ffea2824d82b857a31c05c2fa7575665e45dd7b1ffcdc"
+    },
+    {
+      "database_id" : 152920790,
+      "name_with_owner" : "turbolent/DiffedAssertEqual",
+      "prs_available" : 0,
+      "prs_drawn" : 0,
+      "rank_hash" : "0c24e39e000208774f241e8cec138868cd229dfe9bcaeb1cd6e8e68ce9a137b8"
+    },
+    {
+      "database_id" : 606174454,
+      "name_with_owner" : "jrsaruo/MediaViewer",
+      "prs_available" : 1,
+      "prs_drawn" : 1,
+      "rank_hash" : "0c45b742c0373aa3a48b05093ab1f575e361c5d51584374679f2bbb1a3a80b37"
+    },
+    {
+      "database_id" : 918660389,
+      "name_with_owner" : "wtpalexander/audi-connect",
+      "prs_available" : 7,
+      "prs_drawn" : 3,
+      "rank_hash" : "0c47b242a8c3a6fbb9a0aa5ada163ef9ebde88bb8d8a7764c0025b820c229ac6"
+    }
+  ],
+  "repos_in_split" : 3414,
+  "revid_commit" : "44762f3a7628f552028ee90e36e3bd9cfeea815e",
+  "rule_table" : "b1ee29d26efd",
+  "seed" : "PackageList@b78920ec9cc43d727eaffe07484c7b402c825d08|tuning-1",
+  "split" : "tuning"
+}

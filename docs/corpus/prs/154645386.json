@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 154645386,
+  "default_branch" : "master",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "shamatar/EthereumABI",
+  "outside_window_count" : 1,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

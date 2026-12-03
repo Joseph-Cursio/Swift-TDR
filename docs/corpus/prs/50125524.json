@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 50125524,
+  "default_branch" : "main",
+  "fetched_merged_total" : 10,
+  "name_with_owner" : "moritzsternemann/SwipyCell",
+  "outside_window_count" : 10,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

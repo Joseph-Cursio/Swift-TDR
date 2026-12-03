@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 170319771,
+  "default_branch" : "master",
+  "fetched_merged_total" : 2,
+  "name_with_owner" : "agnosticdev/NetworkConnectivity",
+  "outside_window_count" : 2,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

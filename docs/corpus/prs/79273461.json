@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 79273461,
+  "default_branch" : "master",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "PerfectlySoft/Perfect-OpenLDAP",
+  "outside_window_count" : 1,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

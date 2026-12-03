@@ -1,0 +1,27 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 216883032,
+  "default_branch" : "main",
+  "fetched_merged_total" : 65,
+  "name_with_owner" : "CombineCommunity/CombineExt",
+  "outside_window_count" : 64,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "ed818f756dc6a376c49107d3db52d6e40bda5407",
+      "commit_count" : 2,
+      "head_ref_oid" : "7dbb1664fc5ff24db77e769ab62bd7004e244ba4",
+      "merge_commit" : "96a7610ca165e027b24710fc2f04c9ba8d2ce0e6",
+      "merge_parents" : [
+        "85aae44d90907772db08a4d28b36795cfca3a733"
+      ],
+      "merged_at" : "2026-01-20T19:16:07Z",
+      "merged_day" : "2026-01-20",
+      "number" : 168,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

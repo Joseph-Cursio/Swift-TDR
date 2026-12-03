@@ -1,0 +1,17 @@
+{
+  "draws" : [
+    {
+      "as_of" : "2026-12-01",
+      "frame_sha256" : "5b4f0b2e450dd3160f4a115d370d1d8347556113a03d8b9944307084eade2f65",
+      "name" : "tuning-1",
+      "opened" : false,
+      "per_repo" : 3,
+      "repos" : 150,
+      "revid_commit" : "44762f3a7628f552028ee90e36e3bd9cfeea815e",
+      "revid_dirty" : false,
+      "rule_table" : "b1ee29d26efd",
+      "seed" : "PackageList@b78920ec9cc43d727eaffe07484c7b402c825d08|tuning-1",
+      "split" : "tuning"
+    }
+  ]
+}

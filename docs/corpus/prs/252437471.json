@@ -1,0 +1,76 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 252437471,
+  "default_branch" : "main",
+  "fetched_merged_total" : 87,
+  "name_with_owner" : "sersoft-gmbh/SwiftDirector",
+  "outside_window_count" : 83,
+  "prs" : [
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "326e1d16fee2ed802eec210ac267747a428f9712",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "7740ed8abfac3af3ac88640571048b1888adee3a",
+      "merge_commit" : "3a8eebdfd05105ce94da8814070b98b2db697250",
+      "merge_parents" : [
+        "326e1d16fee2ed802eec210ac267747a428f9712"
+      ],
+      "merged_at" : "2025-06-05T05:39:56Z",
+      "merged_day" : "2025-06-05",
+      "number" : 90,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "3a8eebdfd05105ce94da8814070b98b2db697250",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "1f16388892d36659f9678f9f70b8d1701c1bf978",
+      "merge_commit" : "b73fb2b1b34bdbb4fb82b4a58cfd5352aac907ce",
+      "merge_parents" : [
+        "3a8eebdfd05105ce94da8814070b98b2db697250"
+      ],
+      "merged_at" : "2025-07-01T08:29:26Z",
+      "merged_day" : "2025-07-01",
+      "number" : 91,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "40f31e3c4ece180f2050fc08dd9f678e64c34724",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "0844ad2644acef28ab8febad33e5bc9327f326b6",
+      "merge_commit" : "decd0354a10f838aeb1bf65e617f3cc00d4ddf74",
+      "merge_parents" : [
+        "40f31e3c4ece180f2050fc08dd9f678e64c34724"
+      ],
+      "merged_at" : "2026-02-09T13:03:59Z",
+      "merged_day" : "2026-02-09",
+      "number" : 92,
+      "ordinary" : false
+    },
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "decd0354a10f838aeb1bf65e617f3cc00d4ddf74",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "df1e2b64b43bf928218361418ea7ded27e6be018",
+      "merge_commit" : "c87fd38850203012fd93da337b074f975d3bd985",
+      "merge_parents" : [
+        "decd0354a10f838aeb1bf65e617f3cc00d4ddf74"
+      ],
+      "merged_at" : "2026-04-28T05:36:57Z",
+      "merged_day" : "2026-04-28",
+      "number" : 93,
+      "ordinary" : false
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

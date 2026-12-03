@@ -1,0 +1,44 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 197323771,
+  "default_branch" : "master",
+  "fetched_merged_total" : 2,
+  "name_with_owner" : "Ramiz69/CameraButton",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "master",
+      "base_ref_oid" : "0c7f724f6de29c4fb102888dceeef2ac0b5e8d91",
+      "commit_count" : 2,
+      "head_ref_oid" : "84528b69662997acb7add66baf6be332d403fb74",
+      "merge_commit" : "18194f58dc7385688c2c40d3370c5766a5c5ac9b",
+      "merge_parents" : [
+        "0c7f724f6de29c4fb102888dceeef2ac0b5e8d91",
+        "84528b69662997acb7add66baf6be332d403fb74"
+      ],
+      "merged_at" : "2026-10-19T12:32:41Z",
+      "merged_day" : "2026-10-19",
+      "number" : 1,
+      "ordinary" : true
+    },
+    {
+      "author_kind" : "user",
+      "base_ref" : "master",
+      "base_ref_oid" : "18194f58dc7385688c2c40d3370c5766a5c5ac9b",
+      "commit_count" : 1,
+      "head_ref_oid" : "ca42e2a0dd5496cc973d3f6653811ec67413aead",
+      "merge_commit" : "5d10919f80f6e4494694fc68d1ce48c8975e93ce",
+      "merge_parents" : [
+        "18194f58dc7385688c2c40d3370c5766a5c5ac9b",
+        "ca42e2a0dd5496cc973d3f6653811ec67413aead"
+      ],
+      "merged_at" : "2026-10-19T12:35:41Z",
+      "merged_day" : "2026-10-19",
+      "number" : 2,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

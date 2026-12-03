@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 393365784,
+  "default_branch" : "main",
+  "fetched_merged_total" : 7,
+  "name_with_owner" : "googleads/swift-package-manager-google-user-messaging-platform",
+  "outside_window_count" : 6,
+  "prs" : [
+    {
+      "author_kind" : "bot",
+      "base_ref" : "main",
+      "base_ref_oid" : "708a282840c2171ee63bd93b87afa49fe507d70e",
+      "commit_count" : 1,
+      "exclusion" : "bot",
+      "head_ref_oid" : "69b53394c5258b3fe688e625a998047d1f393497",
+      "merge_commit" : "69b53394c5258b3fe688e625a998047d1f393497",
+      "merge_parents" : [
+        "708a282840c2171ee63bd93b87afa49fe507d70e"
+      ],
+      "merged_at" : "2025-03-24T16:55:41Z",
+      "merged_day" : "2025-03-24",
+      "number" : 16,
+      "ordinary" : false
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

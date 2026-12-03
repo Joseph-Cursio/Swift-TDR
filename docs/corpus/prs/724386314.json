@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 724386314,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "arasan01/swift-dependencies-extras",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "6e484fd48378b294b2336bf711ac7e4c2afef0f8",
+      "commit_count" : 1,
+      "head_ref_oid" : "39ffff3bbb8611c642e646c49b976000d4082fe1",
+      "merge_commit" : "37b34089f2561f5efa8da0d2c8e36669b198b04c",
+      "merge_parents" : [
+        "6e484fd48378b294b2336bf711ac7e4c2afef0f8",
+        "39ffff3bbb8611c642e646c49b976000d4082fe1"
+      ],
+      "merged_at" : "2026-08-15T14:26:03Z",
+      "merged_day" : "2026-08-15",
+      "number" : 8,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

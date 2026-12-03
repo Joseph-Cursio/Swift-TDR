@@ -1,0 +1,28 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 586945038,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "jaroshevskii/100-days-of-swiftui",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "ad7a7852166eac30bb829f18f2cadb8454f74b61",
+      "commit_count" : 1,
+      "head_ref_oid" : "d3b949a9afb15112bcaf5ae5381a819dc6c57474",
+      "merge_commit" : "1d2e3bf21408adf79c4344217e8f21b9cca9a26a",
+      "merge_parents" : [
+        "ad7a7852166eac30bb829f18f2cadb8454f74b61",
+        "d3b949a9afb15112bcaf5ae5381a819dc6c57474"
+      ],
+      "merged_at" : "2025-07-28T09:12:03Z",
+      "merged_day" : "2025-07-28",
+      "number" : 3,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

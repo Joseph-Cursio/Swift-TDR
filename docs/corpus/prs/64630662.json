@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 64630662,
+  "default_branch" : "master",
+  "fetched_merged_total" : 17,
+  "name_with_owner" : "lostatseajoshua/SwiftExpression",
+  "outside_window_count" : 17,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

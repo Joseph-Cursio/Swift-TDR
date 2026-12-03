@@ -1,0 +1,27 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 681296564,
+  "default_branch" : "main",
+  "fetched_merged_total" : 1,
+  "name_with_owner" : "meech-ward/AsyncCoreBluetooth",
+  "outside_window_count" : 0,
+  "prs" : [
+    {
+      "author_kind" : "user",
+      "base_ref" : "main",
+      "base_ref_oid" : "976909b92ec929b53cd60d55ad57b029f54aa851",
+      "commit_count" : 9,
+      "head_ref_oid" : "d4a0999c373694b3d01befd6d88a5501581d1d38",
+      "merge_commit" : "d4a0999c373694b3d01befd6d88a5501581d1d38",
+      "merge_parents" : [
+        "fd063ff4f6d1125600c459701d4c6deecdeacb25"
+      ],
+      "merged_at" : "2025-03-07T21:19:36Z",
+      "merged_day" : "2025-03-07",
+      "number" : 2,
+      "ordinary" : true
+    }
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}

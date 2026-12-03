@@ -1,0 +1,13 @@
+{
+  "as_of" : "2026-12-01",
+  "database_id" : 655574703,
+  "default_branch" : "main",
+  "fetched_merged_total" : 11,
+  "name_with_owner" : "bullinnyc/CachedAsyncImage",
+  "outside_window_count" : 11,
+  "prs" : [
+
+  ],
+  "window_end" : "2026-12-01",
+  "window_start" : "2024-12-01"
+}
