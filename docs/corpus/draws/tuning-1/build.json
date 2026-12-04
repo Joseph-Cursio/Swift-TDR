@@ -449,9 +449,7 @@
       "status" : "builds-with-repair"
     },
     {
-      "cause_head" : "dependency-resolution",
       "cutoff" : "2025-04-15",
-      "evidence_head" : "Failed to clone repository https://github.com/apple/swift-protobuf:",
       "exit_code" : 0,
       "id" : "apple/swift-homomorphic-encryption#196",
       "landed_base" : "d2edf904a30c5b6fbd5bb64e7096702e3d9986ee",
@@ -461,12 +459,10 @@
       "resolution_disclosures" : [
 
       ],
-      "status" : "head-broken"
+      "status" : "builds"
     },
     {
-      "cause_head" : "dependency-resolution",
       "cutoff" : "2026-01-14",
-      "evidence_head" : "Failed to clone repository https://github.com/apple/swift-async-algorithms.git:",
       "exit_code" : 0,
       "id" : "apple/swift-homomorphic-encryption#263",
       "landed_base" : "0d3c9b42096c6ae6d35b59b4af1376902d10ee63",
@@ -476,12 +472,10 @@
       "resolution_disclosures" : [
 
       ],
-      "status" : "head-broken"
+      "status" : "builds"
     },
     {
-      "cause_head" : "dependency-resolution",
       "cutoff" : "2026-03-06",
-      "evidence_head" : "Failed to clone repository https://github.com/apple/swift-crypto.git:",
       "exit_code" : 0,
       "id" : "apple/swift-homomorphic-encryption#291",
       "landed_base" : "55c558f598049ca4cde4cd801d19fb45425d799c",
@@ -491,7 +485,7 @@
       "resolution_disclosures" : [
 
       ],
-      "status" : "head-broken"
+      "status" : "builds"
     },
     {
       "cause_head" : "compiler-or-language",
@@ -1397,7 +1391,7 @@
       "cause_head" : "platform",
       "cutoff" : "2025-11-24",
       "evidence_base" : "'workspace': target at 'PrebidMobile' contains mixed language source files; feature not supported",
-      "evidence_head" : ".build/artifacts/swift-package-manager-google-mobile-ads/GoogleMobileAds/GoogleMobileAds.xcframework While building for macOS, no library for this platform was found in '.build/artifacts/swift-package-manager-google-mobile-ads/GoogleMobileAds/GoogleMobileAds.xcframework'.",
+      "evidence_head" : "Frameworks/OMSDK_Prebidorg.xcframework While building for macOS, no library for this platform was found in 'Frameworks/OMSDK_Prebidorg.xcframework'.",
       "exit_code" : 0,
       "id" : "prebid/prebid-mobile-ios#1224",
       "landed_base" : "dea6d47a58940f3c8309d2ef925fc3e8e5a47167",
@@ -1942,8 +1936,8 @@
       "status" : "both-broken"
     }
   ],
-  "revid_binary_sha256" : "8bb9196cf9ae83354699e4ebba63f030217fd7addec8992ec85d4e066dc7d1dc",
-  "revid_commit" : "46f0de9e378769d2b133615d027f5b0844cdd19a",
+  "revid_binary_sha256" : "d3107e3955f17a66b932fcf689fc37f838659dd1533afbb1b8a0feafb4f9f35b",
+  "revid_commit" : "8ed7f419bc66cee1ee229ded93fed2a199653f7a",
   "revid_config_sha256" : "f7ec1d7471ed708ca506a7f60260d6ec995b50f3293e85fea1307b649370bed7",
   "revid_dirty" : false,
   "revid_version" : "0.1.0-dev",

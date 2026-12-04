@@ -2809,5 +2809,7 @@ leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
   checks the command sees only 0, 1 and 2. `DescriptorLeakTests` runs 60 drained pipes, process scans and
   git calls and checks fewer than 20 descriptors remain (other suites run in parallel). Without the fix
   the scan and git checks report 102 and 57 left open, and the command sees descriptor 200.
-- *The record.* tuning-1 was built by the leaking binary, and a draw is built by one revid (checkPins), so
-  a corrected record means rebuilding the whole draw, not `--only` the three PRs.
+- *The record.* tuning-1 was first built by the leaking binary, and a draw is built by one revid
+  (checkPins), so it was rebuilt whole with the fixed one, not `--only` the three PRs. The three PRs now
+  read `builds`, and no other PR's status or cause changed: 100 builds, 4 builds-with-repair, 26
+  both-broken, 2 head-broken, 2 base-broken (was 97, 4, 26, 5, 2).
