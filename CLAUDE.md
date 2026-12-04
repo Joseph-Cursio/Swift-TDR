@@ -131,7 +131,7 @@ runs the rest together, at most 100 rerun processes per run; CR1 needs every run
 per run as `UnreproducedCrash`); `MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
 requests; `MatrixRenderer` prints it, headline first. Every command runs under `SupervisedProcess`: its own
 session (`ProcessSession` kills descendants in
-other process groups and orphans), SIGINT/SIGTERM at their defaults and no blocked signals (E103), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
+other process groups and orphans), SIGINT/SIGTERM at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
 `SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (`LC_ALL=C`, E105; macOS still shares Foundation's temp dir and
 UserDefaults; E15). EX-10's locale is `LocaleProbe` (E102): `revid pr` runs its own hidden

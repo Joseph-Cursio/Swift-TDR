@@ -61,7 +61,7 @@ enum GitProcess {
             let reason = "could not run git: \(error.localizedDescription)"
             throw GitError(command: arguments, exitStatus: -1, stderr: reason)
         }
-        let data = stdout.fileHandleForReading.readDataToEndOfFile()
+        let data = stdout.readToEndAndClose()
         process.waitUntilExit()
 
         let stderrText = (try? String(contentsOf: stderrURL, encoding: .utf8)) ?? ""

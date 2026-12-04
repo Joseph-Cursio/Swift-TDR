@@ -1,4 +1,5 @@
 import Foundation
+import RevidCore
 
 /// ``CommandRunner`` on Foundation `Process`. Standard input comes from a temporary file, standard
 /// error goes to one and standard output is read to the end before `waitUntilExit`, so no pipe can
@@ -61,7 +62,7 @@ public struct ProcessCommandRunner: CommandRunner, Sendable {
         } catch {
             throw CorpusError.host("could not run \(arguments.first ?? "a command"): \(error.localizedDescription)")
         }
-        let data = stdout.fileHandleForReading.readDataToEndOfFile()
+        let data = stdout.readToEndAndClose()
         process.waitUntilExit()
         let stderrText = (try? String(contentsOf: stderrURL, encoding: .utf8)) ?? ""
         let signal = process.terminationReason == .uncaughtSignal ? process.terminationStatus : nil

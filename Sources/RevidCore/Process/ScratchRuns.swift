@@ -68,7 +68,7 @@ public enum ScratchRuns {
         guard (try? process.run()) != nil else {
             return nil
         }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        let data = pipe.readToEndAndClose()
         process.waitUntilExit()
         return String(bytes: data, encoding: .utf8)
     }

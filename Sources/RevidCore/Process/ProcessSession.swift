@@ -60,7 +60,7 @@ struct ProcessSession: Hashable, Sendable {
         guard (try? process.run()) != nil else {
             return []
         }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        let data = pipe.readToEndAndClose()
         process.waitUntilExit()
         return (String(bytes: data, encoding: .utf8) ?? "").split(separator: "\n").compactMap { line in
             let fields = line.split(separator: " ").compactMap { pid_t($0) }

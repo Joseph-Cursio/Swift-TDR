@@ -15,7 +15,7 @@ enum SwiftToolchain {
         guard (try? process.run()) != nil else {
             return "unknown"
         }
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        let data = pipe.readToEndAndClose()
         process.waitUntilExit()
         let text = String(bytes: data, encoding: .utf8) ?? ""
         return text.split(separator: "\n").first { $0.contains("Swift version") }.map(String.init) ?? "unknown"

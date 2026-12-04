@@ -2782,3 +2782,32 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
 - *Causes*: resource limits, timeouts and network failures read `other` (§16 M0 lists five causes); a
   repaired build counts as built with a cause; a head-only failure (R11, E100) is an unbuildable PR like a
   base failure.
+
+**E108. A supervised command gets only standard input, output and error, and capturing a command's output
+leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
+- *The problem.* Every Foundation `Process` capture (`ProcessSession`'s `ps` scan, `GitProcess`,
+  `ScratchRuns`, the toolchain query, the corpus's `ProcessCommandRunner`) read its `Pipe` to the end and
+  dropped it. Foundation leaves the read handle in an autorelease pool that revid's threads never drain, so
+  its descriptor stayed open for the rest of the run: one per git call, and one per second while any
+  supervised command ran, since `SupervisedProcess` scans the session each second. `spawn` set no
+  close-on-exec default, so every later command inherited them all. Measured on macOS 27.3: 13 descriptors
+  open before three 5 s supervised commands, 49 after, and a child saw 50.
+- *How it showed.* tuning-1's three apple/swift-homomorphic-encryption PRs (#196, #263, #291) recorded
+  their heads as `dependency-resolution`, "Failed to clone repository", a different dependency each run.
+  Both sides commit a `Package.resolved` and none changes the manifest; R00 built, then ran its tests and
+  EX-9 reruns for 1,500–2,700 s, and R11's `swift build` started with thousands of inherited descriptors.
+  Every fetch failed within 14–66 ms with `Failed to connect to github.com port 443 ... Couldn't connect to
+  server` while a monitor in the same VM reached GitHub every 15 s throughout: the network was up, but
+  the processes revid started could not open a socket. No other tuning-1 PR supervised R00 for more than
+  513 s, and every other unbuilt side has a platform, compiler or manifest cause that needs no fetch.
+- *The fix.* `Pipe.readToEndAndClose()` (RevidCore) reads to the end and closes the read end; every
+  capture uses it. `spawn` adds `POSIX_SPAWN_CLOEXEC_DEFAULT` on Darwin, so a command gets descriptors 0, 1
+  and 2 (the file actions' `/dev/null` and log) and nothing else revid holds, close-on-exec or not: a
+  descriptor some other library leaks cannot reach a build or a test process either. Linux has no such
+  flag; there the leak fix alone applies (M3).
+- *Tests.* `SupervisedProcessTests` gives the test process a descriptor at 200 without close-on-exec and
+  checks the command sees only 0, 1 and 2. `DescriptorLeakTests` runs 60 drained pipes, process scans and
+  git calls and checks fewer than 20 descriptors remain (other suites run in parallel). Without the fix
+  the scan and git checks report 102 and 57 left open, and the command sees descriptor 200.
+- *The record.* tuning-1 was built by the leaking binary, and a draw is built by one revid (checkPins), so
+  a corrected record means rebuilding the whole draw, not `--only` the three PRs.

@@ -113,6 +113,22 @@ struct SupervisedProcessTests {
         return true
     }
 
+    #if canImport(Darwin)
+    @Test("E108: a command gets standard input, output and error and none of revid's other descriptors")
+    func noInheritedDescriptors() throws {
+        let null = open("/dev/null", O_RDONLY)
+        try #require(null >= 0)
+        let high = fcntl(null, F_DUPFD, 200)
+        close(null)
+        try #require(high >= 200)
+        defer { close(high) }
+        #expect(fcntl(high, F_GETFD) & FD_CLOEXEC == 0, "the descriptor would survive exec")
+        let script = "for n in 0 1 2 \(high); do if [ -e /dev/fd/$n ]; then echo \"$n open\"; fi; done"
+        let outcome = try SupervisedProcess.run(Self.request(script))
+        #expect(Self.log(outcome) == "0 open\n1 open\n2 open\n")
+    }
+    #endif
+
     @Test("E16: growth of an activity file keeps the watchdog from firing when the console is silent")
     func activityFile() throws {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("revid-act-\(UUID().uuidString)").path
