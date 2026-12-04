@@ -11,7 +11,9 @@
 # - In, read-only: this repository's HEAD as a git bundle, the host's current build records for the
 #   draw (build.json, build-timing.json, sheet.tsv) and ledger.json, and the clones. The host's records
 #   are the source of truth: the guest replaces its own with them before every run, so an interrupted
-#   build resumes where `corpus build` left off whichever VM ran it.
+#   build resumes where `corpus build` left off whichever VM ran it. A record the host does not have is
+#   removed in the guest too, even when HEAD tracks it: deleting build.json and build-timing.json on the
+#   host rebuilds the draw from scratch.
 # - Out, read-write: one directory the guest writes its records into. The host never follows anything
 #   in it: each file must be a regular file (no symlink, one link, under a size cap), must parse, and
 #   ledger.json may differ from the host's only in this draw's opening fields. Only then is it copied
@@ -104,7 +106,7 @@ git fetch -q "$in/revid.bundle" HEAD
 git checkout -q -f --detach "$head"
 git clean -q -f -d -x -- docs/corpus
 for file in build.json build-timing.json sheet.tsv; do
-    if [[ -f $in/$file ]]; then cp "$in/$file" "$records/$file"; fi
+    if [[ -f $in/$file ]]; then cp "$in/$file" "$records/$file"; else rm -f "$records/$file"; fi
 done
 cp "$in/ledger.json" docs/corpus/ledger.json
 echo "guest: macOS $(sw_vers -productVersion), $(xcodebuild -version | head -1), $(swift --version 2>&1 | head -1)"

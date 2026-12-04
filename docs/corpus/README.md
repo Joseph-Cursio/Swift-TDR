@@ -103,7 +103,8 @@ separate macOS user account or in a VM that holds no credentials (no SSH keys, n
 items, no cloud tokens) and no files you care about. `docs/corpus/vm-build.sh <draw> <clones> [build options]`
 does this in a Tart macOS VM (default image `ghcr.io/cirruslabs/macos-golden-gate-xcode:27`): it builds
 this repository's committed `HEAD` in the guest from a git bundle, shares the clones read-only, hands the host's
-build records in, and copies the guest's back only after checking each is a small regular file that parses and
+build records in (a record the host lacks is removed in the guest, so deleting a tuning draw's `build.json` and
+`build-timing.json` rebuilds it from scratch, as a new revid binary requires), and copies the guest's back only after checking each is a small regular file that parses and
 that `ledger.json` changed only in the draw's opening. tuning-1 was built this way. `frame`, `draw`, `fetch` and `screen` run nothing from a
 corpus repository (`fetch` runs git with hooks disabled).
 
