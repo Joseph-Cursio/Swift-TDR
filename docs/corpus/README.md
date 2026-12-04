@@ -100,7 +100,11 @@ need no `--open` and may rebuild PRs named in `--only`.
 `corpus build` builds and tests third-party packages: their manifests, build plugins, macros and tests run as
 the current user, with network access for dependency resolution (§10.3, NFR-8, NFR-9). Run it under a
 separate macOS user account or in a VM that holds no credentials (no SSH keys, no `gh` login, no keychain
-items, no cloud tokens) and no files you care about. `frame`, `draw`, `fetch` and `screen` run nothing from a
+items, no cloud tokens) and no files you care about. `docs/corpus/vm-build.sh <draw> <clones> [build options]`
+does this in a Tart macOS VM (default image `ghcr.io/cirruslabs/macos-golden-gate-xcode:27`): it builds
+this repository's committed `HEAD` in the guest from a git bundle, shares the clones read-only, hands the host's
+build records in, and copies the guest's back only after checking each is a small regular file that parses and
+that `ledger.json` changed only in the draw's opening. tuning-1 was built this way. `frame`, `draw`, `fetch` and `screen` run nothing from a
 corpus repository (`fetch` runs git with hooks disabled).
 
 ## Files

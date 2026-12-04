@@ -84,6 +84,38 @@ struct BuildCauseClassifierTests {
         #expect(version.cause == .platform)
     }
 
+    @Test("tuning-1's iOS-only packages under the Swift Build system are platform, not other")
+    func swiftBuildPlatform() {
+        let lines = [
+            "Sources/CameraButton.swift:25:8 unable to resolve module dependency: 'UIKit'",
+            "Zero Bounce iOS SDK/ZBMultiPartRequest.swift:10:8 unable to resolve module dependency: "
+                + "'MobileCoreServices'",
+            ".build/artifacts/workspace/OneSignalCore/OneSignalCore.xcframework While building for macOS, no "
+                + "library for this platform was found in "
+                + "'.build/artifacts/workspace/OneSignalCore/OneSignalCore.xcframework'.",
+        ]
+        for line in lines {
+            let reading = Self.cause(BuildSideEvidence(unlocated: [line], details: ["did not build"]))
+            #expect(reading == BuildCauseReading(cause: .platform, evidence: line), "\(line)")
+        }
+        let uiImage = "Sources/swift_toast/Models/ImageSource.swift:13:22: error: cannot find type 'UIImage' in scope"
+        #expect(Self.cause(BuildSideEvidence(diagnostics: [uiImage])).cause == .platform)
+        for name in ["Uniform", "uiState", "uid", "UITheme", "UIImageCache"] {
+            let local = "Sources/A/A.swift:3:5: error: cannot find type '\(name)' in scope"
+            #expect(Self.cause(BuildSideEvidence(diagnostics: [local])).cause == .compilerOrLanguage, "\(name)")
+        }
+        let other = "Sources/A/A.swift:1:8 unable to resolve module dependency: 'MyLocalModule'"
+        #expect(Self.cause(BuildSideEvidence(unlocated: [other])).cause == .other)
+    }
+
+    @Test("A binary target's archive that does not download is dependency-resolution")
+    func binaryDownload() {
+        let line = "failed downloading 'https://github.com/The-Wand/Binary/blob/main/Wand-2.0.0.xcframework.zip?raw=1' "
+            + "which is required by binary target 'Wand': badResponseStatusCode(404)"
+        let reading = Self.cause(BuildSideEvidence(unlocated: [line]))
+        #expect(reading == BuildCauseReading(cause: .dependencyResolution, evidence: line))
+    }
+
     @Test("A region-isolation sending error and treatAllWarnings(as:) unavailable are compiler-or-language")
     func compilerOrLanguage() {
         let sending = "Sources/AsyncAlgorithms/AsyncChannel.swift:40:12: error: sending 'element' risks causing "

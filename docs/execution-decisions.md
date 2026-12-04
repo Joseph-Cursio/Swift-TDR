@@ -2665,7 +2665,12 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   target (the repaired side keeps a cause, as the real-repository run counted it). `BuildCauseClassifier`
   gives each broken or repaired side one cause by ordered patterns, first match wins: `cutoff-failed` from
   revid's own disclosure that the cutoff "could not be met" (E81), `dependency-resolution` from SwiftPM
-  resolution and fetch errors, `platform` from unavailable modules, SDKs and deployment targets,
+  resolution and fetch errors (a binary target's archive that does not download among them), `platform` from
+  unavailable modules (SwiftPM's `no such module` and the Swift Build system's `unable to resolve module
+  dependency`), a known UIKit type named outside a platform condition (a fixed list, case-sensitive, so a
+  package's own `UITheme` stays a compile error), a binary framework with no macOS slice, SDKs and deployment
+  targets (tuning-1's first build read its iOS-only packages as `other` or `compiler-or-language` and a binary
+  archive's 404 as `other` before these patterns; the affected PRs were rebuilt),
   `compiler-or-language` from a located compiler `error:` or a tools-version or PackageDescription error, then
   `cutoff-failed` from the disclosure that a side with no `Package.resolved` had its cutoff "not applied"
   (§16 M0's own cause, "no Package.resolved and the cutoff fails"), else `other`. The rule chosen: "not

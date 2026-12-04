@@ -6,10 +6,13 @@ import Foundation
 /// 1. `cutoff-failed`: revid's own EX-10 disclosure for the side says the cutoff "could not be met"
 ///    (E81: the pins resolved, some newer than the merge day).
 /// 2. `dependency-resolution`: SwiftPM's resolution and fetch errors ("Dependencies could not be
-///    resolved", "Failed to clone repository", "Could not resolve host", ...).
-/// 3. `platform`: a module the macOS SDK lacks (`no such module 'UIKit'`, `Glibc`, ...), an API
-///    marked unavailable on or newer than the platform, a dependency's higher platform requirement,
-///    or a missing SDK.
+///    resolved", "Failed to clone repository", "Could not resolve host", a binary target's archive
+///    that does not download, ...).
+/// 3. `platform`: a module the macOS SDK lacks (`no such module 'UIKit'`, or the Swift Build
+///    system's `unable to resolve module dependency: 'UIKit'`; `Glibc`, ...), a known UIKit type a
+///    target names outside a platform condition (`cannot find type 'UIImage' in scope`), a binary
+///    framework with no macOS slice, an API marked unavailable on or newer than the platform, a
+///    dependency's higher platform requirement, or a missing SDK.
 /// 4. `compiler-or-language`: a compiler diagnostic revid located (`build_diagnostics`, a repaired
 ///    file's diagnostics), a log line `path:line:col: error:`, revid's "<path> does not build", or a
 ///    tools-version, language-version or invalid-manifest error. docs/m0-real-repo-run.md's cases
@@ -27,7 +30,18 @@ public enum BuildCauseClassifier {
     /// Modules a macOS build does not have.
     static let foreignModules = [
         "UIKit", "WatchKit", "TVUIKit", "CarPlay", "ARKit", "MessageUI", "Glibc", "Musl", "Bionic", "Android",
-        "WinSDK", "ucrt", "CRT", "FoundationNetworking", "FoundationXML",
+        "WinSDK", "ucrt", "CRT", "FoundationNetworking", "FoundationXML", "MobileCoreServices",
+    ]
+
+    /// UIKit (and iOS SwiftUI bridging) types a macOS build does not have, matched case-sensitively and
+    /// by whole name: a package's own `UITheme`, or a local `uiState`, is not a platform gap.
+    static let uiKitTypes = [
+        "UIApplication", "UIBezierPath", "UIButton", "UICollectionView", "UIColor", "UIDevice", "UIEdgeInsets",
+        "UIFont", "UIGestureRecognizer", "UIGraphicsImageRenderer", "UIHostingController", "UIImage",
+        "UIImageView", "UIImpactFeedbackGenerator", "UILabel", "UINavigationController", "UIPasteboard",
+        "UIResponder", "UIScreen", "UIScrollView", "UIStackView", "UITableView", "UITextField", "UITextView",
+        "UITraitCollection", "UIView", "UIViewController", "UIViewControllerRepresentable", "UIViewRepresentable",
+        "UIWindow",
     ]
 
     /// E81's unmet cutoff: the first rule.
@@ -56,9 +70,12 @@ public enum BuildCauseClassifier {
             "no versions of '.*' match",
             "product '.*' required by package '.*' target '.*' not found",
             "unknown package '",
+            "failed downloading '.*' which is required by binary target",
         ]),
         BuildCauseRule(cause: .platform, lines: .build, patterns: [
-            "no such module '(" + foreignModules.joined(separator: "|") + ")'",
+            "(no such module|unable to resolve module dependency:) '(" + foreignModules.joined(separator: "|") + ")'",
+            "cannot find (type )?'(?-i:" + uiKitTypes.joined(separator: "|") + ")' in scope",
+            "while building for macOS, no library for this platform was found",
             "is unavailable in (macOS|Mac Catalyst)",
             "is only available in (macOS|iOS|tvOS|watchOS|visionOS|Mac Catalyst)",
             "requires macos .* but depends on the product",
