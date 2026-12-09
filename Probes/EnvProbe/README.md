@@ -64,7 +64,9 @@ This package is not part of the root package and is not linted.
   process (-34018) either way. Not probed: whether an item already in the login keychain can still
   be read under the redirect (each case only looks up the item it just tried to add), and what a
   normal test process, with interaction allowed, gets from `SecItemAdd` (possibly a dialog). The
-  §12.6 Keychain question therefore stays open; this is not NFR-10's macOS isolation mechanism,
+  §12.6 Keychain question therefore stayed open here; both cases were measured later in `Keychain/`
+  (a login item reads -25300 under the redirect; with interaction allowed `SecItemAdd` blocks), and E109
+  gives each home a keychain of its own. This is not NFR-10's macOS isolation mechanism,
   which is unmeasured. The process never turns interaction back on; that is a process-wide setting
   and ends with the process.
 - **Fingerprint (at 227c27c; fixed by E102).** revid's header said "AppleLocale not set" because
@@ -77,3 +79,6 @@ This package is not part of the root package and is not linted.
   records the `Locale.current` of `revid locale-probe` run once per run in the tests' environment, plus
   the runners' own preference domains (`fingerprint.txt`; the pre-fix `defaults.txt` is at commit
   227c27c).
+
+`Keychain/` is a later follow-up, run only in the Tart VM: why searlsco/splint #32's Keychain tests read
+TIMEOUT under revid, and the check of E109's fix (its README).

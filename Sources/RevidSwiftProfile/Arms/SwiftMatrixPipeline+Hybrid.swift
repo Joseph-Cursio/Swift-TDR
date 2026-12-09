@@ -101,13 +101,14 @@ extension SwiftMatrixPipeline {
         context.selections[hybrid] = selection
         let phase = selection.keys.isEmpty
             ? ChannelPhase() : runner.run(selection: selection, preassigned: Set(preassigned.map(\.key)))
+        let warnings = phase.warnings + runner.takeKeychainWarning()
         context.bookTests(hybrid, runner: &runner)
         context.runners[hybrid] = runner
         context.results[hybrid] = ArmResult(
             arm: hybrid, status: .ran, tests: phase.tests + preassigned, channels: runner.channels,
             fingerprint: fingerprint, isolatedReruns: phase.reruns,
             unreproducedCrashes: phase.unreproducedCrash.map { [$0] } ?? [],
-            warnings: phase.warnings, selection: summary(selection, hybrid: hybrid, context: context),
+            warnings: warnings, selection: summary(selection, hybrid: hybrid, context: context),
             repair: state.report, overlay: plan.summary
         )
     }
@@ -184,7 +185,8 @@ extension SwiftMatrixPipeline {
             context.bookTests(partner, runner: &runner, asSelection: true)
             let selected = preassigned.filter { selection.contains($0.key) }
             result.selectionTests = (phase.tests + selected).sorted(by: TestRunResult.precedes)
-            result.warnings = (result.warnings + phase.warnings.map { "selection run: \($0)" }).sorted()
+            let warnings = phase.warnings + runner.takeKeychainWarning()
+            result.warnings = (result.warnings + warnings.map { "selection run: \($0)" }).sorted()
             result.isolatedReruns += phase.reruns
             // CR1 (E101): the selection run's record counts toward the pure arm's, named for the hybrid.
             result.unreproducedCrashes = UnreproducedCrash.merged(

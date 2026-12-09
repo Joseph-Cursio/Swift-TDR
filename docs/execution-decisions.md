@@ -2815,3 +2815,56 @@ leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
   (checkPins), so it was rebuilt whole with the fixed one, not `--only` the three PRs. The three PRs now
   read `builds`, and no other PR's status or cause changed: 100 builds, 4 builds-with-repair, 26
   both-broken, 2 head-broken, 2 base-broken (was 97, 4, 26, 5, 2).
+
+## The fresh home's own keychain (NFR-15 study)
+
+The NFR-15 study (`docs/m0-measurements.md`) measured searlsco/splint #32 at 91× a cold build + test: its
+three Keychain tests read TIMEOUT in every pure arm and paid EX-9's reruns, while they pass in 0.18 s in
+the account's own environment.
+
+### Decisions
+
+**E109. On macOS every test process's fresh home gets an empty keychain of its own as its default (§12.6,
+EX-11, NFR-5, SW-20; extends E15).**
+- *The problem.* A home that is a new, empty directory has no default keychain (#15 (4): -25307). With
+  Keychain user interaction off, a file-based `SecItemAdd` then fails (-25308); with it allowed, as in an
+  ordinary test, the call blocks (presumably on a "keychain not found" prompt; the VM ran without
+  graphics, so none was seen) until the watchdog stops the test (SW-20's TIMEOUT). splint's `CredentialTests` (`SecItemAdd` / `SecItemCopyMatching` on
+  the file-based keychain, no interaction flag) did that in R00 and R11.
+- *Measured* (the Tart VM, macOS 27.0, `Probes/EnvProbe/Keychain/`): splint's `CredentialTests` under
+  environments that differ from a plain `swift test` one way at a time, each capped at 60 s. They pass plainly
+  (2.6 s of wall clock), and in 1.1–1.2 s with only `CFFIXED_USER_HOME` redirected, with revid's stripped
+  environment and the real home, and in a new session (the suite itself under 0.05 s). They block until the cap with only `HOME` redirected, with `HOME` and
+  `CFFIXED_USER_HOME`, and with revid's whole environment, with or without `CFFIXED_USER_HOME`. So the
+  cause is `HOME`, not E15's stripped environment or E16's session. An item already in the login keychain
+  reads -25300 (not found) under the redirect and 0 plainly: the developer's items are out of reach, and
+  reads do not block.
+- *The choice.* Before each test process (`SwiftArmRunner.swiftTest`) `TestKeychain` creates
+  `Library/Keychains/revid-test.keychain-db` in its home with an empty password, sets no lock timeout and
+  no lock on sleep (so a long run cannot meet a locked keychain and its unlock prompt), unlocks it, and
+  makes it the home's only user search-list entry and its default: five `/usr/bin/security` commands under
+  the test process's own environment, each supervised with a 30 s watchdog, about 80 ms in all, booked with
+  the process's test time (E94). A test's
+  items land there and go with the arm's workspace; the account's search list and default are unchanged
+  (checked before and after). `list-keychains` and `default-keychain` write the home's
+  `Library/Preferences/com.apple.security.plist`, and when that directory is missing they exit 0 and
+  record nothing, so `TestKeychain` creates both directories first and checks the file afterwards. A step
+  that fails, or a missing preferences file, gives the arm one warning ("the test keychain could not be set
+  up (E109): …", naming the command and how it ended), and the tests run anyway. The runner keeps the first
+  failure in any of its processes, reruns and repeats included, and the pipeline takes it into the arm's
+  warnings after each phase: the arm's run, the pure partner's selection run ("selection run: …") or its
+  repeats ("repeats: …"). Other platforms do nothing. The locale probe (E102) reads no
+  keychain and gets none.
+- *Alternatives.* Keeping the developer's `HOME` would let tests read and write the login keychain, which
+  §12.6's fresh home exists to prevent. Turning user interaction off is a process setting revid cannot make
+  for the test process, and it would turn the hang into a -25308 failure. A keychain named
+  `login.keychain-db` is found with no preferences file, but `unlock-keychain` rejected its empty password
+  in the VM, so the explicit default is used.
+- *What changes.* The header's fresh-home control says "on macOS with the home's own empty keychain as its
+  default (E109)". The fingerprint, the keys and the JSON schema are unchanged. splint #32 reran under the
+  study's protocol in 57.4 s against an 11.7 s cold reference (4.91×), with no rerun and no repeat (was
+  1,032 s, 91×).
+- *Tests.* `TestKeychainTests` checks the commands and, on macOS, sets the keychain up in a temporary home
+  under `testEnvironment`: the keychain and the preferences file exist, `security` reports it as the home's
+  default and only entry, an item written with no keychain named lands in it, and the account's default and
+  search list are the same before and after.

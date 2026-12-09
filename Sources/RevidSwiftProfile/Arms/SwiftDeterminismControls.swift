@@ -33,9 +33,10 @@ public enum SwiftDeterminismControls {
         ),
         DeterminismControl(
             name: "fresh home",
-            setting: "HOME, CFFIXED_USER_HOME and TMPDIR new for every test process; on macOS Foundation's "
-                + "temporary directory and UserDefaults stay the developer's own, so state a test writes there "
-                + "carries over between arms and runs and stays on the machine (NFR-5 not met for them)",
+            setting: "HOME, CFFIXED_USER_HOME and TMPDIR new for every test process, on macOS with the home's own "
+                + "empty keychain as its default (E109); on macOS Foundation's temporary directory and UserDefaults "
+                + "stay the developer's own, so state a test writes there carries over between arms and runs and "
+                + "stays on the machine (NFR-5 not met for them)",
             mayMask: "tests that depend on the developer's own home files or Keychain items"
         ),
         DeterminismControl(

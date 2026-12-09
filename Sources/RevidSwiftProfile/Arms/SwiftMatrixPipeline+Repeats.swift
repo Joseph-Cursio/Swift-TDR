@@ -54,6 +54,10 @@ extension SwiftMatrixPipeline {
             }
             let targets = repeatTargets(wanted, rows: rows, arm: arm, result: result)
             let runs = runner.repeated(targets.map(\.test), times: times)
+            let keychain = runner.takeKeychainWarning()
+            if !keychain.isEmpty {
+                context.results[arm]?.warnings = (result.warnings + keychain.map { "repeats: \($0)" }).sorted()
+            }
             context.bookTests(arm, runner: &runner)
             context.runners[arm] = runner
             for target in targets {

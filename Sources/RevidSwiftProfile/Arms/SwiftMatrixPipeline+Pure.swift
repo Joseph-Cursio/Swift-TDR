@@ -37,13 +37,14 @@ extension SwiftMatrixPipeline {
         let preassigned = repairCells(side, state: state)
         context.preassigned[arm] = preassigned
         let phase = runner.run(selection: nil, preassigned: Set(preassigned.map(\.key)))
+        let warnings = phase.warnings + runner.takeKeychainWarning()
         context.bookTests(arm, runner: &runner)
         context.runners[arm] = runner
         context.results[arm] = ArmResult(
             arm: arm, status: .ran, tests: phase.tests + preassigned, channels: runner.channels,
             fingerprint: fingerprint, isolatedReruns: phase.reruns,
             unreproducedCrashes: phase.unreproducedCrash.map { [$0] } ?? [],
-            warnings: phase.warnings, repair: state.report
+            warnings: warnings, repair: state.report
         )
     }
 

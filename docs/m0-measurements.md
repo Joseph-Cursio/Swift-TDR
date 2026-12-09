@@ -37,11 +37,11 @@ scrubbed of personal paths.
 | EX-9 / SW-19 symbolicated backtrace from an isolated CRASH rerun | Reproduced from committed probe | Not on stderr as revid runs it (only the `fatalError` line). On stderr with `SWIFT_BACKTRACE=enable=yes,interactive=no`. A symbolicated `.ips` appears 0.8–1.7 s after exit and names the test function by symbol, not by runner ID | #15 (3) |
 | §12.6 effective locale and home redirect | Reproduced from committed probe | `Locale.current` ignores `LC_ALL` (en_US under revid); `TZ=UTC` honoured; `NSHomeDirectory()` follows `HOME`; `NSTemporaryDirectory()` and `UserDefaults` do not | #15 (4) |
 | §12.6 AppleLocale pin | Measured | The per-arm home's global defaults do nothing. A launch argument works, but only if revid launches the runner itself (`swiftpm-testing-helper` or `xcrun xctest -XCTest`), not through `swift test` | #15 (4) |
-| §12.6 fresh-home row: Keychain | Partly measured | Under the redirect there is no default keychain (-25307); with user interaction off, `SecItemAdd` fails (-25308). Reads of existing login-keychain items and the interaction-allowed case are still **[U]**. On one real package (splint #32), `SecItemAdd` / `SecItemCopyMatching` on the file-based keychain block under revid's test environment until the 120 s watchdog (TIMEOUT); the cause is not isolated (home, environment or session), possibly that case | #15 (4), NFR-15 |
+| §12.6 fresh-home row: Keychain | Measured | Under the redirect there is no default keychain (-25307). With user interaction off a file-based `SecItemAdd` fails (-25308); with it allowed (splint #32's `CredentialTests`) it blocks until the 120 s watchdog. The redirected `HOME` is the cause, not the stripped environment or the new session. An item already in the login keychain reads -25300 (not found) under the redirect. Since E109 each test process's home has an empty keychain of its own as its default: splint's tests pass, and its run fell from 1,032 s to 57 s | #15 (4), NFR-15, E109 |
 | EX-10 fingerprint locale | Fixed (E102) | The header said "AppleLocale not set" while every test process saw en_US | #15 (4) |
 | SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02×). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs). Instrumented hybrids cost what plain ones cost | #16 |
 | SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; opt-in, as SW-23 says | #16 |
-| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories) | Tier 2 ÷ a cold head build + test: median 3.05× (on the line), p90 5.38× (4.65× without splint's Keychain defect; n = 27, one an upper bound); 13 of 27 within 3×, 24 at or below 5×. PRs where a hybrid swapped a test tree: median 4.35× (n = 11); the rest 2.66× (n = 16). Not met as written, on the p90; no coverage, which NFR-15's budget includes (#16); the revision is the PRD's | NFR-15 |
+| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories) | Tier 2 ÷ a cold head build + test: median 3.05× (on the line), p90 5.38× (4.91× with splint #32 rerun after E109's Keychain fix; n = 27, one an upper bound); 13 of 27 within 3×, 24 at or below 5× (25 after the rerun). PRs where a hybrid swapped a test tree: median 4.35× (n = 11); the rest 2.66× (n = 16). Not met as written, on the p90; no coverage, which NFR-15's budget includes (#16); the revision is the PRD's | NFR-15 |
 | VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.05× a cold head build + test, 2.46× E94's head build+test (n = 28), against the 5× line. Coverage modes not included (#16) | NFR-15 |
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
@@ -160,10 +160,11 @@ R01, R10 and R11, all identical). 16 per-process reports in all; every other cas
   deletes it and checks it is gone (16 of 16 clean, and no preferences plist left). Keychain user
   interaction is turned off first, so no call can raise a dialog. Answered for §12.6's fresh-home
   row: with interaction off, writes under the redirect fail and do not reach the login keychain.
-  Still **[U]**: whether an item already in the login keychain stays readable under the redirect
-  (each case looks up only its own item), and what a normal test process gets with interaction
-  allowed (possibly a "keychain cannot be found" dialog that blocks until the watchdog; not tried on
-  a shared desktop). This is not NFR-10's macOS isolation mechanism, which stays unmeasured.
+  The two cases left **[U]** here were measured later in the Tart VM (`Probes/EnvProbe/Keychain/`):
+  an item already in the login keychain reads -25300 (not found) under the redirect, and with
+  interaction allowed a file-based `SecItemAdd` blocks until the watchdog (splint #32 in the NFR-15
+  study). Since E109 each fresh home has a keychain of its own. This is not NFR-10's macOS isolation
+  mechanism, which stays unmeasured.
 - **AppleLocale** (`routes.txt`, n=1 each, under revid's environment). In the redirected home's
   `.GlobalPreferences.plist` it changes nothing: `Locale.current` and `defaults read -g` stay en_US,
   because cfprefsd reads the account's preferences. `swift test … -- -AppleLocale en_US_POSIX` is
@@ -807,6 +808,7 @@ come from:
   reruns, EX-5 repeats, repair rounds, per-arm test times, E94's build count and resolution;
 - `select.py`'s stderr: the eligible and dropped counts;
 - the TextDiffing pilot: 2.74× and load 71;
+- splint's rerun under E109: `Probes/CostStudy/results/nfr15-e109.md` and `Probes/EnvProbe/Keychain/`;
 - a hand recount: the inclusive rule's 24 repositories and the 4 of them with a different PR;
 - five readings from the VM's logs or splint's rerun, marked where they appear: swift-homomorphic-encryption's
   199 s tests and its test helper, Wand's `DeviceLookup.swift`, splint's 1,053 s rerun and its TIMEOUT
@@ -902,14 +904,19 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
   VM with the report kept reproduced it (1,053 s).
   - Three Keychain tests (`CredentialTests`: `SecItemAdd` / `SecItemCopyMatching` on the file-based
     keychain) block under revid's test environment and are stopped by the 120 s watchdog as TIMEOUT, in
-    both R00 and R11 (from the rerun's report). The most likely cause is the per-arm home, where #15
-    found no default keychain (-25307). But E15's stripped environment and E16's new session also
-    differ from the reference, and no run varied only the home.
+    both R00 and R11 (from the rerun's report). The cause is the per-arm `HOME`, where #15 found no
+    default keychain (-25307): run with one difference at a time, the tests block with only `HOME`
+    redirected and pass with only E15's stripped environment or only E16's new session
+    (`Probes/EnvProbe/Keychain/`).
   - In the measured run each pure arm paid its first test run (124 s) plus its EX-9 reruns: 6 in R00
     (373 s) and 5 in R11 (371 s).
   - The same 115 tests pass in 0.18 s in the account's own environment (the reference's log).
-  - It looks like §12.6's open "interaction allowed" case on a real package. Whether a dialog is behind it
-    is not known: the VM ran without graphics. See Defects.
+  - It is §12.6's "interaction allowed" case on a real package. Whether a dialog is behind it is not
+    known: the VM ran without graphics.
+  - Fixed by E109, which gives each test process's home an empty keychain of its own as its default.
+    Rerun under the same protocol with that revid: 57.4 s against an 11.7 s reference, 4.91×, with no
+    EX-9 rerun. With that rerun in place of the 91× (`Probes/CostStudy/results/nfr15-e109.md`) the
+    median is still 3.05× and the p90 is 4.91× (n = 27); 25 of 27 are at or below 5×.
 - **The other end:** nordicsemi/IOS-BLE-Library #25 measures 1.03×. From the VM's log: its plain
   `swift test` ran its 30 XCTest cases one at a time in 74 s, where revid's `--parallel` XCTest run took
   23 s per pure arm.
@@ -917,7 +924,8 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 ### Answers
 
 - **NFR-15** (≤ 3× for PRs touching ≤ 20 tests): **not met as written on this sample**, on the p90.
-  - The p90 is 5.38× (4.65× without splint's Keychain defect), and 14 of 27 PRs are above 3×.
+  - The p90 is 5.38× (4.91× with splint rerun after E109's fix, 4.65× without splint), and 14 of 27 PRs
+    are above 3×.
   - The median, 3.05×, sits on the line. With one run per PR it cannot tell "met" from "missed".
   - Under #16's second reading of the scope (support-affected rows count as touched; a post-hoc subset of
     20 from 20 repositories; that rule would leave 24 repositories and pick a different PR in 4 of them)
@@ -942,8 +950,8 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
     and took 20.5 s. Under the inclusive scope reading it is out of scope (71 rows).
 - **Revision.**
   - The decision is the PRD's (§16 M0: "NFR-15 confirmed or revised").
-  - For plain Tier 2 the data support a 5× bound at the p90 once splint's defect is fixed (4.65×,
-    n = 26). A 3× bound holds at no p90. At the median it holds only for PRs with no swapped hybrid
+  - For plain Tier 2 the data support a 5× bound at the p90 now that splint's defect is fixed (4.91× with
+    its E109 rerun, n = 27; 4.65× without splint, n = 26). A 3× bound holds at no p90. At the median it holds only for PRs with no swapped hybrid
     (2.66×, n = 16). On all PRs the median, 3.05× (3.01× without splint), is on the line, and one run per
     PR cannot settle it.
   - Either figure needs restating once coverage ships.
@@ -959,8 +967,8 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
     adds about 1 s (0.77–1.13 s).
   - So the multiplier a report prints reads low: 2.45× against 3.09× on the same 26 PRs, on opposite
     sides of 3× for 7 of them. Where the test environment or the test invocation differs, the gap is
-    wider and goes either way: low for splint (7.54 against 91×; its Keychain tests time out only under
-    revid's environment), high for IOS-BLE-Library (2.18 against 1.03×, where revid's `--parallel`
+    wider and goes either way: low for splint (7.54 against 91×; before E109 its Keychain tests timed out
+    only under revid's environment), high for IOS-BLE-Library (2.18 against 1.03×, where revid's `--parallel`
     XCTest run beats the serial reference).
   - For VA-2's 5× line the two agree.
 - **#16's 4.40×** (n = 9, hand-picked PRs from the real-repository run) and this sample's E94 median of
@@ -1014,7 +1022,8 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 | `BuildCauseClassifier` reads a failed first, unbounded `swift package resolve` as `cutoff-failed` when the build log names nothing else (3 tuning-1 PRs, 2 with no manifest at a revision), though no cutoff was attempted | E107, E81 | Open |
 | SM-1's minimum n counts findings, but findings cluster within PRs (one tuning-1 PR has 38 of 46 dropped rows): should §13.3 size N to n findings or n PRs? | SM-1, §13.3, VA-3 | PRD question |
 | VA-9 (e)'s fuzz-target scan is not in `corpus screen` | VA-9, E107 | Open |
-| Keychain calls on the file-based keychain block under revid's test environment (most likely the per-arm home: #15's -25307) until the 120 s watchdog: splint #32's 3 `CredentialTests` read TIMEOUT in R00 and R11, cost about 500 s per pure arm (91× a cold build + test), and pass in 0.18 s in the account's own environment | §12.6, EX-9, E15, E16 (found by the NFR-15 study) | Open |
+| Keychain calls on the file-based keychain block under revid's test environment (the per-arm `HOME`, with no default keychain: #15's -25307) until the 120 s watchdog: splint #32's 3 `CredentialTests` read TIMEOUT in R00 and R11, cost about 500 s per pure arm (91× a cold build + test), and pass in 0.18 s in the account's own environment | §12.6, EX-9, E15, E16 (found by the NFR-15 study) | Fixed (E109: 57 s, 4.91×) |
+| §12.6's fresh-home row leaves whether the redirect reaches the Keychain under `swift test` **[U]**: it does (no default keychain, login items unreadable), and E109 gives each home a keychain of its own. Can it become **[V]**, and should the row name that keychain? | §12.6, E109 | PRD question |
 | The default 120 s watchdog may stop long passing tests that report no progress: swift-homomorphic-encryption #291's Swift Testing tests take up to 199 s each in a plain run, and its Tier 2 run had 57 and 62 EX-9 reruns per pure arm (inferred; the cells were not kept) | SW-20, EX-9 (found by the NFR-15 study) | PRD question |
 | E107 said network failures read `other`, but SwiftPM's "Failed to clone repository" reads `dependency-resolution` | E107, E108 | Fixed (E107's wording) |
 
@@ -1025,11 +1034,6 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 - **VA-8's history profile and per-commit incremental build + test cost.**
 - **VA-9** (b), (c) and (e): (a) and (d) are measured on tuning-1 (none), (b) and (c) need the matrix's
   reruns, and (e)'s fuzz-target scan is not in the screen.
-- **Keychain** under the redirect: reads of existing login-keychain items, and `SecItemAdd` with user
-  interaction allowed (§12.6's fresh-home row). Possibly seen on one real package (splint #32 in the
-  NFR-15 study): its `SecItemAdd` / `SecItemCopyMatching` calls block under revid's test environment
-  until the watchdog. The cause is not isolated (home, environment or session), and whether a dialog is
-  behind it is not known: the VM ran without graphics.
 - **The corpus items:** the enriched corpus; the random-sample arm's judgement keys (VA-7's PR-type labels
   and the answer key, filled in by people); VA-7's discrimination share and the SM-13 strata on the tuning
   split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's

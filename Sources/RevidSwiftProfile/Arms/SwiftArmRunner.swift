@@ -29,6 +29,19 @@ struct SwiftArmRunner {
     /// EX-10, E102: the run's one locale reading, which the fingerprint gives.
     let locale: LocaleReading
     private(set) var invocations = 0
+    /// E109: the first test keychain setup that failed in this arm, and whether the pipeline took it.
+    private var keychainFailure: String?
+    private var keychainFailureTaken = false
+    /// E109: the arm's one warning about its test keychain, the first time a phase asks after a setup
+    /// failed in any of its processes (a main run, a rerun, a selection run or a repeat); empty otherwise.
+    mutating func takeKeychainWarning() -> [String] {
+        guard let keychainFailure, !keychainFailureTaken else {
+            return []
+        }
+        keychainFailureTaken = true
+        return [keychainFailure]
+    }
+
     /// E94: the processes' wall seconds since the pipeline last took them (``takeTiming()``).
     private(set) var timing = TestProcessTiming()
     /// What the next process is for; the runner's own phases set it.
@@ -148,8 +161,8 @@ struct SwiftArmRunner {
 
     // MARK: - Invocations
 
-    /// Runs one `swift test` with a fresh home and temporary directory and the watchdog, and times
-    /// it for `framework`'s channel (E94).
+    /// Runs one `swift test` with a fresh home (and on macOS that home's own keychain, E109) and
+    /// temporary directory and the watchdog, and times it for `framework`'s channel (E94).
     mutating func swiftTest(_ arguments: [String], channelFile: String, framework: String) -> Invocation {
         invocations += 1
         let directory = path("runs/\(invocations)")
@@ -159,19 +172,25 @@ struct SwiftArmRunner {
         try? FileManager.default.createDirectory(atPath: temporary, withIntermediateDirectories: true)
         let channel = FilePath.join(directory, channelFile)
         let log = FilePath.join(directory, "console.txt")
+        let environment = SwiftDeterminismControls.testEnvironment(
+            home: home, temporary: temporary, configured: settings.pinned
+        )
+        // E94: the keychain's setup (E109) is booked with the process it serves.
+        let start = clock.now()
+        if let failure = TestKeychain.prepare(home: home, environment: environment, logDirectory: directory),
+           keychainFailure == nil {
+            keychainFailure = failure
+        }
         let request = ProcessRequest(
             executable: "swift",
             arguments: ["test", "--skip-build"] + SwiftWorkspace.buildSystem
                 + arguments.map { $0 == Self.channelPlaceholder ? channel : $0 },
-            environment: SwiftDeterminismControls.testEnvironment(
-                home: home, temporary: temporary, configured: settings.pinned
-            ),
+            environment: environment,
             directory: packageRoot,
             logPath: log,
             inactivityTimeout: settings.watchdog,
             activityPaths: [channel]
         )
-        let start = clock.now()
         let outcome = try? SupervisedProcess.run(request)
         timing.record(clock.elapsed(since: start), channel: framework, activity: activity)
         return Invocation(outcome: outcome, channelFile: channel, logPath: log)
