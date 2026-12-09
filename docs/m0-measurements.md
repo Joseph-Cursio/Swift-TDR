@@ -1,13 +1,15 @@
 # M0 measurements
 
 What the M0 probes measured for the **[U]** items of §12 that the §16 M0 row lists, after the
-real-repository run (`docs/m0-real-repo-run.md`), in one place: issues #15 to #20. Each section
+real-repository run (`docs/m0-real-repo-run.md`), in one place: issues #15 to #20, then the first corpus
+figures, from the tuning draw tuning-1. Each section
 gives the method, the figures, the PRD items it answers and the answer, its caveats, and the
 committed probe or script that reproduces it.
 
-This is **not** the M0 corpus. Every figure comes from one machine and one toolchain, on probe
-packages or on hand-picked PRs of the ten packages of the real-repository run, so none is a corpus
-figure for NFR-15, VA-2, VA-7 or SM-13. The machine was shared with other jobs throughout; each
+Sections #15 to #20 are **not** the M0 corpus. Every figure in them comes from one machine and one toolchain,
+on probe packages or on hand-picked PRs of the ten packages of the real-repository run, so none is a
+corpus figure for NFR-15, VA-2, VA-7 or SM-13. The tuning-1 section is the exception: its figures are
+corpus figures. The machine was shared with other jobs throughout; each
 section gives the load it saw. The earlier run's "Cost" and "M0 [U] measurements from the probes"
 sections stay as written; where a figure here supersedes one there, the section says so.
 
@@ -48,8 +50,13 @@ scrubbed of personal paths.
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost | Still open | Not measured | Still not measured |
-| VA-9 randomised-row counts | Still open | Not measured; none of the ten M0 packages has a property test | Still not measured |
-| Corpus items (random-sample arm, buildability, VA-7 profile, SM-13 strata, the ≥ 10-repository cost study) | Still open | Not started; the draw tool for the random-sample arm and buildability exists (`corpus`, E107), its frame is committed (PackageList@b78920e, as of 2026-12-01: 11,452 eligible repositories, 3,414 tuning, 8,038 evaluation), no draw yet | Still not measured |
+| VA-9 randomised-row counts | Partly measured (tuning-1, 134 PRs) | (a) 0 of 134 PRs change a randomised row (Wilson ≤ 2.8 %; 0 of 56 repositories, ≤ 6.4 %); (d) 0 add a property-test library; none of the 56 screened packages has a randomised row. (b), (c) need the matrix; (e) is not screened | tuning-1 |
+| §16 M0 buildability by cause | Measured (tuning-1, 134 PRs, 56 repositories) | 98 of 134 buildable per EX-10 (73.1 %; Wilson 65.1–79.9 %); 104 build on both sides, 6 of them only with unbounded pins. Of the 36 excluded: platform 22, cutoff failed 9 (6 built unbounded, 3 a failed first resolve), other 4, compiler or language 3, dependency resolution 1 (by either side) | tuning-1 |
+| EX-10 date-bounded resolution | Measured (tuning-1) | Worked on 24 of the 36 sides where it rewrote pins (67 %); on 12 SwiftPM refused the cutoff pins and the build resolved unbounded | tuning-1 |
+| SW-9 gated hybrids (VA-1, SM-5) | Measured (tuning-1) | Every hybrid cell gated in 22 of 134 drawn PRs (16.4 %; Wilson 11.1–23.6 %): 14 inherited-field diffs, 8 manifests that cannot be compared; some cell gated in 23. They hold 36 % of non-unchanged rows | tuning-1 |
+| VA-3 firing-rate upper bounds | Estimated (tuning-1, static) | Per-PR bounds: X family 6.0 % (≤ 11.3 %; at least 180–340 drawn PRs for 20 firing PRs), X5 0.7 % (one PR; at least 500–2,700), M 11–13 %, S 20.1 %, N 23.9 %, U 61.2 % | tuning-1 |
+| VA-7 test-change share | Measured (tuning-1, static half) | 92 of 134 drawn PRs (68.7 %; Wilson 60.4–75.9 %) have no test change, above the illustrative 50 %; among PRs with a test target 56.3 % (46.3–65.7 %). The discrimination share and the SM-13 strata are not measured | tuning-1 |
+| Corpus items still open (enriched arm, SM-13 strata, discrimination share, mutation on the tuning subsample, the ≥ 10-repository cost study) | Still open | The random-sample arm's tuning draw is built (tuning-1); its judgement keys are not filled in, and the enriched arm is not started | Still not measured |
 
 ## #15: the committed probe package (SW-1a, WL-1, EX-9, §12.6)
 
@@ -546,6 +553,244 @@ budget; whether that passes, or the bound needs a tolerance, is for the PRD. Not
 with an empty SwiftPM cache, crash reports outside the run directory (ReportCrash wrote 52, 2.0 MiB,
 during #19).
 
+## tuning-1: the random-sample arm's tuning draw (§13.3, §16 M0)
+
+Unlike the sections above, these are corpus figures. tuning-1 is the first draw of §13.3's random-sample
+arm (E107; files and workflow in `docs/corpus/README.md`), and every figure in this section is computed
+from its committed records alone, except one noted figure read from the clones. Script and full output:
+`Probes/CorpusProfile/summarize.py`, `Probes/CorpusProfile/results/tuning-1.md`.
+
+```bash
+python3 -I Probes/CorpusProfile/summarize.py tuning-1 > Probes/CorpusProfile/results/tuning-1.md
+```
+
+- **The draw.** 150 of the tuning split's 3,414 repositories (PackageList@b78920e, as of 2026-12-01),
+  k = 3. 94 of the 150 have no ordinary merged PR in the two-year window, so the draw is 134 PRs from 56
+  repositories (36 give 3, 6 give 2, 14 give 1).
+- **The screen** (`corpus screen`, revid `5138bae`, rule table `b1ee29d26efd`) is `classify` on each landed
+  pair. It is static, so it covers all 134 drawn PRs.
+- **The build** (`corpus build`, revid `8ed7f41`, after E108) ran R00 and R11 at `--tier 0` with EX-10's
+  cutoff at the merge day, on Swift 6.4, in a Tart macOS VM (VirtualMac2,1, 6 CPUs, guest macOS 27.0
+  build 26A428) on 2026-12-04 (E107's safety note). The Setup table above does not describe it.
+- **Intervals.** Each share has a Wilson 95 % interval, which treats PRs as independent, and a cluster
+  interval (ratio estimator, repositories as clusters), which allows for up to 3 PRs from one
+  repository. VA-9 (a)'s share of 0 also gets a repository-level bound.
+- **Not precision.** Tuning-split figures are never precision (§13.3). One draw of 56 repositories gives
+  wide intervals; a second tuning draw would narrow them.
+
+### Buildability by cause (§16 M0, §12.8)
+
+| Status | PRs |
+|---|---|
+| builds | 100 |
+| builds-with-repair (EX-4 excluded a file on a side) | 4 |
+| base-broken | 2 |
+| head-broken | 2 |
+| both-broken | 26 |
+| infra, tool-error, not-run | 0 |
+
+- **104 PRs build on both sides** (77.6 %; Wilson 69.8–83.8 %).
+- **6 of those 104 do not count as buildable** under §16 M0's "with dependencies resolved per EX-10".
+  Each built with EX-10's cutoff not applied on both sides: `swift package resolve` failed on the
+  cutoff pins, so the build resolved its own, unbounded pins. E107 records such a side as
+  `cutoff-failed` and leaves its status `builds`, because E81 counts the case as a buildability cause.
+  The six are SwiftyRemoteConfig #90 and #96, swift-openapi-hummingbird #23 and #24, and HTMLKit #211
+  and #215.
+- **Buildable per §16 M0:** 98 of 134 (73.1 %; Wilson 65.1–79.9 %, cluster 61.8–84.5 %). Every side of
+  these PRs resolved per EX-10: from a committed `Package.resolved`, under the merge-day cutoff, or with
+  no source-control pin to bound.
+  39 of the 56 repositories have at least one such PR.
+
+**Exclusion count by cause.** 36 PRs are excluded: 30 that do not build on both sides, plus the 6 above.
+Each is counted once per cause on either side, so the column sums to 39: 3 PRs have a different cause on
+each side.
+
+| Cause (§16 M0) | Excluded PRs | Unbuilt base sides | Unbuilt head sides |
+|---|---|---|---|
+| platform | 22 | 19 | 22 |
+| no `Package.resolved` and the cutoff fails (`cutoff-failed`) | 9 (6 built unbounded, 3 unbuilt) | 2 | 1 |
+| other | 4 | 4 | 2 |
+| compiler or language change (`compiler-or-language`) | 3 | 2 | 2 |
+| dependency resolution | 1 | 1 | 1 |
+
+- **Platform is the main cause:** 22 of the 36. All 22 fail on both sides, and 19 read `platform` on both
+  (the other 3 read `cutoff-failed` or `other` on the base). These are E107's
+  platform patterns: unavailable modules, UIKit named outside a platform condition, binary frameworks with
+  no macOS slice, and SDKs and deployment targets. SW-25 supports SwiftPM on macOS only.
+- **The 3 unbuilt `cutoff-failed` PRs are not cutoff failures.** On each, the first, unbounded `swift
+  package resolve` failed before any pin was read, and `BuildCauseClassifier` fell back to `cutoff-failed`
+  because the build log named nothing more specific. Two of the three have no manifest at that revision.
+- **E108's three PRs.** In the first build, apple/swift-homomorphic-encryption #196, #263 and #291 read
+  `head-broken` / `dependency-resolution`. The cause was revid's own descriptor leak (E108), and all
+  three build after the rebuild.
+
+### EX-10's resolution cutoff (E81)
+
+EX-10 lists date-bounded resolution as **[U]** (M0). 109 of the 268 sides commit a `Package.resolved`
+and are left alone. The other 159 resolved under the merge-day cutoff:
+
+| Outcome | Sides | In a PR whose sides both build |
+|---|---|---|
+| Applied (disclosed "resolved: cutoff") | 24 | 24 |
+| Applied, could not be met for some pins | 0 | 0 |
+| Not applied: `swift package resolve` failed on the cutoff pins | 12 | 12 |
+| Not applied: the first, unbounded `swift package resolve` failed (no pin read) | 3 | 0 |
+| No source-control pin to bound (SwiftPM wrote no `Package.resolved`) | 120 | 76 |
+
+- **"No pin to bound"** covers packages without dependencies and packages whose dependencies are inactive
+  on macOS. Read from the clones, not the records: 19 of these 120 sides have a `.package(` line in
+  their manifest, and the two checked declare it only under `#if os(Linux)` or behind an environment
+  variable.
+- **Answer (EX-10).** The mechanism worked on 24 of the 36 sides where it rewrote pins (67 %). On the
+  other 12, SwiftPM refused the rewritten pins, and those sides built with unbounded pins: the 6 PRs
+  excluded above. The 3 sides whose first resolve failed say nothing about the cutoff.
+
+### Hybrid gating (SW-9; VA-1, SM-5)
+
+The screen records two things:
+
+- **Package-level reasons** (`manifest_package_level`) gate every hybrid cell (HARNESS-INCOMPATIBLE,
+  H1). The reason is either an inherited field that differs (`inherited_field_diff` reads `differs`) or a
+  manifest the screen cannot compare (`not-compared`): changed and not static, reading files, or missing
+  at a revision (E91).
+- **Target-level gates** (`gated_targets`) gate one target's cells. `test_declaration_diff` reads
+  `not-compared` whenever a package-level reason already gates every cell.
+
+An unchanged non-static manifest that reads no files is compared on the convention layout and reads
+`same` (E86). That applies to 16 of the 23 PRs with a non-static or missing manifest on a side.
+
+| Screen | Differs | Same | Not compared |
+|---|---|---|---|
+| Inherited package-level field, drawn | 14 | 112 | 8 |
+| Test declaration, drawn | 1 | 111 | 22 |
+| Inherited package-level field, buildable per §16 M0 | 9 | 84 | 5 |
+| Test declaration, buildable per §16 M0 | 1 | 83 | 14 |
+
+- **Every hybrid cell gated:** 22 of 134 drawn PRs (16.4 %; Wilson 11.1–23.6 %, cluster 9.9–23.0 %),
+  and 14 of the 98 buildable (14.3 %). These are the 14 with an inherited field diff (platforms 11, tools
+  version 7, language modes 2, code outside `Package(...)` 2) and the 8 that cannot be compared (a
+  changed non-static manifest 5, no manifest at a revision 2, a manifest that reads files 1).
+- **Some hybrid cell gated:** 23 of 134 (17.2 %; Wilson 11.7–24.4 %), and 15 of 98. The extra PR has a
+  test target missing at one revision.
+- **The diff share** §16 M0 asks for (a test-declaration or inherited-field diff the screen could
+  compare) is 15 of 134 (11.2 %; Wilson 6.9–17.6 %). It is a floor, since 8 PRs could not be compared.
+- **Answer (VA-1's input).** About one drawn PR in six has every hybrid cell HARNESS-INCOMPATIBLE before
+  any test runs. VA-1 and SM-5 read non-unchanged rows, and the drawn-PR share dilutes that.
+  - **PRs with a non-unchanged row** (every such class reads a hybrid cell): 16 of 55 are gated, and they
+    hold 1,328 of the 3,702 non-unchanged rows (36 %).
+  - **Buildable PRs with such a row:** 11 of 46, holding 1,247 of 2,907 rows (43 %).
+  - **How it reaches SM-5:** those rows arrive as H1, an Indeterminate reason of its own.
+
+### Static class frequencies and firing-rate upper bounds (VA-3, §13.3)
+
+| Class | Drawn PRs with the class | With it, sides both build | Rows | Rows per drawn PR |
+|---|---|---|---|---|
+| unchanged | 66 | 59 | 6,051 | 45.16 |
+| support-affected | 30 | 27 | 3,205 | 23.92 |
+| modified (structural 9, assertive 10, input 4, expectation-rerecorded 0 PRs) | 17 | 15 | 56 | 0.42 |
+| new | 33 | 32 | 394 | 2.94 |
+| dropped | 7 | 7 | 46 | 0.34 |
+| silenced | 1 | 1 | 1 | 0.01 |
+
+38 of the 134 drawn PRs have no test target at either revision.
+
+**How the bound is computed.** A suspicious-or-above rule fires only on a row of the classes it reads,
+and only in a PR where the arms it reads ran. For most rules that means both sides built. M9, N4, N5
+and X5 read only head-production arms (under EX-13's B1 their R00 and R01 alternatives are removed), so
+for them the head building is enough, which adds the 2 base-broken PRs. C2 needs no production diff, and
+C4 needs a flip in a test, so they are bounded by PRs with no production path changed and PRs with a test
+target. The share of drawn PRs in that population that have such a row is this sample's estimate of an
+upper bound on the rule's per-PR firing rate.
+
+**What N counts.** SM-1's minimum n (illustrative 20) counts findings. The table counts firing PRs
+instead, since findings within one PR are not independent: one PR drops 38 of the 46 dropped rows, and
+another has 500 support-affected rows. N is the number of drawn PRs needed for 20 firing PRs. `N (point)`
+uses the estimate itself and `N (Wilson)` its Wilson upper limit. Each is a lower bound on N, and equals
+it only if the rule fired on every such PR.
+
+| Rules (level) | Classes read, population | Bound (drawn PRs) | N (point) | N (Wilson) |
+|---|---|---|---|---|
+| U2, U6, U8 (suspicious) | unchanged, support-affected; both build | 82 / 134, 61.2 % (≤ 69.0 %) | 33 | 29 |
+| C4 (suspicious) | run-level; both build, has a test target | 85 / 134, 63.4 % (≤ 71.1 %) | 32 | 29 |
+| C2 (suspicious) | run-level; both build, no production path changed | 40 / 134, 29.9 % (≤ 38.1 %) | 67 | 53 |
+| N3 (raised), N4, N5 (suspicious) | new; both build (N4, N5: head builds) | 32 / 134, 23.9 % (≤ 31.8 %) | 84 | 63 |
+| S3 (most-suspicious), S1 (suspicious) | support-affected; both build | 27 / 134, 20.1 % (≤ 27.7 %) | 100 | 73 |
+| M9 (suspicious) | modified; head builds | 17 / 134, 12.7 % (≤ 19.4 %) | 158 | 104 |
+| M2, M4, M6 (suspicious) | modified; both build | 15 / 134, 11.2 % (≤ 17.6 %) | 179 | 114 |
+| X1 (most-suspicious), X1r (suspicious); X2, X3 (raised) | dropped, silenced; both build | 8 / 134, 6.0 % (≤ 11.3 %) | 335 | 177 |
+| X5 (suspicious) | silenced; head builds | 1 / 134, 0.7 % (≤ 4.1 %) | 2,680 | 488 |
+
+- **Answer (VA-3's sizing input).** For 20 firing PRs, an evaluation draw needs at least 180–340 drawn
+  PRs for the X family (dropped or silenced rows), at least 500–2,700 for X5 (which rests on a single
+  observed PR), and at least 100–180 for the M family. Rules that fire on only some PRs of their classes
+  need proportionally more.
+- **Oversampling.** §13.3's oversampling strata (dropped, silenced, modified, test-support, resource or
+  snapshot, or test-declaration paths) hold 21 of 134 drawn PRs (15.7 %; Wilson 10.5–22.8 %). A draw
+  stratified on them reaches the X and M families' minimum with far fewer PRs labelled.
+- **Re-estimated at M1.** The M1 tool re-estimates these bounds on the tuning split before the M1
+  evaluation draw is sized (§16 M0).
+
+### VA-7's static share: PRs with any test change
+
+A test change is a new, modified (including expectation-rerecorded), dropped or silenced row. The
+threshold reads the drawn-PR share.
+
+| Population | With a test change | No test change |
+|---|---|---|
+| Drawn PRs | 42 / 134, 31.3 % (Wilson 24.1–39.6 %, cluster 22.2–40.5 %) | 92 / 134, 68.7 % (Wilson 60.4–75.9 %, cluster 59.5–77.8 %) |
+| Drawn PRs with a test target | 42 / 96, 43.8 % (Wilson 34.3–53.7 %) | 54 / 96, 56.3 % (Wilson 46.3–65.7 %) |
+| Buildable per §16 M0 | 36 / 98, 36.7 % (Wilson 27.9–46.6 %) | 62 / 98, 63.3 % |
+
+- **Kinds of test change:** new 33, modified 17, dropped 7, silenced 1 (a PR can have several). 29 of
+  the 56 repositories have at least one drawn PR that changes a test.
+- **Answer (VA-7, first half).** The drawn-PR share with no test change is 68.7 %. VA-7's illustrative
+  threshold is "> 50 % of PRs in the corpus have no test change, **or** …" (a discrimination share below
+  25 %) "→ reposition". Both the Wilson interval
+  (60.4–75.9 %) and the cluster interval lie wholly above 50 %.
+- **The 38 PRs without a test target account for the clear exceedance.** Among PRs that have a test
+  target, the share is 56.3 % (Wilson 46.3–65.7 %), consistent with 50 %. The threshold reads the drawn
+  share, which includes them (VA-7, E107).
+- **What follows.** §16 M0: "If VA-7 fails, the reposition is decided before M1 starts; if VA-7 fails or
+  M0 finds changed-line mutation cheap enough, so is the TK-13 pull-forward". The threshold is
+  illustrative and is fixed at M0 exit.
+- **Not measured here: the discrimination share** (VA-7's second half). It needs a throwaway classifier
+  on a hand-adjudicated subsample.
+- **Not measured here: the SM-13 strata.** They need changed-hunk coverage per side, which tier 0 does
+  not collect.
+
+### VA-9: randomised rows
+
+- **(a)** No drawn PR adds or modifies a randomised row: 0 of 134 PRs (Wilson ≤ 2.8 %), 0 of 56
+  repositories (Wilson ≤ 6.4 %). Whether a package has property tests is a property of the repository,
+  so the repository-level bound is the honest one.
+- **Prevalence.** None of the 56 screened packages has a randomised row, and none depends on a
+  property-test library at the landed head. The 94 drawn repositories without a PR were not screened.
+- **(d)** No PR adds a property-test library as a new test dependency: 0 of 134.
+- **(b) and (c)** need the matrix's reruns.
+- **(e) is not screened:** the screen has no fuzz-target scan.
+- **Answer (VA-9).** The point estimate meets VA-9's illustrative "randomised rows in < 5 % of PRs". The
+  PR-level bound (2.8 %) also meets it, but the repository-level bound (6.4 %) does not exclude 5 %.
+  The planted property-test fixtures (§13.3, E96) remain the only randomised-row evidence.
+
+### The evaluation pool (§13.3)
+
+- **Yield.** 0.893 PRs per drawn repository at k = 3. One pass over the evaluation split's 8,038
+  repositories at k = 3 gives about 7,181 PRs, so a draw of N PRs takes about N ÷ 0.893 repositories:
+  about 375 for the X family's 335.
+- **Pool size.** Draws are disjoint by PR, not by repository (§13.3, E107), so a later draw can take a
+  repository's PRs that are not yet drawn. The 375 repositories above are a floor for the X family. The drawn repositories hold 7.02 ordinary merged PRs each in
+  the window, about 56,000 across the evaluation split.
+- **The binding limit.** Labelling capacity, not the pool, limits the planned draws.
+
+### Corpus build cost (tier 0; context, not NFR-15)
+
+- **Per PR:** R00 + R11 arm time has a median of 39 s and a p90 of 245 s, 7.3 h in all, on the VM.
+- **Load:** the 1/5/15-minute load was 68.1 / 25.8 / 10.1 before the batch (the guest had just built
+  revid) and 1.8 / 3.6 / 4.0 after.
+- **The maximum** is 5,453 s, apple/swift-homomorphic-encryption #291: about 2,500 s of EX-9 reruns in
+  each of R00 and R11.
+- **Not an NFR-15 figure:** this is tier 0, with no hybrids and no cold head-build reference.
+
 ## Defects and PRD questions found
 
 | Item | Where | Status |
@@ -563,17 +808,25 @@ during #19).
 | The fingerprint's locale is a probe process's `Locale.current` in the test environment plus the runners' preference domains, not the runner process's own (a probe through `swift test` would cost a build per run): is that "the effective locale"? | §12.6, EX-10, E102 | PRD question |
 | §12.6's **[U]** "`Locale.current` may not follow `LC_ALL`" is measured (it does not): can it become **[V]**? | §12.6 | PRD question |
 | SW-22's separate instrumented build costs a second cold build per side | SW-22, VA-2 | PRD question |
+| `BuildCauseClassifier` reads a failed first, unbounded `swift package resolve` as `cutoff-failed` when the build log names nothing else (3 tuning-1 PRs, 2 with no manifest at a revision), though no cutoff was attempted | E107, E81 | Open |
+| SM-1's minimum n counts findings, but findings cluster within PRs (one tuning-1 PR has 38 of 46 dropped rows): should §13.3 size N to n findings or n PRs? | SM-1, §13.3, VA-3 | PRD question |
+| VA-9 (e)'s fuzz-target scan is not in `corpus screen` | VA-9, E107 | Open |
+| E107 said network failures read `other`, but SwiftPM's "Failed to clone repository" reads `dependency-resolution` | E107, E108 | Fixed (E107's wording) |
 
 ## Still not measured
 
 - **Linux stream** (SW-26, OQ-11): no Linux machine was used.
 - **macOS isolation mechanism** (NFR-10): not attempted; CI mode stays Linux-only until it is.
 - **VA-8's history profile and per-commit incremental build + test cost.**
-- **VA-9's randomised-row counts** (a)–(e): none of the ten M0 packages has a property test.
+- **VA-9** (b), (c) and (e): (a) and (d) are measured on tuning-1 (none), (b) and (c) need the matrix's
+  reruns, and (e)'s fuzz-target scan is not in the screen.
 - **Keychain** under the redirect: reads of existing login-keychain items, and `SecItemAdd` with user
   interaction allowed (§12.6's fresh-home row).
-- **The corpus items:** the random-sample and enriched corpora, buildability by cause, the VA-7 test-
-  quality profile and SM-13 strata on the tuning split, mutation cost on that split's subsample, and
-  every cost figure on ≥ 10 repositories with a cold head build + test (NFR-15). Crash-rerun cost with
+- **The corpus items:** the enriched corpus; the random-sample arm's judgement keys (VA-7's PR-type labels
+  and the answer key, filled in by people); VA-7's discrimination share and the SM-13 strata on the tuning
+  split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's
+  subsample; and every cost figure on ≥ 10 repositories with a cold head build + test (NFR-15).
+  Buildability by cause, the gated-hybrid share, the firing-rate bounds and VA-7's test-change share are
+  measured on tuning-1. Crash-rerun cost with
   a late trap or ≤ 100 pending tests, and peak disk on a first run with an empty SwiftPM cache, are
   also open.

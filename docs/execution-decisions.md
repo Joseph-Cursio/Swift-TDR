@@ -2779,7 +2779,9 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
 - *Strata*: §13.3 names resource and snapshot paths as two strata, but the classification has one IN-6 class,
   `resource/snapshot`, and the screen declares no snapshot globs, so they are one stratum,
   `resource-or-snapshot-paths`.
-- *Causes*: resource limits, timeouts and network failures read `other` (§16 M0 lists five causes); a
+- *Causes*: resource limits, timeouts and network failures read `other` unless a pattern names their line
+  (SwiftPM's "Failed to clone repository" reads `dependency-resolution`, as tuning-1's E108 heads did; §16 M0
+  lists five causes); a
   repaired build counts as built with a cause; a head-only failure (R11, E100) is an unbuildable PR like a
   base failure.
 
