@@ -1,18 +1,21 @@
 #!/bin/bash
-# cold-cache.sh <revid commit>: NFR-19 on a first run with an empty SwiftPM cache (#20). In the Tart VM
+# cold-cache.sh <revid commit> [list]: NFR-19 on a first run with an empty SwiftPM cache (#20). In the Tart VM
 # revid-corpus only (run with Probes/EnvProbe/Keychain/vm.sh): the PRs are tuning-1's and building them
-# runs third-party code. <stage>/in holds this script, sample.sh, reference.sh, cold-cache.tsv and
-# revid.bundle (this repository's HEAD); results land in <stage>/out.
+# runs third-party code. <stage>/in holds this script, sample.sh, reference.sh, the PR list (cold-cache.tsv
+# unless [list] names another file there, e.g. cold-cache-2.tsv) and revid.bundle (this repository's HEAD);
+# results land in <stage>/out.
 #
 # cold-cache.tsv holds three tuning-1 PRs with the most Package.resolved pins among those whose two sides
-# build without compile repair (build.json `builds`), so reference.sh's plain builds complete.
+# build without compile repair (build.json `builds`), so reference.sh's plain builds complete;
+# cold-cache-2.tsv the next two from other repositories, which bring NFR-19 to M0's 10.
 # For each line (id, clone id, base, head, merge day), with SwiftPM's shared caches
 # (~/Library/Caches/org.swift.swiftpm and ~/Library/org.swift.swiftpm) emptied before each step:
 #   1. sample.sh: a tier-2 `revid pr` with the corpus build's cutoff and configuration (`--tier 2
 #      --resolution-cutoff <merge day> --config docs/corpus/revid.yml`; the corpus build itself runs
 #      --tier 0), sampling the run directory and the shared caches every 2 s;
-#   2. reference.sh: both sides exported, resolved and cold-built on the guest's disk ($work/disk-ref, the
-#      volume revid's run directory is on), as NFR-19's budget; its table and logs are copied to out/;
+#   2. reference.sh: both sides exported, resolved and cold-built on the guest's disk, at revid's
+#      workspace path length under the same TMPDIR, as NFR-19's budget; its table and logs (written to
+#      $work/disk-ref) are copied to out/;
 #   and the caches' size after each step in out/caches.tsv (label, step, KiB).
 # The implicit module cache (DARWIN_USER_CACHE_DIR/clang/ModuleCache) stays warm: it is not SwiftPM's.
 # The guest's own caches are moved aside first and put back at the end (also after a failure, and at the
@@ -20,7 +23,7 @@
 set -uo pipefail
 # revid's run directory is under FileManager's temporary directory: TMPDIR, else the user's temp dir.
 export TMPDIR="${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}"
-in="/Volumes/My Shared Files/in"; out="/Volumes/My Shared Files/out"; head=$1
+in="/Volumes/My Shared Files/in"; out="/Volumes/My Shared Files/out"; head=$1; list=${2:-cold-cache.tsv}
 work="$HOME/revid"
 ref="$work/disk-ref"
 caches=("$HOME/Library/Caches/org.swift.swiftpm" "$HOME/Library/org.swift.swiftpm")
@@ -59,6 +62,7 @@ revid="$work/Swift-TDR/.build/release/revid"
 config="$work/Swift-TDR/docs/corpus/revid.yml"
 {
     echo "revid_commit $head"
+    echo "list $list"
     echo "revid_binary_sha256 $(shasum -a 256 "$revid" | cut -d' ' -f1)"
     echo "guest $(sw_vers -productVersion) $(sw_vers -buildVersion)"
     echo "swift $(swift --version 2>&1 | head -1)"
@@ -95,7 +99,7 @@ while IFS=$'\t' read -r id clone base headc day; do
     cat "$ref/reference.tsv" >> "$out/reference/reference.tsv"
     rm -rf "$ref"
     printf '%s\treference\t%s\n' "$label" "$(size)" >> "$out/caches.tsv"
-done < "$in/cold-cache.tsv"
+done < "$in/$list"
 empty
 restore
 trap - EXIT

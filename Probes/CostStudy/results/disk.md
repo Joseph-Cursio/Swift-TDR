@@ -2,9 +2,9 @@
 
 Probe: `Probes/CostStudy/disk/` (README there). Five merged PRs of the M0 real-repository run
 (`docs/m0-real-repo-run.md`, SHAs as in its `run-v2.sh`), plus one run of the crash-rerun probe's
-argument-parser repository (`crash-rerun.md`). Not the M0 corpus: 5 repositories, one run each,
-where §16 M0 asks for at least 10. The last section adds three tuning-1 PRs on a first run with empty
-SwiftPM caches, in the VM (8 repositories in all).
+argument-parser repository (`crash-rerun.md`): 5 repositories, one run each. The last section adds five
+tuning-1 PRs from five other repositories on a first run with empty SwiftPM caches, in the VM: 10
+repositories in all, §16 M0's minimum.
 
 | Item | Value |
 |---|---|
@@ -27,7 +27,9 @@ run" are the hybrid arms with time in E94's block.
   case-paths 248), and 1.018 for the crash repository (n=1). NFR-19 reads "≤ 2 worktrees plus build
   products": it holds only if the hybrids' extra test objects count as build products, and the few
   MiB of per-arm run files are outside the strict budget. Whether that is a pass, or the bound needs a
-  tolerance, is for the PRD owner.
+  tolerance, is for the PRD owner. These references were built at a path whose length against revid's
+  workspace was not recorded. In the VM, moving a reference from a shorter path to revid's path length
+  made it 0.5–1.6 % larger (last section), so these ratios carry an error of unknown size and sign.
 - **The peak is the two workspaces,** `base/workspace` and `head/workspace`, each an export plus its
   `.build`. Everything else in the run directory (per-arm `runs/<n>/` homes, tmp directories, event
   streams, xUnit files and logs) reached at most 6.4 MiB over all samples on the PRs (case-paths) and
@@ -80,45 +82,82 @@ Peak ÷ budget: median 1.02, p90 1.02 (nearest rank), max 1.02, n=1
 ## First run with an empty SwiftPM cache (tuning-1, in the VM)
 
 `cold-cache.sh` (README there), run with `Probes/EnvProbe/Keychain/vm.sh` because the PRs are third-party
-code. Three tuning-1 PRs, the ones with the most `Package.resolved` pins (25, 8 and 7) among those whose
-two sides build without compile repair, so that the reference builds complete.
+code: the five tuning-1 PRs of `cold-cache.tsv` and `cold-cache-2.tsv`, the ones with the most
+`Package.resolved` pins (25, 8, 7, 6, 5) among those whose two sides build without compile repair, from
+five repositories none of the five above. All five commit `Package.resolved` at both sides, so
+`--resolution-cutoff` changed nothing and no cutoff resolution ran.
 
 | Item | Value |
 |---|---|
 | Machine | Tart VM revid-corpus: 6 CPUs, 10 GiB, guest macOS 27.0 (26A428), APFS; no other job ran in it |
 | Toolchain | Apple Swift 6.4 (swiftlang-6.4.0.34.1), swift-driver 1.168.6 |
-| revid | release build of `85e70f7` in the guest, `revid pr --tier 2 --resolution-cutoff <merge day> --config docs/corpus/revid.yml --format json` |
+| revid | release build of `0289496` in the guest, `revid pr --tier 2 --resolution-cutoff <merge day> --config docs/corpus/revid.yml --format json` |
 | Caches | SwiftPM's shared caches (`~/Library/Caches/org.swift.swiftpm`, `~/Library/org.swift.swiftpm`) moved aside, then emptied before revid's run and again before the reference; the guest's own put back afterwards (3,430,872 KiB before and after). The implicit module cache was left warm |
-| Sampling | as above, plus the two caches' `du -sk` in every sample; 55–94 samples per run |
-| Budget | `reference.sh` on the guest's disk, base then head (the base filling the empty cache, as revid's base workspace does) |
-| Date and load | 2026-12-10, 20:00–20:14 UTC, one PR at a time. MaxVol #2 started 52 s after boot (load 75) |
+| Sampling | as above, plus the two caches' `du -sk` in every sample; 60–95 samples per run |
+| Budget | `reference.sh` on the guest's disk, base then head (the base filling the empty cache, as revid's base workspace does), each side at a path exactly as long as revid's workspace (below) |
+| Date and load | 2026-12-10, 20:54–21:18 UTC, one PR at a time. MaxVol #2 started a minute after boot (load 76) |
 
-| PR | Hybrids run | Peak run dir (MiB) | Peak breakdown (MiB) | Budget: 2 trees + .build (MiB) | Peak ÷ budget | Shared caches after revid (MiB) | after the reference (MiB) | Peak run dir + caches, same sample (MiB) | df delta peak (MiB) |
-|---|---|---|---|---|---|---|---|---|---|
-| gaelic-ghost/MaxVol #2 | R01+R10 | 915 | base 459, head 454 | 884 | 1.03 (1.035) | 64 | 64 | 979 | 879 |
-| mattpolzin/VaporOpenAPI #22 | none | 2,604 | base 1,301, head 1,302 | 2,560 | 1.02 (1.017) | 384 | 385 | 2,988 | 2,217 |
-| GraphQLSwift/DataLoader #37 | R01+R10 | 757 | base 339, head 413 | 743 | 1.02 (1.018) | 96 | 96 | 852 | 669 |
+| PR | Hybrids run | Peak run dir (MiB) | Budget: 2 trees + .build (MiB) | Peak − budget (MiB) | Peak ÷ budget | Shared caches after revid / after the reference (MiB) | Peak run dir + caches, same sample (MiB) | df delta peak ÷ budget |
+|---|---|---|---|---|---|---|---|---|
+| gaelic-ghost/MaxVol #2 | R01+R10 | 914 | 895 | 19.6 | 1.022 | 64 / 64 | 978 | 0.98 |
+| mattpolzin/VaporOpenAPI #22 | none | 2,605 | 2,600 | 4.3 | 1.002 | 384 / 385 | 2,989 | 0.87 |
+| GraphQLSwift/DataLoader #37 | R01+R10 | 754 | 753 | 1.6 | 1.002 | 96 / 96 | 850 | 0.89 |
+| MountebankSwift/MountebankSwift #90 | none | 1,668 | 1,665 | 2.9 | 1.002 | 129 / 129 | 1,797 | 0.96 |
+| drewmccormack/Forked #20 | R01 | 1,310 | 1,307 | 3.8 | 1.003 | 72 / 72 | 1,382 | 0.96 |
 
-Walls 127, 226 and 140 s; revid exit 0 each; the run directory was removed each time. MaxVol #2's df
-baseline is its first sample, 2 s in (220 KiB of run directory, caches empty): `sample.sh` asked `df` about
-`revid-arms/..` before the first run had created `revid-arms` in the guest's fresh temporary directory, so
-its starting reading was empty and runs.tsv's peak df delta is the volume's absolute use (fixed since: it
-asks about the temporary directory). All three PRs commit `Package.resolved` at both sides, so
-`--resolution-cutoff` changed nothing and no cutoff resolution ran.
+Walls 138–234 s; revid exit 0 each; the run directory was removed each time.
 
-- **The run directory stays near the budget.** Peak ÷ budget is 1.02–1.03 (n=3, single observations),
-  against 1.00–1.02 on the warm-cache PRs (other repositories: these three were not run warm). About two
-  thirds of MaxVol #2's 3.5 % follows its hybrid swaps (`base/workspace` 455,552 → 469,644 KiB, `head`
-  458,552 → 465,040); about 1 point was there before them (3.3 and 5.4 MiB over the reference).
-  VaporOpenAPI #22 ran no hybrid (R01 and R10 harness-incompatible), yet its workspaces are about 42 MiB
-  over the reference (0.5 MiB of run files): that 1.7 % is not explained.
-- **The first run also fills the shared caches, by what a plain cold build fills (within 0.4 %):** 64, 384
-  and 96 MiB after revid, against 64, 385 and 96 MiB after the reference from empty. No cutoff resolution
-  ran (above), so what one adds to the cache is not measured. That is 7–15 % of the budget on top of the
-  run directory if counted by `du`.
-- **Counted by blocks it is less, not more.** In the VM, where no other job ran, the volume's `df` delta
-  peaked at 879, 2,217 and 669 MiB: 0.99×, 0.87× and 0.90× of the `du` budget, the caches included. At
-  VaporOpenAPI #22's run `df` falls as far as 773 MiB below run directory plus caches by `du`, about twice the
-  cache's 384 MiB, which fits each workspace's `.build/repositories` being an APFS clone of the cache that
-  `du` counts again (an inference from the sizes; the probe did not inspect the clones). The budget's own
-  `.build`s hold the same copies, so only the ratio by `du` compares like with like.
+- **Four of five within 0.3 %, MaxVol #2 at 2.2 %** (single sampled peaks; see the repeats below). The
+  excess is 1.6–4.3 MiB on four PRs, hybrids or not. At each peak sample, 1.1–1.6 MiB is per-arm run files,
+  and 0.2–3.2 MiB is in the two workspaces (DataLoader #37 0.2, MountebankSwift #90 1.4, Forked #20 2.1,
+  VaporOpenAPI #22 3.2, of which 3.1 on its head with no hybrid). This run sampled only the run directory's
+  top level, so what that workspace content is was not recorded. MaxVol #2's 19.6 MiB comes from its hybrid
+  swaps: before them each workspace was about 1 MiB under its reference side, and each grew when its swap
+  rebuilt (`base` 455,640 → 469,744 KiB at R01, `head` 458,388 → 464,876 at R10), ending 12.8 and 5.1 MiB
+  over. DataLoader #37's swaps add about 0.1 MiB to each workspace. Its head's highest reading, 3.0 MiB over,
+  came during its own build, before any hybrid.
+- **The first run fills the shared caches by what a plain cold build fills,** within 0.4 % (64–384 MiB):
+  5.5–14.8 % of the budget on top of the run directory if counted by `du`. What a cutoff resolution adds is
+  not measured (none ran).
+- **Counted by blocks it is less, not more.** The volume's `df` delta peaked at 0.87–0.98× of the `du`
+  budget, the caches included. At VaporOpenAPI #22, `df` fell as far as 773 MiB below run directory plus
+  caches by `du` in the earlier run, about twice the cache's 384 MiB, which fits each workspace's
+  `.build/repositories` being an APFS clone of the cache that `du` counts again (an inference from the
+  sizes; the probe did not inspect the clones). The budget's own `.build`s hold the same copies, so only the
+  ratio by `du` compares like with like.
+
+### The reference's path length (`excess.sh`)
+
+A first run of the first three PRs an hour earlier (revid `85e70f7`, references built at
+`~/revid/disk-ref/<label>-<side>`, a shorter path than revid's workspace) gave peak ÷ budget 1.035, 1.017 and
+1.018, and VaporOpenAPI #22 was 42 MiB over its reference with no hybrid. `excess.sh` (README there) looked
+at what revid's workspace held beyond the reference, on VaporOpenAPI #22's base with warm caches, snapshotting
+every file's allocated size:
+
+- the pure arm's two `swift test --skip-build` invocations, run in the reference under revid's test
+  environment, added nothing (0 files, 0 MiB). That holds for this package only: its Swift Testing run found
+  no tests, and its XCTest run ran 2;
+- against a reference built at a path exactly as long as revid's workspace, in the same temporary directory
+  (`$TMPDIR/revid-xref/<UUID>/base/workspace`), revid's `base/workspace` held 1.9 MiB more (1,303.0 against
+  1,301.1 MiB; 0.14 %). Those were 46 git files only in revid's `.build/repositories` (`FETCH_HEAD`,
+  commit-graph files). In the cold rerun the same workspace was only 0.1 MiB over its reference. About 1,950
+  build files whose names hash the path differ on each side but cancel out in size.
+
+So the 42 MiB was the reference's, not revid's. The likely cause is the earlier reference's shorter path,
+since build outputs embed the absolute package path. That is an inference: the new references changed
+length and directory together, and no probe built at two lengths in one place or searched the outputs for
+the path. `reference.sh` now builds each side at revid's path length in the same temporary directory, and the
+table above is the rerun with it. VaporOpenAPI #22 went from 1.017 to 1.002, MaxVol #2 from 1.035 to 1.022
+and DataLoader #37 from 1.018 to 1.002. The references grew by 1.2–1.6 % on those three, and by 0.5 % and
+0.7 % on MountebankSwift #90 and Forked #20 against an earlier two-PR run at `0289496` with short-path
+references.
+
+revid's own peaks (`85e70f7` and `0289496` differ in no revid source) repeated within 0.4 % on four PRs (936,588 /
+936,304 KiB, 2,666,496 / 2,667,020, 774,848 / 772,244, and Forked #20's 1,343,044 / 1,341,720 in that two-PR
+run). MountebankSwift #90 peaked 1.6 % higher in the two-PR run (1,736,012 / 1,707,912 KiB). One 2 s sample at
+the end of the head build read 24,120 KiB more by `du -sk` than the sum of its top-level entries, and the
+reading was gone by the next sample. Against this budget that peak would read 1.018. So a single sampled peak
+can move by more than the 0.2–0.3 % excesses above.
+
+The warm-cache table above used references at `<scratch>/m0/disk/out/reference/<label>-<side>` on the host,
+whose path length against revid's was not recorded: its 1.00–1.02 carries an error of unknown size and sign.

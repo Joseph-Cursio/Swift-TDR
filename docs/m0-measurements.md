@@ -48,7 +48,7 @@ scrubbed of personal paths.
 | SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; alone, it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
 | SW-20 on a real package | Measured (swift-homomorphic-encryption #291) | The 120 s default stops six passing tests per pure arm (218–8,081 s each in debug). Under swiftbuild revid's watchdog saw no Swift Testing progress until `swift test` exits, so it bounded whole test targets: fixed by E110 (UNATTRIBUTED 32/34 → 18/13, tests run alone 60/53 → 32/35, `revid pr` 6,106 → 6,722 s). The 18/13 UNATTRIBUTED left likely came from tests of helpers started after the watchdog fired (reproduced on a probe package; on #291 inferred): fixed by E111 (UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5, `revid pr` 6,722 → 5,331 s) | SW-20's watchdog on a real package |
 | §16 M0 crash-rerun cost (EX-9, SW-19) | Partly measured (2 packages) | A rerun costs 1.34–1.76 s (per run); at 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101 (3–9 rerun processes, 6.7–16.2 s per run) | #19 |
-| NFR-19 peak extra disk | Measured (8 repositories) | The peak is within 2 % of two trees plus their `.build` with a warm SwiftPM cache, slightly over it in 5 of 6 runs (≤ 1.8 %); on a first run with empty caches (3 tuning-1 PRs, VM) within 3.5 %, and the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.99× of the budget | #20 |
+| NFR-19 peak extra disk | Measured (10 repositories) | On a first run with empty SwiftPM caches (5 tuning-1 PRs, VM, references at revid's path length) the peak exceeds two trees plus their `.build` by 0.2–0.3 % on four PRs, hybrids or not, and 2.2 % on one whose hybrid swaps grow both workspaces (single sampled peaks; one repeat moved 1.6 %); the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.98× of the budget. With a warm cache (5 earlier PRs, references at an unrecorded path length, error unknown) within 2 % | #20 |
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost | Still open | Not measured | Still not measured |
@@ -551,7 +551,10 @@ python3 -I Probes/CostStudy/disk/summarize.py <scratch>/disk/out
 
 - Peak ÷ budget: median 1.00, p90 = max 1.01 (n=5 PRs; 1.006 for 961, 1.012 for 248), and 1.018 for the
   crash repository. The peak is the two workspaces; the excess is the hybrids' extra test objects and a
-  few MiB of per-arm run files. Trees are 0.4–2.5 MiB a side, `.build` 104–1,050 MiB a side.
+  few MiB of per-arm run files. Trees are 0.4–2.5 MiB a side, `.build` 104–1,050 MiB a side. These
+  references were built in OUT, at a path whose length against revid's workspace was not recorded. In the
+  VM, a shorter reference path moved references by 0.5–1.6 % (below), so these ratios carry an error of
+  unknown size and sign.
 - Both workspaces coexist from the head build to the end (≥ 90 % of the peak for 22–121 s of 53–221 s).
   The run directory was removed at the end of every run, and the shared SwiftPM cache did not change
   (dependencies already cached).
@@ -560,29 +563,42 @@ python3 -I Probes/CostStudy/disk/summarize.py <scratch>/disk/out
   mid-build left two SwiftPM lock files there once.
 
 **A first run with empty SwiftPM caches** (`cold-cache.sh`, in the Tart VM because the PRs are third-party
-code; table in `Probes/CostStudy/results/disk.md`). Three tuning-1 PRs with the most pins (25, 8, 7) among
-those that build without repair: mattpolzin/VaporOpenAPI #22, gaelic-ghost/MaxVol #2 and
-GraphQLSwift/DataLoader #37, revid `85e70f7` at `--tier 2` with the corpus build's cutoff and
-configuration, both SwiftPM caches emptied before revid's run and again before the reference.
+code; table in `Probes/CostStudy/results/disk.md`). Five tuning-1 PRs from five other repositories, the ones
+with the most pins (25, 8, 7, 6, 5) among those that build without repair: mattpolzin/VaporOpenAPI #22,
+gaelic-ghost/MaxVol #2, GraphQLSwift/DataLoader #37, MountebankSwift/MountebankSwift #90 and
+drewmccormack/Forked #20, revid `0289496` at `--tier 2` with the corpus build's cutoff and configuration,
+both SwiftPM caches emptied before revid's run and again before the reference.
 
-- Peak ÷ budget 1.017, 1.035 and 1.018 (n=3, single observations; these PRs were not run warm): about two
-  thirds of MaxVol #2's 3.5 % follows its hybrid swaps, and VaporOpenAPI #22's 1.7 % comes with no hybrid
-  and is not explained.
-- The shared caches grew by 384, 64 and 96 MiB, within 0.4 % of the reference's cold builds from empty
-  (385, 64, 96). All three commit `Package.resolved` at both sides, so no cutoff resolution ran: its cache
-  growth is not measured. By `du` the caches are 7–15 % of the budget on top of the run directory; by the
-  volume's blocks they are not extra, apparently because each workspace's `.build/repositories` is an APFS
-  clone of the cache (inferred from the sizes): the `df` delta peaked at 0.99×, 0.87× and 0.90× of the budget, the caches included (MaxVol
-  #2's from its first sample, 2 s in).
+- Peak ÷ budget 1.002, 1.022, 1.002, 1.002 and 1.003 (n=5, single observations; these PRs were not run
+  warm). On four PRs the peak is 1.6–4.3 MiB over, with hybrids (DataLoader #37, Forked #20) or without:
+  1.1–1.6 MiB of per-arm run files, plus 0.2–3.2 MiB in the workspaces, whose content was not recorded.
+  MaxVol #2's 19.6 MiB comes from its hybrid swaps: each workspace grew when its swap rebuilt, ending 12.8
+  (`base`) and 5.1 MiB (`head`) over its reference side. These are single sampled peaks. In an earlier run
+  at the same commit, MountebankSwift #90 peaked 1.6 % higher on one 2 s sample at the end of its head build.
+- The reference is built at a path exactly as long as revid's workspace. A first run of three of these PRs
+  with references at a shorter path gave 1.017–1.035, VaporOpenAPI #22 42 MiB over with no hybrid. On that
+  PR's base, `excess.sh` found two things. The pure arm's two `swift test --skip-build` runs (0 Swift Testing
+  tests, 2 XCTest tests) added nothing to the workspace. And a reference at revid's path length holds within
+  1.9 MiB (0.14 %) of revid's `base/workspace`. So the earlier excess was the reference's, not revid's. The
+  likely cause is its shorter path, which build outputs embed; that is inferred, not tested. Moving to revid's
+  path length made the references 0.5–1.6 % larger.
+- The shared caches grew by 64–384 MiB, within 0.4 % of the reference's cold builds from empty. All five
+  commit `Package.resolved` at both sides, so no cutoff resolution ran: its cache growth is not measured.
+  By `du` the caches are 5.5–15 % of the budget on top of the run directory; by the volume's blocks they
+  are not extra, apparently because each workspace's `.build/repositories` is an APFS clone of the cache
+  (inferred from the sizes): the `df` delta peaked at 0.87–0.98× of the budget, the caches included.
 
-**Answer (NFR-19).** Within 2 % with a warm cache, on 5 of the ≥ 10 repositories M0 asks for: the peak
-exceeds two trees plus a cold build each by up to 1.2 % on the PRs and 1.8 % in the crash run; it is over
-budget in 5 of 6 runs (only async-algorithms 451 is under). On a first run with empty caches (3 more
-repositories, 8 in all) it is within 3.5 %, and the caches grow by what any first build adds. NFR-19 holds
-only if the hybrids' extra objects count as build products, and the per-arm run files sit outside the
-strict budget; on a first run a further excess of up to 1.7 % with no hybrid (VaporOpenAPI #22) is not
-explained; whether that passes, or the bound needs a tolerance, is for the PRD. Not measured: crash
-reports outside the run directory (ReportCrash wrote 52, 2.0 MiB, during #19).
+**Answer (NFR-19).** Measured on 10 repositories, M0's minimum. On a first run with empty caches, with the
+reference built at revid's path length, the peak exceeds two trees plus a cold build each by 0.2–0.3 % on
+four of five PRs and by 2.2 % on MaxVol #2, whose workspaces grow when the hybrid swaps rebuild them. Those
+are single sampled peaks, and one repeat moved 1.6 % on one sample. The caches grow by what any first build
+adds. With a warm cache (5 earlier PRs and the crash run) the peak was within 2 % of references built at an
+unrecorded path length, an error of unknown size and sign (in the VM, a path change moved references by
+0.5–1.6 %).
+NFR-19 holds only if the hybrids' extra objects count as build products, and the per-arm run files (a few
+MiB) sit outside the strict budget; whether that passes, or the bound needs a tolerance, is for the PRD.
+Not measured: a cutoff resolution's cache growth, and crash reports outside the run directory (ReportCrash
+wrote 52, 2.0 MiB, during #19).
 
 ## tuning-1: the random-sample arm's tuning draw (§13.3, §16 M0)
 
@@ -1240,5 +1256,4 @@ holds for the run as measured.
   subsample. Buildability by cause, the gated-hybrid share, the firing-rate bounds, VA-7's test-change
   share and NFR-15's ratio are measured on tuning-1; NFR-15 with coverage (SM-8's other figures) on a
   corpus sample is not. Crash-rerun cost with
-  a late trap or ≤ 100 pending tests is also open, and NFR-19's peak disk has 8 of M0's ≥ 10
-  repositories.
+  a late trap or ≤ 100 pending tests is also open.

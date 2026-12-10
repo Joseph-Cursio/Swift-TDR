@@ -25,10 +25,12 @@ Where revid writes (read from the code):
 | Script | What it does |
 |---|---|
 | `sample.sh REVID CLONE BASE HEAD OUT LABEL` | Starts `revid pr --format json` on the clone (read only), finds its run directory by `owner.pid`, and every 2 s (plus the time `du` takes) records `du -sk` of it, `du -k -d 1` of its top level, and the volume's `df -k` used delta since the start. One line per run in `OUT/runs.tsv`: exit, wall, samples, peak, peak df delta, SwiftPM cache size before/after, load and `uptime` before/after |
-| `reference.sh CLONE BASE HEAD OUT LABEL` | NFR-19's budget: each side written as revid writes a workspace (`git read-tree` into a private index outside the clone, `git checkout-index --all --prefix=`), `swift package resolve`, a cold `swift build --build-tests --build-system swiftbuild --no-color-diagnostics`; tree, `.build` and total KiB per side in `OUT/reference.tsv` |
+| `reference.sh CLONE BASE HEAD OUT LABEL` | NFR-19's budget: each side written as revid writes a workspace, at a path exactly as long as revid's (`$TMPDIR/revid-xref/<UUID>/<side>/workspace`; since `excess.sh`, earlier references were built in OUT) (`git read-tree` into a private index outside the clone, `git checkout-index --all --prefix=`), `swift package resolve`, a cold `swift build --build-tests --build-system swiftbuild --no-color-diagnostics`; tree, `.build` and total KiB per side in `OUT/reference.tsv` |
+| `excess.sh <revid commit>` | In the Tart VM only: what revid's `base/workspace` holds beyond the reference, for `excess.tsv`'s PR: a reference build at revid's path length, the pure arm's two `swift test --skip-build` invocations in it under revid's test environment, and a `--keep-workspaces` revid run, each snapshotted file by file (`snapshot.py`) and compared |
+| `snapshot.py list DIR OUT` / `compare A B` | Every file's allocated size under DIR; what B holds beyond A by path |
 | `run-all.sh REVID REPOS OUT` | The five PRs one at a time, sample then reference (`ONLY="swift-log-522 ..."` limits it) |
 | `summarize.py OUT` | The table in `../results/disk.md` |
-| `cold-cache.sh <revid commit>` | In the Tart VM only (`Probes/EnvProbe/Keychain/vm.sh`): a first run with empty SwiftPM caches on the three tuning-1 PRs of `cold-cache.tsv`. Moves the guest's caches aside, empties them before each `sample.sh` (tier 2, the corpus build's cutoff and configuration) and each `reference.sh` (on the guest's disk), records their size after each step in `caches.tsv`, and puts the guest's own back |
+| `cold-cache.sh <revid commit> [list]` | In the Tart VM only (`Probes/EnvProbe/Keychain/vm.sh`): a first run with empty SwiftPM caches on the tuning-1 PRs of `cold-cache.tsv` (or the list named, e.g. `cold-cache-2.tsv`, or both concatenated as the results' run did). Moves the guest's caches aside, empties them before each `sample.sh` (tier 2, the corpus build's cutoff and configuration) and each `reference.sh` (on the guest's disk), records their size after each step in `caches.tsv`, and puts the guest's own back |
 
 ```bash
 R=<scratch>/realrepo/repos
@@ -42,7 +44,8 @@ Probes/CostStudy/disk/reference.sh $C $(git -C $C rev-parse HEAD~1) $(git -C $C 
 python3 -I Probes/CostStudy/disk/summarize.py ${O%out}crash
 # a first run with empty SwiftPM caches, in the VM (stage/in: cold-cache.sh, cold-cache.tsv, sample.sh,
 # reference.sh and `git bundle create stage/in/revid.bundle HEAD`):
-Probes/EnvProbe/Keychain/vm.sh <stage> cold-cache.sh $(git rev-parse HEAD)
+Probes/EnvProbe/Keychain/vm.sh <stage> cold-cache.sh $(git rev-parse HEAD) cold-cache-all.tsv   # = cold-cache.tsv + cold-cache-2.tsv
+Probes/EnvProbe/Keychain/vm.sh <stage> excess.sh $(git rev-parse HEAD)   # stage/in: excess.sh, snapshot.py, excess.tsv, revid.bundle
 python3 -I Probes/CostStudy/disk/summarize.py <stage>/out
 ```
 
