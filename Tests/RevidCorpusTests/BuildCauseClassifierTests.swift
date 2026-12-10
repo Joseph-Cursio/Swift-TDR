@@ -23,10 +23,10 @@ struct BuildCauseClassifierTests {
         #expect(BuildCauseClassifier.cutoffReading(["base resolved: cutoff 2025-03-14 (no Package.resolved)"]) == nil)
     }
 
-    @Test("A cutoff not applied (no Package.resolved) yields to the build's own named cause, else decides")
+    @Test("A cutoff not applied on the cutoff pins yields to the build's own named cause, else decides")
     func cutoffNotApplied() {
-        let unapplied = "head has no Package.resolved; cutoff 2026-06-01 not applied: swift package resolve failed, "
-            + "so the build resolved dependencies itself (EX-10)"
+        let unapplied = "head has no Package.resolved; cutoff 2026-06-01 not applied: swift package resolve failed "
+            + "on the cutoff pins, so the build resolved dependencies itself (EX-10)"
         let access = "the package at '/private/tmp/run/head/does-not-exist' cannot be accessed (error opening it)"
         let named = Self.cause(BuildSideEvidence(disclosures: [unapplied], unlocated: [access]))
         #expect(named.cause == .dependencyResolution)
@@ -40,6 +40,23 @@ struct BuildCauseClassifierTests {
         #expect(compiler.cause == .compilerOrLanguage)
         let alone = Self.cause(BuildSideEvidence(disclosures: [unapplied], details: ["the build stopped"]))
         #expect(alone == BuildCauseReading(cause: .cutoffFailed, evidence: unapplied))
+    }
+
+    @Test("A failed first, unbounded resolve is no cutoff cause on a broken side, but is on a built one")
+    func firstResolveFailed() {
+        let unapplied = "base has no Package.resolved; cutoff 2026-10-28 not applied: swift package resolve failed, "
+            + "so the build resolved dependencies itself (EX-10)"
+        let noManifest = "error: Could not find Package.swift in this directory or any of its parent directories."
+        let logged = Self.cause(BuildSideEvidence(disclosures: [unapplied], log: ["Fetching...", noManifest]))
+        #expect(logged == BuildCauseReading(cause: .other, evidence: noManifest))
+        let alone = Self.cause(BuildSideEvidence(disclosures: [unapplied]))
+        #expect(alone == BuildCauseReading(cause: .other, evidence: unapplied))
+        let named = Self.cause(BuildSideEvidence(
+            disclosures: [unapplied], diagnostics: ["Sources/A/A.swift:1:1: error: cannot find 'x' in scope"]
+        ))
+        #expect(named.cause == .compilerOrLanguage)
+        let built = BuildCauseClassifier.cutoffReading([unapplied])
+        #expect(built == BuildCauseReading(cause: .cutoffFailed, evidence: unapplied))
     }
 
     @Test("SwiftPM resolution and fetch failures are dependency-resolution, ahead of a located error")

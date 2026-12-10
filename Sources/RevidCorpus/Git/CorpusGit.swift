@@ -14,8 +14,8 @@ import RevidCore
 /// global and system configuration ignored (`GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, so
 /// a `url.<base>.insteadOf`, `http.proxy` or `diff.algorithm` there changes nothing; a proxy comes from
 /// the standard `https_proxy` variables, which curl reads), and none of the variables that would point
-/// git at another repository, prompt, inject configuration, or change discovery, history or TLS
-/// verification.
+/// git at another repository, prompt, inject configuration, or change discovery, history, pathspec
+/// matching or TLS verification.
 public struct CorpusGit: Sendable {
     /// Variables that would redirect git away from the `-C` directory.
     static let redirectingVariables = [
@@ -28,10 +28,12 @@ public struct CorpusGit: Sendable {
         "GIT_CONFIG_SYSTEM", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG",
     ]
     /// Variables that would change repository discovery (the work-tree refusal's `rev-parse`), the
-    /// history git reads (grafts, replace refs) or TLS verification, or install templates.
+    /// history git reads (grafts, replace refs), how a pathspec matches (`FuzzTargetScan`'s `*.swift`)
+    /// or TLS verification, or install templates.
     static let alteringVariables = [
         "GIT_CEILING_DIRECTORIES", "GIT_DISCOVERY_ACROSS_FILESYSTEM", "GIT_SHALLOW_FILE", "GIT_REPLACE_REF_BASE",
-        "GIT_NO_REPLACE_OBJECTS", "GIT_SSL_NO_VERIFY", "GIT_TEMPLATE_DIR",
+        "GIT_NO_REPLACE_OBJECTS", "GIT_SSL_NO_VERIFY", "GIT_TEMPLATE_DIR", "GIT_LITERAL_PATHSPECS",
+        "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS",
     ]
     /// Prefixes of the numbered `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>` variables.
     static let configuringPrefixes = ["GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"]

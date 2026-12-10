@@ -83,6 +83,7 @@ struct PRScreenerTests {
         #expect(screen.randomisedRows == 0)
         #expect(screen.randomisedChangedRows == 0)
         #expect(screen.propertyLibraryHead == false)
+        #expect(screen.fuzzTargetFilesHead?.isEmpty == true)
         #expect(screen.strata == [
             "dropped", "modified", "new", "resource-or-snapshot-paths", "support-affected",
         ])
@@ -133,6 +134,33 @@ struct PRScreenerTests {
         #expect(screen.gatedTargets["LibTests"] == "target-declaration")
         #expect(screen.strata.contains("test-declaration"))
         #expect(SheetRow.declarationText(screen) == "test-declaration")
+    }
+
+    @Test("VA-9 (e): Swift files declaring LLVMFuzzerTestOneInput at the landed head, nested packages included")
+    func fuzzTargets() throws {
+        let clones = try Clones()
+        defer { clones.remove() }
+        let fixture = clones.fixture
+        try fixture.write("Package.swift", ScreenFixtures.manifest)
+        try fixture.write("Sources/Lib/Lib.swift", ScreenFixtures.library)
+        try fixture.write("Tests/LibTests/MathTests.swift", ScreenFixtures.baseTests)
+        try fixture.write("Fuzz/Package.swift", ScreenFixtures.manifest)
+        try fixture.write("Fuzz/Sources/Fuzz Target/main.swift", """
+            @_cdecl( "LLVMFuzzerTestOneInput" )
+            public func fuzz(_ data: UnsafePointer<UInt8>, _ size: Int) -> CInt { 0 }
+            """)
+        try fixture.write("Fuzz/harness.c", "int LLVMFuzzerTestOneInput(const char *d, long n) { return 0; } "
+            + "// @_cdecl(\"LLVMFuzzerTestOneInput\")\n")
+        try fixture.write("Sources/Lib/Other.swift", "@_cdecl(\"LLVMFuzzerTestOneInputs\") func other() {}\n")
+        try fixture.commit("base")
+        try fixture.write("Sources/Lib/Entry.swift", "@_cdecl(\"LLVMFuzzerTestOneInput\") func entry() {}\n")
+        let merge = try fixture.commit("root fuzz target (#9)")
+        // Attributes outside the landed head's objects change nothing: grep reads every file as text.
+        try fixture.write(".gitattributes", "*.swift binary -diff\n")
+        try fixture.write(".git/info/attributes", "*.swift binary -diff\n")
+
+        let screen = try #require(clones.screener.screen(ScreenFixtures.drawn(9, merge: merge)).screen)
+        #expect(screen.fuzzTargetFilesHead == ["Fuzz/Sources/Fuzz Target/main.swift", "Sources/Lib/Entry.swift"])
     }
 
     @Test("A package without test targets is the no-test-target stratum")

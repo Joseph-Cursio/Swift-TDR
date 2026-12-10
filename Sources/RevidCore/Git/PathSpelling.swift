@@ -6,9 +6,9 @@ import Foundation
 /// part of a valid UTF-8 sequence becomes a three-digit octal escape (`\376`) and a backslash
 /// becomes `\\`, while valid sequences stay readable. Escaping the backslash too makes the
 /// spelling one-to-one, so two paths that are not UTF-8 never share a spelling.
-enum PathSpelling {
+public enum PathSpelling {
     /// The spelling of `bytes` and whether they are valid UTF-8.
-    static func spell(_ bytes: some Collection<UInt8>) -> (text: String, isValidUTF8: Bool) {
+    public static func spell(_ bytes: some Collection<UInt8>) -> (text: String, isValidUTF8: Bool) {
         if let text = String(bytes: bytes, encoding: .utf8) {
             return (text, true)
         }

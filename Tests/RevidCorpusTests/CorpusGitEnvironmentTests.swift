@@ -15,11 +15,14 @@ struct CorpusGitEnvironmentTests {
             "GIT_CONFIG_GLOBAL": "/Users/someone/.gitconfig-work", "GIT_CONFIG_SYSTEM": "/etc/other",
             "GIT_CEILING_DIRECTORIES": "/Users", "GIT_SHALLOW_FILE": "/tmp/shallow", "GIT_SSL_NO_VERIFY": "1",
             "GIT_REPLACE_REF_BASE": "refs/other/", "GIT_TEMPLATE_DIR": "/tmp/templates",
+            "GIT_LITERAL_PATHSPECS": "1", "GIT_GLOB_PATHSPECS": "1", "GIT_NOGLOB_PATHSPECS": "1",
+            "GIT_ICASE_PATHSPECS": "1",
         ]
         let removed = [
             "GIT_DIR", "GIT_ASKPASS", "SSH_ASKPASS", "GIT_SSH", "GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0",
             "GIT_CONFIG_VALUE_0", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_SYSTEM", "GIT_CEILING_DIRECTORIES",
             "GIT_SHALLOW_FILE", "GIT_SSL_NO_VERIFY", "GIT_REPLACE_REF_BASE", "GIT_TEMPLATE_DIR",
+            "GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS", "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS",
         ]
         let child = runner.childEnvironment(inherited: inherited, environment: CorpusGit.pinnedEnvironment)
         #expect(child["PATH"] == "/usr/bin")

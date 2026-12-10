@@ -115,6 +115,14 @@ enum BuildEntryReader {
             disclosures: disclosures, diagnostics: report.repairDiagnostics(arm.arm), details: failedTargets(arm)
         )
         let reading = BuildCauseClassifier.classify(evidence)
+        guard reading.cause == .other else {
+            return reading
+        }
+        // A repaired side built: like one built without repair (E81), it counts either cutoff
+        // "not applied" disclosure ahead of compile repair, the first resolve's failure included.
+        if let cutoff = BuildCauseClassifier.cutoffReading(disclosures) {
+            return cutoff
+        }
         guard reading.evidence == nil, let file = repair.rounds.flatMap(\.excluded).min() else {
             return reading
         }

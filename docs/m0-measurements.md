@@ -52,8 +52,8 @@ scrubbed of personal paths.
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost | Still open | Not measured | Still not measured |
-| VA-9 randomised-row counts | Partly measured (tuning-1, 134 PRs) | (a) 0 of 134 PRs change a randomised row (Wilson ≤ 2.8 %; 0 of 56 repositories, ≤ 6.4 %); (d) 0 add a property-test library; none of the 56 screened packages has a randomised row. (b), (c) need the matrix; (e) is not screened | tuning-1 |
-| §16 M0 buildability by cause | Measured (tuning-1, 134 PRs, 56 repositories) | 98 of 134 buildable per EX-10 (73.1 %; Wilson 65.1–79.9 %); 104 build on both sides, 6 of them only with unbounded pins. Of the 36 excluded: platform 22, cutoff failed 9 (6 built unbounded, 3 a failed first resolve), other 4, compiler or language 3, dependency resolution 1 (by either side) | tuning-1 |
+| VA-9 randomised-row counts | Partly measured (tuning-1, 134 PRs) | (a) 0 of 134 PRs change a randomised row (Wilson ≤ 2.8 %; 0 of 56 repositories, ≤ 6.4 %); (d) 0 add a property-test library; none of the 56 screened packages has a randomised row; (e) 0 of 56 repositories have a fuzz target (Wilson ≤ 6.4 %). (b), (c) need the matrix | tuning-1 |
+| §16 M0 buildability by cause | Measured (tuning-1, 134 PRs, 56 repositories) | 98 of 134 buildable per EX-10 (73.1 %; Wilson 65.1–79.9 %); 104 build on both sides, 6 of them only with unbounded pins. Of the 36 excluded: platform 22, other 7, cutoff failed 6 (all built unbounded), compiler or language 3, dependency resolution 1 (by either side; build.json, built before the classifier fix, records 3 of the other, a failed first resolve, as cutoff failed) | tuning-1 |
 | EX-10 date-bounded resolution | Measured (tuning-1) | Worked on 24 of the 36 sides where it rewrote pins (67 %); on 12 SwiftPM refused the cutoff pins and the build resolved unbounded | tuning-1 |
 | SW-9 gated hybrids (VA-1, SM-5) | Measured (tuning-1) | Every hybrid cell gated in 22 of 134 drawn PRs (16.4 %; Wilson 11.1–23.6 %): 14 inherited-field diffs, 8 manifests that cannot be compared; some cell gated in 23. They hold 36 % of non-unchanged rows | tuning-1 |
 | VA-3 firing-rate upper bounds | Estimated (tuning-1, static) | Per-PR bounds: X family 6.0 % (≤ 11.3 %; at least 180–340 drawn PRs for 20 firing PRs), X5 0.7 % (one PR; at least 500–2,700), M 11–13 %, S 20.1 %, N 23.9 %, U 61.2 % | tuning-1 |
@@ -583,7 +583,8 @@ python3 -I Probes/CorpusProfile/summarize.py tuning-1 > Probes/CorpusProfile/res
   build 26A428) on 2026-12-04 (E107's safety note). The Setup table above does not describe it.
 - **Intervals.** Each share has a Wilson 95 % interval, which treats PRs as independent, and a cluster
   interval (ratio estimator, repositories as clusters), which allows for up to 3 PRs from one
-  repository. VA-9 (a)'s share of 0 also gets a repository-level bound.
+  repository. VA-9 (a)'s share of 0 also gets a repository-level bound, and (e) is a share of repositories
+  (a Wilson interval over the 56, no cluster interval).
 - **Not precision.** Tuning-split figures are never precision (§13.3). One draw of 56 repositories gives
   wide intervals; a second tuning draw would narrow them.
 
@@ -617,18 +618,28 @@ each side.
 | Cause (§16 M0) | Excluded PRs | Unbuilt base sides | Unbuilt head sides |
 |---|---|---|---|
 | platform | 22 | 19 | 22 |
-| no `Package.resolved` and the cutoff fails (`cutoff-failed`) | 9 (6 built unbounded, 3 unbuilt) | 2 | 1 |
-| other | 4 | 4 | 2 |
+| other | 7 | 6 | 3 |
+| no `Package.resolved` and the cutoff fails (`cutoff-failed`) | 6 (all built unbounded) | 0 | 0 |
 | compiler or language change (`compiler-or-language`) | 3 | 2 | 2 |
 | dependency resolution | 1 | 1 | 1 |
 
+The table reads `build.json` under the classifier's current rule. `build.json` itself, built before that
+fix, records 9 `cutoff-failed` (2 unbuilt base sides, 1 unbuilt head side) and 4 `other` (4 / 2); its 3
+failed-first-resolve sides read `other` now (below).
+
 - **Platform is the main cause:** 22 of the 36. All 22 fail on both sides, and 19 read `platform` on both
-  (the other 3 read `cutoff-failed` or `other` on the base). These are E107's
+  (the other 3 read `other` on the base; `build.json` records 2 of them as `cutoff-failed`). These are E107's
   platform patterns: unavailable modules, UIKit named outside a platform condition, binary frameworks with
   no macOS slice, and SDKs and deployment targets. SW-25 supports SwiftPM on macOS only.
-- **The 3 unbuilt `cutoff-failed` PRs are not cutoff failures.** On each, the first, unbounded `swift
-  package resolve` failed before any pin was read, and `BuildCauseClassifier` fell back to `cutoff-failed`
-  because the build log named nothing more specific. Two of the three have no manifest at that revision.
+- **The 3 unbuilt sides `build.json` records as `cutoff-failed` are not cutoff failures.** On each, the
+  first, unbounded `swift package resolve` failed before any pin was read, and `BuildCauseClassifier` fell
+  back to `cutoff-failed` because the build log named nothing more specific. Two of the three have no
+  manifest at that revision. The classifier now reads that disclosure as no cause on a broken side: the side
+  reads `other` unless the build names a cause, with the disclosure as its evidence only when the side has no
+  other line. Only the disclosure that SwiftPM refused the cutoff pins still decides `cutoff-failed` there; a
+  side that built (repaired or not) still counts either disclosure (E81). No named rule matched these 3 sides,
+  so each reads exactly `other` now, which the table above uses. tuning-1's records keep the reading they were
+  built with: revid's reports are not kept, and a draw's batches must all run under one revid binary.
 - **E108's three PRs.** In the first build, apple/swift-homomorphic-encryption #196, #263 and #291 read
   `head-broken` / `dependency-resolution`. The cause was revid's own descriptor leak (E108), and all
   three build after the rebuild.
@@ -776,7 +787,13 @@ threshold reads the drawn-PR share.
   property-test library at the landed head. The 94 drawn repositories without a PR were not screened.
 - **(d)** No PR adds a property-test library as a new test dependency: 0 of 134.
 - **(b) and (c)** need the matrix's reruns.
-- **(e) is not screened:** the screen has no fuzz-target scan.
+- **(e)** No repository has a fuzz target: 0 of 56 (Wilson ≤ 6.4 %). `corpus screen` lists, per PR, the Swift
+  files at the landed head that declare `@_cdecl("LLVMFuzzerTestOneInput")`, nested packages included
+  (`fuzz_target_files_head`, `FuzzTargetScan`); every one of the 134 is empty. A wider check found nothing
+  either: no file of any type names `LLVMFuzzerTestOneInput` at any clone's default-branch `HEAD`. Measured by
+  re-screening tuning-1 at E111's commit plus the scan (into a scratch copy of the corpus: the committed
+  `screen.json` predates the field; the re-screen changed no PR entry otherwise and left `sheet.tsv`
+  byte-identical, and only the header's `revid_commit` and `revid_dirty` differ).
 - **Answer (VA-9).** The point estimate meets VA-9's illustrative "randomised rows in < 5 % of PRs". The
   PR-level bound (2.8 %) also meets it, but the repository-level bound (6.4 %) does not exclude 5 %.
   The planted property-test fixtures (§13.3, E96) remain the only randomised-row evidence.
@@ -1178,9 +1195,9 @@ holds for the run as measured.
 | The fingerprint's locale is a probe process's `Locale.current` in the test environment plus the runners' preference domains, not the runner process's own (a probe through `swift test` would cost a build per run): is that "the effective locale"? | §12.6, EX-10, E102 | PRD question |
 | §12.6's **[U]** "`Locale.current` may not follow `LC_ALL`" is measured (it does not): can it become **[V]**? | §12.6 | PRD question |
 | SW-22's separate instrumented build costs a second cold build per side | SW-22, VA-2 | PRD question |
-| `BuildCauseClassifier` reads a failed first, unbounded `swift package resolve` as `cutoff-failed` when the build log names nothing else (3 tuning-1 PRs, 2 with no manifest at a revision), though no cutoff was attempted | E107, E81 | Open |
+| `BuildCauseClassifier` reads a failed first, unbounded `swift package resolve` as `cutoff-failed` when the build log names nothing else (3 tuning-1 PRs, 2 with no manifest at a revision), though no cutoff was attempted | E107, E81 | Fixed (E107's rule: such a broken side reads `other` unless the build names a cause; tuning-1's records keep their reading) |
 | SM-1's minimum n counts findings, but findings cluster within PRs (one tuning-1 PR has 38 of 46 dropped rows): should §13.3 size N to n findings or n PRs? | SM-1, §13.3, VA-3 | PRD question |
-| VA-9 (e)'s fuzz-target scan is not in `corpus screen` | VA-9, E107 | Open |
+| VA-9 (e)'s fuzz-target scan is not in `corpus screen` | VA-9, E107 | Fixed (`fuzz_target_files_head`; tuning-1: 0 of 56 repositories) |
 | Keychain calls on the file-based keychain block under revid's test environment (the per-arm `HOME`, with no default keychain: #15's -25307) until the 120 s watchdog: splint #32's 3 `CredentialTests` read TIMEOUT in R00 and R11, cost about 500 s per pure arm (91× a cold build + test), and pass in 0.18 s in the account's own environment | §12.6, EX-9, E15, E16 (found by the NFR-15 study) | Fixed (E109: 57 s, 4.91×) |
 | §12.6's fresh-home row leaves whether the redirect reaches the Keychain under `swift test` **[U]**: it does (no default keychain, login items unreadable), and E109 gives each home a keychain of its own. Can it become **[V]**, and should the row name that keychain? | §12.6, E109 | PRD question |
 | The default 120 s watchdog stops long passing tests that record no progress: swift-homomorphic-encryption #291's six longest Swift Testing tests take 218–8,081 s each in debug and read TIMEOUT in R00 and R11 | SW-20, EX-9 (found by the NFR-15 study) | PRD question (measured: SW-20's watchdog on a real package) |
@@ -1193,8 +1210,8 @@ holds for the run as measured.
 - **Linux stream** (SW-26, OQ-11): no Linux machine was used.
 - **macOS isolation mechanism** (NFR-10): not attempted; CI mode stays Linux-only until it is.
 - **VA-8's history profile and per-commit incremental build + test cost.**
-- **VA-9** (b), (c) and (e): (a) and (d) are measured on tuning-1 (none), (b) and (c) need the matrix's
-  reruns, and (e)'s fuzz-target scan is not in the screen.
+- **VA-9** (b) and (c): (a), (d) and (e) are measured on tuning-1 (none), and (b) and (c) need the matrix's
+  reruns.
 - **The corpus items:** the enriched corpus; the random-sample arm's judgement keys (VA-7's PR-type labels
   and the answer key, filled in by people); VA-7's discrimination share and the SM-13 strata on the tuning
   split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's

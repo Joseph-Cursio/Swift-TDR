@@ -2631,6 +2631,10 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   per change class, `randomised_changed_rows` counts rows flagged `randomised-inputs` whose class adds or
   changes the test (new, modified, expectation re-recorded; VA-9 (a) reads changed tests, not every row),
   `property_library_new_targets` names the targets that newly declare a property-test library (VA-9 (d)),
+  `fuzz_target_files_head` the Swift files at the landed head that declare `@_cdecl("LLVMFuzzerTestOneInput")`
+  (VA-9 (e), `FuzzTargetScan`: `git grep` over the landed head's whole tree as text, reading no attribute, so
+  nested packages count, but not a submodule's files; names spelled per D22; per PR, and a repository has a fuzz target when any of its PRs' landed heads does; absent in
+  a screen written before the scan),
   `test_declaration_diff` and `inherited_field_diff` read SW-9's declaration diff (§16 M0's declaration
   share), and `strata` lists the §13.3 strata the PR is in, plus `new` (a PR that adds tests: §13.3's list
   leaves it out, but VA-7's test change and VA-9's new and modified rows count it). `no-test-change` is VA-7's: no row is modified,
@@ -2651,8 +2655,8 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   `protocol.https.allow=always`, so a `.gitmodules` URL naming a local path or `ext::` is refused), and the
   `GIT_DIR` family, the askpass and ssh programs, every configuration-injecting variable
   (`GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_<n>`, ...) and the variables that change
-  discovery, history or TLS verification (`GIT_CEILING_DIRECTORIES`, `GIT_SHALLOW_FILE`,
-  `GIT_REPLACE_REF_BASE`, `GIT_SSL_NO_VERIFY`, `GIT_TEMPLATE_DIR`, ...) removed; replace refs are off
+  discovery, history, pathspec matching or TLS verification (`GIT_CEILING_DIRECTORIES`, `GIT_SHALLOW_FILE`,
+  `GIT_REPLACE_REF_BASE`, `GIT_LITERAL_PATHSPECS`, `GIT_SSL_NO_VERIFY`, `GIT_TEMPLATE_DIR`, ...) removed; replace refs are off
   (`GIT_NO_REPLACE_OBJECTS=1`) and the user's global and system configuration is ignored
   (`GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`), so a `url.<base>.insteadOf`, `http.proxy` or
   `diff.algorithm` in `~/.gitconfig` changes neither what is fetched nor the patch IDs. A proxy therefore
@@ -2676,13 +2680,18 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   archive's 404 as `other` before these patterns; the affected PRs were rebuilt),
   `compiler-or-language` from a located compiler `error:` or a tools-version or PackageDescription error, then
   `cutoff-failed` from the disclosure that a side with no `Package.resolved` had its cutoff "not applied"
-  (§16 M0's own cause, "no Package.resolved and the cutoff fails"), else `other`. The rule chosen: "not
-  applied" means the cutoff's `swift package resolve` failed, and the build then resolves the same manifest
-  itself, so that failure is the side's failure only when the build names nothing more specific; a SwiftPM
+  because `swift package resolve` failed on the cutoff pins (§16 M0's own cause, "no Package.resolved and the
+  cutoff fails"), else `other`. A cutoff "not applied" because the first, unbounded `swift package resolve`
+  failed is no cause on a broken side: no pin was read, so no cutoff was attempted (tuning-1's three such sides
+  read `cutoff-failed` before this rule, two with no manifest; their records keep it), and it is the evidence
+  of a side read `other` only when nothing else is. The rule chosen: "not applied" on the cutoff pins means the
+  build then resolves the same manifest itself, so that failure is the side's failure only when the build
+  names nothing more specific; a SwiftPM
   line that locates it (a package that cannot be accessed, a host, a version, a clone) reads
   `dependency-resolution`, and a compiler or platform error reads as such, or §16 M0's dependency-resolution
-  count would lose every repository without a lock file. A side that built still records either cutoff
-  disclosure as `cutoff-failed`, its status staying `builds`, since E81 says M0 counts it as a buildability
+  count would lose every repository without a lock file. A side that built, repaired or not, still records
+  either cutoff disclosure as `cutoff-failed` (ahead of compile repair's reading unless a rule names a cause),
+  its status staying `builds` or `builds-with-repair`, since E81 says M0 counts it as a buildability
   cause. Build diagnostics without a file (a linker or driver error) are
   matched by the patterns too but are never the located compiler error, so they read `other` unless another
   pattern names them, and an `other` side's evidence falls back to them. The deciding line is kept as evidence, scrubbed of absolute paths
@@ -2768,8 +2777,7 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   the evaluation pool against the planned draws (and the revision notes' fallback, one final split opened
   once) is built yet.
 - *Not collected*: VA-8's PR-branch commit lists (only `head_ref_oid` and `commit_count`; the reviewed pair
-  needs the pull ref), VA-9 (b) and (c) (they need matrix reruns) and (e) (per repository; no revision is
-  named), changed-hunk coverage and mutation scores (VA-7, SM-13).
+  needs the pull ref), VA-9 (b) and (c) (they need matrix reruns), changed-hunk coverage and mutation scores (VA-7, SM-13).
 - *No pre-existing-failure screen*: tests that fail at every revision of a repository (the real-repository
   run's argument-parser and case-paths cases) are not recorded as their own column yet.
 - *Clustering*: PRs cluster by repository, and evaluation draws may share repositories, while SM-1's Wilson

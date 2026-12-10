@@ -48,6 +48,10 @@ public struct ScreenFields: Codable, Hashable, Sendable {
     public var propertyLibraryHead: Bool
     /// VA-9 (d): test targets gaining the repository's first property-test library, sorted.
     public var propertyLibraryNewTargets: [String]
+    /// VA-9 (e): the Swift files at the landed head that declare `@_cdecl("LLVMFuzzerTestOneInput")`,
+    /// nested packages included (``FuzzTargetScan``), spelled per D22 and sorted; `nil` in a screen
+    /// written before the scan.
+    public var fuzzTargetFilesHead: [String]?
     /// Changed paths per IN-6 class, zero counts left out.
     public var changedPaths: [String: Int]
     /// SW-9: whether a test or test-support target's declaration differs.

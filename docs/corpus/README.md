@@ -192,7 +192,9 @@ branch's commit before the push) | `unknown`), `landed_base`, `landed_head`, `re
 - `classes` (rows per change class), `randomised_rows` (every row flagged `randomised-inputs`, whatever its
   class: the package's property tests, a prevalence count), `randomised_changed_rows` (new, modified or
   expectation-rerecorded rows flagged `randomised-inputs`: VA-9 (a)'s count, not `randomised_rows`),
-  `property_library_base/head` and `property_library_new_targets` (VA-9 (d));
+  `property_library_base/head` and `property_library_new_targets` (VA-9 (d)), `fuzz_target_files_head` (the
+  Swift files at the landed head that declare `@_cdecl("LLVMFuzzerTestOneInput")`, nested packages included,
+  submodules not, names spelled per D22; VA-9 (e); absent in a screen written before the scan);
 - `changed_paths` (changed paths per path class: `production`, `test`, `test-support`, `resource/snapshot`,
   `manifest`, `provider config`, `other`; zeros omitted);
 - `test_declaration_diff` and `inherited_field_diff` (`differs` | `same` | `not-compared`), with the raw
@@ -211,14 +213,17 @@ draw order: `id`, `status` (`not-run` | `builds` | `builds-with-repair` | `base-
 pair revid ran on; absent when it did not run), `exit_code` (absent
 when revid was killed by a signal: `tool-error`, the evidence naming the signal), `cause_base` and
 `cause_head` (`compiler-or-language` | `dependency-resolution` | `cutoff-failed` | `platform` | `other`; a
-cutoff revid disclosed as "not applied" for want of a `Package.resolved` decides a broken side only when no
-build line names a cause, since its failed resolve is a dependency failure the build's own error names),
+cutoff revid disclosed as "not applied" because SwiftPM refused the cutoff pins decides a broken side only when
+no build line names a cause, since its failed resolve is a dependency failure the build's own error names; one
+not applied because the first, unbounded resolve failed decides nothing on a broken side, which then reads its
+build's cause or `other`),
 `evidence_base` and `evidence_head` (the deciding line, absolute paths scrubbed), `cutoff` (the merge day
 passed as `--resolution-cutoff`), `resolution_disclosures` (revid's header lines about the cutoff or a missing
 `Package.resolved`, verbatim), `repaired_files_base/head` (integers: the distinct files EX-4's compile repair
 excluded on that side; absent when revid reported no repair for the side, and 0 when repair ran but excluded
-no file, for example when it only gave up a target). A side whose cutoff could not be met, or was not applied,
-but that built records `cutoff-failed` with status `builds` (E81).
+no file, for example when it only gave up a target). A side whose cutoff could not be met, or was not applied
+for either reason, but that built records `cutoff-failed` with status `builds`, or `builds-with-repair` when no
+rule names a cause for the repair (E81).
 
 ### `draws/<name>/build-timing.json`
 

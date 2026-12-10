@@ -4,9 +4,10 @@ import RevidSwiftProfile
 
 /// `corpus screen` for one drawn pull request, offline: the clone at `<clones>/<database_id>` must
 /// hold the merge commit (else `missing-commit`); the merge method and pairs come from
-/// ``MergeMethodInference``; then ``SwiftStaticScreen`` reads the landed pair. D23 (no
-/// `Package.swift` at either side) is `no-manifest`. Messages name the clone `<clone>`, never its
-/// absolute path, so the entry does not depend on where the clones live (NFR-1).
+/// ``MergeMethodInference``; then ``SwiftStaticScreen`` reads the landed pair, and ``FuzzTargetScan``
+/// the landed head's tree (VA-9 (e)). D23 (no `Package.swift` at either side) is `no-manifest`.
+/// Messages name the clone `<clone>`, never its absolute path, so the entry does not depend on where
+/// the clones live (NFR-1).
 public struct PRScreener: Sendable {
     let git: CorpusGit
     /// The clones directory.
@@ -53,7 +54,9 @@ public struct PRScreener: Sendable {
             let result = try SwiftStaticScreen.screen(
                 repository: GitRepository(root: root), base: pairs.landedBase, head: pairs.landedHead
             )
-            entry.screen = ScreenFields(result)
+            var fields = ScreenFields(result)
+            fields.fuzzTargetFilesHead = try FuzzTargetScan(git: git, root: root).files(at: pairs.landedHead)
+            entry.screen = fields
         } catch let error as MissingManifestError {
             entry.status = .noManifest
             entry.detail = error.description

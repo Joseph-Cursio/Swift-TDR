@@ -19,13 +19,17 @@ import Foundation
 ///    read here: a region-isolation `sending` error, and `treatAllWarnings(as:)` unavailable to an
 ///    older PackageDescription (a located error in `Package.swift`).
 /// 5. `cutoff-failed`: revid's disclosure says the side has no `Package.resolved` and the cutoff was
-///    "not applied" (§16 M0's "no Package.resolved and the cutoff fails"): its resolve failed. That
-///    failed resolve is a dependency failure the build's own SwiftPM error usually names (a package
-///    that cannot be accessed, a host, a version), so it decides the side only when no build line
-///    names a cause; a named one reads `dependency-resolution` (or `platform`, `compiler-or-language`).
+///    "not applied" because `swift package resolve` failed on the cutoff pins (§16 M0's "no
+///    Package.resolved and the cutoff fails"). The build then resolves the same manifest itself, so
+///    that failure is usually one the build's own SwiftPM error names (a package that cannot be
+///    accessed, a host, a version): it decides the side only when no build line names a cause; a named
+///    one reads `dependency-resolution` (or `platform`, `compiler-or-language`).
 /// 6. `other`: anything else (a link failure, an unlocated SwiftPM error no pattern names, a stopped
 ///    build), with the first located diagnostic, unlocated error, detail or `error:` log line as
-///    evidence.
+///    evidence. A cutoff "not applied" because the first, unbounded `swift package resolve` failed is
+///    never a cutoff cause on a side that did not build: no pin was read, so no cutoff was attempted
+///    (two of tuning-1's three such sides had no manifest). Its disclosure is the evidence only when
+///    the side has no other line.
 public enum BuildCauseClassifier {
     /// Modules a macOS build does not have.
     static let foreignModules = [
@@ -49,8 +53,14 @@ public enum BuildCauseClassifier {
         #"cutoff \S+ could not be met"#,
     ])
 
-    /// A cutoff not applied for want of a `Package.resolved` (its resolve failed): the last named rule.
+    /// A cutoff not applied because SwiftPM refused the cutoff pins: the last named rule.
     static let cutoffNotApplied = BuildCauseRule(cause: .cutoffFailed, lines: .disclosures, patterns: [
+        #"has no Package\.resolved; cutoff \S+ not applied: swift package resolve failed on the cutoff pins"#,
+    ])
+
+    /// Any cutoff not applied for want of a `Package.resolved`, the first, unbounded resolve's failure
+    /// included: a side that built is not resolved per EX-10 either way (E81).
+    static let anyCutoffNotApplied = BuildCauseRule(cause: .cutoffFailed, lines: .disclosures, patterns: [
         #"has no Package\.resolved; cutoff \S+ not applied"#,
     ])
 
@@ -105,15 +115,16 @@ public enum BuildCauseClassifier {
         }
         let errorLine = evidence.log.first { $0.range(of: "error:", options: .caseInsensitive) != nil }
         let line = evidence.diagnostics.first ?? evidence.unlocated.first ?? evidence.details.first ?? errorLine
-            ?? evidence.log.last
+            ?? evidence.log.last ?? anyCutoffNotApplied.firstMatch(in: evidence)
         return BuildCauseReading(cause: .other, evidence: line.map(EvidenceScrubber.scrub))
     }
 
     /// The cause of a side that built without repair: `cutoff-failed` when revid disclosed that the
-    /// cutoff could not be met or was not applied (E81 counts the case as a cause), else none.
+    /// cutoff could not be met or was not applied, whatever resolve failed (E81 counts the case as a
+    /// cause: the side's dependencies were not resolved per EX-10), else none.
     public static func cutoffReading(_ disclosures: [String]) -> BuildCauseReading? {
         let evidence = BuildSideEvidence(disclosures: disclosures)
-        for rule in [cutoffUnmet, cutoffNotApplied] {
+        for rule in [cutoffUnmet, anyCutoffNotApplied] {
             if let line = rule.firstMatch(in: evidence) {
                 return BuildCauseReading(cause: rule.cause, evidence: EvidenceScrubber.scrub(line))
             }

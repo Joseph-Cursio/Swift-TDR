@@ -56,6 +56,11 @@ struct BuildEntryReaderTests {
         let repaired = Fixture.arm("R11", repair: Fixture.repair(excluded: [file]))
         let bare = Fixture.document(arms: [Fixture.arm("R00"), repaired])
         #expect(Self.entry(bare).evidenceHead == "compile repair excluded \(file) (EX-4)")
+        let firstResolve = "head has no Package.resolved; cutoff 2025-03-14 not applied: swift package resolve "
+            + "failed, so the build resolved dependencies itself (EX-10)"
+        let unresolved = Self.entry(Fixture.document(arms: [Fixture.arm("R00"), repaired], disclosures: [firstResolve]))
+        #expect(unresolved.causeHead == .cutoffFailed)
+        #expect(unresolved.evidenceHead == firstResolve)
         let unchanged = Fixture.arm("R00", repair: Fixture.repair(excluded: []))
         let empty = Fixture.document(arms: [unchanged, Fixture.arm("R11")])
         #expect(Self.entry(empty).status == .builds)
