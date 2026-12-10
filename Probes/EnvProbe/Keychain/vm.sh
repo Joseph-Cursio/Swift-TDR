@@ -1,11 +1,13 @@
 #!/bin/bash
-# Runs one of this directory's guest scripts in the Tart VM revid-corpus (docs/corpus/vm-build.sh's VM),
-# never on the host: the scripts build and test searlsco/splint, third-party code.
+# Runs one guest script in the Tart VM revid-corpus (docs/corpus/vm-build.sh's VM), never on the host:
+# this directory's scripts build and test searlsco/splint, third-party code, or change the guest's login
+# keychain (round3.sh); Probes/CostStudy/disk/cold-cache.sh builds tuning-1 PRs.
 #
 # Usage: Probes/EnvProbe/Keychain/vm.sh <stage-dir> <script> [arguments...]
 #   <stage-dir>/in   read-only in the guest: the script, item.swift, and for round2.sh a git bundle of
 #                    this repository's HEAD (revid.bundle), Probes/CostStudy/nfr15/guest.sh and a one-line
-#                    sample (sample.tsv, splint's line of sample-tuning-1.tsv)
+#                    sample (sample.tsv, splint's line of sample-tuning-1.tsv); for round3.sh revid.bundle
+#                    and fixture/; for cold-cache.sh revid.bundle, sample.sh, reference.sh and cold-cache.tsv
 #   <stage-dir>/out  the guest's results
 # The guest already holds the corpus clones and a revid checkout from Probes/CostStudy/nfr15/vm-run.sh.
 set -uo pipefail

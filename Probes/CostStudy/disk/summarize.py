@@ -104,7 +104,7 @@ def main():
             print("| %s | %d | %.0f | %d | %s→%s | %s | %.0f | %.0f | %.0f | %s | %.1f | %.0f | %.1f + %.1f | %.0f + %.0f | %.0f | %.2f | %.0f→%.0f |" % (
                 label, ec, wall, n, lb, la, hybrids, mib(peak), at, high, shown, mib(other), mib(peakdf),
                 mib(r["base"]["tree"]), mib(r["head"]["tree"]), mib(r["base"]["build"]), mib(r["head"]["build"]),
-                mib(budget), ratio, mib(int(cache_b)), mib(int(cache_a))))
+                mib(budget), ratio, mib(int(cache_b or 0)), mib(int(cache_a or 0))))
     print("\nPeak ÷ budget: median %.2f, p90 %.2f (nearest rank), max %.2f, n=%d" % (
         median(ratios), nearest_rank(ratios, 0.9), max(ratios), len(ratios)))
 

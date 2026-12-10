@@ -3,7 +3,8 @@
 Probe: `Probes/CostStudy/disk/` (README there). Five merged PRs of the M0 real-repository run
 (`docs/m0-real-repo-run.md`, SHAs as in its `run-v2.sh`), plus one run of the crash-rerun probe's
 argument-parser repository (`crash-rerun.md`). Not the M0 corpus: 5 repositories, one run each,
-where §16 M0 asks for at least 10.
+where §16 M0 asks for at least 10. The last section adds three tuning-1 PRs on a first run with empty
+SwiftPM caches, in the VM (8 repositories in all).
 
 | Item | Value |
 |---|---|
@@ -75,3 +76,49 @@ Peak ÷ budget: median 1.00, p90 1.01 (nearest rank), max 1.01, n=5
 | swift-argument-parser-crash | 0 | 298 | 127 | 8.13→3.16 | R01 | 714 | 288 | 215 | R11 7, base 357, head 349 | 8.2 | 765 | 2.5 + 2.5 | 348 + 348 | 702 | 1.02 | 2533→2533 |
 
 Peak ÷ budget: median 1.02, p90 1.02 (nearest rank), max 1.02, n=1
+
+## First run with an empty SwiftPM cache (tuning-1, in the VM)
+
+`cold-cache.sh` (README there), run with `Probes/EnvProbe/Keychain/vm.sh` because the PRs are third-party
+code. Three tuning-1 PRs, the ones with the most `Package.resolved` pins (25, 8 and 7) among those whose
+two sides build without compile repair, so that the reference builds complete.
+
+| Item | Value |
+|---|---|
+| Machine | Tart VM revid-corpus: 6 CPUs, 10 GiB, guest macOS 27.0 (26A428), APFS; no other job ran in it |
+| Toolchain | Apple Swift 6.4 (swiftlang-6.4.0.34.1), swift-driver 1.168.6 |
+| revid | release build of `85e70f7` in the guest, `revid pr --tier 2 --resolution-cutoff <merge day> --config docs/corpus/revid.yml --format json` |
+| Caches | SwiftPM's shared caches (`~/Library/Caches/org.swift.swiftpm`, `~/Library/org.swift.swiftpm`) moved aside, then emptied before revid's run and again before the reference; the guest's own put back afterwards (3,430,872 KiB before and after). The implicit module cache was left warm |
+| Sampling | as above, plus the two caches' `du -sk` in every sample; 55–94 samples per run |
+| Budget | `reference.sh` on the guest's disk, base then head (the base filling the empty cache, as revid's base workspace does) |
+| Date and load | 2026-12-10, 20:00–20:14 UTC, one PR at a time. MaxVol #2 started 52 s after boot (load 75) |
+
+| PR | Hybrids run | Peak run dir (MiB) | Peak breakdown (MiB) | Budget: 2 trees + .build (MiB) | Peak ÷ budget | Shared caches after revid (MiB) | after the reference (MiB) | Peak run dir + caches, same sample (MiB) | df delta peak (MiB) |
+|---|---|---|---|---|---|---|---|---|---|
+| gaelic-ghost/MaxVol #2 | R01+R10 | 915 | base 459, head 454 | 884 | 1.03 (1.035) | 64 | 64 | 979 | 879 |
+| mattpolzin/VaporOpenAPI #22 | none | 2,604 | base 1,301, head 1,302 | 2,560 | 1.02 (1.017) | 384 | 385 | 2,988 | 2,217 |
+| GraphQLSwift/DataLoader #37 | R01+R10 | 757 | base 339, head 413 | 743 | 1.02 (1.018) | 96 | 96 | 852 | 669 |
+
+Walls 127, 226 and 140 s; revid exit 0 each; the run directory was removed each time. MaxVol #2's df
+baseline is its first sample, 2 s in (220 KiB of run directory, caches empty): `sample.sh` asked `df` about
+`revid-arms/..` before the first run had created `revid-arms` in the guest's fresh temporary directory, so
+its starting reading was empty and runs.tsv's peak df delta is the volume's absolute use (fixed since: it
+asks about the temporary directory). All three PRs commit `Package.resolved` at both sides, so
+`--resolution-cutoff` changed nothing and no cutoff resolution ran.
+
+- **The run directory stays near the budget.** Peak ÷ budget is 1.02–1.03 (n=3, single observations),
+  against 1.00–1.02 on the warm-cache PRs (other repositories: these three were not run warm). About two
+  thirds of MaxVol #2's 3.5 % follows its hybrid swaps (`base/workspace` 455,552 → 469,644 KiB, `head`
+  458,552 → 465,040); about 1 point was there before them (3.3 and 5.4 MiB over the reference).
+  VaporOpenAPI #22 ran no hybrid (R01 and R10 harness-incompatible), yet its workspaces are about 42 MiB
+  over the reference (0.5 MiB of run files): that 1.7 % is not explained.
+- **The first run also fills the shared caches, by what a plain cold build fills (within 0.4 %):** 64, 384
+  and 96 MiB after revid, against 64, 385 and 96 MiB after the reference from empty. No cutoff resolution
+  ran (above), so what one adds to the cache is not measured. That is 7–15 % of the budget on top of the
+  run directory if counted by `du`.
+- **Counted by blocks it is less, not more.** In the VM, where no other job ran, the volume's `df` delta
+  peaked at 879, 2,217 and 669 MiB: 0.99×, 0.87× and 0.90× of the `du` budget, the caches included. At
+  VaporOpenAPI #22's run `df` falls as far as 773 MiB below run directory plus caches by `du`, about twice the
+  cache's 384 MiB, which fits each workspace's `.build/repositories` being an APFS clone of the cache that
+  `du` counts again (an inference from the sizes; the probe did not inspect the clones). The budget's own
+  `.build`s hold the same copies, so only the ratio by `du` compares like with like.

@@ -2848,8 +2848,9 @@ EX-11, NFR-5, SW-20; extends E15).**
   environment and the real home, and in a new session (the suite itself under 0.05 s). They block until the cap with only `HOME` redirected, with `HOME` and
   `CFFIXED_USER_HOME`, and with revid's whole environment, with or without `CFFIXED_USER_HOME`. So the
   cause is `HOME`, not E15's stripped environment or E16's session. An item already in the login keychain
-  reads -25300 (not found) under the redirect and 0 plainly: the developer's items are out of reach, and
-  reads do not block.
+  reads -25300 (not found) under the redirect and 0 plainly: the developer's items are out of reach by name
+  (the default and the search list), and reads do not block; a test that names the login keychain's path
+  still reads them (#20, from inside a test process under E109), so this is no isolation (NFR-10).
 - *The choice.* Before each test process (`SwiftArmRunner.swiftTest`) `TestKeychain` creates
   `Library/Keychains/revid-test.keychain-db` in its home with an empty password, sets no lock timeout and
   no lock on sleep (so a long run cannot meet a locked keychain and its unlock prompt), unlocks it, and
@@ -2866,8 +2867,8 @@ EX-11, NFR-5, SW-20; extends E15).**
   warnings after each phase: the arm's run, the pure partner's selection run ("selection run: …") or its
   repeats ("repeats: …"). Other platforms do nothing. The locale probe (E102) reads no
   keychain and gets none.
-- *Alternatives.* Keeping the developer's `HOME` would let tests read and write the login keychain, which
-  §12.6's fresh home exists to prevent. Turning user interaction off is a process setting revid cannot make
+- *Alternatives.* Keeping the developer's `HOME` would let tests read and write the login keychain by
+  default, which §12.6's fresh home exists to prevent (a test that names its path still reaches it, #20). Turning user interaction off is a process setting revid cannot make
   for the test process, and it would turn the hang into a -25308 failure. A keychain named
   `login.keychain-db` is found with no preferences file, but `unlock-keychain` rejected its empty password
   in the VM, so the explicit default is used.

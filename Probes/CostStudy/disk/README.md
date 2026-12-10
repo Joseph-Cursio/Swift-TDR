@@ -17,7 +17,8 @@ Where revid writes (read from the code):
 - **SwiftPM's lock files** for those workspaces, in `$TMPDIR` (`ScratchRuns.lockFiles`; bytes).
 - **Shared SwiftPM caches** (`~/Library/Caches/org.swift.swiftpm`: repository clones and manifests), the
   same as an ordinary `swift build` writes; recorded before and after each run, not counted as revid's
-  extra disk.
+  extra disk. Since `cold-cache.sh`, `sample.sh` also samples them with `~/Library/org.swift.swiftpm`
+  (fifth samples column; runs.tsv's last two columns) and passes further arguments to `revid pr`.
 - **Crash reports** from ReportCrash in `~/Library/Logs/DiagnosticReports` (probe 2 of the M0 run): not
   sampled here.
 
@@ -27,6 +28,7 @@ Where revid writes (read from the code):
 | `reference.sh CLONE BASE HEAD OUT LABEL` | NFR-19's budget: each side written as revid writes a workspace (`git read-tree` into a private index outside the clone, `git checkout-index --all --prefix=`), `swift package resolve`, a cold `swift build --build-tests --build-system swiftbuild --no-color-diagnostics`; tree, `.build` and total KiB per side in `OUT/reference.tsv` |
 | `run-all.sh REVID REPOS OUT` | The five PRs one at a time, sample then reference (`ONLY="swift-log-522 ..."` limits it) |
 | `summarize.py OUT` | The table in `../results/disk.md` |
+| `cold-cache.sh <revid commit>` | In the Tart VM only (`Probes/EnvProbe/Keychain/vm.sh`): a first run with empty SwiftPM caches on the three tuning-1 PRs of `cold-cache.tsv`. Moves the guest's caches aside, empties them before each `sample.sh` (tier 2, the corpus build's cutoff and configuration) and each `reference.sh` (on the guest's disk), records their size after each step in `caches.tsv`, and puts the guest's own back |
 
 ```bash
 R=<scratch>/realrepo/repos
@@ -38,6 +40,10 @@ C=<scratch>/m0/crash-rerun/repos/swift-argument-parser
 Probes/CostStudy/disk/sample.sh .build/release/revid $C $(git -C $C rev-parse HEAD~1) $(git -C $C rev-parse HEAD) ${O%out}crash swift-argument-parser-crash
 Probes/CostStudy/disk/reference.sh $C $(git -C $C rev-parse HEAD~1) $(git -C $C rev-parse HEAD) ${O%out}crash/reference swift-argument-parser-crash
 python3 -I Probes/CostStudy/disk/summarize.py ${O%out}crash
+# a first run with empty SwiftPM caches, in the VM (stage/in: cold-cache.sh, cold-cache.tsv, sample.sh,
+# reference.sh and `git bundle create stage/in/revid.bundle HEAD`):
+Probes/EnvProbe/Keychain/vm.sh <stage> cold-cache.sh $(git rev-parse HEAD)
+python3 -I Probes/CostStudy/disk/summarize.py <stage>/out
 ```
 
 `du` reports allocated blocks; APFS clones and sparse files are counted at their allocated size.

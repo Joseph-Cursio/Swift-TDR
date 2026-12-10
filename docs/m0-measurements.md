@@ -37,7 +37,7 @@ scrubbed of personal paths.
 | EX-9 / SW-19 symbolicated backtrace from an isolated CRASH rerun | Reproduced from committed probe | Not on stderr as revid runs it (only the `fatalError` line). On stderr with `SWIFT_BACKTRACE=enable=yes,interactive=no`. A symbolicated `.ips` appears 0.8–1.7 s after exit and names the test function by symbol, not by runner ID | #15 (3) |
 | §12.6 effective locale and home redirect | Reproduced from committed probe | `Locale.current` ignores `LC_ALL` (en_US under revid); `TZ=UTC` honoured; `NSHomeDirectory()` follows `HOME`; `NSTemporaryDirectory()` and `UserDefaults` do not | #15 (4) |
 | §12.6 AppleLocale pin | Measured | The per-arm home's global defaults do nothing. A launch argument works, but only if revid launches the runner itself (`swiftpm-testing-helper` or `xcrun xctest -XCTest`), not through `swift test` | #15 (4) |
-| §12.6 fresh-home row: Keychain | Measured | Under the redirect there is no default keychain (-25307). With user interaction off a file-based `SecItemAdd` fails (-25308); with it allowed (splint #32's `CredentialTests`) it blocks until the 120 s watchdog. The redirected `HOME` is the cause, not the stripped environment or the new session. An item already in the login keychain reads -25300 (not found) under the redirect. Since E109 each test process's home has an empty keychain of its own as its default: splint's tests pass, and its run fell from 1,032 s to 57 s | #15 (4), NFR-15, E109 |
+| §12.6 fresh-home row: Keychain | Measured | Under the redirect there is no default keychain (-25307). With user interaction off a file-based `SecItemAdd` fails (-25308); with it allowed (splint #32's `CredentialTests`) it blocks until the 120 s watchdog. The redirected `HOME` is the cause, not the stripped environment or the new session. An item already in the login keychain reads -25300 (not found) under the redirect. Since E109 each test process's home has an empty keychain of its own as its default and only search-list entry: splint's tests pass, and its run fell from 1,032 s to 57 s. Checked from inside a test process under `revid pr` (#20): the login item still reads -25300, and a write with interaction allowed succeeds at once and lands only in that keychain; naming the login keychain's path still reaches it (no isolation, NFR-10) | #15 (4), NFR-15, E109, #20 |
 | EX-10 fingerprint locale | Fixed (E102) | The header said "AppleLocale not set" while every test process saw en_US | #15 (4) |
 | SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02×). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs). Instrumented hybrids cost what plain ones cost | #16 |
 | SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; opt-in, as SW-23 says | #16 |
@@ -48,7 +48,7 @@ scrubbed of personal paths.
 | SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; alone, it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
 | SW-20 on a real package | Measured (swift-homomorphic-encryption #291) | The 120 s default stops six passing tests per pure arm (218–8,081 s each in debug). Under swiftbuild revid's watchdog saw no Swift Testing progress until `swift test` exits, so it bounded whole test targets: fixed by E110 (UNATTRIBUTED 32/34 → 18/13, tests run alone 60/53 → 32/35, `revid pr` 6,106 → 6,722 s). The 18/13 UNATTRIBUTED left likely came from tests of helpers started after the watchdog fired (reproduced on a probe package; on #291 inferred): fixed by E111 (UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5, `revid pr` 6,722 → 5,331 s) | SW-20's watchdog on a real package |
 | §16 M0 crash-rerun cost (EX-9, SW-19) | Partly measured (2 packages) | A rerun costs 1.34–1.76 s (per run); at 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101 (3–9 rerun processes, 6.7–16.2 s per run) | #19 |
-| NFR-19 peak extra disk | Measured (5 PRs) | The peak is within 2 % of two trees plus their `.build`, slightly over it in 5 of 6 runs (≤ 1.8 %) | #20 |
+| NFR-19 peak extra disk | Measured (8 repositories) | The peak is within 2 % of two trees plus their `.build` with a warm SwiftPM cache, slightly over it in 5 of 6 runs (≤ 1.8 %); on a first run with empty caches (3 tuning-1 PRs, VM) within 3.5 %, and the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.99× of the budget | #20 |
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost | Still open | Not measured | Still not measured |
@@ -164,7 +164,11 @@ R01, R10 and R11, all identical). 16 per-process reports in all; every other cas
   The two cases left **[U]** here were measured later in the Tart VM (`Probes/EnvProbe/Keychain/`):
   an item already in the login keychain reads -25300 (not found) under the redirect, and with
   interaction allowed a file-based `SecItemAdd` blocks until the watchdog (splint #32 in the NFR-15
-  study). Since E109 each fresh home has a keychain of its own. This is not NFR-10's macOS isolation
+  study). Since E109 each fresh home has a keychain of its own. Under E109's actual setup, from inside a
+  test process that `revid pr` ran (`round3.sh`, R00 and R11, 2026-12-10): the default and the only
+  search-list entry are the arm's own keychain, the login item reads -25300, and a `SecItemAdd` with
+  interaction allowed returns 0 at once and lands in that keychain, never in the login keychain. A test
+  that names the login keychain's path still reads the item, so this is not NFR-10's macOS isolation
   mechanism, which stays unmeasured.
 - **AppleLocale** (`routes.txt`, n=1 each, under revid's environment). In the redirected home's
   `.GlobalPreferences.plist` it changes nothing: `Locale.current` and `defaults read -g` stay en_US,
@@ -555,12 +559,30 @@ python3 -I Probes/CostStudy/disk/summarize.py <scratch>/disk/out
   test` creates a SwiftPM `TemporaryDirectory.*` and a test's temp files land (E15); a run stopped
   mid-build left two SwiftPM lock files there once.
 
-**Answer (NFR-19).** Within 2 %, on 5 of the ≥ 10 repositories M0 asks for: the peak exceeds two trees
-plus a cold build each by up to 1.2 % on the PRs and 1.8 % in the crash run; it is over budget in 5 of 6 runs (only async-algorithms 451 is under). NFR-19 holds only if the
-hybrids' extra objects count as build products, and the per-arm run files sit outside the strict
-budget; whether that passes, or the bound needs a tolerance, is for the PRD. Not measured: a first run
-with an empty SwiftPM cache, crash reports outside the run directory (ReportCrash wrote 52, 2.0 MiB,
-during #19).
+**A first run with empty SwiftPM caches** (`cold-cache.sh`, in the Tart VM because the PRs are third-party
+code; table in `Probes/CostStudy/results/disk.md`). Three tuning-1 PRs with the most pins (25, 8, 7) among
+those that build without repair: mattpolzin/VaporOpenAPI #22, gaelic-ghost/MaxVol #2 and
+GraphQLSwift/DataLoader #37, revid `85e70f7` at `--tier 2` with the corpus build's cutoff and
+configuration, both SwiftPM caches emptied before revid's run and again before the reference.
+
+- Peak ÷ budget 1.017, 1.035 and 1.018 (n=3, single observations; these PRs were not run warm): about two
+  thirds of MaxVol #2's 3.5 % follows its hybrid swaps, and VaporOpenAPI #22's 1.7 % comes with no hybrid
+  and is not explained.
+- The shared caches grew by 384, 64 and 96 MiB, within 0.4 % of the reference's cold builds from empty
+  (385, 64, 96). All three commit `Package.resolved` at both sides, so no cutoff resolution ran: its cache
+  growth is not measured. By `du` the caches are 7–15 % of the budget on top of the run directory; by the
+  volume's blocks they are not extra, apparently because each workspace's `.build/repositories` is an APFS
+  clone of the cache (inferred from the sizes): the `df` delta peaked at 0.99×, 0.87× and 0.90× of the budget, the caches included (MaxVol
+  #2's from its first sample, 2 s in).
+
+**Answer (NFR-19).** Within 2 % with a warm cache, on 5 of the ≥ 10 repositories M0 asks for: the peak
+exceeds two trees plus a cold build each by up to 1.2 % on the PRs and 1.8 % in the crash run; it is over
+budget in 5 of 6 runs (only async-algorithms 451 is under). On a first run with empty caches (3 more
+repositories, 8 in all) it is within 3.5 %, and the caches grow by what any first build adds. NFR-19 holds
+only if the hybrids' extra objects count as build products, and the per-arm run files sit outside the
+strict budget; on a first run a further excess of up to 1.7 % with no hybrid (VaporOpenAPI #22) is not
+explained; whether that passes, or the bound needs a tolerance, is for the PRD. Not measured: crash
+reports outside the run directory (ReportCrash wrote 52, 2.0 MiB, during #19).
 
 ## tuning-1: the random-sample arm's tuning draw (§13.3, §16 M0)
 
@@ -1199,7 +1221,7 @@ holds for the run as measured.
 | SM-1's minimum n counts findings, but findings cluster within PRs (one tuning-1 PR has 38 of 46 dropped rows): should §13.3 size N to n findings or n PRs? | SM-1, §13.3, VA-3 | PRD question |
 | VA-9 (e)'s fuzz-target scan is not in `corpus screen` | VA-9, E107 | Fixed (`fuzz_target_files_head`; tuning-1: 0 of 56 repositories) |
 | Keychain calls on the file-based keychain block under revid's test environment (the per-arm `HOME`, with no default keychain: #15's -25307) until the 120 s watchdog: splint #32's 3 `CredentialTests` read TIMEOUT in R00 and R11, cost about 500 s per pure arm (91× a cold build + test), and pass in 0.18 s in the account's own environment | §12.6, EX-9, E15, E16 (found by the NFR-15 study) | Fixed (E109: 57 s, 4.91×) |
-| §12.6's fresh-home row leaves whether the redirect reaches the Keychain under `swift test` **[U]**: it does (no default keychain, login items unreadable), and E109 gives each home a keychain of its own. Can it become **[V]**, and should the row name that keychain? | §12.6, E109 | PRD question |
+| §12.6's fresh-home row leaves whether the redirect reaches the Keychain under `swift test` **[U]**: it does (no default keychain, login items unreadable by name; a test that names the login keychain's path still reads them, #20), and E109 gives each home a keychain of its own. Can it become **[V]**, and should the row name that keychain? | §12.6, E109, #20 | PRD question |
 | The default 120 s watchdog stops long passing tests that record no progress: swift-homomorphic-encryption #291's six longest Swift Testing tests take 218–8,081 s each in debug and read TIMEOUT in R00 and R11 | SW-20, EX-9 (found by the NFR-15 study) | PRD question (measured: SW-20's watchdog on a real package) |
 | Under `--build-system swiftbuild` SwiftPM writes the event-stream file and the console only when `swift test` exits, so during a Swift Testing run revid's watchdog (E16) sees only test helpers starting and exiting, one per target: the 120 s limit bounds each target's whole run. Each target's live stream is under the test process's `TMPDIR` | E16, SW-20, `SwiftArmRunner.swiftTest` (found by the watchdog follow-up) | Fixed (E110: the watchdog also watches those streams; on #291 UNATTRIBUTED 32/34 → 18/13) |
 | After the watchdog fires it kills the command's descendants and leaves `swift test` running, which starts the remaining test targets' helpers in turn; each is killed at the watchdog's next session scan (1 s), but tests it started before that read as running when the run was stopped, so E101 reruns them alone or, when they already ran alone, sets them aside as UNATTRIBUTED (a host probe reproduces it; likely #291's 13–18 left) | E16, E101, `SupervisedProcess`, `AttributionState` (found by the E110 rerun) | Fixed (E111: on #291 UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5) |
@@ -1218,5 +1240,5 @@ holds for the run as measured.
   subsample. Buildability by cause, the gated-hybrid share, the firing-rate bounds, VA-7's test-change
   share and NFR-15's ratio are measured on tuning-1; NFR-15 with coverage (SM-8's other figures) on a
   corpus sample is not. Crash-rerun cost with
-  a late trap or ≤ 100 pending tests, and peak disk on a first run with an empty SwiftPM cache, are
-  also open.
+  a late trap or ≤ 100 pending tests is also open, and NFR-19's peak disk has 8 of M0's ≥ 10
+  repositories.
