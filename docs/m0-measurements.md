@@ -577,7 +577,8 @@ python3 -I Probes/CorpusProfile/summarize.py tuning-1 > Probes/CorpusProfile/res
   k = 3. 94 of the 150 have no ordinary merged PR in the two-year window, so the draw is 134 PRs from 56
   repositories (36 give 3, 6 give 2, 14 give 1).
 - **The screen** (`corpus screen`, revid `5138bae`, rule table `b1ee29d26efd`) is `classify` on each landed
-  pair. It is static, so it covers all 134 drawn PRs.
+  pair. It is static, so it covers all 134 drawn PRs. `screen.json` was re-screened at `795f5c8` to add VA-9
+  (e)'s field; every other value, and `sheet.tsv`, is unchanged.
 - **The build** (`corpus build`, revid `8ed7f41`, after E108) ran R00 and R11 at `--tier 0` with EX-10's
   cutoff at the merge day, on Swift 6.4, in a Tart macOS VM (VirtualMac2,1, 6 CPUs, guest macOS 27.0
   build 26A428) on 2026-12-04 (E107's safety note). The Setup table above does not describe it.
@@ -791,9 +792,8 @@ threshold reads the drawn-PR share.
   files at the landed head that declare `@_cdecl("LLVMFuzzerTestOneInput")`, nested packages included
   (`fuzz_target_files_head`, `FuzzTargetScan`); every one of the 134 is empty. A wider check found nothing
   either: no file of any type names `LLVMFuzzerTestOneInput` at any clone's default-branch `HEAD`. Measured by
-  re-screening tuning-1 at E111's commit plus the scan (into a scratch copy of the corpus: the committed
-  `screen.json` predates the field; the re-screen changed no PR entry otherwise and left `sheet.tsv`
-  byte-identical, and only the header's `revid_commit` and `revid_dirty` differ).
+  re-screening tuning-1 at `795f5c8`, the commit that added the scan; the re-screen changed no other PR value
+  and left `sheet.tsv` byte-identical, and in the header only `revid_commit` differs.
 - **Answer (VA-9).** The point estimate meets VA-9's illustrative "randomised rows in < 5 % of PRs". The
   PR-level bound (2.8 %) also meets it, but the repository-level bound (6.4 %) does not exclude 5 %.
   The planted property-test fixtures (§13.3, E96) remain the only randomised-row evidence.
