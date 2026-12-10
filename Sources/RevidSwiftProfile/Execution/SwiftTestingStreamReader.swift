@@ -32,7 +32,11 @@ public struct SwiftTestingStreamReader: Sendable {
         self.locator = locator
     }
 
-    public func read(_ data: Data) throws -> RunReading {
+    /// - Parameter stoppedAt: when the watchdog stopped the run (``ProcessOutcome/stoppedAt``), if it did. E111: a
+    ///   segment whose run started after it is a test process SwiftPM started once the hung one was killed, killed in
+    ///   turn at the watchdog's next scan, so its tests that had started were not running when the run was stopped:
+    ///   they read ``UnresolvedReason/notStartedWhenProcessDied``.
+    public func read(_ data: Data, stoppedAt: Double? = nil) throws -> RunReading {
         let segments = try segments(of: data)
         let mapper = SwiftTestingOutcomeMapper(locator: locator, paths: paths)
         var tests: [TestRunResult] = []
@@ -40,10 +44,14 @@ public struct SwiftTestingStreamReader: Sendable {
         var warnings: [String] = []
         for (index, segment) in segments.enumerated() {
             var modules: Set<String> = []
+            let afterStop = stoppedAt.map { stop in segment.startedAt.map { $0 > stop } ?? false } ?? false
             for observation in segment.tests.values {
-                guard let result = mapper.result(for: observation, processCompleted: segment.runEnded) else {
+                guard var result = mapper.result(for: observation, processCompleted: segment.runEnded) else {
                     warnings.append("event stream test ID without a module and function: \(observation.runnerID)")
                     continue
+                }
+                if afterStop, result.unresolved == .startedWhenProcessDied {
+                    result.unresolved = .notStartedWhenProcessDied
                 }
                 modules.insert(result.key.module)
                 if let locator, let file = result.file, !locator.knows(result.key, file: file) {
@@ -54,7 +62,11 @@ public struct SwiftTestingStreamReader: Sendable {
                 tests.append(result)
             }
             processes.append(ProcessSegment(
-                index: index, modules: Array(modules), completed: segment.runEnded, testCount: segment.tests.count
+                index: index,
+                modules: Array(modules),
+                completed: segment.runEnded,
+                testCount: segment.tests.count,
+                listedAll: segment.runStarted
             ))
         }
         return RunReading(
@@ -115,6 +127,7 @@ public struct SwiftTestingStreamReader: Sendable {
         switch payload.kind {
         case "runStarted":
             segment.runStarted = true
+            segment.startedAt = payload.instant?.since1970
 
         case "runEnded":
             segment.runEnded = true

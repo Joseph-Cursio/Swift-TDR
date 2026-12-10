@@ -83,6 +83,20 @@ struct SupervisedProcessTests {
         #expect(Self.log(outcome).hasSuffix("after\n"))
     }
 
+    @Test("E111: the outcome records the wall-clock time the watchdog fired, after its timeout; nil when it did not")
+    func stoppedAt() throws {
+        let start = Date().timeIntervalSince1970
+        let outcome = try SupervisedProcess.run(Self.request("sleep 30; echo after", timeout: 1))
+        let end = Date().timeIntervalSince1970
+        #expect(outcome.timedOut)
+        let stopped = try #require(outcome.stoppedAt)
+        #expect(start + 1 <= stopped && stopped <= end, "\(start) \(stopped) \(end)")
+        _ = Self.log(outcome)
+        let quiet = try SupervisedProcess.run(Self.request("echo done", timeout: 1))
+        #expect(quiet.stoppedAt == nil)
+        _ = Self.log(quiet)
+    }
+
     @Test("Output keeps the watchdog from firing")
     func outputIsActivity() throws {
         let script = "for i in 1 2 3 4; do echo $i; sleep 0.5; done"
@@ -137,6 +151,33 @@ struct SupervisedProcessTests {
         let outcome = try SupervisedProcess.run(Self.request(script, timeout: 1.5, activity: [file]))
         #expect(!outcome.timedOut)
         _ = Self.log(outcome)
+    }
+
+    /// A single long-lived process (perl) appending to `relative` under a new root every 0.5 s for 3 s, so the
+    /// session's processes do not change and only the file's growth can count as activity.
+    private static func directoryRun(_ relative: String, timeout: Double) throws -> ProcessOutcome {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("revid-actdir-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent(relative)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let perl = #"for (1..6) { open(my $f, ">>", $ARGV[0]) or die; print $f "x"; close $f; "#
+            + #"select(undef, undef, undef, 0.5) }"#
+        let log = root.appendingPathComponent("console.log").path
+        let request = ProcessRequest(
+            executable: "/usr/bin/perl", arguments: ["-e", perl, file.path], environment: ["PATH": "/usr/bin:/bin"],
+            directory: root.path, logPath: log, inactivityTimeout: timeout,
+            activityDirectories: [ActivityDirectory(root: root.path, subdirectoryPrefix: "stream-")]
+        )
+        return try SupervisedProcess.run(request)
+    }
+
+    @Test("E110: growth of a file under a matching subdirectory keeps the watchdog from firing; elsewhere it does not")
+    func activityDirectory() throws {
+        let watched = try Self.directoryRun("stream-.abc/deep/events-0.jsonl", timeout: 1.5)
+        #expect(!watched.timedOut)
+        #expect(watched.termination == .exited(0))
+        let unwatched = try Self.directoryRun("other.abc/events-0.jsonl", timeout: 1.5)
+        #expect(unwatched.timedOut)
     }
 
     @Test("NFR-7: a background child the command leaves behind is killed when the command exits")

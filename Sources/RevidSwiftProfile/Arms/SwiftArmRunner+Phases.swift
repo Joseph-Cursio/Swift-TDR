@@ -19,14 +19,16 @@ extension SwiftArmRunner {
     /// ``CrashAttribution/attribute(_:split:alone:together:)``) for the tests a dead or stopped
     /// process left unresolved, within the run's remaining rerun processes.
     /// `filter` is one batch of a selection (EX-2), or `nil` for the whole tree; `candidates`
-    /// are the entries the run may report, every one a suspect when it produced no reading.
+    /// are the entries the run may report, every one a suspect when it produced no reading; after a stop, those of a
+    /// module no process listed in full wait as not started (E111, ``unlistedAfterStop(_:reading:)``).
     mutating func runSwiftTesting(filter: String?, candidates: [InventoryEntry]) -> ChannelPhase {
         let run = swiftTestingRun(filters: filter.map { [$0] } ?? [])
         var phase = ChannelPhase(warnings: run.warnings)
         let pending: [PendingTest]
         if let reading = run.reading {
             phase.tests = reading.tests.filter { $0.cell != nil }
-            pending = reading.unresolved.map { PendingTest($0) }
+            let unlisted = run.outcome.timedOut ? Self.unlistedAfterStop(candidates, reading: reading) : []
+            pending = reading.unresolved.map { PendingTest($0) } + unlisted
         } else {
             phase.warnings.append(Self.noSwiftTestingResults)
             pending = candidates.map { PendingTest($0).asRunning() }
@@ -52,6 +54,20 @@ extension SwiftArmRunner {
         rerunProcessesLeft -= attributed.rerunProcesses
         phase.absorb(attributed)
         return phase
+    }
+
+    /// E111: after a stopped run, the candidates `reading` does not hold of test modules no process of it listed in
+    /// full: a test process SwiftPM started after the watchdog fired can be killed before or while it lists its tests,
+    /// so they had not started and wait in the pool, as tests missing from a stopped rerun do. A process that reached
+    /// `runStarted` had listed all its tests (E5), so its modules keep their unlisted entries out (an entry the binary
+    /// does not hold, such as one compiled out by `#if`, still reads NOT-RUN). Key order.
+    static func unlistedAfterStop(_ candidates: [InventoryEntry], reading: RunReading) -> [PendingTest] {
+        let listed = Set(reading.processes.filter(\.listedAll).flatMap(\.modules))
+        let read = Set(reading.tests.map(\.key))
+        let pending = candidates.map(PendingTest.init).filter {
+            !listed.contains($0.key.module) && !read.contains($0.key)
+        }
+        return pending.sorted(by: PendingTest.precedes)
     }
 
     /// The warning for a Swift Testing run that wrote no readable channel file (E101).

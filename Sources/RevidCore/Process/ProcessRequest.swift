@@ -12,9 +12,11 @@ public struct ProcessRequest: Hashable, Sendable {
     /// change in the session's processes) after which the process's descendants are killed
     /// (`nil`: no watchdog).
     public var inactivityTimeout: Double?
-    /// Files whose growth also counts as activity (E16): `swift test` buffers its console
-    /// when it writes to a file, but writes its event stream as it goes.
+    /// Files whose growth also counts as activity (E16).
     public var activityPaths: [String]
+    /// Directories whose files' growth also counts as activity (E110): files a command names only
+    /// while it runs.
+    public var activityDirectories: [ActivityDirectory]
 
     public init(
         executable: String,
@@ -23,7 +25,8 @@ public struct ProcessRequest: Hashable, Sendable {
         directory: String,
         logPath: String,
         inactivityTimeout: Double?,
-        activityPaths: [String] = []
+        activityPaths: [String] = [],
+        activityDirectories: [ActivityDirectory] = []
     ) {
         self.executable = executable
         self.arguments = arguments
@@ -32,5 +35,6 @@ public struct ProcessRequest: Hashable, Sendable {
         self.logPath = logPath
         self.inactivityTimeout = inactivityTimeout
         self.activityPaths = activityPaths
+        self.activityDirectories = activityDirectories
     }
 }

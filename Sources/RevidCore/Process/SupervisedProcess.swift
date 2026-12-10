@@ -9,17 +9,19 @@ import Glibc
 /// inactivity watchdog (EX-9, SW-20, E16). The command starts with SIGINT and SIGTERM at their
 /// default dispositions and no blocked signals, whatever revid's own handlers set (E103).
 ///
-/// Activity is any growth of the log or of the request's activity files, or any change in
-/// the session's set of processes. `swift test` buffers its console when it writes to a file,
-/// so a Swift Testing run passes its event-stream file, and an XCTest `--parallel` run shows
-/// progress as its test processes come and go.
+/// Activity is any growth of the log or of the request's activity files, any change in the
+/// entries under its activity directories (E110), or any change in the session's set of processes.
+/// `swift test` buffers its console when it writes to a file, and under swiftbuild writes its
+/// event-stream file only at exit, so a Swift Testing run passes its test targets' live streams
+/// under its `TMPDIR`; an XCTest `--parallel` run shows progress as its test processes come and go.
 ///
 /// When nothing happens for the request's timeout, the watchdog kills the command's
 /// descendants, not the command: for `swift test` that kills the hung test process and leaves
 /// SwiftPM alive to write the results of what did run. Descendants started after that are
-/// killed as they appear; a command that has not exited after a grace period is killed with
-/// its whole session. Processes orphaned in the session (a test's background child) are
-/// killed as they are found, and whatever is left when the command exits is killed (NFR-7).
+/// killed at the next scan of the session, and the outcome records when the watchdog fired
+/// (E111); a command that has not exited after a grace period is killed with its whole session.
+/// Processes orphaned in the session (a test's background child) are killed as they are found,
+/// and whatever is left when the command exits is killed (NFR-7).
 ///
 /// Every deadline is read from a ``SupervisionClock`` that stops while the machine sleeps (E95):
 /// the processes are frozen with it, so a sleep is not inactivity.
@@ -41,14 +43,19 @@ public enum SupervisedProcess {
             session.killMembers(sparingLeader: false)
             CleanupRegistry.shared.unregister(session: pid)
         }
-        var watch = ActivityWatch(paths: [request.logPath] + request.activityPaths)
+        var watch = ActivityWatch(
+            paths: [request.logPath] + request.activityPaths, directories: request.activityDirectories
+        )
         var watchdog = Watchdog(
             timeout: request.inactivityTimeout, gracePeriod: gracePeriod, scanInterval: scanInterval, start: clock.now()
         )
         var members: Set<pid_t> = []
+        var stoppedAt: Double?
         while true {
             if let termination = reap(pid) {
-                return ProcessOutcome(termination: termination, timedOut: watchdog.fired, logPath: request.logPath)
+                return ProcessOutcome(
+                    termination: termination, timedOut: watchdog.fired, logPath: request.logPath, stoppedAt: stoppedAt
+                )
             }
             let now = clock.now()
             if watch.changed() {
@@ -66,9 +73,16 @@ public enum SupervisedProcess {
                 }
             }
             switch watchdog.action(at: now) {
-            case .wait: break
-            case .killDescendants: session.killMembers(sparingLeader: true)
-            case .killSession: session.killMembers(sparingLeader: false)
+            case .wait:
+                break
+
+            case .killDescendants:
+                // E111: the wall-clock time, before the kill, for readers of what ran after it.
+                stoppedAt = Date().timeIntervalSince1970
+                session.killMembers(sparingLeader: true)
+
+            case .killSession:
+                session.killMembers(sparingLeader: false)
             }
             Thread.sleep(forTimeInterval: pollInterval)
         }

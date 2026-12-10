@@ -193,6 +193,39 @@ struct SwiftTestingOutcomeMappingTests {
         #expect(reading.tests.map(\.outcome) == [nil, .pass])
     }
 
+    @Test("E111: after the watchdog fired, a process that started later leaves its started tests not started")
+    func startedAfterStop() throws {
+        let second = Stream.id("w()", line: 5, suite: "T")
+        let third = Stream.id("x()", line: 7, suite: "U")
+        let lines = Stream.process(
+            records: [Stream.suite(), Stream.function("t()", line: 10)],
+            events: [Stream.event("testStarted", Self.testID)],
+            died: true, startedAt: 1_000
+        ) + Stream.process(
+            records: [Stream.suite("T"), Stream.function("w()", line: 5, suite: "T")],
+            events: [Stream.event("testStarted", second)],
+            died: true, startedAt: 1_130.25
+        ) + Stream.process(
+            records: [Stream.suite("U"), Stream.function("x()", line: 7, suite: "U")],
+            events: [Stream.event("testStarted", third)],
+            died: true
+        )
+        let reader = try SwiftTestingStreamReader(version: "6.4", packageRoot: Stream.root, locator: nil)
+        let reasons = { (stop: Double?) in
+            try reader.read(Stream.data(lines), stoppedAt: stop).tests.map { test in
+                "\(test.key.name) \(test.unresolved?.rawValue ?? "-")"
+            }
+        }
+        // The hung process began before the stop; the next began after it; the last has no time and stays running.
+        #expect(try reasons(1_130) == [
+            "t() started-when-process-died", "w() not-started-when-process-died", "x() started-when-process-died",
+        ])
+        // Without a stop, or with a stop after every start, nothing changes.
+        let unchanged = ["t()", "w()", "x()"].map { "\($0) started-when-process-died" }
+        #expect(try reasons(nil) == unchanged)
+        #expect(try reasons(2_000) == unchanged)
+    }
+
     @Test("E7: a skipped suite skips the tests under it that never started; a suite issue reads as setup")
     func suiteEvents() throws {
         let skipped = Stream.process(

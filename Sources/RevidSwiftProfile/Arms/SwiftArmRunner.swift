@@ -189,7 +189,8 @@ struct SwiftArmRunner {
             directory: packageRoot,
             logPath: log,
             inactivityTimeout: settings.watchdog,
-            activityPaths: [channel]
+            activityPaths: [channel],
+            activityDirectories: [Self.liveStreams(temporary: temporary)]
         )
         let outcome = try? SupervisedProcess.run(request)
         timing.record(clock.elapsed(since: start), channel: framework, activity: activity)
@@ -197,6 +198,13 @@ struct SwiftArmRunner {
     }
 
     static let channelPlaceholder = "<channel-file>"
+
+    /// E110: under `--build-system swiftbuild` SwiftPM writes the channel file and the console only when
+    /// `swift test` exits; while it runs, each test target's helper writes its events to
+    /// `$TMPDIR/swiftpm-test-output-.XXXXXX/event-stream-N-<target>.jsonl` (`TMPDIR` is the process's own).
+    static func liveStreams(temporary: String) -> ActivityDirectory {
+        ActivityDirectory(root: temporary, subdirectoryPrefix: "swiftpm-test-output-")
+    }
 
     mutating func swiftTestingRun(filters: [String]) -> SwiftTestRun {
         let arguments = [
@@ -212,7 +220,7 @@ struct SwiftArmRunner {
                 let reader = try SwiftTestingStreamReader(
                     version: streamVersion, packageRoot: packageRoot, locator: side.locator
                 )
-                reading = try reader.read(data)
+                reading = try reader.read(data, stoppedAt: outcome?.stoppedAt)
                 warnings += reading?.warnings ?? []
             } catch {
                 warnings.append("the event stream could not be read: \(error.localizedDescription)")

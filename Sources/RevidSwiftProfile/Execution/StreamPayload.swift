@@ -11,4 +11,6 @@ struct StreamPayload: Decodable, Hashable, Sendable {
     var sourceLocation: StreamSourceLocation?
     var issue: StreamIssue?
     var messages: [StreamMessage]?
+    /// An event's time; only its wall-clock part is read (E111).
+    var instant: StreamInstant?
 }

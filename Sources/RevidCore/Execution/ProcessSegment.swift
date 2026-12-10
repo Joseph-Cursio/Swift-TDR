@@ -10,11 +10,15 @@ public struct ProcessSegment: Hashable, Sendable, Codable {
     public var completed: Bool
     /// Tests the process listed, ran or skipped.
     public var testCount: Int
+    /// The process reported the start of its run, so it had listed every test it holds (a Swift Testing process lists
+    /// them before `runStarted`, E5). `false` means it may have died partway through its list (E111).
+    public var listedAll: Bool
 
-    public init(index: Int, modules: [String], completed: Bool, testCount: Int) {
+    public init(index: Int, modules: [String], completed: Bool, testCount: Int, listedAll: Bool = true) {
         self.index = index
         self.modules = modules.sorted()
         self.completed = completed
         self.testCount = testCount
+        self.listedAll = listedAll
     }
 }

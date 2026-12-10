@@ -25,9 +25,12 @@ enum SyntheticStream {
             + #""sourceLocation":\#(location(line: line, column: 6))"#)
     }
 
-    static func event(_ kind: String, _ testID: String? = nil, version: String = "6.4.0") -> String {
+    static func event(
+        _ kind: String, _ testID: String? = nil, version: String = "6.4.0", since1970: Double? = nil
+    ) -> String {
         let test = testID.map { #","testID":"\#($0)""# } ?? ""
-        return record("event", #""kind":"\#(kind)","messages":[]\#(test)"#, version: version)
+        let instant = since1970.map { #","instant":{"absolute":1.5,"since1970":\#($0)}"# } ?? ""
+        return record("event", #""kind":"\#(kind)","messages":[]\#(test)\#(instant)"#, version: version)
     }
 
     static func issue(
@@ -45,9 +48,10 @@ enum SyntheticStream {
         return record("event", payload)
     }
 
-    /// One complete process: records, `runStarted`, the events, `runEnded` unless `died`.
-    static func process(records: [String], events: [String], died: Bool = false) -> [String] {
-        records + [event("runStarted")] + events + (died ? [] : [event("runEnded")])
+    /// One complete process: records, `runStarted` (at `startedAt`, wall-clock seconds since 1970, when given),
+    /// the events, `runEnded` unless `died`.
+    static func process(records: [String], events: [String], died: Bool = false, startedAt: Double? = nil) -> [String] {
+        records + [event("runStarted", since1970: startedAt)] + events + (died ? [] : [event("runEnded")])
     }
 
     static func data(_ lines: [String]) -> Data {

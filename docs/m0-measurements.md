@@ -45,7 +45,8 @@ scrubbed of personal paths.
 | VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.05× a cold head build + test, 2.46× E94's head build+test (n = 28), against the 5× line. Coverage modes not included (#16) | NFR-15 |
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
-| SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
+| SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; alone, it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
+| SW-20 on a real package | Measured (swift-homomorphic-encryption #291) | The 120 s default stops six passing tests per pure arm (218–8,081 s each in debug). Under swiftbuild revid's watchdog saw no Swift Testing progress until `swift test` exits, so it bounded whole test targets: fixed by E110 (UNATTRIBUTED 32/34 → 18/13, tests run alone 60/53 → 32/35, `revid pr` 6,106 → 6,722 s). The 18/13 UNATTRIBUTED left likely came from tests of helpers started after the watchdog fired (reproduced on a probe package; on #291 inferred): fixed by E111 (UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5, `revid pr` 6,722 → 5,331 s) | SW-20's watchdog on a real package |
 | §16 M0 crash-rerun cost (EX-9, SW-19) | Partly measured (2 packages) | A rerun costs 1.34–1.76 s (per run); at 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101 (3–9 rerun processes, 6.7–16.2 s per run) | #19 |
 | NFR-19 peak extra disk | Measured (5 PRs) | The peak is within 2 % of two trees plus their `.build`, slightly over it in 5 of 6 runs (≤ 1.8 %) | #20 |
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
@@ -426,7 +427,10 @@ depends on the library, so SW-9 does not gate R01). Each run a single observatio
   root package (one try, no log kept); only `.shrinking(false)` or `traits: []` on the dependency do.
 
 **Answer (SW-20, partly).** Answered: the mechanism (uncapped, silent to revid's watchdog, E16) and the
-threshold (body cost × candidates > 120 s), with candidate counts by shape spanning three orders of
+threshold for an alone run, which is what decides TIMEOUT (body cost × candidates > 120 s). In revid's
+first run and its together reruns the trigger was the target's whole run passing 120 s (the swiftbuild
+defect in "SW-20's watchdog on a real package", fixed by E110: since then it is 120 s without a test event there
+too), so a shrink below that threshold could still be stopped there and end UNATTRIBUTED (run1's mechanism), with candidate counts by shape spanning three orders of
 magnitude and heavy-tailed within a shape (≤ 50 structs: p90 2.4× and max 3.1× the median). No fixed or
 scaled watchdog fits that spread. What the data support, all of them PRD changes rather than profile
 tweaks: a disclosed sub-kind on randomised rows (for example a `TIMEOUT` or `UNATTRIBUTED` marked
@@ -879,13 +883,15 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 
 - **Bounded:** apple/swift-homomorphic-encryption #291 has no exact ratio.
   - Its reference test hit the 1-hour cap. From the VM's log: its Swift Testing tests reported up to
-    199 s each, and the test helper was on one core when inspected.
+    199 s each, and the test helper was on one core when inspected (the follow-up measured up to 8,081 s).
   - Its Tier 2 run took 6,202 s. Each pure arm's first Swift Testing run stopped at about 130 s and was
     followed by 57 and 62 EX-9 reruns (2,827 s and 2,911 s).
   - That fits tests that run past the default 120 s watchdog without progress (SW-20) being stopped
     and read TIMEOUT. The package has no property tests, and at about 50 s a rerun most reruns were not
     timeouts. The report's cells were not kept, so this is an inference. If it holds, the 6,202 s is a
     run in which passing tests were stopped, not a full Tier 2 run.
+  - Measured since ("SW-20's watchdog on a real package"): it holds. Six passing tests read TIMEOUT per
+    pure arm, the longest taking 8,081 s alone in debug.
   - The capped reference's test helper may also have outlived the cap into this revid run (the cap then
     signalled one process group; fixed in guest.sh since). That could only lengthen revid's time.
   - So the measured run's ratio is at most 6,202 ÷ (73 + 3,600) = 1.69×, and every statistic counts it
@@ -1002,6 +1008,159 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 - Tier 2 ran with `docs/corpus/revid.yml`, which sets no keys: profile defaults throughout, including the
   120 s watchdog. A repository's own `.revid.yml` is not read.
 
+## SW-20's watchdog on a real package (swift-homomorphic-encryption #291)
+
+Follow-up to the NFR-15 study's bounded PR. Probe: `Probes/CostStudy/watchdog/` (README, `vm.sh`, `guest.sh`,
+`guest2.sh`, `guest3.sh`, `analyse.py`, `stream-grow.sh`); generated results: `Probes/CostStudy/results/watchdog-291.md`,
+`watchdog-291-e110.md` and `watchdog-291-e111.md`. In the Tart VM (6 CPUs, 10 GB, Swift 6.4), round 1 at cb34850
+(each rerun names its own tree), with the study's protocol (`docs/corpus/revid.yml`,
+profile defaults, the 2026-03-06 cutoff). One run of each step.
+
+**revid's report** (`revid pr --tier 2`, 6,106 s; the study's run took 6,202 s):
+
+| Arm | Cells | EX-9 reruns |
+|---|---|---|
+| R00 | PASS 196, TIMEOUT 6, UNATTRIBUTED 32 | 65 processes, 2,912 s (60 tests rerun alone) |
+| R11 | PASS 194, TIMEOUT 6, UNATTRIBUTED 34 | 57 processes, 2,775 s (53 alone) |
+| R01, R10 | NOT-MEANINGFUL 234 (no row is meaningful there, EX-2) | none |
+
+- Each pure arm's first Swift Testing run took 133 s; reruns were 93 % of the arm. Both arms warn that
+  the UNATTRIBUTED tests "still had no outcome after EX-9's reruns". E94's head build+test reads 200 s
+  (multiplier 30.5).
+- **The six TIMEOUT tests pass.** The same six in both arms, each stopped while running alone. Run in debug
+  with no watchdog (round 2: one `swift test`, a helper per target in turn, two tests at a time, each on one core) they all passed:
+  `MatrixMultiplicationTests/matrixMulLargeDimensions()` 8,081 s, `HeAPITests/bfvUInt64()` 812 s,
+  `IndexPirTests/indexPir()` 547 s, `HeAPITests/bfvUInt32()` 330 s,
+  `KeywordPirTests/keywordPirMulPirLargeParameters()` 239 s, `CiphertextMatrixTests/extractDenseRow()` 218 s.
+  None is parameterised, so none records an event between its start and its end. A plain debug run of the
+  whole head (round 1) was still running at its 2-hour cap, its helper on one core from about 420 s on.
+- **Upstream runs these tests in release.** Its README says to run `swift test -c release` and warns that tests
+  "will be slow in debug mode"; its CI runs `swift test --configuration release`. revid builds debug, the
+  SwiftPM default; the PRD names no configuration. A release run in the VM failed: the build failed in
+  `PrivateInformationRetrievalTests` under `-O -whole-module-optimization`, and in the test step that followed seven
+  of the eight test targets' helpers could not open their bundles and exited on signal 5 (the eighth,
+  `HomomorphicEncryptionExtrasTests`, ran its one test, which passed). Not investigated, so there is no release figure.
+
+**What revid's watchdog sees of a Swift Testing run** (`stream-grow.sh`, the probe's own two-target package,
+on the host). E16 counts as activity the log growing, the event-stream file growing ("SwiftPM writes it as
+tests end"), and the session's set of processes changing. Under `--build-system swiftbuild`, the build system
+revid passes (`SwiftWorkspace.buildSystem`) and SwiftPM 6.4's default:
+- the `--event-stream-output-path` file does not exist until `swift test` exits, and the console log stays at
+  0 bytes until then (26 s in the probe);
+- meanwhile each test target's events go to `$TMPDIR/swiftpm-test-output-.XXXXXX/event-stream-N-<target>.jsonl`,
+  which grew at 3, 10, 11 and 18 s. SwiftPM follows `TMPDIR`, and revid gives each test process a fresh one
+  (E15);
+- test targets run in one helper process each, one after another (the helper changed at 2 and 10 s).
+So during a Swift Testing run the only activity revid sees is a helper starting or exiting. The 120 s
+limit then bounds each test target's whole run, not a silence between test events. That is a profile
+defect: E16 makes the watchdog fire after 120 s without activity, and EX-9 asks for a per-test watchdog;
+under swiftbuild the limit applies to each test target's whole run instead. It also explains why round 1's plain stream was never written. XCTest
+is not affected: under `--parallel` each test is a process. Fixed by E110: the watchdog also counts the growth of the
+per-target streams under the test process's `TMPDIR`.
+
+**The rerun with E110** (`guest.sh revid-only` at E110's working tree, same protocol and VM; generated results:
+`Probes/CostStudy/results/watchdog-291-e110.md`):
+
+| | Round 1 (cb34850) | With E110 |
+|---|---|---|
+| R00 cells | PASS 196, TIMEOUT 6, UNATTRIBUTED 32 | PASS 210, TIMEOUT 6, UNATTRIBUTED 18 |
+| R11 cells | PASS 194, TIMEOUT 6, UNATTRIBUTED 34 | PASS 215, TIMEOUT 4, FLAKY 2, UNATTRIBUTED 13 |
+| First Swift Testing run, R00 / R11 | 133 s / 133 s | 411 s / 512 s |
+| EX-9 reruns, R00 | 65 processes, 2,912 s (60 tests alone) | 34 processes, 2,246 s (32 alone) |
+| EX-9 reruns, R11 | 57 processes, 2,775 s (53 alone) | 37 processes, 2,361 s (35 alone) |
+| EX-5 repeats | none | 4 processes per arm, about 518 s each arm |
+| Indeterminate rows | 39 | 20 |
+| `revid pr` | 6,106 s | 6,722 s |
+| E94's head build+test (multiplier) | 200 s (30.5) | 582 s (11.55) |
+
+- E110 does what it was meant to: each pure arm's first run now goes on while its tests end, fewer tests run alone
+  (60 → 32, 53 → 35), and 14 (R00) and 21 (R11) more cells have an outcome. Every R00 and R11 cell that was PASS stayed PASS.
+- The run took 10 % longer: the first runs are longer, and two rows drew EX-5 repeats; the reruns took 666 and
+  413 s less. E94's head build+test grew with R11's own first run, which is why its multiplier fell.
+- **Two borderline TIMEOUTs.** `KeywordPirTests/keywordPirMulPirLargeParameters()` and
+  `CiphertextMatrixTests/extractDenseRow()` (239 s and 218 s in round 2, each beside a slower test on a core of its
+  own) read TIMEOUT in R00 and FLAKY(2/3) in R11: each was stopped in two runs alone and passed in a third, which
+  the report does not show as alone. The four repeats per arm took about 130 s each, the watchdog's limit plus the
+  start. A pass beside other tests fits E110, which counts their stream growth as activity: a silent test goes on
+  while its neighbours' events keep the watchdog from firing. Those FLAKY cells come from the watchdog's fixed limit,
+  not from the tests (SW-20's question).
+
+**The UNATTRIBUTED cells left (cause reproduced; on #291 inferred).** The same 13 tests in both arms, 5 of
+`ApplicationProtobufTests`'s 16 and 8 of `HomomorphicEncryptionProtobufTests`'s 9, plus 5 of the 7
+`HomomorphicEncryptionTests.SerializationTests` in R00; all 18 were UNATTRIBUTED in round 1 too. They are not slow
+(measured): round 3 (`guest3.sh`, debug, no watchdog) ran the 18 together in 199 s, the longest gap between two
+events 24 s, and each alone in 0.6–43 s. The likely cause is how E16 stops a run. The watchdog kills the command's
+descendants, not `swift test`, which writes the merged channel file at its exit if that comes within E16's 30 s
+grace period. SwiftPM then starts each remaining test target's helper in turn, and the watchdog kills each one at
+its next scan of the session (every 1 s). Tests a helper started before that kill are recorded as started and
+never ended, so E101 reads them as running when the run was stopped; the helper's other tests return to the pool.
+A fresh one becomes a suspect and runs alone (a wasted rerun); one that already ran alone is set aside,
+UNATTRIBUTED, so a test ends this way after being caught in two stopped runs. Reproduced through revid's own
+pipeline on a probe package on the host (tier 0, a 5 s watchdog): one target of two serialized tests silent for
+8 s, which SwiftPM runs first, and one of four 1 s tests. The four quick tests read UNATTRIBUTED in both arms, and
+6 tests ran alone rather than 2; with the quick target run first, all six cells had outcomes and 2 ran alone.
+SwiftPM ran that package's targets, and round 3's three, in reverse order of name. On #291 that puts
+`HomomorphicEncryptionTests` after the targets holding `indexPir()`, `keywordPirMulPirLargeParameters()`,
+`extractDenseRow()` and `matrixMulLargeDimensions()`, and the two protobuf targets after every target with a slow
+test. A slow test in a later target often had not started when its helper was killed, so it stays in the pool and
+stops the next pool run in turn. That fits all 18, but the E110 rerun kept no per-run streams, so on #291 the path is
+inferred: the report's warning is the same for a test set aside after running alone and for one missing from a
+finished run. Fixed by E111; the E111 rerun below measures it.
+
+**The rerun with E111** (`guest.sh revid-only` at a temporary commit of E111's working tree, 34272a0, same protocol
+and VM; generated results: `Probes/CostStudy/results/watchdog-291-e111.md`):
+
+| | Round 1 (cb34850) | With E110 | With E111 |
+|---|---|---|---|
+| R00 cells | PASS 196, TIMEOUT 6, UNATTRIBUTED 32 | PASS 210, TIMEOUT 6, UNATTRIBUTED 18 | PASS 228, TIMEOUT 6 |
+| R11 cells | PASS 194, TIMEOUT 6, UNATTRIBUTED 34 | PASS 215, TIMEOUT 4, FLAKY 2, UNATTRIBUTED 13 | PASS 228, TIMEOUT 5, FLAKY 1 |
+| First Swift Testing run, R00 / R11 | 133 s / 133 s | 411 s / 512 s | 395 s / 522 s |
+| EX-9 reruns, R00 | 65 processes, 2,912 s (60 tests alone) | 34 processes, 2,246 s (32 alone) | 9 processes, 1,897 s (6 alone) |
+| EX-9 reruns, R11 | 57 processes, 2,775 s (53 alone) | 37 processes, 2,361 s (35 alone) | 8 processes, 1,841 s (5 alone) |
+| EX-5 repeats | none | 4 processes per arm, about 518 s each arm | 2 processes per arm, about 258 s each arm |
+| Indeterminate rows | 39 | 20 | 1 |
+| `revid pr` | 6,106 s | 6,722 s | 5,331 s |
+| E94's head build+test (multiplier) | 200 s (30.5) | 582 s (11.55) | 597 s (8.93) |
+
+- No cell is UNATTRIBUTED, and neither arm warns. The 18 R00 and 13 R11 tests E110 left UNATTRIBUTED all read PASS,
+  which fits the inferred cause, though this run, like the last, kept no per-run streams. Every R00 and R11 cell
+  that was PASS with E110 stayed PASS. 26 and 30 fewer tests ran alone, 25 and 29 fewer rerun processes, and the
+  run took 21 % less than with E110 and 13 % less than round 1.
+- The six slow tests read as before in R00: TIMEOUT, stopped alone. In R11 five do. `extractDenseRow()` again reads
+  FLAKY(2/3), the one Indeterminate row (gate) and the one row that drew EX-5 repeats: it passed in a run beside
+  other tests (R11 ran only the five TIMEOUT tests alone) and was stopped in both alone repeats (about 129 s each).
+  `keywordPirMulPirLargeParameters()`, FLAKY(2/3) with E110, reads TIMEOUT. Neither passed in a run shown to be
+  alone, so whether either can pass alone within 120 s is not shown.
+- This revid predates E111's last change: a stopped first run now makes pending only the unread candidates of
+  modules no test process listed in full (one that reached `runStarted` had listed all its tests), where 34272a0
+  made every unread candidate pending. The two differ only for an entry the binary does not hold in a module a
+  process listed in full, such as one compiled out by `#if`. #291 has none: no entry read NOT-RUN in round 1 or
+  with E110, where an entry no process lists would, nor UNATTRIBUTED with E111, where 34272a0's rule would have
+  left one.
+
+**What would change the readings:**
+
+| Change | Where | Effect on #291 |
+|---|---|---|
+| Watch the per-target streams under the test process's `TMPDIR` as activity | Done: E110 (`ActivityDirectory` in RevidCore, the test process's `TMPDIR` from the profile; amends E16, no PRD change) | Measured above: UNATTRIBUTED 32/34 → 18/13, tests run alone 60/53 → 32/35, 6,106 → 6,722 s. The six tests still read TIMEOUT alone (two of them FLAKY in R11) |
+| Do not read a stopped run's later helpers as running | Done: E111 (`ProcessOutcome.stoppedAt`; tests of a test process that started after the stop wait in the pool; amends E101, no PRD change) | Measured above (at 34272a0; E111's last change makes no difference on #291): UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5, Indeterminate rows 20 → 1, 6,722 → 5,331 s |
+| Raise `watchdog` in the repository's `.revid.yml` (CF-1) | Existing key | Only above about 8,100 s would every test pass, and Tier 2 would then run each pure arm's tests for more than 2.2 h, plus EX-5 repeats if a row asks for them |
+| Build and test in release, upstream's own configuration | PRD/profile question (§12) | Not measured: the release build failed under swiftbuild here |
+| Disclose a TIMEOUT whose test is merely slow | PRD question (SW-20, §6.5): the stream cannot tell slow from stuck, since a non-parameterised test records nothing between its start and its end | A sub-kind or a header note; the cells stay TIMEOUT |
+
+**Answer (SW-20, on a real package).** Measured: the default watchdog stops passing tests here, six per
+pure arm, from 218 s to 8,081 s each in debug, so no default short of about 2.2 h covers them, and two of them
+flip between TIMEOUT and a pass, passing only in runs the reports do not show as alone. The 120 s limit also applied to whole test targets rather than to test
+silences, because under swiftbuild SwiftPM writes nothing revid watched until it exits: a profile defect, fixed by
+E110 without a PRD change, which gave outcomes to 14 and 21 more cells. A second profile defect, reproduced on a probe
+package and inferred on #291, left 18 and 13 cells UNATTRIBUTED: tests of helpers that start after the watchdog
+fires read as running. E111 fixed it without a PRD change; in its rerun (34272a0) every cell had an outcome, those
+31 all PASS, and only 6 and 5 tests ran alone. NFR-15: #291's reference build + test is at least
+8,153 s (the 72.8 s cold build plus `matrixMulLargeDimensions()` alone), so the study's ≤ 1.69× bound
+tightens to ≤ 0.77× (6,202 ÷ 8,153 = 0.761); the E110 rerun's 6,722 s gives ≤ 0.83× (0.824) and the E111 rerun's
+5,331 s ≤ 0.66× (0.654). But all three runs (the study's, E110's and E111's) stopped passing tests, so none is a full Tier 2 run: each bound
+holds for the run as measured.
+
 ## Defects and PRD questions found
 
 | Item | Where | Status |
@@ -1024,7 +1183,9 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 | VA-9 (e)'s fuzz-target scan is not in `corpus screen` | VA-9, E107 | Open |
 | Keychain calls on the file-based keychain block under revid's test environment (the per-arm `HOME`, with no default keychain: #15's -25307) until the 120 s watchdog: splint #32's 3 `CredentialTests` read TIMEOUT in R00 and R11, cost about 500 s per pure arm (91× a cold build + test), and pass in 0.18 s in the account's own environment | §12.6, EX-9, E15, E16 (found by the NFR-15 study) | Fixed (E109: 57 s, 4.91×) |
 | §12.6's fresh-home row leaves whether the redirect reaches the Keychain under `swift test` **[U]**: it does (no default keychain, login items unreadable), and E109 gives each home a keychain of its own. Can it become **[V]**, and should the row name that keychain? | §12.6, E109 | PRD question |
-| The default 120 s watchdog may stop long passing tests that report no progress: swift-homomorphic-encryption #291's Swift Testing tests take up to 199 s each in a plain run, and its Tier 2 run had 57 and 62 EX-9 reruns per pure arm (inferred; the cells were not kept) | SW-20, EX-9 (found by the NFR-15 study) | PRD question |
+| The default 120 s watchdog stops long passing tests that record no progress: swift-homomorphic-encryption #291's six longest Swift Testing tests take 218–8,081 s each in debug and read TIMEOUT in R00 and R11 | SW-20, EX-9 (found by the NFR-15 study) | PRD question (measured: SW-20's watchdog on a real package) |
+| Under `--build-system swiftbuild` SwiftPM writes the event-stream file and the console only when `swift test` exits, so during a Swift Testing run revid's watchdog (E16) sees only test helpers starting and exiting, one per target: the 120 s limit bounds each target's whole run. Each target's live stream is under the test process's `TMPDIR` | E16, SW-20, `SwiftArmRunner.swiftTest` (found by the watchdog follow-up) | Fixed (E110: the watchdog also watches those streams; on #291 UNATTRIBUTED 32/34 → 18/13) |
+| After the watchdog fires it kills the command's descendants and leaves `swift test` running, which starts the remaining test targets' helpers in turn; each is killed at the watchdog's next session scan (1 s), but tests it started before that read as running when the run was stopped, so E101 reruns them alone or, when they already ran alone, sets them aside as UNATTRIBUTED (a host probe reproduces it; likely #291's 13–18 left) | E16, E101, `SupervisedProcess`, `AttributionState` (found by the E110 rerun) | Fixed (E111: on #291 UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5) |
 | E107 said network failures read `other`, but SwiftPM's "Failed to clone repository" reads `dependency-resolution` | E107, E108 | Fixed (E107's wording) |
 
 ## Still not measured

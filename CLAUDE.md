@@ -45,6 +45,7 @@ REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|
 REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
 REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
 REVID_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
+REVID_E2E=1 swift test --filter WatchdogActivityEndToEnd     # E110, E111: long targets go on, later helpers are not suspects (~3 min)
 swift test --filter Planted                                  # planted fixtures: key format + catalogue (E96)
 REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests  # every planted fixture through revid pr (~30 s per variant)
 REVID_E2E=1 REVID_BIN=.build/release/revid swift test --filter PlantedArmTests  # same, against a prebuilt binary
@@ -131,7 +132,8 @@ runs the rest together, at most 100 rerun processes per run; CR1 needs every run
 per run as `UnreproducedCrash`); `MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
 requests; `MatrixRenderer` prints it, headline first. Every command runs under `SupervisedProcess`: its own
 session (`ProcessSession` kills descendants in
-other process groups and orphans), SIGINT/SIGTERM at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`, its deadlines on `SupervisionClock.awake`,
+other process groups and orphans), SIGINT/SIGTERM at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`; a Swift Testing run's activity includes its targets' live streams under the
+process's `TMPDIR`, `ActivityDirectory`, since swiftbuild writes the channel file only at exit, E110; after it fires, a test process that started later is not running and its tests wait in the pool, `ProcessOutcome.stoppedAt`, E111; its deadlines on `SupervisionClock.awake`,
 `SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (`LC_ALL=C`, E105; on macOS their fresh home's own empty
 default keychain, `TestKeychain`, E109; macOS still shares Foundation's temp dir and

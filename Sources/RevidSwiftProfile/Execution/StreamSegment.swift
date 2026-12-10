@@ -3,6 +3,8 @@
 /// segment is that process's test records, `runStarted`, events and, if it lived, `runEnded`.
 struct StreamSegment: Sendable {
     var runStarted = false
+    /// E111: the wall-clock time of the segment's `runStarted`, seconds since 1970.
+    var startedAt: Double?
     var runEnded = false
     /// Function observations by runner ID.
     var tests: [String: TestObservation] = [:]

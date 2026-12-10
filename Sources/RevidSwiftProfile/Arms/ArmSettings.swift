@@ -2,7 +2,7 @@ import RevidCore
 
 /// How `revid pr` runs arms (SW-20, SW-21, EX-5, EX-9, EX-10).
 public struct ArmSettings: Hashable, Sendable {
-    /// SW-20: seconds a test run may print nothing before the watchdog fires (default 120).
+    /// SW-20: seconds a command may show no activity (E16, E110) before the watchdog fires (default 120).
     public var watchdog: Double
     /// Seconds a build may print nothing before it is stopped.
     public var buildInactivity: Double

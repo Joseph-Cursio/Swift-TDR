@@ -221,7 +221,9 @@ that it is not set, beside `LC_ALL`, since `Locale.current` follows it, not `LC_
 (superseded by E102).
 
 **E16. Supervision: a session per command, and an activity watchdog (SW-20, EX-9, NFR-7) (amended by
-E103: every command starts with SIGINT and SIGTERM at their defaults and no blocked signals).**
+E103: every command starts with SIGINT and SIGTERM at their defaults and no blocked signals; and by E110:
+under swiftbuild the event-stream file is written only at the end, so each test target's live stream is
+watched instead).**
 Every command revid runs is spawned as the leader of a new session (`POSIX_SPAWN_SETSID`).
 SwiftPM gives each test process a process group of its own, and a test's background child is
 reparented to launchd when its parent exits, but both stay in the session, so the session is
@@ -1895,7 +1897,8 @@ package"): pending tests rerun in key order up to a limit, and CR1 judged from t
 
 **E101. EX-9 reruns the tests that were running alone, halves a crashed group of more than 8, runs the
 rest together, within 100 rerun processes per run; CR1 needs every running test examined (EX-9, SW-19,
-SW-20, CR1, NFR-1, RP-5; amends E17, E47, E75).**
+SW-20, CR1, NFR-1, RP-5; amends E17, E47, E75; amended by E111: after a stop, the tests of a test process that
+started later are not running, and a module no process listed waits in the pool).**
 - *The problem.* In #19 a Swift Testing trap at the start of a parallel run left 151–245 tests pending.
   E17 reran the first 100 by `TestKey` order, and a free function's key sorts after every suite test's
   (`.` < `/`), so a free trap was never reached: its cell read UNATTRIBUTED, the row was Indeterminate
@@ -2868,3 +2871,114 @@ EX-11, NFR-5, SW-20; extends E15).**
   under `testEnvironment`: the keychain and the preferences file exist, `security` reports it as the home's
   default and only entry, an item written with no keychain named lands in it, and the account's default and
   search list are the same before and after.
+
+## The watchdog's view of a Swift Testing run (SW-20 follow-up)
+
+The NFR-15 study left apple/swift-homomorphic-encryption #291 bounded, its Tier 2 run read as passing tests
+stopped by the 120 s watchdog. The follow-up (`docs/m0-measurements.md`, "SW-20's watchdog on a real
+package") kept the report and found, besides six slow tests, that revid's watchdog saw no Swift Testing
+progress at all (E110) and, in the rerun with E110, that tests of the test processes SwiftPM starts after the
+watchdog fires read as running (E111).
+
+### Decisions
+
+**E110. A Swift Testing run's activity is its test targets' live event streams under the test process's
+`TMPDIR` (SW-20, EX-9, NFR-7; amends E16).**
+- *The problem.* E16 counts as activity the log growing, the event-stream file growing ("SwiftPM writes it
+  as tests end"), and the session's processes changing. Under `--build-system swiftbuild`, the build system
+  revid passes (`SwiftWorkspace.buildSystem`) and SwiftPM 6.4's default, that is not so: the
+  `--event-stream-output-path` file does not exist until `swift test` exits, and the console log stays empty
+  until then. Each test target runs in a testing helper of its own, one after another, and writes its events
+  to `$TMPDIR/swiftpm-test-output-.XXXXXX/event-stream-N-<target>.jsonl`, which SwiftPM merges into the
+  channel file at the end. So the only activity revid saw during a Swift Testing run was a helper starting
+  or exiting, and the watchdog bounded each test target's whole run at 120 s rather than a silence between
+  test events. EX-9 asks for a per-test watchdog. XCTest under `--parallel` was not affected: each test
+  is a process.
+- *Measured.* `Probes/CostStudy/watchdog/stream-grow.sh` (its own two-target package, on the host): the
+  channel file absent and the console at 0 bytes until the exit at 26 s, while the per-target streams grew
+  at 3, 10, 11 and 18 s under the run's `TMPDIR`. On apple/swift-homomorphic-encryption #291 (the NFR-15
+  study's bounded PR, `docs/m0-measurements.md`, "SW-20's watchdog on a real package") each pure arm's first
+  run was stopped at about 133 s and 53–60 tests then ran alone, with 32 and 34 UNATTRIBUTED cells. Rerun with
+  E110 (same protocol and VM): the first runs went on to 411 and 512 s, 32 and 35 tests ran alone, 18 and 13 cells
+  were UNATTRIBUTED, and `revid pr` took 6,722 s rather than 6,106 s.
+- *The choice.* `ProcessRequest.activityDirectories` (RevidCore, language-neutral): each `ActivityDirectory`
+  names a root and a subdirectory prefix, and `ActivityWatch` counts as activity any change in the set or the
+  sizes of the entries (files and directories) under the root's matching subdirectories, at any depth, checked at every poll
+  (0.2 s) with the fixed paths. `SwiftArmRunner.swiftTest` passes the test process's own `TMPDIR` (E15 makes
+  it fresh for every process) with the prefix `swiftpm-test-output-` (`SwiftArmRunner.liveStreams`), next to
+  the channel file. A Swift Testing run is now stopped only after the watchdog's seconds with no test event
+  (a test starting, a case, an issue, a test ending) and no other activity. The rest of E16 is unchanged.
+- *What it does not change.* A test that records no event while it runs is still silent for its whole
+  run: #291's six longest tests (218–8,081 s in debug) still read TIMEOUT alone at the default 120 s
+  (SW-20's question, for the PRD); two of them read FLAKY(2/3) in R11 of the E110 rerun (stopped twice alone, passing once in a run not shown as alone). Files the tests
+  themselves write under `TMPDIR` are not activity. After the watchdog fires, tests that a helper SwiftPM starts
+  later began before the watchdog's next session scan still read as running when the run was stopped; that was a
+  separate defect, reproduced on a probe package and the likely cause of #291's 13–18 UNATTRIBUTED cells, fixed by
+  E111 (`docs/m0-measurements.md`, "Defects and PRD questions found").
+- *Alternatives.* Watching the whole `TMPDIR` would count SwiftPM's lock files and the tests' own temporary
+  files, so a hung test that keeps writing a scratch file would never be stopped. Running the tests under SwiftPM's
+  native build system is deprecated in SwiftPM 6.4 and would differ from the builds revid makes (whether it
+  writes the channel file as it goes was not measured). Raising the default watchdog would also lengthen every real hang.
+- *What changes.* The fingerprint, the keys, the JSON schema and every report string are unchanged. On a
+  Swift Testing target that runs longer than the watchdog the first run and the together reruns now go on while
+  its tests end, so fewer tests run alone and fewer end UNATTRIBUTED. A first run with a silent test now lasts until
+  its target has gone the watchdog's seconds without an event, so a run can take longer (#291: 10 % longer, with
+  four EX-5 repeat runs per arm, two each for the two borderline tests).
+- *Tests.* `SupervisedProcessTests` runs one long-lived process (so the session's processes do not change)
+  that appends to a file every 0.5 s under a 1.5 s watchdog: under a matching subdirectory it is not stopped,
+  under another it is. `WatchdogActivityEndToEndTests` (`REVID_E2E=1`) runs tier 0 on a package with a target
+  of six serialized 2 s tests and one with a test silent for 8 s, under a 5 s watchdog: the six pass, the
+  silent test reads TIMEOUT, nothing is UNATTRIBUTED, and at most 2 tests run alone in each arm (4 without
+  E110).
+
+**E111. After the watchdog fires, a test process that started later was not running: its tests wait in the
+pool (SW-20, EX-9, SW-19, NFR-1; amends E101).**
+- *The problem.* E16's watchdog kills the command's descendants, not `swift test`, so SwiftPM can still merge
+  the event streams at its exit. Under swiftbuild SwiftPM runs each test target in a helper of its own, one after
+  another, so once the hung helper is killed it starts the next, and the watchdog kills each new one at its next
+  scan of the session (every 1 s). Tests a helper started before that kill end in the stream as started and never
+  ended, and E101 read them as running when the run was stopped: a fresh one ran alone for nothing, and one that
+  had already run alone was set aside, UNATTRIBUTED. A helper killed before it listed its tests left them out of
+  the reading altogether, and the first run, which takes as pending only the tests its reading lists, never
+  reran them: NOT-RUN.
+- *Measured.* A probe package through revid's own pipeline (tier 0, a 5 s watchdog): a target of two serialized
+  tests silent for 8 s, which SwiftPM runs first (it ran its targets in reverse order of name), and a target of four
+  1 s tests. The four read UNATTRIBUTED in both arms, with 6 tests run alone rather than 2. E110's own end-to-end
+  package read its six 2 s tests NOT-RUN in R11 in 2 of 5 runs with the reader change alone: the later helper had
+  been killed before it listed them, so the first run never made them pending. On
+  apple/swift-homomorphic-encryption #291 the E110 rerun left 18 and 13 UNATTRIBUTED cells, quick tests in the
+  targets SwiftPM runs after the slow ones. Rerun with E111 at 34272a0 (where a stopped first run made every unread
+  candidate pending; it differs from the module rule below only for an entry compiled out of a module listed in full,
+  and #291 has none: no entry read NOT-RUN in round 1 or with E110, nor UNATTRIBUTED here), none is UNATTRIBUTED and those tests all pass, tests run
+  alone fall from 32 and 35 to 6 and 5, rerun processes from 34 and 37 to 9 and 8, and `revid pr` from 6,722 to
+  5,331 s (`docs/m0-measurements.md`, "SW-20's watchdog on a real package").
+- *The choice.* `ProcessOutcome.stoppedAt` (RevidCore) records the wall-clock time the watchdog fired, read just
+  before the kill. `SwiftTestingStreamReader.read(_:stoppedAt:)` keeps each segment's `runStarted` time (the
+  event's `instant.since1970`, `StreamInstant`), and in a segment that started after the stop a started test reads
+  `notStartedWhenProcessDied`, so E101 puts it in the pool and the next together run gives it an outcome. In the first
+  run of a stopped `swift test` (`SwiftArmRunner.runSwiftTesting`), the candidates the reading does not hold of a
+  module no segment listed in full (`SwiftArmRunner.unlistedAfterStop`) are pending and not started too, as E101
+  already treats tests missing from a stopped together run. A segment that reached `runStarted` had listed all its
+  tests (a Swift Testing process lists them first, E5; `ProcessSegment.listedAll`), so its modules keep their unlisted
+  entries out: the inventory holds tests of every `#if` clause (D15), and one compiled out of the binary still reads
+  NOT-RUN. A process killed while it listed leaves its module's other entries pending. A segment without a time, and
+  every run the watchdog did not stop, read as before.
+- *What changes.* Fewer tests run alone after a stop, and tests of later test processes get outcomes from a together
+  run rather than UNATTRIBUTED or NOT-RUN. A module no process listed in a stopped first run and that no later run
+  lists either (a test target whose every test is compiled out) now ends UNATTRIBUTED, where it read NOT-RUN. The
+  fingerprint, the keys, the schema and the report strings are unchanged.
+- *Why the clock.* The order of segments does not say which one was running when the watchdog fired: a helper
+  that crashed earlier also leaves an incomplete segment, and its running tests are rightly suspects. A helper
+  started after the stop has its `runStarted` after the stop on the same machine's clock, and one that started before
+  it was running when it came, whatever its order.
+- *What it does not change.* XCTest: under `--parallel` a test process started after the stop and killed reads
+  "ended without a test result" and is rerun alone (`runXCTest`), within the rerun limit; past it, UNATTRIBUTED as
+  before.
+- *Tests.* `SwiftTestingOutcomeMappingTests` reads three dead segments, started before, after and with no time,
+  against a stop: only the second's started test reads not started. `UnlistedAfterStopTests`: of a stopped reading
+  with one module listed in full, one listed by a process that died while listing and one not listed, the second's
+  unread candidates and the third's are pending, not running, in key order. `SupervisedProcessTests` checks the stop
+  time lies between the watchdog's timeout and the command's exit, and is `nil` without a stop.
+  `WatchdogActivityEndToEndTests` (`REVID_E2E=1`) runs the probe package above: the four quick tests pass in both
+  arms, the two silent ones read TIMEOUT, nothing is UNATTRIBUTED, and exactly 2 tests run alone (without E111 the
+  quick tests read UNATTRIBUTED, or NOT-RUN when their helper is killed before it lists them).
