@@ -47,7 +47,7 @@ scrubbed of personal paths.
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
 | SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; alone, it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
 | SW-20 on a real package | Measured (swift-homomorphic-encryption #291) | The 120 s default stops six passing tests per pure arm (218–8,081 s each in debug). Under swiftbuild revid's watchdog saw no Swift Testing progress until `swift test` exits, so it bounded whole test targets: fixed by E110 (UNATTRIBUTED 32/34 → 18/13, tests run alone 60/53 → 32/35, `revid pr` 6,106 → 6,722 s). The 18/13 UNATTRIBUTED left likely came from tests of helpers started after the watchdog fired (reproduced on a probe package; on #291 inferred): fixed by E111 (UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5, `revid pr` 6,722 → 5,331 s) | SW-20's watchdog on a real package |
-| §16 M0 crash-rerun cost (EX-9, SW-19) | Partly measured (2 packages) | A rerun costs 1.34–1.76 s (per run); at 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101 (3–9 rerun processes, 6.7–16.2 s per run) | #19 |
+| §16 M0 crash-rerun cost (EX-9, SW-19) | Measured (13 packages: 2 on the host, 11 tuning-1 in the VM) | At 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101. With E101 the count follows the tests running at the crash, not the pending ones: a late trap costs 2 rerun processes in R11 (1 on swift-semantic-string, whose R01 is gated; 11 packages: 4.7–14.0 s, 0.16–0.52× head build+test), a trap at the start 2–12 (10.0–73.2 s, 0.41–3.17×; host 4–10, 6.7–16.2 s); a process costs one `swift test` invocation (host 1.3–1.9 s, VM median 6.38 s of per-arm averages); every trap CRASH and N4, nothing UNATTRIBUTED, no CR1 | #19 |
 | NFR-19 peak extra disk | Measured (10 repositories) | On a first run with empty SwiftPM caches (5 tuning-1 PRs, VM, references at revid's path length) the peak exceeds two trees plus their `.build` by 0.2–0.3 % on four PRs, hybrids or not, and 2.2 % on one whose hybrid swaps grow both workspaces (single sampled peaks; one repeat moved 1.6 %); the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.98× of the budget. With a warm cache (5 earlier PRs, references at an unrecorded path length, error unknown) within 2 % | #20 |
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
@@ -494,7 +494,7 @@ never rerun, and the 101 includes the selection's alone rerun, which did crash. 
 read UNATTRIBUTED. In `first` the trap is CRASH and N4 reads, but 51–64 neighbours are still
 UNATTRIBUTED.
 
-**Answers.** §16 M0's crash-rerun cost, partly: 2 packages (M0 asks for ≥ 10), 11 counted trap runs, a
+**Answers at 30354c6.** §16 M0's crash-rerun cost, partly: 2 packages (M0 asks for ≥ 10), 11 counted trap runs, a
 synthetic trap at the start of the run, Swift Testing only (XCTest under `--parallel` already isolates
 each test). At 30354c6 a crashed Swift Testing process with ≥ 100 pending tests cost about 100 `swift test`
 invocations, medians 140–176 s and 5.6–11.6× head build+test (per run 137–179 s, 5.4–11.9×). EX-9's acceptance ("its neighbours get real
@@ -526,6 +526,53 @@ is UNATTRIBUTED (every other R11 row has a real outcome: swift-log 182 PASS; arg
 and the 22 pre-existing ERROR rows), CR1 does not fire (the only run finding is C3, a test-only PR), no
 arm records an unreproduced crash, and neither the header nor any arm has a warning. Whole run ÷ head
 build+test: 3.88 / 4.11, 4.52 / 4.64 and 3.44 / 3.49.
+
+**Eleven tuning-1 packages (VM).** E101's reruns on 11 more packages, in the Tart VM `revid-corpus`
+(`crash-vm.sh`, `crash-vm.tsv`; tables in `Probes/CostStudy/results/crash-rerun.md`, "Eleven tuning-1
+packages"): tuning-1 PRs whose two sides build without repair, one per repository, the 13 with the most
+Swift Testing `@Test` declarations in one test target (37–385) less swift-homomorphic-encryption (too slow)
+and LiveAudioServer (it pins swift-testing 0.99.0, whose stream revid does not read). Each at its landed
+head plus the planted test, run as the corpus build runs it (`--tier 2`, its cutoff, `docs/corpus/revid.yml`)
+by a release build of `330f04a`, 2026-12-10, one run at a time, n = 1 per package and variant. Besides the
+control and `free`, the planted test sleeps in R11's full run only (filtered runs trap at once) so that it
+traps after every other test of its target has ended (`late`, 11 packages) or about half way (`mid`, the 2
+packages whose target segment lasts at least 0.5 s); where it fired is read from the full run's event stream
+(`streams.py`), and every `late` run had it as the only test running and none unstarted. Ranges across
+packages, median in brackets; seconds from E94's block:
+
+| Variant | Runs | Running / pending at the crash | R11 rerun processes | R11 reruns (s) | R11 reruns ÷ head B+T | All arms' reruns ÷ the run | Whole run − control (s) |
+|---|---|---|---|---|---|---|---|
+| `free` | 11 | 1–19 / 38–386 | 2–12 (7) | 10.0–73.2 (49.1) | 0.41–3.17 (1.31) | 0.16–0.45 (0.32) | +5.9 to +102.8 (+78.0) |
+| `mid` | 2 | 2 / 2 | 4, 4 | 26.2, 26.5 | 0.89, 1.04 | 0.23, 0.25 | +59.1, +58.8 |
+| `late` | 11 | 1 / 1 | 2 (1 on one package) | 4.7–14.0 (12.9) | 0.16–0.52 (0.36) | 0.08–0.17 (0.14) | +6.7 to +53.8 (+45.1) |
+
+- **The count follows E101's rule in all 24 trap runs:** with at most 8 tests running, R11's rerun processes
+  are the running tests alone, one together run when the pool is not empty and one for the crash of the
+  selection run R11 reruns as R01's pure partner; Yashima's 19 running were halved (10 and 9), and the
+  crashed half's 8 running ran alone, 12 in all. So the cost follows the tests running at the crash, not the
+  pending ones, which run together (one process per `--filter` chunk; one chunk in every run here): 386 pending cost 2 processes on swift-semantic-string,
+  92 cost 12 on Yashima. Fewer than 100 pending (all `late` and `mid` runs and four `free` runs, 38–92)
+  changes nothing, since E101 has no per-test limit; no budget was approached: E101 gives each runner call 100 rerun processes (the full run and each selection run their own), the most one call used was 11 (Yashima, R11's full run), and the most in one `revid pr` run 13 (12 in R11, 1 in R01). On
+  swift-semantic-string R01 is HARNESS-INCOMPATIBLE (SW-9: its manifest reads files), so R11 had no
+  selection to rerun.
+- **A rerun process costs one `swift test` invocation, 6.38 s in this VM** (median of 46 arms' seconds per rerun process, 125 processes; per arm 4.69–7.56; E94 records no single-process times),
+  about 4× the host's: one-test selection runs in the same arms took 5.4–7.1 s. That it is the VM's
+  invocation cost rather than the packages' tests is an inference from those figures; why the VM is 4×
+  slower is not measured.
+- **The whole run grows by more than the reruns:** EX-5 repeats the planted row twice on R01 and R11
+  (11–15 s per arm), R01 reruns its selection's crash (5.5–7.6 s), and a `late` trap sleeps 5.0–6.9 s
+  first. E94's multiplier: control 2.34–3.33 (2.93), `late` 2.13–4.52 (3.91), `free` 2.53–7.58 (5.17).
+- **Cells:** in all 24 trap runs the planted test is CRASH in R11 (and in R01, except on
+  swift-semantic-string) with primary N4; no other row differs from the package's control; nothing is
+  UNATTRIBUTED, CR1 does not fire, no arm records an unreproduced crash and no run has a warning.
+
+**Answers with E101.** §16 M0's crash-rerun cost on 13 packages (≥ 10): a Swift Testing crash costs one
+`swift test` invocation per test running at the crash (halved above 8), plus one together run for the rest
+and one per crashed selection: 2 processes for a trap after the rest of its target (1 on swift-semantic-string, whose R01 is gated, so
+there is no selection to rerun; 0.16–0.52× head build+test in the VM), 2–12 for one at the start (host 0.46–1.14×, VM 0.41–3.17×), at 1.3–1.9 s per process
+on the host and 4.7–7.6 s in the VM (per-arm averages). EX-9's acceptance holds on all 13: the trap is CRASH, its neighbours
+get real outcomes, and CR1 does not misfire. Not covered: real crashes (the trap is planted, one per run),
+crashes in XCTest (one process per test under `--parallel` already), and more than 19 tests running at once.
 
 ## #20: peak extra disk (NFR-19)
 
@@ -1255,5 +1302,4 @@ holds for the run as measured.
   split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's
   subsample. Buildability by cause, the gated-hybrid share, the firing-rate bounds, VA-7's test-change
   share and NFR-15's ratio are measured on tuning-1; NFR-15 with coverage (SM-8's other figures) on a
-  corpus sample is not. Crash-rerun cost with
-  a late trap or ≤ 100 pending tests is also open.
+  corpus sample is not.

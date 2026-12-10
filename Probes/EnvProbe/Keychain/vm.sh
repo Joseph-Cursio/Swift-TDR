@@ -8,6 +8,7 @@
 #                    this repository's HEAD (revid.bundle), Probes/CostStudy/nfr15/guest.sh and a one-line
 #                    sample (sample.tsv, splint's line of sample-tuning-1.tsv); for round3.sh revid.bundle
 #                    and fixture/; for cold-cache.sh revid.bundle, sample.sh, reference.sh and cold-cache.tsv
+#                    (crash-rerun's crash-vm.sh: revid.bundle, make-repo.sh, streams.py, crash-vm.tsv)
 #   <stage-dir>/out  the guest's results
 # The guest already holds the corpus clones and a revid checkout from Probes/CostStudy/nfr15/vm-run.sh.
 set -uo pipefail

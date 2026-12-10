@@ -19,7 +19,7 @@ the together run) under the arm's `reruns`.
 
 | Script | What it does |
 |---|---|
-| `make-repo.sh CLONE SHA TARGET DEST [free\|first\|pass]` | Exports CLONE's tree at SHA with `git archive` (the clone is never touched) into a new repository (base commit), then commits `Tests/TARGET/RevidCrashProbeTests.swift` (head commit). `free`: a free function `revidCrashProbe()` that traps, which sorts after every suite test of its module; `first`: `AAACrashProbeTests/traps()`, which sorts before the module's other suites; `pass`: the control, `revidCrashProbe()` without the trap |
+| `make-repo.sh CLONE SHA TARGET DEST [free\|first\|pass\|delay SECONDS]` | Exports CLONE's tree at SHA with `git archive` (the clone is never touched) into a new repository (base commit), then commits `Tests/TARGET/RevidCrashProbeTests.swift` (head commit). `free`: a free function `revidCrashProbe()` that traps, which sorts after every suite test of its module; `first`: `AAACrashProbeTests/traps()`, which sorts before the module's other suites; `pass`: the control, `revidCrashProbe()` without the trap; `delay SECONDS`: `revidCrashProbe()` sleeps SECONDS, then traps, in an unfiltered run only (R11's full run); a run with `--filter` (reruns, selections, repeats) traps at once |
 | `run.sh REVID REPO OUT LABEL LAST [FIRST]` | `revid pr --package-path REPO --base HEAD~1 --head HEAD --format json`, runs FIRST..LAST one after another; the report, stderr, and one line per run in `OUT/runs.tsv` (exit, wall, 1-minute load and `uptime` before and after) |
 | `summarize.py OUT [-x LABEL.i ...] [LABEL ...]` | The tables in `../results/crash-rerun.md`: per run, per arm (R01, R11): own test time (the full-run channels), selection tests, reruns (n, s), repeats, reruns ÷ own tests and ÷ head build+test; medians and nearest-rank p90 per variant (`-x` leaves a run out of them); the planted test's cells, the other rows' cells, CR1 and the warnings |
 
@@ -45,3 +45,28 @@ The head adds a test, so it is a New row: R01 (base production, head tests) runs
 selection, and R11 runs the selection again as R01's pure partner (EX-6), which is where the R11
 "selection tests" come from. EX-5 repeats the planted row twice more on R01 and R11 (one
 alone run each, booked under `repeats`, not `reruns`).
+
+## Eleven tuning-1 packages in the VM (late traps, fewer than 100 pending)
+
+`crash-vm.sh` reruns the probe on the 11 tuning-1 packages of `crash-vm.tsv` with E101's reruns, in the Tart VM
+`revid-corpus` only (building and testing them runs third-party code). Per package: `pass`, `free`, then `mid`
+and `late`, whose sleeps (`make-repo.sh ... delay`) come from the control's planted-target segment as
+`streams.py` reads it; where each trap actually fired is read back from R11's full-run stream. Results:
+`../results/crash-rerun.md`, "Eleven tuning-1 packages".
+
+| File | What it is |
+|---|---|
+| `crash-vm.sh <revid commit> [list]` | The guest script (header: stage layout, variants, the delay rule, outputs). Run with `Probes/EnvProbe/Keychain/vm.sh`, its stage's `in/` holding this script, `make-repo.sh`, `streams.py`, the list and `revid.bundle` |
+| `crash-vm.tsv` | The 11 packages: PR, clone id, landed head, cutoff, test target, `@Test` declarations in it |
+| `streams.py segment EVENTS.jsonl` / `arm ARM_DIR` | Reads a Swift Testing event stream: in the segment that lists `revidCrashProbe()`, how many tests were listed, started, ended, running and not started, whether the run ended, its length and the planted test's start; `arm` reads the arm's lowest `runs/N` that lists it (the full run) |
+| `vm-table.py OUT` | The per-package table: running and not started at the crash, R11's rerun processes against E101's rule, seconds, R01's reruns, the difference from the control |
+| `crash-vm-meta.txt`, `crash-vm-runs.tsv`, `crash-vm-streams.tsv`, `crash-vm-delays.tsv` | The run's raw outputs (`meta.txt`, `runs.tsv`, `streams.tsv`, `delays.tsv`); the reports themselves are not committed |
+
+```bash
+# on the host: a stage whose in/ has the scripts, the list and a bundle of HEAD
+git bundle create <stage>/in/revid.bundle HEAD
+cp Probes/CostStudy/crash-rerun/{crash-vm.sh,make-repo.sh,streams.py,crash-vm.tsv} <stage>/in/
+Probes/EnvProbe/Keychain/vm.sh <stage> crash-vm.sh $(git rev-parse HEAD)
+python3 -I Probes/CostStudy/crash-rerun/vm-table.py <stage>/out
+python3 -I Probes/CostStudy/crash-rerun/summarize.py <stage>/out
+```
