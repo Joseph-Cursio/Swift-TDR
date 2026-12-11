@@ -55,8 +55,26 @@ struct RealRepositoryRegressionTests {
 
     @Test("E86: under an unchanged dynamic manifest, a test directory at one revision only is target-missing")
     func headOnlyTestDirectory() {
+        // Test targets named from a list, so not every call is read with literals (D25): the
+        // convention keeps `Tests/NewTests` a test target.
+        let listed = """
+            // swift-tools-version:5.9
+            import PackageDescription
+
+            let excludedFilenames = ["CMakeLists.txt", "README.md"]
+            let testNames = ["RealTests", "NewTests"]
+
+            let package = Package(
+                name: "Numerics",
+                products: [.library(name: "RealModule", targets: ["RealModule"])],
+                targets: [
+                    .target(name: "RealModule", exclude: excludedFilenames),
+                    .target(name: "_TestSupport", dependencies: ["RealModule"], exclude: ["CMakeLists.txt"]),
+                ] + testNames.map { .testTarget(name: $0, dependencies: ["_TestSupport"]) }
+            )
+            """
         let headPaths = Self.paths + ["Tests/NewTests/NewTests.swift"]
-        let drift = ManifestDrift(base: Self.side(Self.dynamic), head: Self.side(Self.dynamic, paths: headPaths))
+        let drift = ManifestDrift(base: Self.side(listed), head: Self.side(listed, paths: headPaths))
         #expect(drift.packageLevel.isEmpty)
         #expect(drift.gated == ["NewTests": "target-missing"])
     }
