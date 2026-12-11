@@ -1,0 +1,2 @@
+# repository	package dir	sha	mutant	file	line	operator	names
+Tyler-Keith-Thompson/Grafluent	.	530f2776bee1abde59cc30c9f87a9168ebd91a8a	m5	Sources/Flows/GlobalMinimumCut.swift	222	ge	globalCuts,mediumGlobalCuts,connectivity

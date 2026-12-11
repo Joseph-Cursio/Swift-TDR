@@ -1,0 +1,32 @@
+# slug	mutant	mode	name	repeat	tests	statuses	longest_s	steps	wall_s	stopped
+Tyler-Keith-Thompson-Grafluent	m5	off	zzShrinkSentinel	1	1	failed 1	0.003	13		
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	1	1	passed 1	1.556		12.1	0
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	2	1	running 1	0.151		10.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	3	1	passed 1	1.261		11.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	4	1	running 1	0.210		10.0	0
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	5	1	running 1	1.089		10.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	6	1	passed 1	1.259		10.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	7	1	passed 1	1.284		11.1	0
+Tyler-Keith-Thompson-Grafluent	m5	on	connectivity	8	1	running 1	0.525		10.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	1	1	running 1	0.088		9.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	2	1	running 1	0.070		8.6	0
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	3	1	running 1	0.072		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	4	1	running 1	0.000		328.3	1
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	5	1	running 1	0.081		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	6	1	running 1	0.000		330.7	1
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	7	1	running 1	0.076		9.8	0
+Tyler-Keith-Thompson-Grafluent	m5	on	globalCuts	8	1	running 1	0.000		330.5	1
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	1	1	running 1	0.000		330.1	1
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	2	1	running 1	0.000		330.7	1
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	3	1	running 1	0.096		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	4	1	running 1	0.205		9.6	0
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	5	1	running 1	0.116		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	6	1	running 1	0.467		8.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	7	1	running 1	0.380		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	mediumGlobalCuts	8	1	running 1	0.433		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	zzShrinkSentinel	1	1	failed 1	0.004	13		
+Tyler-Keith-Thompson-Grafluent m5 off zzShrinkSentinel: 1 runs; failed 1; longest 0.003 s; wall max -; stopped 0; steps 13
+Tyler-Keith-Thompson-Grafluent m5 on connectivity: 8 runs; passed 4, running 4; longest 1.556 s; wall max 12.1; stopped 0; steps . . . . . . . .
+Tyler-Keith-Thompson-Grafluent m5 on globalCuts: 8 runs; running 8; longest 0.088 s; wall max 330.7; stopped 3; steps . . . . . . . .
+Tyler-Keith-Thompson-Grafluent m5 on mediumGlobalCuts: 8 runs; running 8; longest 0.467 s; wall max 330.7; stopped 2; steps . . . . . . . .
+Tyler-Keith-Thompson-Grafluent m5 on zzShrinkSentinel: 1 runs; failed 1; longest 0.004 s; wall max -; stopped 0; steps 13

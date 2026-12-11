@@ -1,0 +1,3 @@
+# repository	package dir	sha	mutant	file	line	operator
+thethiago27/remix-llm	macos/RemixStudio	4d9701016222c4c1007b290a6783f006346cc746	m5	Sources/RemixCore/Planejamento/PlanejadorGemini.swift	243	addeq
+Tyler-Keith-Thompson/Grafluent	.	530f2776bee1abde59cc30c9f87a9168ebd91a8a	m5	Sources/Flows/GlobalMinimumCut.swift	222	ge

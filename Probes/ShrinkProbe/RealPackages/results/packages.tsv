@@ -1,0 +1,14 @@
+# slug	status	build_s	property_tests	sites	spb_version	green_s	green_red	mutants	red_mutants	revid
+Tyler-Keith-Thompson-Grafluent	built	858.6	456	19033	2.1.0	164.6	0	7	4	m5 exit=143 wall=3677.3
+Tyler-Keith-Thompson-RESTService	built	784.6	111	633	2.1.0	20.3	0	6	4	m2 exit=0 wall=733.5
+Tyler-Keith-Thompson-GrafluentCollections	built	156.5	56	1960	2.1.0	17.1	0	4	4	m3 exit=0 wall=869.1
+Tyler-Keith-Thompson-HTTPErrors	built	31.5	23	107	2.1.0	4.2	0	5	4	m1 exit=0 wall=1008.4
+rhseung-folio	build-failed	44.7	126	6482	2.0.1
+ZuidVolt-core-swift	build-failed	8.7	94	3087	2.1.0
+iolaire-PhantomTrace	built	24.0	84	581	2.0.1	34.4	0	15	4	m6 exit=0 wall=372.2
+swiftde-SwiftDEBot	built	82.6	33	89	2.0.1	5.4	0	12	4	m8 exit=0 wall=382.0
+bsamiee-Rasm	build-failed	208.7	19	0	2.1.0
+reuven-teleprompter	built	24.9	13	84	2.0.1	4.4	0	20	3	m12 exit=0 wall=2057.0
+iamngoni-porthole	built	34.0	90	209	2.0.1	7.5	0	6	4	m2 exit=0 wall=203.9
+thethiago27-remix-llm	built	96.9	48	1776	2.1.0	65.4	0	11	4	m5 exit=143 wall=3682.9
+CharlesBoydelaTour-DefAIke	built	191.5	42	1675	2.0.0	87.7	1	13	4	m9 exit=0 wall=718.6

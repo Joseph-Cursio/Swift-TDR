@@ -1,0 +1,65 @@
+# slug	mutant	mode	name	repeat	tests	statuses	longest_s	steps	wall_s	stopped
+Tyler-Keith-Thompson-Grafluent	m3	off	directedThenUndirected	1	1	passed 1	0.103		8.5	0
+Tyler-Keith-Thompson-Grafluent	m3	off	directedThenUndirected	2	1	passed 1	0.113		8.8	0
+Tyler-Keith-Thompson-Grafluent	m3	off	directedThenUndirected	3	1	passed 1	0.122		8.9	0
+Tyler-Keith-Thompson-Grafluent	m3	off	property	1	10	passed 10	0.249		10.0	0
+Tyler-Keith-Thompson-Grafluent	m3	off	property	2	10	passed 10	0.254		9.7	0
+Tyler-Keith-Thompson-Grafluent	m3	off	property	3	10	passed 10	0.259		9.7	0
+Tyler-Keith-Thompson-Grafluent	m3	off	trianglesAgainstTriples	1	1	passed 1	0.076		8.9	0
+Tyler-Keith-Thompson-Grafluent	m3	off	trianglesAgainstTriples	2	1	passed 1	0.073		8.5	0
+Tyler-Keith-Thompson-Grafluent	m3	off	trianglesAgainstTriples	3	1	passed 1	0.075		8.9	0
+Tyler-Keith-Thompson-Grafluent	m3	on	directedThenUndirected	1	1	passed 1	0.109		8.7	0
+Tyler-Keith-Thompson-Grafluent	m3	on	directedThenUndirected	2	1	passed 1	0.106		8.5	0
+Tyler-Keith-Thompson-Grafluent	m3	on	directedThenUndirected	3	1	passed 1	0.115		8.8	0
+Tyler-Keith-Thompson-Grafluent	m3	on	property	1	10	passed 10	0.264		14.0	0
+Tyler-Keith-Thompson-Grafluent	m3	on	property	2	10	passed 10	0.258		10.1	0
+Tyler-Keith-Thompson-Grafluent	m3	on	property	3	10	passed 10	0.256		9.9	0
+Tyler-Keith-Thompson-Grafluent	m3	on	trianglesAgainstTriples	1	1	passed 1	0.073		8.7	0
+Tyler-Keith-Thompson-Grafluent	m3	on	trianglesAgainstTriples	2	1	passed 1	0.077		8.7	0
+Tyler-Keith-Thompson-Grafluent	m3	on	trianglesAgainstTriples	3	1	passed 1	0.081		8.4	0
+Tyler-Keith-Thompson-Grafluent	m5	off	gomoryHu	1	1	passed 1	0.212		8.9	0
+Tyler-Keith-Thompson-Grafluent	m5	off	gomoryHu	2	1	passed 1	0.221		8.8	0
+Tyler-Keith-Thompson-Grafluent	m5	off	gomoryHu	3	1	passed 1	0.224		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	off	minimumCostMaximumFlow	1	1	passed 1	0.040		8.9	0
+Tyler-Keith-Thompson-Grafluent	m5	off	minimumCostMaximumFlow	2	1	passed 1	0.041		8.6	0
+Tyler-Keith-Thompson-Grafluent	m5	off	minimumCostMaximumFlow	3	1	passed 1	0.040		9.0	0
+Tyler-Keith-Thompson-Grafluent	m5	off	undirectedMaximumFlows	1	1	passed 1	0.220		8.8	0
+Tyler-Keith-Thompson-Grafluent	m5	off	undirectedMaximumFlows	2	1	passed 1	0.222		8.6	0
+Tyler-Keith-Thompson-Grafluent	m5	off	undirectedMaximumFlows	3	1	passed 1	0.234		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	gomoryHu	1	1	passed 1	0.235		8.6	0
+Tyler-Keith-Thompson-Grafluent	m5	on	gomoryHu	2	1	passed 1	0.205		8.5	0
+Tyler-Keith-Thompson-Grafluent	m5	on	gomoryHu	3	1	passed 1	0.198		8.7	0
+Tyler-Keith-Thompson-Grafluent	m5	on	minimumCostMaximumFlow	1	1	passed 1	0.042		8.6	0
+Tyler-Keith-Thompson-Grafluent	m5	on	minimumCostMaximumFlow	2	1	passed 1	0.040		8.8	0
+Tyler-Keith-Thompson-Grafluent	m5	on	minimumCostMaximumFlow	3	1	passed 1	0.041		8.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	undirectedMaximumFlows	1	1	passed 1	0.243		13.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	undirectedMaximumFlows	2	1	passed 1	0.228		8.9	0
+Tyler-Keith-Thompson-Grafluent	m5	on	undirectedMaximumFlows	3	1	passed 1	0.233		8.7	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	off	matchesSet	1	7	passed 6, running 1	1.494		6.5	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	off	matchesSet	2	7	passed 6, running 1	1.390		6.4	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	off	matchesSet	3	7	passed 6, running 1	1.446		6.4	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	off	matchesTrie	1	1	running 1	0.068		4.3	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	off	matchesTrie	2	1	running 1	0.068		4.1	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	off	matchesTrie	3	1	running 1	0.067		4.1	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	on	matchesSet	1	7	passed 6, running 1	1.415		7.8	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	on	matchesSet	2	7	passed 6, running 1	1.463		6.5	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	on	matchesSet	3	7	passed 6, running 1	1.419		6.6	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	on	matchesTrie	1	1	running 1	0.066		4.3	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	on	matchesTrie	2	1	running 1	0.067		4.4	0
+Tyler-Keith-Thompson-GrafluentCollections	m3	on	matchesTrie	3	1	running 1	0.068		4.2	0
+Tyler-Keith-Thompson-Grafluent m3 off directedThenUndirected: 3 runs; passed 3; longest 0.122 s; wall max 8.9; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m3 off property: 3 runs; passed 30; longest 0.259 s; wall max 10.0; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m3 off trianglesAgainstTriples: 3 runs; passed 3; longest 0.076 s; wall max 8.9; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m3 on directedThenUndirected: 3 runs; passed 3; longest 0.115 s; wall max 8.8; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m3 on property: 3 runs; passed 30; longest 0.264 s; wall max 14.0; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m3 on trianglesAgainstTriples: 3 runs; passed 3; longest 0.081 s; wall max 8.7; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m5 off gomoryHu: 3 runs; passed 3; longest 0.224 s; wall max 8.9; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m5 off minimumCostMaximumFlow: 3 runs; passed 3; longest 0.041 s; wall max 9.0; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m5 off undirectedMaximumFlows: 3 runs; passed 3; longest 0.234 s; wall max 8.8; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m5 on gomoryHu: 3 runs; passed 3; longest 0.235 s; wall max 8.7; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m5 on minimumCostMaximumFlow: 3 runs; passed 3; longest 0.042 s; wall max 8.9; stopped 0; steps . . .
+Tyler-Keith-Thompson-Grafluent m5 on undirectedMaximumFlows: 3 runs; passed 3; longest 0.243 s; wall max 13.9; stopped 0; steps . . .
+Tyler-Keith-Thompson-GrafluentCollections m3 off matchesSet: 3 runs; passed 18, running 3; longest 1.494 s; wall max 6.5; stopped 0; steps . . .
+Tyler-Keith-Thompson-GrafluentCollections m3 off matchesTrie: 3 runs; running 3; longest 0.068 s; wall max 4.3; stopped 0; steps . . .
+Tyler-Keith-Thompson-GrafluentCollections m3 on matchesSet: 3 runs; passed 18, running 3; longest 1.463 s; wall max 7.8; stopped 0; steps . . .
+Tyler-Keith-Thompson-GrafluentCollections m3 on matchesTrie: 3 runs; running 3; longest 0.068 s; wall max 4.4; stopped 0; steps . . .

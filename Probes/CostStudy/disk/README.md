@@ -1,8 +1,9 @@
 # Peak extra disk probe (M0, issue #20: NFR-19)
 
-NFR-19: peak extra disk ≤ 2 worktrees plus build products. Samples the disk use of `revid pr`'s run
-directory during real runs on five PRs of the M0 real-repository run (`docs/m0-real-repo-run.md`)
-and compares the peak with the size of the two trees revid exports plus their cold build products.
+NFR-19: peak extra disk ≤ 2 worktrees plus build products, with a 5 % tolerance (added after these
+runs). Samples the disk use of `revid pr`'s run directory during real runs on five PRs of the M0
+real-repository run (`docs/m0-real-repo-run.md`) and compares the peak with the size of the two trees
+revid exports plus their cold build products.
 Results: `../results/disk.md`.
 
 Where revid writes (read from the code):

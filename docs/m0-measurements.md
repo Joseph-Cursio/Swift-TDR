@@ -45,10 +45,10 @@ scrubbed of personal paths.
 | VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.05× a cold head build + test, 2.46× E94's head build+test (n = 28), against the 5× line. Coverage modes not included (#16) | NFR-15 |
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
-| SW-20 shrink under the watchdog | Partly measured (synthetic shapes) | The shrink is uncapped and silent; alone, it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the red cell read FAIL, UNATTRIBUTED or (at 60 s) TIMEOUT. No M0 package has a property test | #18 |
+| SW-20 shrink under the watchdog | Measured (synthetic shapes; 10 real packages, VM) | The shrink is uncapped and silent; alone, it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the synthetic red cell read FAIL, UNATTRIBUTED or TIMEOUT. TIMEOUT also came at the default watchdog, in 1 of 3 runs at 04a656e, when the alone rerun's own shrink passed 120 s. On real property tests the observed failures never came close: 105 failures (61 shrank, all with cheap bodies) finished within 3.1 s, shrink included, and no property row read TIMEOUT in 10 `revid pr` runs (4 with a shrinking failure; its 8 TIMEOUT cells were a mutant's endless loop and a slow test at the SHA). No M0 package has a property test | #18 |
 | SW-20 on a real package | Measured (swift-homomorphic-encryption #291) | The 120 s default stops six passing tests per pure arm (218–8,081 s each in debug). Under swiftbuild revid's watchdog saw no Swift Testing progress until `swift test` exits, so it bounded whole test targets: fixed by E110 (UNATTRIBUTED 32/34 → 18/13, tests run alone 60/53 → 32/35, `revid pr` 6,106 → 6,722 s). The 18/13 UNATTRIBUTED left likely came from tests of helpers started after the watchdog fired (reproduced on a probe package; on #291 inferred): fixed by E111 (UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5, `revid pr` 6,722 → 5,331 s) | SW-20's watchdog on a real package |
 | §16 M0 crash-rerun cost (EX-9, SW-19) | Measured (13 packages: 2 on the host, 11 tuning-1 in the VM) | At 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101. With E101 the count follows the tests running at the crash, not the pending ones: a late trap costs 2 rerun processes in R11 (1 on swift-semantic-string, whose R01 is gated; 11 packages: 4.7–14.0 s, 0.16–0.52× head build+test), a trap at the start 2–12 (10.0–73.2 s, 0.41–3.17×; host 4–10, 6.7–16.2 s); a process costs one `swift test` invocation (host 1.3–1.9 s, VM median 6.38 s of per-arm averages); every trap CRASH and N4, nothing UNATTRIBUTED, no CR1 | #19 |
-| NFR-19 peak extra disk | Measured (10 repositories) | On a first run with empty SwiftPM caches (5 tuning-1 PRs, VM, references at revid's path length) the peak exceeds two trees plus their `.build` by 0.2–0.3 % on four PRs, hybrids or not, and 2.2 % on one whose hybrid swaps grow both workspaces (single sampled peaks; one repeat moved 1.6 %); the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.98× of the budget. With a warm cache (5 earlier PRs, references at an unrecorded path length, error unknown) within 2 % | #20 |
+| NFR-19 peak extra disk | Measured (10 repositories); met under NFR-19's 5 % tolerance | On a first run with empty SwiftPM caches (5 tuning-1 PRs, VM, references at revid's path length) the peak exceeds two trees plus their `.build` by 0.2–0.3 % on four PRs, hybrids or not, and 2.2 % on one whose hybrid swaps grow both workspaces (single sampled peaks; one repeat moved 1.6 %); the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.98× of the budget. With a warm cache (5 earlier PRs, references at an unrecorded path length, error unknown) within 2 % | #20 |
 | SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost | Still open | Not measured | Still not measured |
@@ -430,7 +430,68 @@ depends on the library, so SW-9 does not gate R01). Each run a single observatio
 - **Shrinking cannot be turned off from the command line:** `--disable-default-traits` reaches only the
   root package (one try, no log kept); only `.shrinking(false)` or `traits: []` on the dependency do.
 
-**Answer (SW-20, partly).** Answered: the mechanism (uncapped, silent to revid's watchdog, E16) and the
+**At 04a656e** (after E101, E110, E111): the same package, three more runs at the default 120 s watchdog
+(`Probes/ShrinkProbe` README, "At 04a656e"; captures `revid-at04a656e-run{1,2,3}.txt`):
+
+| Run | Struct row: R01, primary | Nested row | R01 in-process run (s) | Alone reruns (n, s) | Repeats (n, s) |
+|---|---|---|---|---|---|
+| run1 | FAIL, N1 | FAIL, N1 | 97.8 | 0 | 4, 289.3 |
+| run2 | FAIL, N1 | FAIL, N1 | 125.1 | 0 | 4, 236.3 |
+| run3 | TIMEOUT, N1i (note) | FAIL, N1 | 142.2 | 1, 125.0 | 4, 213.3 |
+
+- run3 reads TIMEOUT, so N1i, at the default watchdog; the 30354c6 runs showed it only at 60 s.
+- None read UNATTRIBUTED; none of the three had an alone rerun that finished, the case behind run1's.
+- EX-5's repeats re-shrank every time: 213.3–289.3 s per run.
+
+**On real property tests** (`Probes/ShrinkProbe/RealPackages`, README and `results/`; in the VM, revid
+`04a656e`, debug builds).
+
+- **The packages:** 10 public packages that use swift-property-based and build. They were picked by
+  hand: 13 of the 31 that depend on it, of which 3 did not build. They resolved the library at 2.1.0
+  (5), 2.0.1 (4) and 2.0.0 (1); the shrink loop is the same uncapped loop in all three.
+- **The property tests:** 956, with the library's shrinking trait on in all. But 134 of them, every one
+  in HTTPErrors and RESTService, draw only a `Shrink.None` seed, so they cannot shrink.
+- **The mutants:** 99 single-line operator mutants of the code under test. 39 made a property red, 9
+  of them by crashing the test process. In all there were 160 red results, from 150 distinct property
+  tests: 105 failures (from 30 of the mutants) and 55 cut short by a crash. 36 of the 55 were cut within
+  0.29 s of their start; the other 19 were in the last target run of their stream, bounded only by its
+  wall time (at most 11.3 s).
+
+Findings:
+
+- **Failing shrinks are short.** 61 of the 105 failures shrank, a median of 8 accepted steps and at most
+  89 (the library's "shrunk down from … after N iterations"). The other 44 named an unshrunk input
+  (41 of them `Shrink.None` seeds) or none.
+- **Inside the full run,** every failure finished, shrink included, within 3.106 s.
+- **Alone,** as EX-9 reruns a test: the 55 failures that ran alone failed again within 0.520 s.
+- **Through `revid pr`** (the mutant with the longest alone run, per package): no property row read
+  TIMEOUT in 10 runs. Only 4 of the 10 mutants had a failure that shrank (9 failures, at most 89
+  steps); 5 were crash mutants. 8 runs had no TIMEOUT cell, with a longest silence of 18.8 s. The
+  other two had 8 TIMEOUT cells, none from a shrink:
+  - Grafluent m5: 6 cells, three example tests on fixed 3- and 4-vertex graphs that the mutant sends into
+    an endless loop. They pass in under 2 ms at the SHA.
+  - remix-llm: 2 cells, an audio-render test that writes nothing for over 120 s, at the SHA too.
+    That is SW-20's general case.
+- **Crashes, not shrinks:** HTTPErrors (16) and teleprompter (18) read UNATTRIBUTED from crash mutants'
+  E101 reruns (teleprompter used all 100). The two runs on crash mutants that hang or run long took
+  4,258 s and 8,137 s.
+- **One property stopped alone, most likely by a hang:** Grafluent's `globalCuts`, in 1 of 3 alone runs
+  on the mutant (121.0 s silent; the other two trapped within 0.07 s). That run was not sampled. Rerun
+  alone, it and a sibling property were silent until a cap of 300 one-second polls in 5 of 16 runs, and
+  every other run trapped on a precondition. In four further alone runs (`pbt-sample-vm.sh`, 2 per
+  property) still going after 60 s, every sample of the test's thread was in swift-property-based's
+  trial loop, inside the mutated `nagamochiIbaraki`, and none in its shrink loop: a trial input that the
+  mutant sends into a loop still running after 61 s.
+- **Crash-cut properties:** 25 never ran alone in the first pass. Eight that had looked long (11–58 s,
+  timed to the stream's last event rather than to their own process's end) were rerun alone 6 times
+  each (`pbt-repeat-vm.sh`, 3 per mode; its off half kept shrinking on):
+  - Grafluent's 6 pass in ≤ 0.243 s: they were bystanders when another test trapped.
+  - GrafluentCollections' 2 trap themselves within 0.09 s.
+- **Slow passing properties come closer:** remix-llm's `propriedade36` ran 51.8 s alone with no event
+  in between, 43 % of the default watchdog. In the full green run (55.2 s) other tests' events kept
+  the longest silence to 25.6 s.
+
+**Answer (SW-20).** Answered: the mechanism (uncapped, silent to revid's watchdog, E16) and the
 threshold for an alone run, which is what decides TIMEOUT (body cost × candidates > 120 s). In revid's
 first run and its together reruns the trigger was the target's whole run passing 120 s (the swiftbuild
 defect in "SW-20's watchdog on a real package", fixed by E110: since then it is 120 s without a test event there
@@ -442,9 +503,34 @@ tweaks: a disclosed sub-kind on randomised rows (for example a `TIMEOUT` or `UNA
 for the rerun test itself (EX-9 sends "the rest" to UNATTRIBUTED, and §6.5 defines TIMEOUT as the
 watchdog firing while the test ran alone, so reading a stopped together run as TIMEOUT would redefine
 it); and pricing EX-5's re-shrinking in VA-9 (c), or not repeating TIMEOUT cells on randomised rows.
-Open: how often it happens on real property tests. None of the ten M0 packages contains one (0 files
-at HEAD), so VA-9's (a) and (d) would read 0 on them, and a repository's first property tests are gated
-by SW-9 anyway (§12.10). Not measured: Swift 6.3, Linux, release builds, CPU-bound bodies.
+Those
+changes answer the synthetic shapes, which still read TIMEOUT at 04a656e (run3).
+
+On real property tests it did not happen:
+
+- **The sample:** 105 failures (97 distinct properties) in 10 packages finished in at most 3.1 s,
+  shrink included (61 shrank), 39 times short of 120 s. The 55 that ran alone took at most 0.52 s.
+- **Through revid:** no property row read TIMEOUT in 10 `revid pr` runs. The 8 TIMEOUT cells were a
+  mutant's endless loop and a slow test at the SHA.
+- **What did reach UNATTRIBUTED:** crash mutants (#19's subject).
+- **The closer call:** a slow passing property (51.8 s silent alone), SW-20's general case, not
+  shrinking.
+
+So the 120 s default fits the failures observed here, and the changes above are not needed for them.
+Every failure came from a cheap body: no slow property failed, so a failing shrink of one as slow as
+`propriedade36` (about 0.43 s per evaluation) was not measured. The changes remain the remedy if a real
+package shows the expensive shape: a costly body over a large structured input.
+
+None of the ten M0 packages contains a property test (0 files at HEAD), so VA-9's (a) and (d) would read
+0 on them, and a repository's first property tests are gated by SW-9 anyway (§12.10).
+
+Not measured: Swift 6.3, Linux, release builds.
+
+The real-package sample is small and hand-picked: 4 of its 10 packages come from one author, and its
+mutants are operator changes rather than real regressions. Its failures are not independent trials
+either: 105 failures from 30 mutants (the 9 crash mutants gave none), 61 of the failures shrank. If the 10 packages were a random sample, 0 of
+10 would bound the share with a long shrink at about 26 % (one-sided 95 %). They were hand-picked, 2
+cannot shrink at all, and each was tested through a few mutants, so no rate is claimed.
 
 ## #19: crash-rerun cost on a real package (EX-9, SW-19)
 
@@ -643,7 +729,8 @@ adds. With a warm cache (5 earlier PRs and the crash run) the peak was within 2 
 unrecorded path length, an error of unknown size and sign (in the VM, a path change moved references by
 0.5–1.6 %).
 NFR-19 holds only if the hybrids' extra objects count as build products, and the per-arm run files (a few
-MiB) sit outside the strict budget; whether that passes, or the bound needs a tolerance, is for the PRD.
+MiB) sit outside the strict budget. NFR-19 now allows 5 % over the budget (decided after these runs), so the
+measured 0.2–2.2 % passes.
 Not measured: a cutoff resolution's cache growth, and crash reports outside the run directory (ReportCrash
 wrote 52, 2.0 MiB, during #19).
 

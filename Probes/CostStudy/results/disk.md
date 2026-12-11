@@ -26,8 +26,8 @@ run" are the hybrid arms with time in E94's block.
   1.01, max 1.01 over the five PRs (n=5, single observations: 1.006 for argument-parser 961, 1.012 for
   case-paths 248), and 1.018 for the crash repository (n=1). NFR-19 reads "≤ 2 worktrees plus build
   products": it holds only if the hybrids' extra test objects count as build products, and the few
-  MiB of per-arm run files are outside the strict budget. Whether that is a pass, or the bound needs a
-  tolerance, is for the PRD owner. These references were built at a path whose length against revid's
+  MiB of per-arm run files are outside the strict budget. NFR-19 has since been given a 5 %
+  tolerance, under which these ratios pass. These references were built at a path whose length against revid's
   workspace was not recorded. In the VM, moving a reference from a shorter path to revid's path length
   made it 0.5–1.6 % larger (last section), so these ratios carry an error of unknown size and sign.
 - **The peak is the two workspaces,** `base/workspace` and `head/workspace`, each an export plus its

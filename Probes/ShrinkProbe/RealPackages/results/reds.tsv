@@ -1,0 +1,161 @@
+# slug	mutant	test	in_run	in_run_s	shrink_steps	alone	alone_s	alone_wall_s	alone_rc	in_run_bound	alone_bound
+CharlesBoydelaTour-DefAIke	m3	DefAIkeProvenanceAPITests.ProvenanceCapabilitySelectionPropertyTests/provenanceCapabilitySelectionIsExact()/ProvenanceCapabilitySelectionPropertyTests.swift:107:6	failed	0.070	14	failed	0.071	3.3	1		
+CharlesBoydelaTour-DefAIke	m6	DefAIkeApplicationTests.CancellationPreventsEvidenceCommitsPropertyTests/cancellationPreventsEveryEvidenceCommit()/CancellationPreventsEvidenceCommitsPropertyTests.swift:162:6	failed	0.318	14	failed	0.179	3.3	1		
+CharlesBoydelaTour-DefAIke	m6	DefAIkeApplicationTests.UnapprovedTimeoutSynthesisPropertyTests/anArbitrarilyAdvancingClockSynthesizesNoTimeout()/UnapprovedTimeoutSynthesisPropertyTests.swift:147:6	failed	0.180	5	failed	0.065	3.3	1		
+CharlesBoydelaTour-DefAIke	m9	DefAIkeDomainTests.AccessibilityMatrixGatePropertyTests/matrixGatesFailClosed()/AccessibilityMatrixGatePropertyTests.swift:105:6	failed	0.952	12	failed	0.520	4.2	1		
+CharlesBoydelaTour-DefAIke	m13	DefAIkeApplicationTests.CancellationPreventsEvidenceCommitsPropertyTests/cancellationPreventsEveryEvidenceCommit()/CancellationPreventsEvidenceCommitsPropertyTests.swift:162:6	failed	0.063	6						
+CharlesBoydelaTour-DefAIke	m13	DefAIkeApplicationTests.DisjointSingularTerminalOutcomePropertyTests/terminalOutcomesAreDisjointAndErrorsAreSingular()/DisjointSingularTerminalOutcomePropertyTests.swift:152:6	failed	0.069	7						
+CharlesBoydelaTour-DefAIke	m13	DefAIkeApplicationTests.FailureTerminalRetryIsolationPropertyTests/failureTerminalsAndRetrySessionsAreIsolated()/FailureTerminalRetryIsolationPropertyTests.swift:148:6	failed	0.103	13	failed	0.063	3.2	1		
+CharlesBoydelaTour-DefAIke	m13	DefAIkeApplicationTests.HardResourceLimitPropertyTests/theFirstWouldExceedMeasurementReturnsOnlyResourceLimit()/HardResourceLimitPropertyTests.swift:148:6	failed	0.065	11						
+CharlesBoydelaTour-DefAIke	m13	DefAIkeApplicationTests.SessionCleanupCompletenessPropertyTests/sessionCleanupIsCompleteIdempotentAndBounded()/SessionCleanupCompletenessPropertyTests.swift:129:6	failed	0.148	13	failed	0.133	3.1	1		
+CharlesBoydelaTour-DefAIke	m13	DefAIkeApplicationTests.UnapprovedTimeoutSynthesisPropertyTests/anArbitrarilyAdvancingClockSynthesizesNoTimeout()/UnapprovedTimeoutSynthesisPropertyTests.swift:147:6	failed	0.053	7						
+CharlesBoydelaTour-DefAIke	m13	DefAIkeDomainTests.DeviceAllowlistCoherencePropertyTests/deviceAllowlistingIsCoherent()/DeviceAllowlistCoherencePropertyTests.swift:99:6	failed	0.329	9	failed	0.188	3.4	1		
+CharlesBoydelaTour-DefAIke	m13	DefAIkeDomainTests.ImmutableSessionBindingPropertyTests/sessionsKeepTheirBoundSnapshot()/ImmutableSessionBindingPropertyTests.swift:101:6	failed	0.035	6						
+Tyler-Keith-Thompson-Grafluent	m3	CliquesTests.BronKerboschEventsTests/property()/BronKerboschEventsTests.swift:125:6	running	0.158						next-run	
+Tyler-Keith-Thompson-Grafluent	m3	CliquesTests.ChordalTests/againstBruteForce()/ChordalTests.swift:118:6	running	0.158		passed	0.616	10.9	0	next-run	
+Tyler-Keith-Thompson-Grafluent	m3	CliquesTests.CliquePropertyTests/directedThenUndirected()/CliquePropertyTests.swift:350:6	running	0.155						next-run	
+Tyler-Keith-Thompson-Grafluent	m3	CliquesTests.CliquePropertyTests/trianglesAgainstTriples()/CliquePropertyTests.swift:299:6	running	0.155						next-run	
+Tyler-Keith-Thompson-Grafluent	m3	CliquesTests.TreeDecompositionTests/againstNaive()/TreeDecompositionTests.swift:182:6	running	0.158		passed	0.041	8.5	0	next-run	
+Tyler-Keith-Thompson-Grafluent	m3	CliquesTests.TrussTests/againstPeeling()/TrussTests.swift:162:6	running	0.158		running	0.067	8.8	1	next-run	next-run
+Tyler-Keith-Thompson-Grafluent	m5	FlowsTests.EdmondsKarpEventsTests/property()/EdmondsKarpEventsTests.swift:134:6	running	0.287		passed	0.101	8.7	0	next-run	
+Tyler-Keith-Thompson-Grafluent	m5	FlowsTests.FlowsPropertyTests/gomoryHu()/FlowsPropertyTests.swift:529:6	running	0.210						next-run	
+Tyler-Keith-Thompson-Grafluent	m5	FlowsTests.FlowsPropertyTests/mediumGlobalCuts()/FlowsPropertyTests.swift:488:6	running	0.287		running	0.078	8.8	1	next-run	next-run
+Tyler-Keith-Thompson-Grafluent	m5	FlowsTests.FlowsPropertyTests/mediumNetworks()/FlowsPropertyTests.swift:289:6	running	0.287		passed	3.327	12.0	0	next-run	
+Tyler-Keith-Thompson-Grafluent	m5	FlowsTests.FlowsPropertyTests/minimumCostMaximumFlow()/FlowsPropertyTests.swift:667:6	running	0.186						next-run	
+Tyler-Keith-Thompson-Grafluent	m5	FlowsTests.FlowsPropertyTests/undirectedMaximumFlows()/FlowsPropertyTests.swift:144:6	running	0.287						next-run	
+Tyler-Keith-Thompson-Grafluent	m6	CommunityDetectionTests.LeadingEigenvectorTests/indivisible()/LeadingEigenvectorTests.swift:64:6	failed	0.038	5						
+Tyler-Keith-Thompson-Grafluent	m6	CommunityDetectionTests.SpectralClusteringPropertyTests/plantedCliques()/SpectralClusteringTests.swift:209:6	failed	0.026	5						
+Tyler-Keith-Thompson-Grafluent	m6	GraphDrawingTests.GraphDrawingLayoutPropertyTests/scalingPath()/GraphDrawingLayoutPropertyTests.swift:137:6	failed	0.027	23						
+Tyler-Keith-Thompson-Grafluent	m6	GraphDrawingTests.GraphDrawingLayoutPropertyTests/spectral()/GraphDrawingLayoutPropertyTests.swift:70:6	failed	0.296	69	failed	0.034	8.6	1		
+Tyler-Keith-Thompson-Grafluent	m6	SpectralGraphTheoryTests.EigenpairsPropertyTests/eigenpairsAgainstSpectra()/EigenpairsPropertyTests.swift:16:6	failed	0.072	11						
+Tyler-Keith-Thompson-Grafluent	m6	SpectralGraphTheoryTests.EigenpairsPropertyTests/lanczosAgainstDense()/EigenpairsPropertyTests.swift:107:6	failed	3.106	20	failed	0.323	8.6	1		
+Tyler-Keith-Thompson-Grafluent	m6	SpectralGraphTheoryTests.SpectralPropertyTests/eigenResidual()/SpectralPropertyTests.swift:144:6	failed	0.068	28						
+Tyler-Keith-Thompson-Grafluent	m6	SpectralGraphTheoryTests.SpectralPropertyTests/laplacianIsPositiveSemidefinite()/SpectralPropertyTests.swift:92:6	failed	0.047	20						
+Tyler-Keith-Thompson-Grafluent	m7	NamedGraphsTests.NamedGraphPropertyTests/turan()/NamedGraphPropertyTests.swift:468:6	failed	0.026	4	failed	0.045	8.8	1		
+Tyler-Keith-Thompson-GrafluentCollections	m1	BinarySearchTreesTests.TreapPropertyTests/matchesSet()/TreapPropertyTests.swift:11:6	failed	0.029	37	failed	0.003	6.4	1		
+Tyler-Keith-Thompson-GrafluentCollections	m1	BinarySearchTreesTests.TreapPropertyTests/partsStayUsable()/TreapPropertyTests.swift:90:6	failed	0.007	34	failed	0.005	4.3	1		
+Tyler-Keith-Thompson-GrafluentCollections	m2	BinarySearchTreesTests.AVLTreePropertyTests/dictionaryMatchesDictionary()/AVLTreePropertyTests.swift:93:6	running	0.180		passed	0.147	5.5	0	next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m2	BinarySearchTreesTests.AVLTreePropertyTests/matchesSet()/AVLTreePropertyTests.swift:11:6	running	0.083		running	0.073	6.6	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m2	BinarySearchTreesTests.AVLTreePropertyTests/removeAtMatchesArray()/AVLTreePropertyTests.swift:45:6	running	0.132						next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m2	BinarySearchTreesTests.RedBlackTreePropertyTests/matchesSet()/RedBlackTreePropertyTests.swift:10:6	running	0.240		running	0.073	6.6	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m2	BinarySearchTreesTests.SplayTreePropertyTests/matchesSet()/SplayTreePropertyTests.swift:11:6	running	0.240		running	0.073	6.6	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m2	BinarySearchTreesTests.SplayTreePropertyTests/splitMatchesPartition()/SplayTreePropertyTests.swift:72:6	running	0.168		passed	0.122	5.6	0	next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m3	TriesTests.AhoCorasickAutomatonTests/matchesNaiveScan()/AhoCorasickAutomatonTests.swift:184:6	running	0.079		passed	0.052	4.2	0	next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m3	TriesTests.RadixTreePropertyTests/dictionaryMatchesDictionary()/RadixTreePropertyTests.swift:38:6	running	0.079		running	0.068	5.4	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m3	TriesTests.RadixTreePropertyTests/matchesTrie()/RadixTreePropertyTests.swift:11:6	running	0.079						next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m3	TriesTests.TriePropertyTests/bytesMatchSet()/TriePropertyTests.swift:41:6	running	0.079		running	0.068	4.4	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m3	TriesTests.TriePropertyTests/dictionaryMatchesDictionary()/TriePropertyTests.swift:78:6	running	0.079		running	0.068	5.4	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m3	TriesTests.TriePropertyTests/matchesSet()/TriePropertyTests.swift:11:6	running	0.079						next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m4	BTreesTests.BTreePropertyTests/dictionaryMatchesDictionary()/BTreePropertyTests.swift:86:6	running	0.083		running	0.078	5.6	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m4	BTreesTests.BTreePropertyTests/matchesSet()/BTreePropertyTests.swift:12:6	running	0.083		running	0.463	5.4	1	next-run	next-run
+Tyler-Keith-Thompson-GrafluentCollections	m4	BTreesTests.BTreePropertyTests/partsStayUsable()/BTreePropertyTests.swift:108:6	running	0.083		passed	0.057	4.4	0	next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m4	BTreesTests.BTreePropertyTests/removeAtMatchesArray()/BTreePropertyTests.swift:41:6	running	0.083						next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m4	BTreesTests.BTreePropertyTests/setAlgebraMatchesSet()/BTreePropertyTests.swift:56:6	running	0.083						next-run	
+Tyler-Keith-Thompson-GrafluentCollections	m4	BTreesTests.BTreePropertyTests/splitMatchesPartition()/BTreePropertyTests.swift:71:6	running	0.083						next-run	
+Tyler-Keith-Thompson-HTTPErrors	m1	HTTPFieldValuesTests.AuthenticationPropertyTests/challengesRoundTrip()/AuthenticationPropertyTests.swift:28:6	running	0.081		passed	0.072	3.2	0	next-run	
+Tyler-Keith-Thompson-HTTPErrors	m1	HTTPFieldValuesTests.RetryAfterPropertyTests/anyDayNameParsesAsTheDate()/RetryAfterPropertyTests.swift:113:6	running	0.081		running	0.076	3.1	1	next-run	next-run
+Tyler-Keith-Thompson-HTTPErrors	m1	HTTPFieldValuesTests.RetryAfterPropertyTests/delaySecondsMatchesReference()/RetryAfterPropertyTests.swift:37:6	running	0.081		passed	0.008	3.3	0	next-run	
+Tyler-Keith-Thompson-HTTPErrors	m1	HTTPFieldValuesTests.RetryAfterPropertyTests/delaySecondsRoundTrip()/RetryAfterPropertyTests.swift:20:6	running	0.081						next-run	
+Tyler-Keith-Thompson-HTTPErrors	m1	HTTPFieldValuesTests.RetryAfterPropertyTests/httpDateDelay()/RetryAfterPropertyTests.swift:155:6	running	0.080						next-run	
+Tyler-Keith-Thompson-HTTPErrors	m1	HTTPFieldValuesTests.RetryAfterPropertyTests/httpDateRoundTrip()/RetryAfterPropertyTests.swift:54:6	running	0.081						next-run	
+Tyler-Keith-Thompson-HTTPErrors	m2	HTTPFieldValuesTests.AuthenticationPropertyTests/anySpelling()/AuthenticationPropertyTests.swift:46:6	failed	0.002	-	failed	0.002	3.2	1		
+Tyler-Keith-Thompson-HTTPErrors	m2	HTTPFieldValuesTests.AuthenticationPropertyTests/challengesRoundTrip()/AuthenticationPropertyTests.swift:28:6	failed	0.002	-	failed	0.002	3.2	1		
+Tyler-Keith-Thompson-HTTPErrors	m4	HTTPFieldValuesTests.UpgradePropertyTests/roundTrip()/UpgradePropertyTests.swift:25:6	failed	0.016	-	failed	0.001	3.2	1		
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.AllowPropertyTests/matchesReference()/AllowPropertyTests.swift:43:6	failed	0.013	-	failed	0.002	3.1	1		
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.AllowPropertyTests/roundTrip()/AllowPropertyTests.swift:25:6	failed	0.013	-	failed	0.001	3.2	1		
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.AuthenticationObsTextPropertyTests/realmRoundTrip()/AuthenticationObsTextPropertyTests.swift:19:6	failed	0.003	-						
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.AuthenticationPropertyTests/anySpelling()/AuthenticationPropertyTests.swift:46:6	failed	0.003	-	failed	0.001	4.2	1		
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.AuthenticationPropertyTests/challengesRoundTrip()/AuthenticationPropertyTests.swift:28:6	failed	0.003	-						
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.ContentRangePropertyTests/roundTrip()/ContentRangePropertyTests.swift:22:6	failed	0.013	-	failed	0.001	3.2	1		
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.QuotedStringPropertyTests/authenticationParameterMatchesGrammar()/QuotedStringPropertyTests.swift:30:6	failed	0.001	-						
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.UpgradePropertyTests/matchesReference()/UpgradePropertyTests.swift:45:6	failed	0.010	-	failed	0.002	3.1	1		
+Tyler-Keith-Thompson-HTTPErrors	m5	HTTPFieldValuesTests.UpgradePropertyTests/roundTrip()/UpgradePropertyTests.swift:25:6	failed	0.010	-	failed	0.001	3.2	1		
+Tyler-Keith-Thompson-RESTService	m2	RESTServiceTests.AcceptCharsetPropertyTests/roundTrip()/AcceptCharsetPropertyTests.swift:22:6	failed	0.006	-	failed	0.010	8.7	1		
+Tyler-Keith-Thompson-RESTService	m3	RESTServiceContentTests.DecodePropertyTests/decodesAsReference()/DecodePropertyTests.swift:47:6	failed	0.004	-	failed	0.035	8.6	1		
+Tyler-Keith-Thompson-RESTService	m5	RESTServiceTests.RateLimitPropertyTests/rateLimitAnySpelling()/RateLimitPropertyTests.swift:93:6	failed	0.004	-	failed	0.002	8.7	1		
+Tyler-Keith-Thompson-RESTService	m5	RESTServiceTests.RateLimitPropertyTests/rateLimitPolicyRoundTrip()/RateLimitPropertyTests.swift:58:6	failed	0.003	-	failed	0.003	8.7	1		
+Tyler-Keith-Thompson-RESTService	m5	RESTServiceTests.RateLimitPropertyTests/rateLimitRoundTrip()/RateLimitPropertyTests.swift:25:6	failed	0.001	-	failed	0.003	8.5	1		
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AcceptCharsetPropertyTests/anySpelling()/AcceptCharsetPropertyTests.swift:43:6	failed	0.000	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AcceptEncodingPropertyTests/anySpelling()/AcceptEncodingPropertyTests.swift:61:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AcceptLanguagePropertyTests/anySpelling()/AcceptLanguagePropertyTests.swift:52:6	failed	0.000	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AcceptPatchPropertyTests/anySpelling()/AcceptPatchPropertyTests.swift:60:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AcceptPropertyTests/anySpelling()/AcceptPropertyTests.swift:57:6	failed	0.000	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AcceptRangesPropertyTests/anySpelling()/AcceptRangesPropertyTests.swift:39:6	failed	0.000	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AgePropertyTests/firstMemberMatchesReference()/AgePropertyTests.swift:35:6	failed	0.008	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AuthenticationPropertyTests/anyParameterSpelling()/AuthenticationPropertyTests.swift:69:6	failed	0.000	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.AuthenticationPropertyTests/credentialsRoundTrip()/AuthenticationPropertyTests.swift:33:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.CacheControlPropertyTests/anySpelling()/CacheControlPropertyTests.swift:60:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.CacheControlPropertyTests/emptyElementsMatchSplitting()/CacheControlPropertyTests.swift:90:6	failed	0.000	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.ContentEncodingPropertyTests/anySpelling()/ContentEncodingPropertyTests.swift:40:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.ContentLanguagePropertyTests/roundTrip()/ContentLanguagePropertyTests.swift:71:6	failed	0.001	-	failed	0.001	8.5	1		
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.EntityTagPropertyTests/listRoundTrip()/EntityTagPropertyTests.swift:44:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.HTTPResponseBodyLengthPropertyTests/repeatedValueAnnouncesItself()/HTTPResponse+BodyLengthPropertyTests.swift:18:6	failed	0.003	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.PagesPropertyTests/chainGivesEveryPage()/PagesPropertyTests.swift:27:6	failed	0.384	-	failed	0.016	8.6	1		
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.ProblemDetailsPropertyTests/mediaTypeDecides()/ProblemDetailsPropertyTests.swift:90:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.QuotedStringPropertyTests/cacheControlArgumentMatchesGrammar()/QuotedStringPropertyTests.swift:62:6	failed	0.080	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.QuotedStringPropertyTests/mediaTypeParameterMatchesGrammar()/QuotedStringPropertyTests.swift:29:6	failed	0.096	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.RESTServiceOptionsTests/contentRulesProperty()/RESTServiceOptionsTests.swift:186:6	failed	1.083	-	failed	0.025	8.8	1		
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.RangesSpecifierPropertyTests/anySpelling()/RangesSpecifierPropertyTests.swift:55:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.UserAgentPropertyTests/anySpelling()/UserAgentPropertyTests.swift:64:6	failed	0.001	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.WebLinkHintsPropertyTests/typeMatchesGrammar()/WebLinkHintsPropertyTests.swift:30:6	failed	0.049	-						
+Tyler-Keith-Thompson-RESTService	m6	RESTServiceTests.WebLinksPropertyTests/parsesToModel()/WebLinksPropertyTests.swift:34:6	failed	0.001	-						
+iamngoni-porthole	m1	PortholeKitTests.InstalledAppsTests/prop_a_bigger_limit_only_adds_apps()/WindowFilterTests.swift:159:6	running	0.025		passed	0.027	2.1	0	run-wall 2.1	
+iamngoni-porthole	m1	PortholeKitTests.PairingTests/prop_confirmation_from_another_pairing_is_rejected()/PairingTests.swift:110:6	running	0.014		passed	0.046	2.2	0	run-wall 2.1	
+iamngoni-porthole	m1	PortholeKitTests.PairingTests/prop_reveal_that_does_not_match_the_commitment_is_rejected()/PairingTests.swift:74:6	running	0.061		passed	0.040	2.2	0	run-wall 2.1	
+iamngoni-porthole	m1	PortholeKitTests.SecureChannelTests/prop_any_flipped_bit_is_rejected()/SecureChannelTests.swift:42:6	running	0.002						run-wall 2.1	
+iamngoni-porthole	m1	PortholeKitTests.SecureChannelTests/prop_handshake_with_the_wrong_secret_fails_both_ways()/SecureChannelTests.swift:77:6	running	0.000						run-wall 2.1	
+iamngoni-porthole	m1	PortholeKitTests.SecureChannelTests/prop_replayed_or_skipped_frames_are_rejected()/SecureChannelTests.swift:52:6	running	0.000						run-wall 2.1	
+iamngoni-porthole	m2	PortholeKitTests.WindowFilterTests/prop_every_result_is_a_real_candidate_window()/WindowFilterTests.swift:16:6	failed	0.012	20	failed	0.010	2.2	1		
+iamngoni-porthole	m2	PortholeKitTests.WindowFilterTests/prop_filtering_the_kept_windows_again_keeps_them_all()/WindowFilterTests.swift:58:6	failed	0.008	7	failed	0.026	2.2	1		
+iamngoni-porthole	m2	PortholeKitTests.WindowFilterTests/prop_results_have_unique_ids()/WindowFilterTests.swift:27:6	failed	0.195	89	failed	0.085	2.3	1		
+iamngoni-porthole	m4	PortholeKitTests.DisplayNameTests/prop_cleaned_names_are_short_visible_and_never_empty()/InputLogicTests.swift:234:6	failed	0.009	55	failed	0.003	2.2	1		
+iamngoni-porthole	m6	PortholeKitTests.ShortcutPolicyTests/prop_without_command_or_control_every_key_is_allowed()/InputLogicTests.swift:259:6	failed	0.004	1	failed	0.002	2.1	1		
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.PipelineFreshStatePropertyTests/everyStagePlansFromAFreshScanAndReportsLocksFromARescanAfterSettling()/PipelineFreshStatePropertyTests.swift:23:6	failed	1.253	16						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.PipelineIdentityGuardPropertyTests/banishNeverKillsAProcessWhoseIdentityChangedSinceDiscovery()/PipelineIdentityGuardPropertyTests.swift:143:6	failed	1.416	2	failed	0.004	2.2	1		
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.PipelineIdentityGuardPropertyTests/gracefulRequestOnlyReachesProcessesWhoseIdentityStillMatches()/PipelineIdentityGuardPropertyTests.swift:114:6	failed	1.415	5	failed	0.003	2.2	1		
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyDenyListPropertyTests/currentUserNonProtectedProcessWithStageOrderingSatisfiedIsAllowed()/SafetyPolicyDenyListPropertyTests.swift:77:6	failed	1.400	3						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyDenyListPropertyTests/otherUsersProcessesWithoutAuthorizationAreDenied()/SafetyPolicyDenyListPropertyTests.swift:58:6	failed	1.400	4						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyDenyListPropertyTests/protectedPidsAreDeniedForEveryKindOwnerAndAuthorization()/SafetyPolicyDenyListPropertyTests.swift:14:6	failed	1.400	18						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyDenyListPropertyTests/protectedProcessNamesAreDeniedForEveryKindOwnerAndAuthorization()/SafetyPolicyDenyListPropertyTests.swift:37:6	failed	1.400	4						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyEscalationOrderPropertyTests/confirmedSystemDaemonMaySigkillWithoutPriorAttempt()/SafetyPolicyEscalationOrderPropertyTests.swift:79:6	failed	1.400	2	failed	0.001	2.2	1		
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyEscalationOrderPropertyTests/daemonConfirmationForAnotherIdentityDoesNotApproveSigkill()/SafetyPolicyEscalationOrderPropertyTests.swift:97:6	failed	1.400	2						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyEscalationOrderPropertyTests/gentlerKindsNeverRequireAPriorAttempt()/SafetyPolicyEscalationOrderPropertyTests.swift:115:6	failed	1.400	3						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyEscalationOrderPropertyTests/gracefulAttemptOnAnotherIdentityDoesNotApproveSigkill()/SafetyPolicyEscalationOrderPropertyTests.swift:56:6	failed	1.400	3						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyEscalationOrderPropertyTests/sigkillAfterGracefulAttemptOnSameIdentityIsAllowed()/SafetyPolicyEscalationOrderPropertyTests.swift:37:6	failed	1.400	3						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.SafetyPolicyEscalationOrderPropertyTests/sigkillWithoutGracefulAttemptOrDaemonConfirmationIsDenied()/SafetyPolicyEscalationOrderPropertyTests.swift:15:6	failed	1.400	3						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.StagePlanConstructionPropertyTests/deniedLocksAreSkippedAndNeverPlannedInAnyStage()/StagePlanConstructionPropertyTests.swift:50:6	failed	1.400	52						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.StagePlanConstructionPropertyTests/egressPlansExactlyOneResetPerAllowedIdleShellCwdLock()/StagePlanConstructionPropertyTests.swift:12:6	failed	1.400	29						
+iolaire-PhantomTrace	m4	PhantomTracePropertyTests.StagePlanConstructionPropertyTests/gracefulPlansQuitForGUIAndSigtermForOtherAllowedDistinctPids()/StagePlanConstructionPropertyTests.swift:35:6	failed	1.400	25						
+iolaire-PhantomTrace	m6	PhantomTracePropertyTests.ProtectedVolumeRefusalPropertyTests/protectedPathsAreRefusedWhateverTheMountTableHolds()/ProtectedVolumeRefusalPropertyTests.swift:13:6	failed	0.904	3						
+iolaire-PhantomTrace	m6	PhantomTracePropertyTests.ProtectedVolumeRefusalPropertyTests/refusalNeverReturnsAMountForProtectedPaths()/ProtectedVolumeRefusalPropertyTests.swift:49:6	failed	0.905	-	failed	0.008	2.2	1		
+iolaire-PhantomTrace	m6	PhantomTracePropertyTests.ProtectedVolumeRefusalPropertyTests/userPathCanonicalizingIntoProtectedLocationIsRefused()/ProtectedVolumeRefusalPropertyTests.swift:24:6	failed	0.905	3	failed	0.002	2.3	1		
+iolaire-PhantomTrace	m6	PhantomTracePropertyTests.VolumeListerPropertyTests/volumeListExcludesProtectedHiddenAndSystemMounts()/VolumeListerPropertyTests.swift:11:6	failed	0.905	27	failed	0.012	2.2	1		
+iolaire-PhantomTrace	m6	PhantomTracePropertyTests.VolumeListerPropertyTests/volumeListIncludesEveryVisibleMount()/VolumeListerPropertyTests.swift:30:6	failed	0.905	28						
+iolaire-PhantomTrace	m8	PhantomTracePropertyTests.LockClassifierPropertyTests/pathsUnderTheMountGiveExactlyOneRecordAndPathsOutsideGiveNil()/LockClassifierPropertyTests.swift:43:6	failed	1.034	9	failed	0.006	2.2	1		
+iolaire-PhantomTrace	m8	PhantomTracePropertyTests.LockClassifierSymlinkPropertyTests/pathUnderSymlinkResolvingOutsideTheVolumeIsNotReported()/LockClassifierSymlinkPropertyTests.swift:13:6	failed	1.034	5	failed	0.005	2.3	1		
+iolaire-PhantomTrace	m15	PhantomTracePropertyTests.LsofParserRoundTripPropertyTests/printerOutputKeepsSpacesNewlinesAndNonUTF8PathBytes()/LsofParserRoundTripPropertyTests.swift:39:6	failed	1.468		failed	0.002	2.3	1		
+iolaire-PhantomTrace	m15	PhantomTracePropertyTests.LsofParserTruncationPropertyTests/fullPrintedInputHasNoWarningsAndCompletePrefixHasNone()/LsofParserTruncationPropertyTests.swift:28:6	failed	0.382	15	failed	0.009	2.3	1		
+reuven-teleprompter	m7	TeleprompterCoreTests.NotesStoreTests/scratchRoundTripsAnyUnicode()/NotesStoreTests.swift:210:6	failed	0.255	8	failed	0.013	2.2	1		
+reuven-teleprompter	m12	TeleprompterCoreTests.NotesStoreTests/scratchRoundTripsAnyUnicode()/NotesStoreTests.swift:210:6	running	0.002						run-wall 2.2	
+reuven-teleprompter	m12	TeleprompterCoreTests.codableRoundTrip()/SettingsPropertyTests.swift:40:2	running	0.006		passed	0.032	3.2	0	run-wall 2.2	
+reuven-teleprompter	m12	TeleprompterCoreTests.fitIsWithinBounds()/TextFitterTests.swift:83:2	running	0.006		running	0.000	2.2	1	run-wall 2.2	run-wall
+reuven-teleprompter	m12	TeleprompterCoreTests.fitMeansItFits()/TextFitterTests.swift:92:2	running	0.006		running	0.000	2.3	1	run-wall 2.2	run-wall
+reuven-teleprompter	m12	TeleprompterCoreTests.overflowOnlyAtFloor()/TextFitterTests.swift:101:2	running	0.002						run-wall 2.2	
+reuven-teleprompter	m12	TeleprompterCoreTests.recentsInvariant()/SettingsPropertyTests.swift:52:2	running	0.006						run-wall 2.2	
+reuven-teleprompter	m15	TeleprompterCoreTests.NotesStoreTests/scratchRoundTripsAnyUnicode()/NotesStoreTests.swift:210:6	failed	0.499	22	failed	0.007	2.1	1		
+swiftde-SwiftDEBot	m4	SwiftDEBotTests.DurationParsingTests/readsCommaAndPointAlike()/RemindMeTests.swift:53:4	failed	0.003	2	failed	0.002	4.4	1		
+swiftde-SwiftDEBot	m4	SwiftDEBotTests.DurationParsingTests/readsWholeNumbersWithEveryUnit()/RemindMeTests.swift:42:4	failed	0.004	2	failed	0.002	4.3	1		
+swiftde-SwiftDEBot	m8	SwiftDEBotTests.ReminderStoreTests/numbersFollowTheModelOverArbitraryOperations()/RemindMeTests.swift:466:4	failed	0.450	36	failed	0.228	4.5	1		
+swiftde-SwiftDEBot	m10	SwiftDEBotTests.DurationParsingTests/readsCommaAndPointAlike()/RemindMeTests.swift:53:4	failed	0.004	2	failed	0.002	4.4	1		
+swiftde-SwiftDEBot	m12	SwiftDEBotTests.ReminderRecipientsTests/holdsForArbitraryReactors()/RemindMeTests.swift:275:4	failed	0.005	9	failed	0.003	4.4	1		
+thethiago27-remix-llm	m2	RemixMotorTests.ContratoTests/propriedadeAnaliseERegras()/ContratoTests.swift:359:6	failed	0.047	1	failed	0.037	2.3	1		
+thethiago27-remix-llm	m2	RemixMotorTests.ContratoTests/propriedadePlanosMutados()/ContratoTests.swift:339:6	failed	0.258	-	failed	0.116	2.1	1		
+thethiago27-remix-llm	m4	RemixCoreTests.FormatoDoPlanoTests/brequeComPausa()/FormatoDoPlanoTests.swift:175:6	failed	0.012	1	failed	0.011	2.3	1		
+thethiago27-remix-llm	m5	RemixCoreTests.AudioNaoDecideTests/propriedade36()/AudioNaoDecideTests.swift:93:6	running	1.152		passed	51.802	54.4	0	run-wall 11.3	
+thethiago27-remix-llm	m5	RemixCoreTests.LintTests/propriedade30()/LintTests.swift:159:6	running	0.537		passed	0.846	3.4	0	run-wall 11.3	
+thethiago27-remix-llm	m5	RemixCoreTests.LoopClaudeCodeTests/propriedade()/LoopClaudeCodeTests.swift:82:6	running	0.190						run-wall 11.3	
+thethiago27-remix-llm	m5	RemixCoreTests.LoopGeminiTests/propriedadeLoopDoGemini()/LoopGeminiTests.swift:478:6	running	0.000						run-wall 11.3	
+thethiago27-remix-llm	m5	RemixCoreTests.LoopV2Tests/propriedade32()/LoopV2Tests.swift:83:6	running	1.207		passed	35.591	37.5	0	run-wall 11.3	
+thethiago27-remix-llm	m5	RemixCoreTests.PartituraTests/propriedadeDaDerivacao()/PartituraTests.swift:243:6	running	0.509						run-wall 11.3	
+thethiago27-remix-llm	m5	RemixCoreTests.ValidacaoTests/totalidade()/ValidacaoTests.swift:119:6	running	0.023						run-wall 11.3	
+thethiago27-remix-llm	m11	RemixMotorTests.ContratoTests/propriedadePlanosMutados()/ContratoTests.swift:339:6	failed	0.206	3	failed	0.116	2.4	1		

@@ -157,6 +157,29 @@ that. Shrink durations come from the kept workspaces' event streams (runs 2 and 
   illustrative for this synthetic package (a deliberately slowed shrink against a 15 s build), not
   NFR-15 or SM-8 evidence.
 
+### At 04a656e (after E101, E110, E111)
+
+The same package rerun three times, serially, with the release build of `04a656e` and the default
+120 s watchdog (`./revid-run.sh at04a656e-run<N> --keep-workspaces`, 2026-12-10 17:37–18:02 local, load
+1.8–3.2; captures `revid-at04a656e-run{1,2,3}.txt`). R01's "tests" is its in-process full run, where
+both properties shrink side by side; a stopped test reruns alone (EX-9).
+
+| Run | Items row: R01 cell, primary | Carts row | R01 in-process run (s) | R01 alone reruns (n, s) | R01 repeats (n, s) | Wall (s) |
+|---|---|---|---|---|---|---|
+| at04a656e-run1 | FAIL, N1 | FAIL, N1 | 97.8 | 0 | 4, 289.3 | 478 |
+| at04a656e-run2 | FAIL, N1 | FAIL, N1 | 125.1 | 0 | 4, 236.3 | 452 |
+| at04a656e-run3 | TIMEOUT, N1i (note) | FAIL, N1 | 142.2 | 1, 125.0 | 4, 213.3 | 571 |
+
+- **run3 reads TIMEOUT at the default watchdog:** the in-process run was stopped, the items test reran
+  alone, and its shrink passed 120 s with no event (the rerun took 125.0 s), so the cell is TIMEOUT
+  and the new test's primary N1i "Fails on old code for an incidental reason", SW-20's false reading,
+  which the 30354c6 runs showed only at a 60 s watchdog.
+- **No run read UNATTRIBUTED** (run1 at 30354c6 did, through E17's discarded alone outcome); none of
+  these three had an alone rerun that finished, the case that led there. run2's in-process run lasted 125.1 s and still
+  read FAIL: the watchdog fires after 120 s without activity, and the carts test's events and the
+  live stream (E110) counted.
+- EX-5's four repeats re-shrink every time: 213.3–289.3 s per run, more than the in-process run.
+
 ## Turning shrinking off
 
 `--disable-default-traits` applies to the root package only: tried once as `swift build

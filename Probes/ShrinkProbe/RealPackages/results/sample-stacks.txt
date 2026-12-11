@@ -1,0 +1,123 @@
+# pbt-sample-vm.sh: the heaviest stack of each sampled silent run, from the test function down to the
+# first frames in the code under test (macOS sample, 5 s; addresses dropped, whitespace squeezed).
+# PropertyCheck.swift:148-149 is the trial loop (for _ in 0..<actualCount), 177-178 the shrink loop
+# (swift-property-based 2.0.1 and 2.1.0 alike).
+
+## m5.mediumGlobalCuts.1.sample.5467.txt
+3430 FlowsPropertyTests.mediumGlobalCuts() (in FlowsTests) + 1 FlowsPropertyTests.swift:490
+3430 propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:47
+3430 propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:148
+3430 countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:46
+3430 <deduplicated_symbol> (in Testing) + 1
+3430 IssueHandlingTrait.provideScope(performing:) (in Testing) + 1
+3430 specialized static Configuration.withCurrent<A>(_:perform:) (in Testing) + 1
+3430 TaskLocal.withValue<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3430 TaskLocal.withValueImpl<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3430 <deduplicated_symbol> (in Testing) + 1
+3430 <deduplicated_symbol> (in Testing) + 1
+3430 partial apply for closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 /<compiler-generated>:0
+3430 closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:47
+3430 run(_:in:) (in FlowsTests) + 1 IssueCounting.swift:85
+3430 partial apply for closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3430 closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:149
+3430 partial apply for closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3430 closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:51
+3430 closure #1 in FlowsPropertyTests.mediumGlobalCuts() (in FlowsTests) + 7228 FlowsPropertyTests.swift:513
+3430 Graph.minimumCut<A>(capacity:) (in FlowsTests) + 1152 GlobalMinimumCut.swift:488
+3430 _globalMinimumCut<A>(_:_:) (in FlowsTests) + 2204 GlobalMinimumCut.swift:33
+3430 _runWide<A>(_:_:_:) (in FlowsTests) + 376 WideCapacities.swift:21
+3430 _runFixedWidth<A, B>(_:_:_:_:) (in FlowsTests) + 3164 WideCapacities.swift:52
+3430 protocol witness for _WideCapacityAlgorithm.run<A>(_:_:) in conformance _NagamochiIbarakiSides<A> (in FlowsTests) + 88 /<compiler-generated>:0
+3430 _NagamochiIbarakiSides.run<A>(_:_:) (in FlowsTests) + 264 GlobalMinimumCut.swift:47
+697 _nagamochiIbaraki<A>(_:_:) (in FlowsTests) + 12244 GlobalMinimumCut.swift:224
+166 _MaximumAdjacencyHeap.raise(_:by:) (in FlowsTests) + 340 GlobalMinimumCut.swift:397
+124 _MaximumAdjacencyHeap.push(_:_:) (in FlowsTests) + 152 GlobalMinimumCut.swift:386
+
+## m5.mediumGlobalCuts.5.sample.5997.txt
+3398 FlowsPropertyTests.mediumGlobalCuts() (in FlowsTests) + 1 FlowsPropertyTests.swift:490
+3398 propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:47
+3398 propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:148
+3398 countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:46
+3398 <deduplicated_symbol> (in Testing) + 1
+3398 IssueHandlingTrait.provideScope(performing:) (in Testing) + 1
+3398 specialized static Configuration.withCurrent<A>(_:perform:) (in Testing) + 1
+3398 TaskLocal.withValue<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3398 TaskLocal.withValueImpl<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3398 <deduplicated_symbol> (in Testing) + 1
+3398 <deduplicated_symbol> (in Testing) + 1
+3398 partial apply for closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 /<compiler-generated>:0
+3398 closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:47
+3398 run(_:in:) (in FlowsTests) + 1 IssueCounting.swift:85
+3398 partial apply for closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3398 closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:149
+3398 partial apply for closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3398 closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:51
+3398 closure #1 in FlowsPropertyTests.mediumGlobalCuts() (in FlowsTests) + 7228 FlowsPropertyTests.swift:513
+3398 Graph.minimumCut<A>(capacity:) (in FlowsTests) + 1152 GlobalMinimumCut.swift:488
+3398 _globalMinimumCut<A>(_:_:) (in FlowsTests) + 2204 GlobalMinimumCut.swift:33
+3398 _runWide<A>(_:_:_:) (in FlowsTests) + 376 WideCapacities.swift:21
+3398 _runFixedWidth<A, B>(_:_:_:_:) (in FlowsTests) + 3164 WideCapacities.swift:52
+3398 protocol witness for _WideCapacityAlgorithm.run<A>(_:_:) in conformance _NagamochiIbarakiSides<A> (in FlowsTests) + 88 /<compiler-generated>:0
+3398 _NagamochiIbarakiSides.run<A>(_:_:) (in FlowsTests) + 264 GlobalMinimumCut.swift:47
+528 _nagamochiIbaraki<A>(_:_:) (in FlowsTests) + 11968 GlobalMinimumCut.swift:220
+175 _MaximumAdjacencyHeap.pop() (in FlowsTests) + 1420 GlobalMinimumCut.swift:458
+127 swift_getTupleTypeMetadata2 (in libswiftCore.dylib) + 48
+
+
+## m5.globalCuts.5.sample.4932.txt
+3396 FlowsPropertyTests.globalCuts() (in FlowsTests) + 1 FlowsPropertyTests.swift:405
+3396 propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:47
+3396 propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:148
+3396 countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:46
+3396 <deduplicated_symbol> (in Testing) + 1
+3396 IssueHandlingTrait.provideScope(performing:) (in Testing) + 1
+3396 specialized static Configuration.withCurrent<A>(_:perform:) (in Testing) + 1
+3396 TaskLocal.withValue<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3396 TaskLocal.withValueImpl<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3396 <deduplicated_symbol> (in Testing) + 1
+3396 <deduplicated_symbol> (in Testing) + 1
+3396 partial apply for closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 /<compiler-generated>:0
+3396 closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:47
+3396 run(_:in:) (in FlowsTests) + 1 IssueCounting.swift:85
+3396 partial apply for closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3396 closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:149
+3396 partial apply for closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3396 closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:51
+3396 closure #1 in FlowsPropertyTests.globalCuts() (in FlowsTests) + 28348 FlowsPropertyTests.swift:467
+3396 Graph.minimumCut<A>(capacity:) (in FlowsTests) + 1152 GlobalMinimumCut.swift:488
+3396 _globalMinimumCut<A>(_:_:) (in FlowsTests) + 2204 GlobalMinimumCut.swift:33
+3396 _runWide<A>(_:_:_:) (in FlowsTests) + 528 WideCapacities.swift:24
+3396 protocol witness for _WideCapacityAlgorithm.run<A>(_:_:) in conformance _NagamochiIbarakiSides<A> (in FlowsTests) + 88 /<compiler-generated>:0
+3396 _NagamochiIbarakiSides.run<A>(_:_:) (in FlowsTests) + 264 GlobalMinimumCut.swift:47
+490 _nagamochiIbaraki<A>(_:_:) (in FlowsTests) + 11968 GlobalMinimumCut.swift:220
+156 _MaximumAdjacencyHeap.pop() (in FlowsTests) + 1420 GlobalMinimumCut.swift:458
+113 swift_getTupleTypeMetadata2 (in libswiftCore.dylib) + 48
+
+## m5.globalCuts.8.sample.5337.txt
+3422 FlowsPropertyTests.globalCuts() (in FlowsTests) + 1 FlowsPropertyTests.swift:405
+3422 propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:47
+3422 propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:148
+3422 countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:46
+3422 <deduplicated_symbol> (in Testing) + 1
+3422 IssueHandlingTrait.provideScope(performing:) (in Testing) + 1
+3422 specialized static Configuration.withCurrent<A>(_:perform:) (in Testing) + 1
+3422 TaskLocal.withValue<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3422 TaskLocal.withValueImpl<A>(_:operation:isolation:file:line:) (in libswift_Concurrency.dylib) + 1
+3422 <deduplicated_symbol> (in Testing) + 1
+3422 <deduplicated_symbol> (in Testing) + 1
+3422 partial apply for closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 /<compiler-generated>:0
+3422 closure #2 in countIssues(isolation:suppress:sourceLocation:perform:) (in FlowsTests) + 1 IssueCounting.swift:47
+3422 run(_:in:) (in FlowsTests) + 1 IssueCounting.swift:85
+3422 partial apply for closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3422 closure #1 in propertyCheck<A, B, C>(count:input:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck.swift:149
+3422 partial apply for closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 /<compiler-generated>:0
+3422 closure #1 in propertyCheck<A, B, C, D, E, F, G, H, I>(count:input:_:_:perform:isolation:sourceLocation:) (in FlowsTests) + 1 PropertyCheck+Pack.swift:51
+3422 closure #1 in FlowsPropertyTests.globalCuts() (in FlowsTests) + 28348 FlowsPropertyTests.swift:467
+3422 Graph.minimumCut<A>(capacity:) (in FlowsTests) + 1152 GlobalMinimumCut.swift:488
+3422 _globalMinimumCut<A>(_:_:) (in FlowsTests) + 2204 GlobalMinimumCut.swift:33
+3422 _runWide<A>(_:_:_:) (in FlowsTests) + 528 WideCapacities.swift:24
+3422 protocol witness for _WideCapacityAlgorithm.run<A>(_:_:) in conformance _NagamochiIbarakiSides<A> (in FlowsTests) + 88 /<compiler-generated>:0
+3422 _NagamochiIbarakiSides.run<A>(_:_:) (in FlowsTests) + 264 GlobalMinimumCut.swift:47
+649 _nagamochiIbaraki<A>(_:_:) (in FlowsTests) + 12244 GlobalMinimumCut.swift:224
+205 _MaximumAdjacencyHeap.raise(_:by:) (in FlowsTests) + 340 GlobalMinimumCut.swift:397
+155 _MaximumAdjacencyHeap.push(_:_:) (in FlowsTests) + 152 GlobalMinimumCut.swift:386

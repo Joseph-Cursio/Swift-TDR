@@ -1,0 +1,6 @@
+list pbt-repeat-cuts-vm.tsv runs 8 wait 60
+guest 27.0 26A428
+swift swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+cpus 6 memory_bytes 10737418240
+started 2026-12-11T12:12:41Z
+finished 2026-12-11T12:31:31Z

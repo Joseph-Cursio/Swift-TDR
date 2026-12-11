@@ -1,0 +1,100 @@
+# slug	mutant	rank	file	line	operator	result	build_s	test_s	red	stopped	stream
+CharlesBoydelaTour-DefAIke	m1	002aed871832	Sources/DefAIkeTestSupport/FakeResourceGovernor.swift	79	eq	survived	5.5	79.0	0	0	channel
+CharlesBoydelaTour-DefAIke	m2	003ac173e41e	Sources/DefAIkePresentation/Localization/StringCatalogFormat.swift	129	lt	survived	6.5	83.7	0	0	channel
+CharlesBoydelaTour-DefAIke	m3	004b158ee4bb	Sources/DefAIkeProvenanceAPI/ProvenanceInspectionRequest.swift	69	eq	red	6.6	81.2	1	0	channel
+CharlesBoydelaTour-DefAIke	m4	00665af4742f	Sources/DefAIkeReleaseValidation/InitialModelBundleBuilder.swift	511	eq	survived	6.5	83.5	0	0	channel
+CharlesBoydelaTour-DefAIke	m5	00a454dc193d	Sources/DefAIkePresentation/Localization/StringCatalogFormat.swift	142	true	survived	6.4	81.5	0	0	channel
+CharlesBoydelaTour-DefAIke	m6	00fdee1ce1bf	Sources/DefAIkeApplication/SessionCancellation.swift	137	eq	red	5.4	81.7	2	0	channel
+CharlesBoydelaTour-DefAIke	m7	013cf5aa1cc1	Sources/DefAIkeReleaseValidation/ReleaseRecordAssembly.swift	913	eq	survived	5.6	81.1	0	0	channel
+CharlesBoydelaTour-DefAIke	m8	018f4526329a	Sources/DefAIkeDomain/Ports/EncodedAsset.swift	29	le	survived	10.7	84.7	0	0	channel
+CharlesBoydelaTour-DefAIke	m9	019563c9f712	Sources/DefAIkeDomain/ReleaseArtifacts/AccessibilityAndLocalizationResults.swift	358	and	red	9.8	81.0	1	0	channel
+CharlesBoydelaTour-DefAIke	m10	0205e0328312	Sources/DefAIkeApplication/SessionTerminalCleanup.swift	53	ne	survived	9.5	80.8	0	0	channel
+CharlesBoydelaTour-DefAIke	m11	020a38d8c7c1	Sources/DefAIkeReleaseValidation/ResourceValidation.swift	757	false	survived	6.5	80.4	0	0	channel
+CharlesBoydelaTour-DefAIke	m12	0236f988ebf8	Sources/DefAIkeModelBundle/ModelBundleIntegrityVerifier.swift	488	gt	survived	6.5	78.9	0	0	channel
+CharlesBoydelaTour-DefAIke	m13	026333baa4e9	Sources/DefAIkeDomain/ReleaseArtifacts/StartupPreflight.swift	516	eq	red	10.8	80.0	8	0	channel
+Tyler-Keith-Thompson-Grafluent	m1	0005b7b6d376	Sources/GraphDrawing/MultipartiteLayout.swift	41	minus1	survived	10.7	162.3	0	0	channel
+Tyler-Keith-Thompson-Grafluent	m2	0005ce42c7c6	Sources/Traversal/EdgeSearchRows.swift	97	and	survived	40.0	183.5	0	0	channel
+Tyler-Keith-Thompson-Grafluent	m3	0008cfe4dbc2	Sources/Cliques/Trusses.swift	175	subeq	red	33.6	161.9	6	0	channel
+Tyler-Keith-Thompson-Grafluent	m4	00095a6cbd93	Sources/Tours/Eulerian.swift	158	ne	survived	17.3	159.7	0	0	channel
+Tyler-Keith-Thompson-Grafluent	m5	0016216b0066	Sources/Flows/GlobalMinimumCut.swift	222	ge	red	18.4	157.4	6	0	channel
+Tyler-Keith-Thompson-Grafluent	m6	0019fc178876	Sources/SpectralGraphTheory/SymmetricEigensolver.swift	134	minus1	red	20.8	157.8	9	0	channel
+Tyler-Keith-Thompson-Grafluent	m7	001e8e8cf2a4	Sources/NamedGraphs/CompleteMultipartite.swift	30	plus1	red	13.2	161.1	1	0	channel
+Tyler-Keith-Thompson-GrafluentCollections	m1	0004da4bd0d3	Sources/BinarySearchTrees/_TreapBalancing.swift	229	true	red	10.0	16.3	2	0	channel
+Tyler-Keith-Thompson-GrafluentCollections	m2	000f126b0d71	Sources/BinarySearchTrees/AVLTree.swift	174	ge	red	9.7	15.1	4	0	channel
+Tyler-Keith-Thompson-GrafluentCollections	m3	0020ecb9826d	Sources/Tries/_TrieCore.swift	194	and	red	11.9	14.5	5	0	channel
+Tyler-Keith-Thompson-GrafluentCollections	m4	002338acd65d	Sources/BTrees/_BTreeCore.swift	340	lt	red	9.8	15.1	6	0	channel
+Tyler-Keith-Thompson-HTTPErrors	m1	012f65c460d6	Sources/HTTPFieldValues/Dates/GregorianDateTime.swift	106	and	red	4.4	3.3	6	0	channel
+Tyler-Keith-Thompson-HTTPErrors	m2	02e57f84e922	Sources/HTTPFieldValues/Parsing/Token68.swift	13	eq	red	4.5	4.3	2	0	channel
+Tyler-Keith-Thompson-HTTPErrors	m3	03f3027f1fd2	Sources/HTTPFieldValues/Dates/GregorianDateTime+HTTPDate.swift	42	minus1	survived	5.5	4.4	0	0	channel
+Tyler-Keith-Thompson-HTTPErrors	m4	09ca4e838b4d	Sources/HTTPFieldValues/Upgrade/Upgrade.Product.swift	25	true	red	4.4	3.4	1	0	channel
+Tyler-Keith-Thompson-HTTPErrors	m5	0c231a32d300	Sources/HTTPFieldValues/Parsing/Token.swift	17	true	red	4.3	3.2	6	0	channel
+Tyler-Keith-Thompson-RESTService	m1	0037a39ecfaf	Sources/RESTService/HeaderFields/Authentication/ProxyAuthorization.swift	19	false	survived	22.8	20.0	0	0	channel
+Tyler-Keith-Thompson-RESTService	m2	004439e32851	Sources/RESTService/HeaderFields/ContentNegotiation/AcceptCharset.Preference.swift	38	eq	red	23.2	15.3	1	0	channel
+Tyler-Keith-Thompson-RESTService	m3	007c88abaa6a	Sources/RESTService/HeaderFields/MediaType/MediaType.swift	82	or	red	10.8	19.3	1	0	channel
+Tyler-Keith-Thompson-RESTService	m4	0097fd08d061	Sources/RESTService/HeaderFields/RateLimit/HTTPResponse+RateLimit.swift	50	max	survived	12.2	16.1	0	0	channel
+Tyler-Keith-Thompson-RESTService	m5	00b837d3154f	Sources/RESTService/HeaderFields/RateLimit/Item+RateLimit.swift	130	le	red	11.2	18.6	3	0	channel
+Tyler-Keith-Thompson-RESTService	m6	00d906c411de	Sources/RESTService/HeaderFields/Parsing/OptionalWhitespace.swift	9	or	red	11.1	23.1	15	0	channel
+iamngoni-porthole	m1	0266ff3fa6d7	Sources/PortholeProtocol/SecureChannel.swift	104	addeq	red	4.4	2.1	6	0	channel
+iamngoni-porthole	m2	037451fa1a80	Sources/PortholeProtocol/WindowFilter.swift	48	and	red	4.2	8.5	3	0	channel
+iamngoni-porthole	m3	06ae4cfde8dc	Sources/PortholeSession/LANSignaling.swift	204	false	survived	4.4	8.7	0	0	channel
+iamngoni-porthole	m4	0810c7e0df38	Sources/PortholeProtocol/InputLogic.swift	158	or	red	4.4	8.8	1	0	channel
+iamngoni-porthole	m5	0893ff240bcb	Sources/PortholeProtocol/StreamSizing.swift	43	gt	survived	4.5	7.6	0	0	channel
+iamngoni-porthole	m6	0c416ebd093e	Sources/PortholeProtocol/HIDKeyMap.swift	137	true	red	3.3	7.4	1	0	channel
+iolaire-PhantomTrace	m1	0202c55265eb	Sources/PhantomTraceCore/Discovery/LsofParser.swift	80	eq	survived	4.2	30.7	0	0	channel
+iolaire-PhantomTrace	m2	021556f276db	Sources/PhantomTraceCore/Discovery/LsofPrinter.swift	75	eq	survived	4.4	32.0	0	0	channel
+iolaire-PhantomTrace	m3	02398153265c	Sources/PhantomTraceUI/ActionButton.swift	53	false	survived	6.6	33.2	0	0	channel
+iolaire-PhantomTrace	m4	026467188ce0	Sources/PhantomTraceCore/Resolution/SafetyPolicy.swift	51	eq	red	6.4	35.5	16	0	channel
+iolaire-PhantomTrace	m5	02dca567e7aa	Sources/PhantomTraceCore/Entry/InspectCommand.swift	106	addeq	build-failed	2.2
+iolaire-PhantomTrace	m6	032babc2c949	Sources/PhantomTraceCore/Mounts/MountResolver.swift	100	true	red	3.2	32.0	5	0	channel
+iolaire-PhantomTrace	m7	03c905ed2cbc	Sources/PhantomTraceCore/Presentation/DiagnosticCoordinator.swift	254	false	survived	4.4	34.4	0	0	channel
+iolaire-PhantomTrace	m8	0414734b0f9a	Sources/PhantomTraceCore/Discovery/LockClassifier.swift	84	false	red	3.3	35.1	2	0	channel
+iolaire-PhantomTrace	m9	04235b780258	Sources/PhantomTraceUI/SpriteLoader.swift	39	true	survived	4.3	33.1	0	0	channel
+iolaire-PhantomTrace	m10	0442c88fc872	Sources/PhantomTraceCore/Resolution/EgressShellPerformer.swift	101	addeq	survived	4.5	30.7	0	0	channel
+iolaire-PhantomTrace	m11	04887171b36b	Sources/PhantomTraceUI/PlatinumWindowChromeView.swift	135	minus1	survived	4.5	31.9	0	0	channel
+iolaire-PhantomTrace	m12	0490fb085447	Sources/PhantomTraceUI/NinePartImageView.swift	65	true	survived	4.4	36.8	0	0	channel
+iolaire-PhantomTrace	m13	04ff465ba521	Sources/PhantomTraceUI/PlatinumCloseBox.swift	92	eq	survived	4.5	33.7	0	0	channel
+iolaire-PhantomTrace	m14	058149fb9f83	Sources/PhantomTraceUI/LockWindowController.swift	46	eq	survived	4.2	33.0	0	0	channel
+iolaire-PhantomTrace	m15	05aff9365c6b	Sources/PhantomTraceCore/Discovery/LsofParser.swift	110	eq	red	5.4	32.6	2	0	channel
+reuven-teleprompter	m1	03155d0b6dc2	Sources/TeleprompterCore/NotesStore.swift	464	gt	survived	3.2	3.1	0	0	channel
+reuven-teleprompter	m2	04fc6dafc173	Sources/TeleprompterCore/MarkdownRenderer.swift	98	false	survived	4.4	3.3	0	0	channel
+reuven-teleprompter	m3	05ec7332c2b3	Sources/TeleprompterCore/MarkdownRenderer.swift	156	false	survived	4.3	3.3	0	0	channel
+reuven-teleprompter	m4	07781d93bb80	Sources/TeleprompterCore/NotesStore.swift	394	false	survived	3.4	3.3	0	0	channel
+reuven-teleprompter	m5	0780ec575fad	Sources/TeleprompterCore/NotesStore.swift	74	ne	survived	3.3	3.3	0	0	channel
+reuven-teleprompter	m6	0d4cd253f52f	Sources/TeleprompterCore/NotesStore.swift	355	false	survived	3.3	4.1	0	0	channel
+reuven-teleprompter	m7	0dbce1eea601	Sources/TeleprompterCore/NotesStore.swift	277	true	red	3.4	3.2	1	0	channel
+reuven-teleprompter	m8	0fb42d548a8e	Sources/TeleprompterCore/NotesStore.swift	272	eq	survived	3.2	3.1	0	0	channel
+reuven-teleprompter	m9	1b43f37e434a	Sources/TeleprompterCore/NotesStore.swift	462	gt	build-failed	2.3
+reuven-teleprompter	m10	1dd2da18d517	Sources/TeleprompterCore/TextFitter.swift	38	and	survived	3.4	3.2	0	0	channel
+reuven-teleprompter	m11	2053109de2cd	Sources/TeleprompterCore/NotesStore.swift	279	false	survived	3.2	3.2	0	0	channel
+reuven-teleprompter	m12	21f220591fcb	Sources/TeleprompterCore/MarkdownRenderer.swift	93	gt	red	3.4	2.2	6	0	channel
+reuven-teleprompter	m13	2afdb76a42d6	Sources/TeleprompterCore/Mode.swift	27	false	survived	3.1	3.1	0	0	channel
+reuven-teleprompter	m14	34a4a11e30cb	Sources/TeleprompterCore/MarkdownRenderer.swift	128	plus1	survived	3.4	3.2	0	0	channel
+reuven-teleprompter	m15	448c37973f7d	Sources/TeleprompterCore/NotesStore.swift	105	false	red	9.8	3.1	1	0	channel
+reuven-teleprompter	m16	4497a3a97d63	Sources/TeleprompterCore/Settings.swift	127	lt	survived	11.2	3.3	0	0	channel
+reuven-teleprompter	m17	44df2f586cb8	Sources/TeleprompterCore/FileWatcher.swift	92	false	survived	3.2	3.3	0	0	channel
+reuven-teleprompter	m18	4568bb078436	Sources/TeleprompterCore/TextFitter.swift	41	false	survived	4.2	3.3	0	0	channel
+reuven-teleprompter	m19	47f914544ba3	Sources/TeleprompterCore/RecordingTimer.swift	55	false	survived	4.3	3.3	0	0	channel
+reuven-teleprompter	m20	49444d71a2c3	Sources/TeleprompterCore/TextFitter.swift	38	gt	survived	4.3	3.2	0	0	channel
+swiftde-SwiftDEBot	m1	0178de095181	Sources/SwiftDEBot/Command/Message Commands/RemindMe.swift	43	le	survived	5.4	4.3	0	0	channel
+swiftde-SwiftDEBot	m2	06cf7877f758	Sources/SwiftDEBot/Command/Message Commands/RemindMe.swift	48	le	survived	5.5	5.4	0	0	channel
+swiftde-SwiftDEBot	m3	080014bb6be3	Sources/SwiftDEBot/Command/Message Commands/AppleStatus.swift	33	eq	survived	6.6	5.6	0	0	channel
+swiftde-SwiftDEBot	m4	0a8c455d492e	Sources/SwiftDEBot/Utils/DurationParsing.swift	40	and	red	5.6	4.3	2	0	channel
+swiftde-SwiftDEBot	m5	0ba54a5492de	Sources/SwiftDEBot/Utils/ReminderStore.swift	103	eq	survived	5.6	4.4	0	0	channel
+swiftde-SwiftDEBot	m6	0df8e2df3856	Sources/SwiftDEBot/Utils/DurationParsing.swift	47	addeq	build-failed	4.3
+swiftde-SwiftDEBot	m7	0e39f22df2c8	Sources/SwiftDEBot/Utils/ReminderStore.swift	147	false	survived	5.5	4.4	0	0	channel
+swiftde-SwiftDEBot	m8	101809e57a9f	Sources/SwiftDEBot/Utils/ReminderStore.swift	83	eq	red	5.5	4.4	1	0	channel
+swiftde-SwiftDEBot	m9	15fc14406d8a	Sources/SwiftDEBot/Utils/ReminderStore.swift	59	lt	survived	5.4	4.5	0	0	channel
+swiftde-SwiftDEBot	m10	20a23a2059c2	Sources/SwiftDEBot/Utils/DurationParsing.swift	43	or	red	5.7	4.6	1	0	channel
+swiftde-SwiftDEBot	m11	2143646db68e	Sources/SwiftDEBot/Command/Message Commands/RemindMe.swift	125	eq	survived	5.6	4.5	0	0	channel
+swiftde-SwiftDEBot	m12	233fcabede08	Sources/SwiftDEBot/Command/Message Commands/RemindMe.swift	60	ne	red	5.2	4.4	1	0	channel
+thethiago27-remix-llm	m1	001a875239f5	Sources/RemixCore/Audio/AnalisadorDePitchCoreML.swift	49	ge	survived	5.5	64.2	0	0	channel
+thethiago27-remix-llm	m2	00416a36dcd6	Sources/RemixCore/Models/Plano.swift	196	false	red	6.6	63.1	2	0	channel
+thethiago27-remix-llm	m3	00521adda47f	Sources/RemixCore/Qualidade/Verificador/Verificador.swift	237	gt	survived	6.6	64.3	0	0	channel
+thethiago27-remix-llm	m4	007cc3f2d8b3	Sources/RemixCore/Planejamento/Validacao.swift	127	plus1	red	6.6	64.3	1	0	channel
+thethiago27-remix-llm	m5	0088f205514b	Sources/RemixCore/Planejamento/PlanejadorGemini.swift	243	addeq	red	6.7	11.3	7	0	channel
+thethiago27-remix-llm	m6	00a253e2bcb0	Sources/RemixCore/Planejamento/PlanejadorClaudeCode.swift	171	ne	survived	6.6	64.6	0	0	channel
+thethiago27-remix-llm	m7	0133d369a4c6	Sources/RemixCore/Utils/EscritorJSON.swift	67	addeq	build-failed	3.3
+thethiago27-remix-llm	m8	01622d08a096	Sources/RemixCore/API/TransporteGemini.swift	129	or	survived	6.4	65.1	0	0	channel
+thethiago27-remix-llm	m9	0199b60d3ca0	Sources/RemixCore/Persistencia/ImportacaoPython.swift	199	true	survived	6.6	62.6	0	0	channel
+thethiago27-remix-llm	m10	025d8f9e5626	Sources/RemixCore/Qualidade/AB/VersoesAB.swift	84	minus1	survived	6.6	63.5	0	0	channel
+thethiago27-remix-llm	m11	025fb579c837	Sources/RemixCore/Utils/SemanticaPython.swift	10	ne	red	5.7	64.5	1	0	channel

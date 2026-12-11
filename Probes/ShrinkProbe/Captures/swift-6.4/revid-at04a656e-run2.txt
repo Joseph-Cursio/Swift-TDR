@@ -1,0 +1,43 @@
+label=at04a656e-run2 base=611be69dec16dd9d9dcf12ccd6247e53ab60be2c head=0c46cf2384bdefdb2a8494c3f54cf97a2d899f03 args=--keep-workspaces
+revid=.build/release/revid commit=04a656e
+before: 17:45  up 24 days,  1:59, 2 users, load averages: 1.82 2.20 2.41
+after: 17:52  up 24 days,  2:07, 2 users, load averages: 2.64 2.46 2.46
+exit=0 wall_s=452
+schema_version 1.5
+headline: {"changed": 2, "changed_by_level": [{"count": 2, "level": "expected"}], "discriminating": 2, "held": 1, "held_passed_or_skipped": 0, "level_counts": [{"count": 2, "level": "expected"}], "other_neutral": 0, "removed_target_rows": 0, "s4_excluded": 0, "total": 3}
+
+row ShopTests/parcelsOfCartsFitTheLimit(): class new, primary N1, level expected, repeated True, flags ['randomised-inputs']
+  R00: — (ABSENT) run full issues 0
+  R01: FAIL@A (FAIL) run full issues 2 {"site": "assertion"}
+  R10: — (ABSENT) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding N1 expected: Demonstrates change
+
+row ShopTests/parcelsOfItemsFitTheLimit(): class new, primary N1, level expected, repeated True, flags ['randomised-inputs']
+  R00: — (ABSENT) run full issues 0
+  R01: FAIL@A (FAIL) run full issues 2 {"site": "assertion"}
+  R10: — (ABSENT) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding N1 expected: Demonstrates change
+
+row ShopTests/totalIsNonNegative(): class support-affected, primary U1, level neutral, repeated False, flags ['randomised-inputs']
+  R00: PASS (PASS) run selection issues 0
+  R01: PASS (PASS) run full issues 0
+  R10: PASS (PASS) run full issues 0
+  R11: PASS (PASS) run selection issues 0
+  finding U1 neutral: Held
+
+arm R00: status ran, isolated reruns 0, warnings []
+arm R01: status ran, isolated reruns 0, warnings []
+arm R10: status ran, isolated reruns 0, warnings []
+arm R11: status ran, isolated reruns 0, warnings []
+header.disclosures: property-test seeds cannot be pinned without a source edit (§12.6, OQ-19): an outcome difference on a randomised row may come from redrawn inputs, not the code
+config repeat: ['3'] (profile default)
+config watchdog: ['120'] (profile default)
+
+timing (s):
+  R00: total 23.8, build 12.4, tests 4.4, selection tests 4.5, reruns 0.0 x0, repeats 0.0 x0
+  R01: total 366.4, build 2.1, tests 125.1, selection tests 0.0, reruns 0.0 x0, repeats 236.3 x4
+  R10: total 7.1, build 2.1, tests 4.5, selection tests 0.0, reruns 0.0 x0, repeats 0.0 x0
+  R11: total 50.1, build 11.6, tests 6.1, selection tests 6.2, reruns 0.0 x0, repeats 23.5 x4
+  {"classification_seconds": 0.383, "findings_seconds": 1.34, "head_build_test_seconds": 17.697, "multiplier": 25.42, "total_seconds": 449.791}

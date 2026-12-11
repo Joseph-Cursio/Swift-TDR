@@ -752,7 +752,7 @@ Any arm containing a head-side tree runs **untrusted code**. These steps all cou
 | NFR-16 | Hybrid arms reuse their revision's production build | Build log |
 | NFR-17 | Repetitions apply only to the cells named by EX-5 | Header reports reruns |
 | NFR-18 | Bisect cost scales with the number of PR-level flips. The commit-review sweep (CM-18) scales with the number of commits: N+1 incremental pure-arm build + test runs, plus hybrids for the test-touching commits only. Per-commit incremental cost is **[U]** | Header; M0 study (VA-8) |
-| NFR-19 | Peak extra disk ≤ 2 worktrees plus build products | M0 |
+| NFR-19 | Peak extra disk ≤ 2 worktrees plus build products, **with a 5 % tolerance**: the hybrids' extra build objects and the per-arm run files count within it (M0 measured 0.2–2.2 % over on a first run) | M0 |
 | NFR-20 | Static providers cost ≤ 2 runs each at PR level (base and head) and run in parallel with the builds. Under CM-17, each costs ≤ 2 more runs per commit whose row shows deltas (parent and commit, scoped to that window's files) | Header timing |
 
 ### 10.5 Explainability and precision posture

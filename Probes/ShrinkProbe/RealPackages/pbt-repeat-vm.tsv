@@ -1,0 +1,4 @@
+# repository	package dir	sha	mutant	file	line	operator	names
+Tyler-Keith-Thompson/Grafluent	.	530f2776bee1abde59cc30c9f87a9168ebd91a8a	m5	Sources/Flows/GlobalMinimumCut.swift	222	ge	undirectedMaximumFlows,gomoryHu,minimumCostMaximumFlow
+Tyler-Keith-Thompson/Grafluent	.	530f2776bee1abde59cc30c9f87a9168ebd91a8a	m3	Sources/Cliques/Trusses.swift	175	subeq	property,trianglesAgainstTriples,directedThenUndirected
+Tyler-Keith-Thompson/GrafluentCollections	.	ef4c300af3148d5ffe66231ccc1b74ed8be0eb61	m3	Sources/Tries/_TrieCore.swift	194	and	matchesSet,matchesTrie

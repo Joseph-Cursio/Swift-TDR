@@ -1,0 +1,8 @@
+revid_commit 04a656ee2ac0825eb5c61306e2b0ef2c0a451798
+list pbt-vm.tsv
+revid_binary_sha256 8139f5252f8b405d86fcdd69c2b044c3b1e9e4cf0e1189ebc7961720f536003d
+guest 27.0 26A428
+swift swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+cpus 6 memory_bytes 10737418240
+started 2026-12-11T01:01:53Z
+finished 2026-12-11T07:01:39Z

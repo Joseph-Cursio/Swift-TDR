@@ -1,0 +1,12 @@
+red property test IDs: 160 (105 failed, 55 running when their process ended), in 39 mutants
+failures in 30 mutants
+running, bounded by the next target's runStarted: 36; longest 0.287 s (Tyler-Keith-Thompson-Grafluent m5 FlowsTests.EdmondsKarpEventsTests/property()/EdmondsKarpEventsTests.swift:134:6)
+running in their file's last run, bounded only by the run's wall: 19, in iamngoni-porthole m1 (wall 2.1 s), reuven-teleprompter m12 (wall 2.2 s), thethiago27-remix-llm m5 (wall 11.3 s)
+failed: longest in the mutant's run 3.106 s (Tyler-Keith-Thompson-Grafluent m6 SpectralGraphTheoryTests.EigenpairsPropertyTests/lanczosAgainstDense()/EigenpairsPropertyTests.swift:107:6)
+failed with accepted shrink steps: 61; steps median 8, max 89; no step (unshrunk input): 43; no input named: 1
+  longest of those in the mutant's run: 3.106 s (Tyler-Keith-Thompson-Grafluent m6 SpectralGraphTheoryTests.EigenpairsPropertyTests/lanczosAgainstDense()/EigenpairsPropertyTests.swift:107:6, 20 steps)
+ran alone: 85
+  failed in the mutant's run, failed alone: 55; longest alone 0.520 s (CharlesBoydelaTour-DefAIke m9 DefAIkeDomainTests.AccessibilityMatrixGatePropertyTests/matrixGatesFailClosed()/AccessibilityMatrixGatePropertyTests.swift:105:6)
+  running in the mutant's run, passed alone: 17; longest alone 51.802 s (thethiago27-remix-llm m5 RemixCoreTests.AudioNaoDecideTests/propriedade36()/AudioNaoDecideTests.swift:93:6)
+  running in the mutant's run, running alone: 13; longest alone 0.463 s (Tyler-Keith-Thompson-GrafluentCollections m4 BTreesTests.BTreePropertyTests/matchesSet()/BTreePropertyTests.swift:12:6); 2 in their file's last run, bounded only by the alone run's wall
+longest alone wall: 54.4 s
