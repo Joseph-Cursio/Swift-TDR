@@ -371,3 +371,10 @@ literals, and reading them is still a syntactic read (NFR-8).
   36 `<Module>PerformanceTests` targets take their own modules (all 68 files under their roots), the 256
   files of `Tests/Catalogs` read `other`, and the other test targets are unchanged: 89 test modules, as
   `PackageTargets` gives them too.
+- *tuning-1, re-screened at b36ac47.* Only stephencelis/SQLite.swift changes (#1319, #1354, #1377; its
+  manifests pass the targets as variables, `targets + testTargets` or `[target, testTarget]`, so they fall
+  back).
+  `SQLiteTests`, its one `.testTarget` call, is its only test target, where the convention also counted
+  `Tests/SPM` (a separate package), `Tests/Carthage` and `Tests/Tuist`: 1 test target at each side, not 2
+  or 3. #1377 loses one `support-affected` row (500 to 499), the Tuist project's `SQLiteTestTests.swift`,
+  which SwiftPM never builds. No other PR's screen changes.
