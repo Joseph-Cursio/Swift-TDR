@@ -40,6 +40,16 @@ public struct SwiftPackageLayout: Hashable, Sendable {
             + "and test-support targets (SW-10) are not honoured (D19)"
     }
 
+    /// D25: the header line naming the fallback's test targets whose literal `path:` it keeps.
+    public static func literalTestRootsDisclosure(_ names: [String], manifestName: String) -> String {
+        "except: test targets whose path: is a string literal in \(manifestName) keep it: \(listed(names)) (D25)"
+    }
+
+    /// D25: the header line naming the directories under `Tests/` whose files no target can hold.
+    public static func unclaimedTestsDisclosure(_ directories: [String], manifestName: String) -> String {
+        "files under Tests/ that no target in \(manifestName) can hold read other: \(listed(directories)) (D25)"
+    }
+
     /// SwiftPM convention: `Tests/<Target>/` is a test target; a file under `Sources/`, `Source/`,
     /// `src/`, `srcs/` or `Plugins/` is production when SwiftPM builds or processes it by its path
     /// alone (``SwiftPMFileRules``, E99), else `other`.
@@ -65,9 +75,12 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     public var disclosures: [String]
     /// CF-1 (E59): the test-support targets and snapshot globs `.revid.yml` declares.
     public var declarations: ClassificationDeclarations
-    /// The convention layout's test targets (`Tests/<Name>/` holding Swift files), sorted: what a
-    /// declared snapshot or declared support target marks when no manifest says more.
+    /// The convention layout's test targets (`Tests/<Name>/` holding Swift files, D25's read test
+    /// targets holding one), sorted: what a declared snapshot or declared support target marks when no
+    /// manifest says more.
     public var conventionTestModules: [String]
+    /// D25: under the fallback, the target calls a non-static manifest spells with literals.
+    var literalTargets: LiteralTargetRoots = .unread
 
     public init(
         targets: [Target]?,
@@ -87,7 +100,8 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     }
 
     /// The layout described by a manifest's source text; `.conventional` (with a disclosure)
-    /// when it is `nil` or not static (D19).
+    /// when it is `nil` or not static (D19), refined for a manifest that is not static by the target
+    /// calls it spells with literals (D25).
     ///
     /// `paths` are the revision's package-relative file paths. A target without `path:` is
     /// rooted in the first of SwiftPM's predefined directories that exists among them
@@ -111,14 +125,54 @@ public struct SwiftPackageLayout: Hashable, Sendable {
             )
         }
         guard let declared = ManifestReader.read(manifest) else {
-            return Self(
-                targets: nil, disclosures: [conventionFallbackDisclosure(for: manifestName)] + supportLines,
-                declarations: declarations, conventionTestModules: convention
-            )
+            return fallback(manifest: manifest, paths: paths, manifestName: manifestName, declarations: declarations)
         }
         let mapped = LayoutBuilder.targets(from: declared, paths: paths, declaredSupport: declarations.testSupport)
         let lines = [staticManifestDisclosure(for: manifestName)] + mapped.disclosures
         return Self(targets: mapped.targets, disclosures: lines, declarations: declarations)
+    }
+
+    /// D19, D25: the convention layout for a manifest that is not static, refined by the target calls
+    /// it spells with literals (``LiteralTargetRoots``), with a header line for each refinement that
+    /// changes where a file goes.
+    private static func fallback(
+        manifest: String, paths: [String], manifestName: String, declarations: ClassificationDeclarations
+    ) -> Self {
+        var layout = Self(targets: nil, disclosures: [], declarations: declarations)
+        layout.literalTargets = LiteralTargetRoots.read(manifest, paths: paths)
+        var modules: Set<String> = []
+        var moved: Set<String> = []
+        var unclaimed: Set<String> = []
+        for path in paths {
+            let components = normalisedComponents(of: path)
+            let joined = components.joined(separator: "/")
+            let classified = layout.classify(path)
+            if classified.pathClass == .test, let module = classified.module {
+                modules.insert(module)
+            }
+            guard components.count > 2, components[0] == "Tests" else { continue }
+            if let owner = layout.literalTargets.testTarget(holding: joined), owner.root != "Tests/\(owner.name)" {
+                moved.insert(owner.name)
+            } else if classified.pathClass == .other {
+                unclaimed.insert("Tests/\(components[1])")
+            }
+        }
+        layout.conventionTestModules = modules.sorted()
+        var lines = [conventionFallbackDisclosure(for: manifestName)]
+        if !moved.isEmpty {
+            lines.append(literalTestRootsDisclosure(moved.sorted(), manifestName: manifestName))
+        }
+        if !unclaimed.isEmpty {
+            lines.append(unclaimedTestsDisclosure(unclaimed.sorted(), manifestName: manifestName))
+        }
+        layout.disclosures = lines + conventionSupportDisclosures(declarations)
+        return layout
+    }
+
+    /// The first three of `names`, then how many more.
+    private static func listed(_ names: [String]) -> String {
+        let shown = names.prefix(3).joined(separator: ", ")
+        return names.count > 3 ? "\(shown) and \(names.count - 3) more" : shown
     }
 
     /// The convention layout's test targets: `Tests/<Name>/` directories holding a Swift file.
@@ -159,6 +213,9 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     ///   `Plugins/**` that SwiftPM builds or processes by its path alone (``SwiftPMFileRules``,
     ///   E99) is `production`, any other file there `other`; `Tests/<Target>/**.swift` is `test`
     ///   and any other file under `Tests/<Target>/` is `resource/snapshot` (D10), module `<Target>`.
+    ///   D25: under a non-static manifest, a file under the root of a `.testTarget` call it spells
+    ///   with literals (at `Tests` or below, the longest) takes that module instead, and when every
+    ///   target call was read, a file under `Tests/` that no read root holds is `other`.
     /// - Manifest layout (the target with the longest root containing the path): under a test
     ///   target, an excluded path or one under a `resources:` rule is `resource/snapshot` of
     ///   that target (never inventoried), any other `.swift` file is `test` and anything else
@@ -206,8 +263,18 @@ public struct SwiftPackageLayout: Hashable, Sendable {
                 pathClass: SwiftPMFileRules.isBuilt(components.dropFirst()) ? .production : .other
             )
         }
+        let pathClass: PathClass = last.hasSuffix(".swift") ? .test : .resourceOrSnapshot
+        // D25: a read test target's root holds its files; a path no read root can hold is no target's.
+        if components.count > 1, first == "Tests" {
+            let joined = components.joined(separator: "/")
+            if let owner = literalTargets.testTarget(holding: joined) {
+                return SwiftPathClassification(pathClass: pathClass, module: owner.name)
+            }
+            if literalTargets.isUnclaimed(joined) {
+                return SwiftPathClassification(pathClass: .other)
+            }
+        }
         if components.count > 2, first == "Tests" {
-            let pathClass: PathClass = last.hasSuffix(".swift") ? .test : .resourceOrSnapshot
             return SwiftPathClassification(pathClass: pathClass, module: components[1])
         }
         return SwiftPathClassification(pathClass: .other)

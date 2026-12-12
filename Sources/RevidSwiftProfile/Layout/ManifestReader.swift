@@ -199,7 +199,7 @@ enum ManifestReader {
     }
 
     /// The text of a string literal with no interpolation and no escape sequence.
-    private static func stringLiteral(_ expression: ExprSyntax) -> String? {
+    static func stringLiteral(_ expression: ExprSyntax) -> String? {
         guard let literal = expression.as(StringLiteralExprSyntax.self) else { return nil }
         var text = ""
         for segment in literal.segments {

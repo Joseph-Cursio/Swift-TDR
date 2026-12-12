@@ -1,7 +1,8 @@
 import RevidCore
 
 /// SW-8, SW-10, EX-4: one revision's test and test-support targets and production roots, from
-/// its static layout, or by SwiftPM convention (`Tests/<Name>/`) when the manifest is not static.
+/// its static layout, or by SwiftPM convention (`Tests/<Name>/`, refined by D25's literal target calls)
+/// when the manifest is not static.
 struct PackageTargets: Hashable, Sendable {
     /// Test targets by name.
     var tests: [String: SwiftPackageTarget]
@@ -12,13 +13,15 @@ struct PackageTargets: Hashable, Sendable {
 
     init(_ side: SwiftPackageSide) {
         guard let targets = side.layout.targets else {
+            // D25: the test targets are the modules the classification gives, each at the root of the
+            // literal `.testTarget` call that holds it, else at `Tests/<Name>`.
             var found: [String: SwiftPackageTarget] = [:]
-            for path in side.paths where path.hasPrefix("Tests/") && path.hasSuffix(".swift") {
-                let parts = path.split(separator: "/")
-                guard parts.count > 2 else { continue }
-                let name = String(parts[1])
+            for path in side.paths {
+                let classified = side.layout.classify(path)
+                guard classified.pathClass == .test, let name = classified.module else { continue }
+                let root = side.layout.literalTargets.testTarget(holding: path)?.root ?? "Tests/\(name)"
                 found[name] = SwiftPackageTarget(
-                    name: name, kind: .test, root: "Tests/\(name)", excluded: [], dependentTestModules: []
+                    name: name, kind: .test, root: root, excluded: [], dependentTestModules: []
                 )
             }
             self.tests = found

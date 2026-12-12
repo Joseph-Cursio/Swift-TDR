@@ -12,7 +12,7 @@ made and why. Requirement IDs refer to `docs/TDR PRD v1.0.md`.
 | Body comparison | Structural / assertive / input with direction (CL-3, SW-16, SW-16a) | Harness-literal directions (SW-16b, gated on VA-9) |
 | Silenced | SW-15 markers except property-test ones; "no longer discoverable" (CL-5) | `propertyCheck(count: 0)`, SwiftPropertyLaws `suppressions:` (P1) |
 | Support-affected | Target-level over-approximation (CL-2) from changed paths, non-test code in test files, manifest changes, and SW-10 test-support targets (D19); opt-in `--support-scope callgraph` over the context hash's members (SW-14, `narrowed`; E78, E79 in execution-decisions.md) | The manifest declaration diff (SW-9); IndexStoreDB call graph (P2) |
-| Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19); under the convention, a file SwiftPM would not build is other (E99 in execution-decisions.md) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
+| Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19); under the convention, a file SwiftPM would not build is other (E99 in execution-decisions.md), and a non-static manifest's literal target calls keep their roots (D25) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
 | Flags | `location-dependent`, `config-dependent` (syntactic), `randomised-inputs` + parsed `count:`, static case delta (ID-4) | Per-arm evaluated conditions (CL-6, SW-17) |
 | Expectation-rerecorded | — | CL-4 (M3). Snapshot changes read as Support-affected meanwhile |
 | Classifier contradiction | — | CL-8 needs outcomes; lands with execution |
@@ -316,3 +316,65 @@ full list stays in the JSON). When base and head are the same commit, a warning 
 hint to pass `--base` when the base was the default merge-base). Given revisions show as
 `given: <rev>`. A bad
 `--base` / `--head` names the option. JSON always carries every row; `--all` affects text only.
+
+**D25. The convention fallback keeps the target calls a non-static manifest spells with literals (IN-6,
+D19, SW-10; amends D19).** On Grafluent at 530f277 (#18's probe, `Probes/ShrinkProbe/RealPackages`) the
+manifest is not static (`exclude:` calls a function, the targets array is filtered on the environment), so
+D19 mapped `Tests/<Dir>/**` to module `<Dir>`. The event stream names a test by the module that built it
+(`Module.Suite/name()/File.swift:line:col`, SW-2), and the inventory key by the layout's module, so the 321
+tests under `Tests/<Module>Tests/Performance`, which the manifest declares as `<Module>PerformanceTests`
+with that literal `path:` (the outer target excluding `Performance`), had rows keyed `<Module>Tests.…` that
+no result matched: NOT-RUN at both arms, and each result read "no inventory entry … failure site read as
+outside" (`FailureSiteLocator`, NO-3). `Tests/Catalogs`, data and snippets no target builds, gave 152 more
+rows nothing could run. The fallback cannot know the targets in general, but these calls say it with
+literals, and reading them is still a syntactic read (NFR-8).
+- *What is read* (`LiteralTargetRoots`, `LiteralTargetCallFinder`). Every target call in the manifest
+  (`.target`, `.testTarget`, `.executableTarget`, `.macro`, `.plugin`, `.systemLibrary`, `.binaryTarget`,
+  bare or `Target.`-qualified), wherever it sits, except inside a `dependencies:`, `plugins:` or
+  `products:` argument, where `.target(name:)` is a dependency, `.plugin(name:package:)` a plugin usage and
+  `.plugin(name:targets:)` a product. A call whose `name:` is a string literal and whose `path:` is one or
+  absent has a root, as D19 computes it (a pathless target in the first predefined directory that exists).
+  The read is *complete* when every call is such a call, no factory name is used other than as a call's
+  callee (`let make = Target.testTarget`), and at least one `.testTarget` call was read: a manifest with none
+  (`targets: makeTargets()` with the calls out of sight, or no test target at all) is left to the convention. Nothing is read, and the convention is D19's, when the manifest
+  has a syntax error, no `Package(...)` call, declares a function or member named after a factory
+  (`ManifestDeclarations`), or writes a `.name` or `.path` member (`t.path = …`, `t.name += …`, `&t.path`).
+- *What it changes.* A path under the root of a read `.testTarget` that is `Tests` or lies under it
+  belongs to that test target, the longest root winning: its Swift files are `test` with that module, any
+  other file `resource/snapshot` (D10). SwiftPM refuses overlapping target sources, so in a package that
+  builds, a nested root is excluded from the outer one. When the read is complete, a path under `Tests/`
+  that no read root of any kind holds belongs to no target: `other`, never inventoried. Everything else
+  keeps the convention: `Tests/<Dir>/` is test target `<Dir>`; `exclude:`, `resources:`, non-literal paths
+  and SW-10 stay unread, so a literal non-test root under `Tests/` (Grafluent's `GrafluentTestSupport`
+  `.target`) still reads as D19's convention reads it, and a literal test root outside `Tests/` is left to
+  the convention's production rules (E99), which this decision does not touch.
+- *The header.* Beside D19's fallback line, `except: test targets whose path: is a string literal in
+  <manifest> keep it: A, B, C and N more (D25)` when a read test root other than `Tests/<Name>` holds a
+  file, and `files under Tests/ that no target in <manifest> can hold read other: Tests/Catalogs, … (D25)`
+  naming the first-level directories with a file read `other` that the convention would have made a test
+  target's. Both lists are sorted and give the first three, then the count.
+- *One layout.* `PackageTargets` (the overlay, E86's per-target gates, repair rounds) takes the fallback's
+  test targets from the classification, each at its read root or `Tests/<Name>`, so a repair round builds
+  `--target` of a target the package declares. E86's `target-missing` for a `Tests/<T>` at one revision
+  only still holds where the read is incomplete (test targets named from a list); under a complete read an
+  undeclared `<T>` reads `other` at both revisions and gates nothing, as SwiftPM would build it at neither.
+  E91's notion of static is unchanged: the targets are not
+  D19's, and a changed non-static manifest still gates every hybrid cell package-level.
+- *Limits.* A call in an untaken `#if` or `if` branch, or one the manifest filters out at run time
+  (Grafluent's `targets.filter`, which removes nothing with the variable unset), is still read, so its
+  files take its module and its rows read NOT-RUN, as every nested target's did before. A file an outer
+  test target excludes that no nested call holds stays the outer module's. A manifest that builds can
+  import only `PackageDescription` and `Foundation`, so every target it declares is spelled by a factory
+  call in its own text; a complete read that still misses one would read its directory `other`, and the
+  second header line names it.
+- *Grafluent at 530f277* (its manifest and tree read statically, nothing built). The read is complete; the
+  36 `<Module>PerformanceTests` targets take their own modules (all 68 files under their roots), the 256
+  files of `Tests/Catalogs` read `other`, and the other test targets are unchanged: 89 test modules, as
+  `PackageTargets` gives them too.
+- *tuning-1, re-screened at b36ac47.* Only stephencelis/SQLite.swift changes (#1319, #1354, #1377; its
+  manifests pass the targets as variables, `targets + testTargets` or `[target, testTarget]`, so they fall
+  back).
+  `SQLiteTests`, its one `.testTarget` call, is its only test target, where the convention also counted
+  `Tests/SPM` (a separate package), `Tests/Carthage` and `Tests/Tuist`: 1 test target at each side, not 2
+  or 3. #1377 loses one `support-affected` row (500 to 499), the Tuist project's `SQLiteTestTests.swift`,
+  which SwiftPM never builds. No other PR's screen changes.

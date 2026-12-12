@@ -4,7 +4,7 @@ Scope: the first execution increment, reading one `swift test` run into normalis
 per-test outcomes (PRD §6.5, §7.5 NO-1–NO-5, §11.1 `run`, §11.2, §12.1 SW-1–SW-3,
 §12.5 SW-19), plus the M0 probe package that verifies the channel formats (§16 M0).
 Where the PRD is silent or leaves a **[U]**, this file records the choice made and why.
-Classification decisions are in `classification-decisions.md` (D1–D24); these are E-numbered.
+Classification decisions are in `classification-decisions.md` (D1–D25); these are E-numbered.
 
 ## What this increment builds
 

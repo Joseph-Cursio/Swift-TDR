@@ -6737,8 +6737,8 @@
         "modified"
       ],
       "test_declaration_diff" : "same",
-      "test_targets_base" : 2,
-      "test_targets_head" : 2,
+      "test_targets_base" : 1,
+      "test_targets_head" : 1,
       "tools_version_base" : "5.9.0",
       "tools_version_head" : "5.9.0"
     },
@@ -6793,8 +6793,8 @@
         "no-test-change"
       ],
       "test_declaration_diff" : "same",
-      "test_targets_base" : 2,
-      "test_targets_head" : 2,
+      "test_targets_base" : 1,
+      "test_targets_head" : 1,
       "tools_version_base" : "6.1.0",
       "tools_version_head" : "6.1.0"
     },
@@ -6803,7 +6803,7 @@
         "manifest" : 1
       },
       "classes" : {
-        "support-affected" : 500
+        "support-affected" : 499
       },
       "fuzz_target_files_head" : [
 
@@ -6850,8 +6850,8 @@
         "support-affected"
       ],
       "test_declaration_diff" : "not-compared",
-      "test_targets_base" : 3,
-      "test_targets_head" : 3,
+      "test_targets_base" : 1,
+      "test_targets_head" : 1,
       "tools_version_base" : "6.1.0",
       "tools_version_head" : "6.1.0"
     },
@@ -7796,7 +7796,7 @@
       "tools_version_head" : "5.5.0"
     }
   ],
-  "revid_commit" : "795f5c85a12f1c6380d04406b6e01dfaf6ea5016",
+  "revid_commit" : "b36ac47c3ca11512165664249c673ec767808590",
   "revid_dirty" : false,
   "rule_table" : "b1ee29d26efd",
   "toolchain_line" : "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)"
