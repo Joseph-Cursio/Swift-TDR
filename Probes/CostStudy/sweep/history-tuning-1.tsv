@@ -1,0 +1,587 @@
+id	k	kind	sha	parent	marks	tree	paths	moved	touched	channels	tests	error
+AgoraIO/AgoraLite_iOS#4	0	anchor	a010d747871c68172eaa72e4c49a1c9b0967d16a								0	
+AgoraIO/AgoraLite_iOS#4	1	commit	e920cb42c9806aba39084a85c4492e8a2c105ae1	a010d747871c68172eaa72e4c49a1c9b0967d16a		changed	other:1	0	0		0	
+AgoraIO/AgoraLite_iOS#4	2	commit	ca45aa0a2074bdd8df067f1b995d239cf4537bac	e920cb42c9806aba39084a85c4492e8a2c105ae1		changed	other:1	0	0		0	
+CaptureContext/swift-generic-color#5	0	anchor	a4ce3f82b0f3ae604b1d2236cfefcf600fd59c41							xctest	9	
+CaptureContext/swift-generic-color#5	1	commit	e9e8129ff341af780e06706902ef8070f35dee51	a4ce3f82b0f3ae604b1d2236cfefcf600fd59c41		changed	other:5	0	0	xctest	9	
+CaptureContext/swift-generic-color#5	2	commit	134da399816d178495bc409448aeefb3ad4d48e1	e9e8129ff341af780e06706902ef8070f35dee51		changed	other:7	0	0	xctest	9	
+CaptureContext/swift-generic-color#5	3	commit	0e4c6ebaa9f3e96ce0948e6ce23c6f23a83a3cbd	134da399816d178495bc409448aeefb3ad4d48e1		changed	other:2	0	0	xctest	9	
+CaptureContext/swift-generic-color#7	0	anchor	926cdf5cfefcce66957f79d19902696980797845							xctest	9	
+CaptureContext/swift-generic-color#7	1	commit	6e2bb8799278d4f999a90461fd0c73a4209d5339	926cdf5cfefcce66957f79d19902696980797845		changed	other:2	0	0	xctest	9	
+CombineCommunity/CombineExt#168	0	anchor	ed818f756dc6a376c49107d3db52d6e40bda5407							xctest	192	
+CombineCommunity/CombineExt#168	1	commit	ba0b75f5a0a9f828480ebb7bead83b57fc70d903	ed818f756dc6a376c49107d3db52d6e40bda5407		changed	production:1	0	0	xctest	192	
+CombineCommunity/CombineExt#168	2	commit	7dbb1664fc5ff24db77e769ab62bd7004e244ba4	ba0b75f5a0a9f828480ebb7bead83b57fc70d903		changed	production:1,test:1	196	4	xctest	196	
+GraphQLSwift/DataLoader#25	0	anchor	56ae64af3df8e11dff8e277ec2f306fc829f506b							xctest	38	
+GraphQLSwift/DataLoader#25	1	commit	46f61f49b897f369808e2b54da0d5da00f2b2f65	56ae64af3df8e11dff8e277ec2f306fc829f506b		changed	other:1	0	0	xctest	38	
+GraphQLSwift/DataLoader#25	2	commit	3b925d2a8884917eb5d780a4bfba499bccfd3b90	46f61f49b897f369808e2b54da0d5da00f2b2f65		changed	other:1	0	0	xctest	38	
+GraphQLSwift/DataLoader#25	3	commit	30825e45ff10ec4783b62f1fcf255ad74569c231	3b925d2a8884917eb5d780a4bfba499bccfd3b90		changed	other:1	0	0	xctest	38	
+GraphQLSwift/DataLoader#33	0	anchor	c15bdcb0ca5b396de4db4ee3649457c4985c26af							xctest	38	
+GraphQLSwift/DataLoader#33	1	commit	9a3c76b1743a81a53da2ffd25ca61e10fef7b032	c15bdcb0ca5b396de4db4ee3649457c4985c26af		changed	test:5	76	76	swift-testing	38	
+GraphQLSwift/DataLoader#37	0	anchor	6e6142359f16d20a6fa119dbf95f9f2d85ef9747							swift-testing	38	
+GraphQLSwift/DataLoader#37	1	commit	1d9ecb36199c95f3b5d22f60cb9127cd3ebf6d69	6e6142359f16d20a6fa119dbf95f9f2d85ef9747	revert	changed	manifest:2,other:1,production:1	38	0	swift-testing	38	
+GraphQLSwift/DataLoader#37	2	commit	77a5166bc3d78632f01ddc61fcb533667cb8863a	1d9ecb36199c95f3b5d22f60cb9127cd3ebf6d69		changed	production:1	0	0	swift-testing	38	
+KoichiroKAMADA/Yashima#15	0	anchor	6c1ea8a5519db000d2ebcd8fffa89a6420e112d1							swift-testing	99	
+KoichiroKAMADA/Yashima#15	1	commit	05c93cf82597a9e1df4c0ca6a7a6d27420c7966f	6c1ea8a5519db000d2ebcd8fffa89a6420e112d1		changed	other:2	0	0	swift-testing	99	
+KoichiroKAMADA/Yashima#3	0	anchor	aa257400ed783559167c495e91de5ae6557341c0							swift-testing	56	
+KoichiroKAMADA/Yashima#3	1	commit	5bd51db5ddaf83e7697a8f399b1327b839231fcc	aa257400ed783559167c495e91de5ae6557341c0		changed	other:2	0	0	swift-testing	56	
+KoichiroKAMADA/Yashima#7	0	anchor	9e615a35fe0dd3e6ea7e35f7ca6bbe3f5a21bb32							swift-testing	81	
+KoichiroKAMADA/Yashima#7	1	commit	d24c2a4adbacd61a0a97d7e4ab3a47e17377dbf9	9e615a35fe0dd3e6ea7e35f7ca6bbe3f5a21bb32		changed	other:2	0	0	swift-testing	81	
+MountebankSwift/MountebankSwift#44	0	anchor	bb59fc42dcd85715d9ac8968aa760077c470af9d							xctest	165	
+MountebankSwift/MountebankSwift#44	1	commit	56955e54aae4d930f4265bcf846c1abdb59c7eb6	bb59fc42dcd85715d9ac8968aa760077c470af9d		changed	other:1,production:27	0	0	xctest	165	
+MountebankSwift/MountebankSwift#44	2	commit	b93e4f70b440e417795cf29d980881107f728094	56955e54aae4d930f4265bcf846c1abdb59c7eb6		changed	production:65	0	0	xctest	165	
+MountebankSwift/MountebankSwift#44	3	commit	2ac0c083e6be78af87e8ec34f86d714fd0bed821	b93e4f70b440e417795cf29d980881107f728094		changed	production:28	0	0	xctest	165	
+MountebankSwift/MountebankSwift#44	4	commit	186a8f19668daf4df388258de0343dd6adf872ef	2ac0c083e6be78af87e8ec34f86d714fd0bed821		changed	production:5	0	0	xctest	165	
+MountebankSwift/MountebankSwift#44	5	commit	c5ea4b27720a616a358a60d4711e8d9d6163ef34	186a8f19668daf4df388258de0343dd6adf872ef		changed	production:3	0	0	xctest	165	
+MountebankSwift/MountebankSwift#44	6	base-advance	bdf0aa7a48eed4ae3f19d3bdbba5a13fe5bc3bc2	c5ea4b27720a616a358a60d4711e8d9d6163ef34		changed	manifest:2,other:2,production:10,test:8	184	58	xctest	147	
+MountebankSwift/MountebankSwift#44	7	commit	c3cda472a482052c0f6441af33fcbef2e8f17454	bdf0aa7a48eed4ae3f19d3bdbba5a13fe5bc3bc2		changed	provider config:1	0	0	xctest	147	
+MountebankSwift/MountebankSwift#44	8	commit	493aabe8a3fcc8af75d1a016890b9d52875bb631	c3cda472a482052c0f6441af33fcbef2e8f17454		changed	provider config:2	0	0	xctest	147	
+MountebankSwift/MountebankSwift#44	9	base-advance	2308b37807362f9990ba2363502392d6620b3bc3	493aabe8a3fcc8af75d1a016890b9d52875bb631		changed	manifest:1	0	0	xctest	147	
+MountebankSwift/MountebankSwift#67	0	anchor	418869b51ca3a9cc0e31b885e3ffd619d1c7f672							xctest	147	
+MountebankSwift/MountebankSwift#67	1	commit	24a8794bedea1eee10ef8621122a0c1d87a303f9	418869b51ca3a9cc0e31b885e3ffd619d1c7f672		changed	other:1	0	0	xctest	147	
+MountebankSwift/MountebankSwift#90	0	anchor	051ec5cec12018ef1b1f36ad25e4bcca91f32c90							xctest	146	
+MountebankSwift/MountebankSwift#90	1	commit	84f5f3815664cc3325a2afab6007c09b579641ff	051ec5cec12018ef1b1f36ad25e4bcca91f32c90		changed	manifest:2,other:1	146	0	xctest	146	
+MountebankSwift/MountebankSwift#90	2	commit	c23230161402eb290a68451ac4bb0ec59bf71ea9	84f5f3815664cc3325a2afab6007c09b579641ff		changed	other:1	0	0	xctest	146	
+MountebankSwift/MountebankSwift#90	3	commit	bfe9d1c058c41ae5efa33bf06f1c59b87ab9aff4	c23230161402eb290a68451ac4bb0ec59bf71ea9		changed	manifest:2,other:1	146	0	xctest	146	
+MxIris-Reverse-Engineering/swift-semantic-string#1	0	anchor	1b9f2cedc6057be1b69a9b7d0da7c904c1a4498e							swift-testing	252	
+MxIris-Reverse-Engineering/swift-semantic-string#1	1	commit	46b7822698feb8482ad9742af46ccd050b8154cf	1b9f2cedc6057be1b69a9b7d0da7c904c1a4498e		changed	production:1,test:1	23	23	swift-testing	275	
+MxIris-Reverse-Engineering/swift-semantic-string#1	2	commit	2d68d1e680eec1e396dcda7392ed1394340dc7f0	46b7822698feb8482ad9742af46ccd050b8154cf		changed	other:1	0	0	swift-testing	275	
+MxIris-Reverse-Engineering/swift-semantic-string#1	3	commit	97c1c4a4c87c9fb273b80757e6be0c8bc759a5d6	2d68d1e680eec1e396dcda7392ed1394340dc7f0		changed	production:1,test:1	12	12	swift-testing	287	
+MxIris-Reverse-Engineering/swift-semantic-string#1	4	commit	a25d012655b09310f3043d9f37730928274fb708	97c1c4a4c87c9fb273b80757e6be0c8bc759a5d6		changed	other:2	0	0	swift-testing	287	
+MxIris-Reverse-Engineering/swift-semantic-string#1	5	commit	73aca93f82855408204c2dda37441e3771cc4ba4	a25d012655b09310f3043d9f37730928274fb708		changed	other:4	0	0	swift-testing	287	
+MxIris-Reverse-Engineering/swift-semantic-string#1	6	commit	f462462a183f1250d9bbca817e6b53b9860d38ec	73aca93f82855408204c2dda37441e3771cc4ba4		changed	production:2,test:3	18	18	swift-testing	303	
+MxIris-Reverse-Engineering/swift-semantic-string#1	7	commit	41e05de7af0a80929eb622d7eb9dfbaf3607e53f	f462462a183f1250d9bbca817e6b53b9860d38ec		changed	other:7	0	0	swift-testing	303	
+MxIris-Reverse-Engineering/swift-semantic-string#1	8	commit	c434988d769385eca110497454191f75cbdec766	41e05de7af0a80929eb622d7eb9dfbaf3607e53f		changed	other:3,test:1	17	17	swift-testing	320	
+MxIris-Reverse-Engineering/swift-semantic-string#1	9	commit	718b6020c0efb3630648561d45eba585003526f5	c434988d769385eca110497454191f75cbdec766		changed	other:5,production:19,test:4	21	21	swift-testing	339	
+MxIris-Reverse-Engineering/swift-semantic-string#1	10	commit	4aaa56eef21b1faa643cba97e1ed6a9c9d8abef9	718b6020c0efb3630648561d45eba585003526f5		changed	other:5,production:12,test:9	377	78	swift-testing	346	
+MxIris-Reverse-Engineering/swift-semantic-string#1	11	commit	225370d49314292b508afbd0fa46ffb6b360a764	4aaa56eef21b1faa643cba97e1ed6a9c9d8abef9		changed	other:6,production:10,test:7	358	13	swift-testing	357	
+MxIris-Reverse-Engineering/swift-semantic-string#1	12	commit	039e0fdfccdcf326729f14e2afe3f189ba45be9d	225370d49314292b508afbd0fa46ffb6b360a764		changed	other:4,production:2,test:2	3	3	swift-testing	359	
+MxIris-Reverse-Engineering/swift-semantic-string#1	13	commit	ab96ed44a4aec0af2684bcf078b26c684e361aff	039e0fdfccdcf326729f14e2afe3f189ba45be9d		changed	other:5,production:9,test:6	375	25	swift-testing	370	
+MxIris-Reverse-Engineering/swift-semantic-string#1	14	commit	4bf98e3d88a2facbb6b52d1103d3c2d0d88d4cc0	ab96ed44a4aec0af2684bcf078b26c684e361aff		changed	other:7,production:5,test:7	378	13	swift-testing	376	
+MxIris-Reverse-Engineering/swift-semantic-string#1	15	commit	14054247d877fe61072babb9acd22e9d3c53da58	4bf98e3d88a2facbb6b52d1103d3c2d0d88d4cc0		changed	other:3,production:1	0	0	swift-testing	376	
+MxIris-Reverse-Engineering/swift-semantic-string#1	16	commit	aac65f0b3ddfa570a32072a9d63159023ac93e32	14054247d877fe61072babb9acd22e9d3c53da58		changed	other:3	0	0	swift-testing	376	
+MxIris-Reverse-Engineering/swift-semantic-string#1	17	commit	71fa4217ae87b1e0ab44c828ab1bf61c5b9b1bc9	aac65f0b3ddfa570a32072a9d63159023ac93e32		changed	other:2,production:1,test:2	9	9	swift-testing	385	
+MxIris-Reverse-Engineering/swift-semantic-string#1	18	commit	2b07c0a7dac2fa45458888db558572b103260c01	71fa4217ae87b1e0ab44c828ab1bf61c5b9b1bc9		changed	other:3,production:4	0	0	swift-testing	385	
+MxIris-Reverse-Engineering/swift-semantic-string#1	19	commit	2a5c5ebf76530da5e64bbc63e8bfc060db1e848b	2b07c0a7dac2fa45458888db558572b103260c01		changed	other:3	0	0	swift-testing	385	
+Nef10/swift-dependency-updater#243	0	anchor	917c39b55e102dda1da62f0d1bff7f8c5b0af13d							xctest	71	
+Nef10/swift-dependency-updater#243	1	commit	c7d0b6ea1a70e227302ad1645520e328039c4a58	917c39b55e102dda1da62f0d1bff7f8c5b0af13d		changed	production:2,test:2	71	2	xctest	71	
+Nef10/swift-dependency-updater#243	2	commit	415d344f6e4c6d6c2f82a0e592f06018c2a3fc2b	c7d0b6ea1a70e227302ad1645520e328039c4a58		changed	other:3	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	3	commit	af15c68518fde9360c4214a991ef8792231cb831	415d344f6e4c6d6c2f82a0e592f06018c2a3fc2b		changed	test:1	1	1	xctest	71	
+Nef10/swift-dependency-updater#243	4	commit	498944e994cce5683e2d6391745d1674caae9380	af15c68518fde9360c4214a991ef8792231cb831		changed	production:3	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	5	commit	ad64627653157b89c867df46c958db6a5e0be518	498944e994cce5683e2d6391745d1674caae9380		changed	production:2	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	6	commit	0fea95a4d2f98d789e42615d4784082973c1a55e	ad64627653157b89c867df46c958db6a5e0be518		changed	production:2	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	7	commit	4068a7e292859334f862476f2eea5f6d044dd5ea	0fea95a4d2f98d789e42615d4784082973c1a55e		changed	production:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	8	commit	0520193f4e622945add76277f1ef6eea9da1ebf7	4068a7e292859334f862476f2eea5f6d044dd5ea		changed	production:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	9	commit	8b238e9acf986ca8f3d013a1df4c6fc3853eb636	0520193f4e622945add76277f1ef6eea9da1ebf7		changed	test:2	13	13	xctest	71	
+Nef10/swift-dependency-updater#243	10	commit	49d5f3d67f4dc164613b390f7dce5e0b3dd94ecb	8b238e9acf986ca8f3d013a1df4c6fc3853eb636		changed	production:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	11	commit	4d8d37a6dd7d622e03fd9cece4c94fc8bf03bd71	49d5f3d67f4dc164613b390f7dce5e0b3dd94ecb	revert	changed	production:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	12	commit	6b082e2a33c9acb2e90a974dc9fcbdd85e6a2c55	4d8d37a6dd7d622e03fd9cece4c94fc8bf03bd71		changed	other:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	13	commit	01d7220485171479b2d599b80da0e77a5cf7013d	6b082e2a33c9acb2e90a974dc9fcbdd85e6a2c55		changed	production:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	14	commit	3c434e8d66e52e3f46ab68dd46fc55fe58efbe5a	01d7220485171479b2d599b80da0e77a5cf7013d	revert	changed	production:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	15	commit	fc9529d6e45c5b3332c1cbaea0039ba2dd235c9d	3c434e8d66e52e3f46ab68dd46fc55fe58efbe5a		changed	production:1	0	0	xctest	71	
+Nef10/swift-dependency-updater#243	16	commit	ae08529d7fb18d56d4bc5cb06b3bc733b601921f	fc9529d6e45c5b3332c1cbaea0039ba2dd235c9d		changed	test:2	2	2	xctest	71	
+Nef10/swift-dependency-updater#243	17	commit	1dd190a3566d1250f113ed33ed09cec07c3b6067	ae08529d7fb18d56d4bc5cb06b3bc733b601921f	revert	changed	other:1	0	0	xctest	71	
+OneSignal/OneSignal-iOS-SDK#1663	0	anchor	fca0943c8a92d219872c72b28f74e6f22a30c287								0	
+OneSignal/OneSignal-iOS-SDK#1663	1	commit	7d3403aab49553e4c8b7a2b9017a5bf3e245cb54	fca0943c8a92d219872c72b28f74e6f22a30c287		changed	other:43	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	2	commit	796c56db6d1943c608cd683b49aa87dfb8f9dd1d	7d3403aab49553e4c8b7a2b9017a5bf3e245cb54		changed	other:22	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	3	commit	3582a2d8790bc9c5622d24038ba9417ede85a0fd	796c56db6d1943c608cd683b49aa87dfb8f9dd1d		changed	other:13	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	4	commit	db63503d4196e1ccd9582c5b86d1dffd2b258937	3582a2d8790bc9c5622d24038ba9417ede85a0fd		changed	other:85	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	5	commit	55edd1070587efa432a0cdbc2ae08b4b02a35144	db63503d4196e1ccd9582c5b86d1dffd2b258937		changed	other:89	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	6	commit	b58d8a3558cde259410d7c47e3d69609b2b08cd4	55edd1070587efa432a0cdbc2ae08b4b02a35144		changed	other:9	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	7	commit	f84be98efaecae4c0d7c0cc820ec6440e2c5d826	b58d8a3558cde259410d7c47e3d69609b2b08cd4		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	8	commit	87d15d13bbce1adb11743a8747e5756182e96add	f84be98efaecae4c0d7c0cc820ec6440e2c5d826		changed	other:26	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	9	commit	6e00a4b89c1f4d6ea06379bfd5808cd7b9522b21	87d15d13bbce1adb11743a8747e5756182e96add		changed	other:7	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	10	commit	5e4327bbe51430de2dabda28057e9a1dd5f2b661	6e00a4b89c1f4d6ea06379bfd5808cd7b9522b21		changed	other:4	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	11	commit	b0c62c8842dc897a6eb235668713d2333d69c963	5e4327bbe51430de2dabda28057e9a1dd5f2b661		changed	other:6	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	12	commit	0aaa0188239285501fcc7e515dc10ad756428ed7	b0c62c8842dc897a6eb235668713d2333d69c963		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	13	commit	371f09297f9cc88b0c174341f380cd6f8a7ea764	0aaa0188239285501fcc7e515dc10ad756428ed7		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	14	commit	3d6ff089ff3879984d9d340e0501dea87a0a6aa3	371f09297f9cc88b0c174341f380cd6f8a7ea764		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	15	commit	d3e81c7e423534c8b401a1dd208c8562460f2f29	3d6ff089ff3879984d9d340e0501dea87a0a6aa3		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	16	commit	e7504c1e21a69ac765fc635be48d31c1cd2ba0f9	d3e81c7e423534c8b401a1dd208c8562460f2f29		changed	other:6	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	17	commit	6eb5259715138638ab1c043ed34246f81a70bd8b	e7504c1e21a69ac765fc635be48d31c1cd2ba0f9		changed	other:29	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	18	commit	b38c3df5465cb057d667f13ee7daab42f0b3b4b6	6eb5259715138638ab1c043ed34246f81a70bd8b		changed	other:11	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	19	commit	c440ef17ef4e7f7fdc51a0bd263f150149828809	b38c3df5465cb057d667f13ee7daab42f0b3b4b6		changed	other:4	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	20	commit	e9a31e168191d6a693880f0eb51dc938acbe5481	c440ef17ef4e7f7fdc51a0bd263f150149828809		changed	other:13	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	21	commit	03adc4f44d7ca142fd4688a49022c7339c9f4cce	e9a31e168191d6a693880f0eb51dc938acbe5481		changed	other:9	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	22	commit	be91790dc7fd5135b0e2ff53861945a57a1ad4a5	03adc4f44d7ca142fd4688a49022c7339c9f4cce		changed	other:3	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1663	23	commit	7d7acce092ab1d6ddf70c0a33b03da01d2783934	be91790dc7fd5135b0e2ff53861945a57a1ad4a5		changed	other:5	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1810	0	anchor	31e4b90e210bf37821c1e76803ec865c4eaae0e6								0	
+OneSignal/OneSignal-iOS-SDK#1810	1	commit	7bdf3d343aaf29792cd38b610b6db5d7179e56f1	31e4b90e210bf37821c1e76803ec865c4eaae0e6		changed	other:10	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1810	2	commit	2736a7778a673b284595c8423baae65695a3d3cc	7bdf3d343aaf29792cd38b610b6db5d7179e56f1		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1810	3	commit	87aa32bd5152b1b4b51e5f1b357b15bbacbeecab	2736a7778a673b284595c8423baae65695a3d3cc		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1810	4	commit	c0e0c39803846eae64c2e6d787688885e6b561c0	87aa32bd5152b1b4b51e5f1b357b15bbacbeecab		changed	other:5	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1810	5	commit	7eb0bc14d87f45ecc0e186991f9cfeba05a944e0	c0e0c39803846eae64c2e6d787688885e6b561c0		changed	other:22	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1810	6	commit	e17622baedac89f16a4a936a9f7b114845b86c09	7eb0bc14d87f45ecc0e186991f9cfeba05a944e0		changed	other:3	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1810	7	commit	132e9ca6beb0a0cbb6e45b9a045935e6fc409868	e17622baedac89f16a4a936a9f7b114845b86c09		changed	other:1	0	0		0	
+OneSignal/OneSignal-iOS-SDK#1825	0	anchor	6c1d2e35e3a17995cc9bfaf271cb7ef16b1ae140								0	
+OneSignal/OneSignal-iOS-SDK#1825	1	commit	e46b1b2708a2cbf94fd53fd08737801c1b8ab22a	6c1d2e35e3a17995cc9bfaf271cb7ef16b1ae140		changed	other:13	0	0		0	
+Outdooractive/gis-tools-csv#6	0	anchor	50fd299cd8b63d8744e7edc1514bb3b4ab64aaf0							swift-testing	158	
+Outdooractive/gis-tools-csv#6	1	commit	65cfbc427e200a2141e5f02fa51ded5304d7d007	50fd299cd8b63d8744e7edc1514bb3b4ab64aaf0		changed	other:2,production:9,test:3	19	19	swift-testing	172	
+Outdooractive/gis-tools-csv#6	2	commit	47672652f13b70fa9335091751498b03ed895600	65cfbc427e200a2141e5f02fa51ded5304d7d007		changed	other:2,production:8,test:3	9	9	swift-testing	181	
+Outdooractive/gis-tools-csv#7	0	anchor	12d0bbad1a1091fa1db7447252184fcdbc7c0989							swift-testing	181	
+Outdooractive/gis-tools-csv#7	1	commit	e5adef8c0abe3279f41f592440c62a4bd1b7b686	12d0bbad1a1091fa1db7447252184fcdbc7c0989		changed	manifest:2	181	0	swift-testing	181	
+Outdooractive/gis-tools-csv#9	0	anchor	dc25ec1b3ad2956ef7a0b0eee792f2ac3bb9cbf2							swift-testing	181	
+Outdooractive/gis-tools-csv#9	1	commit	10d025db291bf76866ba12d50f7b3f279161653c	dc25ec1b3ad2956ef7a0b0eee792f2ac3bb9cbf2		changed	production:1	0	0	swift-testing	181	
+Ramiz69/CameraButton#1	0	anchor	0c7f724f6de29c4fb102888dceeef2ac0b5e8d91								0	
+Ramiz69/CameraButton#1	1	commit	c9bc4744e870f34e0b3aa0f51d097d346efbed71	0c7f724f6de29c4fb102888dceeef2ac0b5e8d91		changed	manifest:1,other:11	0	0		0	
+Ramiz69/CameraButton#1	2	commit	84528b69662997acb7add66baf6be332d403fb74	c9bc4744e870f34e0b3aa0f51d097d346efbed71		changed	other:2	0	0		0	
+Ramiz69/CameraButton#2	0	anchor	84528b69662997acb7add66baf6be332d403fb74								0	
+Ramiz69/CameraButton#2	1	commit	ca42e2a0dd5496cc973d3f6653811ec67413aead	84528b69662997acb7add66baf6be332d403fb74		changed	other:22	0	0		0	
+Ryu0118/swift-interaction#2	0	anchor	5a8c3d71dd500827c443317ac53b08438db9c856							swift-testing	37	
+Ryu0118/swift-interaction#2	1	commit	27d8145145a5cdfed08d38e3533d90de522769a8	5a8c3d71dd500827c443317ac53b08438db9c856		changed	other:5,production:11,test:2	40	8	swift-testing	38	
+Ryu0118/swift-interaction#2	2	commit	bc21e9b1dc2941bf724df6cc0a9599900559edf1	27d8145145a5cdfed08d38e3533d90de522769a8		changed	other:1	0	0	swift-testing	38	
+Ryu0118/swift-interaction#2	3	commit	421a8c393f6dee710f2c7d19c2fd1fa96fd483c6	bc21e9b1dc2941bf724df6cc0a9599900559edf1		changed	other:1	0	0	swift-testing	38	
+Ryu0118/swift-interaction#3	0	anchor	a2306079edb72712e4e8b262b4d420d292200009							swift-testing	38	
+Ryu0118/swift-interaction#3	1	commit	dd4f2e017c07e743be3fd3c8aaf1836ad212d072	a2306079edb72712e4e8b262b4d420d292200009		changed	other:3	0	0	swift-testing	38	
+Ryu0118/swift-interaction#4	0	anchor	c7535736d83e53af7d8617699c33ce1bb5b5ca7c							swift-testing	38	
+Ryu0118/swift-interaction#4	1	commit	89e52130e36d8d193ff59a28585126c56ee9b189	c7535736d83e53af7d8617699c33ce1bb5b5ca7c		changed	other:1	0	0	swift-testing	38	
+SchwarzIT/swift-network-debugger#6	0	anchor	eea2027ebc8a86682c0fecfe69e3baa10063f9bc							xctest	6	
+SchwarzIT/swift-network-debugger#6	1	commit	4cf928710b9c687fba2c17ea2fbb9ec90bc25247	eea2027ebc8a86682c0fecfe69e3baa10063f9bc		changed	production:1	0	0	xctest	6	
+SchwarzIT/swift-network-debugger#7	0	anchor	a8d4af85d8e1821ac044a7a4b0277189f497c853							xctest	6	
+SchwarzIT/swift-network-debugger#7	1	commit	e1aed240a40b158d5fb9a43dcfa6bad21a1de0b8	a8d4af85d8e1821ac044a7a4b0277189f497c853		changed	other:2	0	0	xctest	6	
+SchwarzIT/swift-network-debugger#7	2	commit	691cb8bac011ef456408533ed1310221f7aee2f8	e1aed240a40b158d5fb9a43dcfa6bad21a1de0b8		changed	manifest:1,production:10	6	0	xctest	6	
+The-Wand/Wand#23	0	anchor	648b7c45d67a1e8f5932b19c3b75cbd001897b62							xctest	25	
+The-Wand/Wand#23	1	commit	6292eefe8f2cca0db7290e2e1ef421e359712c24	648b7c45d67a1e8f5932b19c3b75cbd001897b62		changed	other:4,test:1	0	0	xctest	25	
+The-Wand/Wand#51	0	anchor	748f46ae888828fdd211e7c735979a2ba224f213							swift-testing,xctest	120	
+The-Wand/Wand#51	1	commit	627eeb803e7d0c96a14c2c048734599208905759	748f46ae888828fdd211e7c735979a2ba224f213		changed	other:1	0	0	swift-testing,xctest	120	
+The-Wand/Wand#61	0	anchor	8ed44dc27a581d35c2bd769b0d07d079416ec9f1							swift-testing,xctest	119	
+The-Wand/Wand#61	1	commit	c6e2c0bdde846135a05c3667be849c3ed791e63b	8ed44dc27a581d35c2bd769b0d07d079416ec9f1		changed	other:6,production:3,test:4	5	5	swift-testing,xctest	119	
+The-Wand/Wand#61	2	commit	65d24f63f0ddf3741570ce9c40ee18f3543e12d8	c6e2c0bdde846135a05c3667be849c3ed791e63b		changed	other:5,production:4,test:3	120	3	swift-testing,xctest	120	
+The-Wand/Wand#61	3	commit	f285c52fd064471d4f97070ad3cbbfc1393359c5	65d24f63f0ddf3741570ce9c40ee18f3543e12d8		changed	other:4,production:3,test:2	120	0	swift-testing,xctest	120	
+The-Wand/Wand#61	4	commit	9d67caa2382bde2d5833e688da631c083b900499	f285c52fd064471d4f97070ad3cbbfc1393359c5		changed	production:1	0	0	swift-testing,xctest	120	
+The-Wand/Wand#61	5	commit	c3eaf57f9700a6b8372bc2879a3d7f7896259ae9	9d67caa2382bde2d5833e688da631c083b900499		changed	production:1	0	0	swift-testing,xctest	120	
+The-Wand/Wand#61	6	commit	7b28deeefbe78aa5a66dcc6bd0cec632104e7b63	c3eaf57f9700a6b8372bc2879a3d7f7896259ae9		changed	production:1	0	0	swift-testing,xctest	120	
+The-Wand/Wand#61	7	commit	a49bf294a6da2288edf37c14dd3f9c995a545323	7b28deeefbe78aa5a66dcc6bd0cec632104e7b63		changed	other:4,production:2,test:2	3	3	swift-testing,xctest	120	
+The-Wand/Wand#61	8	commit	ac4d0bdcdd9c0b6769da2030099724f5e5438a2b	a49bf294a6da2288edf37c14dd3f9c995a545323		changed	other:5,production:11,test:4	122	2	swift-testing,xctest	122	
+The-Wand/Wand#61	9	commit	e8f2d5612d08e34ce6aa82ba25699a0588837249	ac4d0bdcdd9c0b6769da2030099724f5e5438a2b		changed	production:9	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	10	commit	821301536ef4534ef21004fbf119b937bdaa8ed8	e8f2d5612d08e34ce6aa82ba25699a0588837249		changed	production:13	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	11	commit	289c52896a383012c42b3cff2c02e290f317e3de	821301536ef4534ef21004fbf119b937bdaa8ed8		changed	production:2	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	12	commit	fe850f405d81597258a36d8c0171f5e6bd8b8554	289c52896a383012c42b3cff2c02e290f317e3de		changed	other:2,production:1,test:1	122	0	swift-testing,xctest	122	
+The-Wand/Wand#61	13	commit	bd8c6eae92b6a285b9a73631b6bf3c1701d68a28	fe850f405d81597258a36d8c0171f5e6bd8b8554		changed	other:5,production:5,test:2	122	1	swift-testing,xctest	122	
+The-Wand/Wand#61	14	commit	3d579d46a2a5eae944824a125c40f7148ffa97ec	bd8c6eae92b6a285b9a73631b6bf3c1701d68a28		changed	other:4,production:3,test:1	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	15	commit	4e79ecd91f4af96c23e4b921cfca8d77cbc2d954	3d579d46a2a5eae944824a125c40f7148ffa97ec		changed	production:1	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	16	commit	9bb01f13a1647e9c2c8b8c8255cab33ae03403cf	4e79ecd91f4af96c23e4b921cfca8d77cbc2d954		changed	production:1	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	17	commit	70d32d2854e1ad1133aba300b04bc2962e0caa87	9bb01f13a1647e9c2c8b8c8255cab33ae03403cf		changed	other:4,production:2,test:1	122	0	swift-testing,xctest	122	
+The-Wand/Wand#61	18	commit	d76629a5da7f1b94fe0c85468458fa766c06882c	70d32d2854e1ad1133aba300b04bc2962e0caa87		changed	production:1	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	19	commit	3abd2d011c0b40456ad78c014694f6521e28412f	d76629a5da7f1b94fe0c85468458fa766c06882c		changed	production:1	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	20	commit	6289be9b858c0843453c7e3a49d1487b2ae91c85	3abd2d011c0b40456ad78c014694f6521e28412f		changed	other:7,production:1	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	21	commit	c2858fe9e0c7220243448a352051e81f55f15e75	6289be9b858c0843453c7e3a49d1487b2ae91c85		changed	other:5,production:1	0	0	swift-testing,xctest	122	
+The-Wand/Wand#61	22	commit	cdf828378d636b89d085f7e0e693dec184aa121a	c2858fe9e0c7220243448a352051e81f55f15e75		changed	manifest:2,other:8,production:2,test:2	122	1	swift-testing,xctest	122	
+The-Wand/Wand#61	23	commit	85b6d4cbb59cf99acc4ee3dcdb07edbe0f9b7371	cdf828378d636b89d085f7e0e693dec184aa121a		changed	other:6,test:27	122	0	swift-testing,xctest	122	
+The-Wand/Wand#61	24	commit	60a82dd5f34b64c9dccc205a50c31531982f3bce	85b6d4cbb59cf99acc4ee3dcdb07edbe0f9b7371		changed	manifest:2,other:1,test:2	122	1	swift-testing,xctest	121	
+apple/swift-homomorphic-encryption#196	0	anchor	d2edf904a30c5b6fbd5bb64e7096702e3d9986ee							swift-testing	226	
+apple/swift-homomorphic-encryption#196	1	commit	31e7da81a23ea6e57173cb7c592a97976c062596	d2edf904a30c5b6fbd5bb64e7096702e3d9986ee		changed	other:1,production:2	0	0	swift-testing	226	
+apple/swift-homomorphic-encryption#263	0	anchor	0d3c9b42096c6ae6d35b59b4af1376902d10ee63							swift-testing	233	
+apple/swift-homomorphic-encryption#263	1	commit	dce6a15585e30831d81f92b6ac5defedd8972de5	0d3c9b42096c6ae6d35b59b4af1376902d10ee63		changed	production:1,test:1	7	7	swift-testing	240	
+apple/swift-homomorphic-encryption#291	0	anchor	55c558f598049ca4cde4cd801d19fb45425d799c							swift-testing	234	
+apple/swift-homomorphic-encryption#291	1	commit	1a91d1dcc9880b0a756b72eed8481e4196b3b6af	55c558f598049ca4cde4cd801d19fb45425d799c		changed	production:1	0	0	swift-testing	234	
+arasan01/swift-dependencies-extras#8	0	anchor	6e484fd48378b294b2336bf711ac7e4c2afef0f8							xctest	1	
+arasan01/swift-dependencies-extras#8	1	commit	39ffff3bbb8611c642e646c49b976000d4082fe1	6e484fd48378b294b2336bf711ac7e4c2afef0f8		changed	production:1	0	0	xctest	1	
+brightdigit/SwiftTube#14	0	anchor	4b9a3eae80cef01943f80ec94dcc3fa6d3db5909							xctest	1	
+brightdigit/SwiftTube#14	1	commit	91071c7671ca9da9c203e6efa66b4de597887134	4b9a3eae80cef01943f80ec94dcc3fa6d3db5909		changed	other:1	0	0	xctest	1	
+brightdigit/SwiftTube#14	2	commit	9735088295d7148770ec682086012c9fba3a1486	91071c7671ca9da9c203e6efa66b4de597887134		changed	other:1	0	0	xctest	1	
+brightdigit/SwiftTube#16	0	anchor	2d2ae3c2559bd148e30e7de8cad08e7895b08c14							xctest	1	
+brightdigit/SwiftTube#16	1	commit	4be4d6f9503de85138a1a38b953cf768384b8414	2d2ae3c2559bd148e30e7de8cad08e7895b08c14		changed	manifest:3,other:13,production:266,provider config:3,test:11	3	3	swift-testing	2	
+brightdigit/SwiftTube#16	2	commit	ebce30e058e5427bd406cd8dd81e2476520d3b61	4be4d6f9503de85138a1a38b953cf768384b8414		changed	other:7	0	0	swift-testing	2	
+brightdigit/SwiftTube#16	3	commit	ab5fb986fb7acff4878d6320a392735b9c7a1600	ebce30e058e5427bd406cd8dd81e2476520d3b61		changed	other:27	0	0	swift-testing	2	
+brightdigit/SwiftTube#16	4	commit	59c207e1947336132421c024b59e78573a4ee29c	ab5fb986fb7acff4878d6320a392735b9c7a1600		changed	other:2,production:3,test:2	5	3	swift-testing	5	
+brightdigit/SwiftTube#23	0	anchor	e14840dbb174b238523641022efe0853e74f705d							swift-testing	5	
+brightdigit/SwiftTube#23	1	commit	d03240e3aaf30ca5136bb342611126eff771d906	e14840dbb174b238523641022efe0853e74f705d		changed	other:1	0	0	swift-testing	5	
+cmkilger/SwiftABNF#2	0	anchor	779c1786dc03734159fcf03105fa03662f7933c6							swift-testing	25	
+cmkilger/SwiftABNF#2	1	commit	0aabb04b8388f2c8c96311cd66370395a0d74140	779c1786dc03734159fcf03105fa03662f7933c6		changed	other:1,production:3	0	0	swift-testing	25	
+cmkilger/SwiftABNF#6	0	anchor	54d40cb76e37acace27a6f9a52f43f8615507298							swift-testing	25	
+cmkilger/SwiftABNF#6	1	commit	c3ff35196fca22cab5e6dd8801da837362a58ef9	54d40cb76e37acace27a6f9a52f43f8615507298		changed	production:1	0	0	swift-testing	25	
+cmkilger/SwiftABNF#7	0	anchor	774cbf4dc553c40fa747b28601ae92fea8a65f55							swift-testing	25	
+cmkilger/SwiftABNF#7	1	commit	0c6491eada0b35d46a56e21540f31b5f27ef0682	774cbf4dc553c40fa747b28601ae92fea8a65f55		changed	manifest:1,production:1	25	0	swift-testing	25	
+dankogai/swift-sion#11	0	anchor	e2c9e0b6457a47f70529ec6032111607c37c68c1							swift-testing	49	
+dankogai/swift-sion#11	1	commit	cda2784df9bb3ab7e9c270f2dd2fbae1f5082162	e2c9e0b6457a47f70529ec6032111607c37c68c1		changed	production:1,test:1	2	2	swift-testing	50	
+dankogai/swift-sion#13	0	anchor	b948b72314b9e96fcc5d3c7c00ae247a411c7651							swift-testing	50	
+dankogai/swift-sion#13	1	commit	fa04412f8512aa2ae222c6d5a7fa10b32cc2c780	b948b72314b9e96fcc5d3c7c00ae247a411c7651		changed	other:6,production:1,test:1	12	12	swift-testing	62	
+dankogai/swift-sion#8	0	anchor	b1b2a8a4dfebc7e02151d8a29430fe0f5478b71d							xctest	4	
+dankogai/swift-sion#8	1	commit	2a57303aab26a108f9f18d2841972341fe6ffefd	b1b2a8a4dfebc7e02151d8a29430fe0f5478b71d		changed	production:1	0	0	xctest	4	
+drewmccormack/Forked#20	0	anchor	af52c371fbbfb5af623b3011c1ff60e9bb30c063							swift-testing,xctest	163	
+drewmccormack/Forked#20	1	commit	c1eacd2efbcd4674f2d57b49ce02ba633289f391	af52c371fbbfb5af623b3011c1ff60e9bb30c063		changed	production:1	0	0	swift-testing,xctest	163	
+drewmccormack/Forked#20	2	commit	b7d86639d88d8dcb9029a39feeabd54019e3f52a	c1eacd2efbcd4674f2d57b49ce02ba633289f391		changed	production:2,test:1	1	1	swift-testing,xctest	164	
+drewmccormack/Forked#20	3	commit	8e83b2184b0b28f40470246bf1e8d05f1ba9c79a	b7d86639d88d8dcb9029a39feeabd54019e3f52a		changed	other:1	0	0	swift-testing,xctest	164	
+drewmccormack/Forked#20	4	commit	20926a3162417eceefe463719355bc98f788f9e8	8e83b2184b0b28f40470246bf1e8d05f1ba9c79a		changed	other:454,production:1	0	0	swift-testing,xctest	164	
+drewmccormack/Forked#21	0	anchor	00ceeea564ee4b708c9f8def619cac1d37830eff							swift-testing,xctest	148	
+drewmccormack/Forked#21	1	commit	869b985052ff15cdb1d274a1e42787684f0f8bf1	00ceeea564ee4b708c9f8def619cac1d37830eff		changed	other:1,production:3	0	0	swift-testing,xctest	148	
+drewmccormack/Forked#21	2	commit	ec4ee62fa65fb6eeeafd9145d372995b5baedba1	869b985052ff15cdb1d274a1e42787684f0f8bf1		changed	other:1	0	0	swift-testing,xctest	148	
+drewmccormack/Forked#21	3	base-advance	a6d7ae00081bc6a540d394e140be16ae441234cc	ec4ee62fa65fb6eeeafd9145d372995b5baedba1		changed	other:909,production:26,test:4	164	17	swift-testing,xctest	164	
+drewmccormack/Forked#21	4	commit	70ed5d5c87605a1f72dde736c953d59ad069f4f9	a6d7ae00081bc6a540d394e140be16ae441234cc		changed	other:1	0	0	swift-testing,xctest	164	
+drewmccormack/Forked#21	5	commit	4db634e94921c63f4b49566a4464d5d4842ccdae	70ed5d5c87605a1f72dde736c953d59ad069f4f9		changed	other:1	0	0	swift-testing,xctest	164	
+drewmccormack/Forked#21	6	commit	7630ede834bb737de5b5453f7bf741fbb1d38be3	4db634e94921c63f4b49566a4464d5d4842ccdae		changed	other:1	0	0	swift-testing,xctest	164	
+drewmccormack/Forked#21	7	commit	822df8693ce305545cb7d87ccbba8cb87f9f70e4	7630ede834bb737de5b5453f7bf741fbb1d38be3		changed	other:1	0	0	swift-testing,xctest	164	
+drewmccormack/Forked#27	0	anchor	cff485d59d71b35307db7015190c2b6c7b7fe4a4							swift-testing,xctest	165	
+drewmccormack/Forked#27	1	commit	59b1615ad5dd21790b94e5d2c5421511f34b9f87	cff485d59d71b35307db7015190c2b6c7b7fe4a4		changed	manifest:2	165	0	swift-testing,xctest	165	
+dsward2/LiveAudioServer#2	0	anchor	62fb88c41e8c12487f58b8f03148daa4920f4d59							swift-testing	116	
+dsward2/LiveAudioServer#2	1	commit	8cb51b5b9850dae4fe11f5b80cd9460d0c56d8c1	62fb88c41e8c12487f58b8f03148daa4920f4d59		changed	production:3	0	0	swift-testing	116	
+dsward2/LiveAudioServer#4	0	anchor	1c9f4715e422b94371371ed3e1670ec1bf95e54f							swift-testing	110	
+dsward2/LiveAudioServer#4	1	commit	dc47de849a807daf28bdbfc6c8bade80ff93006f	1c9f4715e422b94371371ed3e1670ec1bf95e54f		changed	other:2	0	0	swift-testing	110	
+dsward2/LiveAudioServer#5	0	anchor	84a3aecd547b9ba030ae469db50985116c5ddbc0							swift-testing	110	
+dsward2/LiveAudioServer#5	1	commit	289f2545a6ac081bd4e3eca96c0cb8ea6b02310a	84a3aecd547b9ba030ae469db50985116c5ddbc0		changed	other:1,production:4,test:1	2	2	swift-testing	112	
+elegantchaos/ChaosTesting#1	0	anchor	a7523f7678b8a6b5b8edccb05330f32317413979							swift-testing	4	
+elegantchaos/ChaosTesting#1	1	commit	68429bcce85e8f0ef0b14d358548f8ce4ec47657	a7523f7678b8a6b5b8edccb05330f32317413979		changed	manifest:1,other:1,production:2,test:2	8	6	swift-testing	8	
+elegantchaos/ChaosTesting#1	2	commit	301d533c43226d394ed5facfe0265ced6d8a3a28	68429bcce85e8f0ef0b14d358548f8ce4ec47657		changed	manifest:1,other:4,production:2,test:2	21	13	swift-testing	21	
+fumito-ito/SwiftyRemoteConfig#90	0	anchor	37ff0e4d9ac8593f30a0d1cb7fe895d0cf3808da							xctest	35	
+fumito-ito/SwiftyRemoteConfig#90	1	commit	508b2975432aa3a97eaa4e7dfc4ba17545e2932c	37ff0e4d9ac8593f30a0d1cb7fe895d0cf3808da		changed	other:1	0	0	xctest	35	
+fumito-ito/SwiftyRemoteConfig#96	0	anchor	c0e382461572d447c3cbfa678e7db6f8012e0b6d							xctest	35	
+fumito-ito/SwiftyRemoteConfig#96	1	commit	dd3d07b8bd47b5e578a71a3d7fcc84b45aa684b2	c0e382461572d447c3cbfa678e7db6f8012e0b6d		changed	manifest:1,other:1	35	0	xctest	35	
+fumito-ito/SwiftyRemoteConfig#96	2	commit	481b67d95954d32d350cc9a8761de0b85b166156	dd3d07b8bd47b5e578a71a3d7fcc84b45aa684b2		changed	other:1	0	0	xctest	35	
+fumito-ito/SwiftyRemoteConfig#96	3	commit	fac1b1b4271887b21ae86f19078db729fbbd9a03	481b67d95954d32d350cc9a8761de0b85b166156		changed	other:1	0	0	xctest	35	
+gaelic-ghost/MaxVol#2	0	anchor	07cbb89dbdec62ece64c44f0668c8675b2cc76b5							swift-testing	19	
+gaelic-ghost/MaxVol#2	1	commit	cb926fc07e3cea9215997a83d1ce7b81e708bd44	07cbb89dbdec62ece64c44f0668c8675b2cc76b5		changed	other:3,production:5,test:1	25	6	swift-testing	25	
+gaelic-ghost/MaxVol#2	2	commit	5707b291df114a3be72b325e39f6f46946538ee7	cb926fc07e3cea9215997a83d1ce7b81e708bd44		changed	other:1	0	0	swift-testing	25	
+gaelic-ghost/MaxVol#3	0	anchor	2cbbaaf1a52899cb3f9b28691e162122644e19a8							swift-testing	25	
+gaelic-ghost/MaxVol#3	1	commit	f0b8fc689965d19a6a3f52f19f3e63400b5c5afc	2cbbaaf1a52899cb3f9b28691e162122644e19a8		changed	other:1	0	0	swift-testing	25	
+gaelic-ghost/MaxVol#4	0	anchor	11c928884550fd8dc1280ee71953b4af2ff62ed2							swift-testing	25	
+gaelic-ghost/MaxVol#4	1	commit	0530a09197b5efbb78b935b79bba8e2c411f2902	11c928884550fd8dc1280ee71953b4af2ff62ed2		changed	other:4,production:4,test:2	37	12	swift-testing	37	
+holzschu/lua_ios#4	0	anchor	7b69091fad48be3cda1cd6e35ec1fead6671564a								0	
+holzschu/lua_ios#4	1	commit	dfde0caebb33738a312562832963282ee20cad7c	7b69091fad48be3cda1cd6e35ec1fead6671564a		changed	other:5	0	0		0	
+holzschu/lua_ios#4	2	commit	395fef6e50e45cb55b9ea7686cc48c0991002ba2	dfde0caebb33738a312562832963282ee20cad7c		changed	other:2	0	0		0	
+hummingbird-project/swift-mustache#100	0	anchor	c20b3fcbef1412fd3806e6a3da8e75c3e8565955							xctest	88	
+hummingbird-project/swift-mustache#100	1	commit	7a8cafc64b7ad1231f196fdb37559b690c6a9480	c20b3fcbef1412fd3806e6a3da8e75c3e8565955		changed	other:1	0	0	xctest	88	
+hummingbird-project/swift-mustache#100	2	base-advance	3a1f9e486ab22ad4e2e628837128d37cc420f6da	7a8cafc64b7ad1231f196fdb37559b690c6a9480		changed	other:1	0	0	xctest	88	
+hummingbird-project/swift-mustache#100	3	base-advance	2fd6200b0a9d119de3f517d970836780c932c050	3a1f9e486ab22ad4e2e628837128d37cc420f6da		changed	other:1	0	0	xctest	88	
+hummingbird-project/swift-mustache#74	0	anchor	999fda1e52173f949a135ecb55aa46a36843a68b							xctest	83	
+hummingbird-project/swift-mustache#74	1	commit	05b547b329fcda9fe3b23591bc8d1753950a7bc8	999fda1e52173f949a135ecb55aa46a36843a68b		changed	production:1,test:1	1	1	xctest	84	
+hummingbird-project/swift-mustache#74	2	commit	d4bc609bd037cd9b2bbe10fbe0e641a4fe1dee6c	05b547b329fcda9fe3b23591bc8d1753950a7bc8		changed	production:2	0	0	xctest	84	
+hummingbird-project/swift-mustache#74	3	commit	8f824fb8185d7b6ec9b05bec1b1dc7f1c809a9d9	d4bc609bd037cd9b2bbe10fbe0e641a4fe1dee6c		changed	production:1,test:1	0	0	xctest	84	
+hummingbird-project/swift-mustache#74	4	commit	204b0c2dc4bef372efc6587a3d72558a714c21ac	8f824fb8185d7b6ec9b05bec1b1dc7f1c809a9d9		changed	test:2	2	2	xctest	84	
+hummingbird-project/swift-mustache#85	0	anchor	d989b53f6d39ab4c881fef945ac3963936cf6977							xctest	84	
+hummingbird-project/swift-mustache#85	1	commit	b99c9692b7700e8ae072ddb72d0815196b5e9895	d989b53f6d39ab4c881fef945ac3963936cf6977		changed	production:2,test:1	1	1	xctest	85	
+hummingbird-project/swift-mustache#85	2	commit	ecdd3db32dca1b827d90a15516c0dea9b8af640c	b99c9692b7700e8ae072ddb72d0815196b5e9895		changed	production:1	0	0	xctest	85	
+hummingbird-project/swift-mustache#85	3	commit	e2ef6efbbe86312dedb52b5959c5fc370f917866	ecdd3db32dca1b827d90a15516c0dea9b8af640c		changed	production:1,test:1	1	1	xctest	86	
+hummingbird-project/swift-openapi-hummingbird#23	0	anchor	4e86ccef6e9c8585ebad120bfd84e95b2f5ad93d							xctest	2	
+hummingbird-project/swift-openapi-hummingbird#23	1	commit	6a0d459cf1dc9c000eda2bfae746dfc7208b1974	4e86ccef6e9c8585ebad120bfd84e95b2f5ad93d		changed	test:1	1	1	xctest	2	
+hummingbird-project/swift-openapi-hummingbird#24	0	anchor	be7c08ef3800e391edca4c67e326f6be2adffbe7							xctest	2	
+hummingbird-project/swift-openapi-hummingbird#24	1	commit	07e50c237a9f8394ddca4e7842f3b76836e3e0bf	be7c08ef3800e391edca4c67e326f6be2adffbe7		changed	other:1	0	0	xctest	2	
+hummingbird-project/swift-openapi-hummingbird#27	0	anchor	c464db1afe2c886083fd60e38f281150ac7e73e5							xctest	2	
+hummingbird-project/swift-openapi-hummingbird#27	1	commit	aa62c59466cf3f6fbc9f017b1b197d67d3c5339e	c464db1afe2c886083fd60e38f281150ac7e73e5		changed	manifest:1,production:1	2	0	xctest	2	
+hummingbird-project/swift-openapi-hummingbird#27	2	commit	8575641ce955a40a58dc44ff71a91849916580f0	aa62c59466cf3f6fbc9f017b1b197d67d3c5339e		changed	other:2	0	0	xctest	2	
+hummingbird-project/swift-openapi-hummingbird#27	3	commit	071ec141fbff6d0cc0b112ed072ea25ad315f702	8575641ce955a40a58dc44ff71a91849916580f0		changed	other:2	0	0	xctest	2	
+hummingbird-project/swift-openapi-hummingbird#27	4	commit	f3a1626cf830d13c9ea2cf8a8f424522d4cc21f6	071ec141fbff6d0cc0b112ed072ea25ad315f702		changed	other:1	0	0	xctest	2	
+ikhvorost/M3U8Decoder#5	0	anchor	a8db615a5b702714fcb107af425814ea597693e7							xctest	23	
+ikhvorost/M3U8Decoder#5	1	commit	242e2ae7c53397c441583da9fdaae3d777221460	a8db615a5b702714fcb107af425814ea597693e7		changed	production:2	0	0	xctest	23	
+jaroshevskii/100-days-of-swiftui#3	0	anchor	ad7a7852166eac30bb829f18f2cadb8454f74b61								0	
+jaroshevskii/100-days-of-swiftui#3	1	commit	d3b949a9afb15112bcaf5ae5381a819dc6c57474	ad7a7852166eac30bb829f18f2cadb8454f74b61		changed	manifest:1,other:9,production:3	0	0		0	
+jollyjinx/SFSymbolEnum#4	0	anchor	ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7								0	
+jollyjinx/SFSymbolEnum#4	1	commit	a92ecf76a744e0046252c339dadd0685f7b21a93	ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7		changed	other:1	0	0		0	
+jollyjinx/SFSymbolEnum#5	0	anchor	ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7								0	
+jollyjinx/SFSymbolEnum#5	1	commit	7ad3bb3df1dca3df2426b1e6e197ed802c2e71c4	ddd5a60eacd1cc14d39b129daa8393ab1ea3e4d7		changed	production:1	0	0		0	
+jrsaruo/MediaViewer#123	0	anchor	3a114ac4e2f90908f975114f87d963f03c6a2097							xctest	8	
+jrsaruo/MediaViewer#123	1	base-advance	551b485a7226ea57b1192ad7f742a7e0def73b0e	3a114ac4e2f90908f975114f87d963f03c6a2097		changed	other:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	2	merge	0891bf934d681f6c6c0dda134fe9a728cc2dc3ac	551b485a7226ea57b1192ad7f742a7e0def73b0e		changed	other:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	3	merge	d4526e21563131359e790b2c2c6928b941af5713	0891bf934d681f6c6c0dda134fe9a728cc2dc3ac		changed	manifest:1,other:4,production:1	8	0	xctest	8	
+jrsaruo/MediaViewer#123	4	merge	c49b12e8a0aa59a079751065a5deced33fe3af1f	d4526e21563131359e790b2c2c6928b941af5713		changed	other:2	0	0	xctest	8	
+jrsaruo/MediaViewer#123	5	merge	344e9323a0cad194d6263b17a74c36dca7db6e17	c49b12e8a0aa59a079751065a5deced33fe3af1f		changed	production:2	0	0	xctest	8	
+jrsaruo/MediaViewer#123	6	merge	5a878f6a6b4515b5589dcd8e7819aaa96a4a85c3	344e9323a0cad194d6263b17a74c36dca7db6e17		changed	other:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	7	merge	bb49b17f62da0e1b837a0a0d256a0b96f79cc77f	5a878f6a6b4515b5589dcd8e7819aaa96a4a85c3		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	8	merge	a75134610e209f32e72d8fa5b46792d65a506a0c	bb49b17f62da0e1b837a0a0d256a0b96f79cc77f		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	9	merge	40aa1b05b64f96e8d4409e850c4b97c584013f1d	a75134610e209f32e72d8fa5b46792d65a506a0c		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	10	merge	4de0f0c88235bac420d45d79dd9b7715f3275135	40aa1b05b64f96e8d4409e850c4b97c584013f1d		changed	other:2	0	0	xctest	8	
+jrsaruo/MediaViewer#123	11	merge	c9058846c026cbfc780c6e5071b38076efc87ad6	4de0f0c88235bac420d45d79dd9b7715f3275135		changed	other:2	0	0	xctest	8	
+jrsaruo/MediaViewer#123	12	merge	e3a3ac40d24b3e50a1dd6afacf866a40be894762	c9058846c026cbfc780c6e5071b38076efc87ad6		changed	other:1,production:7	0	0	xctest	8	
+jrsaruo/MediaViewer#123	13	merge	a20ff86f03fee675ee4c0b3ccc455df127eb6a46	e3a3ac40d24b3e50a1dd6afacf866a40be894762		changed	production:2	0	0	xctest	8	
+jrsaruo/MediaViewer#123	14	merge	aa57a505fac82b4c121bb63b42b5b0bdffe8790e	a20ff86f03fee675ee4c0b3ccc455df127eb6a46		changed	manifest:1,other:5,production:4,test:1	8	0	xctest	8	
+jrsaruo/MediaViewer#123	15	merge	85f01636ba523a846a1d9a977eed934a0174fa0c	aa57a505fac82b4c121bb63b42b5b0bdffe8790e		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	16	merge	816beb394580adf8b4fca0439daf09db34ef5066	85f01636ba523a846a1d9a977eed934a0174fa0c		changed	production:3	0	0	xctest	8	
+jrsaruo/MediaViewer#123	17	commit	a2797dcde1deb72119f34328e1a83177bfe63969	816beb394580adf8b4fca0439daf09db34ef5066		changed	other:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	18	commit	5253a6aa6cf86e9ffc61569550438a44ebed4c5a	a2797dcde1deb72119f34328e1a83177bfe63969		changed	other:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	19	commit	0a0cd156528f44f9ecc0213457d4485760e38ef4	5253a6aa6cf86e9ffc61569550438a44ebed4c5a		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	20	commit	c9a36183b5dcc7e9755d74e4769c6d9035f9ef89	0a0cd156528f44f9ecc0213457d4485760e38ef4		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	21	commit	f48ce4a7a4e194296081eccb13b104cfd89f818a	c9a36183b5dcc7e9755d74e4769c6d9035f9ef89		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	22	commit	56243f43f1e56473bf3959135bf49a2d81991cbf	f48ce4a7a4e194296081eccb13b104cfd89f818a		changed	production:1	0	0	xctest	8	
+jrsaruo/MediaViewer#123	23	commit	8a5993b36f707b65aed26a5b34617b147c8efa34	56243f43f1e56473bf3959135bf49a2d81991cbf		changed	production:1	0	0	xctest	8	
+krzyzanowskim/STTextView#107	0	anchor	041b1716756b4416aaaafa1022db4cefc9c42ccc							xctest	94	
+krzyzanowskim/STTextView#107	1	commit	c948c61d9b7c6fa72c5c6fe4a733da2046ae372a	041b1716756b4416aaaafa1022db4cefc9c42ccc		changed	production:2,test:1	1	1	xctest	95	
+krzyzanowskim/STTextView#113	0	anchor	0ca8960392e3f0b6049dafaa1b436e0a6cca968c							xctest	98	
+krzyzanowskim/STTextView#113	1	commit	9eedf0d9e1499f8d8aa455b84cb2001f44047398	0ca8960392e3f0b6049dafaa1b436e0a6cca968c		changed	production:2,test:1	5	5	xctest	103	
+krzyzanowskim/STTextView#77	0	anchor	5dac8e4b97929a26be2c201975f8a6af2a164b7c							xctest	55	
+krzyzanowskim/STTextView#77	1	commit	3de1c96d1b2c9286f766601d1a0c1d0a0db1549d	5dac8e4b97929a26be2c201975f8a6af2a164b7c		changed	production:2	0	0	xctest	55	
+krzyzanowskim/STTextView#77	2	commit	ff8f2a56e359daf165100c8c105ed1a3a2d94893	3de1c96d1b2c9286f766601d1a0c1d0a0db1549d		changed	production:2	0	0	xctest	55	
+kudit/Device#11	0	anchor	bd5be2b1c0c11f670be99c1902f1ae682572e353								0	
+kudit/Device#11	1	commit	c9a678c999f697968301cb2f0059b9091a580dda	bd5be2b1c0c11f670be99c1902f1ae682572e353		changed	manifest:1	0	0		0	
+kudit/Device#11	2	base-advance	5a12d4343681aed050991446b8aabf35843daa3b	c9a678c999f697968301cb2f0059b9091a580dda		changed	manifest:2,other:32,production:23	0	0		0	
+kudit/Device#11	3	commit	4222c572637b65d4fa4c1d090a366a34f9f2934a	5a12d4343681aed050991446b8aabf35843daa3b		changed	manifest:1	0	0		0	
+kudit/Device#11	4	base-advance	5059fe3e189a0eb81f31b8c267c371b011572aae	4222c572637b65d4fa4c1d090a366a34f9f2934a		changed	manifest:2,other:42,production:42	0	0		0	
+kudit/Device#11	5	commit	1bdb64ef05240074a5b211a2c2f03caac2a1bcda	5059fe3e189a0eb81f31b8c267c371b011572aae		changed	manifest:1	0	0		0	
+kudit/Device#11	6	commit	3ae473ca8fe1b48ca91c703f317c1abc6818c306	1bdb64ef05240074a5b211a2c2f03caac2a1bcda		changed	manifest:1	0	0		0	
+kudit/Device#11	7	commit	626834ee40a50719a48d331bcb0404a3c98e1d2a	3ae473ca8fe1b48ca91c703f317c1abc6818c306		changed	manifest:1,production:1	0	0		0	
+kudit/Device#11	8	commit	26a1db0ffbdb74ac29dd0b1cd412d1ec4c0d2feb	626834ee40a50719a48d331bcb0404a3c98e1d2a		changed	manifest:1	0	0		0	
+kudit/Device#11	9	commit	0c9aaf0a00cf4a5c3efa7cea6df696ed899a3e33	26a1db0ffbdb74ac29dd0b1cd412d1ec4c0d2feb		changed	production:1	0	0		0	
+kudit/Device#11	10	commit	1a21ce148748b6393fe3304f3d150ba871cce893	0c9aaf0a00cf4a5c3efa7cea6df696ed899a3e33		changed	other:1	0	0		0	
+kudit/Device#11	11	commit	fbb43881dbf8208d3caff02b7911f230d43e1b60	1a21ce148748b6393fe3304f3d150ba871cce893		changed	other:1	0	0		0	
+kudit/Device#11	12	commit	425ddb08c15b02935890cc7ce21c3125d19d04c8	fbb43881dbf8208d3caff02b7911f230d43e1b60		changed	manifest:1	0	0		0	
+kudit/Device#12	0	anchor	6bd0693fe4aec881d596a899ed2070b77d78206b								0	
+kudit/Device#12	1	commit	d8a0387b49fe53f34d08f01d5f4f7d861219511e	6bd0693fe4aec881d596a899ed2070b77d78206b		changed	manifest:1	0	0		0	
+kudit/Device#12	2	commit	440e446851fad41e462f811fc7acd1d2c6d845d8	d8a0387b49fe53f34d08f01d5f4f7d861219511e		changed	production:1	0	0		0	
+kudit/Device#12	3	commit	5f037ee7f56f38900628bba5716dabd273f90478	440e446851fad41e462f811fc7acd1d2c6d845d8		changed	other:1	0	0		0	
+kudit/Device#12	4	commit	e80a1548f5e3a47cfb11963ea23ea4df1665159a	5f037ee7f56f38900628bba5716dabd273f90478		changed	manifest:1	0	0		0	
+kudit/Device#12	5	commit	7347965f38918e57656e7acb0a04dba508fa9f8f	e80a1548f5e3a47cfb11963ea23ea4df1665159a		changed	other:1	0	0		0	
+mattpolzin/VaporOpenAPI#22	0	anchor	2c23383d0171081504758af4eaf9f626b5097d1e							xctest	2	
+mattpolzin/VaporOpenAPI#22	1	commit	6863656cd10d5329f9bf9343551d64786d6eaea9	2c23383d0171081504758af4eaf9f626b5097d1e		changed	manifest:1	2	0	xctest	2	
+mattpolzin/VaporOpenAPI#23	0	anchor	026e8b6f5a7703ee85f64da33301bd3cdb7d03af							xctest	2	
+mattpolzin/VaporOpenAPI#23	1	commit	d86529789215c3bfc1eb1f896efbe66713f1c68d	026e8b6f5a7703ee85f64da33301bd3cdb7d03af		changed	manifest:2,other:1,production:2	2	0	xctest	2	
+mattpolzin/VaporOpenAPI#25	0	anchor	7535ecbab7f13ccd581621acee70b36e09101ad2							xctest	2	
+mattpolzin/VaporOpenAPI#25	1	commit	ba810107c048c22120869e37cefa501e310c53de	7535ecbab7f13ccd581621acee70b36e09101ad2		changed	manifest:2,other:1,production:3,test:1	2	2	xctest	2	
+mattpolzin/VaporOpenAPI#25	2	commit	e13afddf20d5f7d22fb0db4e4299839f8ec0d8f4	ba810107c048c22120869e37cefa501e310c53de		changed	manifest:2,test:1	2	0	xctest	2	
+mattpolzin/VaporOpenAPI#25	3	commit	4f80a89df81152e01396d3806be8ec160dcde7ac	e13afddf20d5f7d22fb0db4e4299839f8ec0d8f4		changed	manifest:2	2	0	xctest	2	
+medallia/digital-ios-sdk#20	0	anchor	3a9e01d3fb772a62076627035a3380123cf8c2f8								0	
+medallia/digital-ios-sdk#20	1	commit	e9763cda0b78061ed37d13f096d6ed09098df7c5	3a9e01d3fb772a62076627035a3380123cf8c2f8		changed	other:1	0	0		0	
+medallia/digital-ios-sdk#20	2	commit	4d5a0ebb84b3774f6f6f2fa213d7cd5236304037	e9763cda0b78061ed37d13f096d6ed09098df7c5		changed	other:2	0	0		0	
+meech-ward/AsyncCoreBluetooth#2	0	anchor	976909b92ec929b53cd60d55ad57b029f54aa851							swift-testing	51	
+meech-ward/AsyncCoreBluetooth#2	1	commit	2fea7860a82112ca6fa8afa2b130239674761c81	976909b92ec929b53cd60d55ad57b029f54aa851		changed	other:3,production:17	0	0	swift-testing	51	
+meech-ward/AsyncCoreBluetooth#2	2	commit	78629a694a84165df5959ff916ea564c86bfdfd4	2fea7860a82112ca6fa8afa2b130239674761c81		changed	production:5,test:2	4	4	swift-testing	51	
+meech-ward/AsyncCoreBluetooth#2	3	commit	7e89e0e60b175f18f1dbfbd91bae9302a0190437	78629a694a84165df5959ff916ea564c86bfdfd4		changed	production:4	0	0	swift-testing	51	
+meech-ward/AsyncCoreBluetooth#2	4	merge	76d394b4a45944d2d4ad3dde1d7362b21b6c9eda	7e89e0e60b175f18f1dbfbd91bae9302a0190437		changed	production:1,test:1	1	1	swift-testing	51	
+meech-ward/AsyncCoreBluetooth#2	5	commit	15dbdda13c1c4ff2199c5aadd98b3a03090c3e1d	76d394b4a45944d2d4ad3dde1d7362b21b6c9eda		changed	production:1	0	0	swift-testing	51	
+meech-ward/AsyncCoreBluetooth#2	6	commit	fd063ff4f6d1125600c459701d4c6deecdeacb25	15dbdda13c1c4ff2199c5aadd98b3a03090c3e1d		changed	other:1	0	0	swift-testing	51	
+meech-ward/AsyncCoreBluetooth#2	7	commit	d4a0999c373694b3d01befd6d88a5501581d1d38	fd063ff4f6d1125600c459701d4c6deecdeacb25		changed	other:1	0	0	swift-testing	51	
+mischa-hildebrand/AlignedCollectionViewFlowLayout#37	0	anchor	49330ef67177dba5c9e1a3efdd0df93d83f12ee7								0	
+mischa-hildebrand/AlignedCollectionViewFlowLayout#37	1	commit	0052bfa474085aadbb63fb878bdadf9f67cdb08c	49330ef67177dba5c9e1a3efdd0df93d83f12ee7		changed	manifest:1	0	0		0	
+mischa-hildebrand/AlignedCollectionViewFlowLayout#37	2	commit	09820f41fd65407725dca94bdef9efa23dfbe62e	0052bfa474085aadbb63fb878bdadf9f67cdb08c		changed	production:1	0	0		0	
+mischa-hildebrand/AlignedCollectionViewFlowLayout#37	3	commit	724765bce6b12e7f706e60394c30a7b68d5b0494	09820f41fd65407725dca94bdef9efa23dfbe62e		changed	manifest:2	0	0		0	
+navanchauhan/swift-chess-neo#2	0	anchor	31542c11f3a8f6dfa0483e5b37f916dccd13e7dd							xctest	41	
+navanchauhan/swift-chess-neo#2	1	commit	d3cd2873ea7dae3e9c06eb59c675e8912407fefb	31542c11f3a8f6dfa0483e5b37f916dccd13e7dd		changed	other:1	0	0	xctest	41	
+navanchauhan/swift-chess-neo#2	2	commit	1f0df29ee7b2408a69db07570a64da8372516b81	d3cd2873ea7dae3e9c06eb59c675e8912407fefb		changed	production:12	0	0	xctest	41	
+navanchauhan/swift-chess-neo#7	0	anchor	4707ca7065f23ad2dbd94da30bd496a7c2e3e24d							xctest	41	
+navanchauhan/swift-chess-neo#7	1	commit	f5f1ba7c9baecbfd4201655725a800d059cee8c5	4707ca7065f23ad2dbd94da30bd496a7c2e3e24d		changed	production:1	0	0	xctest	41	
+navanchauhan/swift-chess-neo#7	2	commit	1b42a8ba80b0741a23160cda024235288c5c4f20	f5f1ba7c9baecbfd4201655725a800d059cee8c5		changed	production:2,test:1	1	1	xctest	42	
+navanchauhan/swift-chess-neo#7	3	commit	fcdd59d093d999266ecc1796474fa18cfa144675	1b42a8ba80b0741a23160cda024235288c5c4f20		changed	production:4,test:1	6	6	xctest	46	
+navanchauhan/swift-chess-neo#8	0	anchor	4707ca7065f23ad2dbd94da30bd496a7c2e3e24d							xctest	41	
+navanchauhan/swift-chess-neo#8	1	commit	27f17bba4ad108794233a00ec646df0bdd83122d	4707ca7065f23ad2dbd94da30bd496a7c2e3e24d		changed	manifest:1,other:1,production:4,test:1	44	3	xctest	44	
+navanchauhan/swift-chess-neo#8	2	commit	64d6a7560e9996df2d6f8a86eb3705e45ce243b7	27f17bba4ad108794233a00ec646df0bdd83122d		changed	manifest:1,production:1	44	0	xctest	44	
+nordicsemi/IOS-BLE-Library#25	0	anchor	de6a6d98dc0278c11742d6a75234ffcfc738e3c4							xctest	15	
+nordicsemi/IOS-BLE-Library#25	1	commit	f6b0a6c8022a61e365d0ad75e017f91edd430498	de6a6d98dc0278c11742d6a75234ffcfc738e3c4		changed	production:3	0	0	xctest	15	
+nordicsemi/IOS-BLE-Library#37	0	anchor	bf172c69c0d2488072808cf18314ada21d7864e9								0	
+nordicsemi/IOS-BLE-Library#37	1	commit	fbc9c5d7a9e6075daca04603f008faa3c49b6305	bf172c69c0d2488072808cf18314ada21d7864e9		changed	manifest:1,other:1	0	0		0	
+nordicsemi/IOS-BLE-Library#40	0	anchor	4cb52e9d3287cef368abf7aa5d76c0a80270649a								0	
+nordicsemi/IOS-BLE-Library#40	1	commit	bfe9811667208bacc6e2d5337d39a01622bc9931	4cb52e9d3287cef368abf7aa5d76c0a80270649a		changed	other:677	0	0		0	
+openflocon/FloconSwift#2	0	anchor	a459886a0164bd0e7205f30518624c9bbbd6298f							swift-testing	20	
+openflocon/FloconSwift#2	1	commit	b2230b55d47ede49f377db5b065c90db9d31f92a	a459886a0164bd0e7205f30518624c9bbbd6298f		changed	production:1,test:1	2	2	swift-testing	22	
+openflocon/FloconSwift#30	0	anchor	5aa7167f783eaab3ec6f5b96b8d28bf2a388dacd							swift-testing	101	
+openflocon/FloconSwift#30	1	commit	71af700b6bf8b6fe0d5987664e9e22a667fc6820	5aa7167f783eaab3ec6f5b96b8d28bf2a388dacd		changed	production:8,test:2	105	6	swift-testing	104	
+openflocon/FloconSwift#30	2	commit	586af78e58ce7eae413e3330d7ad9e8ea08aabb5	71af700b6bf8b6fe0d5987664e9e22a667fc6820		changed	production:3	0	0	swift-testing	104	
+openflocon/FloconSwift#30	3	base-advance	0194be067403c3001901ead66c953f7f1f57e0c8	586af78e58ce7eae413e3330d7ad9e8ea08aabb5		changed	other:9,production:9,test:2	114	12	swift-testing	114	
+openflocon/FloconSwift#7	0	anchor	941beee6568448e8640c514ade8b5f1168781c59							swift-testing	55	
+openflocon/FloconSwift#7	1	commit	43fb03a4b2d61371c171e3e017b6ae660eb4b752	941beee6568448e8640c514ade8b5f1168781c59		changed	production:2	0	0	swift-testing	55	
+openflocon/FloconSwift#7	2	commit	62694de3074f517bff278f630dac7581bdb1f59b	43fb03a4b2d61371c171e3e017b6ae660eb4b752		changed	production:3,test:1	9	9	swift-testing	64	
+openflocon/FloconSwift#7	3	commit	0978ab0639357be8f9e3cf38e6db851a63cb5e4c	62694de3074f517bff278f630dac7581bdb1f59b		changed	production:9	0	0	swift-testing	64	
+openflocon/FloconSwift#7	4	commit	1a92bb66411ff20817efd55600f68e9bb606c7be	0978ab0639357be8f9e3cf38e6db851a63cb5e4c		changed	other:1,production:3	0	0	swift-testing	64	
+openflocon/FloconSwift#7	5	base-advance	a94467e505667cad041f56c6a18677bce1c6eb53	1a92bb66411ff20817efd55600f68e9bb606c7be		changed	other:22,production:10,test:4	74	17	swift-testing	71	
+openflocon/FloconSwift#7	6	commit	76f4052b4642d9201ef5d96862bc4ff3775eaa7b	a94467e505667cad041f56c6a18677bce1c6eb53		changed	other:1,production:3,test:2	14	14	swift-testing	66	
+openflocon/FloconSwift#7	7	commit	eca1b2bb9d35375c456d43f82507eeea50185275	76f4052b4642d9201ef5d96862bc4ff3775eaa7b		changed	other:1	0	0	swift-testing	66	
+optimizely/swift-sdk#604	0	anchor	765206b5d806fc2a46f45e413ed71d4c4d94b95a								0	
+optimizely/swift-sdk#604	1	commit	79c0d060419efb896c524046a92941bc662110bc	765206b5d806fc2a46f45e413ed71d4c4d94b95a		changed	other:5,production:1	0	0		0	
+optimizely/swift-sdk#604	2	commit	c904db816faff895976ca6c708acf2ec3ae69239	79c0d060419efb896c524046a92941bc662110bc		changed	production:1	0	0		0	
+optimizely/swift-sdk#649	0	anchor	7babd8c2739659308b9f6a3a99c818b3dad826dc								0	
+optimizely/swift-sdk#649	1	commit	973470aca96c7308ce0fa80c73b5274824941c58	7babd8c2739659308b9f6a3a99c818b3dad826dc		changed	production:4	0	0		0	
+optimizely/swift-sdk#649	2	commit	dfd3327b6ee6b5beab76993d9bb73837941d2385	973470aca96c7308ce0fa80c73b5274824941c58		changed	other:1	0	0		0	
+optimizely/swift-sdk#649	3	commit	eced04320055161f75e58f95014fb19391504d6b	dfd3327b6ee6b5beab76993d9bb73837941d2385		changed	other:1,production:1	0	0		0	
+optimizely/swift-sdk#669	0	anchor	e655cde7fe59d1130b76be71919210639358ca52								0	
+optimizely/swift-sdk#669	1	commit	1dab7690878308190a5163f27ad5e54b6e13e039	e655cde7fe59d1130b76be71919210639358ca52		changed	other:7,production:2	0	0		0	
+optimizely/swift-sdk#669	2	commit	d62a30abcdba36ca5fde64c7fe17dd42d7d3bd55	1dab7690878308190a5163f27ad5e54b6e13e039		changed	other:1	0	0		0	
+optimizely/swift-sdk#669	3	base-advance	79b6c0db04751aa62154f79ae9e5687f513fde65	d62a30abcdba36ca5fde64c7fe17dd42d7d3bd55		changed	other:4,production:4	0	0		0	
+optimizely/swift-sdk#669	4	commit	a87cc080a193d3feae0df1a8e6044b08f8dbd098	79b6c0db04751aa62154f79ae9e5687f513fde65		same		0	0		0	
+petrvmakarov/swift-toast#1	0	anchor	54c2460d3a5c90a44fda77dd9a5f46e214b03231									error: no Package.swift at . in base or head (D23)
+petrvmakarov/swift-toast#1	1	commit	65e17b5d4884775f58afae223aba59226c252806	54c2460d3a5c90a44fda77dd9a5f46e214b03231		changed	manifest:1,other:1,production:2,test:1	1	1	swift-testing	1	
+petrvmakarov/swift-toast#1	2	commit	511e1b1ccfee79c694bd791fae239822470b9d2c	65e17b5d4884775f58afae223aba59226c252806		changed	manifest:1,production:1	1	0	swift-testing	1	
+petrvmakarov/swift-toast#1	3	commit	ab4acf4b18c652f4542cc3350f2d071ea3e7c4a8	511e1b1ccfee79c694bd791fae239822470b9d2c		changed	manifest:1,other:9,production:2	1	0	swift-testing	1	
+petrvmakarov/swift-toast#1	4	commit	f8ac5183bcda30511a1d926188fd3607bc27144c	ab4acf4b18c652f4542cc3350f2d071ea3e7c4a8		changed	production:3	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	5	commit	217b493dd7920a127b384c8745098ff645652252	f8ac5183bcda30511a1d926188fd3607bc27144c		changed	production:1	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	6	commit	220a42d6dcc6abc1d00a5c38d87884830ca7d6be	217b493dd7920a127b384c8745098ff645652252		changed	production:1	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	7	commit	9507ddd77e0568409f35b704db0f019675a6a31e	220a42d6dcc6abc1d00a5c38d87884830ca7d6be		changed	production:2	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	8	commit	abfb9cb02e8f5adeabf41d7f459cd3587c071a76	9507ddd77e0568409f35b704db0f019675a6a31e		changed	production:2	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	9	commit	ba272c84d0309a8b5b5aa37809207f1488059d25	abfb9cb02e8f5adeabf41d7f459cd3587c071a76		changed	production:4	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	10	commit	8532f31bb143c63484c3a47ce91ffbeb38ede9be	ba272c84d0309a8b5b5aa37809207f1488059d25		changed	production:3	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	11	commit	cb07580b6b6cc40886046db7bca2f3e0b0b81e72	8532f31bb143c63484c3a47ce91ffbeb38ede9be		changed	production:5	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	12	commit	529b098f5f0bf5a6ce00f766848c790162f6d705	cb07580b6b6cc40886046db7bca2f3e0b0b81e72		changed	production:2	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	13	commit	616de758183643f5363fee7a803cc942bcd9d9a7	529b098f5f0bf5a6ce00f766848c790162f6d705		changed	production:7	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	14	commit	851ad5748416676044a82529fe96a38fe497e068	616de758183643f5363fee7a803cc942bcd9d9a7		changed	production:1	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	15	commit	1188a39299897a8c746e43aa0b77653a066a6666	851ad5748416676044a82529fe96a38fe497e068		changed	production:9	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	16	commit	d7019b31014dcfaa8c0538a7eb70aa3b3c6cc8c9	1188a39299897a8c746e43aa0b77653a066a6666		changed	production:7	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	17	commit	cc4f412515e1f0790357d060c7ffb3488b3ca7c9	d7019b31014dcfaa8c0538a7eb70aa3b3c6cc8c9		changed	production:12	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	18	commit	cabe77805bcb1473e2f49cf6bee8dd210f2919a8	cc4f412515e1f0790357d060c7ffb3488b3ca7c9		changed	production:8	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	19	commit	d4b900b76295f379538805b1b7d6d7b610fe67de	cabe77805bcb1473e2f49cf6bee8dd210f2919a8		changed	production:6	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	20	commit	7d01fd17ee08b48dcf5c9b79a8c3880e2fdbe76e	d4b900b76295f379538805b1b7d6d7b610fe67de		changed	production:2	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	21	commit	6e1a80612e9d40e90fb6be7d122331ae8443d059	7d01fd17ee08b48dcf5c9b79a8c3880e2fdbe76e		changed	production:4	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	22	commit	fa95fa76affdbe8dbc034fc05a5084faa6ef30de	6e1a80612e9d40e90fb6be7d122331ae8443d059		changed	production:1	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	23	commit	d158cceaa3e3b993a28249a87c0dcaa4fb50b20e	fa95fa76affdbe8dbc034fc05a5084faa6ef30de		changed	production:4	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	24	commit	98c6ad2506d900ab5b98d65dddb4f8e0ee511797	d158cceaa3e3b993a28249a87c0dcaa4fb50b20e		changed	production:4	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	25	commit	91259ec73e2edf65ca64baeafd0b082ac6e421fd	98c6ad2506d900ab5b98d65dddb4f8e0ee511797		changed	production:3	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	26	commit	2815df77948eca6e71b06b293c0983978ade5af8	91259ec73e2edf65ca64baeafd0b082ac6e421fd		changed	manifest:1,production:11	1	0	swift-testing	1	
+petrvmakarov/swift-toast#1	27	commit	580a5c0a97a14e55af2d7085a58d29a128e45050	2815df77948eca6e71b06b293c0983978ade5af8		changed	production:4	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	28	commit	dbfb2ff42bba0a4c495964728d39556029377019	580a5c0a97a14e55af2d7085a58d29a128e45050		changed	production:5	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	29	commit	d6450543e006513bdcdfc883e4b6f99951f49dcb	dbfb2ff42bba0a4c495964728d39556029377019		changed	production:2	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	30	commit	f1e95271f4a1b2de27719dcc0e2152a371c6990f	d6450543e006513bdcdfc883e4b6f99951f49dcb		changed	production:2	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	31	commit	e0e811b91f81242d6c7378ed45490ee508195a46	f1e95271f4a1b2de27719dcc0e2152a371c6990f		changed	production:1	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	32	commit	7457b48b2c4ff8623e6de9d6fc9f5c2030a20e5e	e0e811b91f81242d6c7378ed45490ee508195a46		changed	production:4	0	0	swift-testing	1	
+petrvmakarov/swift-toast#1	33	commit	0caa0861f0745a28029520734d4541a6f574b0ff	7457b48b2c4ff8623e6de9d6fc9f5c2030a20e5e		changed	production:1,test:1	11	11	swift-testing	10	
+petrvmakarov/swift-toast#1	34	commit	531263819042fd832f67abcb8a83544743e54e63	0caa0861f0745a28029520734d4541a6f574b0ff		changed	test:4	27	17	swift-testing	27	
+petrvmakarov/swift-toast#1	35	commit	7665adcf4a12ade84f176ed7dac039e33448423c	531263819042fd832f67abcb8a83544743e54e63		changed	production:4,test:2	2	2	swift-testing	27	
+petrvmakarov/swift-toast#1	36	commit	781502309a2bda3a5a24c0dfcf76cd8c1b75446a	7665adcf4a12ade84f176ed7dac039e33448423c		changed	production:9,test:2	7	7	swift-testing	27	
+petrvmakarov/swift-toast#1	37	commit	87bdb7ec745e8d2a19c56fee5b1c6be288b34f81	781502309a2bda3a5a24c0dfcf76cd8c1b75446a		changed	manifest:1	27	0	swift-testing	27	
+petrvmakarov/swift-toast#1	38	commit	7edf545fa09726dddac46ee9acc8cd46a8a546a9	87bdb7ec745e8d2a19c56fee5b1c6be288b34f81		changed	production:3	0	0	swift-testing	27	
+petrvmakarov/swift-toast#1	39	commit	214dbd9eab88ae822adb287604ca033290122061	7edf545fa09726dddac46ee9acc8cd46a8a546a9		changed	production:2	0	0	swift-testing	27	
+petrvmakarov/swift-toast#1	40	commit	94ab452da1043317e65f52347e1df42d7daf97c6	214dbd9eab88ae822adb287604ca033290122061		changed	production:2	0	0	swift-testing	27	
+petrvmakarov/swift-toast#1	41	commit	5a7a916cc43672abaaa95a22abdcab9e426c3dc4	94ab452da1043317e65f52347e1df42d7daf97c6		changed	production:6,test:1	2	2	swift-testing	27	
+petrvmakarov/swift-toast#1	42	commit	0e9010e404c5d811951310de2532f4b33b0b4143	5a7a916cc43672abaaa95a22abdcab9e426c3dc4		changed	production:2	0	0	swift-testing	27	
+petrvmakarov/swift-toast#4	0	anchor	52029f98cc6dbb6df410ab38babc9668b9b70f8c							swift-testing	27	
+petrvmakarov/swift-toast#4	1	commit	dc92e611ae7e96ef3e4705af6792f52ef9611f2e	52029f98cc6dbb6df410ab38babc9668b9b70f8c		changed	other:1,production:1	0	0	swift-testing	27	
+petrvmakarov/swift-toast#4	2	commit	5d8384cf28a3488a98cc36439384fa231d102f7f	dc92e611ae7e96ef3e4705af6792f52ef9611f2e		changed	other:7,production:1	0	0	swift-testing	27	
+petrvmakarov/swift-toast#4	3	commit	7f9a4cd3e2183915b03974ea482213a8d393faf6	5d8384cf28a3488a98cc36439384fa231d102f7f		changed	other:1	0	0	swift-testing	27	
+petrvmakarov/swift-toast#5	0	anchor	52029f98cc6dbb6df410ab38babc9668b9b70f8c							swift-testing	27	
+petrvmakarov/swift-toast#5	1	commit	dc92e611ae7e96ef3e4705af6792f52ef9611f2e	52029f98cc6dbb6df410ab38babc9668b9b70f8c		changed	other:1,production:1	0	0	swift-testing	27	
+petrvmakarov/swift-toast#5	2	commit	5d8384cf28a3488a98cc36439384fa231d102f7f	dc92e611ae7e96ef3e4705af6792f52ef9611f2e		changed	other:7,production:1	0	0	swift-testing	27	
+petrvmakarov/swift-toast#5	3	commit	7f9a4cd3e2183915b03974ea482213a8d393faf6	5d8384cf28a3488a98cc36439384fa231d102f7f		changed	other:1	0	0	swift-testing	27	
+petrvmakarov/swift-toast#5	4	commit	3b48467618d04bba0ab4c0fa4b5aa7ae2bc7e167	7f9a4cd3e2183915b03974ea482213a8d393faf6		changed	production:12	0	0	swift-testing	27	
+petrvmakarov/swift-toast#5	5	commit	5bc534bb3564572199a3de88a5bc7e1976b5659d	3b48467618d04bba0ab4c0fa4b5aa7ae2bc7e167		changed	other:1	0	0	swift-testing	27	
+petrvmakarov/swift-toast#5	6	base-advance	5b407d6b71f8dff14781ea8ccb9c12be7ace6c27	5bc534bb3564572199a3de88a5bc7e1976b5659d		same		0	0	swift-testing	27	
+prebid/prebid-mobile-ios#1155	0	anchor	c3d6d39a3b74888fa690988dc5aa72252dd2dcc8								0	
+prebid/prebid-mobile-ios#1155	1	commit	a4994daa92f95319f25007f2baba6aab01b0e409	c3d6d39a3b74888fa690988dc5aa72252dd2dcc8		changed	production:1	0	0		0	
+prebid/prebid-mobile-ios#1155	2	commit	f99946c70dad82fdf1441fef11c99da1ad616783	a4994daa92f95319f25007f2baba6aab01b0e409		changed	other:3,production:16	0	0		0	
+prebid/prebid-mobile-ios#1155	3	commit	fa8c3a6d4e91b57a56bcbd180efe1827b1431634	f99946c70dad82fdf1441fef11c99da1ad616783		changed	other:1,production:5	0	0		0	
+prebid/prebid-mobile-ios#1155	4	commit	029d8442a206c111c6689c6570364efe19e87532	fa8c3a6d4e91b57a56bcbd180efe1827b1431634		changed	other:9,production:14	0	0		0	
+prebid/prebid-mobile-ios#1173	0	anchor	0152ed614c822814cc6a91249c62f4356c01a354								0	
+prebid/prebid-mobile-ios#1173	1	commit	d38d4ec10de7ebf06c1d031da44be1ca6a0dc4d5	0152ed614c822814cc6a91249c62f4356c01a354		changed	other:1,production:12	0	0		0	
+prebid/prebid-mobile-ios#1173	2	commit	0cbd6e079c69305ccf9083b7420725bb4cb52f61	d38d4ec10de7ebf06c1d031da44be1ca6a0dc4d5		changed	other:14,production:27	0	0		0	
+prebid/prebid-mobile-ios#1224	0	anchor	dea6d47a58940f3c8309d2ef925fc3e8e5a47167								0	
+prebid/prebid-mobile-ios#1224	1	commit	45bbd1ff1b81808dbfe79915fab32be8615db75a	dea6d47a58940f3c8309d2ef925fc3e8e5a47167		changed	other:14	0	0		0	
+prebid/prebid-mobile-ios#1224	2	commit	4efee3cb059aceb6989731ed95240bde18ef7d4b	45bbd1ff1b81808dbfe79915fab32be8615db75a		changed	other:7	0	0		0	
+rarestype/swift-ip#10	0	anchor	ba4efb6457f69f5f483094aa1230e8e76cc4999c								0	
+rarestype/swift-ip#10	1	commit	0a7913edbd412e9f0c50b4336f88307cb4e46a73	ba4efb6457f69f5f483094aa1230e8e76cc4999c		changed	manifest:1,other:5,production:39	0	0		0	
+rarestype/swift-ip#10	2	commit	ccd4640e56f79adf1661e37b40d3f6ba33589880	0a7913edbd412e9f0c50b4336f88307cb4e46a73		changed	other:1	0	0		0	
+rarestype/swift-ip#10	3	commit	10e6595df1a126d113578f9bbd8b347e3d346825	ccd4640e56f79adf1661e37b40d3f6ba33589880		changed	other:1	0	0		0	
+rarestype/swift-ip#10	4	commit	2ed6db343f338c32f42ff480491f49b5927e9504	10e6595df1a126d113578f9bbd8b347e3d346825		changed	other:1	0	0		0	
+rarestype/swift-ip#10	5	commit	1db24ef501f5980bacedbfb69d0211e4dbb47226	2ed6db343f338c32f42ff480491f49b5927e9504		changed	other:1	0	0		0	
+rarestype/swift-ip#15	0	anchor	d5dd76b7d7e0bb3d46437c7243cd061f5608cf16								0	
+rarestype/swift-ip#15	1	commit	9e23eb0a08a09338ff64b977f31cb73f7834e359	d5dd76b7d7e0bb3d46437c7243cd061f5608cf16		changed	other:2	0	0		0	
+rarestype/swift-ip#24	0	anchor	398e9852f251a690f74b977766a95edc151071a2								0	
+rarestype/swift-ip#24	1	commit	68b8ae6e5d858586fea514302b4ebd58a126b702	398e9852f251a690f74b977766a95edc151071a2		changed	other:1	0	0		0	
+rryam/MusadoraKit#107	0	anchor	7387d328cf309f912309ec50d2ca26e408065ebd							swift-testing	191	
+rryam/MusadoraKit#107	1	commit	8d6ce6e8d724641680ac9cc35a17a510ffc81270	7387d328cf309f912309ec50d2ca26e408065ebd		changed	other:1,production:1	0	0	swift-testing	191	
+rryam/MusadoraKit#70	0	anchor	99eb2220c752a5e7c1a68f973595f61e18af80bb							swift-testing	100	
+rryam/MusadoraKit#70	1	commit	876d320ec28ac0c76f59711e47b61988fa55d7d0	99eb2220c752a5e7c1a68f973595f61e18af80bb		changed	other:1,production:12	0	0	swift-testing	100	
+rryam/MusadoraKit#70	2	commit	a87937db9236314ab57a8f7d9d3fb31449e665a4	876d320ec28ac0c76f59711e47b61988fa55d7d0		changed	production:1	0	0	swift-testing	100	
+rryam/MusadoraKit#70	3	commit	e371c8db2b53059dacc9e51d314f851db1943fbb	a87937db9236314ab57a8f7d9d3fb31449e665a4		changed	production:1	0	0	swift-testing	100	
+rryam/MusadoraKit#70	4	commit	6903540574c73227b0124dd2892de9779c96a20b	e371c8db2b53059dacc9e51d314f851db1943fbb		changed	production:1	0	0	swift-testing	100	
+rryam/MusadoraKit#70	5	commit	5c568d33768c5b8431723e3ec0298f8f080cc220	6903540574c73227b0124dd2892de9779c96a20b		changed	other:1	0	0	swift-testing	100	
+rryam/MusadoraKit#70	6	commit	43c9bb27e003a561125701b23d6005c48c67bd6c	5c568d33768c5b8431723e3ec0298f8f080cc220		changed	other:1	0	0	swift-testing	100	
+rryam/MusadoraKit#97	0	anchor	4c6dbe2ec6bafff4bf6ebd588b73a894599b478b							swift-testing	146	
+rryam/MusadoraKit#97	1	commit	2fe195b05fb8b0d26a96cc3b5d3ecda3f207b97d	4c6dbe2ec6bafff4bf6ebd588b73a894599b478b		changed	production:1,test:1	2	2	swift-testing	148	
+rryam/MusadoraKit#97	2	commit	5e94f6a0b15ec54e95634910fd1761f295f1cebb	2fe195b05fb8b0d26a96cc3b5d3ecda3f207b97d		changed	production:1,test:1	1	1	swift-testing	149	
+sbooth/mpg123-binary-xcframework#4	0	anchor	456d42bcf025a76499aa64cd7a801d91894579ab								0	
+sbooth/mpg123-binary-xcframework#4	1	commit	7c63f2ef0f883775dd2d838fa96676374bab773d	456d42bcf025a76499aa64cd7a801d91894579ab		changed	manifest:1	0	0		0	
+sbooth/mpg123-binary-xcframework#5	0	anchor	a678f1f21ed6f0350fc1ded94259ebe1f8e802b9								0	
+sbooth/mpg123-binary-xcframework#5	1	commit	70f8f3d1e6d516f21428e73e3117de4614d769c9	a678f1f21ed6f0350fc1ded94259ebe1f8e802b9		changed	manifest:1	0	0		0	
+sbooth/mpg123-binary-xcframework#6	0	anchor	54f515998ff4604e87bd27cf15e57089881cf3ff								0	
+sbooth/mpg123-binary-xcframework#6	1	commit	9ea3292fb09482f4398cbad4ebb82ecc28463116	54f515998ff4604e87bd27cf15e57089881cf3ff		changed	manifest:1	0	0		0	
+searlsco/splint#32	0	anchor	79f55f4fe976e009d6dab99dd283c6dca59738e6							swift-testing	110	
+searlsco/splint#32	1	commit	1e2dfa39a871bcd3b15cf5f962d6d5bcf3977e3a	79f55f4fe976e009d6dab99dd283c6dca59738e6		changed	other:1	0	0	swift-testing	110	
+searlsco/splint#32	2	commit	0d244942afc72e17e9832a3bc6e81ae5b6edf451	1e2dfa39a871bcd3b15cf5f962d6d5bcf3977e3a		changed	other:2,production:1,test:2	5	5	swift-testing	115	
+searlsco/splint#33	0	anchor	8f71daecfd8f819281f07ffde2b33af91025a1d2							swift-testing	115	
+searlsco/splint#33	1	commit	2081fbc58a2ceae371556e8d39736d6a5b0a1d49	8f71daecfd8f819281f07ffde2b33af91025a1d2		changed	other:2,production:1,test:2	5	5	swift-testing	120	
+searlsco/splint#55	0	anchor	38f71895e3dfe7eacc42fa3c01325f50a383e940							swift-testing	178	
+searlsco/splint#55	1	commit	fa5f4a86ba5a267e222949f250ef2b8b52a1840c	38f71895e3dfe7eacc42fa3c01325f50a383e940		changed	other:2	0	0	swift-testing	178	
+searlsco/splint#55	2	commit	6898a8bd480c88d36109ecb1d6f1195af18e66ba	fa5f4a86ba5a267e222949f250ef2b8b52a1840c		changed	production:2	0	0	swift-testing	178	
+searlsco/splint#55	3	commit	4b34c711814488de6443499d54409f285748dc15	6898a8bd480c88d36109ecb1d6f1195af18e66ba		changed	other:2,test:2	6	6	swift-testing	178	
+simonbs/TextDiffing#1	0	anchor	648398263f932d04c2bab17777bee95b95757b7d								0	
+simonbs/TextDiffing#1	1	commit	30acf809ca6947c3f4d2c5fa9e9698243c189cb4	648398263f932d04c2bab17777bee95b95757b7d		changed	other:1	0	0		0	
+simonbs/TextDiffing#2	0	anchor	e8dfed14952924b3f0122e1c96903613a7503304							swift-testing	6	
+simonbs/TextDiffing#2	1	commit	bde177341874bc05398f3a1f092b510f90d60514	e8dfed14952924b3f0122e1c96903613a7503304		changed	production:1	0	0	swift-testing	6	
+simonbs/TextDiffing#2	2	commit	e38280e7f4f0e72c5d0b215843fbb9a300c1377b	bde177341874bc05398f3a1f092b510f90d60514		changed	production:1	0	0	swift-testing	6	
+simonbs/TextDiffing#3	0	anchor	bc803dd8af5a52af4fcfcd672573ae4376c16aca							swift-testing	6	
+simonbs/TextDiffing#3	1	commit	2ee245caa4d1735dd9bb3b017c11d72beec3400d	bc803dd8af5a52af4fcfcd672573ae4376c16aca		changed	manifest:1	6	0	swift-testing	6	
+sonmbol/KMPObservableBridge#11	0	anchor	c0f861d01258f3505e5be3d67b111d2df8b62e2c							xctest	32	
+sonmbol/KMPObservableBridge#11	1	commit	012cfc9ad2a113074e780580fc821f6208f45a35	c0f861d01258f3505e5be3d67b111d2df8b62e2c		changed	other:5	0	0	xctest	32	
+sonmbol/KMPObservableBridge#22	0	anchor	0b1a02c95ae3e47b33c0ca746b7f4f6c77df4295							xctest	41	
+sonmbol/KMPObservableBridge#22	1	commit	7c227877a745c1855decf7dc26b360e0788db7f7	0b1a02c95ae3e47b33c0ca746b7f4f6c77df4295		changed	other:2,test:1	44	4	xctest	45	
+sonmbol/KMPObservableBridge#22	2	commit	0d624011763d9279103b52dc7dc17a97d4e5e29b	7c227877a745c1855decf7dc26b360e0788db7f7		changed	test:4	44	1	xctest	45	
+sonmbol/KMPObservableBridge#5	0	anchor	ca838ea762b32b8efc84c2265cfd695f1ac1252e							xctest	30	
+sonmbol/KMPObservableBridge#5	1	commit	2aced9e3e3dd857708be8daf8521beaeeebbd90c	ca838ea762b32b8efc84c2265cfd695f1ac1252e		changed	other:1,production:1,test:2	32	2	xctest	32	
+stephencelis/SQLite.swift#1319	0	anchor	9a9d38ac04eefb38066443ca68c7a99da42a6d42							xctest	476	
+stephencelis/SQLite.swift#1319	1	commit	f3cb9105a80d566575c02bb77ac50e74e5895ccc	9a9d38ac04eefb38066443ca68c7a99da42a6d42		changed	test:1	1	1	xctest	476	
+stephencelis/SQLite.swift#1319	2	commit	a7d7e8c0b7529f851fd8927071003095f1e87522	f3cb9105a80d566575c02bb77ac50e74e5895ccc		changed	other:1	0	0	xctest	476	
+stephencelis/SQLite.swift#1319	3	commit	716394d091618047dfe86b7da5106fb21ede412f	a7d7e8c0b7529f851fd8927071003095f1e87522		changed	other:1	0	0	xctest	476	
+stephencelis/SQLite.swift#1354	0	anchor	0006e2883f5e841daa77f4f4a5d7e312c408fc28							xctest	480	
+stephencelis/SQLite.swift#1354	1	commit	0e469f24f1fad60e5a78c7c95c2b042312f03b76	0006e2883f5e841daa77f4f4a5d7e312c408fc28		changed	other:1	0	0	xctest	480	
+stephencelis/SQLite.swift#1377	0	anchor	0a858c39e2fd56afb1534fd449e86b8d42eff912							xctest	499	
+stephencelis/SQLite.swift#1377	1	commit	d467f6da62ac9179c0b173d6715bf4d614e2596c	0a858c39e2fd56afb1534fd449e86b8d42eff912		changed	manifest:1	499	0	xctest	499	
+stephencelis/SQLite.swift#1377	2	commit	19f0bfe1e910b91273177d0b7049f3f18e714f2a	d467f6da62ac9179c0b173d6715bf4d614e2596c		changed	manifest:1	499	0	xctest	499	
+t089/swift-hyperloglog#1	0	anchor	a43812ae357dcc900e1a1101c82b09ee0d1efefc							swift-testing	5	
+t089/swift-hyperloglog#1	1	commit	9ad448a57ac65eb9d845d8bdcf803c45df64d9ed	a43812ae357dcc900e1a1101c82b09ee0d1efefc		changed	other:1	0	0	swift-testing	5	
+t089/swift-hyperloglog#1	2	commit	5e27ae5e8a244b905cda770517bf6bb1490df914	9ad448a57ac65eb9d845d8bdcf803c45df64d9ed		changed	other:1	0	0	swift-testing	5	
+t089/swift-hyperloglog#1	3	commit	a495f4c5b2973fe192ab4908cbbc406d47ac737e	5e27ae5e8a244b905cda770517bf6bb1490df914		changed	manifest:2,other:3,production:1,test:1	5	2	swift-testing	5	
+t089/swift-hyperloglog#1	4	commit	36f3689d113f561ca964ceeea40ce0b3f3570763	a495f4c5b2973fe192ab4908cbbc406d47ac737e		changed	other:3	0	0	swift-testing	5	
+vapor-community/HTMLKit#211	0	anchor	96a49bf18487e60369333ee9385c6474c0256990							xctest	443	
+vapor-community/HTMLKit#211	1	commit	0ca5be6a769ec0dd368128d4ec8f5772fea33f0f	96a49bf18487e60369333ee9385c6474c0256990		changed	production:2	0	0	xctest	443	
+vapor-community/HTMLKit#211	2	commit	f182df4f5bd4a54450077d57444f68cdd74d7229	0ca5be6a769ec0dd368128d4ec8f5772fea33f0f		changed	production:17,test:1	338	0	xctest	443	
+vapor-community/HTMLKit#211	3	commit	8c156f797c64374fb5cb1ef8d5b42db7c9f123cd	f182df4f5bd4a54450077d57444f68cdd74d7229		changed	production:17,test:1	338	1	xctest	443	
+vapor-community/HTMLKit#211	4	commit	ef2af183fc925bdfb6c03d3d9343108282919c62	8c156f797c64374fb5cb1ef8d5b42db7c9f123cd		changed	production:18,test:1	1	1	xctest	444	
+vapor-community/HTMLKit#211	5	commit	6f0b8c8f714724d567c126b081bd32616519c9f4	ef2af183fc925bdfb6c03d3d9343108282919c62		changed	production:15,test:1	1	1	xctest	445	
+vapor-community/HTMLKit#211	6	commit	0459081d79356e49370d29798dd92a1625f89679	6f0b8c8f714724d567c126b081bd32616519c9f4		changed	production:1,test:1	2	2	xctest	447	
+vapor-community/HTMLKit#215	0	anchor	636ad9a360262911504d1b2d717d36640a3e145f							xctest	473	
+vapor-community/HTMLKit#215	1	commit	7dfb8e366743fc18054258d5bee5cf89a49154ea	636ad9a360262911504d1b2d717d36640a3e145f		changed	production:14	0	0	xctest	473	
+vapor-community/HTMLKit#215	2	commit	57372a94734b215c83da061bf596c9b9e1250b98	7dfb8e366743fc18054258d5bee5cf89a49154ea		changed	production:17,test:1	366	0	xctest	473	
+vapor-community/HTMLKit#215	3	commit	982f51316026c3015d038137ee0e2f935278c787	57372a94734b215c83da061bf596c9b9e1250b98		changed	test:1	366	1	xctest	473	
+vapor-community/HTMLKit#222	0	anchor	653259e678258faa6e72bc4c525db3cb3587ac6a							xctest	357	
+vapor-community/HTMLKit#222	1	commit	c0ce7d17e18a8a1c9723cd5cfc5cf2717961bacb	653259e678258faa6e72bc4c525db3cb3587ac6a		changed	manifest:1,production:5,resource/snapshot:3,test:1	357	1	xctest	356	
+velocityiodev/velocityads-ios-sdk#3	0	anchor	42cdac0d73561411c63cf7e628a807ccd1b703d1								0	
+velocityiodev/velocityads-ios-sdk#3	1	commit	2ccb393c95188b68069d9d8933e38365f88d43c3	42cdac0d73561411c63cf7e628a807ccd1b703d1		changed	manifest:1,other:3	0	0		0	
+velocityiodev/velocityads-ios-sdk#3	2	base-advance	7f88d01e6fdc26761d9147435d7fe3e608c91c05	2ccb393c95188b68069d9d8933e38365f88d43c3		same		0	0		0	
+velocityiodev/velocityads-ios-sdk#3	3	commit	8a04881994e0a2d4eb8b215a545be97df2d44feb	7f88d01e6fdc26761d9147435d7fe3e608c91c05		changed	manifest:1	0	0		0	
+velocityiodev/velocityads-ios-sdk#3	4	commit	58c25120a6503445fb4b37899fae073d4141542c	8a04881994e0a2d4eb8b215a545be97df2d44feb		changed	other:3	0	0		0	
+velocityiodev/velocityads-ios-sdk#4	0	anchor	25bed862e3c6381097cde266c4739e6c7ef188b1								0	
+velocityiodev/velocityads-ios-sdk#4	1	commit	35e75456a9c38916074e1ef4f0d96413a603232f	25bed862e3c6381097cde266c4739e6c7ef188b1		changed	manifest:1,other:3	0	0		0	
+velocityiodev/velocityads-ios-sdk#5	0	anchor	56f260a4a242ad72ec902b75b08bc54d5089ffc9								0	
+velocityiodev/velocityads-ios-sdk#5	1	commit	b5f09921b32d043c33ff189c7eeb495b2ce82168	56f260a4a242ad72ec902b75b08bc54d5089ffc9		changed	manifest:1,other:3	0	0		0	
+wickwirew/PureSQL#13	0	anchor	3d098668fad951abb9ecc0887c12b826686fbd67							swift-testing,xctest	212	
+wickwirew/PureSQL#13	1	commit	ba575f249d3b5fbe380c634e87a9bb50aef8f1e6	3d098668fad951abb9ecc0887c12b826686fbd67		changed	other:1,production:14,test:2	134	22	swift-testing,xctest	234	
+wickwirew/PureSQL#13	2	commit	51adbddb05cdbf9f7e6b0612fb77975dbf157210	ba575f249d3b5fbe380c634e87a9bb50aef8f1e6		changed	other:1,production:3,test:2	113	9	swift-testing,xctest	238	
+wickwirew/PureSQL#13	3	commit	ae323a34a3c1aaa040ed716a45a39e280b905b9d	51adbddb05cdbf9f7e6b0612fb77975dbf157210		changed	other:3	0	0	swift-testing,xctest	238	
+wickwirew/PureSQL#13	4	commit	db5dbde98b827fb3584f55894fcd8938a4a99dc1	ae323a34a3c1aaa040ed716a45a39e280b905b9d		changed	other:1,production:6,test:3	134	8	swift-testing,xctest	246	
+wickwirew/PureSQL#13	5	commit	4da994f6892e5b4702fee7fb30dd6de5d79c205c	db5dbde98b827fb3584f55894fcd8938a4a99dc1		changed	production:1,test:1	1	1	swift-testing,xctest	247	
+wickwirew/PureSQL#13	6	commit	09aaf429218be9b1f2674654f180827f851bdd15	4da994f6892e5b4702fee7fb30dd6de5d79c205c		changed	production:4,test:1	2	2	swift-testing,xctest	249	
+wickwirew/PureSQL#13	7	commit	a928dff3bb2a2e7f41457ec73ffa3ffb9c43f933	09aaf429218be9b1f2674654f180827f851bdd15		changed	other:1,production:4,test:3	145	15	swift-testing,xctest	256	
+wickwirew/PureSQL#13	8	commit	e5273553da2b9804be7673c34982446ec08c31ed	a928dff3bb2a2e7f41457ec73ffa3ffb9c43f933		changed	other:1,production:3,test:1	2	2	swift-testing,xctest	258	
+wickwirew/PureSQL#13	9	commit	eca97285e31e1bd238735d59a85b8addabf44b50	e5273553da2b9804be7673c34982446ec08c31ed		changed	other:1	0	0	swift-testing,xctest	258	
+wickwirew/PureSQL#4	0	anchor	c0e918e548cdf285535064c11c20fe3a496ba067							swift-testing,xctest	192	
+wickwirew/PureSQL#4	1	commit	3acb47bc48b00044d4d802e6ac7804c29a006766	c0e918e548cdf285535064c11c20fe3a496ba067		changed	production:6,test:1	1	1	swift-testing,xctest	193	
+wickwirew/PureSQL#4	2	commit	cb48c3d1b6435c93f360d86b6e89dae05f1775b5	3acb47bc48b00044d4d802e6ac7804c29a006766		changed	production:2	0	0	swift-testing,xctest	193	
+wickwirew/PureSQL#9	0	anchor	f89612e9bf1b332f515bd2c6328fcd193fa78d3f							swift-testing,xctest	193	
+wickwirew/PureSQL#9	1	commit	aec7575352087916571a37dfa1c03b7af29cd14f	f89612e9bf1b332f515bd2c6328fcd193fa78d3f		changed	production:1	0	0	swift-testing,xctest	193	
+wickwirew/PureSQL#9	2	commit	0c78bc5901f4e8278765b1cfcb5a2417f6139dda	aec7575352087916571a37dfa1c03b7af29cd14f		changed	production:2	0	0	swift-testing,xctest	193	
+wickwirew/PureSQL#9	3	commit	7eb6d7a7fe4d746e3b89cc4d0496d864ed2709c4	0c78bc5901f4e8278765b1cfcb5a2417f6139dda		changed	production:1	0	0	swift-testing,xctest	193	
+wickwirew/PureSQL#9	4	commit	38440c508768fd065f3f936e03dd8420beb4703a	7eb6d7a7fe4d746e3b89cc4d0496d864ed2709c4		changed	production:2	0	0	swift-testing,xctest	193	
+wickwirew/PureSQL#9	5	commit	f13a4b8964007cba97b9418c8f249e52e1457860	38440c508768fd065f3f936e03dd8420beb4703a		changed	production:4	0	0	swift-testing,xctest	193	
+wtpalexander/audi-connect#1	0	anchor	0acff7ae933adc9dca4a8c4f38b0f9a85d61c32c								0	
+wtpalexander/audi-connect#1	1	commit	96fb1da2917caee1c5d31b78ec8f3ef59da867f1	0acff7ae933adc9dca4a8c4f38b0f9a85d61c32c		changed	other:1	0	0		0	
+wtpalexander/audi-connect#3	0	anchor	8d497a58bb1dc5c1121f7d39f15f905593e67e22								0	
+wtpalexander/audi-connect#3	1	commit	2a415fabc7ab1fa0844033fb7fc12b14b781affa	8d497a58bb1dc5c1121f7d39f15f905593e67e22		changed	production:11	0	0		0	
+wtpalexander/audi-connect#3	2	commit	40d56d42891274b94899a812a15c6204965ddbb6	2a415fabc7ab1fa0844033fb7fc12b14b781affa		changed	production:1	0	0		0	
+wtpalexander/audi-connect#4	0	anchor	8d497a58bb1dc5c1121f7d39f15f905593e67e22								0	
+wtpalexander/audi-connect#4	1	commit	10f57d8024ed61ea560efa84cb9d442d39044f04	8d497a58bb1dc5c1121f7d39f15f905593e67e22		changed	other:1	0	0		0	
+zerobounce/zero-bounce-ios-sdk#13	0	anchor	2dbbc736bb1a83cd1106e082d6c1b7cbac9c168c								0	
+zerobounce/zero-bounce-ios-sdk#13	1	commit	f7ec3b724e9a5d9ce5b9028ee63ad375d65e339c	2dbbc736bb1a83cd1106e082d6c1b7cbac9c168c		changed	other:6,production:2	0	0		0	
+zerobounce/zero-bounce-ios-sdk#13	2	commit	aaa1a1bee02629608d9be0007d786d0c9eb23b75	f7ec3b724e9a5d9ce5b9028ee63ad375d65e339c		changed	other:1	0	0		0	
+zerobounce/zero-bounce-ios-sdk#13	3	commit	bbf401762363465c408475118efaf85c9f3dbff3	aaa1a1bee02629608d9be0007d786d0c9eb23b75		changed	production:1	0	0		0	
+zerobounce/zero-bounce-ios-sdk#13	4	commit	03cb9cc95779f95053d4d66d6a05a9e6d88e255c	bbf401762363465c408475118efaf85c9f3dbff3		changed	production:1	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	0	anchor	dfa7baed51663813cde641f797f26003eaa8da51								0	
+zerobounce/zero-bounce-ios-sdk#14	1	commit	6d61b0d68988facf07071f217c85d6abd6e633b8	dfa7baed51663813cde641f797f26003eaa8da51		changed	other:1,production:3	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	2	commit	5000b3a6e9728b4ce34975999a14cd31659b90be	6d61b0d68988facf07071f217c85d6abd6e633b8		changed	other:2,production:2	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	3	commit	45afec8b6807880836c89d4270fb48bc09d9b9ad	5000b3a6e9728b4ce34975999a14cd31659b90be		changed	other:2,production:3	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	4	commit	594b48057d75d97dbe8155a81f1e3ea25ff99847	45afec8b6807880836c89d4270fb48bc09d9b9ad		changed	production:2	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	5	commit	e612092873ddd351f8fa769ed9b81f4c1b6de66c	594b48057d75d97dbe8155a81f1e3ea25ff99847		changed	other:1,production:3	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	6	commit	174dd7a2d7ae267ecfddd2cfc4301e8be466baed	e612092873ddd351f8fa769ed9b81f4c1b6de66c		changed	other:6	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	7	commit	bf32f2ee5e973c9e5e0f3dcb98605b92d3c3b35a	174dd7a2d7ae267ecfddd2cfc4301e8be466baed		changed	other:3,production:3	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	8	commit	991e05b92c47a1a30d3a2b72d023f37553448554	bf32f2ee5e973c9e5e0f3dcb98605b92d3c3b35a		changed	other:5,production:4	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	9	commit	7178406d1e5f3117e3d89b4b70c388e672fe5931	991e05b92c47a1a30d3a2b72d023f37553448554		changed	other:1,production:1	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	10	commit	a43175a49bad8ae8822a5817ef0de11e008b2bc7	7178406d1e5f3117e3d89b4b70c388e672fe5931		changed	other:1,production:3	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	11	commit	9120ec65fbe7e4072a901206fe105f5b76c571a9	a43175a49bad8ae8822a5817ef0de11e008b2bc7		changed	other:2,production:1	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	12	commit	88c0527e11dd6a8a1c64af69204a62fcf3e1d59d	9120ec65fbe7e4072a901206fe105f5b76c571a9		changed	other:10,production:1	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	13	commit	23617bb3a64286619483228271390a2c0dbe0adb	88c0527e11dd6a8a1c64af69204a62fcf3e1d59d		changed	other:6	0	0		0	
+zerobounce/zero-bounce-ios-sdk#14	14	commit	21627d1338434d1f47e83ca94e5d553ac403c482	23617bb3a64286619483228271390a2c0dbe0adb		changed	other:2,production:3	0	0		0	
+zerobounce/zero-bounce-ios-sdk#16	0	anchor	db1416d6ac2b87e4c550afb2f6e549899f7d3ec5								0	
+zerobounce/zero-bounce-ios-sdk#16	1	commit	5510b464d0d7c6c5448dc7df25c24e14d7553c47	db1416d6ac2b87e4c550afb2f6e549899f7d3ec5		changed	other:3	0	0		0	
+zerobounce/zero-bounce-ios-sdk#16	2	commit	71ee3ad2fecdcdcce78f1831df2561f710d657b5	5510b464d0d7c6c5448dc7df25c24e14d7553c47		changed	other:3,production:7	0	0		0	
+zerobounce/zero-bounce-ios-sdk#16	3	commit	268f9cc601172c75197554524de0179c794f4ea8	71ee3ad2fecdcdcce78f1831df2561f710d657b5		changed	other:1	0	0		0	

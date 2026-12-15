@@ -1,0 +1,10 @@
+revid_commit 387be5318218e18d71b3c4ae4490043abfab34ae
+revid_binary_sha256 0dc3698b30590ab668afa5125c78124358814e32c701c63fba4865a2728a487a
+guest.sh sha256 715eea17bd5c53a32ea44bb05cc80fe495d241c3116dd031ec5f1d019d83fb11
+sample.tsv sha256 b89bcfe341f91c58f6579045badc0c55148ad27886fcd08bf6a64d32d4f6946d
+history.tsv sha256 7ff53335fd0fde390ac5441ed4f8f54605d02f148a6a54c476f6e0c2a7d071ca
+guest 27.0 26A428
+swift swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+cpus 6 memory_bytes 10737418240
+started 2026-12-15T10:40:21Z
+finished 2026-12-15T15:47:47Z

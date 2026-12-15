@@ -11,3 +11,4 @@ xcuserdata/
 # The M0 probe package builds in its own .build
 /Probes/*/.build
 /Probes/*/.swiftpm
+__pycache__/

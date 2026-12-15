@@ -2855,8 +2855,9 @@ EX-11, NFR-5, SW-20; extends E15).**
   `Library/Keychains/revid-test.keychain-db` in its home with an empty password, sets no lock timeout and
   no lock on sleep (so a long run cannot meet a locked keychain and its unlock prompt), unlocks it, and
   makes it the home's only user search-list entry and its default: five `/usr/bin/security` commands under
-  the test process's own environment, each supervised with a 30 s watchdog, about 80 ms in all, booked with
-  the process's test time (E94). A test's
+  the test process's own environment, each supervised with a 30 s watchdog, booked with
+  the process's test time (E94). They take about 80 ms in a plain shell, but about 4.5 s as revid
+  supervises them (the VA-8 study, #29). A test's
   items land there and go with the arm's workspace; the account's search list and default are unchanged
   (checked before and after). `list-keychains` and `default-keychain` write the home's
   `Library/Preferences/com.apple.security.plist`, and when that directory is missing they exit 0 and

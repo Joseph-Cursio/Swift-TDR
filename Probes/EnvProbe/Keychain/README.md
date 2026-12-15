@@ -53,7 +53,8 @@ The commands in (d) exit 0. No account preference named the probe's paths afterw
 
 ## `cost.sh`
 
-Twenty setups (three directories and five `security` commands each) took 1.58 s: about 80 ms per test process.
+Twenty setups (three directories and five `security` commands each) took 1.58 s: about 80 ms per setup, in a shell.
+Under revid's supervision a setup takes about 4.5 s (`Probes/CostStudy/sweep/setup/`, #29).
 
 ## `round2.sh`: E109's revid
 

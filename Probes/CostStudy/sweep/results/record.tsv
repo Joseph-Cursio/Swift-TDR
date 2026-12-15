@@ -1,0 +1,135 @@
+id	landed	own_commits	fixups	reverts	base_advances	walked	buildable	order	anchor	builds	tests	hybrids	repeats	reruns	other	process	supervision	sweep	tier2	ratio	with_pr_view	repeats_shared	touching	curated	flags
+AgoraIO/AgoraLite_iOS#4	both-broken	2	0	0	0	-																			
+CaptureContext/swift-generic-color#5	builds	3	0	0	0	cost	3	walk-first	14.5	5.2	4.2	0.0	0.0	0.0	8.0	20.6	3.6	56.0	48.7	1.15	1.20	1.15	0		
+CaptureContext/swift-generic-color#7	builds	1	0	0	0	-																			
+CombineCommunity/CombineExt#168	builds	2	0	0	0	cost	2	walk-first	21.7	4.7	10.6	52.7	0.0	0.0	8.0	15.4	2.9	116.0	113.9	1.02	1.50	1.02	1		
+GraphQLSwift/DataLoader#25	builds	3	0	0	0	cost	3	walk-first	39.2	6.7	11.7	0.0	0.0	0.0	8.7	20.6	3.6	90.5	94.2	0.96	0.99	0.96	0		
+GraphQLSwift/DataLoader#33	builds	1	0	0	0	-																			
+GraphQLSwift/DataLoader#37	builds	2	0	1	0	cost	2	walk-first	26.3	13.4	6.4	48.2	0.0	0.0	7.0	15.4	2.9	119.7	123.5	0.97	1.38	0.97	1		
+KoichiroKAMADA/Yashima#15	builds	1	0	0	0	-																			
+KoichiroKAMADA/Yashima#3	builds	1	0	0	0	-																			
+KoichiroKAMADA/Yashima#7	builds	1	0	0	0	-																			
+MountebankSwift/MountebankSwift#44	builds	7	0	0	2	cost	7	walk-first	46.2	75.0	55.0	0.0	0.0	0.0	23.2	51.4	7.7	258.5	126.7	2.04	2.57	2.04	0		
+MountebankSwift/MountebankSwift#67	builds	1	0	0	0	-																			
+MountebankSwift/MountebankSwift#90	builds	3	0	0	0	cost	3	walk-first	58.3	29.9	21.1	83.6	910.3	0.0	8.9	20.6	3.6	1136.3	121.9	9.32	9.34	9.32	2		commit 1 no hybrids: package-level manifest difference (SW-9); PR no hybrids: package-level manifest difference (SW-9)
+MxIris-Reverse-Engineering/swift-semantic-string#1	builds	19	0	0	0	build	19																		
+Nef10/swift-dependency-updater#243	builds	17	0	3	0	build	12+5																		
+OneSignal/OneSignal-iOS-SDK#1663	both-broken	23	0	0	0	-																			
+OneSignal/OneSignal-iOS-SDK#1810	both-broken	7	0	0	0	-																			
+OneSignal/OneSignal-iOS-SDK#1825	both-broken	1	0	0	0	-																			
+Outdooractive/gis-tools-csv#6	builds	2	0	0	0	cost	2	walk-first	20.0	11.9	3.3	59.8	76.4	0.0	8.3	15.4	2.9	198.1	183.2	1.08	1.77	1.08	2		
+Outdooractive/gis-tools-csv#7	builds	1	0	0	0	-																			
+Outdooractive/gis-tools-csv#9	builds	1	0	0	0	-																			
+Ramiz69/CameraButton#1	both-broken	2	0	0	0	-																			
+Ramiz69/CameraButton#2	both-broken	1	0	0	0	-																			
+Ryu0118/swift-interaction#2	builds	3	0	0	0	cost	3	revid-first	14.8	5.8	5.4	49.7	0.0	0.0	11.5	20.6	3.6	111.5	101.0	1.10	1.64	1.10	1		
+Ryu0118/swift-interaction#3	builds	1	0	0	0	-																			
+Ryu0118/swift-interaction#4	builds	1	0	0	0	-																			
+SchwarzIT/swift-network-debugger#6	both-broken	1	0	0	0	-																			
+SchwarzIT/swift-network-debugger#7	both-broken	2	0	0	0	-																			
+The-Wand/Wand#23	both-broken	1	0	0	0	-																			
+The-Wand/Wand#51	both-broken	1	0	0	0	-																			
+The-Wand/Wand#61	builds-with-repair	24	0	0	0	build	0+12																		
+apple/swift-homomorphic-encryption#196	builds	1	0	0	0	-																			
+apple/swift-homomorphic-encryption#263	builds	1	0	0	0	-																			
+apple/swift-homomorphic-encryption#291	builds	1	0	0	0	-																			
+arasan01/swift-dependencies-extras#8	head-broken	1	0	0	0	-																			
+brightdigit/SwiftTube#14	builds	2	0	0	0	cost	2	walk-first	34.0	4.3	7.4	0.0	0.0	0.0	6.2	15.4	2.9	70.2	77.4	0.91	0.94	0.91	0		
+brightdigit/SwiftTube#16	builds	4	0	0	0	cost	4	revid-first	33.1	27.8	8.1	38.0	0.0	0.0	11.9	25.7	4.3	148.9	75.1	1.98	2.02	1.98	2		commit 1 no hybrids: base broken (EX-13); PR no hybrids: base broken (EX-13)
+brightdigit/SwiftTube#23	builds	1	0	0	0	-																			
+cmkilger/SwiftABNF#2	builds	1	0	0	0	-																			
+cmkilger/SwiftABNF#6	builds	1	0	0	0	-																			
+cmkilger/SwiftABNF#7	builds	1	0	0	0	-																			
+dankogai/swift-sion#11	builds	1	0	0	0	-																			
+dankogai/swift-sion#13	builds	1	0	0	0	-																			
+dankogai/swift-sion#8	builds	1	0	0	0	-																			
+drewmccormack/Forked#20	builds	4	0	0	0	cost	4	walk-first	54.3	20.4	22.1	21.9	29.8	0.0	14.1	51.4	4.3	218.3	192.9	1.13	1.41	1.13	1		
+drewmccormack/Forked#21	builds	6	0	0	1	cost	6	revid-first	58.6	25.9	39.9	0.0	0.0	0.0	19.0	82.3	6.3	232.0	148.3	1.57	2.08	1.57	0		
+drewmccormack/Forked#27	builds	1	0	0	0	-																			
+dsward2/LiveAudioServer#2	builds	1	0	0	0	-																			
+dsward2/LiveAudioServer#4	builds	1	0	0	0	-																			
+dsward2/LiveAudioServer#5	builds	1	0	0	0	-																			
+elegantchaos/ChaosTesting#1	builds	2	0	0	0	cost	2	revid-first	9.6	8.3	2.1	0.0	0.0	0.0	5.8	15.4	2.9	44.1	41.9	1.05	1.11	1.05	2		commit 1 no hybrids: base broken (EX-13); commit 2 no hybrids: package-level manifest difference (SW-9); PR no hybrids: base broken (EX-13)
+fumito-ito/SwiftyRemoteConfig#90	builds	1	0	0	0	-																			
+fumito-ito/SwiftyRemoteConfig#96	builds	3	0	0	0	build	3																		
+gaelic-ghost/MaxVol#2	builds	2	0	0	0	cost	2	walk-first	34.6	6.0	5.1	49.2	0.0	0.0	6.3	15.4	2.9	119.5	133.6	0.89	1.28	0.89	1		
+gaelic-ghost/MaxVol#3	builds	1	0	0	0	-																			
+gaelic-ghost/MaxVol#4	builds	1	0	0	0	-																			
+holzschu/lua_ios#4	both-broken	2	0	0	0	-																			
+hummingbird-project/swift-mustache#100	builds	1	0	0	2	-																			
+hummingbird-project/swift-mustache#74	builds	4	0	0	0	cost	4	revid-first	16.9	9.7	14.7	59.3	272.1	0.0	11.5	25.7	4.3	414.2	219.9	1.88	2.65	1.49	2		
+hummingbird-project/swift-mustache#85	builds	3	0	0	0	cost	3	revid-first	15.2	7.0	8.7	28.4	177.8	0.0	9.4	20.6	3.6	270.5	110.7	2.44	3.01	2.21	2		
+hummingbird-project/swift-openapi-hummingbird#23	builds	1	0	0	0	-																			
+hummingbird-project/swift-openapi-hummingbird#24	builds	1	0	0	0	-																			
+hummingbird-project/swift-openapi-hummingbird#27	builds	4	0	0	0	cost	4	revid-first	132.4	63.7	20.4	0.0	0.0	0.0	11.4	25.7	4.3	257.9	269.9	0.96	0.97	0.96	1		commit 1 no hybrids: package-level manifest difference (SW-9); PR no hybrids: package-level manifest difference (SW-9)
+ikhvorost/M3U8Decoder#5	builds	1	0	0	0	-																			
+jaroshevskii/100-days-of-swiftui#3	head-broken	1	0	0	0	-																			
+jollyjinx/SFSymbolEnum#4	builds	1	0	0	0	-																			
+jollyjinx/SFSymbolEnum#5	builds	1	0	0	0	-																			
+jrsaruo/MediaViewer#123	both-broken	22	0	0	1	-																			
+krzyzanowskim/STTextView#107	builds	1	0	0	0	-																			
+krzyzanowskim/STTextView#113	builds	1	0	0	0	-																			
+krzyzanowskim/STTextView#77	builds-with-repair	2	0	0	0	build	0+2																		
+kudit/Device#11	builds	10	0	0	2	build	7																		
+kudit/Device#12	builds	5	0	0	0	build	5																		
+mattpolzin/VaporOpenAPI#22	builds	1	0	0	0	-																			
+mattpolzin/VaporOpenAPI#23	builds-with-repair	1	0	0	0	-																			
+mattpolzin/VaporOpenAPI#25	builds-with-repair	3	0	0	0	build	2+1																		
+medallia/digital-ios-sdk#20	both-broken	2	0	0	0	-																			
+meech-ward/AsyncCoreBluetooth#2	base-broken	7	0	0	0	build	0+4																		
+mischa-hildebrand/AlignedCollectionViewFlowLayout#37	both-broken	3	0	0	0	-																			
+navanchauhan/swift-chess-neo#2	builds	2	0	0	0	cost	2	revid-first	13.0	4.5	4.0	0.0	0.0	0.0	6.7	15.4	2.9	46.6	46.9	0.99	1.05	0.99	0		
+navanchauhan/swift-chess-neo#7	builds	3	0	0	0	cost	3	revid-first	13.9	10.6	6.3	45.3	25.0	0.0	9.3	20.6	3.6	134.6	76.0	1.77	2.18	1.77	2		
+navanchauhan/swift-chess-neo#8	builds	2	0	0	0	cost	2	walk-first	14.6	8.5	4.5	40.1	0.0	0.0	6.4	15.4	2.9	92.5	50.7	1.83	1.88	1.83	2		commit 1 no hybrids: package-level manifest difference (SW-9); PR no hybrids: package-level manifest difference (SW-9)
+nordicsemi/IOS-BLE-Library#25	builds	1	0	0	0	-																			
+nordicsemi/IOS-BLE-Library#37	builds	1	0	0	0	-																			
+nordicsemi/IOS-BLE-Library#40	builds	1	0	0	0	-																			
+openflocon/FloconSwift#2	builds	1	0	0	0	-																			
+openflocon/FloconSwift#30	builds	2	0	0	1	cost	2	revid-first	18.3	16.2	3.8	63.9	51.0	0.0	7.3	20.6	3.6	184.9	170.9	1.08	1.91	1.08	1		
+openflocon/FloconSwift#7	builds	6	0	0	1	cost	4	walk-first	16.5	25.1	6.4	37.4	0.0	0.0	17.2	30.9	6.3	139.7	64.9	2.15	2.75	2.15	2		step 3 broken; step 4 broken
+optimizely/swift-sdk#604	builds	2	0	0	0	build	2																		
+optimizely/swift-sdk#649	builds	3	0	0	0	build	3																		
+optimizely/swift-sdk#669	builds	2	0	0	1	build	2																		
+petrvmakarov/swift-toast#1	both-broken	42	0	0	0	-																			
+petrvmakarov/swift-toast#4	both-broken	3	0	0	0	-																			
+petrvmakarov/swift-toast#5	both-broken	5	0	0	1	-																			
+prebid/prebid-mobile-ios#1155	both-broken	4	0	0	0	-																			
+prebid/prebid-mobile-ios#1173	both-broken	2	0	0	0	-																			
+prebid/prebid-mobile-ios#1224	both-broken	2	0	0	0	-																			
+rarestype/swift-ip#10	builds	5	0	0	0	build	5																		
+rarestype/swift-ip#15	builds	1	0	0	0	-																			
+rarestype/swift-ip#24	builds	1	0	0	0	-																			
+rryam/MusadoraKit#107	builds	1	0	0	0	-																			
+rryam/MusadoraKit#70	builds	6	0	0	0	cost	6	revid-first	22.8	18.6	14.5	0.0	0.0	0.0	17.2	36.0	5.6	114.8	67.2	1.71	1.75	1.71	0		
+rryam/MusadoraKit#97	builds	2	0	0	0	cost	2	walk-first	23.1	8.7	4.5	23.5	0.0	0.0	6.8	15.4	2.9	84.9	76.7	1.11	1.31	1.11	2		
+sbooth/mpg123-binary-xcframework#4	builds	1	0	0	0	-																			
+sbooth/mpg123-binary-xcframework#5	builds	1	0	0	0	-																			
+sbooth/mpg123-binary-xcframework#6	builds	1	0	0	0	-																			
+searlsco/splint#32	builds	2	0	0	0	cost	2	revid-first	12.6	5.0	2.8	9.1	0.0	0.0	7.3	15.4	2.9	55.2	54.5	1.01	1.24	1.01	1		
+searlsco/splint#33	builds	1	0	0	0	-																			
+searlsco/splint#55	builds	3	0	0	0	cost	3	revid-first	14.5	6.7	4.5	42.2	0.0	0.0	10.1	20.6	3.6	102.1	91.8	1.11	1.61	1.11	1		
+simonbs/TextDiffing#1	builds	1	0	0	0	-																			
+simonbs/TextDiffing#2	builds	2	0	0	0	cost	2	walk-first	19.0	4.4	2.2	0.0	0.0	0.0	6.5	15.4	2.9	50.5	49.4	1.02	1.08	1.02	0		
+simonbs/TextDiffing#3	builds	1	0	0	0	-																			
+sonmbol/KMPObservableBridge#11	builds	1	0	0	0	-																			
+sonmbol/KMPObservableBridge#22	builds	2	0	0	0	cost	2	revid-first	41.1	9.1	7.0	105.8	0.0	0.0	6.1	15.4	2.9	187.5	154.5	1.21	1.57	1.21	2		
+sonmbol/KMPObservableBridge#5	builds	1	0	0	0	-																			
+stephencelis/SQLite.swift#1319	builds	3	0	0	0	cost	3	revid-first	26.4	5.4	27.1	38.3	0.0	0.0	9.5	20.6	3.6	131.0	108.0	1.21	1.59	1.21	1		
+stephencelis/SQLite.swift#1354	builds	1	0	0	0	-																			
+stephencelis/SQLite.swift#1377	builds	2	0	0	0	cost	2	walk-first	23.6	10.4	18.7	0.0	0.0	0.0	6.7	15.4	2.9	77.7	66.2	1.17	1.21	1.17	2		commit 1 no hybrids: package-level manifest difference (SW-9); commit 2 no hybrids: package-level manifest difference (SW-9); PR no hybrids: package-level manifest difference (SW-9)
+t089/swift-hyperloglog#1	base-broken	4	0	0	0	build	2																		
+vapor-community/HTMLKit#211	builds	6	0	0	0	build	5																		
+vapor-community/HTMLKit#215	builds	3	0	0	0	build	2+1																		
+vapor-community/HTMLKit#222	builds	1	0	0	0	-																			
+velocityiodev/velocityads-ios-sdk#3	both-broken	3	0	0	1	-																			
+velocityiodev/velocityads-ios-sdk#4	both-broken	1	0	0	0	-																			
+velocityiodev/velocityads-ios-sdk#5	both-broken	1	0	0	0	-																			
+wickwirew/PureSQL#13	builds	9	0	0	0	cost	9	revid-first	54.5	62.8	48.3	503.9	612.1	0.0	29.7	102.9	7.7	1421.8	344.1	4.13	4.73	4.09	7		
+wickwirew/PureSQL#4	builds	2	0	0	0	cost	2	walk-first	54.6	10.0	11.0	19.5	0.0	0.0	7.2	30.9	2.9	136.1	160.9	0.85	0.99	0.85	1		
+wickwirew/PureSQL#9	builds	5	0	0	0	cost	5	revid-first	52.0	31.6	26.4	0.0	0.0	0.0	16.4	61.7	5.0	193.0	133.4	1.45	1.47	1.45	0		
+wtpalexander/audi-connect#1	builds	1	0	0	0	-																			
+wtpalexander/audi-connect#3	builds	2	0	0	0	build	2																		
+wtpalexander/audi-connect#4	builds	1	0	0	0	-																			
+zerobounce/zero-bounce-ios-sdk#13	both-broken	4	0	0	0	-																			
+zerobounce/zero-bounce-ios-sdk#14	both-broken	14	0	0	0	-																			
+zerobounce/zero-bounce-ios-sdk#16	both-broken	3	0	0	0	-																			
