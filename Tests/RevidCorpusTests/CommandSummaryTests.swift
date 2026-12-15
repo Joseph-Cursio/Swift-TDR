@@ -72,9 +72,12 @@ struct CommandSummaryTests {
         let screen = ScreenDocument(name: "d1", identity: CorpusFixtures.identity, prs: [
             ScreenEntry(id: "o/r#2", status: .noManifest),
             ScreenEntry(id: "o/r#1", status: .missingCommit),
+            ScreenEntry(id: "o/s#3", status: .notFetched),
+            ScreenEntry(id: "o/s#4", status: .notFetched),
         ])
         #expect(CommandSummary.screen(screen, store: store) == [
-            "screen d1: screened 0, no-manifest 1, missing-commit 1, error 0",
+            "screen d1: screened 0, no-manifest 1, missing-commit 1, not-fetched 2, error 0",
+            "not fetched, so not screened (run corpus fetch, then corpus screen again): o/s#3, o/s#4",
             "wrote draws/d1/screen.json and draws/d1/sheet.tsv",
         ])
         #expect(CommandSummary.build(Self.build, store: store) == [
@@ -127,17 +130,51 @@ struct CommandSummaryTests {
             FetchedRepository(
                 databaseId: 1, nameWithOwner: "o/r", action: .fetched, detail: nil,
                 pullRequests: [
-                    FetchedPullRequest(id: "o/r#1", pullRef: true, missingCommits: ["abc"], missingSubmodules: []),
+                    FetchedPullRequest(id: "o/r#1", pullRef: true, missingCommits: ["abc"]),
                 ]
             ),
         ])
         #expect(CommandSummary.fetch(fetch).last
-            == "fetch d1: 1 repositories, 1 pull requests, 1 with missing objects (corpus screen reads those "
-            + "missing-commit)")
+            == "fetch d1: 1 repositories, 1 pull requests, 1 with objects the remote does not have")
         let draw = ScreenFixtures.draw("d1", prs: [ScreenFixtures.drawn(1, merge: "m")])
         let all = lines + CommandSummary.fetch(fetch) + CommandSummary.draw(draw, store: store)
             + CommandSummary.build(Self.build, store: store) + CommandSummary.sheet("d1", rows: 1, store: store)
         for line in all {
+            #expect(DenyList.violations(in: line).isEmpty, "\(line)")
+        }
+    }
+
+    @Test("What a fetch could not get is counted apart from missing objects, by name, and exits 3")
+    func unfetched() {
+        let failed = FetchedRepository(
+            databaseId: 2, nameWithOwner: "o/down", action: .failed, detail: "git clone failed (exit 128)",
+            pullRequests: [FetchedPullRequest(id: "o/down#1"), FetchedPullRequest(id: "o/down#2")]
+        )
+        let partial = FetchedRepository(
+            databaseId: 1, nameWithOwner: "o/r", action: .cloned, detail: nil,
+            pullRequests: [
+                FetchedPullRequest(
+                    id: "o/r#3", pullRef: true, missingCommits: ["abc"], unfetched: ["def"], detail: "fatal: early EOF"
+                ),
+                FetchedPullRequest(id: "o/r#4", pullRef: true),
+            ]
+        )
+        let report = FetchReport(name: "d1", repositories: [partial, failed])
+        #expect(report.exitStatus == .partial)
+        let lines = CommandSummary.fetch(report)
+        #expect(lines == [
+            "o/r (1): cloned, 2 of 2 pull-request heads fetched",
+            "  o/r#3: missing abc",
+            "  o/r#3: not fetched def: fatal: early EOF",
+            "o/down (2): failed, 0 of 2 pull-request heads fetched: git clone failed (exit 128)",
+            "fetch d1: 2 repositories, 4 pull requests, 1 with objects the remote does not have",
+            "not fetched: 1 of the repositories, with 2 pull requests: o/down",
+            "not fetched in full: 1 of the other repositories' pull requests: o/r#3",
+            "run corpus fetch again before corpus screen: nothing says whether the remote has what was not fetched",
+        ])
+        #expect(FetchReport(name: "d1", repositories: [failed]).exitStatus == .partial)
+        #expect(FetchReport(name: "d1", repositories: [partial]).exitStatus == .partial)
+        for line in lines {
             #expect(DenyList.violations(in: line).isEmpty, "\(line)")
         }
     }

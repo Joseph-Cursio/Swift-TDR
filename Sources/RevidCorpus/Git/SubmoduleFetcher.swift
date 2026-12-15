@@ -18,9 +18,9 @@ struct SubmoduleFetcher: Sendable {
 
     let git: CorpusGit
 
-    /// Makes the gitlinks of `commits` present under `root`; returns the ones still missing as
-    /// `<path>@<commit>` (paths relative to the outermost repository, prefixed by `prefix`), sorted.
-    func fetch(commits: [String], in root: String, prefix: String = "", depth: Int = 0) -> [String] {
+    /// Makes the gitlinks of `commits` present under `root`; returns the ones still missing and the ones
+    /// whose fetch got no answer (paths relative to the outermost repository, prefixed by `prefix`).
+    func fetch(commits: [String], in root: String, prefix: String = "", depth: Int = 0) -> FetchedSubmodules {
         var recorded: [String: Set<String>] = [:]
         var recordedAt: [String: String] = [:]
         for commit in Set(commits).sorted() {
@@ -29,58 +29,66 @@ struct SubmoduleFetcher: Sendable {
                 recordedAt[path] = recordedAt[path] ?? commit
             }
         }
-        var missing: [String] = []
+        var fetched = FetchedSubmodules()
         for path in recorded.keys.sorted() {
             let shas = (recorded[path] ?? []).sorted()
             let repository = root + "/" + path
-            guard ensureRepository(path, in: root, recordedAt: recordedAt[path]) else {
-                missing += shas.map { "\(prefix)\(path)@\($0)" }
+            let available = ensureRepository(path, in: root, recordedAt: recordedAt[path])
+            guard available == .present else {
+                fetched.record(shas.map { "\(prefix)\(path)@\($0)" }, available)
                 continue
             }
             var present: [String] = []
             for sha in shas {
-                if git.fetchCommit(sha, in: repository) {
+                let outcome = git.fetchCommit(sha, in: repository)
+                fetched.record(["\(prefix)\(path)@\(sha)"], outcome)
+                if outcome == .present {
                     present.append(sha)
-                } else {
-                    missing.append("\(prefix)\(path)@\(sha)")
                 }
             }
             if depth + 1 < Self.maximumDepth, !present.isEmpty {
-                missing += fetch(commits: present, in: repository, prefix: "\(prefix)\(path)/", depth: depth + 1)
+                fetched.merge(
+                    fetch(commits: present, in: repository, prefix: "\(prefix)\(path)/", depth: depth + 1)
+                )
             }
         }
-        return missing.sorted()
+        return fetched
     }
 
-    /// Whether `<root>/<path>` holds a repository, initialising or cloning it first if needed; false
+    /// Whether `<root>/<path>` holds a repository, initialising or cloning it first if needed; `absent`
     /// without touching it when the path leaves the root or runs through a symbolic link.
-    private func ensureRepository(_ path: String, in root: String, recordedAt commit: String?) -> Bool {
+    private func ensureRepository(_ path: String, in root: String, recordedAt commit: String?) -> FetchOutcome {
         let repository = root + "/" + path
         let marker = repository + "/.git"
         guard Self.staysInside(path, root: root) else {
-            return false
+            return .absent
         }
         if FileManager.default.fileExists(atPath: marker) {
-            return Self.staysInside(path + "/.git", root: root)
+            return Self.staysInside(path + "/.git", root: root) ? .present : .absent
         }
-        git.initSubmodule(path, in: root)
+        let initialised = git.initSubmodule(path, in: root)
         guard Self.staysInside(path, root: root) else {
-            return false
+            return .absent
         }
         if FileManager.default.fileExists(atPath: marker) {
-            return Self.staysInside(path + "/.git", root: root)
+            return Self.staysInside(path + "/.git", root: root) ? .present : .absent
         }
+        let unavailable = initialised == .present ? .absent : initialised
         guard let commit, let written = git.submoduleURL(path, at: commit, in: root),
               let url = Self.resolve(written, against: git.originURL(in: root)),
               Self.isFetchable(url, schemes: git.allowedSchemes) else {
-            return false
+            return unavailable
         }
         let contents = (try? FileManager.default.contentsOfDirectory(atPath: repository)) ?? []
         guard contents.isEmpty else {
-            return false
+            return unavailable
         }
-        try? git.clone(url, to: repository, checkout: false, in: root)
-        return Self.staysInside(path + "/.git", root: root) && FileManager.default.fileExists(atPath: marker)
+        let cloned = git.cloneSubmodule(url, to: repository, in: root)
+        if FileManager.default.fileExists(atPath: marker) {
+            return Self.staysInside(path + "/.git", root: root) ? .present : .absent
+        }
+        // A repository that is gone at the recorded URL does not answer for the one the checkout names.
+        return cloned == .present || cloned == .absent ? unavailable : cloned
     }
 
     /// Whether `path` (relative to `root`) names a place under `root` reached without a symbolic link:

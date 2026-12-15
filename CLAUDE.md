@@ -220,7 +220,9 @@ earlier draws in `ledger.json`, and `corpus draw --replay` checks the bytes (and
 frozen once a draw exists). `CorpusGit` (git with `LC_ALL=C`, no hooks, no prompts, https only, the `GIT_DIR` family
 and configuration-injecting variables removed, the user's global and system config ignored) fetches and infers the
 merge method (`MergeMethodInference`: the landed pair is primary; a rebase is matched by author, author time and
-subject; a fast-forward lands on the default branch's commit before the push, never read as a squash); the Swift screen is `RevidSwiftProfile`'s public `SwiftStaticScreen` facade (empty
+subject; a fast-forward lands on the default branch's commit before the push, never read as a squash); a
+remote command is retried on a transient failure, and only the remote's own answer (`RemoteFailure`, `FetchRecord`) makes a commit missing: anything
+else is `not-fetched` and `corpus fetch` exits 3 (#30); the Swift screen is `RevidSwiftProfile`'s public `SwiftStaticScreen` facade (empty
 declarations, never runs a manifest); `BuildRecorder` runs `revid pr --tier 0` serially and `BuildCauseClassifier`
 gives each side a cause (each entry records the landed pair it ran on; `revid_commit` is the checkout's `HEAD`, and
 the binary's `revid rules` must match the checkout's). `CorpusCoding` encodes every JSON and JSON Lines file (sorted

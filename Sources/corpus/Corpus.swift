@@ -4,7 +4,8 @@ import RevidCore
 
 /// `corpus`: M0's random-sample arm (§13.3, §16): the frame, seeded draws, static screens,
 /// buildability and run sheets (E107). One file per subcommand; every refusal, missing input, git or
-/// host error exits 2, a replay whose bytes differ exits 1.
+/// host error exits 2, a replay whose bytes differ exits 1, and a fetch that could not get everything exits 3
+/// after fetching the rest.
 @main
 struct Corpus: ParsableCommand {
     static let configuration = CommandConfiguration(

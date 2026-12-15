@@ -1,11 +1,14 @@
 import ArgumentParser
 import Foundation
+import RevidCore
 import RevidCorpus
 
 /// `corpus fetch` (network, E107): a full clone of every drawn repository under
 /// `<clones>/<database_id>` (or a fetch when present), each drawn pull request's
 /// `refs/pull/<N>/head`, missing commits by name and the submodule commits the landed pair needs.
-/// Failures are reported, never fatal; the clones are never committed.
+/// A failed connection is tried again. What still could not be fetched is listed apart from what the
+/// remote does not have, after every other repository was fetched, and exits 3
+/// (``FetchReport/exitStatus``). The clones are never committed.
 struct FetchCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "fetch",
@@ -27,6 +30,9 @@ struct FetchCommand: ParsableCommand {
                 draw, clones: try CommandSupport.directory(clones, option: "--clones"), store: store
             )
             CommandSupport.print(CommandSummary.fetch(report))
+            if report.exitStatus != .completed {
+                throw ExitCode(report.exitStatus.rawValue)
+            }
         }
     }
 }

@@ -63,9 +63,10 @@ public struct BuildEntry: Codable, Hashable, Sendable {
 
     /// Whether this entry holds a result for another landed pair than `screen`'s: revid ran on a
     /// recorded pair (the entry is not `not-run`) and the screen now names another (or none), as after a
-    /// re-screen that found the pull ref. An entry with no recorded pair is never stale.
+    /// re-screen that found the pull ref. An entry with no recorded pair is never stale, and a `not-fetched`
+    /// screen read no pair, so it makes no entry stale: a failed connection does not undo a result.
     public func builtPairDiffers(from screen: ScreenEntry?) -> Bool {
-        guard status != .notRun, let landedBase, let landedHead else {
+        guard status != .notRun, screen?.status != .notFetched, let landedBase, let landedHead else {
             return false
         }
         return screen?.landedBase != landedBase || screen?.landedHead != landedHead

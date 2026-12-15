@@ -6,7 +6,7 @@ import Testing
 @Suite("Static screen of a drawn pull request on a SwiftPM clone (§13.3, D19, D23)")
 struct PRScreenerTests {
     /// A clones directory holding one clone, named by the fixtures' `databaseId`.
-    private struct Clones {
+    struct Clones {
         let directory: URL
         let fixture: CorpusGitFixture
 
@@ -22,6 +22,18 @@ struct PRScreenerTests {
             PRScreener(clones: directory, git: CorpusGitFixture.corpusGit)
         }
 
+        /// Screens `pullRequest` as after a fetch the remote answered: it has no pull ref, nor a merge
+        /// commit the clone lacks.
+        func screen(_ pullRequest: DrawnPullRequest) throws -> ScreenEntry {
+            let commits = [pullRequest.mergeCommit].filter {
+                !CorpusGitFixture.corpusGit.commitExists($0, in: fixture.root.path)
+            }
+            try FetchRecord(root: fixture.root.path).write(
+                absent: commits + [CorpusGit.remotePullRef(pullRequest.number)], pullRequest: pullRequest.number
+            )
+            return screener.screen(pullRequest)
+        }
+
         func remove() {
             try? FileManager.default.removeItem(at: directory)
         }
@@ -30,7 +42,7 @@ struct PRScreenerTests {
     /// Base: the static package with three tests. Head (one squash commit): a test dropped, one
     /// loosened, one added, a resource under the test target, `Package.resolved` and a
     /// version-specific manifest.
-    private static func package(_ clones: Clones) throws -> (base: String, merge: String) {
+    static func package(_ clones: Clones) throws -> (base: String, merge: String) {
         let fixture = clones.fixture
         try fixture.write("Package.swift", ScreenFixtures.manifest)
         try fixture.write("Sources/Lib/Lib.swift", ScreenFixtures.library)
@@ -51,7 +63,7 @@ struct PRScreenerTests {
         defer { clones.remove() }
         let (base, merge) = try Self.package(clones)
 
-        let entry = clones.screener.screen(ScreenFixtures.drawn(1, merge: merge))
+        let entry = try clones.screen(ScreenFixtures.drawn(1, merge: merge))
         #expect(entry.status == .screened)
         #expect(entry.mergeMethod == .squash)
         #expect(entry.landedBase == base)
@@ -100,7 +112,7 @@ struct PRScreenerTests {
         try fixture.commit("base")
         let merge = try fixture.commitFile("Package.swift", ScreenFixtures.dynamicManifest)
 
-        let screen = try #require(clones.screener.screen(ScreenFixtures.drawn(2, merge: merge)).screen)
+        let screen = try #require(try clones.screen(ScreenFixtures.drawn(2, merge: merge)).screen)
         #expect(screen.layoutStaticBase)
         #expect(!screen.layoutStaticHead)
         #expect(!screen.manifestStaticHead)
@@ -124,7 +136,7 @@ struct PRScreenerTests {
         try fixture.write("Tests/LibTests/PropertyTests.swift", ScreenFixtures.propertyTests)
         let merge = try fixture.commit("property tests (#7)")
 
-        let screen = try #require(clones.screener.screen(ScreenFixtures.drawn(7, merge: merge)).screen)
+        let screen = try #require(try clones.screen(ScreenFixtures.drawn(7, merge: merge)).screen)
         #expect(screen.randomisedRows == 1)
         #expect(screen.randomisedChangedRows == 1)
         #expect(!screen.propertyLibraryBase)
@@ -159,7 +171,7 @@ struct PRScreenerTests {
         try fixture.write(".gitattributes", "*.swift binary -diff\n")
         try fixture.write(".git/info/attributes", "*.swift binary -diff\n")
 
-        let screen = try #require(clones.screener.screen(ScreenFixtures.drawn(9, merge: merge)).screen)
+        let screen = try #require(try clones.screen(ScreenFixtures.drawn(9, merge: merge)).screen)
         #expect(screen.fuzzTargetFilesHead == ["Fuzz/Sources/Fuzz Target/main.swift", "Sources/Lib/Entry.swift"])
     }
 
@@ -176,7 +188,7 @@ struct PRScreenerTests {
         try fixture.commit("base")
         let merge = try fixture.commitFile("Sources/Lib/Lib.swift", ScreenFixtures.library + "\n// changed\n")
 
-        let screen = try #require(clones.screener.screen(ScreenFixtures.drawn(3, merge: merge)).screen)
+        let screen = try #require(try clones.screen(ScreenFixtures.drawn(3, merge: merge)).screen)
         #expect(screen.testTargetsBase == 0)
         #expect(screen.testTargetsHead == 0)
         #expect(screen.classes.isEmpty)
@@ -191,28 +203,11 @@ struct PRScreenerTests {
         try clones.fixture.commitFile("README.md", "one\n")
         let merge = try clones.fixture.commitFile("README.md", "two\n")
 
-        let entry = clones.screener.screen(ScreenFixtures.drawn(4, merge: merge))
+        let entry = try clones.screen(ScreenFixtures.drawn(4, merge: merge))
         #expect(entry.status == .noManifest)
         #expect(entry.mergeMethod == .squash)
         #expect(entry.screen == nil)
         #expect(entry.detail?.contains("D23") == true)
-    }
-
-    @Test("A merge commit missing from the clone, or a missing clone, is missing-commit")
-    func missingCommit() throws {
-        let clones = try Clones()
-        defer { clones.remove() }
-        try clones.fixture.commitFile("README.md", "one\n")
-        let absent = String(repeating: "2", count: 40)
-
-        let entry = clones.screener.screen(ScreenFixtures.drawn(5, merge: absent))
-        #expect(entry.status == .missingCommit)
-        #expect(entry.detail == "the merge commit \(absent) is not in the clone")
-        #expect(entry.mergeMethod == nil)
-
-        let elsewhere = clones.screener.screen(ScreenFixtures.drawn(6, merge: absent, databaseId: 1))
-        #expect(elsewhere.status == .missingCommit)
-        #expect(elsewhere.detail == "no clone of the repository (run corpus fetch)")
     }
 
     @Test("VA-9 (a): an untouched property test counts in randomised_rows, not randomised_changed_rows")
@@ -225,7 +220,7 @@ struct PRScreenerTests {
         try fixture.write("Tests/LibTests/PropertyTests.swift", ScreenFixtures.propertyTests)
         try fixture.commit("base")
         let production = try fixture.commitFile("Sources/Lib/Lib.swift", ScreenFixtures.library + "\n// changed\n")
-        let untouched = try #require(clones.screener.screen(ScreenFixtures.drawn(8, merge: production)).screen)
+        let untouched = try #require(try clones.screen(ScreenFixtures.drawn(8, merge: production)).screen)
         #expect(untouched.randomisedRows == 1)
         #expect(untouched.randomisedChangedRows == 0)
         #expect(untouched.strata.contains("no-test-change"))
@@ -234,7 +229,7 @@ struct PRScreenerTests {
             of: "#expect(add(value, 0) == value)", with: "#expect(add(0, value) == value)"
         )
         let modified = try fixture.commitFile("Tests/LibTests/PropertyTests.swift", edited)
-        let changed = try #require(clones.screener.screen(ScreenFixtures.drawn(9, merge: modified)).screen)
+        let changed = try #require(try clones.screen(ScreenFixtures.drawn(9, merge: modified)).screen)
         #expect(changed.randomisedRows == 1)
         #expect(changed.randomisedChangedRows == 1)
         #expect(changed.strata.contains("modified"))
@@ -250,7 +245,7 @@ struct PRScreenerTests {
         try fixture.write("Tests/LibTests/MathTests.swift", ScreenFixtures.baseTests)
         try fixture.commit("base")
         let merge = try fixture.commitFile("Package.swift", ScreenFixtures.manifest + "\n// a comment\n")
-        let screen = try #require(clones.screener.screen(ScreenFixtures.drawn(10, merge: merge)).screen)
+        let screen = try #require(try clones.screen(ScreenFixtures.drawn(10, merge: merge)).screen)
         #expect(screen.classes == ["support-affected": 3])
         #expect(screen.strata.contains("support-affected"))
         #expect(screen.strata.contains("no-test-change"))

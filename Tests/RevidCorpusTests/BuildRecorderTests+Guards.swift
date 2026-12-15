@@ -170,6 +170,28 @@ extension BuildRecorderTests {
         #expect(summary.first?.hasPrefix("build d1") == true)
     }
 
+    @Test("A re-screen of a pull request that was not fetched keeps its build result")
+    func notFetchedKeepsResult() throws {
+        let fixture = try BuildDrawFixture(split: .tuning)
+        defer { fixture.remove() }
+        let first = fixture.recorder(revid: BuildDrawFixture.revid(Self.builds))
+        _ = try first.build(BuildRequest(name: "d1", only: ["owner/repo#1"]))
+        let recorded = try #require(try fixture.build()?.prs.first)
+        #expect(recorded.status == .builds)
+        var screen = try #require(try fixture.store.readScreen("d1"))
+        screen.prs[0] = ScreenEntry(id: "owner/repo#1", status: .notFetched, detail: "no clone")
+        try fixture.store.writeScreen(screen)
+        try CorpusOperations.regenerateSheet("d1", store: fixture.store)
+        let lines = try fixture.sheetLines()
+        #expect(!lines.joined().contains("stale-pair"))
+
+        let second = fixture.recorder(
+            revid: BuildDrawFixture.revid(Self.builds), machine: BuildDrawFixture.machineRunner(firstBatch: false)
+        )
+        _ = try second.build(BuildRequest(name: "d1", only: ["owner/repo#2"]))
+        #expect(try fixture.build()?.prs.first == recorded)
+    }
+
     @Test("An evaluation draw never rebuilds a stale-pair entry: it keeps the recorded pair and reports it")
     func stalePairEvaluation() throws {
         let fixture = try BuildDrawFixture(split: .evaluation)

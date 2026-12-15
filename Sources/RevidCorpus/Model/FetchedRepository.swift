@@ -16,7 +16,7 @@ public struct FetchedRepository: Codable, Hashable, Sendable {
     public var nameWithOwner: String
     /// What happened to its clone.
     public var action: Action
-    /// git's message when the clone or fetch failed.
+    /// git's message when the clone or fetch failed, or could not update every branch.
     public var detail: String?
     /// Its drawn pull requests, by number.
     public var pullRequests: [FetchedPullRequest]

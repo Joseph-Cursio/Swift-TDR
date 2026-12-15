@@ -3,7 +3,7 @@ import RevidSwiftProfile
 /// The run sheet's static-screen columns.
 public extension SheetRow {
     /// Fills the screen columns from `entry`. A pull request that was not screened shows its
-    /// status (`no-manifest`, `missing-commit`, `error`) in the classes column.
+    /// status (`no-manifest`, `missing-commit`, `not-fetched`, `error`) in the classes column.
     mutating func apply(_ entry: ScreenEntry) {
         mergeMethod = entry.mergeMethod?.rawValue ?? ""
         landedBase = entry.landedBase ?? ""

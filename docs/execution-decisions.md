@@ -2611,8 +2611,9 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   README tells the operator to do just before `corpus build`. `revid_dirty` ignores tracked changes to the
   files the corpus commands write themselves (`frame.json`, `frame-repos.jsonl`, `ledger.json`, `prs/`,
   `draws/`); an edited `revid.yml` (a build input) or `contamination.json` (a frame input) makes it dirty.
-- *The static screen* (`SwiftStaticScreen.screen`, `PRScreener`): per PR, `missing-commit` when the clone or a
-  commit the landed pair needs is absent; the merge method (first, a fast-forward: the merge commit is the PR's
+- *The static screen* (`SwiftStaticScreen.screen`, `PRScreener`): per PR, `missing-commit` when the
+  clone lacks the merge commit and a fetch got the remote's answer that it has none, `not-fetched` when there is
+  no clone, or the merge commit or the pull ref is absent without such an answer; the merge method (first, a fast-forward: the merge commit is the PR's
   `headRefOid` or an ancestor of its pull ref, so GitHub recorded the pushed head as the merge commit; the
   landed base is the latest of the branch's first-parent fork point `tip~c` (c GitHub's commit count, which
   counts the branch's merge commits as its first-parent chain does), the merge commit's second parent (a
@@ -2661,7 +2662,27 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   (`GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`), so a `url.<base>.insteadOf`, `http.proxy` or
   `diff.algorithm` in `~/.gitconfig` changes neither what is fetched nor the patch IDs. A proxy therefore
   comes from the standard `https_proxy` variables, which git's curl reads, and a clone owned by another user
-  is refused by git's ownership check (`safe.directory` set globally no longer applies). Failures are reported, never fatal; the screen reads what is missing.
+  is refused by git's ownership check (`safe.directory` set globally no longer applies).
+- *A failed fetch is not a missing commit* (#30). Seen on tuning-1: a clone ended with `RPC failed; curl 56`, the
+  summary counted its 3 PRs among those with missing objects, fetch exited 0, and the screen would have read them
+  `missing-commit`, so a dropped connection could have taken PRs out of a sample. `RemoteFailure` reads git's
+  standard error: the remote's answers (`not our ref`, `couldn't find remote ref`; for a repository, `could not
+  read Username`, which is how GitHub refuses one that is gone or private) are facts about the PR; a failed
+  connection, a broken transfer, HTTP 429 and 5xx are tried 4 times in all (2, 4, 8 s apart); those and every
+  message it does not know are facts about this run, so an unknown one never reads as a missing commit. The
+  report keeps the two apart by name and fetch exits 3 (`ExitStatus.partial`: the rest was fetched) rather than
+  2, which says nothing was done. The screen is offline, so fetch leaves its answer in the clone
+  (`FetchRecord`, `.git/revid-corpus/answered-<N>`), written once the pull ref and every commit of the PR is present
+  or known to be absent, and listing the absent ones: `missing-commit` needs the merge commit on that list. The
+  default is `not-fetched`, which also covers an interrupted fetch and a clone an earlier draw made; a clone git
+  refuses to read (another user's) reads `error`. A missing pull ref counts because without it a rebase reads `unknown` on the first
+  parent: a landed pair decided by a connection. A clone made before the note existed screens as before when it
+  has the merge commit and the pull ref (all of tuning-1's 134 PRs do). A submodule commit that got no answer
+  also makes fetch exit 3, but the screen reads no submodule, so it changes no status. Git never follows
+  submodules by itself here (`fetch.recurseSubmodules=false`): a submodule commit that is gone made the
+  superproject's own fetch fail. An existing clone whose branches cannot all be updated for a local reason (a
+  deleted `foo` it still has, a new `foo/bar`) still gets each PR's ref and commits by name. A `not-fetched`
+  screen names no pair, so it makes no build entry stale.
 - *Buildability* (`corpus build`, §16 M0, EX-10): serially, one PR at a time (two arms never overlap on one
   machine, the owner decision in the v0.6 revision notes), `revid pr --tier 0 --format json
   --resolution-cutoff <merged_day> --config <corpus>/revid.yml` on the landed pair (E81: the merge day, one
@@ -2726,7 +2747,7 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   current directory (`CorpusLocation`). Every refusal, missing input, git or host error exits 2 with one
   `error:` line (RP-8's mapping, usage exit 64 read as 2, as `revid` does), and `corpus ledger` refuses a
   `--corpus` directory that does not exist rather than reading it as an empty ledger; a replay mismatch
-  exits 1. Every
+  exits 1, and a fetch that could not get everything fetches the rest and exits 3. Every
   fixed output string passes the deny list (FI-9).
 - *Safety.* `corpus build` runs third-party manifests, build plugins, macros and tests as the current user
   (§10.3, NFR-8, NFR-9; NFR-10's macOS isolation is unresolved), so `docs/corpus/README.md` says to run it
@@ -2750,8 +2771,9 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   changed, a rebased branch with a merge commit and the gitlinks fetch initialises for it, a partial match,
   unknown without the pull ref, a one-commit PR, fast-forwards of a linear branch and of a "merge main into
   feature" head, an ambiguous fast-forward) and `PRScreenerTests` (classes, manifests, a non-static manifest, a first
-  property-test library, randomised changed rows, D23 `no-manifest`, `missing-commit`) on git fixture
-  repositories, `FetchDrawTests` and `ScreenDrawTests` (local origins: pull refs, missing commits, submodules,
+  property-test library, randomised changed rows, D23 `no-manifest`, `missing-commit`, `not-fetched`) on git fixture
+  repositories, `FetchFailureTests` and `SubmoduleFailureTests` (a clone, commit, pull ref, update or
+  submodule whose connection drops, through a runner that fails chosen git commands; the retries; an unknown message; git's messages), `FetchDrawTests` and `ScreenDrawTests` (local origins: pull refs, missing commits, submodules,
   refusal inside this or another work tree, the https-only transport, a symlinked submodule path, VA-7's
   no-test-change; a rerun byte-identical), `BuildCauseClassifierTests` (each cause on canned lines, precedence,
   unlocated diagnostics, a cutoff not applied yielding to a named cause, scrubbing), `BuildEntryReaderTests` (status mapping from hand-written revid JSON with

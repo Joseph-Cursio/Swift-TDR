@@ -1,4 +1,5 @@
 import Foundation
+import RevidCore
 
 /// What each `corpus` subcommand prints after it ran (E107): counts and the files written, never a
 /// repository's own text beyond names already in the corpus files. Counts come in the enums'
@@ -69,24 +70,46 @@ public enum CommandSummary {
         ]
     }
 
-    /// `corpus fetch`: the report's lines, then the count of incomplete pull requests.
+    /// `corpus fetch`: the report's lines, then the count of pull requests with objects the remote does not
+    /// have and, apart from it, what could not be fetched, by name.
     public static func fetch(_ report: FetchReport) -> [String] {
-        let incomplete = report.incompletePullRequests
         let total = report.repositories.reduce(0) { $0 + $1.pullRequests.count }
-        return report.lines + [
+        var output = report.lines + [
             "fetch \(report.name): \(report.repositories.count) repositories, \(total) pull requests, "
-                + "\(incomplete) with missing objects (corpus screen reads those missing-commit)",
+                + "\(report.pullRequestsMissingObjects.count) with objects the remote does not have",
         ]
+        let repositories = report.unfetchedRepositories
+        if !repositories.isEmpty {
+            let affected = repositories.reduce(0) { $0 + $1.pullRequests.count }
+            output.append("not fetched: \(repositories.count) of the repositories, with \(affected) pull requests: "
+                + repositories.map(\.nameWithOwner).joined(separator: ", "))
+        }
+        let pullRequests = report.unfetchedPullRequests
+        if !pullRequests.isEmpty {
+            output.append("not fetched in full: \(pullRequests.count) of the other repositories' pull requests: "
+                + pullRequests.map(\.id).joined(separator: ", "))
+        }
+        if report.exitStatus != .completed {
+            output.append("run corpus fetch again before corpus screen: nothing says whether the remote has what was "
+                + "not fetched")
+        }
+        return output
     }
 
-    /// `corpus screen`: pull requests per screen status, the built pull requests whose landed pair the
-    /// screen moved (`build`, when given), and the files written.
+    /// `corpus screen`: pull requests per screen status, the ones not fetched by name, the built pull
+    /// requests whose landed pair the screen moved (`build`, when given), and the files written.
     public static func screen(_ screen: ScreenDocument, store: CorpusStore, build: BuildDocument? = nil) -> [String] {
         let counts = ScreenStatus.allCases.map { status in
             "\(status.rawValue) \(screen.prs.count { $0.status == status })"
         }
+        let unfetched = screen.prs.filter { $0.status == .notFetched }.map(\.id)
+        let again = unfetched.isEmpty ? [] : [
+            "not fetched, so not screened (run corpus fetch, then corpus screen again): "
+                + unfetched.joined(separator: ", "),
+        ]
         return stalePairs(build: build, screen: screen) + [
             "screen \(screen.name): " + counts.joined(separator: ", "),
+        ] + again + [
             "wrote \(store.relativePath(store.drawFile(screen.name, "screen.json"))) and "
                 + store.relativePath(store.drawFile(screen.name, "sheet.tsv")),
         ]

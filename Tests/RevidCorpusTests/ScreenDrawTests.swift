@@ -25,6 +25,9 @@ struct ScreenDrawTests {
             "d1", prs: [ScreenFixtures.drawn(1, merge: merge), ScreenFixtures.drawn(2, merge: absent)]
         )
         try ScreenFixtures.record(draw, in: corpus.store)
+        let record = FetchRecord(root: fixture.root.path)
+        try record.write(absent: [CorpusGit.remotePullRef(1)], pullRequest: 1)
+        try record.write(absent: [absent], pullRequest: 2)
         var identity = CorpusFixtures.identity
         identity.toolchainLine = "Swift version 6.4 (test)"
 

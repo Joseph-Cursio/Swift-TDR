@@ -39,10 +39,17 @@ swift run corpus ledger                                        # the draws: spli
    clones directory must be outside this repository and any other git work tree: clones are never committed.
    Git fetches over https only, never prompts, ignores your global and system git configuration (so an
    `insteadOf` or `http.proxy` in `~/.gitconfig` does not apply; a proxy comes from `https_proxy`), and
-   refuses a submodule path that leaves the clone or passes through a symbolic link. What could not be
-   fetched is printed; nothing is fatal.
+   refuses a submodule path that leaves the clone or passes through a symbolic link. A command whose
+   connection fails is tried again after 2, 4 and 8 seconds. Nothing stops the other repositories from being
+   fetched; the summary then counts the PRs with objects the remote does not have, and names apart from them
+   the repositories (`not fetched`) and PRs (`not fetched in full`) whose fetch got no answer. If there are
+   any, fetch exits 3: run it again before the screen. A repository that is gone from GitHub is among them on
+   every run; its line gives git's message.
 4. **screen**: per PR, the merge method and the landed pair from the clone, then the static screen (no manifest
-   is run). Writes `screen.json` and regenerates `sheet.tsv`. A PR already built on another landed pair (a
+   is run). Writes `screen.json` and regenerates `sheet.tsv`. A merge commit that is not in the clone reads
+   `missing-commit` only when a fetch got the remote's answer that it has none (fetch notes the answers per PR in
+   the clone's `.git/revid-corpus/`); with no clone, or with the merge commit or the pull ref absent and no
+   answer, the PR reads `not-fetched` and is named: fetch, then screen again. A PR already built on another landed pair (a
    re-screen after the pull ref was fetched moved it) is printed as `stale-pair:`.
 5. **build**: `revid pr --tier 0` on each screened PR's landed pair, one at a time, with `--resolution-cutoff
    <merged_day>` and `--config docs/corpus/revid.yml`. Writes `build.json`, `build-timing.json` and
@@ -62,7 +69,8 @@ swift run corpus ledger                                        # the draws: spli
 
 `--corpus <dir>` points any subcommand at another corpus directory (default: `docs/corpus` of the git
 repository holding the current directory); a `--corpus` directory that does not exist is a missing input.
-Refusals, missing inputs, git and host errors exit 2; a replay that differs exits 1.
+Refusals, missing inputs, git and host errors exit 2; a replay that differs exits 1; a fetch that could not get
+everything exits 3.
 
 ## The replay check
 
@@ -180,7 +188,7 @@ is `repos_drawn / repos_in_split × prs_drawn_in_repo / prs_available_in_repo`.
 ### `draws/<name>/screen.json`
 
 `name`, `revid_commit`, `revid_dirty`, `toolchain_line`, `rule_table`, and `prs` in draw order: `id`, `status`
-(`screened` | `no-manifest` | `missing-commit` | `error`), `detail`, `merge_method` (`merge` | `squash` |
+(`screened` | `no-manifest` | `missing-commit` | `not-fetched` | `error`), `detail`, `merge_method` (`merge` | `squash` |
 `rebase` | `fast-forward` (the merge commit is the PR's head or in its history; the landed base is the default
 branch's commit before the push) | `unknown`), `landed_base`, `landed_head`, `reviewed_head` and
 `reviewed_base` (when the pull ref was fetched), and when screened:

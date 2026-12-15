@@ -1,4 +1,5 @@
 import Foundation
+import RevidCore
 @testable import RevidCorpus
 import Testing
 
@@ -37,11 +38,11 @@ struct FetchDrawTests {
         defer { corpus.remove() }
         let clones = Self.temporaryDirectory("clones")
         defer { try? FileManager.default.removeItem(at: clones) }
-        let unfetched = ScreenFixtures.drawn(
+        let gone = ScreenFixtures.drawn(
             2, merge: pullRequest.mergeCommit, parents: pullRequest.mergeParents,
             head: String(repeating: "3", count: 40), databaseId: Self.databaseId
         )
-        try ScreenFixtures.record(ScreenFixtures.draw("d1", prs: [pullRequest, unfetched]), in: corpus.store)
+        try ScreenFixtures.record(ScreenFixtures.draw("d1", prs: [pullRequest, gone]), in: corpus.store)
 
         let report = try CorpusOperations.fetchDraw(
             "d1", clones: clones, store: corpus.store, git: CorpusGitFixture.corpusGit
@@ -51,7 +52,9 @@ struct FetchDrawTests {
         #expect(repository.pullRequests.map(\.pullRef) == [true, false])
         #expect(repository.pullRequests[0].missingCommits.isEmpty)
         #expect(repository.pullRequests[1].missingCommits == [String(repeating: "3", count: 40)])
-        #expect(report.incompletePullRequests == 1)
+        #expect(report.pullRequestsMissingObjects.map(\.id) == [gone.id])
+        #expect(report.unfetchedPullRequests.isEmpty)
+        #expect(report.exitStatus == .completed)
         let clone = clones.appendingPathComponent(String(Self.databaseId)).path
         let git = CorpusGitFixture.corpusGit
         #expect(git.resolve(CorpusGit.pullRef(1), in: clone) == pullRequest.headRefOid)
@@ -94,6 +97,7 @@ struct FetchDrawTests {
         ) { _ in origin.path }
         let fetched = try #require(report.repositories.first?.pullRequests.first)
         #expect(fetched.missingSubmodules == ["Vendor/Gone@\(gone)"])
+        #expect(fetched.unfetched.isEmpty)
         let submodule = clones.appendingPathComponent("5/Vendor/Sub").path
         #expect(CorpusGitFixture.corpusGit.commitExists(first, in: submodule))
         #expect(CorpusGitFixture.corpusGit.commitExists(second, in: submodule))
@@ -195,8 +199,9 @@ struct FetchDrawTests {
         let root = clones.appendingPathComponent("1").path
         try CorpusGitFixture.corpusGit.clone(origin.path, to: root)
 
-        let missing = SubmoduleFetcher(git: CorpusGitFixture.productionGit).fetch(commits: [commit], in: root)
-        #expect(missing == ["Vendor/Ext@\(localCommit)", "Vendor/Local@\(localCommit)"])
+        let fetched = SubmoduleFetcher(git: CorpusGitFixture.productionGit).fetch(commits: [commit], in: root)
+        #expect(fetched.unfetched.isEmpty)
+        #expect(fetched.missing == ["Vendor/Ext@\(localCommit)", "Vendor/Local@\(localCommit)"])
         for path in ["Vendor/Local", "Vendor/Ext"] {
             let contents = (try? FileManager.default.contentsOfDirectory(atPath: root + "/" + path)) ?? []
             #expect(contents.isEmpty, "\(path)")
@@ -232,8 +237,9 @@ struct FetchDrawTests {
         let root = outer.root.appendingPathComponent("clones/1").path
         try CorpusGitFixture.corpusGit.clone(origin.path, to: root)
 
-        let missing = SubmoduleFetcher(git: CorpusGitFixture.corpusGit).fetch(commits: [linked], in: root)
-        #expect(missing == ["Vendor/X@\(gone)"])
+        let fetched = SubmoduleFetcher(git: CorpusGitFixture.corpusGit).fetch(commits: [linked], in: root)
+        #expect(fetched.unfetched.isEmpty)
+        #expect(fetched.missing == ["Vendor/X@\(gone)"])
         #expect(try outer.git("tag", "--list").isEmpty)
         #expect(try outer.git("for-each-ref", "refs/remotes").isEmpty)
     }

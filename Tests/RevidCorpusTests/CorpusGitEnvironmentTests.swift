@@ -6,7 +6,7 @@ import Testing
 struct CorpusGitEnvironmentTests {
     @Test("A child's environment drops the removed variables and prefixed families, then adds the pinned ones")
     func childEnvironment() {
-        let runner = CorpusGit().runner
+        let runner = CorpusGit.processRunner
         let inherited = [
             "PATH": "/usr/bin", "GIT_DIR": "/elsewhere/.git", "GIT_ASKPASS": "/usr/local/bin/askpass",
             "SSH_ASKPASS": "/usr/local/bin/askpass", "GIT_SSH": "/usr/local/bin/ssh-wrapper",

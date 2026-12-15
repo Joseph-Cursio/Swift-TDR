@@ -12,9 +12,11 @@ public extension CorpusOperations {
     /// date under `clones/<database_id>` (cloned from `remote`, or fetched when present), fetches each
     /// drawn pull request's `refs/pull/<N>/head` into `refs/corpus/pull/<N>`, fetches by name any of
     /// its merge commit, parents and head commit still missing, and makes the gitlinks of the commits
-    /// its landed pair can use present (``SubmoduleFetcher``, E13). Failures are recorded in the
-    /// report, never fatal. Refuses a draw the ledger does not record, and a clones directory inside
-    /// the corpus's own repository or inside any git work tree: clones are never committed.
+    /// its landed pair can use present (``SubmoduleFetcher``, E13). A failed connection is tried again;
+    /// what still fails is recorded in the report, apart from what the remote does not have, and the
+    /// other repositories are fetched all the same (``FetchReport/exitStatus``). Refuses a draw the ledger
+    /// does not record, and a clones directory inside the corpus's own repository or inside any git work
+    /// tree: clones are never committed.
     @discardableResult
     static func fetchDraw(
         _ name: String,
@@ -59,7 +61,7 @@ public extension CorpusOperations {
         do {
             if FileManager.default.fileExists(atPath: root + "/.git") {
                 fetched.action = .fetched
-                try git.fetchOrigin(in: root)
+                fetched.detail = try updateClone(root, git: git)
             } else {
                 try git.clone(url, to: root)
             }
@@ -67,23 +69,79 @@ public extension CorpusOperations {
             fetched.action = .failed
             fetched.detail = String(describing: error).replacingOccurrences(of: root, with: "<clone>")
             fetched.pullRequests = pullRequests.map { pullRequest in
-                FetchedPullRequest(id: pullRequest.id, pullRef: false, missingCommits: [], missingSubmodules: [])
+                FetchedPullRequest(id: pullRequest.id)
             }
             return fetched
         }
-        let submodules = SubmoduleFetcher(git: git)
         fetched.pullRequests = pullRequests.sorted { $0.number < $1.number }.map { pullRequest in
-            let pullRef = git.fetchPullHead(pullRequest.number, in: root)
-            let needed = Set([pullRequest.mergeCommit, pullRequest.headRefOid] + pullRequest.mergeParents)
-            let missing = needed.filter { !git.fetchCommit($0, in: root) }.sorted()
-            let present = landedCommits(pullRequest, git: git, root: root)
-            return FetchedPullRequest(
-                id: pullRequest.id,
-                pullRef: pullRef,
-                missingCommits: missing,
-                missingSubmodules: submodules.fetch(commits: present, in: root)
-            )
+            fetchPullRequest(pullRequest, root: root, git: git)
         }
+        return fetched
+    }
+
+    /// Fetches an existing clone's branches and tags. A failure that is not about the remote (two branch
+    /// names that cannot both be refs, such as a deleted `foo` the clone still has and a new `foo/bar`) is
+    /// returned, not thrown: each pull request's ref and commits are fetched by name all the same.
+    private static func updateClone(_ root: String, git: CorpusGit) throws -> String? {
+        do {
+            try git.fetchOrigin(in: root)
+            return nil
+        } catch let error as GitError where RemoteFailure(stderr: error.stderr) == .other {
+            return "not every branch was updated: "
+                + error.description.replacingOccurrences(of: root, with: "<clone>")
+        }
+    }
+
+    /// One pull request's head ref, commits and submodule commits. Once the remote has answered for the ref
+    /// and every commit, the clone records the answers (``FetchRecord``), so the screen can tell a commit that is gone
+    /// from one that was not fetched.
+    private static func fetchPullRequest(
+        _ pullRequest: DrawnPullRequest, root: String, git: CorpusGit
+    ) -> FetchedPullRequest {
+        var fetched = FetchedPullRequest(id: pullRequest.id)
+        var messages: [String] = []
+        switch git.fetchPullHead(pullRequest.number, in: root) {
+        case .present:
+            fetched.pullRef = true
+
+        case .absent:
+            break
+
+        case .unreached(let message):
+            fetched.unfetched.append(CorpusGit.remotePullRef(pullRequest.number))
+            messages.append(message)
+        }
+        let needed = Set([pullRequest.mergeCommit, pullRequest.headRefOid] + pullRequest.mergeParents)
+        for commit in needed.sorted() {
+            switch git.fetchCommit(commit, in: root) {
+            case .present:
+                break
+
+            case .absent:
+                fetched.missingCommits.append(commit)
+
+            case .unreached(let message):
+                fetched.unfetched.append(commit)
+                messages.append(message)
+            }
+        }
+        if fetched.unfetched.isEmpty {
+            do {
+                let pullRef = fetched.pullRef ? [] : [CorpusGit.remotePullRef(pullRequest.number)]
+                try FetchRecord(root: root).write(
+                    absent: fetched.missingCommits + pullRef, pullRequest: pullRequest.number
+                )
+            } catch {
+                fetched.unfetched.append("the clone's fetch record")
+                messages.append(error.localizedDescription)
+            }
+        }
+        let landed = landedCommits(pullRequest, git: git, root: root)
+        let submodules = SubmoduleFetcher(git: git).fetch(commits: landed, in: root)
+        fetched.missingSubmodules = submodules.missing
+        fetched.unfetched += submodules.unfetched
+        messages += [submodules.detail].compactMap(\.self)
+        fetched.detail = messages.first?.replacingOccurrences(of: root, with: "<clone>")
         return fetched
     }
 

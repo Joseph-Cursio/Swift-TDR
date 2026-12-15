@@ -45,16 +45,25 @@ public struct CorpusGit: Sendable {
         "SSH_ASKPASS_REQUIRE": "never",
     ]
     /// Configuration every call carries: no fsmonitor program and no hooks, which a clone of a
-    /// third-party repository must never run; no askpass program and no credential helper; and only
-    /// the https transport (a second layer under `GIT_ALLOW_PROTOCOL`).
+    /// third-party repository must never run; no askpass program and no credential helper; only the https
+    /// transport (a second layer under `GIT_ALLOW_PROTOCOL`); and no fetch that follows submodules by itself,
+    /// whose failure would read as the superproject's (``SubmoduleFetcher`` fetches them).
     static let pinnedConfiguration = [
         "core.fsmonitor=false", "core.hooksPath=/dev/null", "core.askPass=", "credential.helper=",
-        "protocol.allow=never", "protocol.https.allow=always",
+        "protocol.allow=never", "protocol.https.allow=always", "fetch.recurseSubmodules=false",
     ]
 
-    let runner: ProcessCommandRunner
+    /// The runner production uses: `Process`, without the removed variables.
+    static let processRunner = ProcessCommandRunner(
+        removedVariables: redirectingVariables + configuringVariables + alteringVariables,
+        removedPrefixes: configuringPrefixes
+    )
+
+    let runner: any CommandRunner & Sendable
     let configuration: [String]
     let environment: [String: String]
+    /// Waits the given seconds between two tries of a remote command.
+    let pause: @Sendable (Int) -> Void
 
     /// The corpus's git, on `Process`.
     public init() {
@@ -62,12 +71,16 @@ public struct CorpusGit: Sendable {
     }
 
     /// A git with `extraConfiguration` (`name=value`) and `extraEnvironment` on top of the pinned
-    /// ones; the tests use it to allow local submodules.
-    init(extraConfiguration: [String], extraEnvironment: [String: String]) {
-        runner = ProcessCommandRunner(
-            removedVariables: Self.redirectingVariables + Self.configuringVariables + Self.alteringVariables,
-            removedPrefixes: Self.configuringPrefixes
-        )
+    /// ones, run through `runner`, waiting with `pause` between tries; the tests use it to allow local
+    /// submodules and to make remote commands fail.
+    init(
+        extraConfiguration: [String],
+        extraEnvironment: [String: String],
+        runner: any CommandRunner & Sendable = processRunner,
+        pause: @escaping @Sendable (Int) -> Void = { Thread.sleep(forTimeInterval: TimeInterval($0)) }
+    ) {
+        self.runner = runner
+        self.pause = pause
         configuration = Self.pinnedConfiguration + extraConfiguration
         environment = Self.pinnedEnvironment.merging(extraEnvironment) { _, new in new }
     }
@@ -87,7 +100,11 @@ public struct CorpusGit: Sendable {
 
     /// Runs `git <arguments>` and returns standard output; a non-zero exit throws `GitError`.
     func checked(_ arguments: [String], in directory: String?, input: Data? = nil) throws -> Data {
-        let output = try run(arguments, in: directory, input: input)
+        try Self.standardOutput(of: try run(arguments, in: directory, input: input), arguments, in: directory)
+    }
+
+    /// `output`'s standard output, or a `GitError` naming `git <arguments>` for a non-zero exit.
+    static func standardOutput(of output: CommandOutput, _ arguments: [String], in directory: String?) throws -> Data {
         guard output.exitStatus == 0 else {
             let location = directory.map { ["-C", $0] } ?? []
             throw GitError(command: location + arguments, exitStatus: output.exitStatus, stderr: output.stderr)
