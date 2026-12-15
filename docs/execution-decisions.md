@@ -2855,9 +2855,13 @@ EX-11, NFR-5, SW-20; extends E15).**
   `Library/Keychains/revid-test.keychain-db` in its home with an empty password, sets no lock timeout and
   no lock on sleep (so a long run cannot meet a locked keychain and its unlock prompt), unlocks it, and
   makes it the home's only user search-list entry and its default: five `/usr/bin/security` commands under
-  the test process's own environment, each supervised with a 30 s watchdog, booked with
-  the process's test time (E94). They take about 80 ms in a plain shell, but about 4.5 s as revid
-  supervises them (the VA-8 study, #29). A test's
+  the test process's own environment, run in order by one supervised `/bin/sh` script that stops at the first
+  that fails, booked with the process's test time (E94). The script prints a line before each command. That
+  line names the command in a warning and counts as activity, so each command gets the whole 30 s watchdog. A
+  command that a signal ended reads as the shell's status, 128 plus the signal. A setup takes a median 0.8 s
+  in real runs. Until #29 each command was supervised on its own and a setup took 4.45 s, nearly all of it the
+  supervisor's polling and process listings (`Probes/CostStudy/sweep/README.md`); the commands themselves take
+  under 0.1 s. A test's
   items land there and go with the arm's workspace; the account's search list and default are unchanged
   (checked before and after). `list-keychains` and `default-keychain` write the home's
   `Library/Preferences/com.apple.security.plist`, and when that directory is missing they exit 0 and
@@ -2877,10 +2881,12 @@ EX-11, NFR-5, SW-20; extends E15).**
   default (E109)". The fingerprint, the keys and the JSON schema are unchanged. splint #32 reran under the
   study's protocol in 57.4 s against an 11.7 s cold reference (4.91×), with no rerun and no repeat (was
   1,032 s, 91×).
-- *Tests.* `TestKeychainTests` checks the commands and, on macOS, sets the keychain up in a temporary home
-  under `testEnvironment`: the keychain and the preferences file exist, `security` reports it as the home's
-  default and only entry, an item written with no keychain named lands in it, and the account's default and
-  search list are the same before and after.
+- *Tests.* `TestKeychainTests` checks the commands, the script that runs them and the step a warning names. On
+  macOS it sets the keychain up in a temporary home under `testEnvironment`: the keychain and the preferences
+  file exist, `security` reports it as the home's default and only entry, an item written with no keychain
+  named lands in it, and the account's default and search list are the same before and after. A second setup in
+  the same home, whose path holds quotes, spaces and a `$`, stops at `create-keychain`, and the warning names
+  it and its status (#29). A command that hangs is not tested.
 
 ## The watchdog's view of a Swift Testing run (SW-20 follow-up)
 

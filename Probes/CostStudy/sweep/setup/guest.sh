@@ -4,10 +4,11 @@
 #
 # <stage>/in holds this script, main.swift, revid.bundle, and a sample in select.py's format.
 #   alone.tsv   variant, seconds. Through RevidCore's SupervisedProcess: the five `security` commands one by one
-#               as revid runs them, all five in one `sh`, `/usr/bin/true`, and one `ps` as ProcessSession starts it.
+#               as revid ran them up to #29, all five in one `sh` as it runs them since, `/usr/bin/true`, and one
+#               `ps` as ProcessSession starts it.
 #               `one-shell` is the five commands in a shell with no supervisor, as ../guest.sh's walk runs them.
 #   runs.tsv    from real `revid pr --tier 2` runs: PR, side, run, first keychain log's creation to the test
-#               console's creation (the setup, inside E94's test span), and each command's share.
+#               console's creation (the setup, inside E94's test span), and each log's share.
 #   spans.tsv   the same runs' timing block: PR, arm, phase, channel, seconds, times.
 set -uo pipefail
 export TMPDIR="${TMPDIR:-$(getconf DARWIN_USER_TEMP_DIR)}" GIT_TERMINAL_PROMPT=0
@@ -58,13 +59,15 @@ while IFS=$'\t' read -r id clone base tip cutoff _ <&3; do
 import glob, json, os, sys
 pr, arms, report, out = sys.argv[1:]
 with open(os.path.join(out, "runs.tsv"), "a") as handle:
-    for first in sorted(glob.glob(arms + "/**/keychain-1.txt", recursive=True)):
+    # One log per command up to #29's fix, one log for the whole setup since.
+    for first in sorted(glob.glob(arms + "/**/keychain-1.txt", recursive=True)
+                        + glob.glob(arms + "/**/keychain.txt", recursive=True)):
         folder = os.path.dirname(first)
-        born = [os.stat(os.path.join(folder, name)).st_birthtime
-                for name in [f"keychain-{n}.txt" for n in range(1, 6)] + ["console.txt"]]
+        logs = ["keychain.txt"] if first.endswith("keychain.txt") else [f"keychain-{n}.txt" for n in range(1, 6)]
+        born = [os.stat(os.path.join(folder, name)).st_birthtime for name in logs + ["console.txt"]]
         steps = [b - a for a, b in zip(born, born[1:])]
         where = os.path.relpath(folder, arms).split(os.sep)
-        print(pr, "/".join(where[1:]), f"{born[5] - born[0]:.3f}", *(f"{s:.3f}" for s in steps), sep="\t", file=handle)
+        print(pr, "/".join(where[1:]), f"{born[-1] - born[0]:.3f}", *(f"{s:.3f}" for s in steps), sep="\t", file=handle)
 with open(os.path.join(out, "spans.tsv"), "a") as handle:
     for arm in json.load(open(report))["timing"]["arms"]:
         for phase in ("tests", "selection_tests"):

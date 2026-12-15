@@ -56,22 +56,40 @@ pairs) and 0.68 s, a supervised `/usr/bin/true`, for each of the others. The "as
 | What | Median | Range | n |
 |---|---|---|---|
 | E109's five `security` commands in one shell, as the walk runs them | 0.07 s | 0.07–0.08 s | 20 |
-| The five, each through `SupervisedProcess`, as revid runs them | 3.51 s | 2.84–3.75 s | 20 |
-| The five in one `sh`, through `SupervisedProcess` | 0.67 s | 0.57–0.72 s | 20 |
+| The five, each through `SupervisedProcess`, as revid ran them up to #29 | 3.51 s | 2.84–3.75 s | 20 |
+| The five in one `sh`, through `SupervisedProcess`, as revid runs them since #29 | 0.67 s | 0.57–0.72 s | 20 |
 | `/usr/bin/true` through `SupervisedProcess` | 0.68 s | 0.60–0.79 s | 20 |
 | One `ps`, as `ProcessSession` starts it | 0.17 s | 0.09–0.18 s | 20 |
 | In real `revid pr` runs: the first command's log to the test console's creation | 4.45 s | 4.05–4.92 s | 15 |
 
 The difference between 3.5 s alone and 4.45 s in a run is not broken down.
 
-So the keychain work is cheap and its supervision is not. A supervised command that ends at once still waits for one
+So the keychain work is cheap and its supervision was not. A supervised command that ends at once still waits for one
 0.2 s poll and three process listings: two in the first scan, one at exit. The rest of the 5.1 s (about 0.7 s) is not
 broken down; one supervised command's overhead, for `swift test` itself, is about that size.
+
+**Since #29** one supervised script runs the five commands. `setup/after/` is the same script and sample on that revid
+(2026-12-15; its `revid_commit`, 34d8585, was a throwaway commit of 387be53 plus the change to `TestKeychain.swift`):
+
+| In real `revid pr` runs | 387be53 | With #29 |
+|---|---|---|
+| The setup: its first log to the test console's creation | 4.45 s (4.05–4.92 s, n = 15) | 0.80 s (0.60–1.01 s, n = 18) |
+| E94's seconds per test process, the same arm, phase and channel | — | a median 3.7 s less (3.2–4.3 s, n = 13) |
+
+The second row leaves out DataLoader #25's R11, which hung before (below). This study's 5.1 s per test process, and every
+sweep figure that uses it, are from before #29.
 
 ```bash
 # <stage>/in: setup/guest.sh, setup/main.swift, revid.bundle, setup/sample.tsv. The corpus clones are already in the guest
 Probes/EnvProbe/Keychain/vm.sh <stage> guest.sh <revid commit> sample.tsv
 ```
 
-In that run one DataLoader #25 test process (R11's first) took 130 s, where the sweep's runs of the same tree took
-under 11 s. It was probably stopped by the 120 s watchdog. It was not looked into, and it touches no figure here.
+In the 387be53 run one DataLoader #25 test process (R11's first) took 130 s, where the sweep's runs of the same tree
+took under 11 s. The package's tests are flaky, with either revid. Of six further runs of that PR with each, alternating:
+
+- at 387be53 one run was stopped by the 120 s watchdog in both arms, and one test read TIMEOUT when run alone;
+- with #29 two runs were stopped in one arm each, and in a third `testAutoExecute`, which gives a 2 ms timer 3 ms to
+  fire, read FLAKY(1/3) in R00;
+- the other three runs with #29 and five at 387be53 gave the same report.
+
+On the other three PRs one run with each gave the same JSON report, the timing block aside. It touches no figure here.

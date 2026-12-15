@@ -41,7 +41,7 @@ scrubbed of personal paths.
 | EX-10 fingerprint locale | Fixed (E102) | The header said "AppleLocale not set" while every test process saw en_US | #15 (4) |
 | SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02×). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs). Instrumented hybrids cost what plain ones cost | #16 |
 | SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; opt-in, as SW-23 says | #16 |
-| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories) | Tier 2 ÷ a cold head build + test: median 3.05× (on the line), p90 5.38× (4.91× with splint #32 rerun after E109's Keychain fix; n = 27, one an upper bound); 13 of 27 within 3×, 24 at or below 5× (25 after the rerun). PRs where a hybrid swapped a test tree: median 4.35× (n = 11); the rest 2.66× (n = 16). Not met as written, on the p90; no coverage, which NFR-15's budget includes (#16); the revision is the PRD's. Measured before E109, which adds about 4.5 s per test process: on 13 of these PRs timed again at 387be53 the median went from 3.13× to 3.84× and the p90 from 4.50× to 5.76× (VA-8, #29) | NFR-15 |
+| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories) | Tier 2 ÷ a cold head build + test: median 3.05× (on the line), p90 5.38× (4.91× with splint #32 rerun after E109's Keychain fix; n = 27, one an upper bound); 13 of 27 within 3×, 24 at or below 5× (25 after the rerun). PRs where a hybrid swapped a test tree: median 4.35× (n = 11); the rest 2.66× (n = 16). Not met as written, on the p90; no coverage, which NFR-15's budget includes (#16); the revision is the PRD's. Measured before E109, whose keychain setup added about 4.5 s per test process until #29 (0.8 s since): on 13 of these PRs timed again at 387be53, before #29, the median went from 3.13× to 3.84× and the p90 from 4.50× to 5.76× (VA-8) | NFR-15 |
 | VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.05× a cold head build + test, 2.46× E94's head build+test (n = 28), against the 5× line. Coverage modes not included (#16) | NFR-15 |
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
@@ -1151,9 +1151,9 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
     (2.66×, n = 16). On all PRs the median, 3.05× (3.01× without splint), is on the line, and one run per
     PR cannot settle it.
   - Either figure needs restating once coverage ships.
-  - **Since E109 the data no longer support the 5× bound.** Its keychain setup adds about 4.5 s per test process
-    (#29). With the 14 PRs that VA-8 timed again at 387be53 in place of their readings here, and the other 13 left
-    as they are, the median is 3.25×, the p90 5.76×, and 5 of 27 are above 5× (VA-8 section).
+  - **With E109 the data no longer supported the 5× bound.** At 387be53 its keychain setup added about 4.5 s per test
+    process. #29 cut that to 0.8 s, and no ratio has been measured since. With the 14 PRs that VA-8 timed again at
+    387be53 in place of their readings here, and the other 13 left as they are, the median is 3.25×, the p90 5.76×, and 5 of 27 are above 5× (VA-8 section).
 - **VA-2** (Tier 2 opt-in if the median exceeds 5× a head build+test even with caching): **not triggered
   for plain Tier 2.** The median is 3.05× against the cold reference and 2.46× against E94's own head
   build+test. With coverage, #16's SW-22 question (a second cold build per side) still stands.
@@ -1291,9 +1291,13 @@ and the per-PR table in `Probes/CostStudy/results/va8.md`.
 ### The keychain setup, and what it does to NFR-15
 
 revid's time around a test process is 5.1 s longer than the same `swift test` run by a script. `setup/` timed the
-cause on its own: E109's five `security` commands take 0.07 s in one shell and a median 3.5 s when each runs under
-`SupervisedProcess`. In real `revid pr` runs they take 4.45 s (4.05–4.92 s, n = 15). This replaces E109's first
-figure of about 80 ms, which was measured without the supervision. Filed as #29.
+cause on its own at 387be53: E109's five `security` commands took 0.07 s in one shell and a median 3.5 s when each ran
+under `SupervisedProcess`. In real `revid pr` runs they took 4.45 s (4.05–4.92 s, n = 15). This replaces E109's first
+figure of about 80 ms, which was measured without the supervision.
+
+**Fixed since (#29):** one supervised script runs all five. On the same four PRs the setup takes a median 0.80 s
+(0.60–1.01 s, n = 18), and revid's test phases are 3.7 s shorter per process (3.2–4.3 s, n = 13). Every VA-8 figure in
+this section is from before the fix.
 
 The NFR-15 study ran before E109. 14 of its 28 PRs were timed again here, in the same VM configuration. Without
 splint #32, whose Keychain tests E109 fixed:
@@ -1303,7 +1307,8 @@ splint #32, whose Keychain tests E109 fixed:
   PRs, with 3 above 5× where none were, against the reference times of the NFR-15 run
   (`Probes/CostStudy/sweep/results/nfr15-overlap.md`).
 
-So the NFR-15 section's figures read low for revid since E109. VA-2's threshold (a median above 5×) is still not
+So the NFR-15 section's figures read low for revid at 387be53. #29 takes most of the setup's time out again, and the
+ratios have not been measured since. VA-2's threshold (a median above 5×) is still not
 reached. The two runs differ in other commits too (E110, E111,
 D25), and each is one run, so the whole rise is not necessarily E109's.
 
@@ -1501,7 +1506,7 @@ holds for the run as measured.
 | The default 120 s watchdog stops long passing tests that record no progress: swift-homomorphic-encryption #291's six longest Swift Testing tests take 218–8,081 s each in debug and read TIMEOUT in R00 and R11 | SW-20, EX-9 (found by the NFR-15 study) | PRD question (measured: SW-20's watchdog on a real package) |
 | Under `--build-system swiftbuild` SwiftPM writes the event-stream file and the console only when `swift test` exits, so during a Swift Testing run revid's watchdog (E16) sees only test helpers starting and exiting, one per target: the 120 s limit bounds each target's whole run. Each target's live stream is under the test process's `TMPDIR` | E16, SW-20, `SwiftArmRunner.swiftTest` (found by the watchdog follow-up) | Fixed (E110: the watchdog also watches those streams; on #291 UNATTRIBUTED 32/34 → 18/13) |
 | After the watchdog fires it kills the command's descendants and leaves `swift test` running, which starts the remaining test targets' helpers in turn; each is killed at the watchdog's next session scan (1 s), but tests it started before that read as running when the run was stopped, so E101 reruns them alone or, when they already ran alone, sets them aside as UNATTRIBUTED (a host probe reproduces it; likely #291's 13–18 left) | E16, E101, `SupervisedProcess`, `AttributionState` (found by the E110 rerun) | Fixed (E111: on #291 UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5) |
-| E109's keychain setup costs about 4.5 s per test process: five `security` commands, each under `SupervisedProcess` (about 0.9 s each in a `revid pr` run; timed alone 0.7 s each, nearly all of it polling and process listing; the same five take 0.07 s in one shell). Every pure arm, hybrid, EX-5 repeat and EX-9 rerun pays it, and NFR-15's figures predate it | E109, NFR-15, `TestKeychain` (found by the VA-8 study) | Open (#29) |
+| E109's keychain setup cost about 4.5 s per test process: five `security` commands, each under `SupervisedProcess` (about 0.9 s each in a `revid pr` run; timed alone 0.7 s each, nearly all of it polling and process listing; the same five take 0.07 s in one shell). Every pure arm, hybrid, EX-5 repeat and EX-9 rerun paid it, and NFR-15's figures predate it | E109, NFR-15, `TestKeychain` (found by the VA-8 study) | Fixed (#29: one supervised script runs the five, 0.8 s per test process) |
 | EX-5 repeats the cells that differ and those where a hybrid cell decides a non-neutral rule. E32 also repeats a support-affected row that is red in all four cells, which reads U4, neutral, when the kind of red is the same. On MountebankSwift #90's last commit, 13 such tests took 104 repeat processes and 910 s. Should those rows be repeated? | EX-5, E32, NFR-17, `MatrixBuilder.repeatRequests` (found by the VA-8 study) | PRD question |
 | A window's R00 is the previous window's R11 (CM-2). When both windows ask EX-5 to repeat cells of that arm, does the second reuse the first's repeats? | CM-2, EX-5 (found by the VA-8 study) | PRD question |
 | E107 said network failures read `other`, but SwiftPM's "Failed to clone repository" reads `dependency-resolution` | E107, E108 | Fixed (E107's wording) |
@@ -1513,8 +1518,9 @@ holds for the run as measured.
 - **VA-8's curated share**: blind labellers mark the commits (`Probes/CostStudy/sweep/results/record.tsv` has the
   empty column). The history profile and the sweep's cost are measured on tuning-1, the cost with no coverage and on
   only two PRs with more than 6 commits.
-- **NFR-15 after E109** (#29): only the 14 PRs that VA-8 also ran have a second exact ratio
-  (swift-homomorphic-encryption #291 has upper bounds, in the SW-20 section).
+- **NFR-15 after E109 and #29**: only the 14 PRs that VA-8 also ran have a second exact ratio, measured with #29's slow
+  keychain setup; none has been measured since the fix (swift-homomorphic-encryption #291 has upper bounds, in the
+  SW-20 section). VA-8's sweep has not been timed again either.
 - **VA-9** (b) and (c): (a), (d) and (e) are measured on tuning-1 (none), and (b) and (c) need the matrix's
   reruns.
 - **The corpus items:** the enriched corpus; the random-sample arm's judgement keys (VA-7's PR-type labels

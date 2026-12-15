@@ -19,6 +19,32 @@ struct TestKeychainTests {
         ])
     }
 
+    @Test("One script runs the commands in order, names each before it, and stops at the first that fails")
+    func script() {
+        let keychain = "'/h/Library/Keychains/revid-test.keychain-db'"
+        #expect(TestKeychain.script(home: "/h") == """
+        echo 'revid-step: create-keychain'
+        /usr/bin/security 'create-keychain' '-p' '' \(keychain) || exit $?
+        echo 'revid-step: set-keychain-settings'
+        /usr/bin/security 'set-keychain-settings' \(keychain) || exit $?
+        echo 'revid-step: unlock-keychain'
+        /usr/bin/security 'unlock-keychain' '-p' '' \(keychain) || exit $?
+        echo 'revid-step: list-keychains'
+        /usr/bin/security 'list-keychains' '-d' 'user' '-s' \(keychain) || exit $?
+        echo 'revid-step: default-keychain'
+        /usr/bin/security 'default-keychain' '-d' 'user' '-s' \(keychain) || exit $?
+
+        """)
+        #expect(TestKeychain.shellWord("it's $HOME") == "'it'\\''s $HOME'")
+    }
+
+    @Test("The log's last step line names the command a warning is about")
+    func lastStep() {
+        let log = "revid-step: create-keychain\nrevid-step: unlock-keychain\nsecurity: SecKeychainUnlock: no\n"
+        #expect(TestKeychain.lastStep(log: log) == "`security unlock-keychain`")
+        #expect(TestKeychain.lastStep(log: "") == "the shell that runs `security`")
+    }
+
     @Test("A failed setup's warning names the command and how it ended, in FI-9's words")
     func warning() {
         let started = TestKeychain.describe(nil)
@@ -32,6 +58,7 @@ struct TestKeychainTests {
         let texts = [started, exited, signalled, stalled]
             .map { TestKeychain.warning("`security create-keychain` \($0)") }
             + [TestKeychain.warning("`security` wrote no preferences file in the fresh home")]
+            + [TestKeychain.warning("\(TestKeychain.lastStep(log: "")) \(started)")]
         #expect(texts[1] == "the test keychain could not be set up (E109): `security create-keychain` exited with "
             + "status 1; a Keychain call with user interaction allowed may wait until the watchdog")
         #expect(texts.allSatisfy { DenyList.violations(in: $0).isEmpty })
@@ -77,6 +104,33 @@ struct TestKeychainTests {
         let accountAfter = try security(["default-keychain", "-d", "user"], account, directory, "after")
             + security(["list-keychains", "-d", "user"], account, directory, "after-list")
         #expect(accountAfter == accountBefore)
+    }
+
+    @Test("A command that fails stops the setup, and the warning names it and its status; quotes in the path hold")
+    func failedSetUp() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("revid-kc 'q' $HOME \(UUID().uuidString)")
+        let home = directory.appendingPathComponent("home").path
+        let temporary = directory.appendingPathComponent("tmp").path
+        try FileManager.default.createDirectory(atPath: home, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(atPath: temporary, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let environment = SwiftDeterminismControls.testEnvironment(home: home, temporary: temporary)
+        #expect(TestKeychain.prepare(home: home, environment: environment, logDirectory: directory.path) == nil)
+        #expect(FileManager.default.fileExists(atPath: TestKeychain.path(home: home)))
+
+        // The keychain is already there, so the first command fails and no later one runs.
+        let again = TestKeychain.prepare(home: home, environment: environment, logDirectory: directory.path)
+        #expect(again == TestKeychain.warning("`security create-keychain` exited with status 48"))
+        let log = directory.appendingPathComponent(TestKeychain.logName)
+        let steps = try String(contentsOf: log, encoding: .utf8).split(separator: "\n")
+            .filter { $0.hasPrefix(TestKeychain.stepMarker) }
+        #expect(steps == ["revid-step: create-keychain"])
+
+        let unstarted = TestKeychain.prepare(
+            home: home, environment: environment, logDirectory: directory.appendingPathComponent("none").path
+        )
+        #expect(unstarted == TestKeychain.warning("the shell that runs `security` could not be started"))
     }
 
     /// Runs `security` and returns its output.

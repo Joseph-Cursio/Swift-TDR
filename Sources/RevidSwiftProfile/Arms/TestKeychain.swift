@@ -10,10 +10,17 @@ import RevidCore
 /// empty password in that home, unlocked and with no lock timeout, and makes it the home's default and
 /// only user search-list entry. A test's items land there and go with the arm's workspace, and the
 /// developer's own keychains are not on the search list. Elsewhere it does nothing.
+///
+/// The commands run in one supervised shell: each supervised process costs about 0.7 s of polling and
+/// process listings, and every test process pays for this setup (#29).
 enum TestKeychain {
     static let fileName = "revid-test.keychain-db"
-    /// Seconds a `security` command may go without output before the supervisor stops it.
+    static let logName = "keychain.txt"
+    /// Seconds one `security` command may take before the supervisor stops it: the script's line before each
+    /// command is output, so every command gets the whole time.
     static let inactivityTimeout = 30.0
+    /// Starts the line the script writes before each command; the command's name follows.
+    static let stepMarker = "revid-step: "
 
     /// The keychain's path in `home`.
     static func path(home: String) -> String {
@@ -34,13 +41,36 @@ enum TestKeychain {
         ]
     }
 
+    /// The `/bin/sh` script that runs ``commands(home:)`` in order and stops at the first that fails, with its
+    /// status.
+    static func script(home: String) -> String {
+        let steps = commands(home: home).map { arguments in
+            let words = arguments.map(shellWord).joined(separator: " ")
+            return "echo '\(stepMarker)\(arguments[0])'\n/usr/bin/security \(words) || exit $?\n"
+        }
+        return steps.joined()
+    }
+
+    /// `text` as one literal word of a shell command.
+    static func shellWord(_ text: String) -> String {
+        "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    /// The last command the script started, from its `log`, as a warning names it.
+    static func lastStep(log: String) -> String {
+        let lines = log.split(whereSeparator: \.isNewline)
+        let step = lines.last { $0.hasPrefix(stepMarker) }
+        return step.map { "`security \($0.dropFirst(stepMarker.count))`" } ?? "the shell that runs `security`"
+    }
+
     /// The arm's warning when the setup failed: `cause` says how (FI-9's deny list holds for it).
     static func warning(_ cause: String) -> String {
         "the test keychain could not be set up (E109): \(cause); a Keychain call with user interaction allowed "
             + "may wait until the watchdog"
     }
 
-    /// How a `security` command that did not succeed ended, as the locale probe words it (E102).
+    /// How a setup that did not succeed ended, as the locale probe words it (E102). The shell reports a
+    /// command that a signal ended as status 128 plus the signal.
     static func describe(_ outcome: ProcessOutcome?) -> String {
         guard let outcome else {
             return "could not be started"
@@ -64,26 +94,26 @@ enum TestKeychain {
     }
 
     /// Sets the keychain up in `home` with the test process's own `environment` (whose `HOME` is
-    /// `home`), each command's output in `logDirectory`. Returns `nil`, or a warning naming the first
-    /// command that failed or the preferences file that is missing after them; the tests run either way.
+    /// `home`), the commands' output in `logDirectory`. Returns `nil`, or a warning naming the command
+    /// that failed or the preferences file that is missing after them; the tests run either way.
     static func prepare(home: String, environment: [String: String], logDirectory: String) -> String? {
         #if os(macOS)
         for directory in [FilePath.parent(path(home: home)), FilePath.parent(preferences(home: home))] {
             try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         }
-        for (index, arguments) in commands(home: home).enumerated() {
-            let request = ProcessRequest(
-                executable: "/usr/bin/security",
-                arguments: arguments,
-                environment: environment,
-                directory: home,
-                logPath: FilePath.join(logDirectory, "keychain-\(index + 1).txt"),
-                inactivityTimeout: inactivityTimeout
-            )
-            let outcome = try? SupervisedProcess.run(request)
-            guard let outcome, outcome.termination.succeeded, !outcome.timedOut else {
-                return warning("`security \(arguments[0])` \(describe(outcome))")
-            }
+        let log = FilePath.join(logDirectory, logName)
+        let request = ProcessRequest(
+            executable: "/bin/sh",
+            arguments: ["-c", script(home: home)],
+            environment: environment,
+            directory: home,
+            logPath: log,
+            inactivityTimeout: inactivityTimeout
+        )
+        let outcome = try? SupervisedProcess.run(request)
+        guard let outcome, outcome.termination.succeeded, !outcome.timedOut else {
+            let output = outcome.flatMap { _ in FileManager.default.contents(atPath: log) } ?? Data()
+            return warning("\(lastStep(log: String(bytes: output, encoding: .utf8) ?? "")) \(describe(outcome))")
         }
         guard FileManager.default.fileExists(atPath: preferences(home: home)) else {
             return warning("`security` wrote no preferences file in the fresh home")

@@ -22,8 +22,8 @@ The sweep (CM-18) of one PR, in seconds:
             run for the anchor (none when R00 is another tree, as below)
   other     classification and findings per reviewable commit (its window's, else the PR-level run's), and
             the PR-level run's unattributed time once
-  process   revid's own time around a test process, which guest.sh's walk does not spend (E109's five
-            `security` commands each run under the supervisor): the study's median of (the PR-level arm's
+  process   revid's own time around a test process, which guest.sh's walk does not spend (at 387be53
+            mostly E109's five `security` commands, each under the supervisor; one script since #29): the study's median of (the PR-level arm's
             tests - the walk's) over the anchor with R00 and the last commit with R11, by framework, times
             the walk's test runs. "As walked" figures leave it out. "Left out on both sides" takes the same
             median off every test process of the sweep and of the PR-level run, hybrids, repeats and reruns too.
