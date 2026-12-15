@@ -1,0 +1,201 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": "no row is meaningful in R01, so its test tree was not swapped in (EX-2)"
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": "no row is meaningful in R10, so its test tree was not swapped in (EX-2)"
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "wickwirew/PureSQL#9",
+ "row_classes": {
+  "unchanged": 193
+ },
+ "rows": 193,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 44.825,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.618,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 53.995,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 4.044,
+      "times": 1
+     },
+     {
+      "channel": "xctest",
+      "seconds": 4.509,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 46.44,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.772,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 55.308,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 3.761,
+      "times": 1
+     },
+     {
+      "channel": "xctest",
+      "seconds": 4.334,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.862,
+  "findings_seconds": 1.97,
+  "head_build_test_seconds": 54.536,
+  "multiplier": 2.08,
+  "total_seconds": 113.51
+ }
+}

@@ -1,0 +1,191 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "harness-incompatible",
+   "status_detail": "package-level manifest difference (SW-9): tools version, platforms"
+  },
+  {
+   "arm": "R10",
+   "status": "harness-incompatible",
+   "status_detail": "package-level manifest difference (SW-9): tools version, platforms"
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "MountebankSwift/MountebankSwift#90",
+ "row_classes": {
+  "support-affected": 146
+ },
+ "rows": 146,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 42.336,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.53,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 51.317,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 8.451,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 41.674,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.739,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 51.102,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 8.689,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 1.05,
+  "findings_seconds": 1.515,
+  "head_build_test_seconds": 50.363,
+  "multiplier": 2.11,
+  "total_seconds": 106.497
+ }
+}

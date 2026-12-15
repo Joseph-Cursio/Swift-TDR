@@ -1,0 +1,205 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "navanchauhan/swift-chess-neo#7",
+ "row_classes": {
+  "modified-assertive": 2,
+  "new": 5,
+  "unchanged": 39
+ },
+ "rows": 46,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 12.036,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.615,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 2.427,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 1.067,
+     "times": 1
+    },
+    "seconds": 23.844,
+    "selection_tests": [
+     {
+      "channel": "xctest",
+      "seconds": 2.979,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0.562,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 4.159,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 6.731,
+     "times": 3
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 1,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 7.961,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 1.23,
+     "times": 1
+    },
+    "tests": []
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 2.302,
+     "times": 1
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 5.974,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0.846,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 2.826,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 12.314,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.657,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0.818,
+     "times": 1
+    },
+    "seconds": 17.777,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 3.988,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.837,
+  "findings_seconds": 1.867,
+  "head_build_test_seconds": 17.12,
+  "multiplier": 3.48,
+  "total_seconds": 59.649
+ }
+}

@@ -1,0 +1,191 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": "no row is meaningful in R01, so its test tree was not swapped in (EX-2)"
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": "no row is meaningful in R10, so its test tree was not swapped in (EX-2)"
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "CaptureContext/swift-generic-color#7",
+ "row_classes": {
+  "unchanged": 9
+ },
+ "rows": 9,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 12.794,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.624,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 1.207,
+     "times": 1
+    },
+    "seconds": 17.211,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 2.586,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 12.661,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.496,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 1.224,
+     "times": 1
+    },
+    "seconds": 17.17,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 2.789,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.739,
+  "findings_seconds": 1.361,
+  "head_build_test_seconds": 16.674,
+  "multiplier": 2.27,
+  "total_seconds": 37.872
+ }
+}

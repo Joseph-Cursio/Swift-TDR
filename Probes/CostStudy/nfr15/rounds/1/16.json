@@ -1,0 +1,192 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": "no row is meaningful in R10, so its test tree was not swapped in (EX-2)"
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "hummingbird-project/swift-mustache#85",
+ "row_classes": {
+  "new": 2,
+  "unchanged": 84
+ },
+ "rows": 86,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 13.531,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.661,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 2.312,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 10.312,
+     "times": 4
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0.876,
+     "times": 1
+    },
+    "seconds": 32.859,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0.721,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 4.445,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 6.531,
+     "times": 3
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 1,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 7.34,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0.809,
+     "times": 1
+    },
+    "tests": []
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 12.999,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.467,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 10.595,
+     "times": 4
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0.858,
+     "times": 1
+    },
+    "seconds": 29.062,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 4.143,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.83,
+  "findings_seconds": 1.92,
+  "head_build_test_seconds": 18,
+  "multiplier": 4.08,
+  "total_seconds": 73.478
+ }
+}

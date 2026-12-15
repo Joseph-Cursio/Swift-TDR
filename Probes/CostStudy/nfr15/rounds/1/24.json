@@ -1,0 +1,215 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "GraphQLSwift/DataLoader#37",
+ "row_classes": {
+  "support-affected": 38
+ },
+ "rows": 38,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 24.713,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.511,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 3.591,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 38.707,
+    "selection_tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 4.321,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0.516,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 5.054,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 3.837,
+     "times": 1
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 9.622,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 1.134,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 4.651,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 4.28,
+     "times": 1
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 9.844,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0.96,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 4.603,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 30.129,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.738,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 40.522,
+    "selection_tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 4.317,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 5.339,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.879,
+  "findings_seconds": 1.865,
+  "head_build_test_seconds": 35.468,
+  "multiplier": 2.9,
+  "total_seconds": 102.742
+ }
+}

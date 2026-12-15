@@ -1,0 +1,205 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "not-run",
+   "status_detail": "base broken (EX-13): the base tests needed compile repair (EX-4): 2 file(s) excluded, 0 target(s) not loaded"
+  },
+  {
+   "arm": "R10",
+   "status": "not-run",
+   "status_detail": "base broken (EX-13): the base tests needed compile repair (EX-4): 2 file(s) excluded, 0 target(s) not loaded"
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "The-Wand/Wand#61",
+ "row_classes": {
+  "dropped": 1,
+  "modified-assertive": 2,
+  "modified-structural": 2,
+  "new": 3,
+  "support-affected": 114
+ },
+ "rows": 122,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 23.239,
+     "times": 5
+    },
+    "export": {
+     "seconds": 0.701,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 2,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 70.625,
+     "times": 26
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 104.198,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 2.627,
+      "times": 1
+     },
+     {
+      "channel": "xctest",
+      "seconds": 7.006,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 0,
+     "times": 0
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 0,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": []
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 33.63,
+     "times": 5
+    },
+    "export": {
+     "seconds": 0.784,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 2,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 84.751,
+     "times": 25
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 130.035,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 3.656,
+      "times": 1
+     },
+     {
+      "channel": "xctest",
+      "seconds": 7.214,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.714,
+  "findings_seconds": 1.919,
+  "head_build_test_seconds": 44.5,
+  "multiplier": 5.36,
+  "total_seconds": 238.674
+ }
+}

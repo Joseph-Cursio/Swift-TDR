@@ -1,0 +1,218 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "Nef10/swift-dependency-updater#243",
+ "row_classes": {
+  "modified-assertive": 9,
+  "modified-input": 6,
+  "modified-structural": 1,
+  "support-affected": 55
+ },
+ "rows": 71,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 17.233,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.704,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 2.842,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 7.642,
+     "times": 2
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 51.005,
+    "selection_tests": [
+     {
+      "channel": "xctest",
+      "seconds": 10.423,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0.502,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 11.659,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 8.855,
+     "times": 4
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 2.441,
+     "times": 1
+    },
+    "repair_rounds": 2,
+    "repeats": {
+     "seconds": 7.903,
+     "times": 2
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 30.206,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 1.309,
+     "times": 2
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 9.698,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 8.543,
+     "times": 4
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 2,
+    "repeats": {
+     "seconds": 7.622,
+     "times": 2
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 28.281,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 1.054,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 11.062,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 17.768,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.636,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 2.593,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 8.267,
+     "times": 2
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 52.252,
+    "selection_tests": [
+     {
+      "channel": "xctest",
+      "seconds": 12.526,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0.57,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "xctest",
+      "seconds": 9.893,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.83,
+  "findings_seconds": 1.897,
+  "head_build_test_seconds": 27.661,
+  "multiplier": 6,
+  "total_seconds": 165.89
+ }
+}

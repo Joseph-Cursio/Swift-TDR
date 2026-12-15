@@ -1,0 +1,216 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "gaelic-ghost/MaxVol#2",
+ "row_classes": {
+  "new": 6,
+  "support-affected": 19
+ },
+ "rows": 25,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 30.533,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.586,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 3.256,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 42.525,
+    "selection_tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 3.899,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0.521,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 3.73,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 9.059,
+     "times": 3
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 1,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 14.089,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0.987,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 4.043,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 3.125,
+     "times": 1
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 7.951,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0.86,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 3.966,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 26.569,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.605,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 35.179,
+    "selection_tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 3.899,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0,
+     "times": 0
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 4.107,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.723,
+  "findings_seconds": 1.519,
+  "head_build_test_seconds": 30.676,
+  "multiplier": 3.37,
+  "total_seconds": 103.363
+ }
+}

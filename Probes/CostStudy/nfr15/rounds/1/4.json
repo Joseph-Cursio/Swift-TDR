@@ -1,0 +1,217 @@
+{
+ "arms": [
+  {
+   "arm": "R00",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R01",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R10",
+   "status": "ran",
+   "status_detail": ""
+  },
+  {
+   "arm": "R11",
+   "status": "ran",
+   "status_detail": ""
+  }
+ ],
+ "id": "dankogai/swift-sion#11",
+ "row_classes": {
+  "new": 1,
+  "silenced": 1,
+  "unchanged": 48
+ },
+ "rows": 50,
+ "tier": 2,
+ "timing": {
+  "arms": [
+   {
+    "arm": "R00",
+    "build": {
+     "seconds": 11.933,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.678,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 4.239,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 1.123,
+     "times": 1
+    },
+    "seconds": 23.462,
+    "selection_tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 2.2,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0.536,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 2.752,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R01",
+    "build": {
+     "seconds": 4.367,
+     "times": 1
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 4.338,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 4.977,
+     "times": 2
+    },
+    "reruns": {
+     "seconds": 2.655,
+     "times": 1
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 20.798,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 1.443,
+     "times": 2
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 3.018,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R10",
+    "build": {
+     "seconds": 4.04,
+     "times": 1
+    },
+    "export": {
+     "seconds": 0,
+     "times": 0
+    },
+    "rebuild": {
+     "seconds": 0,
+     "times": 0
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 0,
+     "times": 0
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0,
+     "times": 0
+    },
+    "seconds": 6.879,
+    "selection_tests": [],
+    "swap": {
+     "seconds": 0.743,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 2.097,
+      "times": 1
+     }
+    ]
+   },
+   {
+    "arm": "R11",
+    "build": {
+     "seconds": 12.23,
+     "times": 2
+    },
+    "export": {
+     "seconds": 0.606,
+     "times": 1
+    },
+    "rebuild": {
+     "seconds": 4.465,
+     "times": 1
+    },
+    "repair_rounds": 0,
+    "repeats": {
+     "seconds": 5.015,
+     "times": 2
+    },
+    "reruns": {
+     "seconds": 0,
+     "times": 0
+    },
+    "resolution": {
+     "seconds": 0.975,
+     "times": 1
+    },
+    "seconds": 29.054,
+    "selection_tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 2.618,
+      "times": 1
+     }
+    ],
+    "swap": {
+     "seconds": 0.511,
+     "times": 1
+    },
+    "tests": [
+     {
+      "channel": "swift-testing",
+      "seconds": 2.634,
+      "times": 1
+     }
+    ]
+   }
+  ],
+  "classification_seconds": 0.678,
+  "findings_seconds": 1.853,
+  "head_build_test_seconds": 15.839,
+  "multiplier": 5.31,
+  "total_seconds": 84.138
+ }
+}

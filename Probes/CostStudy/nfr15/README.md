@@ -12,9 +12,26 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 ```
 
 `sample-tuning-1.tsv` is the committed sample (select.py reproduces it byte for byte), and
-`Probes/CostStudy/results/nfr15.md` the table from the run of 2026-12-09. The raw results (timings,
-per-PR summaries, logs) stayed outside the repository. The write-up is in `docs/m0-measurements.md`,
+`Probes/CostStudy/results/nfr15.md` the table from the run of 2026-12-09 at 34cc4cd. That run's raw results
+(timings, per-PR summaries, logs) stayed outside the repository. The write-up is in `docs/m0-measurements.md`,
 section "NFR-15: tier 2 against a cold head build + test".
+
+## The rerun of 2026-12-15 (fdb89ac, two rounds)
+
+The current figures are the rerun's. `rounds/1/` and `rounds/2/` each hold one vm-run.sh results directory
+(`timings.tsv`, `meta.txt`, `<n>.json`) and the `sample.tsv` it ran. Round 1's sample is the committed one without
+apple/swift-homomorphic-encryption#291; round 2's is the same with the order column swapped:
+
+```bash
+grep -v '^apple/swift-homomorphic-encryption#291' Probes/CostStudy/nfr15/sample-tuning-1.tsv > <scratch>/round-1.tsv
+awk -F'\t' -v OFS='\t' '{ $6 = ($6 == "ref-first") ? "revid-first" : "ref-first" } 1' <scratch>/round-1.tsv > <scratch>/round-2.tsv
+Probes/CostStudy/nfr15/vm-run.sh <scratch>/round-1.tsv <clones> <scratch>/r1   # ~65 min; round 2 the same way
+# rounds/<n>/ is <scratch>/r<n> with round-<n>.tsv added as sample.tsv
+for n in 1 2; do
+  python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/rounds/$n/sample.tsv Probes/CostStudy/nfr15/rounds/$n > Probes/CostStudy/results/nfr15-round-$n.md
+done
+python3 -I Probes/CostStudy/nfr15/compare.py > Probes/CostStudy/results/nfr15-rounds.md
+```
 
 ## Files
 
@@ -57,8 +74,10 @@ section "NFR-15: tier 2 against a cold head build + test".
     count, and marked undecided otherwise), E94 against the reference, seconds, process overhead, the
     loads and the order split's test-touching counts.
 
-  The write-up says which of its figures come from elsewhere: the per-PR summaries' timing blocks,
+  The write-up says which of the first run's figures come from elsewhere: the per-PR summaries' timing blocks,
   select.py's stderr, the pilot, a hand recount and the VM's logs.
+- `compare.py` sets the two rounds side by side: each PR's two readings and their mean, the run-to-run spread, the
+  order effect on the same PR, a bootstrap over the PRs, and the change against the two earlier runs.
 
 ## What "cold" means here
 

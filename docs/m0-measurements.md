@@ -14,8 +14,9 @@ section gives the load it saw. The earlier run's "Cost" and "M0 [U] measurements
 sections stay as written; where a figure here supersedes one there, the section says so.
 
 The probe packages and scripts are under `Probes/` and are cited by commit SHA once committed. Raw
-logs, work directories and per-run JSON stayed outside the repository; the committed captures are
-scrubbed of personal paths.
+logs, work directories and per-run JSON stayed outside the repository, except the timings and per-PR summaries of
+the NFR-15 rerun (`Probes/CostStudy/nfr15/rounds/`) and of VA-8 (`Probes/CostStudy/sweep/results/`); the committed
+captures are scrubbed of personal paths.
 
 ## Setup
 
@@ -41,8 +42,8 @@ scrubbed of personal paths.
 | EX-10 fingerprint locale | Fixed (E102) | The header said "AppleLocale not set" while every test process saw en_US | #15 (4) |
 | SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02×). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs). Instrumented hybrids cost what plain ones cost | #16 |
 | SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; opt-in, as SW-23 says | #16 |
-| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories) | Tier 2 ÷ a cold head build + test: median 3.05× (on the line), p90 5.38× (4.91× with splint #32 rerun after E109's Keychain fix; n = 27, one an upper bound); 13 of 27 within 3×, 24 at or below 5× (25 after the rerun). PRs where a hybrid swapped a test tree: median 4.35× (n = 11); the rest 2.66× (n = 16). Not met as written, on the p90; no coverage, which NFR-15's budget includes (#16); the revision is the PRD's. Measured before E109, whose keychain setup added about 4.5 s per test process until #29 (0.8 s since): on 13 of these PRs timed again at 387be53, before #29, the median went from 3.13× to 3.84× and the p90 from 4.50× to 5.76× (VA-8) | NFR-15 |
-| VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.05× a cold head build + test, 2.46× E94's head build+test (n = 28), against the 5× line. Coverage modes not included (#16) | NFR-15 |
+| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories, two rounds at fdb89ac) | Tier 2 ÷ a cold head build + test, each PR's mean of two rounds: median 3.18×, p90 5.07× (n = 26); round 1 3.14× and 4.82×, round 2 3.29× and 5.33×. 11 of 26 at or below 3×, 23 at or below 5×. PRs where a hybrid swapped a test tree: median 3.99× (n = 11), none at or below 3×; the rest 2.86× (n = 15). Not met as written, on the p90, and the median is above 3× in both rounds; a 5× bound at the p90 is on the line. No coverage, which NFR-15's budget includes (#16); the revision is the PRD's. The first run (34cc4cd, before E109) read 3.05× and 5.38× (n = 27, one an upper bound) | NFR-15 |
+| VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.18× a cold head build + test (n = 26), 2.35× E94's head build+test (n = 27), against the 5× line. Coverage modes not included (#16) | NFR-15 |
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
 | SW-20 shrink under the watchdog | Measured (synthetic shapes; 10 real packages, VM) | The shrink is uncapped and silent; alone, it passes 120 s once body cost × candidates does (≤ 50 structs at 14 ms: 2 of 10 runs). Through revid the synthetic red cell read FAIL, UNATTRIBUTED or TIMEOUT. TIMEOUT also came at the default watchdog, in 1 of 3 runs at 04a656e, when the alone rerun's own shrink passed 120 s. On real property tests the observed failures never came close: 105 failures (61 shrank, all with cheap bodies) finished within 3.1 s, shrink included, and no property row read TIMEOUT in 10 `revid pr` runs (4 with a shrinking failure; its 8 TIMEOUT cells were a mutant's endless loop and a slow test at the SHA). No M0 package has a property test | #18 |
@@ -289,7 +290,7 @@ are assembled from the measurements above, since no revid build with coverage ex
 - **WL-2:** price is no reason to restrict WL-2 to pure-arm coverage, under in-place instrumentation.
 - **NFR-15:** not measured here. E94's head build+test is not a plain cold build + test: it adds
   resolution and revid's own test runs (on tuning-1, the NFR-15 section below finds E94's head build+test
-  a median 1.17× a plain cold build + test, above it in 22 of 26 PRs).
+  a median 1.19× and 1.26× a plain cold build + test in its rerun's two rounds, above it in 23 and 24 of 26 PRs).
   NFR-15 covers PRs touching ≤ 20 tests: counting new, modified, dropped and silenced rows, all nine
   are in scope (plain median 4.40×); counting support-affected rows too, six are (median 4.16×; 961,
   451 and 248 are out). 9 repositories, one run each, not the ≥ 10-repository study. The study is the
@@ -994,14 +995,18 @@ threshold reads the drawn-PR share.
 ## NFR-15: tier 2 against a cold head build + test (tuning-1)
 
 NFR-15's M0 study: the PR-level Tier 2 wall-clock against a cold head `build + test`, on ≥ 10 repositories,
-with a median and a p90. Probe and method: `Probes/CostStudy/nfr15/` (its README). Its `summarize.py` prints
-the Figures table, every per-PR time, ratio and row count, the loads and the order split's
-test-touching counts, in `Probes/CostStudy/results/nfr15.md` with the per-PR table. The other figures
+with a median and a p90. It was run twice:
+- **the first run**, 28 PRs once each at `34cc4cd` on 2026-12-09, before E109. The method and "Figures of the first
+  run" below are its record;
+- **the rerun**, 27 of those PRs in two rounds at `fdb89ac` on 2026-12-15, with E109's keychain and #29's fast
+  setup. Its figures are the current ones, and the Answers use them.
+
+Probe and method: `Probes/CostStudy/nfr15/` (its README). Its `summarize.py` prints the first run's Figures table, every per-PR time, ratio and row count, the loads and the order split's
+test-touching counts, in `Probes/CostStudy/results/nfr15.md` with the per-PR table. The first run's other figures
 come from:
 - the per-PR summaries' timing blocks (`<n>.json`, kept outside the repository): first test runs, EX-9
   reruns, EX-5 repeats, repair rounds, per-arm test times, E94's build count and resolution;
 - `select.py`'s stderr: the eligible and dropped counts;
-- the TextDiffing pilot: 2.74× and load 71;
 - splint's rerun under E109: `Probes/CostStudy/results/nfr15-e109.md` and `Probes/EnvProbe/Keychain/`;
 - a hand recount: the inclusive rule's 24 repositories and the 4 of them with a different PR;
 - five readings from the VM's logs or splint's rerun, marked where they appear: swift-homomorphic-encryption's
@@ -1053,7 +1058,53 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
   order statistics it is made of. The cold reference in seconds and E94's head build+test ÷ cold
   reference use the 26 exact ratios only.
 
-### Figures
+### Figures of the rerun (fdb89ac, two rounds)
+
+- **The method** is the first run's: the same VM, clones, sample order, load wait and statistics. What differs:
+  - **27 PRs, not 28.** swift-homomorphic-encryption #291 is left out: it took 2.7 of the first run's 4.2 hours
+    and gives only an upper bound.
+  - **Two rounds**, 2026-12-15 from 18:24 to 19:30 and from 19:32 to 20:37 UTC. In round 2 every PR's two
+    measurements run in the opposite order. A PR's figure is the mean of its two ratios.
+  - Wand #61 still has no ratio (its plain build fails), so n = 26, one PR from each of 26 repositories. The same
+    three references exit 1 on failing tests.
+- **The load** was 1.3–3.0 at the start of revid and of the reference build, except once: 3.8 at round 2's first
+  revid run, where the 180 s wait ran out.
+- **Where the figures come from.** The raw results are in `Probes/CostStudy/nfr15/rounds/`. `compare.py` prints the table's last
+  column, its first three rows and each PR's two readings (`Probes/CostStudy/results/nfr15-rounds.md`).
+  `summarize.py` prints the other per-round cells (`nfr15-round-1.md`, `nfr15-round-2.md`). Under "What crosses 3×"
+  the whole-run and reference seconds are from `timings.tsv`, the seconds per arm from the `<n>.json` timing blocks.
+
+| Figure | Round 1 | Round 2 | Both, each PR's mean |
+|---|---|---|---|
+| Tier 2 ÷ cold head build + test, median (n = 26) | 3.14× | 3.29× | **3.18×** |
+| p90 | 4.82× | 5.33× | **5.07×** |
+| At or below 3× / above 5× | 11 / 2 | 10 / 3 | 11 / 3 |
+| PRs where a hybrid swapped a test tree (n = 11): median, p90 | 4.00×, 5.29× | 4.29×, 6.74× | 3.99×, 6.02× |
+| PRs where none did (n = 15): median, p90 | 2.78×, 3.36× | 2.95×, 3.35× | 2.86×, 3.27× |
+| PRs touching ≥ 1 test / none, median (n = 12 / 14) | 3.85× / 2.81× | 4.12× / 2.96× | 3.90× / 2.87× |
+| Post hoc: ≤ 20 touched + support-affected rows (n = 19): median, p90 | 3.05×, 5.29× | 3.16×, 6.74× | 2.97×, 6.02× |
+| E94's multiplier from the same reports (n = 27), median | 2.39× | 2.37× | 2.35× |
+| Cold reference, seconds, median (n = 26) | 18.1 | 17.1 | |
+| Tier 2, seconds, median (n = 27, Wand included) | 75 | 67 | |
+
+- **Run-to-run spread.** A PR's ratio moved by a median 5.4 % between the rounds (p90 23 %, at most 27 %). 23 of
+  the 26 PRs stayed on the same side of 3×, and 25 on the same side of 5×.
+  - Most of that is the reference, the shorter of the two: its time moved by a median 7.7 %, revid's by 3.5 %.
+  - Round 2 read higher on 20 of 26 PRs. Over all 26 the median change is +3.4 %: the references were faster (a
+    median 6.5 %) by more than the revid runs were (2.5 %). The cause is not known.
+  - The largest change, swift-mustache #85 (5.29× to 6.74×), is partly its flaky tests: EX-5 repeated 8 test
+    processes in round 1 and 12 in round 2.
+- **No order effect shows.** Each PR against itself, revid first ÷ reference first: median 1.013, above 1 on 15
+  of 26 (sign test p = 0.56).
+- **The draw of repositories matters more than the noise.** Resampling the 26 PRs gives a 95 % interval of
+  2.88–3.73× for the median and 3.99–7.21× for the p90.
+- **Leaving #291 out changes little.** Counted below the median, where its upper bounds (1.69× below, tightened
+  in the SW-20 section) and the estimate below (about 2×) all put it, the median would be 3.17× and the p90 5.07× (n = 27).
+- **Against the earlier runs.** The same 26 PRs read 3.09× and 4.91× in the first run, with splint as rerun under
+  E109. Per test process, revid now takes a median 0.4 s more than at 34cc4cd (n = 25) and 3.9 s less than at
+  387be53, before #29 (n = 14). So #29 removed most of what E109 had added.
+
+### Figures of the first run (34cc4cd)
 
 | Figure | Value |
 |---|---|
@@ -1119,45 +1170,51 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 
 ### Answers
 
-- **NFR-15** (≤ 3× for PRs touching ≤ 20 tests): **not met as written on this sample**, on the p90.
-  - The p90 is 5.38× (4.91× with splint rerun after E109's fix, 4.65× without splint), and 14 of 27 PRs
-    are above 3×.
-  - The median, 3.05×, sits on the line. With one run per PR it cannot tell "met" from "missed".
-  - Under #16's second reading of the scope (support-affected rows count as touched; a post-hoc subset of
-    20 from 20 repositories; that rule would leave 24 repositories and pick a different PR in 4 of them)
-    the median is 2.87× and the p90 is still 4.65×.
+- **NFR-15** (≤ 3× for PRs touching ≤ 20 tests): **not met as written on this sample.**
+  - The p90 is 5.07× (4.82× and 5.33× in the two rounds), and 15 of 26 PRs are above 3×.
+  - The median is above 3× in both rounds (3.14× and 3.29×) and in their mean (3.18×). That settles these PRs, not
+    the population: 3× lies inside the interval that resampling the repositories gives (2.88–3.73×).
+  - Under #16's second reading of the scope (support-affected rows count as touched; a post-hoc subset of 19 of the
+    26; drawing by that rule would leave 24 repositories and pick a different PR in 4 of them) the median is on the
+    line: 3.05× and 3.16× in the two rounds, 2.97× on each PR's mean. The p90 is still missed (5.29×, 6.74×, 6.02×).
   - These are plain Tier 2 figures. NFR-15 leaves out only SW-23's held-coverage mode, so SW-22/SW-23's
     default coverage falls inside its budget, and no revid build collects it yet. On #16's nine PRs it
     raised the median from 4.40× to 4.66× in place, and to 6.52× with SW-22's separate instrumented build.
-    So every ratio here is a lower bound on NFR-15's figure.
+    So these ratios read low for NFR-15 as written.
 - **What crosses 3×.**
-  - Hybrids, for the most part: 10 of the 14 PRs above 3× swapped a test tree. Those 11 PRs have a
-    median of 4.35×, counting the selection runs, rebuilds and EX-5 repeats a swap brings.
-  - Fixed cost in small packages for the rest. The 16 PRs with no swap have a median of 2.66× and a p90
-    of 3.42×. Their 4 above 3× all have a cold reference under 16 s (swift-interaction 3.05×,
-    swift-generic-color 3.23×, TextDiffing 3.42×, SQLite.swift 4.03×). There revid's fixed costs
-    weigh most: a cold build in each pure arm (R00's and R11's together are 2.2× to 2.8× the plain
-    build), one `swift test` per framework the tests use (one in each of these four), classification and
-    findings. SQLite.swift adds the `--parallel` process model: its XCTest run took 9.2 s and 9.5 s per
-    pure arm, where the plain serial run took 1.1 s; at the plain run's test time it would read 2.78×.
-    Every no-swap PR with a reference of 17 s or more is at or below 2.77×.
-  - The p90 PR, Nef10/swift-dependency-updater #243 (5.38×), spends 78 s of its 221 s on EX-5 repeats:
-    4 in every arm, about 19 s per arm. Both its hybrids took two repair rounds. Its reference tests fail
-    and took 20.5 s. Under the inclusive scope reading it is out of scope (71 rows).
+  - Hybrids, for the most part: all 11 PRs where a hybrid swapped a test tree are above 3× in both rounds, with a
+    median of 3.99×. That counts the selection runs, rebuilds and EX-5 repeats a swap brings.
+  - Fixed cost in small packages for the rest. The 15 PRs with no swap have a median of 2.86× and a p90 of 3.27×.
+    Four have a mean above 3×: ChaosTesting #1 (3.00×, just over), swift-interaction #3 (3.19×),
+    swift-generic-color #7 (3.27×) and SQLite.swift #1354 (4.28×). SwiftABNF #6 and TextDiffing #2 are above it in
+    one round.
+    - Every one of those readings above 3× has a cold reference under 14 s. Every no-swap reading with a longer
+      reference is below 3×.
+    - There revid's fixed costs weigh most: a cold build in each pure arm (R00's and R11's together are 2.0× to
+      2.6× the plain build), a `swift test` per arm, classification and findings.
+    - SQLite.swift adds the `--parallel` process model: its XCTest run took about 10 s per pure arm, where the plain
+      serial run took about 1 s. At the plain run's test time it would read 2.9×.
+  - The three above 5×:
+    - swift-sion #11 (7.21×) runs both hybrids (about 27 s together, with 5 s of EX-5 repeats), rebuilds both pure
+      arms (8–9 s) and repeats R11 (5 s), against a 12 s reference;
+    - swift-mustache #85 (6.02×) spends 21 s and 30 s of its 75 s and 83 s on EX-5 repeats of flaky tests. Without
+      them it would read 3.8× and 4.3×;
+    - CombineExt #168 (5.07×, the p90 PR) runs both hybrids, about 22 s together.
 - **Revision.**
   - The decision is the PRD's (§16 M0: "NFR-15 confirmed or revised").
-  - For plain Tier 2, with splint's E109 rerun and the other PRs as measured before E109, the data supported a 5×
-    bound at the p90 (4.91×, n = 27; 4.65× without splint, n = 26). The last bullet has E109's own cost. A 3× bound holds at no p90. At the median it holds only for PRs with no swapped hybrid
-    (2.66×, n = 16). On all PRs the median, 3.05× (3.01× without splint), is on the line, and one run per
-    PR cannot settle it.
-  - Either figure needs restating once coverage ships.
-  - **With E109 the data no longer supported the 5× bound.** At 387be53 its keychain setup added about 4.5 s per test
-    process. #29 cut that to 0.8 s, and no ratio has been measured since. With the 14 PRs that VA-8 timed again at
-    387be53 in place of their readings here, and the other 13 left as they are, the median is 3.25×, the p90 5.76×, and 5 of 27 are above 5× (VA-8 section).
+  - **A 3× bound** holds at no p90. At the median it does not hold for all 26 PRs, but it does for those
+    with no swapped hybrid (2.86×, n = 15) and for those touching no test (2.87×, n = 14).
+  - **A 5× bound at the p90 is on the line:** round 1 is inside it, round 2 outside, the mean 5.07×. On these PRs the
+    p90 is within 5.5× in both rounds, but the resampling interval reaches 7.21×, so 26 repositories do not pin
+    it down.
+  - Any bound needs restating once coverage ships.
+  - What this replaces: at 387be53, with the slow keychain setup, the estimate was a median of 3.25× and a p90 of
+    5.76× (VA-8 section).
 - **VA-2** (Tier 2 opt-in if the median exceeds 5× a head build+test even with caching): **not triggered
-  for plain Tier 2.** The median is 3.05× against the cold reference and 2.46× against E94's own head
+  for plain Tier 2.** The median is 3.18× against the cold reference and 2.35× against E94's own head
   build+test. With coverage, #16's SW-22 question (a second cold build per side) still stands.
-- **E94's multiplier is no proxy for NFR-15 near the line.**
+- **E94's multiplier is no proxy for NFR-15 near the line.** The figures in this bullet are the first run's. The rerun
+  agrees: 2.39× and 2.34× on the 26 PRs, on the other side of 3× from the cold ratio for 7 and 9 of them.
   - E94's head build+test also starts from an empty build directory with the same fetched caches, so it
     is cold in this study's sense. But it is a median 1.17× the plain reference, above it in 22 of 26
     PRs.
@@ -1171,7 +1228,7 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
     XCTest run beats the serial reference).
   - For VA-2's 5× line the two agree.
 - **#16's 4.40×** (n = 9, hand-picked PRs from the real-repository run) and this sample's E94 median of
-  2.46× (n = 28, random PRs) are not like for like. They differ in:
+  2.46× in the first run (n = 28, random PRs) are not like for like. They differ in:
   - the population: hand-picked PRs of ten well-known packages against a random draw;
   - revid: `30354c6` and the v3 reports, before E101–E108, against `34cc4cd` here;
   - the machine and load: the shared host (#16's step samples: median 4.1 and 8.3 in its two rounds,
@@ -1182,17 +1239,16 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 
 ### Caveats
 
-- One run per PR, on a 6-CPU VM, so run-to-run spread is not measured. The only second reading, a pilot of
-  TextDiffing (2.74× against 3.42× here), ran an earlier guest.sh without the load wait, right after the
-  boot (load 71 at revid's start). It is not a repeat of this method.
-- The order split compares different PRs (7 of the 13 revid-first PRs with a ratio touch tests, 5 of
-  the 14 reference-first ones). It is no estimate of an order effect.
-- Of the 66 eligible PRs, 28 are measured (one per repository). These are not in the frame:
+- Two rounds, back to back on one 6-CPU VM and one revid binary. They show run-to-run spread on that machine, not
+  between machines or toolchains.
+- The first run has one reading per PR, and its order split compares different PRs. The rerun's order figure
+  replaces it.
+- Of the 66 eligible PRs, 28 are measured (one per repository; 27 in the rerun). These are not in the frame:
   - repositories whose every PR resolves under the cutoff, or touches more than 20 tests;
   - the 36 unbuildable PRs;
   - a PR whose head needs EX-4 repair (Wand), which has no plain reference.
 - The reference runs XCTest cases one at a time, while revid runs them `--parallel` (one process per
-  test). Which is faster depends on the package. On the 12 XCTest-only PRs, revid's XCTest run per pure
+  test). Which is faster depends on the package. In the first run, on the 12 XCTest-only PRs, revid's XCTest run per pure
   arm was shorter than the reference's whole test step on 2 (IOS-BLE-Library 23 s against 74 s,
   swift-dependency-updater 13 s against 21 s) and longer on 10 (SQLite.swift 9.2 s against 1.1 s,
   MountebankSwift 8.5 s against 2.1 s). So a developer who runs `--parallel` would get a shorter
@@ -1307,10 +1363,11 @@ splint #32, whose Keychain tests E109 fixed:
   PRs, with 3 above 5× where none were, against the reference times of the NFR-15 run
   (`Probes/CostStudy/sweep/results/nfr15-overlap.md`).
 
-So the NFR-15 section's figures read low for revid at 387be53. #29 takes most of the setup's time out again, and the
-ratios have not been measured since. VA-2's threshold (a median above 5×) is still not
-reached. The two runs differ in other commits too (E110, E111,
-D25), and each is one run, so the whole rise is not necessarily E109's.
+So the NFR-15 section's first-run figures read low for revid at 387be53. #29 took most of the setup's time out again:
+the NFR-15 rerun at fdb89ac took a median 3.9 s less per test process than here (n = 14). On the 13 PRs above it reads a
+median 3.17× and a p90 of 5.07×. VA-2's threshold (a median above 5×) is not reached in any of the runs. The runs at
+34cc4cd and 387be53 differ in other commits too (E110, E111, D25), and each is one run, so the whole rise is not
+necessarily E109's.
 
 ### Caveats
 
@@ -1506,7 +1563,7 @@ holds for the run as measured.
 | The default 120 s watchdog stops long passing tests that record no progress: swift-homomorphic-encryption #291's six longest Swift Testing tests take 218–8,081 s each in debug and read TIMEOUT in R00 and R11 | SW-20, EX-9 (found by the NFR-15 study) | PRD question (measured: SW-20's watchdog on a real package) |
 | Under `--build-system swiftbuild` SwiftPM writes the event-stream file and the console only when `swift test` exits, so during a Swift Testing run revid's watchdog (E16) sees only test helpers starting and exiting, one per target: the 120 s limit bounds each target's whole run. Each target's live stream is under the test process's `TMPDIR` | E16, SW-20, `SwiftArmRunner.swiftTest` (found by the watchdog follow-up) | Fixed (E110: the watchdog also watches those streams; on #291 UNATTRIBUTED 32/34 → 18/13) |
 | After the watchdog fires it kills the command's descendants and leaves `swift test` running, which starts the remaining test targets' helpers in turn; each is killed at the watchdog's next session scan (1 s), but tests it started before that read as running when the run was stopped, so E101 reruns them alone or, when they already ran alone, sets them aside as UNATTRIBUTED (a host probe reproduces it; likely #291's 13–18 left) | E16, E101, `SupervisedProcess`, `AttributionState` (found by the E110 rerun) | Fixed (E111: on #291 UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5) |
-| E109's keychain setup cost about 4.5 s per test process: five `security` commands, each under `SupervisedProcess` (about 0.9 s each in a `revid pr` run; timed alone 0.7 s each, nearly all of it polling and process listing; the same five take 0.07 s in one shell). Every pure arm, hybrid, EX-5 repeat and EX-9 rerun paid it, and NFR-15's figures predate it | E109, NFR-15, `TestKeychain` (found by the VA-8 study) | Fixed (#29: one supervised script runs the five, 0.8 s per test process) |
+| E109's keychain setup cost about 4.5 s per test process: five `security` commands, each under `SupervisedProcess` (about 0.9 s each in a `revid pr` run; timed alone 0.7 s each, nearly all of it polling and process listing; the same five take 0.07 s in one shell). Every pure arm, hybrid, EX-5 repeat and EX-9 rerun paid it. NFR-15's first run predates it, and its rerun is after the fix | E109, NFR-15, `TestKeychain` (found by the VA-8 study) | Fixed (#29: one supervised script runs the five, 0.8 s per test process) |
 | EX-5 repeats the cells that differ and those where a hybrid cell decides a non-neutral rule. E32 also repeats a support-affected row that is red in all four cells, which reads U4, neutral, when the kind of red is the same. On MountebankSwift #90's last commit, 13 such tests took 104 repeat processes and 910 s. Should those rows be repeated? | EX-5, E32, NFR-17, `MatrixBuilder.repeatRequests` (found by the VA-8 study) | PRD question |
 | A window's R00 is the previous window's R11 (CM-2). When both windows ask EX-5 to repeat cells of that arm, does the second reuse the first's repeats? | CM-2, EX-5 (found by the VA-8 study) | PRD question |
 | E107 said network failures read `other`, but SwiftPM's "Failed to clone repository" reads `dependency-resolution` | E107, E108 | Fixed (E107's wording) |
@@ -1518,9 +1575,8 @@ holds for the run as measured.
 - **VA-8's curated share**: blind labellers mark the commits (`Probes/CostStudy/sweep/results/record.tsv` has the
   empty column). The history profile and the sweep's cost are measured on tuning-1, the cost with no coverage and on
   only two PRs with more than 6 commits.
-- **NFR-15 after E109 and #29**: only the 14 PRs that VA-8 also ran have a second exact ratio, measured with #29's slow
-  keychain setup; none has been measured since the fix (swift-homomorphic-encryption #291 has upper bounds, in the
-  SW-20 section). VA-8's sweep has not been timed again either.
+- **VA-8 after #29**: the sweep has not been timed again since the keychain setup was fixed. (NFR-15 has: its rerun
+  at fdb89ac.) swift-homomorphic-encryption #291 has only upper bounds for NFR-15, the latest in the SW-20 section.
 - **VA-9** (b) and (c): (a), (d) and (e) are measured on tuning-1 (none), and (b) and (c) need the matrix's
   reruns.
 - **The corpus items:** the enriched corpus; the random-sample arm's judgement keys (VA-7's PR-type labels

@@ -1,0 +1,171 @@
+"""NFR-15's two rounds side by side: run-to-run spread, the order effect, and the figures over both.
+
+python3 -I Probes/CostStudy/nfr15/compare.py [ROUNDS] [EARLIER] [OVERLAP]
+
+ROUNDS holds 1/ and 2/ (default: rounds/ beside this script), each one vm-run.sh results directory plus its
+sample.tsv. The two samples name the same PRs with the order of the two measurements swapped. EARLIER is the table
+of the run at 34cc4cd (default results/nfr15-e109.md, splint #32 with E109), OVERLAP the table of the 14 PRs timed at
+387be53 with #29's slow keychain setup (default sweep/results/nfr15-overlap.md).
+
+A PR's figure over both rounds is the mean of its two ratios. A PR whose reference build fails has no ratio. Median as
+statistics.median, p90 by nearest rank, as docs/m0-measurements.md. The order effect pairs each PR with itself:
+revid-first over reference-first, with a two-sided sign test. The bootstrap resamples the PRs (one per repository)
+20,000 times with a fixed seed: it describes the draw of repositories, not the run-to-run noise.
+"""
+
+import collections
+import json
+import math
+import os
+import random
+import statistics
+import sys
+
+here = os.path.dirname(os.path.abspath(__file__))
+defaults = [os.path.join(here, "rounds"), os.path.join(here, "..", "results", "nfr15-e109.md"),
+            os.path.join(here, "..", "sweep", "results", "nfr15-overlap.md")]
+rounds_path, earlier_path, overlap_path = sys.argv[1:] + defaults[len(sys.argv) - 1:]
+BOUNDED = "apple/swift-homomorphic-encryption#291"
+TOUCHED = ("new", "modified-structural", "modified-assertive", "modified-input",
+           "expectation-rerecorded", "dropped", "silenced")  # as summarize.py
+
+
+def nearest_rank(values, q):
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(q * len(ordered)) - 1)]
+
+
+def read_round(path):
+    with open(os.path.join(path, "sample.tsv"), encoding="utf-8") as handle:
+        sample = [line.rstrip("\n").split("\t") for line in handle if line.strip()]
+    steps = collections.defaultdict(dict)
+    with open(os.path.join(path, "timings.tsv"), encoding="utf-8") as handle:
+        for line in handle:
+            pr, step, seconds, status, _before, _after = line.rstrip("\n").split("\t")
+            steps[pr][step] = (float(seconds), int(status))
+    rows = {}
+    for index, fields in enumerate(sample, start=1):
+        pr = fields[0]
+        with open(os.path.join(path, f"{index}.json"), encoding="utf-8") as handle:
+            summary = json.load(handle)
+        if summary["id"] != pr:
+            sys.exit(f"{path}/{index}.json is {summary['id']}, not {pr}")
+        build, test, revid = steps[pr]["ref-build"], steps[pr]["ref-test"], steps[pr]["revid"]
+        arms = summary["timing"]["arms"]
+        repeats = sum(arm["repeats"]["times"] for arm in arms)
+        processes = repeats + sum(arm["reruns"]["times"] for arm in arms) + sum(
+            run["times"] for arm in arms for kind in ("tests", "selection_tests") for run in arm[kind])
+        reference = build[0] + test[0]
+        usable = build[1] == 0 and revid[1] not in (2, 3, 124) and test[1] != 124
+        classes = summary["row_classes"]
+        touched = sum(classes.get(name, 0) for name in TOUCHED)
+        rows[pr] = {
+            "touched": touched, "inclusive": touched + classes.get("support-affected", 0),
+            "order": fields[5], "revid": revid[0], "reference": reference, "repeats": repeats, "processes": processes,
+            "ratio": revid[0] / reference if usable else None, "e94": summary["timing"]["multiplier"],
+            "swapped": any(arm["arm"] in ("R01", "R10") and arm["status"] == "ran"
+                           and "not swapped" not in arm.get("status_detail", "") for arm in summary["arms"])}
+    return rows
+
+
+def table_rows(path):
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if len(cells) > 5 and "#" in cells[0]:
+                yield cells
+
+
+def described(values):
+    return (f"median {statistics.median(values):.2f}×, p90 {nearest_rank(values, 0.9):.2f}×, "
+            f"{sum(v <= 3 for v in values)} of {len(values)} at or below 3×, {sum(v > 5 for v in values)} above 5×")
+
+
+first, second = read_round(os.path.join(rounds_path, "1")), read_round(os.path.join(rounds_path, "2"))
+if list(first) != list(second) or any(first[pr]["order"] == second[pr]["order"] for pr in first):
+    sys.exit("the rounds do not name the same PRs with the order swapped")
+rated = [pr for pr in first if first[pr]["ratio"] is not None and second[pr]["ratio"] is not None]
+mean = {pr: (first[pr]["ratio"] + second[pr]["ratio"]) / 2 for pr in rated}
+swapped = [pr for pr in rated if first[pr]["swapped"]]
+if any(first[pr]["swapped"] != second[pr]["swapped"] for pr in rated):
+    sys.exit("a PR swapped a hybrid in one round only")
+
+print("# NFR-15: the two rounds of 2026-12-15 compared\n")
+print("Generated by `python3 -I Probes/CostStudy/nfr15/compare.py`.\n")
+print("| PR | Round 1 order | Hybrid swapped | revid (s), 1 / 2 | Reference (s), 1 / 2 | Ratio 1 | Ratio 2 | Change | "
+      "Mean | Test processes, 1 / 2 | EX-5 repeats, 1 / 2 |")
+print("|---|---|---|---|---|---|---|---|---|---|---|")
+for pr in first:
+    a, b = first[pr], second[pr]
+    ratios = (f"{a['ratio']:.2f}× | {b['ratio']:.2f}× | {100 * (b['ratio'] / a['ratio'] - 1):+.0f} % | {mean[pr]:.2f}×"
+              if pr in mean else "— | — | — | —")
+    print(f"| {pr} | {a['order']} | {'yes' if a['swapped'] else 'no'} | {a['revid']:.1f} / {b['revid']:.1f} | "
+          f"{a['reference']:.1f} / {b['reference']:.1f} | {ratios} | {a['processes']} / {b['processes']} | "
+          f"{a['repeats']} / {b['repeats']} |")
+
+print("\n## Figures\n")
+one, two, both = ([first[pr]["ratio"] for pr in rated], [second[pr]["ratio"] for pr in rated], list(mean.values()))
+for label, values in (("Round 1", one), ("Round 2", two), ("Both, each PR's mean", both)):
+    print(f"- {label}: {described(values)}.")
+print(f"- Both, a hybrid swapped: {described([mean[pr] for pr in swapped])}.")
+print(f"- Both, none swapped: {described([mean[pr] for pr in rated if pr not in swapped])}.")
+for label, test in (("touching ≥ 1 test", lambda row: row["touched"] > 0),
+                    ("touching no test", lambda row: row["touched"] == 0),
+                    ("≤ 20 touched + support-affected rows (post hoc)", lambda row: row["inclusive"] <= 20)):
+    print(f"- Both, {label}: {described([mean[pr] for pr in rated if test(first[pr])])}.")
+print(f"- On the same side of 3× in both rounds: {sum((a <= 3) == (b <= 3) for a, b in zip(one, two))} of {len(rated)}; "
+      f"of 5×: {sum((a <= 5) == (b <= 5) for a, b in zip(one, two))}.")
+print(f"- With {BOUNDED} (not run here; its upper bounds are all below 2×) counted below the median: "
+      f"median {statistics.median(both + [0]):.2f}×, p90 {nearest_rank(both + [0], 0.9):.2f}× (n = {len(both) + 1}).")
+e94 = [(first[pr]["e94"] + second[pr]["e94"]) / 2 for pr in first]
+print(f"- E94's multiplier, each PR's mean: {described(e94)}.")
+
+print("\n## Run-to-run spread\n")
+for label, key in (("The ratio", "ratio"), ("revid's seconds", "revid"), ("The reference's seconds", "reference")):
+    change = [second[pr][key] / first[pr][key] for pr in rated]
+    sizes = [abs(c - 1) for c in change]
+    print(f"- {label}, round 2 against round 1: median change {100 * (statistics.median(change) - 1):+.1f} %, up on "
+          f"{sum(c > 1 for c in change)} of {len(change)}; size of the change: median {100 * statistics.median(sizes):.1f} %, "
+          f"p90 {100 * nearest_rank(sizes, 0.9):.0f} %, largest {100 * max(sizes):.0f} %.")
+differing = [pr for pr in first if first[pr]["processes"] != second[pr]["processes"]]
+print(f"- PRs whose count of test processes differs between the rounds: {', '.join(differing) or 'none'}.")
+
+print("\n## Order effect (the same PR, revid first ÷ reference first)\n")
+for label, key in (("The ratio", "ratio"), ("revid's seconds", "revid"), ("The reference's seconds", "reference")):
+    effect = []
+    for pr in rated:
+        a, b = first[pr], second[pr]
+        effect.append(a[key] / b[key] if a["order"] == "revid-first" else b[key] / a[key])
+    up, n = sum(e > 1 for e in effect), len(effect)
+    tail = sum(math.comb(n, k) for k in range(min(up, n - up) + 1)) / 2 ** n
+    print(f"- {label}: median {statistics.median(effect):.3f}, above 1 on {up} of {n} (sign test p = {min(1, 2 * tail):.2f}).")
+
+print("\n## The draw of repositories (bootstrap over the PRs' means)\n")
+rng = random.Random(15)
+medians, tails = [], []
+for _ in range(20000):
+    drawn = rng.choices(both, k=len(both))
+    medians.append(statistics.median(drawn))
+    tails.append(nearest_rank(drawn, 0.9))
+for label, values, line in (("Median", medians, 3), ("p90", tails, 5)):
+    print(f"- {label}: 95 % interval {nearest_rank(values, 0.025):.2f}–{nearest_rank(values, 0.975):.2f}×; at or below "
+          f"{line}× in {100 * sum(v <= line for v in values) / len(values):.0f} % of the resamples.")
+
+print("\n## Against the earlier runs\n")
+earlier = {cells[0]: cells for cells in table_rows(earlier_path)}
+before = [float(earlier[pr][8].rstrip("×")) for pr in rated]
+print(f"- The run at 34cc4cd, splint with E109, on these PRs: {described(before)}.")
+now = {pr: (first[pr]["revid"] + second[pr]["revid"]) / 2 for pr in first}
+count = {pr: (first[pr]["processes"] + second[pr]["processes"]) / 2 for pr in first}
+plain = [pr for pr in rated if pr != "searlsco/splint#32"]
+added = [(now[pr] - float(earlier[pr][5])) / count[pr] for pr in plain]
+print(f"- revid's seconds per test process against 34cc4cd, without splint (it was already rerun with E109): median "
+      f"{statistics.median(added):+.1f} s (n = {len(added)}).")
+slow = {cells[0]: cells for cells in table_rows(overlap_path)}
+shared = [pr for pr in rated if pr in slow]
+saved = [(now[pr] - float(slow[pr][2])) / count[pr] for pr in shared]
+print(f"- revid's seconds per test process against 387be53, before #29: median {statistics.median(saved):+.1f} s "
+      f"(n = {len(saved)}).")
+for label, group in (("Those PRs", shared), ("Those without splint", [pr for pr in shared if pr in plain])):
+    print(f"- {label} at 387be53: {described([float(slow[pr][6].rstrip('×')) for pr in group])}; here: "
+          f"{described([mean[pr] for pr in group])}.")
