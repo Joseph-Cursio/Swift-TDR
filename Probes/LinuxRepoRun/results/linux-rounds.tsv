@@ -1,0 +1,24 @@
+pr	rows	same cells	ran only in A	ran only in B	other	A changed/discriminating/held	B changed/discriminating/held	A multiplier	B multiplier	A seconds	B seconds
+swift-algorithms-224	224	224	0	0	0	0/0/212	0/0/212	2.84	2.61	73	35
+swift-algorithms-246	212	212	0	0	0	0/0/212	0/0/212	2.38	2.17	41	28
+swift-argument-parser-961	571	571	0	0	0	2/2/557	2/2/557	6.63	6.4	293	198
+swift-argument-parser-933	563	563	0	0	0	0/0/557	0/0/557	1.89	2.21	117	73
+swift-numerics-352	89	89	0	0	0	2/2/68	2/2/68	4.69	4.12	139	95
+swift-numerics-358	89	89	0	0	0	0/0/70	0/0/70	2.24	2.28	67	44
+swift-system-412	131	131	0	0	0	1/1/102	1/1/102	4.06	4.53	110	71
+swift-system-367	93	93	0	0	0	0/0/71	0/0/71	3.13	2.18	57	28
+swift-async-algorithms-451	452	452	0	0	0	2/2/340	2/2/339	5.66	3.91	146	124
+swift-async-algorithms-399	348	348	0	0	0	-/0/0	-/0/0	1.87	1.97	51	40
+swift-log-522	174	174	0	0	0	2/2/172	2/2/172	2.81	3.46	75	38
+swift-log-496	164	164	0	0	0	0/0/164	0/0/164	2.24	2.27	31	24
+swift-http-types-155	50	50	0	0	0	1/1/44	1/1/44	2.88	3.29	38	28
+swift-http-types-150	44	44	0	0	0	0/0/44	0/0/44	2.24	2.28	25	19
+swift-service-lifecycle-250	73	73	0	0	0	1/0/72	1/0/72	26.33	27.52	552	541
+swift-service-lifecycle-265	75	75	0	0	0	0/0/75	0/0/75	2.13	2.14	50	42
+swift-custom-dump-170	111	111	0	0	0	1/0/94	1/0/94	4.47	4.56	50	46
+swift-custom-dump-166	110	110	0	0	0	-/0/0	-/0/0	-	-	17	15
+swift-case-paths-248	128	128	0	0	0	1/1/103	1/1/103	3.64	3.37	243	191
+swift-case-paths-216	122	122	0	0	0	-/0/0	-/0/0	2.03	2.08	140	122
+total	3823	3823	0	0	0						
+
+swift-async-algorithms-451	TestFlatMapLatest/test_outer_throwing	PASS|PASS|PASS|PASS U1	PASS|PASS|PASS|PASS gate

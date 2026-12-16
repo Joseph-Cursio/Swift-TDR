@@ -113,7 +113,7 @@ Package-level data that does not make a PR unbuildable but does affect rows:
 - swift-argument-parser: 22 tests (GenerateManualTests, GenerateDoccReferenceTests) fail at every
   revision because `swift build --build-tests` with the swiftbuild system does not build the
   plugin-only executables they run (SwiftPM issue 10442; the repository's CI pre-builds them).
-  Reproduced without revid. Cause category: other (SwiftPM build graph). revid reads them U4.
+  Reproduced without revid. Cause category: other (SwiftPM build graph). revid reads them U4. (On 6.4.4 they pass.)
 - swift-case-paths 216: 16 expected-failure tests crash with SIGBUS in both pure arms, inside
   xctest-dynamic-overlay 1.x's `TypeInfo.fullyQualifiedNameComponents` under `_currentTestID()`
   (from the crash reports). An environment issue of the old dependency, not of the PR.
@@ -121,8 +121,8 @@ Package-level data that does not make a PR unbuildable but does affect rows:
 **Test-change share (VA-7's static screen).** 9 of 20 drawn PRs (45%) have a new or modified test
 row; 9 of 18 buildable PRs. Exclusions: 2 (compiler or language change), neither with a new or
 modified test. swift-numerics 352 changes tests only inside helper methods, which D9 reads as
-support, so it is not counted (since E106 its helpers fold into their tests, so it would count; not
-rerun). The selection favoured test-changing PRs, so 45% says nothing about
+support, so it is not counted (since E106 its helpers fold into their tests, so it counts
+in the rerun at f9af224). The selection favoured test-changing PRs, so 45% says nothing about
 VA-7's "> 50% of PRs have no test change" threshold.
 
 **What the new and modified tests did (after the fixes).** In the 7 PRs where revid ran the hybrids
@@ -139,6 +139,7 @@ on new or modified tests (v2, or v1 where all four arms ran), 33 tests:
 12 of 33 (36%) discriminate; 13 of 33 (39%) with E90, as the v3 rerun of 451 reads. The 7 new tests of http-types
 155 and service-lifecycle 250 were not measured by revid (v1 gated their hybrids and they were not
 rerun); a manual R01 showed 1 of the 6 in 155 failing on old code and the 1 in 250 hanging there.
+(Rerun at f9af224: 1 N1 and 5 N3 in 155, and a TIMEOUT that reads N1i in 250; see `docs/m0-measurements.md`, "Twenty pull requests of real packages".)
 VA-7 reads this share over bug-fix and behaviour-change PRs only, with PR types labelled blind; no
 such labelling was done here.
 
@@ -445,7 +446,8 @@ Found in the v2 reruns, not fixed:
    bodies, so the three rows read Modified-assertive with the `folded-helper` flag
    (`RealRepositoryRegressionTests`' trimmed 352 shape), a failure inside a folded helper reads at the
    assertion (`FoldedHelperSiteTests`), and 352's cells give M3 (`FoldedHelperFindingsTests`, on
-   synthetic cells). Not yet rerun on 352 itself. The figures above are the run's, before E106.
+   synthetic cells). Rerun on 352 at f9af224 (`docs/m0-measurements.md`,
+   "Twenty pull requests of real packages"): `testDouble` and `testFloat` read M3, and `testFloat80` NOT-RUN on arm64. The figures above are the run's, before E106.
 
 Found in the v3 reruns (item 2 is fixed by E95, item 3 by E92):
 

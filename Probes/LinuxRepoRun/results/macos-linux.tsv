@@ -1,0 +1,52 @@
+pr	rows	same cells	ran only in A	ran only in B	other	A changed/discriminating/held	B changed/discriminating/held	A multiplier	B multiplier	A seconds	B seconds
+swift-algorithms-224	224	224	0	0	0	0/0/212	0/0/212	3.26	2.61	102	35
+swift-algorithms-246	212	212	0	0	0	0/0/212	0/0/212	2.16	2.17	68	28
+swift-argument-parser-961	571	565	6	0	0	2/2/563	2/2/557	5.41	6.4	278	198
+swift-argument-parser-933	563	557	6	0	0	0/0/563	0/0/557	2.14	2.21	104	73
+swift-numerics-352	89	89	0	0	0	2/2/68	2/2/68	5.31	4.12	183	95
+swift-numerics-358	89	89	0	0	0	0/0/70	0/0/70	2.15	2.28	72	44
+swift-system-412	131	79	21	31	0	1/1/94	1/1/102	5.22	4.53	173	71
+swift-system-367	93	66	16	11	0	0/0/78	0/0/71	2.22	2.18	59	28
+swift-async-algorithms-451	452	434	18	0	0	2/2/358	2/2/339	5.31	3.91	240	124
+swift-async-algorithms-399	348	330	18	0	0	-/0/0	-/0/0	1.62	1.97	64	40
+swift-log-522	174	174	0	0	0	2/2/172	2/2/172	4.2	3.46	84	38
+swift-log-496	164	164	0	0	0	0/0/164	0/0/164	2.26	2.27	45	24
+swift-http-types-155	50	50	0	0	0	1/1/44	1/1/44	3.65	3.29	69	28
+swift-http-types-150	44	44	0	0	0	0/0/44	0/0/44	2.28	2.28	43	19
+swift-service-lifecycle-250	73	73	0	0	0	1/0/72	1/0/72	16.3	27.52	599	541
+swift-service-lifecycle-265	75	75	0	0	0	0/0/75	0/0/75	2.13	2.14	82	42
+swift-custom-dump-170	111	98	8	0	5	6/5/102	1/0/94	9.59	4.56	256	46
+swift-custom-dump-166	110	102	8	0	0	-/0/0	-/0/0	-	-	33	15
+swift-case-paths-248	128	105	23	0	0	1/1/126	1/1/103	3.76	3.37	252	191
+swift-case-paths-216	122	96	23	0	3	-/0/0	-/0/0	2.07	2.08	193	122
+total	3823	3626	147	42	8						
+
+swift-system-412	IORingTests/testOpenReadAndWriteFixedFile	NOT-RUN|·|·|NOT-RUN gate	FAIL@A|·|·|FAIL@A U4
+swift-system-412	IORingTests/testPathBufferLifetimeAcrossLinkedRequests	NOT-RUN|·|·|NOT-RUN gate	FAIL@A|·|·|FAIL@A U4
+swift-system-367	IORingTests/testOpenReadAndWriteFixedFile	NOT-RUN|·|·|NOT-RUN gate	FAIL@A|·|·|FAIL@A U4
+swift-system-367	IORingTests/testPathBufferLifetimeAcrossLinkedRequests	NOT-RUN|·|·|NOT-RUN gate	FAIL@A|·|·|FAIL@A U4
+swift-async-algorithms-451	TestFlatMapLatest/test_outer_throwing	PASS|PASS|PASS|PASS U1	PASS|PASS|PASS|PASS gate
+swift-custom-dump-170	DiffTests/testDiffableObject	PASS|FAIL@A|FAIL@A|PASS M3	PASS|PASS|PASS|PASS M2
+swift-custom-dump-170	DiffTests/testDiffableObjectNestedIdentity	PASS|FAIL@A|FAIL@A|PASS M3	PASS|PASS|PASS|PASS M2
+swift-custom-dump-170	DiffTests/testDiffableObjectSingleValueContainer	PASS|FAIL@A|FAIL@A|PASS M3	PASS|PASS|PASS|PASS M2
+swift-custom-dump-170	DumpTests/testDiffableObject	PASS|FAIL@A|FAIL@A|PASS M3	PASS|PASS|PASS|PASS M2
+swift-custom-dump-170	DumpTests/testDiffableObject_Primitive	PASS|FAIL@A|FAIL@A|PASS M3	PASS|PASS|PASS|PASS M2
+swift-case-paths-216	CasePathableTests/testModifyWrongCase	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	CasePathsTests/testCasePathableModify_Failure	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	DeprecatedTests/testAppending	DNC(collateral)|·|·|DNC(collateral) B1	DNC(unit)|·|·|DNC(unit) B1
+swift-case-paths-216	DeprecatedTests/testIdentity	DNC(collateral)|·|·|DNC(collateral) B1	DNC(unit)|·|·|DNC(unit) B1
+swift-case-paths-216	DeprecatedTests/testOptionalInsideResult	DNC(collateral)|·|·|DNC(collateral) B1	DNC(unit)|·|·|DNC(unit) B1
+swift-case-paths-216	DeprecatedXCTModifyTests/testXCTModifyFailUnchangedEquatable	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	DeprecatedXCTModifyTests/testXCTModifyFailure	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	DeprecatedXCTModifyTests/testXCTModifyFailure_Nil_OptionalPromotion	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	DeprecatedXCTModifyTests/testXCTModifyFailure_OptionalPromotion	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	DeprecatedXCTModifyTests/testXCTModifyFailure_WithMessage	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	DeprecatedXCTModifyTests/testXCTModify_BodyThrowsError	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTModifyTests/testXCTModifyFailUnchangedEquatable	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTModifyTests/testXCTModifyFailure	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTModifyTests/testXCTModifyFailure_Nil_OptionalPromotion	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTModifyTests/testXCTModifyFailure_OptionalPromotion	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTModifyTests/testXCTModifyFailure_WithMessage	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTModifyTests/testXCTModify_BodyThrowsError	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTUnwrapTests/testXCTUnwrapFailure	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
+swift-case-paths-216	XCTUnwrapTests/testXCTUnwrapFailure_WithMessage	CRASH|·|·|CRASH B1	NOT-RUN|·|·|NOT-RUN B1
