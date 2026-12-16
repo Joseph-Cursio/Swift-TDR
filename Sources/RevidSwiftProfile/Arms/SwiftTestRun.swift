@@ -8,10 +8,35 @@ struct SwiftTestRun {
     /// The console, scrubbed of the package root.
     var console: String
     var warnings: [String]
+    /// XCTest failures the console says nothing about, by runner ID.
+    var unexplained: Set<String> = []
 
-    /// NO-2: the last lines of the console, bounded, for a CRASH or TIMEOUT cell.
+    /// E111: the results that stand, and the tests whose process the watchdog may have stopped, to be rerun
+    /// alone. First those that ended without a result, so that the test that hung is within the rerun limit;
+    /// then those that failed with nothing on the console: killed before they printed anything, or their
+    /// output could not be told from a namesake's (E112).
+    func settled(_ tests: [TestRunResult]) -> (results: [TestRunResult], stopped: [PendingTest]) {
+        guard outcome.timedOut else { return (tests, []) }
+        var results: [TestRunResult] = []
+        var ended: [PendingTest] = []
+        var silent: [PendingTest] = []
+        for test in tests {
+            if test.cell?.outcome == .crash,
+               test.cell?.issues.first?.message == XCTestResultReader.endedWithoutResult {
+                ended.append(PendingTest(test))
+            } else if unexplained.contains(test.runnerID) {
+                silent.append(PendingTest(test))
+            } else {
+                results.append(test)
+            }
+        }
+        return (results, ended + silent)
+    }
+
+    /// NO-2: the last lines of the console, bounded, for a CRASH or TIMEOUT cell; a crash's backtrace
+    /// is cut to the crashed thread first (E112).
     var logTail: String {
-        CellResult.boundedLog(console)
+        CellResult.boundedLog(SwiftBacktraceTrimmer.trim(console))
     }
 
     /// The reading's result for `test` (``match(_:in:)``).

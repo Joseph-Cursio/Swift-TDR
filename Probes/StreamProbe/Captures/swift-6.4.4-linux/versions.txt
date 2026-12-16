@@ -1,0 +1,4 @@
+--event-stream-version 6.5: Event stream version 6.5 is experimental. Use --experimental-event-stream-version to enable it.
+--event-stream-version 99: Event stream version 99.0 is experimental. Use --experimental-event-stream-version to enable it.
+--experimental-event-stream-version 6.5: Invalid value "6.5" for argument --event-stream-version
+--experimental-event-stream-version 99: accepted

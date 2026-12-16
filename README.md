@@ -133,8 +133,8 @@ The readers that consume each run: A Swift Testing run
 its console) by `XCTestResultReader`. Each gives every test a §6.5 outcome with its evidence
 (location, message, failure site) or, when its process died first, leaves it for an isolated
 rerun. The mapping and the M0 findings behind it are in
-[docs/execution-decisions.md](docs/execution-decisions.md) (E1–E12); `Probes/StreamProbe/run.sh`
-recaptures the evidence on a new toolchain.
+[docs/execution-decisions.md](docs/execution-decisions.md) (E1–E12; Linux's XCTest console, E112). `run.sh` and `run-linux.sh` in `Probes/StreamProbe` and
+`Probes/XCTestConsoleProbe` recapture the evidence on a new toolchain.
 
 ## Try it
 

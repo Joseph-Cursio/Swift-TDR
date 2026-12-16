@@ -1,0 +1,143 @@
+[1/3] Testing CrashProbeTests.XCTestExitProbes/testExits
+[2/3] Testing CrashProbeTests.XCTestCrashProbes/testBystander
+[3/3] Testing CrashProbeTests.XCTestCrashProbes/testTraps
+error: Process '/private/tmp/revid-stream-probe/.build/out/Products/Debug-linux-aarch64/CrashProbeTests-test-runner CrashProbeTests.XCTestCrashProbes/testTraps' exited with unexpected signal code 5
+Test Suite 'Selected tests' started at 2026-12-15 22:07:01.869
+Test Suite 'XCTestExitProbes' started at 2026-12-15 22:07:01.870
+Test Case 'XCTestExitProbes.testExits' started at 2026-12-15 22:07:01.870
+before blank
+
+after blank
+
+Test Suite 'Selected tests' started at 2026-12-15 22:07:01.869
+Test Suite 'XCTestCrashProbes' started at 2026-12-15 22:07:01.870
+Test Case 'XCTestCrashProbes.testTraps' started at 2026-12-15 22:07:01.870
+ProbeLib/ProbeLib.swift:11: Fatal error: probe trap
+swift-runtime: failed to suspend thread 901 retrying...
+
+*** Signal 5: Backtracing from 0xffff8f20d824... done ***
+
+*** Program crashed: System trap at 0x0000ffff8f20d824 ***
+
+Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
+
+Thread 0 "CrashProbeTests" crashed:
+
+ 0               0x0000ffff8f20d824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+ 1 [ra]          0x0000ffff8f66789c static ProbeLib.trap() + 131 in CrashProbeTests.so at /private/tmp/revid-stream-probe/Sources/ProbeLib/ProbeLib.swift:11:42
+ 2 [ra]          0x0000ffff8f6670f0 XCTestCrashProbes.testTraps() + 23 in CrashProbeTests.so at /private/tmp/revid-stream-probe/Tests/CrashProbeTests/XCTestCrashProbes.swift:7:18
+ 3 [ra] [system] 0x0000aaaad3f8219c implicit closure #4 in implicit closure #3 in __allDiscoveredTests() + 35 in CrashProbeTests-test-runner at /private/tmp/revid-stream-probe/.build/out/Intermediates.noindex/StreamProbe.build/Debug-linux-aarch64/CrashProbeTests-test-runner.build/DerivedSources/test_entry_point.swift
+ 4 [ra] [thunk]  0x0000aaaad3f820ec thunk for @escaping @callee_guaranteed () -> () + 19 in CrashProbeTests-test-runner at //<compiler-generated>
+ 5 [ra] [thunk]  0x0000ffff8da71ce8 partial apply for thunk for @escaping @callee_guaranteed () -> (@out ()) + 19 in libXCTest.so
+ 6 [ra]          0x0000ffff8da714ac closure #1 in test<A>(_:) + 71 in libXCTest.so
+ 7 [ra] [thunk]  0x0000ffff8da71ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
+ 8 [ra] [thunk]  0x0000ffff8da71cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
+ 9 [ra] [thunk]  0x0000ffff8da70240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+10 [ra]          0x0000ffff8da7256c XCTestCase.invokeTest() + 411 in libXCTest.so
+11 [ra]          0x0000ffff8da7222c XCTestCase.perform(_:) + 115 in libXCTest.so
+12 [ra]          0x0000ffff8da74d38 XCTest.run() + 163 in libXCTest.so
+13 [ra]          0x0000ffff8da732cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+14 [ra]          0x0000ffff8da74d38 XCTest.run() + 163 in libXCTest.so
+15 [ra]          0x0000ffff8da732cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+16 [ra]          0x0000ffff8da74d38 XCTest.run() + 163 in libXCTest.so
+17 [ra]          0x0000ffff8da7039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+18 [ra]          0x0000ffff8da70448 XCTMain(_:) + 39 in libXCTest.so
+19 [ra]          0x0000aaaad3f82df0 static __SwiftPMGeneratedTestRunner.main() + 235 in CrashProbeTests-test-runner at /private/tmp/revid-stream-probe/.build/out/Intermediates.noindex/StreamProbe.build/Debug-linux-aarch64/CrashProbeTests-test-runner.build/DerivedSources/test_entry_point.swift:574:5
+20 [ra] [system] 0x0000aaaad3f82e10 static __SwiftPMGeneratedTestRunner.$main() + 11 in CrashProbeTests-test-runner at //<compiler-generated>
+21 [ra] [system] 0x0000aaaad3f82e28 main + 11 in CrashProbeTests-test-runner at /private/tmp/revid-stream-probe/.build/out/Intermediates.noindex/StreamProbe.build/Debug-linux-aarch64/CrashProbeTests-test-runner.build/DerivedSources/test_entry_point.swift
+22 [ra]          0x0000ffff8d7f84c4 <unknown> in libc.so.6
+23 [ra]          0x0000ffff8d7f8598 <unknown> in libc.so.6
+
+Thread 1 "DispatchWorker":
+
+0      0x0000ffff8d851d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff8d85de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff8ebcd070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff8ebc5db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff8ebc559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff8d8557bc <unknown> in libc.so.6
+
+Thread 2 "DispatchWorker":
+
+0      0x0000ffff8d855e14 <unknown> in libc.so.6
+1 [ra] 0x0000ffff8ebc224c _dispatch_root_queue_poke_slow + 315 in libdispatch.so
+2 [ra] 0x0000ffff8ebbf470 _dispatch_queue_invoke_finish + 83 in libdispatch.so
+3 [ra] 0x0000ffff8ebc7d30 _dispatch_source_invoke + 2307 in libdispatch.so
+4 [ra] 0x0000ffff8ebbf134 _dispatch_lane_serial_drain + 271 in libdispatch.so
+5 [ra] 0x0000ffff8ebc20ac _dispatch_mgr_invoke + 163 in libdispatch.so
+6 [ra] 0x0000ffff8ebc1ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+7 [ra] 0x0000ffff8ebc5448 _dispatch_worker_thread + 643 in libdispatch.so
+8 [ra] 0x0000ffff8d8557bc <unknown> in libc.so.6
+
+Thread 3 "DispatchWorker":
+
+0      0x0000ffff8d851d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff8d85de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff8ebcd070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff8ebc5db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff8ebc559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff8d8557bc <unknown> in libc.so.6
+
+Thread 4 "DispatchWorker":
+
+0      0x0000ffff8d862f14 <unknown> in libc.so.6
+1 [ra] 0x0000ffff8d86341c <unknown> in libc.so.6
+2 [ra] 0x0000ffff8d865ba0 <unknown> in libc.so.6
+3 [ra] 0x0000ffff8d866e70 <unknown> in libc.so.6
+4 [ra] 0x0000ffff8ebc86c0 _dispatch_source_handler_dispose + 31 in libdispatch.so
+5 [ra] 0x0000ffff8ebc7938 _dispatch_source_invoke + 1291 in libdispatch.so
+6 [ra] 0x0000ffff8ebc5448 _dispatch_worker_thread + 643 in libdispatch.so
+7 [ra] 0x0000ffff8d8557bc <unknown> in libc.so.6
+
+
+Registers:
+
+ x0 0x8a00000000007060  9943947977234083936
+ x1 0x0000000000000006  6
+ x2 0x0000aaa071d6246e  187606081348718
+ x3 0x0000aaaadb793010  06 00 05 00 01 00 04 00 03 00 00 00 02 00 03 00  ················
+ x4 0x0000000000000000  0
+ x5 0x0000aaaadb7ae780  6e 24 d6 71 a0 aa 00 00 db 61 a9 84 9f 2b 14 f7  n$Öq ª··Ûa©··+·÷
+ x6 0xf7142b9f84a961db  17803903191027900891
+ x7 0x6f7270203a726f72  8030604369276858226
+ x8 0x0000000000000000  0
+ x9 0x0000000000000000  0
+x10 0x0000000000000020  32
+x11 0x0000000000000000  0
+x12 0x0000ffff8f6bcff0  00 00 f4 8e ff ff 00 00 c0 cf 6b 8f ff ff 00 00  ··ô·ÿÿ··ÀÏk·ÿÿ··
+x13 0x000000000000002d  45
+x14 0x0000000000000001  1
+x15 0x0000000000000000  0
+x16 0x0000ffff8f4d0038  20 6d 86 8d ff ff 00 00 e8 ae 09 8f ff ff 00 00   m··ÿÿ··è®··ÿÿ··
+x17 0x0000ffff8d866d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x18 0x000000000000001a  26
+x19 0x0000aaaadb7a7dc0  a0 03 68 8f ff ff 00 00 03 00 00 00 08 00 00 00   ·h·ÿÿ··········
+x20 0x0000aaaadb7a7dc0  a0 03 68 8f ff ff 00 00 03 00 00 00 08 00 00 00   ·h·ÿÿ··········
+x21 0x0000000000000000  0
+x22 0x0000ffff8f6803a0  00 00 00 00 00 00 00 00 b0 0c ab 8d ff ff 00 00  ········°·«·ÿÿ··
+x23 0x0000000000000000  0
+x24 0x0000ffff8da71c74  fd 7b be a9 f4 0b 00 f9 fd 03 00 91 88 d2 41 a9  ý{¾©ô··ùý····ÒA©
+x25 0x0000ffff8da74c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
+x26 0x0000fffff3c5f0d0  64 9b 35 8f ff ff 00 00 b8 95 7b db aa aa 00 00  d·5·ÿÿ··¸·{Ûªª··
+x27 0x0000000000000000  0
+x28 0x0000aaaadb7aa1c0  c0 7d 7a db aa aa 00 00 31 00 00 00 00 00 00 00  À}zÛªª··1·······
+ fp 0x0000fffff3c5eea0  e0 ee c5 f3 ff ff 00 00 9c 78 66 8f ff ff 00 00  àîÅóÿÿ···xf·ÿÿ··
+ lr 0x0000ffff8f20d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000fffff3c5ee80  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ pc 0x0000ffff8f20d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+
+
+Images (20 omitted):
+
+0x0000aaaad3f80000–0x0000aaaad3f837c0 b6b6587aff69df58dfc4fba4fd9d5e6b1a8986e6 CrashProbeTests-test-runner /private/tmp/revid-stream-probe/.build/out/Products/Debug-linux-aarch64/CrashProbeTests-test-runner
+0x0000ffff8d7d0000–0x0000ffff8d969ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6                   /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffff8da40000–0x0000ffff8da94008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so                /usr/lib/swift/linux/libXCTest.so
+0x0000ffff8eb90000–0x0000ffff8ebdace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so              /usr/lib/swift/linux/libdispatch.so
+0x0000ffff8ef40000–0x0000ffff8f4a13d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so             /usr/lib/swift/linux/libswiftCore.so
+0x0000ffff8f660000–0x0000ffff8f668d20 99309b3b160ac698a5132dd837b34fd4f2c061d6 CrashProbeTests.so          /private/tmp/revid-stream-probe/.build/out/Products/Debug-linux-aarch64/CrashProbeTests.so
+
+Backtrace took 0.03s
+
+
+Note: Some test targets reported failures:
+  - CrashProbeTests (XCTest)

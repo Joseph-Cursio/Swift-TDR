@@ -7,10 +7,15 @@ import RevidCore
 ///
 /// The channel is lossy: an `XCTSkip` and a matched `XCTExpectFailure` both read PASS
 /// ("passed-or-skipped", FI-10), so `reports_skipped` and `reports_expected_failure` are false.
+///
+/// SW-26, E112: Linux's XCTest (swift-corelibs-xctest) spells its lines differently and gives a thrown
+/// error no location; ``dialect`` says which of the two wrote the console.
 public struct XCTestResultReader: Sendable {
     public static let channel = "xctest-xunit"
     /// XCTest's message for an error thrown out of a test or its `setUp`.
     static let thrownPrefix = "failed: caught error:"
+    /// The same on Linux, located at `<EXPR>:0` (E112).
+    static let corelibsThrownPrefix = "threw error \""
     /// SW-1a: a strict `XCTExpectFailure` that nothing matched, with and without a reason.
     static let unmatchedExpectedFailure = (prefix: "Expected failure '", suffix: "' but none recorded")
     static let unmatchedExpectedFailureWithoutReason = "Expected failure but none recorded"
@@ -22,33 +27,47 @@ public struct XCTestResultReader: Sendable {
     static let unexplainedMessage = "xUnit reported a failure without a message, and the console gave none"
 
     public var locator: FailureSiteLocator?
+    public var dialect: XCTestConsoleDialect
     private var paths: PackagePaths
 
-    public init(packageRoot: String?, locator: FailureSiteLocator?) {
-        self.init(packageRoot: packageRoot, locator: locator, run: nil)
+    public init(packageRoot: String?, locator: FailureSiteLocator?, dialect: XCTestConsoleDialect = .host) {
+        self.init(packageRoot: packageRoot, locator: locator, run: nil, dialect: dialect)
     }
 
     /// NFR-1, E89: `run` scrubs the run's scratch directory from a crash log before it is
     /// bounded (NO-2).
-    init(packageRoot: String?, locator: FailureSiteLocator?, run: RunPathScrubber?) {
+    init(
+        packageRoot: String?, locator: FailureSiteLocator?, run: RunPathScrubber?, dialect: XCTestConsoleDialect = .host
+    ) {
+        self.dialect = dialect
         self.paths = PackagePaths(root: packageRoot, run: run)
         self.locator = locator
     }
 
     public func read(xunit: Data, console: String) throws -> RunReading {
+        try readWithGaps(xunit: xunit, console: console).reading
+    }
+
+    /// The reading, and the runner IDs of the failures the console says nothing about: in a run the
+    /// watchdog stopped, their processes may have been stopped too (E111).
+    func readWithGaps(xunit: Data, console: String) throws -> (reading: RunReading, unexplained: Set<String>) {
         guard let cases = XUnitParser.testCases(in: xunit) else {
             throw XUnitFormatError()
         }
-        let index = ConsoleIndex(console)
+        let index = ConsoleIndex(console, dialect: dialect, cases: cases, root: paths.root)
         var tests: [TestRunResult] = []
-        var warnings: [String] = []
+        var warnings = index.warnings
         var seen: Set<String> = []
+        var unexplained: Set<String> = []
         for testCase in cases {
             guard let key = RunnerTestID.key(from: testCase.keyedRunnerID) else {
                 warnings.append("xUnit test case without a module and class: \(testCase.runnerID)")
                 continue
             }
             seen.insert(testCase.runnerID)
+            if !testCase.failureMessages.isEmpty, !index.explains(testCase.runnerID) {
+                unexplained.insert(testCase.runnerID)
+            }
             var cell = cell(for: testCase, key: key, console: index)
             if testCase.isUnselectable, cell.outcome == .pass {
                 // E9: `xctest -XCTest` cannot select a private or nested class, so it ran nothing.
@@ -62,7 +81,7 @@ public struct XCTestResultReader: Sendable {
         for id in index.reportedIDs.subtracting(seen).sorted() {
             warnings.append("console reports \(id), which the xUnit file does not list")
         }
-        return RunReading(
+        let reading = RunReading(
             channel: Self.channel,
             channelVersion: nil,
             capabilities: SwiftChannelCapabilities.xctestSwiftPM(assertionSite: locator != nil),
@@ -70,6 +89,7 @@ public struct XCTestResultReader: Sendable {
             processes: [],
             warnings: warnings
         )
+        return (reading, unexplained)
     }
 
     private func cell(for testCase: XUnitTestCase, key: TestKey, console: ConsoleIndex) -> CellResult {
@@ -77,7 +97,7 @@ public struct XCTestResultReader: Sendable {
         let ended = console.unfinished.contains(id) && !testCase.failureMessages.isEmpty
             ? Self.endedWithoutResult : nil
         if let crash = console.crashes[id] ?? ended {
-            let printed = (console.logs[id] ?? []) + [crash]
+            let printed = SwiftBacktraceTrimmer.trim(console.logs[id] ?? []) + [crash]
             let log = CellResult.boundedLog(paths.scrub(printed.joined(separator: "\n")))
             let evidence = IssueEvidence(location: nil, message: paths.scrub(crash))
             return CellResult(outcome: .crash, issues: [evidence], log: log)
@@ -87,7 +107,9 @@ public struct XCTestResultReader: Sendable {
         }
         let issues = console.issues[id] ?? []
         guard !issues.isEmpty else {
-            return unexplainedFailure(testCase, key: key)
+            // E112: the lines that say so are lost, but XCTest counted every failure as unexpected.
+            let isThrown = dialect == .corelibs && (console.unexpected[id] ?? 0) > 0
+            return unexplainedFailure(testCase, key: key, isThrown: isThrown)
         }
         let unmatched = issues.filter { Self.isUnmatchedExpectedFailure($0.fullText) }
         let red = issues.filter { !Self.isUnmatchedExpectedFailure($0.fullText) }
@@ -95,9 +117,8 @@ public struct XCTestResultReader: Sendable {
             return CellResult(outcome: .xpass, issues: unmatched.map { evidence($0, key: key, site: nil) })
         }
         let hasUnexpected = (console.unexpected[id] ?? 0) > 0
-        let isThrown = { (issue: ConsoleIndex.Issue) in Self.isThrown(issue.message, unexpected: hasUnexpected) }
-        let thrown = red.filter(isThrown)
-        let failures = red.filter { !isThrown($0) }
+        let thrown = red.filter { isThrown($0.message, unexpected: hasUnexpected) }
+        let failures = red.filter { !isThrown($0.message, unexpected: hasUnexpected) }
         let failureEvidence = failures.map { issue in
             let site = locator?.site(of: location(issue, key: key), test: key, file: testFile(key, issue: issue))
             return evidence(issue, key: key, site: site ?? .outside)
@@ -119,16 +140,16 @@ public struct XCTestResultReader: Sendable {
     /// E9: a failure the console did not explain reads FAIL(outside) with xUnit's message.
     /// NO-2: it is located at the test's declaration from the arm's inventory, with a detail line
     /// saying so; the site stays `outside`, since no failure line was reported.
-    private func unexplainedFailure(_ testCase: XUnitTestCase, key: TestKey) -> CellResult {
+    private func unexplainedFailure(_ testCase: XUnitTestCase, key: TestKey, isThrown: Bool) -> CellResult {
         let declaration = locator?.declaration(of: key, file: nil)
         let details = declaration == nil ? [] : [Self.declarationDetail]
         let evidence = testCase.failureMessages.map { message in
             IssueEvidence(
                 location: declaration, message: message.isEmpty ? Self.unexplainedMessage : message,
-                details: details, site: .outside
+                details: details, site: isThrown ? nil : .outside
             )
         }
-        return CellResult(outcome: .fail(site: .outside), issues: evidence)
+        return CellResult(outcome: isThrown ? .error : .fail(site: .outside), issues: evidence)
     }
 
     /// XCTest's console names no declaring file; a failure in the test body is in it, so the
@@ -152,8 +173,12 @@ public struct XCTestResultReader: Sendable {
     /// XCTest counted an unexpected failure for the test, any issue that is not an assertion's
     /// (`XCTAssert… failed`, `XCTFail`'s `failed - …`): an uncaught Objective-C exception reads
     /// `<reason> (<ExceptionName>)`.
-    static func isThrown(_ message: String, unexpected: Bool) -> Bool {
-        if message.hasPrefix(thrownPrefix) {
+    /// Linux has no such exceptions, and its thrown errors have a message of their own (E112).
+    private func isThrown(_ message: String, unexpected: Bool) -> Bool {
+        if dialect == .corelibs {
+            return message.hasPrefix(Self.corelibsThrownPrefix)
+        }
+        if message.hasPrefix(Self.thrownPrefix) {
             return true
         }
         return unexpected && !message.hasPrefix("XCT") && !message.hasPrefix("failed")
@@ -174,8 +199,12 @@ public struct XCTestResultReader: Sendable {
         while details.last?.isEmpty == true {
             details.removeLast()
         }
-        return IssueEvidence(
-            location: location(issue, key: key), message: issue.message, details: details, site: site
-        )
+        var place = location(issue, key: key)
+        if dialect == .corelibs, issue.line == 0 {
+            // `<EXPR>:0`: Linux says nowhere where an error was thrown (NO-2, E77, E112).
+            place = locator?.declaration(of: key, file: nil)
+            if place != nil { details.append(Self.declarationDetail) }
+        }
+        return IssueEvidence(location: place, message: issue.message, details: details, site: site)
     }
 }

@@ -33,6 +33,13 @@ public enum SupervisedProcess {
     /// How often the session's processes are listed.
     static let scanInterval = 1.0
 
+    #if canImport(Darwin)
+    private static let newSession = POSIX_SPAWN_SETSID
+    #else
+    /// glibc's `POSIX_SPAWN_SETSID`, which its header hides without `_GNU_SOURCE` (SW-26).
+    private static let newSession: Int32 = 0x80
+    #endif
+
     /// Runs `request` to completion and reports how it ended. Inactivity, the grace period and the
     /// scan interval are measured on `clock`, which by default stops while the machine sleeps
     /// (SW-20, E95): a command frozen with the machine is not killed as stalled when it wakes.
@@ -136,7 +143,7 @@ public enum SupervisedProcess {
         var mask = sigset_t()
         sigemptyset(&mask)
         posix_spawnattr_setsigmask(&attributes, &mask)
-        var flags = POSIX_SPAWN_SETSID | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK
+        var flags = newSession | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK
         #if canImport(Darwin)
         // E108: the command gets standard input, output and error and no other descriptor revid
         // holds, close-on-exec or not.

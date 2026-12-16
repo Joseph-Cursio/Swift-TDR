@@ -17,6 +17,15 @@ design. The root package's tests read these captures; what they show is summaris
 [../../docs/execution-decisions.md](../../docs/execution-decisions.md) under "M0 findings".
 Keep the work directory at its default: the reading tests expect that package root.
 
+```bash
+./run-linux.sh                                                    # SW-26: the same in the official Swift image (Docker)
+python3 -I compare-platforms.py <captures A> <captures B>          # OQ-11: two capture directories, record by record
+```
+
+`run-linux.sh` writes `Captures/swift-<toolchain>-linux/`. Four XCTest probes use Apple-only API and one is a nested class, which does not
+build on Linux (`nested-class-build.txt` has the error): `run.sh` blanks them in its copy, so the other probes keep their line numbers.
+The results are in [../../docs/m0-measurements.md](../../docs/m0-measurements.md), "SW-26, OQ-11: the event stream on Linux".
+
 This package is not part of the root package and is not linted.
 
 ## The M0 [U] items these captures answer (§16 M0)

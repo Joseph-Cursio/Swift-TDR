@@ -50,7 +50,7 @@ captures are scrubbed of personal paths.
 | SW-20 on a real package | Measured (swift-homomorphic-encryption #291) | The 120 s default stops six passing tests per pure arm (218–8,081 s each in debug). Under swiftbuild revid's watchdog saw no Swift Testing progress until `swift test` exits, so it bounded whole test targets: fixed by E110 (UNATTRIBUTED 32/34 → 18/13, tests run alone 60/53 → 32/35, `revid pr` 6,106 → 6,722 s). The 18/13 UNATTRIBUTED left likely came from tests of helpers started after the watchdog fired (reproduced on a probe package; on #291 inferred): fixed by E111 (UNATTRIBUTED 18/13 → 0/0, tests run alone 32/35 → 6/5, `revid pr` 6,722 → 5,331 s) | SW-20's watchdog on a real package |
 | §16 M0 crash-rerun cost (EX-9, SW-19) | Measured (13 packages: 2 on the host, 11 tuning-1 in the VM) | At 30354c6 a trap that left ≥ 100 tests pending cost the full 100-rerun budget, 137–179 s per run, EX-9's acceptance failed past 100 pending and CR1 misfired; fixed by E101. With E101 the count follows the tests running at the crash, not the pending ones: a late trap costs 2 rerun processes in R11 (1 on swift-semantic-string, whose R01 is gated; 11 packages: 4.7–14.0 s, 0.16–0.52× head build+test), a trap at the start 2–12 (10.0–73.2 s, 0.41–3.17×; host 4–10, 6.7–16.2 s); a process costs one `swift test` invocation (host 1.3–1.9 s, VM median 6.38 s of per-arm averages); every trap CRASH and N4, nothing UNATTRIBUTED, no CR1 | #19 |
 | NFR-19 peak extra disk | Measured (10 repositories); met under NFR-19's 5 % tolerance | On a first run with empty SwiftPM caches (5 tuning-1 PRs, VM, references at revid's path length) the peak exceeds two trees plus their `.build` by 0.2–0.3 % on four PRs, hybrids or not, and 2.2 % on one whose hybrid swaps grow both workspaces (single sampled peaks; one repeat moved 1.6 %); the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.98× of the budget. With a warm cache (5 earlier PRs, references at an unrecorded path length, error unknown) within 2 % | #20 |
-| SW-26 / OQ-11 Linux stream | Still open | Not measured (no Linux machine) | Still not measured |
+| SW-26 / OQ-11 Linux stream | Measured (the probe package, Swift 6.4.4, Ubuntu 24.04 arm64 in a container) | Swift Testing's event stream is the same as on macOS: apart from times and backtraces (shorter on Linux, only in the versions revid does not read), the records at every version differ only in the run header, and revid reads the same outcomes, locations and messages. XCTest's console is not: revid read every Linux XCTest failure, error and crash as FAIL(outside) with the message "failure", until E112 gave it a reader for Linux. A nested `XCTestCase` class stops the whole test build, and a failure in `class func setUp` is lost | Linux stream |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost (CM-18, NFR-18) | Measured (tuning-1, 33 PRs from 20 repositories, a reconstructed sweep; curation not labelled) | The sweep costs a median 1.13× the PR-level Tier 2 run (p90 2.15×, range 0.85–9.32×), above VA-8's illustrative 2× on 5 of 33. It grows with the commits: 1.02× at 2, 1.18× at 3, 1.64× at 4–6 (n = 8), 2.04× and 4.13× on the two longer ones. Whichever of these PRs are curated, any 11 or more of them have a median at or below 2× | VA-8 |
 | VA-8 history profile | Partly measured (tuning-1, 134 PRs) | 50 of 134 PRs have ≥ 2 buildable commits after folding (37.3 %; Wilson 29.6–45.7 %), at most 69 (51.5 %) if the 19 with both landed sides broken were buildable. The curated share needs labellers | VA-8 |
@@ -1538,6 +1538,109 @@ tightens to ≤ 0.77× (6,202 ÷ 8,153 = 0.761); the E110 rerun's 6,722 s gives 
 5,331 s ≤ 0.66× (0.654). But all three runs (the study's, E110's and E111's) stopped passing tests, so none is a full Tier 2 run: each bound
 holds for the run as measured.
 
+## SW-26, OQ-11: the event stream on Linux
+
+**Method.** `Probes/StreamProbe/run-linux.sh` runs the probe package of #15 in the official image
+`swift:6.4.4-noble` (Ubuntu 24.04, arm64, no network, Docker on the same Mac), with the same commands as on macOS.
+The captures are in `Probes/StreamProbe/Captures/swift-6.4.4-linux/`. The macOS captures in the repository are from 6.4.0, so for a comparison of
+platforms alone the probe also ran on macOS at 6.4.4 (not committed). `compare-platforms.py` compares two capture
+directories record by record, as multisets, without instants, durations and backtraces (whose frames are bare addresses; it prints their lengths).
+
+Four XCTest probes use Apple-only API (`XCTExpectFailure`, `NSException`) and are blanked in the Linux copy, as is the
+nested class below. Every other probe keeps its line number.
+
+### Swift Testing: the same stream
+
+| Capture | Records (macOS / Linux, both 6.4.4) | Differences |
+|---|---|---|
+| 6.4 | 156 / 156 | The `runStarted` header only (library version, target platform), once per test process |
+| 6.3 | 156 / 156 | The same |
+| 0 | 155 / 155 | The same, and shorter backtraces (10–15 frames per issue against 19–30) |
+| 1, 6.2 and 99 (one test) | 13 / 13 each | The same, and shorter backtraces (12 frames against 27) |
+| Crash, 6.4 | 12 / 11 | The header, and the `testEnded` of the test running beside the trap |
+
+- **Every version has the same fields on both.** The same versions are accepted and refused (`versions.txt`).
+- **revid reads the same results.** At 6.4 and 6.3 all 30 tests get macOS's outcome, location, message and site.
+- **The missing `testEnded` is a race, not a format difference, and Linux's crash backtracer makes it more likely.** The stream had the
+  `testEnded` of the test beside the trap in 20 of 20 runs on macOS, and on Linux in 6, 10 and 10 of 20. With `SWIFT_BACKTRACE=enable=no`
+  it was there in 20 of 20 on Linux at first, but under load in 74 of 80 (40 of 80 by default in the same set) and 49 of 60 (28 of 60).
+  So a Linux crash may leave more tests to EX-9's reruns; turning the backtracer off makes that rarer and gives up the backtrace
+  described below.
+- **E110's live streams exist on Linux.** With revid's own Swift Testing command the channel file and the console
+  appeared only when `swift test` exited (13 s), while `$TMPDIR/swiftpm-test-output-.XXXXXX/event-stream-N-<target>.jsonl`
+  grew during the run.
+
+**What the stable versions lose against version 0 (OQ-11), on both platforms.** Version 6.4 lacks version 0's
+underscored fields: the issue's `_backtrace`, `_error` and `_expression` (sub-expression values), the parameters and
+test cases with their IDs (`_parameters`, `_testCases`, `_testCase`), `_comments`, the messages' `_indentation`, and the events'
+`_sourceLocation`, so 6.4 does not say where a skip or a cancellation came from. It adds `isFailure` and `severity`, and version 0's
+`_filePath` and `_tags` become the stable `filePath` and `tags`. 6.3 is 6.4 without `tags` and with the old `_filePath` as well.
+Version 0 does not record a warning-severity issue at all, hence 155 records against 156. revid needs none of the lost fields for
+its outcomes: the sub-expression values are also in the messages (NO-2).
+
+**The stream changed between 6.4.0 and 6.4.4** (macOS). At version 6.4 (and 99) events lost their `iteration` field, so the PRD's
+[V] on `iteration` (§12.1's channel row) does not hold at 6.4.4. At every version the `testStarted` and `testEnded` of functions without
+parameters, which had no messages at 6.4.0, now have them. revid reads neither, and reads both captures the same.
+
+### XCTest: a different console
+
+| | macOS | Linux |
+|---|---|---|
+| Started | `Test Case '-[Module.Class method]' started.` | `Test Case 'Class.method' started at <date>` |
+| Assertion | `<path>:11: error: -[Module.Class method] : XCTAssertEqual failed: …` | `<path>:11: error: Class.method : XCTAssertEqual failed: … - ` |
+| Thrown error | `<path>:9: error: -[…] : failed: caught error: "E()"` | `<EXPR>:0: error: Class.method : threw error "E()"` (no location) |
+| Crash | `error: Process '…/xctest -XCTest Module.Class/method …' exited with unexpected signal code 5` | `error: Process '…/<Target>-test-runner Module.Class/method' exited with unexpected signal code 5` |
+| xUnit | `<failure message="failure">`; a skip has no element | The same |
+
+- **revid misread Linux XCTest silently** (fixed since: E112, below). The six red probes (two assertion failures, two thrown errors, a trap, an
+  `exit(3)`) all read FAIL(outside) with the message "failure", located at the test's declaration. The passing and skipped probes are right.
+- **A failure outside a test case is lost.** `XCTFail` in `class func setUp` or `class func tearDown` fails the run on macOS (exit 1,
+  with an error line). On Linux the run exits 0, and neither xUnit nor the console mentions it, so no reader can recover it.
+  swift-corelibs-xctest documents this: it has nowhere to record a failure outside a test.
+- **Some inherited tests do not run.** A subclass that declares no test of its own is left out, with the tests it inherits, and no subclass
+  runs those of a base class in another module. macOS runs both. The native build system does the same.
+- **A nested `XCTestCase` class stops the test build.** SwiftPM's generated Linux entry point names it without its outer
+  type: `cannot find 'Nested' in scope` (`nested-class-build.txt`), under swiftbuild and the native build system. revid would report
+  a failed build.
+- **A private class is left out.** It is in neither xUnit nor the console, where macOS lists it and revid reads NOT-RUN with a warning.
+- **A trap prints a symbolicated backtrace by default**, in both channels, with the production frame's file, line and column, also in an otherwise
+  empty environment (it stops with `SWIFT_BACKTRACE=enable=no`). On macOS that needs the variable set (#15). So WL-1's stack reading for CRASH
+  cells has a source on Linux, but it was not in the log revid kept (fixed since: E112): that is the last 4,096 bytes, and the crashed thread comes first, before the
+  other threads, registers and images. The production frame is 8 KB from the end in the XCTest capture and 17 KB in the Swift Testing one,
+  and the `Fatal error:` line is further back still.
+
+### Answers
+
+- **SW-26's [U], "the event stream is expected to work":** it does, at 6.4.4 on arm64. Whether it becomes **[V]** is a PRD decision.
+- **SW-26's "`XCTExpectFailure` is Apple-only":** confirmed, a compile error.
+- **OQ-11:** parity holds: every version has the same fields and values on both platforms, except the backtraces' lengths.
+- **SW-3 does not carry over.** SW-26 needed its own XCTest console reader (E112, below).
+
+### The Linux XCTest reader (E112)
+
+`Probes/XCTestConsoleProbe` adds the XCTest shapes StreamProbe lacks: 38 tests in two targets that share a class name, captured on macOS and
+Linux with 6.4.4. With E112's reader:
+
+- **35 of the 38 read the same outcome on both platforms**, and so do StreamProbe's nine XCTest probes on Linux. The three
+  others: two platform differences, a failure in `class func setUp` (lost on Linux) and a subclass with no test of its own (not run on
+  Linux), and a timeout followed by a thrown error (FAIL@A on Linux; ERROR on macOS, a defect of revid's below).
+- **Tests of the same name in two targets keep their own evidence**, thrown errors and `exit` included.
+- **Crash logs keep the `Fatal error:` line and the production frame**, for XCTest and for Swift Testing.
+- **A process's stderr and stdout reach the console in either order**, so a trap's lines can stand before the line its process starts with,
+  after another test's output, and unfinished text can stand before any of XCTest's lines. In 20 runs of 10 traps and 2 failures, the
+  reader's first version gave 32 of 200 crash logs the wrong test's trap or none. In 20 runs of 6 traps and 6 failures beside
+  `connecting... ` on stderr, it read 12 of 120 failures right, 30 as CRASH. The same 40 consoles now give all 320 traps their own log and
+  all 120 failures their message and location (one backtrace was cut short by the runtime itself). These packages are not committed;
+  `CorelibsInterleavingTests` has their shapes.
+- **revid builds and runs there.** One constant glibc's header hides had stopped the build. In the same image `revid pr` at Tier 2 ran on
+  a small package whose two XCTest targets share a class and its method names (10 tests, 8 of them new): an assertion failure, an error thrown
+  in an assertion, a thrown error and an out-of-bounds trap on the old code read FAIL@A, FAIL@A, ERROR and CRASH in each target, with
+  each target's own evidence, and PASS on the new code (71 s, 6.6× head build + test, a package too small for that ratio to mean much).
+
+Caveats: one image, one architecture, in a container on an Apple silicon Mac. The crash race's counts vary from one set
+of runs to the next. The backtracer-off and inherited-test runs used separate commands, so they
+have no capture here; the class-level `setUp` is in `Probes/XCTestConsoleProbe`.
+
 ## Defects and PRD questions found
 
 | Item | Where | Status |
@@ -1566,11 +1669,18 @@ holds for the run as measured.
 | E109's keychain setup cost about 4.5 s per test process: five `security` commands, each under `SupervisedProcess` (about 0.9 s each in a `revid pr` run; timed alone 0.7 s each, nearly all of it polling and process listing; the same five take 0.07 s in one shell). Every pure arm, hybrid, EX-5 repeat and EX-9 rerun paid it. NFR-15's first run predates it, and its rerun is after the fix | E109, NFR-15, `TestKeychain` (found by the VA-8 study) | Fixed (#29: one supervised script runs the five, 0.8 s per test process) |
 | EX-5 repeats the cells that differ and those where a hybrid cell decides a non-neutral rule. E32 also repeats a support-affected row that is red in all four cells, which reads U4, neutral, when the kind of red is the same. On MountebankSwift #90's last commit, 13 such tests took 104 repeat processes and 910 s. Should those rows be repeated? | EX-5, E32, NFR-17, `MatrixBuilder.repeatRequests` (found by the VA-8 study) | PRD question |
 | A window's R00 is the previous window's R11 (CM-2). When both windows ask EX-5 to repeat cells of that arm, does the second reuse the first's repeats? | CM-2, EX-5 (found by the VA-8 study) | PRD question |
+| On Linux XCTest prints `Class.method`, not `-[Module.Class method]`, and SwiftPM's crash line has no `-XCTest`, so `XCTestConsoleLine` matches neither: assertion failures, thrown errors and crashes all read FAIL(outside) "failure", with no warning | SW-3, SW-26, E9 (found by the Linux stream probe) | Fixed (E112) |
+| XCTest's own lines on Linux do not name the module, so when two test targets have a class and test of the same name, a thrown error (`<EXPR>:0`) or an `exit` cannot be attributed from its lines alone. An assertion failure and a trap's backtrace have a file path, and SwiftPM's crash line names the module. The failing tests' outputs come in the order of xUnit's failures: SwiftPM prints them and writes the file from one array (its source at 6.4.4, and 10 of 10 runs) | SW-3, SW-26 (found by the Linux stream probe) | Fixed (E112: attributed in that order) |
+| A Linux crash log's kept tail (4,096 bytes) holds other threads, registers and images, not the `Fatal error:` line or the crashed thread's frames. At 6.4.4 on macOS that line is within the last 400 bytes | NO-2, WL-1, E11, `CellResult.boundedLog` (found by the Linux stream probe) | Fixed (E112: the backtrace is cut to the crashed thread) |
+| On macOS a failed `wait(for:timeout:)` (`Asynchronous wait failed: …`) beside a thrown error reads ERROR, not FAIL@A: E9 takes any issue that is not an assertion's for an exception when XCTest counts an unexpected failure | E9, E3, `XCTestResultReader` (found by the Linux XCTest reader) | Open |
+| On macOS text a test writes to stderr without ending its line joins XCTest's next line: before an issue line the path is wrong (FAIL(outside), not FAIL@A), before the test's last line the failed assertion reads CRASH. The Linux reader handles both (E112) | E9, SW-3, `XCTestConsoleLine` (found by E112's review) | Open |
+| §12.1 says versions 6.3 and 6.4 add `iteration` **[V]**. 6.3 never had it, and 6.4.4 dropped it from 6.4 | §12.1's channel row (found by the Linux stream probe) | PRD question |
 | E107 said network failures read `other`, but SwiftPM's "Failed to clone repository" reads `dependency-resolution` | E107, E108 | Fixed (E107's wording) |
 
 ## Still not measured
 
-- **Linux stream** (SW-26, OQ-11): no Linux machine was used.
+- **Linux beyond a small package** (SW-26): `revid pr` ran on one small XCTest package; no real repository, no planted fixture and no
+  end-to-end test ran on Linux, and x86_64, other distributions and Swift 6.3 were not tried (the Linux stream section).
 - **macOS isolation mechanism** (NFR-10): not attempted; CI mode stays Linux-only until it is.
 - **VA-8's curated share**: blind labellers mark the commits (`Probes/CostStudy/sweep/results/record.tsv` has the
   empty column). The history profile and the sweep's cost are measured on tuning-1, the cost with no coverage and on

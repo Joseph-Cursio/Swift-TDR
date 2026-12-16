@@ -44,7 +44,8 @@ struct XCTestReadingTests {
     func unexplainedFailure() throws {
         let xunit = #"<testsuites><testsuite><testcase classname="T.A" name="testX">"#
             + #"<failure message="failure"></failure></testcase></testsuite></testsuites>"#
-        let reading = try XCTestResultReader(packageRoot: "/w", locator: nil).read(xunit: Data(xunit.utf8), console: "")
+        let reading = try XCTestResultReader(packageRoot: "/w", locator: nil, dialect: .darwin)
+            .read(xunit: Data(xunit.utf8), console: "")
         #expect(reading.tests.first?.outcome == .fail(site: .outside))
         #expect(reading.tests.first?.cell?.issues.map(\.message) == ["failure"])
         #expect(!reading.capabilities.assertionSite)
@@ -69,7 +70,7 @@ struct XCTestReadingTests {
             "Test Case '-[T.A testX]' failed (0.089 seconds).",
             "\t Executed 1 test, with \(issues.count) failures (\(unexpected) unexpected) in 0.089 (0.089) seconds",
         ]
-        let reader = XCTestResultReader(packageRoot: "/w", locator: Self.locator)
+        let reader = XCTestResultReader(packageRoot: "/w", locator: Self.locator, dialect: .darwin)
         return try reader.read(xunit: Data(xunit.utf8), console: console.joined(separator: "\n")).tests.first?.outcome
     }
 
@@ -77,7 +78,7 @@ struct XCTestReadingTests {
     func unexplainedFailureLocated() throws {
         let xunit = #"<testsuites><testsuite><testcase classname="T.A" name="testX">"#
             + #"<failure message="failure"></failure></testcase></testsuite></testsuites>"#
-        let reading = try XCTestResultReader(packageRoot: "/w", locator: Self.locator)
+        let reading = try XCTestResultReader(packageRoot: "/w", locator: Self.locator, dialect: .darwin)
             .read(xunit: Data(xunit.utf8), console: "")
         let cell = try #require(reading.tests.first?.cell)
         #expect(cell.outcome == .fail(site: .outside))
@@ -93,7 +94,7 @@ struct XCTestReadingTests {
     func unexplainedFailureWithoutMessage() throws {
         let xunit = #"<testsuites><testsuite><testcase classname="T.A" name="testX">"#
             + #"<failure></failure></testcase></testsuite></testsuites>"#
-        let reading = try XCTestResultReader(packageRoot: "/w", locator: Self.locator)
+        let reading = try XCTestResultReader(packageRoot: "/w", locator: Self.locator, dialect: .darwin)
             .read(xunit: Data(xunit.utf8), console: "")
         let issue = try #require(reading.tests.first?.cell?.issues.first)
         #expect(issue.message == XCTestResultReader.unexplainedMessage)
@@ -137,12 +138,22 @@ struct XCTestReadingTests {
 
     @Test("Malformed xUnit is an error; console issues for unlisted tests are warned about")
     func malformedAndUnlisted() throws {
-        let reader = XCTestResultReader(packageRoot: nil, locator: nil)
+        let reader = XCTestResultReader(packageRoot: nil, locator: nil, dialect: .darwin)
         #expect(throws: XUnitFormatError.self) {
             try reader.read(xunit: Data("<testsuites>".utf8), console: "")
         }
         let empty = Data("<testsuites></testsuites>".utf8)
         let reading = try reader.read(xunit: empty, console: "/w/A.swift:3: error: -[T.A testGone] : boom")
         #expect(reading.warnings == ["console reports T.A/testGone, which the xUnit file does not list"])
+    }
+
+    @Test("macOS's <unknown>:0 keeps its place; only Linux's line 0 means nowhere (E112)")
+    func unknownLocationOnDarwin() throws {
+        let xml = #"<testcase classname="T.A" name="testX"><failure message="failure"></failure></testcase>"#
+        let console = "<unknown>:0: error: -[T.A testX] : failed - x\n"
+        let reading = try XCTestResultReader(packageRoot: "/w", locator: Self.locator, dialect: .darwin)
+            .read(xunit: Data("<testsuites><testsuite>\(xml)</testsuite></testsuites>".utf8), console: console)
+        #expect(reading.tests.first?.cell?.issues.map(\.location) == [IssueLocation(path: "<unknown>", line: 0)])
+        #expect(reading.tests.first?.cell?.issues.first?.details.isEmpty == true)
     }
 }

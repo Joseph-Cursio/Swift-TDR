@@ -76,7 +76,8 @@ struct RunPathScrubberTests {
                 "error: Process '/X/xctest -XCTest T.A/testTraps /p/T.xctest' exited with unexpected signal code 5",
             ].joined(separator: "\n")
             let reader = XCTestResultReader(
-                packageRoot: scratch + "/r00/workspace", locator: nil, run: RunPathScrubber(scratch: scratch)
+                packageRoot: scratch + "/r00/workspace", locator: nil, run: RunPathScrubber(scratch: scratch),
+                dialect: .darwin
             )
             return try #require(reader.read(xunit: Data(xunit.utf8), console: console).tests.first?.cell?.log)
         }

@@ -1,0 +1,6 @@
+Swift version 6.4.4 (swift-6.4.4-RELEASE)
+Target: aarch64-unknown-linux-gnu
+NAME="Ubuntu"
+VERSION="24.04.5 LTS (Noble Numbat)"
+Linux 6.12.54-linuxkit aarch64
+image: swift@sha256:e07ac763adda3fdc4ab1ae864b81310cfb4774d08528a8f34b1a26b6072e107f

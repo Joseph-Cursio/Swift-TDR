@@ -36,7 +36,9 @@ struct WatchdogActivityEndToEndTests {
         + "    try await Task.sleep(for: .seconds(8))\n    #expect(one == 1)\n}\n"
 
     /// Tier 0 of `files` (base), with `headNote` added at head, under a 5 s watchdog.
-    private func report(_ files: [String: String], manifest: String, headNote: String) throws -> MatrixReport {
+    private func report(
+        _ files: [String: String], manifest: String, headNote: String, rerunProcessLimit: Int = 100
+    ) throws -> MatrixReport {
         let fixture = try PackageRepositoryFixture()
         defer { fixture.remove() }
         try fixture.write("Package.swift", manifest)
@@ -55,7 +57,10 @@ struct WatchdogActivityEndToEndTests {
             repository: fixture.repository,
             selection: RevisionSelection(base: base, baseSelection: "given", head: head, headSelection: "given"),
             packagePrefix: "", tier: .zero,
-            settings: ArmSettings(scratchRoot: scratch.path, watchdog: 5), toolVersion: "test"
+            settings: ArmSettings(
+                scratchRoot: scratch.path, watchdog: 5, rerunProcessLimit: rerunProcessLimit
+            ),
+            toolVersion: "test"
         )
         return try SwiftMatrixPipeline.run(request)
     }
@@ -138,6 +143,24 @@ struct WatchdogActivityEndToEndTests {
             let result = try #require(report.arms.first { $0.arm == arm })
             #expect(!result.warnings.contains { $0.contains("UNATTRIBUTED") }, "\(arm): \(result.warnings)")
             #expect(result.isolatedReruns == 2, "\(arm): \(result.isolatedReruns) tests ran alone")
+        }
+    }
+
+    @Test("XCTest: the test that hung is rerun before failures the console does not explain (E112)")
+    func stoppedXCTestRun() throws {
+        // A process that exits in `class func setUp` leaves nothing on the console, as one killed there does.
+        let silent = "    override class func setUp() { exit(3) }\n    func testA() {}\n    func testB() {}\n"
+        let source = "import Foundation\nimport XCTest\n\nfinal class Silent: XCTestCase {\n\(silent)}\n\n"
+            + "final class ZHang: XCTestCase {\n    func testHang() { sleep(600) }\n}\n"
+        let report = try report(
+            ["Tests/LibTests/Tests.swift": source], manifest: Self.manifest(["LibTests"]),
+            headNote: "Tests/LibTests/Note.swift", rerunProcessLimit: 1
+        )
+        for arm in [Arm.r00, .r11] {
+            let outcomes = Dictionary(uniqueKeysWithValues: report.rows.map { ($0.key.name, $0.outcome(arm)) })
+            #expect(outcomes == ["testA": .unattributed, "testB": .unattributed, "testHang": .timeout], "\(arm)")
+            let result = try #require(report.arms.first { $0.arm == arm })
+            #expect(result.isolatedReruns == 1, "\(arm)")
         }
     }
 }

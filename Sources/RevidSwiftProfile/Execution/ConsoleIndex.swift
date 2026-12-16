@@ -2,7 +2,8 @@
 ///
 /// Under `--parallel` SwiftPM prints the output of each failing test as one block: the
 /// test's `started` line, what it printed (issue lines among it), its `passed` / `failed`
-/// line and XCTest's `Executed …` summary.
+/// line and XCTest's `Executed …` summary. Linux's lines get their tests' modules from
+/// ``CorelibsConsole`` first (SW-26, E112).
 struct ConsoleIndex: Sendable {
     struct Issue: Hashable, Sendable {
         var path: String
@@ -31,12 +32,29 @@ struct ConsoleIndex: Sendable {
     private(set) var unfinished: Set<String> = []
     /// XCTest's count of unexpected failures (thrown errors, exceptions) for each test.
     private(set) var unexpected: [String: Int] = [:]
+    /// Output no test could be given (SW-26).
+    private(set) var warnings: [String] = []
 
-    init(_ console: String) {
+    /// `cases` are xUnit's, which name the modules Linux's console leaves out; `root` is the package root.
+    init(_ console: String, dialect: XCTestConsoleDialect, cases: [XUnitTestCase], root: String? = nil) {
+        // "\r\n" is one Character, and not equal to "\n".
+        let texts = console.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" }
+        switch dialect {
+        case .darwin:
+            self.init(zip(texts, texts.map(XCTestConsoleLine.parse)))
+
+        case .corelibs:
+            let read = CorelibsConsole(texts, cases: cases, root: root)
+            self.init(read.lines.map { ($0.text, $0.line) })
+            warnings = read.warnings
+        }
+    }
+
+    private init(_ lines: some Sequence<(Substring, XCTestConsoleLine?)>) {
         var running: String?
         var lastFinished: String?
-        for text in console.split(separator: "\n", omittingEmptySubsequences: false) {
-            switch XCTestConsoleLine.parse(text) {
+        for (text, line) in lines {
+            switch line {
             case .started(let id):
                 running = id
                 unfinished.insert(id)
@@ -76,6 +94,11 @@ struct ConsoleIndex: Sendable {
         if let last = issues[id]?.indices.last {
             issues[id]?[last].continuation.append(text)
         }
+    }
+
+    /// The console has an issue, a crash or an early end for `id`.
+    func explains(_ id: String) -> Bool {
+        issues[id] != nil || crashes[id] != nil || unfinished.contains(id)
     }
 
     /// Every test the console printed an issue or crash for.

@@ -15,6 +15,11 @@ struct XUnitTestCase: Hashable, Sendable {
         return parts.joined(separator: ".") + "/" + name
     }
 
+    /// `Class/method`: the runner ID without its module, as Linux's XCTest names the test (E112).
+    var bareID: String {
+        classname.split(separator: ".").dropFirst().joined(separator: ".") + "/" + name
+    }
+
     /// A private or nested class: `xctest -XCTest Module.Class/method` selects neither, so
     /// under `--parallel` its tests run nothing and xUnit records a pass (E9).
     var isUnselectable: Bool {

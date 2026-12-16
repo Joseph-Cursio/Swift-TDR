@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="3" failures="2" time="0.222339834">
+<testcase classname="CrashProbeTests.XCTestExitProbes" name="testExits" time="0.005722125">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="CrashProbeTests.XCTestCrashProbes" name="testBystander" time="0.108299125">
+</testcase>
+<testcase classname="CrashProbeTests.XCTestCrashProbes" name="testTraps" time="0.108318584">
+<failure message="failure"></failure>
+</testcase>
+</testsuite>
+</testsuites>

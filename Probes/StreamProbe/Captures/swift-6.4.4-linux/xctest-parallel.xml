@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<testsuites>
+<testsuite name="TestResults" errors="0" tests="6" failures="4" time="0.052353501999999996">
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testSkips" time="0.008560959">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testFails" time="0.008797292">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testPasses" time="0.008742834">
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestSetupProbes" name="testAfterFailingSetUp" time="0.008605">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestProbes" name="testThrows" time="0.008719167">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="XCTestProbeTests.XCTestMoreProbes" name="testMultiLineMessage" time="0.00892825">
+<failure message="failure"></failure>
+</testcase>
+</testsuite>
+</testsuites>

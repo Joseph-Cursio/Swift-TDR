@@ -15,15 +15,37 @@ here=$(cd "$(dirname "$0")" && pwd)
 work=${STREAM_PROBE_WORK:-/private/tmp/revid-stream-probe}
 toolchain=$(swift --version 2>/dev/null | sed -n 's/.*Swift version \([0-9.]*\).*/\1/p' | head -n 1)
 out="$here/Captures/swift-$toolchain"
+linux=false
+if [ "$(uname -s)" = Linux ]; then
+    linux=true
+    out="$out-linux"
+fi
 
 rm -rf "$work"
 mkdir -p "$work" "$out"
 cp -R "$here/Package.swift" "$here/Sources" "$here/Tests" "$work/"
 cd "$work" || exit 1
+if $linux; then
+    # XCTExpectFailure and NSException are Apple-only (SW-26). Their tests are blanked in the copy,
+    # not removed, so every other probe keeps its line number and the captures compare with macOS's.
+    for name in testExpectedFailure testUnmatchedStrictExpectedFailure testStrictWithoutReason testObjectiveCException; do
+        sed -i "/func $name()/,/^    }\$/s/.*//" Tests/XCTestProbeTests/XCTestProbes.swift
+    done
+    # SwiftPM's generated Linux entry point names a nested XCTestCase class without its outer type, so
+    # the test build fails. The error is kept as evidence; then the nested class is blanked too.
+    swift build --build-tests 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^[^ ]+:[0-9]+:[0-9]+: error: ' \
+        | sort -u > "$out/nested-class-build.txt"
+    sed -i '/final class Nested/,/^    }$/s/.*//' Tests/XCTestProbeTests/XCTestProbes.swift
+fi
 swift build --build-tests >/dev/null 2>&1 || { echo "build failed" >&2; exit 1; }
 
 swift --version > "$out/toolchain.txt" 2>&1
-sw_vers >> "$out/toolchain.txt" 2>/dev/null
+if $linux; then
+    grep -E '^(NAME|VERSION)=' /etc/os-release >> "$out/toolchain.txt"
+    uname -srm >> "$out/toolchain.txt"
+else
+    sw_vers >> "$out/toolchain.txt" 2>/dev/null
+fi
 
 stream() { # name, version, then swift test arguments
     name=$1; version=$2; shift 2
@@ -76,38 +98,7 @@ scrub "$out/helper-99.console.txt"
         done
     done
 } > "$out/versions.txt"
-/usr/bin/python3 -I - "$out" > "$out/stack-frames.txt" <<'PY'
-import json, os, sys
-out = sys.argv[1]
-print("failsInHelper() (the call is OutcomeProbes.swift:140's body, the #expect is in the helper at line 134)")
-for name in ["stream-0", "helper-1", "helper-6.2", "stream-6.3", "stream-6.4", "helper-99"]:
-    for line in open(os.path.join(out, name + ".jsonl"), encoding="utf-8"):
-        record = json.loads(line)
-        payload = record.get("payload", {})
-        if payload.get("kind") == "issueRecorded" and "failsInHelper" in payload.get("testID", ""):
-            issue = payload["issue"]
-            backtrace = issue.get("_backtrace")
-            frames = len(backtrace) if isinstance(backtrace, list) else 0
-            sample = backtrace[0] if frames else None
-            print("%-11s record version %-6s issue keys %s; sourceLocation line %s; _backtrace: %s"
-                  % (name, json.dumps(record.get("version")), sorted(issue), issue["sourceLocation"]["line"],
-                     "%d frames, first %s" % (frames, json.dumps(sample, sort_keys=True)) if frames else "absent"))
-            break
-# WL-1 reads [stack] only for ERROR and CRASH cells, so the thrown-error issues are the evidence.
-print()
-print("Errors: throwsError() throws out of the test (an ERROR cell), recordsError() passes an error to Issue.record (FAIL)")
-for name in ["stream-0", "stream-6.3", "stream-6.4"]:
-    issues = with_backtrace = 0
-    for line in open(os.path.join(out, name + ".jsonl"), encoding="utf-8"):
-        record = json.loads(line)
-        payload = record.get("payload", {})
-        if payload.get("kind") != "issueRecorded":
-            continue
-        issue = payload["issue"]
-        issues += 1
-        with_backtrace += any("backtrace" in key.lower() for key in issue)
-        for test in ["throwsError()", "recordsError()"]:
-            if "/" + test in payload.get("testID", ""):
-                print("%-11s %-15s issue keys %s" % (name, test, sorted(issue)))
-    print("%-11s %d issueRecorded events, %d with a backtrace key" % (name, issues, with_backtrace))
-PY
+# The Swift container image has no Python, so there run-linux.sh writes this file from the host.
+if command -v python3 >/dev/null 2>&1; then
+    python3 -I "$here/stack-frames.py" "$out" > "$out/stack-frames.txt"
+fi

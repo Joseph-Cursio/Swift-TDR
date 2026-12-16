@@ -50,7 +50,7 @@ REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|
 REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
 REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
 REVID_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
-REVID_E2E=1 swift test --filter WatchdogActivityEndToEnd     # E110, E111: long targets go on, later helpers are not suspects (~3 min)
+REVID_E2E=1 swift test --filter WatchdogActivityEndToEnd     # E110–E112: long targets go on, later helpers are not suspects, stopped XCTest reruns (~4 min)
 swift test --filter Planted                                  # planted fixtures: key format + catalogue (E96)
 REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests  # every planted fixture through revid pr (~30 s per variant)
 REVID_E2E=1 REVID_BIN=.build/release/revid swift test --filter PlantedArmTests  # same, against a prebuilt binary
@@ -115,11 +115,14 @@ inside a folded helper read `assertion` / DNC(unit). `revid inventory` (`snapsho
 Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)
 follow `docs/execution-decisions.md` (E1–E12): `SwiftTestingStreamReader` reads the event stream at
 the pinned versions 6.3 / 6.4 only (SW-2; no underscored field is decoded), one segment per test
-process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3). Failure
+process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3),
+in the platform's `XCTestConsoleDialect` (E112: Linux's lines name no module, so `CorelibsOwners` matches outputs to xUnit's failures in
+order and `CorelibsProcessOutput` / `CorelibsOutputEnd` tell one process's text from the next; `SwiftBacktraceTrimmer` cuts a crash log's backtrace to the crashed thread). Failure
 sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`; a
 `#fileID`-spelled path names its test file through `FileIDIndex` (E90).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
-a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures. The other M0 probes
+a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures (Linux's, `swift-6.4.4-linux/`, with `run-linux.sh`, Docker;
+`Probes/XCTestConsoleProbe` likewise on both platforms). The other M0 probes
 (`Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe`, `CostStudy`, `WidthProbe`) are not read by tests; their
 results are in `docs/m0-measurements.md` (`WidthProbe`'s, E101's in-flight count, in its README).
 

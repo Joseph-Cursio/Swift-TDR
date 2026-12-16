@@ -287,7 +287,7 @@ coverage cost (SM-8), changed-line mutation cost, SW-20's shrink-under-watchdog 
 per-commit cost, VA-9's randomised-row counts, peak disk (NFR-19), and crash-rerun cost (no rerun
 happened). Coverage cost, changed-line mutation cost, SW-20, peak disk, crash-rerun cost
 on two real packages, the SecItem and AppleLocale checks, and these probes rerun from committed
-packages were measured afterwards: see `docs/m0-measurements.md`.
+packages were measured afterwards, and later the Linux stream: see `docs/m0-measurements.md`.
 
 ## revid defects found and fixed (E84–E89)
 

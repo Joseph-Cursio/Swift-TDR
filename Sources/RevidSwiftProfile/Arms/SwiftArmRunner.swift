@@ -242,10 +242,12 @@ struct SwiftArmRunner {
         let console = read(log)
         var warnings: [String] = []
         var reading: RunReading?
+        var unexplained: Set<String> = []
         if let data = FileManager.default.contents(atPath: channel) {
             do {
-                reading = try XCTestResultReader(packageRoot: packageRoot, locator: side.locator, run: scrubber)
-                    .read(xunit: data, console: console)
+                let reader = XCTestResultReader(packageRoot: packageRoot, locator: side.locator, run: scrubber)
+                let read = try reader.readWithGaps(xunit: data, console: console)
+                (reading, unexplained) = (read.reading, read.unexplained)
                 warnings += reading?.warnings ?? []
             } catch {
                 warnings.append("the xUnit file could not be read: \(error.localizedDescription)")
@@ -255,7 +257,8 @@ struct SwiftArmRunner {
             outcome: outcome ?? ProcessOutcome(termination: .exited(-1), timedOut: false, logPath: log),
             reading: reading,
             console: paths.scrub(console),
-            warnings: warnings
+            warnings: warnings,
+            unexplained: unexplained
         )
     }
 

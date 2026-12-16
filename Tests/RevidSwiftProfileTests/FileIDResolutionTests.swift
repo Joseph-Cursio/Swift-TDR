@@ -98,7 +98,7 @@ struct FileIDResolutionTests {
             "Test Case '-[T.A testX]' failed (0.089 seconds).",
             "\t Executed 1 test, with 1 failure (0 unexpected) in 0.089 (0.089) seconds",
         ]
-        let reader = XCTestResultReader(packageRoot: "/w", locator: locator)
+        let reader = XCTestResultReader(packageRoot: "/w", locator: locator, dialect: .darwin)
         return try reader.read(xunit: Data(xunit.utf8), console: console.joined(separator: "\n")).tests.first?.cell
     }
 

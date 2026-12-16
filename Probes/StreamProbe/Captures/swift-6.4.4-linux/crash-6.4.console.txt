@@ -1,0 +1,210 @@
+◇ Test run started.
+↳ Testing Library Version: 6.4.4 (e8fb4ac7ece3c3e)
+↳ Target Platform: aarch64-unknown-linux-gnu
+◇ Suite "Crash probes" started.
+◇ Test "PASS beside the crash" started.
+◇ Test "CRASH: fatalError (process dies, SW-19)" started.
+ProbeLib/ProbeLib.swift:11: Fatal error: probe trap
+✔ Test "PASS beside the crash" passed after 0.001 seconds.
+
+*** Signal 5: Backtracing from 0xffff9c3ad824... done ***
+
+*** Program crashed: System trap at 0x0000ffff9c3ad824 ***
+
+Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
+
+Thread 5 "DispatchWorker" crashed:
+
+ 0                  0x0000ffff9c3ad824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+ 1 [ra]             0x0000ffff9c80789c static ProbeLib.trap() + 131 in CrashProbeTests.so at /private/tmp/revid-stream-probe/Sources/ProbeLib/ProbeLib.swift:11:42
+ 2 [ra]             0x0000ffff9c806ab4 CrashProbes.traps() + 11 in CrashProbeTests.so at /private/tmp/revid-stream-probe/Tests/CrashProbeTests/CrashProbes.swift:7:18
+ 3 [ra]             0x0000ffff9c805780 $s15CrashProbeTests0A6ProbesV5traps4TestfMp_7__localfMu0_ #1 @Sendable (_:) in static CrashProbes.$s15CrashProbeTests0A6ProbesV5traps4TestfMp_16ef89367eb1eb15e8fMu_@Sendable () + 119 in CrashProbeTests.so at /tmp/swift-generated-sources/@__swiftmacro_15CrashProbeTests0A6ProbesV5traps4TestfMp_.swift:5:157
+ 4 [async]          0x0000ffff9c805460 static CrashProbes.$s15CrashProbeTests0A6ProbesV5traps4TestfMp_16ef89367eb1eb15e8fMu_@Sendable () in CrashProbeTests.so at /tmp/swift-generated-sources/@__swiftmacro_15CrashProbeTests0A6ProbesV5traps4TestfMp_.swift:7
+ 5 [async] [system] 0x0000ffff9c805bc4 implicit closure #1 in static CrashProbes.$s15CrashProbeTests0A6ProbesV5traps4TestfMp_25generatoref89367eb1eb15e8fMu_@Sendable () in CrashProbeTests.so at /tmp/swift-generated-sources/@__swiftmacro_15CrashProbeTests0A6ProbesV5traps4TestfMp_.swift
+ 6 [async] [thunk]  0x0000ffff9c8067f4 partial apply for implicit closure #1 in static CrashProbes.$s15CrashProbeTests0A6ProbesV5traps4TestfMp_25generatoref89367eb1eb15e8fMu_@Sendable () in CrashProbeTests.so at //<compiler-generated>
+ 7 [async]          0x0000ffff9ad9e194 specialized static Runner._applyScopingTraits(for:testCase:_:) in libTesting.so
+ 8 [async]          0x0000ffff9ad9f954 specialized closure #1 in closure #1 in closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in libTesting.so
+ 9 [async]          0x0000ffff9ad93140 closure #1 in closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in libTesting.so
+10 [async] [thunk]  0x0000ffff9ada0950 partial apply for closure #1 in closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in libTesting.so
+11 [async]          0x0000ffff9ad59180 specialized static Issue.withErrorRecording(at:configuration:isolation:_:) in libTesting.so
+12 [async]          0x0000ffff9ad92dbc closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in libTesting.so
+13 [async] [thunk]  0x0000ffff9ada094c partial apply for closure #1 in static Runner._runSingleTestCaseIteration(_:within:) in libTesting.so
+14 [async]          0x0000ffff9ad816f0 specialized closure #1 in TestCancellable.withCancellationHandling<A>(_:) in libTesting.so
+15 [async]          0x0000ffff9ad814c4 specialized TestCancellable.withCancellationHandling<A>(_:) in libTesting.so
+16 [async]          0x0000ffff9ad8aeec specialized static Test.Case.withCurrent<A>(_:perform:) in libTesting.so
+17 [async]          0x0000ffff9ad92a5c static Runner._runSingleTestCaseIteration(_:within:) in libTesting.so
+18 [async]          0x0000ffff9ad9f4b0 specialized static Runner._runTestCase(_:within:in:) in libTesting.so
+19 [async]          0x0000ffff9ad925bc closure #4 in static Runner._runTestCases<A>(_:within:context:) in libTesting.so
+20 [async] [thunk]  0x0000ffff9ada09a0 partial apply for closure #4 in static Runner._runTestCases<A>(_:within:context:) in libTesting.so
+21 [async] [thunk]  0x0000ffff9ada0990 thunk for @escaping @callee_guaranteed @Sendable @async (@unowned Int, @in_guaranteed Test.Case) -> () in libTesting.so
+22 [async] [thunk]  0x0000ffff9ada0944 partial apply for thunk for @escaping @callee_guaranteed @Sendable @async (@unowned Int, @in_guaranteed Test.Case) -> () in libTesting.so
+23 [async]          0x0000ffff9ad9cac8 specialized closure #1 in closure #1 in static Runner._forEach<A, B>(in:namingTasksWith:_:) in libTesting.so
+24 [async] [thunk]  0x0000ffff9ada0948 partial apply for specialized closure #1 in closure #1 in static Runner._forEach<A, B>(in:namingTasksWith:_:) in libTesting.so
+25 [async] [system] 0x0000ffff9c0606fc completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) in libswift_Concurrency.so
+
+Thread 0 "CrashProbeTests":
+
+0      0x0000ffff9a9ace4c <unknown> in libc.so.6
+1 [ra] 0x0000ffff9bd659f8 _dispatch_sigsuspend + 27 in libdispatch.so
+2 [ra] 0x0000ffff9bd62ec8 _dispatch_sig_thread + 11 in libdispatch.so
+3 [ra] 0x0000ffff9a9f23b4 <unknown> in libc.so.6
+4 [ra] 0x0000ffff9a9984cc <unknown> in libc.so.6
+5 [ra] 0x0000ffff9a998598 <unknown> in libc.so.6
+
+Thread 1 "DispatchWorker":
+
+0      0x0000ffff9a9f1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9a9fde88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff9bd6d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff9bd65db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff9bd6559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff9a9f57bc <unknown> in libc.so.6
+
+Thread 2 "DispatchWorker":
+
+0      0x0000ffff9a9f1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9a9fde88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff9bd6d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff9bd65db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff9bd6559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff9a9f57bc <unknown> in libc.so.6
+
+Thread 3 "DispatchWorker":
+
+0      0x0000ffff9aa5bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9bd6c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffff9bd62084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffff9bd61ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffff9bd65448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffff9a9f57bc <unknown> in libc.so.6
+
+Thread 4 "DispatchWorker":
+
+ 0                  0x0000ffff9c4f7fe0 swift_retain + 76 in libswiftCore.so
+ 1 [ra]             0x0000ffff9c4fbc98 swift::metadataimpl::ValueWitnesses<swift::metadataimpl::SwiftRetainableBox>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*) + 23 in libswiftCore.so
+ 2 [ra]             0x0000ffff9b347250 _JSONKeyedEncodingContainer.encode<A>(_:forKey:) + 143 in libFoundationEssentials.so
+ 3 [ra] [thunk]     0x0000ffff9b3481c4 protocol witness for KeyedEncodingContainerProtocol.encode<A>(_:forKey:) in conformance _JSONKeyedEncodingContainer<A> + 27 in libFoundationEssentials.so
+ 4 [ra]             0x0000ffff9c25a320 _KeyedEncodingContainerBox.encode<A, B>(_:forKey:) + 203 in libswiftCore.so
+ 5 [ra]             0x0000ffff9c3c3c14 KeyedEncodingContainer.encode<A>(_:forKey:) + 39 in libswiftCore.so
+ 6 [ra]             0x0000ffff9acea2c4 ABI.EncodedEvent.encode(to:) + 1163 in libTesting.so
+ 7 [ra] [thunk]     0x0000ffff9ace7ce8 protocol witness for Encodable.encode(to:) in conformance ABI.EncodedEvent<A> + 11 in libTesting.so
+ 8 [ra]             0x0000ffff9c4dfeb8 dispatch thunk of Encodable.encode(to:) + 15 in libswiftCore.so
+ 9 [ra]             0x0000ffff9b34b590 closure #1 in __JSONEncoder.wrapGeneric<A, B>(_:for:) + 119 in libFoundationEssentials.so
+10 [ra]             0x0000ffff9b342f2c __JSONEncoder.wrapGeneric<A, B>(_:for:) + 1303 in libFoundationEssentials.so
+11 [ra]             0x0000ffff9b347438 __JSONEncoder.wrap<A>(_:for:) + 75 in libFoundationEssentials.so
+12 [ra]             0x0000ffff9b3472a0 _JSONKeyedEncodingContainer.encode<A>(_:forKey:) + 223 in libFoundationEssentials.so
+13 [ra] [thunk]     0x0000ffff9b3481c4 protocol witness for KeyedEncodingContainerProtocol.encode<A>(_:forKey:) in conformance _JSONKeyedEncodingContainer<A> + 27 in libFoundationEssentials.so
+14 [ra]             0x0000ffff9c25a320 _KeyedEncodingContainerBox.encode<A, B>(_:forKey:) + 203 in libswiftCore.so
+15 [ra]             0x0000ffff9c3c3c14 KeyedEncodingContainer.encode<A>(_:forKey:) + 39 in libswiftCore.so
+16 [ra]             0x0000ffff9acd36f8 ABI.Record.encode(to:) + 503 in libTesting.so
+17 [ra] [thunk]     0x0000ffff9acd0814 protocol witness for Encodable.encode(to:) in conformance ABI.Record<A> + 11 in libTesting.so
+18 [ra]             0x0000ffff9c4dfeb8 dispatch thunk of Encodable.encode(to:) + 15 in libswiftCore.so
+19 [ra]             0x0000ffff9b34b590 closure #1 in __JSONEncoder.wrapGeneric<A, B>(_:for:) + 119 in libFoundationEssentials.so
+20 [ra]             0x0000ffff9b342f2c __JSONEncoder.wrapGeneric<A, B>(_:for:) + 1303 in libFoundationEssentials.so
+21 [ra]             0x0000ffff9b3429f8 closure #1 in JSONEncoder.encode<A>(_:) + 103 in libFoundationEssentials.so
+22 [ra] [thunk]     0x0000ffff9b34c65c partial apply for closure #1 in JSONEncoder.encode<A>(_:) + 19 in libFoundationEssentials.so
+23 [ra]             0x0000ffff9b3504a4 JSONEncoder._encode<A>(_:value:) + 167 in libFoundationEssentials.so
+24 [ra]             0x0000ffff9b350298 JSONEncoder.encode<A>(_:) + 47 in libFoundationEssentials.so
+25 [ra]             0x0000ffff9adc33c8 specialized static JSON.withEncoding<A, B>(of:userInfo:_:) + 911 in libTesting.so
+26 [ra]             0x0000ffff9adc3010 specialized static JSON.withEncoding<A, B>(of:userInfo:_:) + 55 in libTesting.so
+27 [ra]             0x0000ffff9acddb20 specialized closure #2 in static ABI.Version.eventHandler(encodeAsJSONLines:forwardingTo:) + 91 in libTesting.so
+28 [ra] [thunk]     0x0000ffff9acde9bc partial apply for specialized closure #2 in static ABI.Version.eventHandler(encodeAsJSONLines:forwardingTo:) + 23 in libTesting.so
+29 [ra]             0x0000ffff9acdb198 specialized closure #1 in static ABI.Version.eventHandler(forwardingTo:) + 359 in libTesting.so
+30 [ra]             0x0000ffff9acdea18 partial apply for specialized closure #1 in static ABI.Version.eventHandler(forwardingTo:) + 71 in libTesting.so
+31 [ra]             0x0000ffff9accd798 partial apply for closure #4 in configurationForEntryPoint(from:) + 131 in libTesting.so
+32 [ra]             0x0000ffff9acbe858 closure #1 in entryPoint(passing:forSwiftPackageManager:eventHandler:) + 167 in libTesting.so
+33 [ra] [thunk]     0x0000ffff9accd8d4 partial apply for closure #5 in entryPoint(passing:forSwiftPackageManager:eventHandler:) + 183 in libTesting.so
+34 [ra]             0x0000ffff9ad0540c closure #1 in Runner.configureAttachmentHandling() + 247 in libTesting.so
+35 [ra]             0x0000ffff9ada1744 closure #1 in Runner.configureIssueRecordingEventHandling(testIssueRecorder:) + 267 in libTesting.so
+36 [ra]             0x0000ffff9ad09dfc Event._post(in:configuration:) + 423 in libTesting.so
+37 [ra]             0x0000ffff9ad0bbfc specialized static Event.post(_:for:instant:configuration:) + 1139 in libTesting.so
+38 [ra]             0x0000ffff9ad8f1e0 $defer #1 <A>() in static Runner._postingTestStartedAndEndedEvents<A>(for:configuration:context:_:) + 327 in libTesting.so
+39 [ra]             0x0000ffff9ad90e84 closure #1 in closure #1 in closure #1 in static Runner._runStep(atRootOf:context:) + 51 in libTesting.so
+40 [async] [thunk]  0x0000ffff9ada091c partial apply for closure #1 in closure #1 in closure #1 in static Runner._runStep(atRootOf:context:) in libTesting.so
+41 [async]          0x0000ffff9ad9e834 specialized static Runner._applyScopingTraits(for:testCase:_:) in libTesting.so
+42 [async]          0x0000ffff9ad90144 closure #1 in closure #1 in static Runner._runStep(atRootOf:context:) in libTesting.so
+43 [async] [thunk]  0x0000ffff9ada0904 partial apply for closure #1 in closure #1 in static Runner._runStep(atRootOf:context:) in libTesting.so
+44 [async]          0x0000ffff9ad59180 specialized static Issue.withErrorRecording(at:configuration:isolation:_:) in libTesting.so
+45 [async]          0x0000ffff9ad8f9b8 closure #1 in static Runner._runStep(atRootOf:context:) in libTesting.so
+46 [async] [thunk]  0x0000ffff9ada0908 partial apply for closure #1 in static Runner._runStep(atRootOf:context:) in libTesting.so
+47 [async]          0x0000ffff9ad81620 specialized closure #1 in TestCancellable.withCancellationHandling<A>(_:) in libTesting.so
+48 [async]          0x0000ffff9ad83594 specialized TestCancellable.withCancellationHandling<A>(_:) in libTesting.so
+49 [async]          0x0000ffff9ad7c318 specialized static Test.withCurrent<A>(_:perform:) in libTesting.so
+50 [async]          0x0000ffff9ad8f564 static Runner._runStep(atRootOf:context:) in libTesting.so
+51 [async]          0x0000ffff9ad9226c closure #2 in static Runner._runChildren(of:context:) in libTesting.so
+52 [async] [thunk]  0x0000ffff9ada0980 partial apply for closure #2 in static Runner._runChildren(of:context:) in libTesting.so
+53 [async]          0x0000ffff9ad9c9ec specialized closure #1 in closure #1 in static Runner._forEach<A, B>(in:namingTasksWith:_:) in libTesting.so
+54 [async] [thunk]  0x0000ffff9ada0984 partial apply for specialized closure #1 in closure #1 in static Runner._forEach<A, B>(in:namingTasksWith:_:) in libTesting.so
+55 [async] [system] 0x0000ffff9c0606fc completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) in libswift_Concurrency.so
+
+Thread 6 "DispatchWorker":
+
+0      0x0000ffff9a9f1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9a9fde88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff9bd6d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff9bd65db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff9bd6559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff9a9f57bc <unknown> in libc.so.6
+
+Thread 7 "DispatchWorker":
+
+0      0x0000ffff9a9f1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9a9fde88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff9bd6d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff9bd65db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff9bd6559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff9a9f57bc <unknown> in libc.so.6
+
+
+Registers:
+
+ x0 0x8a00000000007060  9943947977234083936
+ x1 0x0000000000000005  5
+ x2 0x0000fff077f80235  281408269976117
+ x3 0x0000ffff840008e0  05 00 00 00 01 00 02 00 06 00 04 00 01 00 06 00  ················
+ x4 0x0000000000000000  0
+ x5 0x0000ffff88005c90  35 02 f8 77 f0 ff 00 00 25 b1 bd c0 36 aa c2 9b  5·øwðÿ··%±½À6ªÂ·
+ x6 0x9bc2aa36c0bdb125  11223720373499310373
+ x7 0x6f7270203a726f72  8030604369276858226
+ x8 0x0000000000000000  0
+ x9 0x0000000000000000  0
+x10 0x0000000000000020  32
+x11 0x0000000000000000  0
+x12 0x0000ffff9c869fe0  00 00 0e 9c ff ff 00 00 b0 9f 86 9c ff ff 00 00  ····ÿÿ··°···ÿÿ··
+x13 0x000000000000002d  45
+x14 0x0000000000000001  1
+x15 0x8dc5baf654f09c01  10215776896909614081
+x16 0x0000ffff9c670038  20 6d a0 9a ff ff 00 00 e8 ae 23 9c ff ff 00 00   m ·ÿÿ··è®#·ÿÿ··
+x17 0x0000ffff9aa06d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x18 0x000000000000001a  26
+x19 0x0000ffff8401ed00  40 19 09 9c ff ff 00 00 03 00 00 00 02 00 00 00  @···ÿÿ··········
+x20 0x0000ffff8401ed00  40 19 09 9c ff ff 00 00 03 00 00 00 02 00 00 00  @···ÿÿ··········
+x21 0x0000000000000000  0
+x22 0x0000ffff84022530  e0 24 02 84 ff ff 00 00 60 54 80 9c ff ff 00 00  à$··ÿÿ··`T··ÿÿ··
+x23 0x0000ffff9603f870  c0 02 00 00 00 00 00 00 c0 15 00 90 ff ff 00 00  À·······À···ÿÿ··
+x24 0x0000ffff8401fb60  40 ee 01 84 ff ff 00 00 48 09 da 9a ff ff 00 00  @î··ÿÿ··H·Ú·ÿÿ··
+x25 0x0000000000005015  20501
+x26 0x0000ffff9603f820  c0 95 00 88 ff ff 00 00 00 00 00 00 00 00 00 00  À···ÿÿ··········
+x27 0x0000000000000000  0
+x28 0x0000ffff9603f870  c0 02 00 00 00 00 00 00 c0 15 00 90 ff ff 00 00  À·······À···ÿÿ··
+ fp 0x0000ffff9603e590  d0 e5 03 96 ff ff 00 00 9c 78 80 9c ff ff 00 00  Ðå··ÿÿ···x··ÿÿ··
+ lr 0x0000ffff9c3ad824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000ffff9603e570  01 00error: Process '/private/tmp/revid-stream-probe/.build/out/Products/Debug-linux-aarch64/CrashProbeTests-test-runner --skip-build --event-stream-version 6.4 --filter CrashProbeTests\.CrashProbes --event-stream-output-path /tmp/swiftpm-test-output-.mqT6s7/event-stream-2-CrashProbeTests.jsonl --testing-library swift-testing' exited with unexpected signal code 5
+ 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ pc 0x0000ffff9c3ad824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+
+
+Images (19 omitted):
+
+0x0000ffff9a970000–0x0000ffff9ab09ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6                  /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffff9ac60000–0x0000ffff9ae21b20 0ce0a330fca25711717e606fc3dc1ed3d6b313d5 libTesting.so              /usr/lib/swift/linux/libTesting.so
+0x0000ffff9b060000–0x0000ffff9b5ad4b0 b5b28fb069c0775b08f6d235bc3653b5fd61b2e8 libFoundationEssentials.so /usr/lib/swift/linux/libFoundationEssentials.so
+0x0000ffff9bd30000–0x0000ffff9bd7ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so             /usr/lib/swift/linux/libdispatch.so
+0x0000ffff9bff0000–0x0000ffff9c07c028 2179518d7026b2ed31141b5cf3bc5724e076f50e libswift_Concurrency.so    /usr/lib/swift/linux/libswift_Concurrency.so
+0x0000ffff9c0e0000–0x0000ffff9c6413d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so            /usr/lib/swift/linux/libswiftCore.so
+0x0000ffff9c800000–0x0000ffff9c808d20 99309b3b160ac698a5132dd837b34fd4f2c061d6 CrashProbeTests.so         /private/tmp/revid-stream-probe/.build/out/Products/Debug-linux-aarch64/CrashProbeTests.so
+
+Backtrace took 0.05s
+
+Note: Some test targets reported failures:
+  - CrashProbeTests (Swift Testing)

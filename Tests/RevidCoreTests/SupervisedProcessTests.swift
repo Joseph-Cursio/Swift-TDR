@@ -191,7 +191,8 @@ struct SupervisedProcessTests {
     func ownGroupDescendant() throws {
         let outcome = try SupervisedProcess.run(Self.request("set -m; /bin/sleep 300 & echo $!; wait", timeout: 1))
         #expect(outcome.timedOut)
-        let pid = try #require(Int32(Self.log(outcome).split(separator: "\n").first.map(String.init) ?? ""))
+        // Linux's `sh` first says it has no terminal for `set -m`.
+        let pid = try #require(Self.log(outcome).split(separator: "\n").compactMap { Int32($0) }.first)
         #expect(!Self.isRunning(pid))
     }
 }

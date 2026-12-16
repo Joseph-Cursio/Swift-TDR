@@ -79,18 +79,9 @@ extension SwiftArmRunner {
     mutating func runXCTest(filter: String?, candidates: [InventoryEntry]) -> ChannelPhase {
         let run = xctestRun(filters: filter.map { [$0] } ?? [])
         var phase = ChannelPhase(warnings: run.warnings)
-        var pending: [PendingTest] = []
+        let pending: [PendingTest]
         if let reading = run.reading {
-            for test in reading.tests {
-                // A test the watchdog stopped reads "ended without a test result": rerun it alone.
-                let stopped = run.outcome.timedOut && test.cell?.outcome == .crash
-                    && test.cell?.issues.first?.message == XCTestResultReader.endedWithoutResult
-                if stopped {
-                    pending.append(PendingTest(test))
-                } else {
-                    phase.tests.append(test)
-                }
-            }
+            (phase.tests, pending) = run.settled(reading.tests)
         } else {
             phase.warnings.append("no XCTest results: every XCTest test is rerun alone")
             pending = candidates.map(PendingTest.init)
