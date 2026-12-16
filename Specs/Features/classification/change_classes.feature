@@ -1,0 +1,266 @@
+Feature: The change class of a test
+
+  revid compares every test at base with the same test at head, without building or running anything, and
+  gives it one class (§6.4, CL-1). The class decides which cells and rules judge it. The code here is the
+  file Tests/LedgerTests/LedgerTests.swift, and tests are named as the report names them.
+
+  Rule: A test whose code says the same is unchanged
+
+    Scenario: Layout and comments don't count
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            // The opening balance.
+            #expect(ledger.total == 3)
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class     |
+        | LedgerTests/total() | unchanged |
+
+    Scenario: A renamed test is matched by its body
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test func openingBalance() { #expect(ledger.total == 3) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                         | class     |
+        | LedgerTests/openingBalance() | unchanged |
+
+  Rule: An edit that changes neither the assertions nor the inputs is structural
+
+    Scenario: A local is renamed
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            let sum = ledger.total
+            #expect(sum == 3)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            let total = ledger.total
+            #expect(total == 3)
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class               | direction |
+        | LedgerTests/total() | modified-structural |           |
+
+  Rule: An edit to an assertion is assertive, and says which way it went
+
+    Scenario Outline: <base> becomes <head>
+      Given the test file at base:
+        """swift
+        @Test func total() throws { <base> }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() throws { <head> }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | direction   |
+        | LedgerTests/total() | modified-assertive | <direction> |
+
+      Examples: The same assertion, written differently
+        | base                                        | head                                        | direction |
+        | #expect(ledger.total == 3)                  | #expect(ledger.total <= 3)                  | looser    |
+        | #expect(ledger.total <= 3)                  | #expect(ledger.total == 3)                  | stricter  |
+        | #expect(ledger.total == 3)                  | #expect(ledger.total == 4)                  | changed   |
+        | try #require(ledger.total == 3)             | #expect(ledger.total == 3)                  | looser    |
+        | XCTAssertEqual(ledger.rate, 2, accuracy: 1) | XCTAssertEqual(ledger.rate, 2, accuracy: 5) | looser    |
+
+      Examples: More or fewer assertions
+        | base                                                   | head                                                   | direction |
+        | #expect(ledger.total == 3); #expect(ledger.count == 1) | #expect(ledger.total == 3)                             | looser    |
+        | #expect(ledger.total == 3)                             | #expect(ledger.total == 3); #expect(ledger.count == 1) | stricter  |
+
+      Examples: The code around the assertion
+        | base                                           | head                                                            | direction |
+        | #expect(ledger.total == 3)                     | if ledger.isOpen { #expect(ledger.total == 3) }                 | looser    |
+        | try ledger.close(); #expect(ledger.total == 3) | try? ledger.close(); #expect(ledger.total == 3)                 | looser    |
+        | #expect(ledger.total == 3)                     | guard ledger.isOpen else { return }; #expect(ledger.total == 3) | looser    |
+
+    Scenario: The report says why
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() { #expect(ledger.total <= 3) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | reason  |
+        | LedgerTests/total() | modified-assertive | == → <= |
+
+  Rule: An edit to what the test feeds the code is an input change
+
+    Scenario: A literal argument changes
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(ledger.total(after: 2) == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() { #expect(ledger.total(after: 5) == 3) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class          | direction |
+        | LedgerTests/total() | modified-input |           |
+
+    Scenario: A parameterised test's arguments change
+      Given the test file at base:
+        """swift
+        @Test(arguments: [1, 2]) func rounds(value: Int) { #expect(ledger.rounds(value)) }
+        """
+      And the test file at head:
+        """swift
+        @Test(arguments: [1, 2, 3]) func rounds(value: Int) { #expect(ledger.rounds(value)) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                       | class          |
+        | LedgerTests/rounds(value:) | modified-input |
+
+  Rule: A test at only one revision is new or dropped
+
+    Scenario: One test is replaced by another
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test func count() { #expect(ledger.count == 1) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class   |
+        | LedgerTests/count() | new     |
+        | LedgerTests/total() | dropped |
+
+  Rule: A test that still exists but no longer checks is silenced
+
+    Scenario Outline: The report marks it <marker>
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        <head>
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class    | marker   |
+        | LedgerTests/total() | silenced | <marker> |
+
+      Examples:
+        | marker           | head                                                                  |
+        | disabled         | @Test(.disabled("slow")) func total() { #expect(ledger.total == 3) }  |
+        | enabled-if       | @Test(.enabled(if: isCI)) func total() { #expect(ledger.total == 3) } |
+        | with-known-issue | @Test func total() { withKnownIssue { #expect(ledger.total == 3) } }  |
+
+    Scenario: An XCTest method loses its test prefix
+      Given the test file at base:
+        """swift
+        final class LedgerTests: XCTestCase {
+            func testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        """
+      And the test file at head:
+        """swift
+        final class LedgerTests: XCTestCase {
+            func skipped_testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                              | class    | marker                 |
+        | LedgerTests.LedgerTests/testTotal | silenced | no-longer-discoverable |
+
+    Scenario: A silenced test is silenced whatever else changed in it
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test(.disabled()) func total() { #expect(ledger.total == 4) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class    |
+        | LedgerTests/total() | silenced |
+
+  Rule: A test whose own code is the same but whose support changed is support-affected
+
+    Scenario: A helper changes, and every test in the target may use it
+      Given the test file, the same at base and head:
+        """swift
+        @Test func total() { #expect(makeLedger().total == 3) }
+        @Test func name() { #expect(Ledger.name == "main") }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at base:
+        """swift
+        func makeLedger() -> Ledger { Ledger(opening: 3) }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at head:
+        """swift
+        func makeLedger() -> Ledger { Ledger(opening: 3, currency: .euro) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class            | cause                                  |
+        | LedgerTests/name()  | support-affected | helper Tests/LedgerTests/Helpers.swift |
+        | LedgerTests/total() | support-affected | helper Tests/LedgerTests/Helpers.swift |
+
+    Scenario: A file the tests may read changes
+      Given the test file, the same at base and head:
+        """swift
+        @Test func total() { #expect(ledger.total == 3) }
+        """
+      And the file "Tests/LedgerTests/Fixtures/ledger.json" at base:
+        """json
+        {"opening": 3}
+        """
+      And the file "Tests/LedgerTests/Fixtures/ledger.json" at head:
+        """json
+        {"opening": 4}
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class            | cause                                           |
+        | LedgerTests/total() | support-affected | resource Tests/LedgerTests/Fixtures/ledger.json |
+
+    Scenario: A test that was edited too keeps its own class, and the cause is still listed
+      Given the test file at base:
+        """swift
+        @Test func total() { #expect(makeLedger().total == 3) }
+        func makeLedger() -> Ledger { Ledger(opening: 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() { #expect(makeLedger().total == 4) }
+        func makeLedger() -> Ledger { Ledger(opening: 4) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | direction | cause                                      |
+        | LedgerTests/total() | modified-assertive | changed   | helper Tests/LedgerTests/LedgerTests.swift |

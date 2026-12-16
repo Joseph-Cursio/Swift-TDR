@@ -1,0 +1,102 @@
+# Step vocabulary
+
+The phrases the feature files in `Features/` may use, what each one means to a reader, and what its step
+definition does. Keep the list small: a new phrase belongs here only when no existing one can say it. Steps
+describe what a user sees (the cells, the finding, the settings, the code of a test), never how the tool is
+built.
+
+The step definitions are in `RevidSpecs/`, one file for each kind of feature: `RowSteps.swift` (`rules/`),
+`ConfigSteps.swift` (`config/`) and `ClassificationSteps.swift` (`classification/`). What a scenario builds up is
+in `RowWorld.swift`, `ConfigWorld.swift` and `ClassificationWorld.swift`. They use the public API of `RevidCore`
+and `RevidSwiftProfile` only. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
+used by a feature, and each Then has a wrong result it fails on in the `…StepsTests.swift` beside it. It also fails on a
+scenario with no Then, and on a table or doc string under a phrase that takes none (one that doesn't end in `:`).
+
+A phrase is literal text with four parameters: `{int}`, `{float}`, `{word}` (anything up to whitespace) and
+`{string}` (in double or single quotes, which the value leaves out). That is a subset of Cucumber Expressions:
+`(s)` and `/` are literal, not optional text or alternatives, and `\{` stands for a brace. A phrase matches a
+step's whole text, whatever its keyword (`And` continues the one before). A step two phrases match fails as
+ambiguous.
+
+## Steps the features use now
+
+### Given
+
+#### A test's row (`rules/`)
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given a {word} test` | The test's change class (§6.4), as the report names it: `new`, `modified-assertive`. | `ChangeClass(rawValue:)`. |
+| `Given an {word} test` | The same, before a vowel: `an unchanged test`. | As above. |
+| `Given the edit to its assertions is {word}` | Which way a `modified-assertive` test's assertions went: `stricter`, `looser`, `changed` or `unknown`. Needed for that class, and an error for any other. | `RowFacts.direction`. |
+| `Given it is an XCTest test` | It runs under XCTest. Without this it is a Swift Testing test. | `MatrixRow.framework`. |
+| `Given its inputs are random` | It is a property test, whose inputs differ from run to run. | The `randomised-inputs` flag. |
+| `Given it is the only test that names the changed code` | Its code names a symbol the pull request changed (WL-1), and no other test's does. Without this or the next step the scenario has no links between tests and changes. | A `LinkageReport` with one hunk, linked to this row. |
+| `Given another new test that names the same changed code fails without the change` | As above, with a second new test linked to the same hunk whose cells are R01 FAIL@A and R11 PASS. | A second row, judged in the same run. |
+| `Given its only cell is {word} {word}` | The one cell the row has: `R11 PASS`. | `MatrixRow.cells`. |
+| `Given its cells are {word} {word} and {word} {word}` | Two cells, each an arm and its result. | As above. |
+| `Given its cells are {word} {word}, {word} {word} and {word} {word}` | Three. | As above. |
+| `Given its cells are {word} {word}, {word} {word}, {word} {word} and {word} {word}` | Four. | As above. |
+| `Given the run is at tier {int}` | Which arms run (§6.6). Without this it is tier 2, all four. | `FindingsContext.tier`. |
+| `Given the base revision does not build` | R00's own build failed, so every cell on the old code, R00 and R01, is `DNC(target)`. | The `ArmResult`s of R00 and R01 are `buildFailed`, and the base is broken (EX-13). |
+| `Given the head revision does not build` | R11's own build failed, likewise for R11 and R10 (E100). | The `ArmResult`s of R11 and R10 are `buildFailed`. |
+
+A cell's result is written as the report prints it (§6.5): `PASS`, `XPASS`, `FAIL@A` (at an assertion),
+`FAIL(setup)`, `FAIL(outside)`, `ERROR`, `CRASH`, `TIMEOUT`, `SKIPPED`, `XFAIL`, `DNC(unit)`, `DNC(collateral)`,
+`DNC(target)`, `HARNESS-INCOMPATIBLE(overlay)`, `NOT-RUN`, `UNATTRIBUTED`, `CANCELLED`, `INFRA`, `FLAKY(2/3)` or
+`UNCONFIRMED`. The report's tables shorten `DNC(unit)` to `DNC`; its JSON doesn't. No rule reads the `overlay` or
+the `2/3`, so they stand for any reason and any counts.
+
+A scenario gives every cell its class reads at its tier and no other, or fails: revid would judge a cell left out
+as one that did not run, and the reader would not see it.
+
+#### The configuration (`config/`)
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given the .revid.yml:` and a `"""yaml` doc string | The base commit's `.revid.yml`. The base commit is 3f1c2ab in every scenario. | Kept for the When. |
+| `Given no .revid.yml` | The base commit has none. | As above. |
+| `Given the command line has {word} {word}` | An option and a number revid accepts for it: `--tier 0`, `--repeat 7` or `--watchdog 45`. | `ResolvedConfig.CommandLine`. |
+
+#### Test files (`classification/`)
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given the test file at base:` and a `"""swift` doc string | Tests/LedgerTests/LedgerTests.swift in the base commit. Swift that doesn't parse fails the step. | Kept for the When. |
+| `Given the test file at head:` and a `"""swift` doc string | The same file in the head commit. | As above. |
+| `Given the test file, the same at base and head:` and a `"""swift` doc string | Both at once. | As above. |
+| `Given the file {string} at base:` and a doc string | Another file of the test target, under Tests/LedgerTests: a helper or a resource. | As above. |
+| `Given the file {string} at head:` and a doc string | The same at head. | As above. |
+
+### When
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `When the row is judged` | The rule table decides the row's findings, as at the end of `revid pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
+| `When a row matches both {word} and {word}` | Two rules matched the same row, and one finding is picked (FI-1). For the pairs no real row can match. | `PrimarySelector.select(_:stoppedLevels:)`. |
+| `When the configuration is read` | The file is checked, then each setting is taken from the command line, the file or the default, in that order. | `RevidConfig.parse`, `SwiftDeterminismControls.checkConfigured`, then `ResolvedConfig`. |
+| `When the tests are classified` | Every test at base is compared with its match at head (CL-1). | `SwiftTestInventory.snapshots` and `ChangeClassifier`, on the files in memory instead of two commits. |
+
+### Then
+
+A table lists everything there is, in the order given below. One with a row too many, too few or out of order
+fails. Its first column is fixed, the others may be left out (at least one stays), and any other column fails.
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Then the primary finding is {word} at level {word}` | The finding the row is listed under, by its rule ID, and its level (§6.7). `gate` is a row that is Indeterminate because of a cell. | `RowVerdict.primaryFinding`. |
+| `Then it reads {string}` | The primary finding in words: its ID and title, or `Indeterminate:` and the cell that settles nothing (FI-2). The report's table leaves `Indeterminate:` out, as its LEVEL column says it. | `Finding.longLabel`. |
+| `Then the recorded findings are:` and a table with `rule`, then `level` or `note` | Every finding recorded for the row, the most severe first, and at one level by rule ID. | `RowVerdict.findings`; `note` is `Finding.annotations`. |
+| `Then the settings are:` and a table with `setting`, then `value` or `source` | Every setting, by name, as `revid config --explain` prints them. | `ResolvedConfig.entries`, which must agree with the values a run uses. |
+| `Then the setting {word} is {string}, from {string}` | One setting, its value and where it came from. | As above. |
+| `Then revid refuses it at line {int}: {string}` | revid stops with this error, on this line of the file. | `ConfigError.line` and `.message`. |
+| `Then the change classes are:` and a table with `test`, then `class`, `direction`, `reason`, `marker` or `cause` | Every test, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `reason` is why an assertion edit has its direction, `marker` what silences the test, and `cause` the support file that changed and its kind. | `ClassifiedRow`. |
+
+### Tags
+
+| Tag | Means |
+|---|---|
+| `@undecided` | The scenario states what happens today, which may not be what should happen. Its comment says what the question is. It runs like any other scenario, and its test case's name ends in `[@undecided]`. |
+| `@wip` | The scenario isn't expected to pass yet. Its failure is recorded as a known issue; once it passes, the test fails at the scenario's line, saying to take the tag off. |
+
+Any other tag is a note for the reader, and changes nothing.

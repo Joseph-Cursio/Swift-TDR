@@ -14,6 +14,7 @@ that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
 | `revid` | The CLI | §9 |
 | `RevidCorpus` | M0's random-sample corpus: the frame, seeded draws and the ledger, fetching, the static screens, buildability by cause and run sheets (E107; the Swift screen is `RevidSwiftProfile`'s `SwiftStaticScreen`) | §13.3, §16 M0 |
 | `corpus` | Its CLI: `frame`, `draw`, `fetch`, `screen`, `build`, `sheet`, `ledger` (`docs/corpus/README.md`) | §13.3 |
+| [`Specs`](Specs/README.md) | What revid does, as Gherkin scenarios that `swift test` runs: the rule table, `.revid.yml`, the change classes | §6, §7.7, §9 |
 | `Probes/StreamProbe` | The M0 probe package (not built by the root package) and what Swift 6.4 reported for it | §16 M0 |
 
 ## Build and test
@@ -26,9 +27,13 @@ swift run doc-lint    # every requirement, decision and § reference resolves
 ```
 
 `doc-lint` (the PRD's M0 doc-lint) checks that every requirement ID, decision and § or Appendix
-reference in the PRD, the docs, the guides and the Swift sources names something defined; what it
+reference in the PRD, the docs, the guides, the specs and the Swift sources names something defined; what it
 reads and its change-log allowlist are E82 and E83 in
 [docs/execution-decisions.md](docs/execution-decisions.md).
+
+[Specs](Specs/README.md) is the place to start reading about what revid concludes from a test's results: each
+scenario in `Specs/Features` gives an example and its answer, and runs as a test
+(`swift test --filter '^RevidSpecs\.'`).
 
 ## Running the matrix
 

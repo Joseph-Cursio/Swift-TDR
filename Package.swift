@@ -34,7 +34,10 @@ let package = Package(
         // forwards to CryptoKit on Apple platforms and keeps Linux (M3) open.
         .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
         // CF-1: `.revid.yml`. Composed as a node tree, so errors name the line (E57).
-        .package(url: "https://github.com/jpsim/Yams.git", from: "6.2.0")
+        .package(url: "https://github.com/jpsim/Yams.git", from: "6.2.0"),
+        // Runs Specs/Features as tests. Only the RevidSpecs test target uses it, and it has no
+        // dependencies of its own.
+        .package(url: "https://github.com/Joseph-Cursio/SwiftGherkin.git", from: "0.1.0")
     ],
     targets: [
         .target(
@@ -108,6 +111,20 @@ let package = Package(
         .testTarget(
             name: "RevidCorpusTests",
             dependencies: ["RevidCorpus", "RevidCore", "RevidSwiftProfile"],
+            swiftSettings: swiftSettings
+        ),
+        // The living documentation (Specs/README.md): every scenario in Specs/Features is a test case.
+        .testTarget(
+            name: "RevidSpecs",
+            dependencies: [
+                "RevidCore",
+                "RevidSwiftProfile",
+                .product(name: "Gherkin", package: "SwiftGherkin"),
+                .product(name: "GherkinTesting", package: "SwiftGherkin"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax")
+            ],
+            path: "Specs/RevidSpecs",
             swiftSettings: swiftSettings
         )
     ]

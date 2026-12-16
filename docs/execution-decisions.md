@@ -886,7 +886,10 @@ first non-Apple dependency, chosen for full YAML) as a node tree, so every error
 - *Errors (RP-8: exit 2):* an unknown key (the message lists the keys), a wrong type, a value out
   of range, a key set twice, YAML that does not parse, a file that is not UTF-8 or cannot be read.
   An empty file, one of comments only, a bare `---` or a null sets nothing; YAML aliases read as
-  what they name. A duplicate key is caught by Yams and reported with its line.
+  what they name. A duplicate key is caught by Yams, which marks its first use; revid reports
+  the line of the repeat, found by renaming the earlier uses in a copy of the text (`RepeatedKey`). It
+  keeps the first use's line when the key is written with escapes, an anchor or a tag, or sits in a
+  mapping no key takes.
 
 **E58. Precedence and disclosure (CF-3).** Command line > `.revid.yml` > the profile's default,
 per key (`ResolvedConfig`). `--tier`, `--repeat` and `--watchdog` have no built-in default on the
@@ -935,7 +938,8 @@ every arm and rerun, beside the profile's own pins; they join the fingerprint's 
 arms that disagree are never compared, and they are disclosed as one more control ("configured
 variables (CF-1)": what they can mask is not assessed by revid). They may not set what revid sets
 itself: its pins (`SWIFT_DETERMINISTIC_HASHING`, `TZ`, `LC_ALL`), the variables passed through to
-find the toolchain, or the fresh home (`HOME`, `CFFIXED_USER_HOME`, `TMPDIR`); that is an error.
+find the toolchain, or the fresh home (`HOME`, `CFFIXED_USER_HOME`, `TMPDIR`); that is an error
+with the variable's line, the first one's when the file sets several.
 
 ### Departures and questions for the PRD
 
@@ -1221,8 +1225,8 @@ suffix letters are distinct IDs (SW-16a does not define SW-16). Sections come fr
 the two decision records. Fenced code defines nothing. An ID defined twice is a violation at its
 second line. References are read from the PRD, every top-level `docs/*.md` (the generated
 `docs/rules.md` included), `CLAUDE.md`, `README.md`, `Package.swift`, the `.swift` files under
-`Sources`, `Tests`, `Probes` and `docs` (the conformance fixture's sources), and the probes' `.md` and
-`.sh` files; captures, goldens and JSON are generated and never read. Ranges (`EX-1–6`, `RP-1–RP-3`,
+`Sources`, `Specs`, `Tests`, `Probes` and `docs` (the conformance fixture's sources), the probes' `.md` and
+`.sh` files, and the specs' `.md` and `.feature` files; captures, goldens and JSON are generated and never read. Ranges (`EX-1–6`, `RP-1–RP-3`,
 `NFR-8 to NFR-10`, `NFR-8 through NFR-10`, `EX-1 - EX-6`, `UC-5a–d`, `E63-E81`, `§7.6–§7.8`,
 `§7.6-7.8`) and lists (`IN-1–3, 6`, `VA-7/8/9`, `D1, 2`, `§7.6, 7.8`, `§§1–11 and 13–17`) expand to
 every ID they name, and may wrap to the next `///`, `//` or `>` line. A bare number after `,`, `and`,
@@ -1235,7 +1239,7 @@ parenthetical without digits (`CM-16 (coverage half and not-run line), 18–20`)
 parent (`§12.8–10` is §12.8 to §12.10); `§12.8–§13` names its two ends. `Appendix A` / `Appendix A.1`
 written out are §A / §A.1. An uppercase suffix (`SW-1` then `A`) is read, so the typo is reported.
 `D<n>` / `E<n>` are decisions only in Swift sources, the project guides (the probes' READMEs among
-them) and the decision records, and after a lowercase word's hyphen (`per-E62`, not `R-E4`); in the
+them), the specs and the decision records, and after a lowercase word's hyphen (`per-E62`, not `R-E4`); in the
 PRD, other prose and shell scripts they can be anything. A `§` path followed by a letter (`§4b`)
 belongs to another document. Nothing inside a URL or a Markdown link target is read. Bare rule IDs
 (U1, M3, X1r) and arm IDs (R00) are not read in prose, since M1 is also a milestone;
@@ -1636,7 +1640,7 @@ rows each must show; three are built end to end so far (`n1-new-test-file`,
   (format 1). Overlays keep a fixture's diff readable as the files that change; deletions are listed
   in the key (`delete_at_head`). Both commits use a fixed author, committer and date, so the SHAs are
   the same on every run (NFR-1). Nothing there is built or linted with the root package: SwiftPM reads
-  `Sources/` and `Tests/` only and SwiftLint is limited to them; doc-lint reads the fixtures' Swift
+  `Sources/`, `Specs/` and `Tests/` only and SwiftLint is limited to them; doc-lint reads the fixtures' Swift
   sources like the inventory fixture's (E82), so they carry no requirement IDs.
 - *Answer key.* Per variant, the rows by `Module/Suite/name()` with class, primary, level, cells
   (exact labels, or a prefix ending in `*`), the assertion direction (CL-3, SW-16), rules that must

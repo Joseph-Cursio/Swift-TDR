@@ -192,9 +192,24 @@ struct ConfigDeclarationsTests {
         #expect(SwiftDeterminismControls.controls(configured: [:]) == SwiftDeterminismControls.controls)
         for name in ["TZ", "HOME", "PATH", "TMPDIR", "SWIFT_DETERMINISTIC_HASHING"] {
             #expect(throws: ConfigError.self) {
-                try SwiftDeterminismControls.checkConfigured([name: "x"], origin: ".revid.yml")
+                try SwiftDeterminismControls.checkConfigured(RevidConfig(pinned: [name: "x"]), origin: ".revid.yml")
             }
         }
-        try SwiftDeterminismControls.checkConfigured(configured, origin: ".revid.yml")
+        try SwiftDeterminismControls.checkConfigured(RevidConfig(pinned: configured), origin: ".revid.yml")
+    }
+
+    @Test("A reserved variable's error names the line of the first one in the file (E57, E61)", arguments: [
+        ("pinned:\n  FEATURE: x\n  TZ: Europe/Paris\n", "TZ", 3),
+        ("tier: 1\npinned:\n  TZ: Europe/Paris\n  HOME: /h\n", "TZ", 3),
+        ("pinned: {HOME: /h, TZ: Europe/Paris}\n", "HOME", 1),
+    ])
+    func reservedLine(_ text: String, _ name: String, _ line: Int) throws {
+        let config = try RevidConfig.parse(text, origin: ".revid.yml")
+        let error = try #require(throws: ConfigError.self) {
+            try SwiftDeterminismControls.checkConfigured(config, origin: ".revid.yml")
+        }
+        #expect(error.line == line)
+        #expect(error.message.hasPrefix("`pinned` cannot set \(name): "))
+        #expect(error.description.hasPrefix(".revid.yml, line \(line): "))
     }
 }

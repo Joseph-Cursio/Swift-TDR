@@ -79,13 +79,40 @@ struct ConfigParsingTests {
         #expect(error.message.hasPrefix(message), "\(error)")
     }
 
-    @Test("A key set twice and broken YAML are errors; an alias reads as what it names")
+    @Test("A key set twice is an error that names the repeat's line, not the first use's (E57)", arguments: [
+        ("repeat: 3\ntier: 1\ntier: 2\n", "tier", 3),
+        ("tier: 1\nrepeat: 3\ntier: 2\ntier: 0\n", "tier", 3),
+        ("tier: 1\nwatchdog: 9\nwatchdog: 8\ntier: 2\n", "watchdog", 3),
+        ("pinned:\n  A: x\n  A: y\n", "A", 3),
+        ("pinned: {A: x,\n  B: y,\n  A: z}\n", "A", 3),
+        ("tier: 1\ntier: 2\npinned:\n  A: x\n  A: y\n", "tier", 2),
+        ("# é 🙂\ntier: 1\n\"tier\": 2\n", "tier", 3),
+        ("'tier': 1\ntier: 2\n", "tier", 2),
+        ("tier: 1\r\nrepeat: 3\r\ntier: 2\r\n", "tier", 3),
+        ("known_flaky: [é🙂]\npinned: {é: x, A: y,\n  A: z}\n", "A", 3),
+        ("teir: 1\nteir: 2\n", "teir", 2),
+        ("r: 1\rr: 2\n", "r", 2),
+    ])
+    func repeatedKey(_ text: String, _ key: String, _ line: Int) throws {
+        let error = try #require(Self.error(text))
+        #expect(error.message == "`\(key)` is set twice")
+        #expect(error.line == line)
+    }
+
+    @Test("A repeat that can't be told from the text leaves the first use's line", arguments: [
+        ("tier: 1\nrepeat: 3\n\"ti\\x65r\": 2\n", 3),
+        ("\"ti\\x65r\": 1\nrepeat: 3\ntier: 2\n", 1),
+        ("&a tier: 1\nrepeat: 3\ntier: 2\n", 1),
+        ("known_flaky: [{A: x,\n  A: y}]\n", 1),
+        ("tier: 1\ntier: 2\nrepeat: [3\n", nil),
+        (String(repeating: "tier: 1\n", count: 300), 1),
+    ])
+    func untellableRepeat(_ text: String, _ line: Int?) throws {
+        #expect(try #require(Self.error(text)).line == line)
+    }
+
+    @Test("Broken YAML is an error; an alias reads as what it names")
     func structure() throws {
-        let twice = try #require(Self.error("repeat: 3\ntier: 1\ntier: 2\n"))
-        #expect(twice.message == "`tier` is set twice")
-        #expect(twice.line != nil)
-        let pinnedTwice = try #require(Self.error("pinned:\n  A: x\n  A: y\n"))
-        #expect(pinnedTwice.message == "`A` is set twice")
         let aliased = try RevidConfig.parse("snapshots: &s [a]\ntest_support: *s\n", origin: "x")
         #expect(aliased.testSupport == ["a"])
         let broken = try #require(Self.error("tier: [1\n"))
