@@ -5,9 +5,13 @@ extension SwiftMatrixPipeline {
     /// Builds CL-7's hunks and WL-1's links, X3's diagnostic hunks, then evaluates every row and
     /// stores the verdicts, the findings report and the linkage in `report`.
     static func applyFindings(
-        to report: inout MatrixReport, request: MatrixRequest, analysis: SwiftRevisionAnalysis, baseBroken: String?
+        to report: inout MatrixReport,
+        request: MatrixRequest,
+        analysis: SwiftRevisionAnalysis,
+        baseBroken: String?,
+        scrubber: RunPathScrubber
     ) {
-        var linkage = linkage(request, analysis: analysis)
+        var linkage = linkage(request, analysis: analysis, scrubber: scrubber)
         if linkage.state.isBuilt {
             linkage.diagnostics = SwiftLinkage.diagnosticHunks(diagnosticInputs(report.rows), hunks: linkage.hunks)
         }
@@ -23,7 +27,7 @@ extension SwiftMatrixPipeline {
             report.headline.held = outcome.report.held
             report.headline.heldPassedOrSkipped = outcome.report.heldPassedOrSkipped
         } catch {
-            report.warnings.append("findings not evaluated: \(error)")
+            report.warnings.append(scrubber.scrub("findings not evaluated: \(error)"))
         }
     }
 
@@ -48,7 +52,10 @@ extension SwiftMatrixPipeline {
     }
 
     /// WL-1: the linkage of the analysis' committed trees; not built, with why, when git fails.
-    static func linkage(_ request: MatrixRequest, analysis: SwiftRevisionAnalysis) -> LinkageReport {
+    /// Git's message names the repository's directory, so it is scrubbed as the arms are (NFR-1, E114).
+    static func linkage(
+        _ request: MatrixRequest, analysis: SwiftRevisionAnalysis, scrubber: RunPathScrubber
+    ) -> LinkageReport {
         let input = SwiftLinkageInput(
             repository: request.repository, base: request.selection.base, head: request.selection.head,
             packagePrefix: request.packagePrefix, analysis: analysis
@@ -56,7 +63,7 @@ extension SwiftMatrixPipeline {
         do {
             return try SwiftLinkage.build(input)
         } catch {
-            return .notBuilt("\(error)")
+            return .notBuilt(scrubber.scrub("\(error)"))
         }
     }
 

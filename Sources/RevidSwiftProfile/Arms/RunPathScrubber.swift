@@ -5,31 +5,31 @@ import RevidCore
 /// macOS's spellings) with `<run>` in everything the report carries, so two runs of the same
 /// commits print the same bytes. E89: a SwiftPM temporary directory's random suffix
 /// (`TemporaryDirectory.1dGFzO`) reads `TemporaryDirectory.<tmp>` (``temporaryDirectories(in:)``).
-/// E93: the machine's temporary-directory root (`/var/folders/…/T`) reads `<tmp>` (``TemporaryRoot``),
-/// after the scratch directory under it. `PackagePaths` applies the same scrub before a log is
-/// bounded (NO-2), so a cut never leaves a per-run or per-machine fragment.
+/// E93, E114: the machine's temporary-directory root (`/var/folders/…/T`) reads `<tmp>` and the home
+/// directory `<home>` (``MachineRoots``), after the scratch directory. `PackagePaths` applies the same
+/// scrub before a log is bounded (NO-2), so a cut never leaves a per-run or per-machine fragment.
 struct RunPathScrubber: Sendable {
     static let placeholder = "<run>"
     static let temporaryPlaceholder = "TemporaryDirectory.<tmp>"
     private let spellings: [String]
-    /// E93: the temporary-directory root, the process's unless a test supplies its own.
-    let temporaryRoot: TemporaryRoot
+    /// E93, E114: the machine's roots, the process's unless a test supplies its own.
+    let machineRoots: MachineRoots
 
-    init(scratch: String, temporaryRoot: TemporaryRoot = .process) {
+    init(scratch: String, machineRoots: MachineRoots = .process) {
         let other = scratch.hasPrefix("/private/") ? String(scratch.dropFirst("/private".count)) : "/private" + scratch
         spellings = [scratch, other].sorted { $0.count > $1.count }
-        self.temporaryRoot = temporaryRoot
+        self.machineRoots = machineRoots
     }
 
     func scrub(_ text: String) -> String {
         let scratchFree = spellings.reduce(text) { $0.replacingOccurrences(of: $1, with: Self.placeholder) }
-        return Self.machinePaths(in: scratchFree, temporaryRoot: temporaryRoot)
+        return Self.machinePaths(in: scratchFree, machineRoots: machineRoots)
     }
 
-    /// E89, E93: `text` with the temporary-directory root and SwiftPM's temporary directories'
-    /// random suffixes scrubbed, the per-machine and per-run parts no scratch scrub reaches.
-    static func machinePaths(in text: String, temporaryRoot: TemporaryRoot = .process) -> String {
-        temporaryDirectories(in: temporaryRoot.scrub(text))
+    /// E89, E93, E114: `text` with the machine's roots and SwiftPM's temporary directories' random
+    /// suffixes scrubbed, the per-machine and per-run parts no scratch scrub reaches.
+    static func machinePaths(in text: String, machineRoots: MachineRoots = .process) -> String {
+        temporaryDirectories(in: machineRoots.scrub(text))
     }
 
     /// E89: `text` with each SwiftPM temporary directory's random suffix replaced. SwiftPM's
@@ -72,20 +72,29 @@ struct RunPathScrubber: Sendable {
         return scrubbed
     }
 
+    /// The issues are sorted again: a scrubbed location sorts elsewhere than its path did, and EX-5 joins
+    /// the first run's scrubbed issues with the repeats' own (NFR-1, E114).
     func scrub(_ cell: CellResult) -> CellResult {
         var scrubbed = cell
         if case .infra(let raw) = cell.outcome {
             scrubbed.outcome = .infra(raw: raw.map(scrub))
         }
-        scrubbed.issues = cell.issues.map(scrub)
+        scrubbed.issues = cell.issues.map(scrub).sorted(by: IssueEvidence.precedes)
         scrubbed.log = cell.log.map(scrub)
         return scrubbed
     }
 
+    /// E114: the location too, since an issue outside the package (an interface file of the toolchain)
+    /// keeps its absolute path. A package-relative path holds no root.
     func scrub(_ issue: IssueEvidence) -> IssueEvidence {
         var scrubbed = issue
+        if var location = issue.location, location.path.hasPrefix("/") {
+            location.path = scrub(location.path)
+            scrubbed.location = location
+        }
         scrubbed.message = scrub(issue.message)
         scrubbed.details = issue.details.map(scrub)
+        scrubbed.stackFrames = issue.stackFrames?.map(scrub)
         return scrubbed
     }
 }

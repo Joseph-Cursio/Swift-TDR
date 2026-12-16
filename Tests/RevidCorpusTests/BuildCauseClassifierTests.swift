@@ -188,6 +188,8 @@ struct BuildCauseClassifierTests {
         let placeholder = "<run>/base/workspace/A.swift:1:1: error: x"
         #expect(EvidenceScrubber.scrub(placeholder) == placeholder)
         #expect(EvidenceScrubber.scrub("in '/var/folders/a/b/T/c'") == "in '<abs>/c'")
+        #expect(EvidenceScrubber.scrub("<home>/Xcode.app/usr/a.h:3:1: error: boom, HOME=<home>")
+            == "<abs>/a.h:3:1: error: boom, HOME=<home>")
         let long = String(repeating: "x", count: 400)
         #expect(EvidenceScrubber.scrub(long).count == EvidenceScrubber.limit)
         #expect(BuildSideEvidence.lines("[log truncated]\n  a  \n\n\u{1B}[0mb") == ["a", "b"])

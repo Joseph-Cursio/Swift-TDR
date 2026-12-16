@@ -7,14 +7,14 @@ struct PackagePaths: Sendable {
     var root: String?
     /// NFR-1, E89: the run's scratch scrub, applied by ``scrub(_:)`` after the root, so a log is
     /// scrubbed before it is bounded (NO-2). `nil` still rewrites SwiftPM's temporary directories
-    /// and the temporary-directory root (E93).
+    /// and the machine's roots (E93, E114).
     var run: RunPathScrubber?
-    /// E93: the temporary-directory root scrubbed when ``run`` is `nil` (the run's own otherwise).
-    var temporaryRoot: TemporaryRoot
+    /// E93, E114: the machine's roots scrubbed when ``run`` is `nil` (the run's own otherwise).
+    var machineRoots: MachineRoots
 
-    init(root: String?, run: RunPathScrubber? = nil, temporaryRoot: TemporaryRoot = .process) {
+    init(root: String?, run: RunPathScrubber? = nil, machineRoots: MachineRoots = .process) {
         self.run = run
-        self.temporaryRoot = run?.temporaryRoot ?? temporaryRoot
+        self.machineRoots = run?.machineRoots ?? machineRoots
         var trimmed = root
         while let value = trimmed, value.count > 1, value.hasSuffix("/") {
             trimmed = String(value.dropLast())
@@ -34,8 +34,8 @@ struct PackagePaths: Sendable {
     }
 
     /// `text` with every `<root>/` removed, so a crash line or log names package paths
-    /// relative to the root (E10); then the run's scratch directory, the temporary-directory root
-    /// and SwiftPM's temporary directories are scrubbed (``run``, E89, E93), so
+    /// relative to the root (E10); then the run's scratch directory, the machine's roots and
+    /// SwiftPM's temporary directories are scrubbed (``run``, E89, E93, E114), so
     /// ``CellResult/boundedLog(_:)`` never cuts inside a per-run or per-machine path.
     func scrub(_ text: String) -> String {
         var scrubbed = text
@@ -45,7 +45,7 @@ struct PackagePaths: Sendable {
             }
         }
         return run.map { $0.scrub(scrubbed) }
-            ?? RunPathScrubber.machinePaths(in: scrubbed, temporaryRoot: temporaryRoot)
+            ?? RunPathScrubber.machinePaths(in: scrubbed, machineRoots: machineRoots)
     }
 
     /// macOS reports `/tmp` and `/var` under `/private`; accept either spelling.

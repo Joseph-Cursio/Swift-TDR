@@ -8,6 +8,7 @@ public enum MessageNormaliser {
         var text = message
         let patterns = [
             #"<run>/\S*"#, #"(/[^\s:]+)+:\d+(:\d+)?"#, #"\b[\w.-]+\.[A-Za-z]\w*:\d+(:\d+)?"#, #"0x[0-9a-fA-F]+"#,
+            #"(?<=unknown context at )\$[0-9a-fA-F]+"#,
         ]
         for pattern in patterns {
             text = text.replacingOccurrences(of: pattern, with: "·", options: .regularExpression)

@@ -1,8 +1,9 @@
 import Foundation
 
 /// Makes a deciding line fit for `build.json` (NFR-1): terminal escape sequences removed, every
-/// absolute path cut to `<abs>/` plus its last component (revid already writes its run directory
-/// as `<run>` and the temporary root as `<tmp>`), and the line kept to ``limit`` characters.
+/// absolute path cut to `<abs>/` plus its last component, one revid already writes under `<home>` (E114)
+/// included (its run directory stays `<run>` and the temporary root `<tmp>`), and the line kept to
+/// ``limit`` characters.
 public enum EvidenceScrubber {
     /// The most characters an evidence line keeps.
     public static let limit = 300
@@ -22,9 +23,9 @@ public enum EvidenceScrubber {
     }
 
     /// `text` with each absolute path (a `/` at the start or after a space, quote, bracket, comma or
-    /// `=`, not part of `//`) written `<abs>/<last component>`.
+    /// `=`, not part of `//`, or after `<home>` there) written `<abs>/<last component>`.
     public static func withoutAbsolutePaths(_ text: String) -> String {
-        let pattern = #"(?<=^|[\s'"`(\[=,])/(?!/)[^\s'"`:,()\[\]]*"#
+        let pattern = #"(?<=^|[\s'"`(\[=,])(?:<home>)?/(?!/)[^\s'"`:,()\[\]]*"#
         guard let expression = try? NSRegularExpression(pattern: pattern) else {
             return text
         }

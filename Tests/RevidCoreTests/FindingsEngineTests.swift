@@ -100,6 +100,17 @@ struct FindingsEngineTests {
         #expect(outcome.rows.allSatisfy { $0.verdict?.group == outcome.report.groups.first?.id })
     }
 
+    @Test("NZ-1, E115: one cause whose message names a private type's address, another in each process, is one group")
+    func privateTypeAddresses() throws {
+        let rows = ["1083b1784", "f9c2be1af2ec"].enumerated().map { index, address in
+            var row = Fixture.row(.unchanged, [.r00: .pass, .r11: failA], name: "t\(index)")
+            let message = "XCTAssertNil failed: \"LibTests.(unknown context at $\(address)).Probe()\""
+            row.cells[3].cell = CellResult(outcome: failA, issues: [IssueEvidence(location: nil, message: message)])
+            return row
+        }
+        #expect(try Fixture.evaluate(rows).report.groups.map(\.count) == [2])
+    }
+
     @Test("NFR-1: shuffled rows give the same verdicts and report")
     func determinism() throws {
         let rows = [

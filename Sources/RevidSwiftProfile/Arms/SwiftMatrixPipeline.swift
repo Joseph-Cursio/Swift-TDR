@@ -58,7 +58,9 @@ public enum SwiftMatrixPipeline {
 
         var matrix = matrix(request, analysis: analysis, baseBroken: baseBroken, context: &context)
         let findingsStart = clock.now()
-        applyFindings(to: &matrix, request: request, analysis: analysis, baseBroken: baseBroken)
+        applyFindings(
+            to: &matrix, request: request, analysis: analysis, baseBroken: baseBroken, scrubber: context.scrubber
+        )
         let findingsSeconds = clock.elapsed(since: findingsStart)
         matrix.config = request.config?.report
         matrix.timing = timing(

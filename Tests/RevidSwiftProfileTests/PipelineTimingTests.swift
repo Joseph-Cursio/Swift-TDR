@@ -178,7 +178,7 @@ struct PipelineTimingTests {
         "Tests/LibTests/T.swift": "import Testing\n@Test func t() {}\n",
     ]
 
-    private static func context(
+    static func context(
         root: String, clock: RunClock, repository: GitRepository? = nil, commit: String = "b"
     ) -> ArmContext {
         let paths = files.keys.sorted()

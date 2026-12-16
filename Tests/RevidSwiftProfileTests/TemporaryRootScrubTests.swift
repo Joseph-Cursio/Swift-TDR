@@ -7,15 +7,16 @@ import Testing
 /// scrubbed, only where it is a whole path prefix, and before a log is bounded (NO-2).
 @Suite("Temporary-directory root scrub: <tmp> across machines (NFR-1, E93)")
 struct TemporaryRootScrubTests {
-    private static let macRoot = TemporaryRoot(paths: ["/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T/"])
-    private static let linuxRoot = TemporaryRoot(paths: ["/tmp"])
+    private static let macRoot = MachineRoots(temporary: ["/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T/"])
+    private static let linuxRoot = MachineRoots(temporary: ["/tmp"])
 
     @Test("E93: the root is known with and without /private, without its trailing slash")
     func spellings() {
-        #expect(Self.macRoot.spellings.contains("/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T"))
-        #expect(Self.macRoot.spellings.contains("/private/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T"))
-        #expect(Self.linuxRoot.spellings.contains("/tmp") && Self.linuxRoot.spellings.contains("/private/tmp"))
-        #expect(TemporaryRoot(paths: ["", "/", "//"]).spellings.isEmpty)
+        #expect(Self.macRoot.roots.map(\.spelling).contains("/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T"))
+        #expect(Self.macRoot.roots.map(\.spelling).contains("/private/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T"))
+        #expect(Self.linuxRoot.roots.map(\.spelling).contains("/tmp"))
+        #expect(Self.linuxRoot.roots.map(\.spelling).contains("/private/tmp"))
+        #expect(MachineRoots(temporary: ["", "/", "//", "tmp"]).roots.isEmpty)
     }
 
     @Test("E93: a path under the root, in any spelling, reads <tmp>", arguments: [
@@ -87,10 +88,10 @@ struct TemporaryRootScrubTests {
     @Test("E93: the run scrub replaces the scratch directory first, then the root, then SwiftPM's suffix")
     func runScrubOrder() {
         let root = "/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T"
-        let scrubber = RunPathScrubber(scratch: root + "/revid-arms/ABC", temporaryRoot: Self.macRoot)
+        let scrubber = RunPathScrubber(scratch: root + "/revid-arms/ABC", machineRoots: Self.macRoot)
         let text = "\(root)/revid-arms/ABC/R11/home \(root)/TemporaryDirectory.1dGFzO/vfs.yaml \(root)/revid-arms/OLD"
         #expect(scrubber.scrub(text) == "<run>/R11/home <tmp>/TemporaryDirectory.<tmp>/vfs.yaml <tmp>/revid-arms/OLD")
-        #expect(PackagePaths(root: "/w", temporaryRoot: Self.macRoot).scrub("\(root)/x") == "<tmp>/x")
+        #expect(PackagePaths(root: "/w", machineRoots: Self.macRoot).scrub("\(root)/x") == "<tmp>/x")
         #expect(PackagePaths(root: "/w", run: scrubber).scrub("/w/Package.swift \(root)/x") == "Package.swift <tmp>/x")
     }
 
@@ -117,13 +118,13 @@ struct TemporaryRootScrubTests {
             ("/var/folders/q2/zz9_8k0000gn/T", "22222222-BBBB"),
         ]
         let logs = machines.map { root, run in
-            let temporary = TemporaryRoot(paths: [root + "/"])
+            let temporary = MachineRoots(temporary: [root + "/"])
             let scratch = "\(root)/revid-arms/\(run)"
             let workspace = SwiftWorkspace(
                 production: .base, workspaceRoot: scratch + "/base/workspace",
                 packageRoot: scratch + "/base/workspace", logDirectory: scratch + "/base",
                 settings: ArmSettings(scratchRoot: root + "/revid-arms"),
-                scrubber: RunPathScrubber(scratch: scratch, temporaryRoot: temporary)
+                scrubber: RunPathScrubber(scratch: scratch, machineRoots: temporary)
             )
             return CellResult.boundedLog(workspace.paths.scrub(Self.manifestLog(root: root, scratch: scratch)))
         }

@@ -1526,7 +1526,8 @@ test's `temporaryDirectory` URL; or a response file's `@` or a one-letter option
 too), so with the root `/tmp` `/Users/me/tmp/x`, `Tests/T/tmp/F.swift`, `/tmpfiles`, `/tmp.d`,
 `<run>/tmp/home`, `my-x/tmp/a`, `me@/tmp/c` and `http://host/tmp/a` keep their spelling, while
 `file:///private/tmp/a` reads `file://<tmp>/a` and `-L/tmp/x` reads `-L<tmp>/x`. Toolchain and SDK paths (`/Applications/Xcode.app/…`) are kept: they name the toolchain the
-arm's fingerprint already records (EX-10), not a per-machine scratch location.
+arm's fingerprint already records (EX-10), not a per-machine scratch location. (Under the home directory
+their start reads `<home>`, E114.)
 The same failed-manifest log was copied into every row: 110 R11 cells of about 2.7 KB each in #166.
 NO-2 asks for diagnostics on a DNC cell and a bounded log only for CRASH, TIMEOUT and INFRA (as
 `CellResult.log` already said), so `MatrixBuilder` now gives a build-failed arm's DNC(target) cells the
@@ -3148,3 +3149,32 @@ crash read FAIL(outside) "failure".
   printed later used to make it ERROR.
 - *Tests.* `DarwinConsoleTests` has the shapes of real runs. `Unfinished.swift` in `Probes/XCTestConsoleProbe` is captured on both platforms, and
   `XCTestConsoleProbeTests` checks its outcomes and locations.
+
+## Names of accounts and processes in the evidence (NFR-1, NZ-1)
+
+Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "Twenty pull requests of real packages").
+
+**E114. The home directory reads `<home>` (NFR-1; amends E89 and E93).**
+- *The problem.* E93 kept toolchain paths, since one in `/Applications` names only the toolchain. An Xcode, a toolchain or SwiftPM's
+  caches can also be under the home directory. XCTest's crash line (`Process '/Users/<name>/Xcode.app/…/xctest …'`) and a failed build's log then put
+  the account's name in the JSON, the terminal report and the PR comment, and differ between accounts.
+- *The scrub.* `MachineRoots` (E93's `TemporaryRoot`, renamed) holds the temporary-directory root and the home directory, which is `HOME` and the account's
+  own from the password database. It replaces them by E93's rule: only a whole path prefix, in every spelling, before NO-2's bound. The rest of the path stays,
+  so `<home>/Xcode-27.3.app/Contents/Developer/…` still says which Xcode. The run's scratch directory and the package root are replaced first. Of two roots, one inside the
+  other, the inner one is replaced; a directory that is both reads `<tmp>`. A path that is not absolute is no root, for `TMPDIR` too.
+- *Locations.* The scrub now covers an issue's location when it is absolute. One outside the package, such as an interface file of the toolchain, kept its
+  path. A cell's issues are sorted again after the scrub, since `<home>/…` sorts elsewhere than the path did.
+- *Linkage.* Why WL-1's linkage was not built is git's message, which names the checkout's directory. It is now scrubbed like the arms.
+- *The corpus.* `EvidenceScrubber` cuts a path under `<home>` to `<abs>/<file>`, as it did when the path was spelled out.
+- *Limits.* With the home directory `/root`, as in many Linux containers, a text `/root/…` that is no file path reads `<home>/…` too, as `/tmp` does since E93;
+  the XML closing tag `</root>` does not. A path that a test escapes or puts in markup (`\/Users\/me`, `"a\n/Users/me"`, `<string>/Users/me</string>`) keeps its spelling, and so does one after
+  `/System/Volumes/Data`.
+  `--config`'s file is printed as the caller spelled it. A name that a test prints outside a path is the test's own text.
+- *Tests.* `HomeDirectoryScrubTests`, `TemporaryRootScrubTests`.
+
+**E115. Swift's `$…` addresses do not split a group (NZ-1).**
+- *The problem.* `String(reflecting:)` of a private or local type spells its context as an address, `T.(unknown context at $1083b1784).P`. It is another one in
+  each process, and XCTest runs one process per test under `--parallel`, so one cause in several tests could become several groups.
+- *The rule.* `MessageNormaliser` blanks the address after `unknown context at `, as it does `0x…`. No other `$` is touched, since `$100` is a value. The evidence
+  keeps the address, as it keeps `0x…`.
+- *Tests.* `MessageNormaliserTests`, `FindingsEngineTests`.
