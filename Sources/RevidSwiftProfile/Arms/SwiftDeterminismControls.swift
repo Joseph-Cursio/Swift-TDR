@@ -52,15 +52,18 @@ public enum SwiftDeterminismControls {
         Array(pinned.keys) + passedThrough + ["HOME", "CFFIXED_USER_HOME", "TMPDIR"]
     ).sorted()
 
-    /// CF-1 (E61): refuses a configured variable the profile sets itself.
+    /// CF-1 (E61): refuses a file that pins a variable the profile sets itself.
     ///
-    /// - Throws: ``ConfigError`` naming the first reserved variable.
-    public static func checkConfigured(_ configured: [String: String], origin: String) throws {
-        if let name = configured.keys.sorted().first(where: reservedNames.contains) {
+    /// - Throws: ``ConfigError`` naming the file's first reserved variable and its line.
+    public static func checkConfigured(_ config: RevidConfig, origin: String) throws {
+        let lines = config.pinnedLines
+        let reserved = config.pinned.keys.filter(reservedNames.contains)
+        if let name = reserved.min(by: { (lines[$0] ?? 0, $0) < (lines[$1] ?? 0, $1) }) {
             throw ConfigError(
                 origin: origin,
                 message: "`pinned` cannot set \(name): revid sets it in every test process (EX-11); "
-                    + "reserved: \(reservedNames.joined(separator: ", "))"
+                    + "reserved: \(reservedNames.joined(separator: ", "))",
+                line: lines[name]
             )
         }
     }

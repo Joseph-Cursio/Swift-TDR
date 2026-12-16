@@ -44,7 +44,7 @@ struct ConfigWorld {
         let file = text == nil ? ConfigFile.none(path: path, commit: Self.base) : .base(path: path, commit: Self.base)
         do {
             let config = try text.map { try RevidConfig.parse($0, origin: file.label) } ?? RevidConfig()
-            try SwiftDeterminismControls.checkConfigured(config.pinned, origin: file.label)
+            try SwiftDeterminismControls.checkConfigured(config, origin: file.label)
             outcome = .success(ResolvedConfig(commandLine: commandLine, config: config, file: file))
         } catch let error as ConfigError {
             outcome = .failure(error)

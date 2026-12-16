@@ -54,12 +54,13 @@ struct ConfigReader {
         return value
     }
 
-    /// `NAME: value` pairs; names are shell variable names.
-    func variables(_ node: Node, key: String) throws -> [String: String] {
+    /// `NAME: value` pairs, and the line of each name; names are shell variable names.
+    func variables(_ node: Node, key: String) throws -> (values: [String: String], lines: [String: Int]) {
         guard case .mapping(let mapping) = node else {
             throw error(node, "`\(key)` must be a mapping of variable names to values")
         }
         var variables: [String: String] = [:]
+        var lines: [String: Int] = [:]
         for (nameNode, valueNode) in mapping {
             let name = try string(nameNode, what: "a variable name")
             guard Self.isVariableName(name) else {
@@ -69,8 +70,9 @@ struct ConfigReader {
                 throw error(nameNode, "`\(name)` is pinned twice")
             }
             variables[name] = try scalar(valueNode, what: "a value for `\(name)`").string
+            lines[name] = nameNode.mark?.line
         }
-        return variables
+        return (variables, lines)
     }
 
     static func isVariableName(_ name: String) -> Bool {

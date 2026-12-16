@@ -15,6 +15,9 @@ public struct RevidConfig: Hashable, Sendable {
     public var watchdog: Double?
     /// EX-11: variables pinned in every test process, on top of the profile's own.
     public var pinned: [String: String]
+    /// The line each of ``pinned``'s names is on, for an error the profile finds (E61). Empty for a
+    /// configuration no file gave.
+    public internal(set) var pinnedLines: [String: Int] = [:]
 
     /// The keys a file may set, sorted. Any other key is an error (CF-1).
     public static let keys = ["known_flaky", "pinned", "repeat", "snapshots", "test_support", "tier", "watchdog"]

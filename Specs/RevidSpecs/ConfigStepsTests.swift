@@ -4,7 +4,7 @@ import Testing
 struct ConfigStepsTests {
     private static let tierOne = given("tier: 1") + "    When the configuration is read\n"
     private static let badTier = given("tier: 9") + "    When the configuration is read\n"
-    private static let reserved = given("pinned: {TZ: UTC}") + "    When the configuration is read\n"
+    private static let broken = given("tier: [1") + "    When the configuration is read\n"
     private static let badTierMessage = "`tier` must be a whole number from 0 to 2"
 
     static let wrongResults: [GlueCase] = [
@@ -49,17 +49,7 @@ struct ConfigStepsTests {
         ),
         GlueCase(
             "a line where the error has none", fails: "revid refuses it at line 1: \"x\"", saying: "| no line |",
-            steps: reserved + "    Then revid refuses it at line 1: \"x\""
-        ),
-        GlueCase(
-            "no line where the error has one", fails: "revid refuses it, naming no line: \"\(badTierMessage)\"",
-            saying: "| 1       |",
-            steps: badTier + "    Then revid refuses it, naming no line: \"\(badTierMessage)\""
-        ),
-        GlueCase(
-            "another message where the error has no line", fails: "revid refuses it, naming no line: \"x\"",
-            saying: "`pinned` cannot set TZ",
-            steps: reserved + "    Then revid refuses it, naming no line: \"x\""
+            steps: broken + "    Then revid refuses it at line 1: \"x\""
         ),
         GlueCase(
             "an error for a file that is accepted", fails: "revid refuses it at line 1: \"x\"",

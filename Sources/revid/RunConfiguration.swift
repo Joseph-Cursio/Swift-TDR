@@ -22,7 +22,7 @@ enum RunConfiguration {
             repository: repository, base: selection.base, head: selection.head, packagePrefix: packagePrefix,
             explicitPath: explicitPath
         )
-        try SwiftDeterminismControls.checkConfigured(loaded.config.pinned, origin: loaded.file.label)
+        try SwiftDeterminismControls.checkConfigured(loaded.config, origin: loaded.file.label)
         let resolved = ResolvedConfig(commandLine: commandLine, config: loaded.config, file: loaded.file)
         return (resolved, loaded.warnings)
     }

@@ -886,7 +886,10 @@ first non-Apple dependency, chosen for full YAML) as a node tree, so every error
 - *Errors (RP-8: exit 2):* an unknown key (the message lists the keys), a wrong type, a value out
   of range, a key set twice, YAML that does not parse, a file that is not UTF-8 or cannot be read.
   An empty file, one of comments only, a bare `---` or a null sets nothing; YAML aliases read as
-  what they name. A duplicate key is caught by Yams and reported with its line.
+  what they name. A duplicate key is caught by Yams, which marks its first use; revid reports
+  the line of the repeat, found by renaming the earlier uses in a copy of the text (`RepeatedKey`). It
+  keeps the first use's line when the key is written with escapes, an anchor or a tag, or sits in a
+  mapping no key takes.
 
 **E58. Precedence and disclosure (CF-3).** Command line > `.revid.yml` > the profile's default,
 per key (`ResolvedConfig`). `--tier`, `--repeat` and `--watchdog` have no built-in default on the
@@ -935,7 +938,8 @@ every arm and rerun, beside the profile's own pins; they join the fingerprint's 
 arms that disagree are never compared, and they are disclosed as one more control ("configured
 variables (CF-1)": what they can mask is not assessed by revid). They may not set what revid sets
 itself: its pins (`SWIFT_DETERMINISTIC_HASHING`, `TZ`, `LC_ALL`), the variables passed through to
-find the toolchain, or the fresh home (`HOME`, `CFFIXED_USER_HOME`, `TMPDIR`); that is an error.
+find the toolchain, or the fresh home (`HOME`, `CFFIXED_USER_HOME`, `TMPDIR`); that is an error
+with the variable's line, the first one's when the file sets several.
 
 ### Departures and questions for the PRD
 

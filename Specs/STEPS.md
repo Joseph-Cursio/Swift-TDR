@@ -90,7 +90,6 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then the settings are:` and a table with `setting`, then `value` or `source` | Every setting, by name, as `revid config --explain` prints them. | `ResolvedConfig.entries`, which must agree with the values a run uses. |
 | `Then the setting {word} is {string}, from {string}` | One setting, its value and where it came from. | As above. |
 | `Then revid refuses it at line {int}: {string}` | revid stops with this error, on this line of the file. | `ConfigError.line` and `.message`. |
-| `Then revid refuses it, naming no line: {string}` | revid stops with this error, which has no line. | As above. |
 | `Then the change classes are:` and a table with `test`, then `class`, `direction`, `reason`, `marker` or `cause` | Every test, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `reason` is why an assertion edit has its direction, `marker` what silences the test, and `cause` the support file that changed and its kind. | `ClassifiedRow`. |
 
 ### Tags

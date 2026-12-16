@@ -3,7 +3,8 @@ import Yams
 
 public extension RevidConfig {
     /// CF-1: reads a `.revid.yml`. An empty file sets nothing. Unknown keys, wrong types, values
-    /// out of range, duplicate keys and YAML anchors are errors that name the line (E57).
+    /// out of range and repeated keys are errors that name the line; a YAML alias reads as what it
+    /// names (E57).
     ///
     /// - Parameter origin: How errors and the header name the file.
     /// - Throws: ``ConfigError``.
@@ -12,8 +13,14 @@ public extension RevidConfig {
         do {
             root = try Yams.compose(yaml: text)
         } catch let YamlError.duplicatedKeysInMapping(duplicates, context) {
-            let keys = duplicates.map { "`\($0)`" }.joined(separator: ", ")
-            throw ConfigError(origin: origin, message: "\(keys) is set twice", line: context.mark.line)
+            // Yams marks the key's first use; the mistake is the repeat.
+            let repeated = RepeatedKey.find(in: text)
+            let keys = repeated.map { [$0.name] } ?? duplicates
+            throw ConfigError(
+                origin: origin,
+                message: "\(keys.map { "`\($0)`" }.joined(separator: ", ")) is set twice",
+                line: repeated?.line ?? context.mark.line
+            )
         } catch {
             throw ConfigError(origin: origin, message: "not valid YAML: \(error)")
         }
@@ -58,7 +65,7 @@ public extension RevidConfig {
             watchdog = try reader.seconds(value, key: key)
 
         case "pinned":
-            pinned = try reader.variables(value, key: key)
+            (pinned, pinnedLines) = try reader.variables(value, key: key)
 
         default:
             let known = Self.keys.map { "`\($0)`" }.joined(separator: ", ")

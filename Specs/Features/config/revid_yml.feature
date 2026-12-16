@@ -99,9 +99,7 @@ Feature: The .revid.yml file
       When the configuration is read
       Then revid refuses it at line 2: "unknown key `repeats`; the keys are `known_flaky`, `pinned`, `repeat`, `snapshots`, `test_support`, `tier`, `watchdog` (CF-1)"
 
-    # The line is the first `tier`'s, not the repeated one's, which is where a reader would look for the mistake.
-    # E57 says only that the error has the key's line.
-    @undecided
+    # The line is the repeated key's, which is where a reader would look for the mistake (E57).
     Scenario: A key set twice
       Given the .revid.yml:
         """yaml
@@ -110,7 +108,7 @@ Feature: The .revid.yml file
         tier: 2
         """
       When the configuration is read
-      Then revid refuses it at line 2: "`tier` is set twice"
+      Then revid refuses it at line 3: "`tier` is set twice"
 
     Scenario Outline: A wrong value: <setting>
       Given the .revid.yml:
@@ -140,9 +138,7 @@ Feature: The .revid.yml file
         | pinned: {1BAD: x}      | `1BAD` is not a variable name (letters, digits and `_`, not first a digit) |
         | - tier                 | the file must be a mapping of keys to values                               |
 
-    # revid sets these variables itself in every test process (EX-11, E61). E57 says every error names its line, and
-    # this one names only the variable: it is found after the file is read, when the lines are no longer known.
-    @undecided
+    # revid sets these variables itself in every test process (EX-11, E61).
     Scenario: A variable revid sets itself
       Given the .revid.yml:
         """yaml
@@ -150,4 +146,4 @@ Feature: The .revid.yml file
           TZ: Europe/Paris
         """
       When the configuration is read
-      Then revid refuses it, naming no line: "`pinned` cannot set TZ: revid sets it in every test process (EX-11); reserved: CFFIXED_USER_HOME, DEVELOPER_DIR, HOME, LC_ALL, LOGNAME, PATH, SDKROOT, SWIFT_DETERMINISTIC_HASHING, TMPDIR, TOOLCHAINS, TZ, USER"
+      Then revid refuses it at line 2: "`pinned` cannot set TZ: revid sets it in every test process (EX-11); reserved: CFFIXED_USER_HOME, DEVELOPER_DIR, HOME, LC_ALL, LOGNAME, PATH, SDKROOT, SWIFT_DETERMINISTIC_HASHING, TMPDIR, TOOLCHAINS, TZ, USER"

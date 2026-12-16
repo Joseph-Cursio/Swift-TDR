@@ -59,14 +59,6 @@ enum ConfigSteps {
                 what: "The error", header: ["line", "message"]
             )
         }
-        try registry.define("revid refuses it, naming no line: {string}") { world, context in
-            let error = try world.config.requireError()
-            let place = error.line.map(String.init) ?? "no line"
-            try expectEqual(
-                rows: [[place, error.message]], [["no line", context.arguments[0].text]],
-                what: "The error", header: ["line", "message"]
-            )
-        }
     }
 
     /// A value as `revid config --explain` prints it: a list joined with commas, `none` when it is empty.
