@@ -50,6 +50,15 @@ struct XCTestConsoleProbeTests {
         "FirstTests.Crashes/testFailsThenTraps": "CRASH",
         "FirstTests.Lookalikes/testPrintsAnotherTest": "FAIL@A",
         "FirstTests.Lookalikes/testPrintsAnIssueWithAPath": "FAIL@A",
+        "FirstTests.Unfinished/testBeforeTheIssue": "FAIL@A",
+        "FirstTests.Unfinished/testBeforeTheLastLine": "FAIL@A",
+        "FirstTests.Unfinished/testAroundEveryLine": "FAIL@A",
+        "FirstTests.Unfinished/testNamesAFileFirst": "FAIL@A",
+        "FirstTests.Unfinished/testThenThrows": "ERROR",
+        "FirstTests.Unfinished/testThenExits": "CRASH",
+        "FirstTests.Unfinished/testThenTraps": "CRASH",
+        "FirstTests.UnfinishedAroundTheTest/testFails": "FAIL@A",
+        "FirstTests.UnfinishedAroundTheTest/testExits": "CRASH",
         "FirstTests.FailsInSetUp/testAfterSetUp": "FAIL(setup)",
         "FirstTests.ThrowsInTearDown/testBeforeTearDown": "ERROR",
         "FirstTests.SkipsInSetUp/testSkippedInSetUp": "PASS",
@@ -93,6 +102,19 @@ struct XCTestConsoleProbeTests {
         let labels = Dictionary(uniqueKeysWithValues: reading.tests.map { ($0.runnerID, $0.outcome?.label ?? "none") })
         #expect(labels == Self.expected.merging(Self.differences[platform] ?? [:]) { $1 })
         #expect(reading.warnings.isEmpty)
+    }
+
+    @Test("E113: text without a line end is not part of an issue's path", arguments: Platform.allCases)
+    func unfinishedText(platform: Platform) throws {
+        let reading = try Self.read(platform)
+        let file = "Tests/FirstTests/Unfinished.swift"
+        for (test, lines) in [
+            ("Unfinished/testBeforeTheIssue", [14]), ("Unfinished/testAroundEveryLine", [24, 26]),
+            ("Unfinished/testNamesAFileFirst", [32]), ("UnfinishedAroundTheTest/testFails", [60]),
+        ] {
+            let cell = try Self.cell("FirstTests.\(test)", in: reading)
+            #expect(cell.issues.map(\.location) == lines.map { IssueLocation(path: file, line: $0) })
+        }
     }
 
     @Test("Same-named tests of two modules keep their own evidence on Linux, which names no module")

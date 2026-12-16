@@ -111,8 +111,8 @@ public struct XCTestResultReader: Sendable {
             let isThrown = dialect == .corelibs && (console.unexpected[id] ?? 0) > 0
             return unexplainedFailure(testCase, key: key, isThrown: isThrown)
         }
-        let unmatched = issues.filter { Self.isUnmatchedExpectedFailure($0.fullText) }
-        let red = issues.filter { !Self.isUnmatchedExpectedFailure($0.fullText) }
+        let unmatched = issues.filter(Self.isUnmatchedExpectedFailure)
+        let red = issues.filter { !Self.isUnmatchedExpectedFailure($0) }
         if red.isEmpty {
             return CellResult(outcome: .xpass, issues: unmatched.map { evidence($0, key: key, site: nil) })
         }
@@ -161,12 +161,12 @@ public struct XCTestResultReader: Sendable {
         return path
     }
 
-    static func isUnmatchedExpectedFailure(_ message: String) -> Bool {
+    /// Its reason can have more than one line, and the test may print after it (E113).
+    private static func isUnmatchedExpectedFailure(_ issue: ConsoleIndex.Issue) -> Bool {
         let (prefix, suffix) = unmatchedExpectedFailure
-        if message == unmatchedExpectedFailureWithoutReason {
-            return true
-        }
-        return message.hasPrefix(prefix) && message.hasSuffix(suffix)
+        return issue.message == unmatchedExpectedFailureWithoutReason
+            || issue.message.hasPrefix(prefix)
+            && ([issue.message] + issue.continuation).contains { $0.hasSuffix(suffix) }
     }
 
     /// E9: an error thrown out of the test or its `setUp` (`failed: caught error: …`), or, when

@@ -1,115 +1,142 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <testsuites>
-<testsuite name="TestResults" errors="0" tests="38" failures="34" time="12.871356666999997">
-<testcase classname="FirstTests.Crashes" name="testAborts" time="0.294795">
+<testsuite name="TestResults" errors="0" tests="47" failures="43" time="14.699339126">
+<testcase classname="FirstTests.Crashes" name="testKilled" time="0.253837">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Crashes" name="testFailsThenTraps" time="0.294732833">
+<testcase classname="FirstTests.Derived" name="testInherited" time="0.253752875">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Crashes" name="testDeepTrap" time="0.294815792">
+<testcase classname="FirstTests.Crashes" name="testTrapsOnAnotherThread" time="0.253844791">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Derived" name="testInherited" time="0.294607875">
+<testcase classname="FirstTests.FailsInClassSetUp" name="testAfterClassSetUp" time="0.253706375">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Base" name="testInherited" time="0.294813375">
+<testcase classname="FirstTests.Crashes" name="testAborts" time="0.253952625">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Crashes" name="testKilled" time="0.294699709">
+<testcase classname="FirstTests.Crashes" name="testFailsThenTraps" time="0.254114792">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.FailsInClassSetUp" name="testAfterClassSetUp" time="0.294577417">
+<testcase classname="FirstTests.Base" name="testInherited" time="0.253869792">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Crashes" name="testTrapsOnAnotherThread" time="0.294653917">
+<testcase classname="FirstTests.Crashes" name="testDeepTrap" time="0.254249083">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.SameNames" name="testTraps" time="0.133493417">
+<testcase classname="FirstTests.SameNames" name="testExits" time="0.266532333">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.SameNames" name="testThrows" time="0.342832">
+<testcase classname="FirstTests.SameNames" name="testThrows" time="0.28948575">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Lookalikes" name="testPrintsAnotherTest" time="0.342971">
+<testcase classname="FirstTests.SameNames" name="testFailsInOne" time="0.289525667">
+</testcase>
+<testcase classname="FirstTests.SameNames" name="testTraps" time="0.289430833">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.SameNames" name="testExits" time="0.36228925">
+<testcase classname="FirstTests.Lookalikes" name="testPrintsAnotherTest" time="0.289766625">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Lookalikes" name="testPrintsAnIssueWithAPath" time="0.362368958">
+<testcase classname="FirstTests.SameNames" name="testFails" time="0.289733167">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.SameNames" name="testFailsInOne" time="0.362352709">
-</testcase>
-<testcase classname="FirstTests.FailsInSetUp" name="testAfterSetUp" time="0.362464209">
+<testcase classname="FirstTests.FailsInSetUp" name="testAfterSetUp" time="0.331683083">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.SameNames" name="testFails" time="0.362469833">
+<testcase classname="FirstTests.Lookalikes" name="testPrintsAnIssueWithAPath" time="0.331881542">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testAssertionThenThrows" time="0.305866958">
+<testcase classname="FirstTests.Shapes" name="testAssertionThenThrows" time="0.234495584">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testAsyncFails" time="0.2964525">
+<testcase classname="FirstTests.Shapes" name="testExitsWithZero" time="0.318686125">
+</testcase>
+<testcase classname="FirstTests.Shapes" name="testFailsWithoutMessage" time="0.318682167">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testAssertionThrows" time="0.296456125">
+<testcase classname="FirstTests.Shapes" name="testAsyncFails" time="0.318783916">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testSkipsThenNothing" time="0.086978584">
-</testcase>
-<testcase classname="FirstTests.Shapes" name="testInHelper" time="0.410544208">
+<testcase classname="FirstTests.Shapes" name="testAsyncThrows" time="0.31889625">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testFailsWithoutMessage" time="0.410747333">
+<testcase classname="FirstTests.Shapes" name="testAssertionThrows" time="0.31891525">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testInAnExtension" time="0.410921416">
+<testcase classname="FirstTests.Shapes" name="testInHelper" time="0.331446291">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testExitsWithZero" time="0.410990584">
-</testcase>
-<testcase classname="FirstTests.Shapes" name="testAsyncThrows" time="0.411019458">
+<testcase classname="FirstTests.Shapes" name="testInAnExtension" time="0.391987125">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testMainActorFails" time="0.351665916">
+<testcase classname="FirstTests.Shapes" name="testMainActorFails" time="0.261995833">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="SecondTests.SameNames" name="testExits" time="0.110261833">
+<testcase classname="FirstTests.SkipsInSetUp" name="testSkippedInSetUp" time="0.081457625">
+</testcase>
+<testcase classname="FirstTests.Shapes" name="testUnwrap" time="0.343378458">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testMessageLooksLikeAnIssue" time="0.317621167">
+<testcase classname="FirstTests.Shapes" name="testSkipsThenNothing" time="0.431763">
+</testcase>
+<testcase classname="FirstTests.Shapes" name="testMessageLooksLikeAnIssue" time="0.431772417">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.SkipsInSetUp" name="testSkippedInSetUp" time="0.325206833">
-</testcase>
-<testcase classname="FirstTests.ThrowsInTearDown" name="testBeforeTearDown" time="0.325204959">
+<testcase classname="FirstTests.Shapes" name="testTimeoutThenThrows" time="0.431651917">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testUnwrap" time="0.325209208">
+<testcase classname="FirstTests.Shapes" name="testTimeout" time="0.431898375">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testTwoFailures" time="0.488650917">
+<testcase classname="FirstTests.Shapes" name="testTwoFailures" time="0.4315905">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testTimeout" time="0.581310375">
+<testcase classname="FirstTests.ThrowsInTearDown" name="testBeforeTearDown" time="0.378520834">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="FirstTests.Shapes" name="testTimeoutThenThrows" time="0.587992958">
+<testcase classname="FirstTests.Unfinished" name="testAroundEveryLine" time="0.378564959">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="SecondTests.SameNames" name="testFails" time="0.46422325">
+<testcase classname="FirstTests.UnfinishedAroundTheTest" name="testExits" time="0.070895">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="SecondTests.SameNames" name="testFailsInOne" time="0.40998825">
+<testcase classname="SecondTests.SameNames" name="testExits" time="0.069387833">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="SecondTests.SameNames" name="testThrows" time="0.277552041">
+<testcase classname="FirstTests.Unfinished" name="testBeforeTheIssue" time="0.338736958">
 <failure message="failure"></failure>
 </testcase>
-<testcase classname="SecondTests.SameNames" name="testTraps" time="0.2775545">
+<testcase classname="FirstTests.Unfinished" name="testNamesAFileFirst" time="0.336608">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="FirstTests.Unfinished" name="testBeforeTheLastLine" time="0.473426542">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="FirstTests.Unfinished" name="testThenExits" time="0.473380667">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="FirstTests.Unfinished" name="testThenTraps" time="0.4732305">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="FirstTests.Unfinished" name="testThenThrows" time="0.47324425">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="SecondTests.SameNames" name="testTraps" time="0.076939083">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="FirstTests.UnfinishedAroundTheTest" name="testFails" time="0.411132167">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="SecondTests.SameNames" name="testFails" time="0.34759625">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="SecondTests.SameNames" name="testFailsInOne" time="0.30781325">
+<failure message="failure"></failure>
+</testcase>
+<testcase classname="SecondTests.SameNames" name="testThrows" time="0.283095667">
 <failure message="failure"></failure>
 </testcase>
 </testsuite>

@@ -2,8 +2,8 @@
 ///
 /// Under `--parallel` SwiftPM prints the output of each failing test as one block: the
 /// test's `started` line, what it printed (issue lines among it), its `passed` / `failed`
-/// line and XCTest's `Executed …` summary. Linux's lines get their tests' modules from
-/// ``CorelibsConsole`` first (SW-26, E112).
+/// line and XCTest's `Executed …` summary. ``DarwinConsole`` tells XCTest's lines from the text around them
+/// (E113); Linux's lines get their tests' modules from ``CorelibsConsole`` too (SW-26, E112).
 struct ConsoleIndex: Sendable {
     struct Issue: Hashable, Sendable {
         var path: String
@@ -41,7 +41,7 @@ struct ConsoleIndex: Sendable {
         let texts = console.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" }
         switch dialect {
         case .darwin:
-            self.init(zip(texts, texts.map(XCTestConsoleLine.parse)))
+            self.init(DarwinConsole(texts, cases: cases, root: root).lines.map { ($0.text, $0.line) })
 
         case .corelibs:
             let read = CorelibsConsole(texts, cases: cases, root: root)

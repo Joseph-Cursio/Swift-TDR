@@ -1,436 +1,545 @@
-error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest FirstTests.Crashes/testDeepTrap /private/tmp/revid-xctest-probe/.build/out/Products/Debug/FirstTests.xctest' exited with unexpected signal code 5
 error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest FirstTests.Crashes/testFailsThenTraps /private/tmp/revid-xctest-probe/.build/out/Products/Debug/FirstTests.xctest' exited with unexpected signal code 5
+[1/47] Testing FirstTests.Crashes/testKilled
+[2/47] Testing FirstTests.Derived/testInherited
+error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest FirstTests.Crashes/testDeepTrap /private/tmp/revid-xctest-probe/.build/out/Products/Debug/FirstTests.xctest' exited with unexpected signal code 5
 error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest FirstTests.Crashes/testTrapsOnAnotherThread /private/tmp/revid-xctest-probe/.build/out/Products/Debug/FirstTests.xctest' exited with unexpected signal code 5
 error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest FirstTests.Crashes/testAborts /private/tmp/revid-xctest-probe/.build/out/Products/Debug/FirstTests.xctest' exited with unexpected signal code 6
-[1/38] Testing FirstTests.Crashes/testAborts
-[2/38] Testing FirstTests.Crashes/testFailsThenTraps
-[3/38] Testing FirstTests.Crashes/testDeepTrap
-[4/38] Testing FirstTests.Derived/testInherited
-[5/38] Testing FirstTests.Base/testInherited
-[6/38] Testing FirstTests.Crashes/testKilled
-[7/38] Testing FirstTests.FailsInClassSetUp/testAfterClassSetUp
-[8/38] Testing FirstTests.Crashes/testTrapsOnAnotherThread
+[3/47] Testing FirstTests.Crashes/testTrapsOnAnotherThread
+[4/47] Testing FirstTests.FailsInClassSetUp/testAfterClassSetUp
+[5/47] Testing FirstTests.Crashes/testAborts
+[6/47] Testing FirstTests.Crashes/testFailsThenTraps
+[7/47] Testing FirstTests.Base/testInherited
+[8/47] Testing FirstTests.Crashes/testDeepTrap
+[9/47] Testing FirstTests.SameNames/testExits
+[10/47] Testing FirstTests.SameNames/testThrows
+[11/47] Testing FirstTests.SameNames/testFailsInOne
+[12/47] Testing FirstTests.SameNames/testTraps
+[13/47] Testing FirstTests.Lookalikes/testPrintsAnotherTest
+[14/47] Testing FirstTests.SameNames/testFails
 error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest FirstTests.SameNames/testTraps /private/tmp/revid-xctest-probe/.build/out/Products/Debug/FirstTests.xctest' exited with unexpected signal code 5
-[9/38] Testing FirstTests.SameNames/testTraps
-[10/38] Testing FirstTests.SameNames/testThrows
-[11/38] Testing FirstTests.Lookalikes/testPrintsAnotherTest
-[12/38] Testing FirstTests.SameNames/testExits
-[13/38] Testing FirstTests.Lookalikes/testPrintsAnIssueWithAPath
-[14/38] Testing FirstTests.SameNames/testFailsInOne
-[15/38] Testing FirstTests.FailsInSetUp/testAfterSetUp
-[16/38] Testing FirstTests.SameNames/testFails
-[17/38] Testing FirstTests.Shapes/testAssertionThenThrows
-[18/38] Testing FirstTests.Shapes/testAsyncFails
-[19/38] Testing FirstTests.Shapes/testAssertionThrows
-[20/38] Testing FirstTests.Shapes/testSkipsThenNothing
-[21/38] Testing FirstTests.Shapes/testInHelper
-[22/38] Testing FirstTests.Shapes/testFailsWithoutMessage
-[23/38] Testing FirstTests.Shapes/testInAnExtension
-[24/38] Testing FirstTests.Shapes/testExitsWithZero
-[25/38] Testing FirstTests.Shapes/testAsyncThrows
-[26/38] Testing FirstTests.Shapes/testMainActorFails
-[27/38] Testing SecondTests.SameNames/testExits
-[28/38] Testing FirstTests.Shapes/testMessageLooksLikeAnIssue
-[29/38] Testing FirstTests.SkipsInSetUp/testSkippedInSetUp
-[30/38] Testing FirstTests.ThrowsInTearDown/testBeforeTearDown
-[31/38] Testing FirstTests.Shapes/testUnwrap
-[32/38] Testing FirstTests.Shapes/testTwoFailures
-[33/38] Testing FirstTests.Shapes/testTimeout
-[34/38] Testing FirstTests.Shapes/testTimeoutThenThrows
-[35/38] Testing SecondTests.SameNames/testFails
-[36/38] Testing SecondTests.SameNames/testFailsInOne
+[15/47] Testing FirstTests.FailsInSetUp/testAfterSetUp
+[16/47] Testing FirstTests.Lookalikes/testPrintsAnIssueWithAPath
+[17/47] Testing FirstTests.Shapes/testAssertionThenThrows
+[18/47] Testing FirstTests.Shapes/testExitsWithZero
+[19/47] Testing FirstTests.Shapes/testFailsWithoutMessage
+[20/47] Testing FirstTests.Shapes/testAsyncFails
+[21/47] Testing FirstTests.Shapes/testAsyncThrows
+[22/47] Testing FirstTests.Shapes/testAssertionThrows
+[23/47] Testing FirstTests.Shapes/testInHelper
+[24/47] Testing FirstTests.Shapes/testInAnExtension
+[25/47] Testing FirstTests.Shapes/testMainActorFails
+[26/47] Testing FirstTests.SkipsInSetUp/testSkippedInSetUp
+[27/47] Testing FirstTests.Shapes/testUnwrap
+[28/47] Testing FirstTests.Shapes/testSkipsThenNothing
+[29/47] Testing FirstTests.Shapes/testMessageLooksLikeAnIssue
+[30/47] Testing FirstTests.Shapes/testTimeoutThenThrows
+[31/47] Testing FirstTests.Shapes/testTimeout
+[32/47] Testing FirstTests.Shapes/testTwoFailures
+[33/47] Testing FirstTests.ThrowsInTearDown/testBeforeTearDown
+[34/47] Testing FirstTests.Unfinished/testAroundEveryLine
+[35/47] Testing FirstTests.UnfinishedAroundTheTest/testExits
+[36/47] Testing SecondTests.SameNames/testExits
+[37/47] Testing FirstTests.Unfinished/testBeforeTheIssue
+[38/47] Testing FirstTests.Unfinished/testNamesAFileFirst
+error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest FirstTests.Unfinished/testThenTraps /private/tmp/revid-xctest-probe/.build/out/Products/Debug/FirstTests.xctest' exited with unexpected signal code 5
+[39/47] Testing FirstTests.Unfinished/testBeforeTheLastLine
+[40/47] Testing FirstTests.Unfinished/testThenExits
+[41/47] Testing FirstTests.Unfinished/testThenTraps
+[42/47] Testing FirstTests.Unfinished/testThenThrows
 error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest SecondTests.SameNames/testTraps /private/tmp/revid-xctest-probe/.build/out/Products/Debug/SecondTests.xctest' exited with unexpected signal code 5
-[37/38] Testing SecondTests.SameNames/testThrows
-[38/38] Testing SecondTests.SameNames/testTraps
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.516.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.517.
-Test Suite 'Crashes' started at 2026-12-15 16:31:46.517.
+[43/47] Testing SecondTests.SameNames/testTraps
+[44/47] Testing FirstTests.UnfinishedAroundTheTest/testFails
+[45/47] Testing SecondTests.SameNames/testFails
+[46/47] Testing SecondTests.SameNames/testFailsInOne
+[47/47] Testing SecondTests.SameNames/testThrows
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.945.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.946.
+Test Suite 'Crashes' started at 2026-12-16 03:41:56.946.
+Test Case '-[FirstTests.Crashes testKilled]' started.
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.951.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.952.
+Test Suite 'Derived' started at 2026-12-16 03:41:56.952.
+Test Case '-[FirstTests.Derived testInherited]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:82: error: -[FirstTests.Derived testInherited] : failed - inherited, in Derived
+Test Case '-[FirstTests.Derived testInherited]' failed (0.142 seconds).
+Test Suite 'Derived' failed at 2026-12-16 03:41:57.095.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.142 (0.143) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.095.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.142 (0.143) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.095.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.142 (0.144) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.942.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.943.
+Test Suite 'Crashes' started at 2026-12-16 03:41:56.943.
+Test Case '-[FirstTests.Crashes testTrapsOnAnotherThread]' started.
+ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in a task
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.931.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.933.
+Test Suite 'FailsInClassSetUp' started at 2026-12-16 03:41:56.933.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Setups.swift:38: error: FailsInClassSetUp : failed - in class setUp
+Test Case '-[FirstTests.FailsInClassSetUp testAfterClassSetUp]' started.
+Test Case '-[FirstTests.FailsInClassSetUp testAfterClassSetUp]' passed (0.001 seconds).
+Test Suite 'FailsInClassSetUp' failed at 2026-12-16 03:41:56.935.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:56.935.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:56.935.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.004) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.928.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.929.
+Test Suite 'Crashes' started at 2026-12-16 03:41:56.929.
 Test Case '-[FirstTests.Crashes testAborts]' started.
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.523.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.524.
-Test Suite 'Crashes' started at 2026-12-15 16:31:46.524.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.953.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.954.
+Test Suite 'Crashes' started at 2026-12-16 03:41:56.954.
 Test Case '-[FirstTests.Crashes testFailsThenTraps]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:24: error: -[FirstTests.Crashes testFailsThenTraps] : failed - before the trap
 ConsoleLib/ConsoleLib.swift:11: Fatal error: after a failure
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.507.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.508.
-Test Suite 'Crashes' started at 2026-12-15 16:31:46.508.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.938.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.939.
+Test Suite 'Base' started at 2026-12-16 03:41:56.939.
+Test Case '-[FirstTests.Base testInherited]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:82: error: -[FirstTests.Base testInherited] : failed - inherited, in Base
+Test Case '-[FirstTests.Base testInherited]' failed (0.155 seconds).
+Test Suite 'Base' failed at 2026-12-16 03:41:57.095.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.156) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.095.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.156) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.095.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.157) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:56.942.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:56.943.
+Test Suite 'Crashes' started at 2026-12-16 03:41:56.943.
 Test Case '-[FirstTests.Crashes testDeepTrap]' started.
 ConsoleLib/ConsoleLib.swift:11: Fatal error: deep trap
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.494.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.497.
-Test Suite 'Derived' started at 2026-12-15 16:31:46.497.
-Test Case '-[FirstTests.Derived testInherited]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:82: error: -[FirstTests.Derived testInherited] : failed - inherited, in Derived
-Test Case '-[FirstTests.Derived testInherited]' failed (0.194 seconds).
-Test Suite 'Derived' failed at 2026-12-15 16:31:46.691.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.194 (0.194) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:46.691.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.194 (0.194) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:46.691.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.194 (0.197) seconds
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.217.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.218.
+Test Suite 'SameNames' started at 2026-12-16 03:41:57.218.
+Test Case '-[FirstTests.SameNames testExits]' started.
+exit in First
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.506.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.508.
-Test Suite 'Base' started at 2026-12-15 16:31:46.508.
-Test Case '-[FirstTests.Base testInherited]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:82: error: -[FirstTests.Base testInherited] : failed - inherited, in Base
-Test Case '-[FirstTests.Base testInherited]' failed (0.183 seconds).
-Test Suite 'Base' failed at 2026-12-15 16:31:46.691.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.183 (0.183) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:46.691.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.183 (0.183) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:46.691.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.183 (0.185) seconds
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.210.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.212.
+Test Suite 'SameNames' started at 2026-12-16 03:41:57.212.
+Test Case '-[FirstTests.SameNames testThrows]' started.
+/private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[FirstTests.SameNames testThrows] : failed: caught error: "LibError()"
+Test Case '-[FirstTests.SameNames testThrows]' failed (0.171 seconds).
+Test Suite 'SameNames' failed at 2026-12-16 03:41:57.384.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.171 (0.172) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.384.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.171 (0.172) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.384.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.171 (0.175) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.512.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.513.
-Test Suite 'Crashes' started at 2026-12-15 16:31:46.513.
-Test Case '-[FirstTests.Crashes testKilled]' started.
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.504.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.505.
-Test Suite 'FailsInClassSetUp' started at 2026-12-15 16:31:46.505.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Setups.swift:38: error: FailsInClassSetUp : failed - in class setUp
-Test Case '-[FirstTests.FailsInClassSetUp testAfterClassSetUp]' started.
-Test Case '-[FirstTests.FailsInClassSetUp testAfterClassSetUp]' passed (0.001 seconds).
-Test Suite 'FailsInClassSetUp' failed at 2026-12-15 16:31:46.507.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.002) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:46.507.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.002) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:46.507.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.004) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.526.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.527.
-Test Suite 'Crashes' started at 2026-12-15 16:31:46.527.
-Test Case '-[FirstTests.Crashes testTrapsOnAnotherThread]' started.
-ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in a task
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.820.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.822.
-Test Suite 'SameNames' started at 2026-12-15 16:31:46.822.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.230.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.231.
+Test Suite 'SameNames' started at 2026-12-16 03:41:57.231.
 Test Case '-[FirstTests.SameNames testTraps]' started.
 ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in First
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.821.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.822.
-Test Suite 'SameNames' started at 2026-12-15 16:31:46.822.
-Test Case '-[FirstTests.SameNames testThrows]' started.
-/private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[FirstTests.SameNames testThrows] : failed: caught error: "LibError()"
-Test Case '-[FirstTests.SameNames testThrows]' failed (0.212 seconds).
-Test Suite 'SameNames' failed at 2026-12-15 16:31:47.035.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.212 (0.212) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.035.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.212 (0.212) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.035.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.212 (0.214) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.820.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.822.
-Test Suite 'Lookalikes' started at 2026-12-15 16:31:46.822.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.213.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.215.
+Test Suite 'Lookalikes' started at 2026-12-16 03:41:57.215.
 Test Case '-[FirstTests.Lookalikes testPrintsAnotherTest]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Lookalikes.swift:12: error: -[FirstTests.Lookalikes testPrintsAnotherTest] : failed - the real failure
-Test Case '-[FirstTests.Lookalikes testPrintsAnotherTest]' failed (0.197 seconds).
-Test Suite 'Lookalikes' failed at 2026-12-15 16:31:47.021.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.197 (0.198) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.021.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.197 (0.198) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.021.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.197 (0.200) seconds
+Test Case '-[FirstTests.Lookalikes testPrintsAnotherTest]' failed (0.146 seconds).
+Test Suite 'Lookalikes' failed at 2026-12-16 03:41:57.361.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.146 (0.147) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.361.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.146 (0.147) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.361.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.146 (0.148) seconds
 Test Suite 'Shapes' started at 2026-01-01 00:00:00.000
 Test Case 'Shapes.testUnwrap' started at 2026-01-01 00:00:00.000
 /x/Y.swift:3: error: Shapes.testUnwrap : printed, not recorded
 Test Case 'Shapes.testUnwrap' failed (0.1 seconds)
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.1 (0.1) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.810.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.812.
-Test Suite 'SameNames' started at 2026-12-15 16:31:46.812.
-Test Case '-[FirstTests.SameNames testExits]' started.
-exit in First
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.218.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.219.
+Test Suite 'SameNames' started at 2026-12-16 03:41:57.219.
+Test Case '-[FirstTests.SameNames testFails]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/SameNames.swift:21: error: -[FirstTests.SameNames testFails] : failed - failure in First
+Test Case '-[FirstTests.SameNames testFails]' failed (0.117 seconds).
+Test Suite 'SameNames' failed at 2026-12-16 03:41:57.337.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.117 (0.118) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.337.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.117 (0.118) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.337.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.117 (0.119) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.809.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.811.
-Test Suite 'Lookalikes' started at 2026-12-15 16:31:46.811.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.198.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.199.
+Test Suite 'FailsInSetUp' started at 2026-12-16 03:41:57.199.
+Test Case '-[FirstTests.FailsInSetUp testAfterSetUp]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Setups.swift:7: error: -[FirstTests.FailsInSetUp testAfterSetUp] : failed - in setUp
+Test Case '-[FirstTests.FailsInSetUp testAfterSetUp]' failed (0.115 seconds).
+Test Suite 'FailsInSetUp' failed at 2026-12-16 03:41:57.315.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.115 (0.115) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.315.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.115 (0.116) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.315.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.115 (0.117) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.223.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.224.
+Test Suite 'Lookalikes' started at 2026-12-16 03:41:57.224.
 Test Case '-[FirstTests.Lookalikes testPrintsAnIssueWithAPath]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Lookalikes.swift:18: error: -[FirstTests.Lookalikes testPrintsAnIssueWithAPath] : failed - after printed lines
-Test Case '-[FirstTests.Lookalikes testPrintsAnIssueWithAPath]' failed (0.165 seconds).
-Test Suite 'Lookalikes' failed at 2026-12-15 16:31:46.976.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.165 (0.165) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:46.976.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.165 (0.166) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:46.976.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.165 (0.167) seconds
+Test Case '-[FirstTests.Lookalikes testPrintsAnIssueWithAPath]' failed (0.202 seconds).
+Test Suite 'Lookalikes' failed at 2026-12-16 03:41:57.426.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.202 (0.202) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.426.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.202 (0.202) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.426.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.202 (0.203) seconds
 /x/Y.swift:3: error: Other.testX : printed, not recorded
 note.swift:4: error: cannot find 'x' in scope
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.822.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.822.
-Test Suite 'FailsInSetUp' started at 2026-12-15 16:31:46.823.
-Test Case '-[FirstTests.FailsInSetUp testAfterSetUp]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Setups.swift:7: error: -[FirstTests.FailsInSetUp testAfterSetUp] : failed - in setUp
-Test Case '-[FirstTests.FailsInSetUp testAfterSetUp]' failed (0.180 seconds).
-Test Suite 'FailsInSetUp' failed at 2026-12-15 16:31:47.003.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.180 (0.181) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.003.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.180 (0.181) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.003.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.180 (0.182) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.822.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.824.
-Test Suite 'SameNames' started at 2026-12-15 16:31:46.824.
-Test Case '-[FirstTests.SameNames testFails]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/SameNames.swift:21: error: -[FirstTests.SameNames testFails] : failed - failure in First
-Test Case '-[FirstTests.SameNames testFails]' failed (0.229 seconds).
-Test Suite 'SameNames' failed at 2026-12-15 16:31:47.054.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.229 (0.230) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.054.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.229 (0.230) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.054.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.229 (0.232) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:46.909.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:46.910.
-Test Suite 'Shapes' started at 2026-12-15 16:31:46.910.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.476.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.480.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.480.
 Test Case '-[FirstTests.Shapes testAssertionThenThrows]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:26: error: -[FirstTests.Shapes testAssertionThenThrows] : XCTAssertTrue failed - first
 /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[FirstTests.Shapes testAssertionThenThrows] : failed: caught error: "LibError()"
-Test Case '-[FirstTests.Shapes testAssertionThenThrows]' failed (0.218 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.129.
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.218 (0.219) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.129.
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.218 (0.219) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.129.
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.218 (0.220) seconds
+Test Case '-[FirstTests.Shapes testAssertionThenThrows]' failed (0.116 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.596.
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.116 (0.116) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.596.
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.116 (0.116) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.596.
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.116 (0.120) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.135.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.137.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.137.
-Test Case '-[FirstTests.Shapes testAsyncFails]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:42: error: -[FirstTests.Shapes testAsyncFails] : failed - async failure
-Test Case '-[FirstTests.Shapes testAsyncFails]' failed (0.193 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.330.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.193 (0.193) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.330.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.193 (0.193) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.330.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.193 (0.194) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.130.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.132.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.132.
-Test Case '-[FirstTests.Shapes testAssertionThrows]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:13: error: -[FirstTests.Shapes testAssertionThrows] : XCTAssertEqual failed: threw error "LibError()"
-Test Case '-[FirstTests.Shapes testAssertionThrows]' failed (0.162 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.295.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.162 (0.162) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.295.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.162 (0.162) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.295.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.162 (0.165) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.200.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.202.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.202.
-Test Case '-[FirstTests.Shapes testInHelper]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:62: error: -[FirstTests.Shapes testInHelper] : failed - in a helper
-Test Case '-[FirstTests.Shapes testInHelper]' failed (0.262 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.464.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.262 (0.263) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.465.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.262 (0.263) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.465.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.262 (0.264) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.168.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.169.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.169.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.484.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.485.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.486.
 Test Case '-[FirstTests.Shapes testFailsWithoutMessage]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:50: error: -[FirstTests.Shapes testFailsWithoutMessage] : failed
-Test Case '-[FirstTests.Shapes testFailsWithoutMessage]' failed (0.199 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.368.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.199 (0.199) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.368.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.199 (0.199) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.369.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.199 (0.201) seconds
+Test Case '-[FirstTests.Shapes testFailsWithoutMessage]' failed (0.155 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.641.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.155) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.641.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.156) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.641.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.155 (0.157) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.188.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.190.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.190.
-Test Case '-[FirstTests.Shapes testInAnExtension]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:76: error: -[FirstTests.Shapes testInAnExtension] : failed - in an extension
-Test Case '-[FirstTests.Shapes testInAnExtension]' failed (0.248 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.440.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.248 (0.250) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.440.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.248 (0.250) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.440.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.248 (0.252) seconds
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.485.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.486.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.486.
+Test Case '-[FirstTests.Shapes testAsyncFails]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:42: error: -[FirstTests.Shapes testAsyncFails] : failed - async failure
+Test Case '-[FirstTests.Shapes testAsyncFails]' failed (0.216 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.703.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.216 (0.217) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.703.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.216 (0.217) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.703.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.216 (0.219) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.188.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.189.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.189.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.489.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.490.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.490.
 Test Case '-[FirstTests.Shapes testAsyncThrows]' started.
 /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[FirstTests.Shapes testAsyncThrows] : failed: caught error: "LibError()"
-Test Case '-[FirstTests.Shapes testAsyncThrows]' failed (0.212 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.401.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.212 (0.212) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.401.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.212 (0.212) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.401.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.212 (0.213) seconds
+Test Case '-[FirstTests.Shapes testAsyncThrows]' failed (0.171 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.662.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.171 (0.171) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.662.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.171 (0.171) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.662.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.171 (0.173) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.236.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.236.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.236.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.489.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.491.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.491.
+Test Case '-[FirstTests.Shapes testAssertionThrows]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:13: error: -[FirstTests.Shapes testAssertionThrows] : XCTAssertEqual failed: threw error "LibError()"
+Test Case '-[FirstTests.Shapes testAssertionThrows]' failed (0.199 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.690.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.199 (0.200) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.690.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.199 (0.200) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.690.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.199 (0.201) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.531.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.532.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.532.
+Test Case '-[FirstTests.Shapes testInHelper]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:62: error: -[FirstTests.Shapes testInHelper] : failed - in a helper
+Test Case '-[FirstTests.Shapes testInHelper]' failed (0.225 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.757.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.225 (0.225) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.757.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.225 (0.225) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.757.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.225 (0.226) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.531.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.532.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.532.
+Test Case '-[FirstTests.Shapes testInAnExtension]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:76: error: -[FirstTests.Shapes testInAnExtension] : failed - in an extension
+Test Case '-[FirstTests.Shapes testInAnExtension]' failed (0.286 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.818.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.286 (0.286) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.818.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.286 (0.286) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.818.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.286 (0.287) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.678.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.679.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.679.
 Test Case '-[FirstTests.Shapes testMainActorFails]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:46: error: -[FirstTests.Shapes testMainActorFails] : failed - main actor failure
-Test Case '-[FirstTests.Shapes testMainActorFails]' failed (0.242 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.479.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.242 (0.242) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.479.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.242 (0.242) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.479.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.242 (0.243) seconds
+Test Case '-[FirstTests.Shapes testMainActorFails]' failed (0.179 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.858.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.179 (0.179) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.858.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.179 (0.179) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.858.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.179 (0.180) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.592.
-Test Suite 'SecondTests.xctest' started at 2026-12-15 16:31:47.593.
-Test Suite 'SameNames' started at 2026-12-15 16:31:47.593.
-Test Case '-[SecondTests.SameNames testExits]' started.
-exit in Second
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.847.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.847.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.848.
+Test Case '-[FirstTests.Shapes testUnwrap]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:9: error: -[FirstTests.Shapes testUnwrap] : XCTUnwrap failed: expected non-nil value of type "Int"
+Test Case '-[FirstTests.Shapes testUnwrap]' failed (0.253 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:58.101.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.253 (0.254) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.101.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.253 (0.254) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.101.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.253 (0.255) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.416.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.417.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.417.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.804.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.805.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.805.
 Test Case '-[FirstTests.Shapes testMessageLooksLikeAnIssue]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:54: error: -[FirstTests.Shapes testMessageLooksLikeAnIssue] : failed - a : b
 /x/Y.swift:3: error: Shapes.testOther : not this test
-Test Case '-[FirstTests.Shapes testMessageLooksLikeAnIssue]' failed (0.232 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.648.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.232) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.648.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.232) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.648.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.233) seconds
+Test Case '-[FirstTests.Shapes testMessageLooksLikeAnIssue]' failed (0.259 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:58.065.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.259 (0.259) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.065.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.259 (0.259) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.065.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.259 (0.260) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.569.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.571.
-Test Suite 'ThrowsInTearDown' started at 2026-12-15 16:31:47.571.
-Test Case '-[FirstTests.ThrowsInTearDown testBeforeTearDown]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Setups.swift:17: error: -[FirstTests.ThrowsInTearDown testBeforeTearDown] : failed: caught error: "LibError()"
-Test Case '-[FirstTests.ThrowsInTearDown testBeforeTearDown]' failed (0.197 seconds).
-Test Suite 'ThrowsInTearDown' failed at 2026-12-15 16:31:47.768.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.197 (0.198) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.768.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.197 (0.198) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.768.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.197 (0.199) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.566.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.567.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.567.
-Test Case '-[FirstTests.Shapes testUnwrap]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:9: error: -[FirstTests.Shapes testUnwrap] : XCTUnwrap failed: expected non-nil value of type "Int"
-Test Case '-[FirstTests.Shapes testUnwrap]' failed (0.222 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.790.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.222 (0.223) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.790.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.222 (0.223) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.790.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.222 (0.224) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.576.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.577.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.577.
-Test Case '-[FirstTests.Shapes testTwoFailures]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:31: error: -[FirstTests.Shapes testTwoFailures] : XCTAssertTrue failed - one
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:32: error: -[FirstTests.Shapes testTwoFailures] : XCTAssertNil failed: "2" - two
-Test Case '-[FirstTests.Shapes testTwoFailures]' failed (0.376 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.953.
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.376 (0.376) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.953.
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.376 (0.376) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.953.
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.376 (0.377) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.529.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.531.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.531.
-Test Case '-[FirstTests.Shapes testTimeout]' started.
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:17: error: -[FirstTests.Shapes testTimeout] : Asynchronous wait failed: Exceeded timeout of 0.05 seconds, with unfulfilled expectations: "never".
-Test Case '-[FirstTests.Shapes testTimeout]' failed (0.466 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:47.998.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.466 (0.466) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:47.998.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.466 (0.467) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:47.998.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.466 (0.469) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.569.
-Test Suite 'FirstTests.xctest' started at 2026-12-15 16:31:47.570.
-Test Suite 'Shapes' started at 2026-12-15 16:31:47.570.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.805.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.806.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.806.
 Test Case '-[FirstTests.Shapes testTimeoutThenThrows]' started.
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:21: error: -[FirstTests.Shapes testTimeoutThenThrows] : Asynchronous wait failed: Exceeded timeout of 0.05 seconds, with unfulfilled expectations: "never".
 /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[FirstTests.Shapes testTimeoutThenThrows] : failed: caught error: "LibError()"
-Test Case '-[FirstTests.Shapes testTimeoutThenThrows]' failed (0.482 seconds).
-Test Suite 'Shapes' failed at 2026-12-15 16:31:48.053.
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.482 (0.482) seconds
-Test Suite 'FirstTests.xctest' failed at 2026-12-15 16:31:48.053.
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.482 (0.482) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:48.053.
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.482 (0.484) seconds
+Test Case '-[FirstTests.Shapes testTimeoutThenThrows]' failed (0.328 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:58.135.
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.328 (0.329) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.135.
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.328 (0.329) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.135.
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.328 (0.330) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.677.
-Test Suite 'SecondTests.xctest' started at 2026-12-15 16:31:47.678.
-Test Suite 'SameNames' started at 2026-12-15 16:31:47.678.
-Test Case '-[SecondTests.SameNames testFails]' started.
-/private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:21: error: -[SecondTests.SameNames testFails] : failed - failure in Second
-Test Case '-[SecondTests.SameNames testFails]' failed (0.379 seconds).
-Test Suite 'SameNames' failed at 2026-12-15 16:31:48.057.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.379 (0.380) seconds
-Test Suite 'SecondTests.xctest' failed at 2026-12-15 16:31:48.058.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.379 (0.380) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:48.058.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.379 (0.381) seconds
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.801.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.802.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.802.
+Test Case '-[FirstTests.Shapes testTimeout]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:17: error: -[FirstTests.Shapes testTimeout] : Asynchronous wait failed: Exceeded timeout of 0.05 seconds, with unfulfilled expectations: "never".
+Test Case '-[FirstTests.Shapes testTimeout]' failed (0.311 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:58.114.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.311 (0.312) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.114.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.311 (0.312) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.115.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.311 (0.314) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.735.
-Test Suite 'SecondTests.xctest' started at 2026-12-15 16:31:47.736.
-Test Suite 'SameNames' started at 2026-12-15 16:31:47.736.
-Test Case '-[SecondTests.SameNames testFailsInOne]' started.
-/private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:25: error: -[SecondTests.SameNames testFailsInOne] : XCTAssertEqual failed: ("Second") is not equal to ("First")
-Test Case '-[SecondTests.SameNames testFailsInOne]' failed (0.323 seconds).
-Test Suite 'SameNames' failed at 2026-12-15 16:31:48.059.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.323 (0.323) seconds
-Test Suite 'SecondTests.xctest' failed at 2026-12-15 16:31:48.059.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.323 (0.323) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:48.059.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.323 (0.324) seconds
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.803.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.805.
+Test Suite 'Shapes' started at 2026-12-16 03:41:57.805.
+Test Case '-[FirstTests.Shapes testTwoFailures]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:31: error: -[FirstTests.Shapes testTwoFailures] : XCTAssertTrue failed - one
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:32: error: -[FirstTests.Shapes testTwoFailures] : XCTAssertNil failed: "2" - two
+Test Case '-[FirstTests.Shapes testTwoFailures]' failed (0.172 seconds).
+Test Suite 'Shapes' failed at 2026-12-16 03:41:57.977.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.172 (0.172) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:57.977.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.172 (0.173) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:57.977.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.172 (0.174) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.893.
-Test Suite 'SecondTests.xctest' started at 2026-12-15 16:31:47.895.
-Test Suite 'SameNames' started at 2026-12-15 16:31:47.895.
-Test Case '-[SecondTests.SameNames testThrows]' started.
-/private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[SecondTests.SameNames testThrows] : failed: caught error: "LibError()"
-Test Case '-[SecondTests.SameNames testThrows]' failed (0.172 seconds).
-Test Suite 'SameNames' failed at 2026-12-15 16:31:48.068.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.172 (0.173) seconds
-Test Suite 'SecondTests.xctest' failed at 2026-12-15 16:31:48.068.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.172 (0.173) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 16:31:48.068.
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.172 (0.175) seconds
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.943.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.944.
+Test Suite 'ThrowsInTearDown' started at 2026-12-16 03:41:57.944.
+Test Case '-[FirstTests.ThrowsInTearDown testBeforeTearDown]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Setups.swift:17: error: -[FirstTests.ThrowsInTearDown testBeforeTearDown] : failed: caught error: "LibError()"
+Test Case '-[FirstTests.ThrowsInTearDown testBeforeTearDown]' failed (0.292 seconds).
+Test Suite 'ThrowsInTearDown' failed at 2026-12-16 03:41:58.236.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.292 (0.292) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.236.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.292 (0.292) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.236.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.292 (0.293) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 16:31:47.887.
-Test Suite 'SecondTests.xctest' started at 2026-12-15 16:31:47.889.
-Test Suite 'SameNames' started at 2026-12-15 16:31:47.889.
+Test Suite 'Selected tests' started at 2026-12-16 03:41:57.977.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:57.978.
+Test Suite 'Unfinished' started at 2026-12-16 03:41:57.978.
+Test Case '-[FirstTests.Unfinished testAroundEveryLine]' started.
+one /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:24: error: -[FirstTests.Unfinished testAroundEveryLine] : failed - first
+
+
+two /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:26: error: -[FirstTests.Unfinished testAroundEveryLine] : failed - second
+three
+four Test Case '-[FirstTests.Unfinished testAroundEveryLine]' failed (0.300 seconds).
+Test Suite 'Unfinished' failed at 2026-12-16 03:41:58.278.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.300 (0.301) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.278.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.300 (0.301) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.279.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.300 (0.302) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.306.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.307.
+Test Suite 'UnfinishedAroundTheTest' started at 2026-12-16 03:41:58.307.
+class setUp... Test Case '-[FirstTests.UnfinishedAroundTheTest testExits]' started.
+setUp... 
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.376.
+Test Suite 'SecondTests.xctest' started at 2026-12-16 03:41:58.376.
+Test Suite 'SameNames' started at 2026-12-16 03:41:58.376.
+Test Case '-[SecondTests.SameNames testExits]' started.
+exit in Second
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.232.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.235.
+Test Suite 'Unfinished' started at 2026-12-16 03:41:58.235.
+Test Case '-[FirstTests.Unfinished testBeforeTheIssue]' started.
+connecting... /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:14: error: -[FirstTests.Unfinished testBeforeTheIssue] : failed - after text
+Test Case '-[FirstTests.Unfinished testBeforeTheIssue]' failed (0.205 seconds).
+Test Suite 'Unfinished' failed at 2026-12-16 03:41:58.440.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.205 (0.205) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.440.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.205 (0.205) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.440.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.205 (0.208) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.241.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.241.
+Test Suite 'Unfinished' started at 2026-12-16 03:41:58.241.
+Test Case '-[FirstTests.Unfinished testNamesAFileFirst]' started.
+reading /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:32: error: -[FirstTests.Unfinished testNamesAFileFirst] : failed - after a path
+Test Case '-[FirstTests.Unfinished testNamesAFileFirst]' failed (0.229 seconds).
+Test Suite 'Unfinished' failed at 2026-12-16 03:41:58.471.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.229 (0.230) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.471.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.229 (0.230) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.471.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.229 (0.231) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.239.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.240.
+Test Suite 'Unfinished' started at 2026-12-16 03:41:58.240.
+Test Case '-[FirstTests.Unfinished testBeforeTheLastLine]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:18: error: -[FirstTests.Unfinished testBeforeTheLastLine] : failed - before text
+closing... Test Case '-[FirstTests.Unfinished testBeforeTheLastLine]' failed (0.345 seconds).
+Test Suite 'Unfinished' failed at 2026-12-16 03:41:58.585.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.345 (0.345) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.585.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.345 (0.345) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.585.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.345 (0.346) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.238.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.239.
+Test Suite 'Unfinished' started at 2026-12-16 03:41:58.239.
+Test Case '-[FirstTests.Unfinished testThenExits]' started.
+leaving... 
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.242.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.243.
+Test Suite 'Unfinished' started at 2026-12-16 03:41:58.243.
+Test Case '-[FirstTests.Unfinished testThenTraps]' started.
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:46: error: -[FirstTests.Unfinished testThenTraps] : failed - before text
+falling... ConsoleLib/ConsoleLib.swift:11: Fatal error: after text
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.251.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.252.
+Test Suite 'Unfinished' started at 2026-12-16 03:41:58.252.
+Test Case '-[FirstTests.Unfinished testThenThrows]' started.
+opening... /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[FirstTests.Unfinished testThenThrows] : failed: caught error: "LibError()"
+Test Case '-[FirstTests.Unfinished testThenThrows]' failed (0.356 seconds).
+Test Suite 'Unfinished' failed at 2026-12-16 03:41:58.608.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.356 (0.356) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.608.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.356 (0.356) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.608.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.356 (0.357) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.684.
+Test Suite 'SecondTests.xctest' started at 2026-12-16 03:41:58.685.
+Test Suite 'SameNames' started at 2026-12-16 03:41:58.685.
 Test Case '-[SecondTests.SameNames testTraps]' started.
 ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in Second
 
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.344.
+Test Suite 'FirstTests.xctest' started at 2026-12-16 03:41:58.345.
+Test Suite 'UnfinishedAroundTheTest' started at 2026-12-16 03:41:58.345.
+class setUp... Test Case '-[FirstTests.UnfinishedAroundTheTest testFails]' started.
+setUp... /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:60: error: -[FirstTests.UnfinishedAroundTheTest testFails] : failed - between texts
+tearDown... Test Case '-[FirstTests.UnfinishedAroundTheTest testFails]' failed (0.344 seconds).
+class tearDown... Test Suite 'UnfinishedAroundTheTest' failed at 2026-12-16 03:41:58.689.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.344 (0.344) seconds
+Test Suite 'FirstTests.xctest' failed at 2026-12-16 03:41:58.689.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.344 (0.344) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.689.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.344 (0.345) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.448.
+Test Suite 'SecondTests.xctest' started at 2026-12-16 03:41:58.449.
+Test Suite 'SameNames' started at 2026-12-16 03:41:58.449.
+Test Case '-[SecondTests.SameNames testFails]' started.
+/private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:21: error: -[SecondTests.SameNames testFails] : failed - failure in Second
+Test Case '-[SecondTests.SameNames testFails]' failed (0.275 seconds).
+Test Suite 'SameNames' failed at 2026-12-16 03:41:58.724.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.275 (0.275) seconds
+Test Suite 'SecondTests.xctest' failed at 2026-12-16 03:41:58.724.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.275 (0.275) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.724.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.275 (0.276) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.518.
+Test Suite 'SecondTests.xctest' started at 2026-12-16 03:41:58.519.
+Test Suite 'SameNames' started at 2026-12-16 03:41:58.519.
+Test Case '-[SecondTests.SameNames testFailsInOne]' started.
+/private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:25: error: -[SecondTests.SameNames testFailsInOne] : XCTAssertEqual failed: ("Second") is not equal to ("First")
+Test Case '-[SecondTests.SameNames testFailsInOne]' failed (0.228 seconds).
+Test Suite 'SameNames' failed at 2026-12-16 03:41:58.748.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.228 (0.228) seconds
+Test Suite 'SecondTests.xctest' failed at 2026-12-16 03:41:58.748.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.228 (0.228) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.748.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.228 (0.230) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 03:41:58.559.
+Test Suite 'SecondTests.xctest' started at 2026-12-16 03:41:58.560.
+Test Suite 'SameNames' started at 2026-12-16 03:41:58.560.
+Test Case '-[SecondTests.SameNames testThrows]' started.
+/private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:7: error: -[SecondTests.SameNames testThrows] : failed: caught error: "LibError()"
+Test Case '-[SecondTests.SameNames testThrows]' failed (0.194 seconds).
+Test Suite 'SameNames' failed at 2026-12-16 03:41:58.755.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.194 (0.194) seconds
+Test Suite 'SecondTests.xctest' failed at 2026-12-16 03:41:58.755.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.194 (0.194) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 03:41:58.755.
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.194 (0.195) seconds
+
 Note: Some test targets reported failures:
-  - FirstTests (XCTest)
   - SecondTests (XCTest)
+  - FirstTests (XCTest)

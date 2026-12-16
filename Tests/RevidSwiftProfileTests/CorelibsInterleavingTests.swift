@@ -174,7 +174,7 @@ struct CorelibsInterleavingTests {
         ("Lib/T/A.swift", "Lib/T/A.swift"), ("/usr/T/A.swift", "/usr/T/A.swift"), ("done<EXPR>", "<EXPR>"),
     ])
     func pathStart(text: String, path: String) {
-        let paths = CorelibsIssuePath(root: "/w", cases: [XUnitTestCase(classname: "T.K", name: "testA")])
+        let paths = XCTestIssuePath(root: "/w", cases: [XUnitTestCase(classname: "T.K", name: "testA")])
         let split = paths.split(text)
         #expect(split.path == path)
         #expect(split.printed + split.path == text)

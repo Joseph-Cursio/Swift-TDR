@@ -118,7 +118,9 @@ the pinned versions 6.3 / 6.4 only (SW-2; no underscored field is decoded), one 
 process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3),
 in the platform's `XCTestConsoleDialect` (E112: Linux's lines name no module, so `CorelibsAttribution` / `CorelibsOwners` match outputs to xUnit's failures in
 order, reading them twice where namesakes ended differently; `CorelibsCrashLines` takes SwiftPM's crash lines out, `CorelibsProcesses` / `CorelibsOutputEnd` tell one
-process's text from the next, `CorelibsDumpScan` whose backtrace it is; `SwiftBacktraceTrimmer` cuts a crash log's backtrace to the crashed thread). Failure
+process's text from the next, `CorelibsDumpScan` whose backtrace it is; `SwiftBacktraceTrimmer` cuts a crash log's backtrace to the crashed thread;
+macOS's is `DarwinConsole`, which finds XCTest's lines after text a test left unfinished, `XCTestConsoleMark`, and believes a running test only about itself, E113; both split
+an issue's path from such text with `XCTestIssuePath`). Failure
 sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`; a
 `#fileID`-spelled path names its test file through `FileIDIndex` (E90).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing

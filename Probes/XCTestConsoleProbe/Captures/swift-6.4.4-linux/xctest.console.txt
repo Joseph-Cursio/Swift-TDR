@@ -1,1116 +1,1301 @@
-[1/37] Testing FirstTests.FailsInClassSetUp/testAfterClassSetUp
-[2/37] Testing FirstTests.FailsInSetUp/testAfterSetUp
-[3/37] Testing FirstTests.Lookalikes/testPrintsAnIssueWithAPath
-[4/37] Testing FirstTests.SameNames/testExits
-[5/37] Testing FirstTests.Lookalikes/testPrintsAnotherTest
-[6/37] Testing FirstTests.SameNames/testFails
-[7/37] Testing FirstTests.SameNames/testFailsInOne
-[8/37] Testing FirstTests.SameNames/testThrows
-[9/37] Testing FirstTests.Shapes/testAssertionThenThrows
-[10/37] Testing FirstTests.Shapes/testAssertionThrows
-[11/37] Testing FirstTests.Shapes/testAsyncFails
-[12/37] Testing FirstTests.Shapes/testAsyncThrows
-[13/37] Testing FirstTests.Shapes/testExitsWithZero
-error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.SameNames/testTraps' exited with unexpected signal code 5
-[14/37] Testing FirstTests.SameNames/testTraps
-[15/37] Testing FirstTests.Shapes/testFailsWithoutMessage
-error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.Crashes/testDeepTrap' exited with unexpected signal code 5
-[16/37] Testing FirstTests.Crashes/testDeepTrap
-[17/37] Testing FirstTests.Base/testInherited
-error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.Crashes/testTrapsOnAnotherThread' exited with unexpected signal code 5
+[1/46] Testing FirstTests.FailsInClassSetUp/testAfterClassSetUp
+[2/46] Testing FirstTests.FailsInSetUp/testAfterSetUp
+[3/46] Testing FirstTests.Lookalikes/testPrintsAnIssueWithAPath
+[4/46] Testing FirstTests.Lookalikes/testPrintsAnotherTest
+[5/46] Testing FirstTests.SameNames/testFails
+[6/46] Testing FirstTests.SameNames/testExits
+[7/46] Testing FirstTests.SameNames/testThrows
+[8/46] Testing FirstTests.SameNames/testFailsInOne
+[9/46] Testing FirstTests.Shapes/testAssertionThenThrows
+[10/46] Testing FirstTests.Shapes/testAssertionThrows
+[11/46] Testing FirstTests.Shapes/testAsyncFails
+[12/46] Testing FirstTests.Base/testInherited
 error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.Crashes/testAborts' exited with unexpected signal code 6
-[18/37] Testing FirstTests.Crashes/testTrapsOnAnotherThread
-[19/37] Testing FirstTests.Crashes/testAborts
+[13/46] Testing FirstTests.Crashes/testAborts
+[14/46] Testing FirstTests.Shapes/testAsyncThrows
+[15/46] Testing FirstTests.Shapes/testExitsWithZero
+[16/46] Testing FirstTests.Shapes/testFailsWithoutMessage
+[17/46] Testing FirstTests.Shapes/testInAnExtension
+[18/46] Testing FirstTests.Shapes/testMainActorFails
+[19/46] Testing FirstTests.Shapes/testInHelper
+error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.SameNames/testTraps' exited with unexpected signal code 5
+[20/46] Testing FirstTests.SameNames/testTraps
+[21/46] Testing FirstTests.Shapes/testMessageLooksLikeAnIssue
+[22/46] Testing FirstTests.Crashes/testKilled
 error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.Crashes/testFailsThenTraps' exited with unexpected signal code 5
-[20/37] Testing FirstTests.Crashes/testKilled
-[21/37] Testing FirstTests.Crashes/testFailsThenTraps
-[22/37] Testing FirstTests.Shapes/testInAnExtension
-[23/37] Testing FirstTests.Shapes/testInHelper
-[24/37] Testing FirstTests.Shapes/testTwoFailures
-[25/37] Testing FirstTests.Shapes/testUnwrap
-[26/37] Testing FirstTests.SkipsInSetUp/testSkippedInSetUp
-[27/37] Testing FirstTests.ThrowsInTearDown/testBeforeTearDown
-[28/37] Testing SecondTests.SameNames/testExits
-[29/37] Testing SecondTests.SameNames/testFails
-[30/37] Testing SecondTests.SameNames/testThrows
-[31/37] Testing SecondTests.SameNames/testFailsInOne
+error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.Crashes/testDeepTrap' exited with unexpected signal code 5
+[23/46] Testing FirstTests.Crashes/testFailsThenTraps
+[24/46] Testing FirstTests.Crashes/testDeepTrap
+error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.Crashes/testTrapsOnAnotherThread' exited with unexpected signal code 5
+[25/46] Testing FirstTests.Crashes/testTrapsOnAnotherThread
+[26/46] Testing FirstTests.Shapes/testTwoFailures
+[27/46] Testing FirstTests.Unfinished/testAroundEveryLine
+[28/46] Testing FirstTests.SkipsInSetUp/testSkippedInSetUp
+[29/46] Testing FirstTests.ThrowsInTearDown/testBeforeTearDown
+[30/46] Testing FirstTests.Shapes/testUnwrap
+[31/46] Testing FirstTests.Unfinished/testBeforeTheIssue
+[32/46] Testing FirstTests.Shapes/testSkipsThenNothing
+[33/46] Testing FirstTests.Shapes/testTimeout
+error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner FirstTests.Unfinished/testThenTraps' exited with unexpected signal code 5
+[34/46] Testing FirstTests.Unfinished/testThenExits
+[35/46] Testing FirstTests.Unfinished/testThenTraps
+[36/46] Testing FirstTests.Unfinished/testThenThrows
+[37/46] Testing FirstTests.Unfinished/testNamesAFileFirst
+[38/46] Testing FirstTests.Unfinished/testBeforeTheLastLine
+[39/46] Testing FirstTests.Shapes/testTimeoutThenThrows
+[40/46] Testing SecondTests.SameNames/testExits
+[41/46] Testing FirstTests.UnfinishedAroundTheTest/testExits
+[42/46] Testing FirstTests.UnfinishedAroundTheTest/testFails
+[43/46] Testing SecondTests.SameNames/testThrows
+[44/46] Testing SecondTests.SameNames/testFailsInOne
+[45/46] Testing SecondTests.SameNames/testFails
 error: Process '/private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/SecondTests-test-runner SecondTests.SameNames/testTraps' exited with unexpected signal code 5
-[32/37] Testing SecondTests.SameNames/testTraps
-[33/37] Testing FirstTests.Shapes/testMessageLooksLikeAnIssue
-[34/37] Testing FirstTests.Shapes/testTimeoutThenThrows
-[35/37] Testing FirstTests.Shapes/testSkipsThenNothing
-[36/37] Testing FirstTests.Shapes/testMainActorFails
-[37/37] Testing FirstTests.Shapes/testTimeout
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.160
-Test Suite 'FailsInSetUp' started at 2026-12-15 22:31:55.161
-Test Case 'FailsInSetUp.testAfterSetUp' started at 2026-12-15 22:31:55.161
+[46/46] Testing SecondTests.SameNames/testTraps
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.468
+Test Suite 'FailsInSetUp' started at 2026-12-16 09:42:10.471
+Test Case 'FailsInSetUp.testAfterSetUp' started at 2026-12-16 09:42:10.471
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Setups.swift:7: error: FailsInSetUp.testAfterSetUp : failed - in setUp
-Test Case 'FailsInSetUp.testAfterSetUp' failed (0.0 seconds)
-Test Suite 'FailsInSetUp' failed at 2026-12-15 22:31:55.161
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.161
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+Test Case 'FailsInSetUp.testAfterSetUp' failed (0.001 seconds)
+Test Suite 'FailsInSetUp' failed at 2026-12-16 09:42:10.472
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.472
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.160
-Test Suite 'Lookalikes' started at 2026-12-15 22:31:55.161
-Test Case 'Lookalikes.testPrintsAnIssueWithAPath' started at 2026-12-15 22:31:55.161
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.477
+Test Suite 'Lookalikes' started at 2026-12-16 09:42:10.477
+Test Case 'Lookalikes.testPrintsAnIssueWithAPath' started at 2026-12-16 09:42:10.477
 /x/Y.swift:3: error: Other.testX : printed, not recorded
 note.swift:4: error: cannot find 'x' in scope
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Lookalikes.swift:18: error: Lookalikes.testPrintsAnIssueWithAPath : failed - after printed lines
 Test Case 'Lookalikes.testPrintsAnIssueWithAPath' failed (0.001 seconds)
-Test Suite 'Lookalikes' failed at 2026-12-15 22:31:55.161
+Test Suite 'Lookalikes' failed at 2026-12-16 09:42:10.478
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.161
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.478
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.168
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.169
-Test Case 'SameNames.testExits' started at 2026-12-15 22:31:55.169
-exit in First
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.172
-Test Suite 'Lookalikes' started at 2026-12-15 22:31:55.173
-Test Case 'Lookalikes.testPrintsAnotherTest' started at 2026-12-15 22:31:55.173
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.477
+Test Suite 'Lookalikes' started at 2026-12-16 09:42:10.477
+Test Case 'Lookalikes.testPrintsAnotherTest' started at 2026-12-16 09:42:10.477
 Test Suite 'Shapes' started at 2026-01-01 00:00:00.000
 Test Case 'Shapes.testUnwrap' started at 2026-01-01 00:00:00.000
 /x/Y.swift:3: error: Shapes.testUnwrap : printed, not recorded
 Test Case 'Shapes.testUnwrap' failed (0.1 seconds)
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.1 (0.1) seconds
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Lookalikes.swift:12: error: Lookalikes.testPrintsAnotherTest : failed - the real failure
-Test Case 'Lookalikes.testPrintsAnotherTest' failed (0.001 seconds)
-Test Suite 'Lookalikes' failed at 2026-12-15 22:31:55.173
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.173
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Case 'Lookalikes.testPrintsAnotherTest' failed (0.0 seconds)
+Test Suite 'Lookalikes' failed at 2026-12-16 09:42:10.478
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.478
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.175
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.176
-Test Case 'SameNames.testFails' started at 2026-12-15 22:31:55.176
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.485
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.486
+Test Case 'SameNames.testFails' started at 2026-12-16 09:42:10.486
 /private/tmp/revid-xctest-probe/Tests/FirstTests/SameNames.swift:21: error: SameNames.testFails : failed - failure in First
 Test Case 'SameNames.testFails' failed (0.001 seconds)
-Test Suite 'SameNames' failed at 2026-12-15 22:31:55.177
+Test Suite 'SameNames' failed at 2026-12-16 09:42:10.487
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.177
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.487
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.189
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.190
-Test Case 'SameNames.testThrows' started at 2026-12-15 22:31:55.190
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.486
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.487
+Test Case 'SameNames.testExits' started at 2026-12-16 09:42:10.487
+exit in First
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.493
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.494
+Test Case 'SameNames.testThrows' started at 2026-12-16 09:42:10.494
 <EXPR>:0: error: SameNames.testThrows : threw error "LibError()"
 Test Case 'SameNames.testThrows' failed (0.001 seconds)
-Test Suite 'SameNames' failed at 2026-12-15 22:31:55.191
+Test Suite 'SameNames' failed at 2026-12-16 09:42:10.495
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.191
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.495
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.198
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.199
-Test Case 'Shapes.testAssertionThenThrows' started at 2026-12-15 22:31:55.199
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.504
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.505
+Test Case 'Shapes.testAssertionThenThrows' started at 2026-12-16 09:42:10.505
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:26: error: Shapes.testAssertionThenThrows : XCTAssertTrue failed - first
 <EXPR>:0: error: Shapes.testAssertionThenThrows : threw error "LibError()"
 Test Case 'Shapes.testAssertionThenThrows' failed (0.001 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.200
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.506
 	 Executed 1 test, with 2 failures (1 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.200
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.506
 	 Executed 1 test, with 2 failures (1 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.206
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.207
-Test Case 'Shapes.testAssertionThrows' started at 2026-12-15 22:31:55.207
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.516
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.517
+Test Case 'Shapes.testAssertionThrows' started at 2026-12-16 09:42:10.517
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:13: error: Shapes.testAssertionThrows : XCTAssertEqual threw error "LibError()" - 
 Test Case 'Shapes.testAssertionThrows' failed (0.001 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.208
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.517
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.208
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.517
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.212
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.213
-Test Case 'Shapes.testAsyncFails' started at 2026-12-15 22:31:55.213
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.522
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.523
+Test Case 'Shapes.testAsyncFails' started at 2026-12-16 09:42:10.523
 /private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:42: error: Shapes.testAsyncFails : failed - async failure
 Test Case 'Shapes.testAsyncFails' failed (0.001 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.214
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.524
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.214
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.524
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.219
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.220
-Test Case 'Shapes.testAsyncThrows' started at 2026-12-15 22:31:55.220
-<EXPR>:0: error: Shapes.testAsyncThrows : threw error "LibError()"
-Test Case 'Shapes.testAsyncThrows' failed (0.001 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.221
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.221
-	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.468
+Test Suite 'Base' started at 2026-12-16 09:42:10.470
+Test Case 'Base.testInherited' started at 2026-12-16 09:42:10.470
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:82: error: Base.testInherited : failed - inherited, in Base
+Test Case 'Base.testInherited' failed (0.001 seconds)
+Test Suite 'Base' failed at 2026-12-16 09:42:10.471
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.472
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.192
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.193
-Test Case 'SameNames.testTraps' started at 2026-12-15 22:31:55.193
-ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in First
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.464
+Test Suite 'Crashes' started at 2026-12-16 09:42:10.470
+Test Case 'Crashes.testAborts' started at 2026-12-16 09:42:10.470
+swift-runtime: failed to suspend thread 335 retrying...
 
-*** Signal 5: Backtracing from 0xffffa696d824... done ***
+*** Signal 6: Backtracing from 0xffff9f7e7468... done ***
 
-*** Program crashed: System trap at 0x0000ffffa696d824 ***
+*** Program crashed: Aborted at 0x0000ffff9f7e7468 ***
 
 Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
 
 Thread 0 "FirstTests-test" crashed:
 
- 0               0x0000ffffa696d824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
- 1 [ra]          0x0000ffffa6dcd74c static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
- 2 [ra]          0x0000ffffa6dcb35c SameNames.testTraps() + 51 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/SameNames.swift:17:20
- 3 [ra] [system] 0x0000aaaaca95504c implicit closure #30 in implicit closure #29 in __allDiscoveredTests() + 35 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
- 4 [ra] [thunk]  0x0000aaaaca9540b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
- 5 [ra] [thunk]  0x0000aaaaca956a7c partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
- 6 [ra] [thunk]  0x0000ffffa51d1d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
- 7 [ra]          0x0000ffffa51d14ac closure #1 in test<A>(_:) + 71 in libXCTest.so
- 8 [ra] [thunk]  0x0000ffffa51d1ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
- 9 [ra] [thunk]  0x0000ffffa51d1cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
-10 [ra] [thunk]  0x0000ffffa51d2170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
-11 [ra] [thunk]  0x0000ffffa51d0240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
-12 [ra]          0x0000ffffa51d256c XCTestCase.invokeTest() + 411 in libXCTest.so
-13 [ra]          0x0000ffffa51d222c XCTestCase.perform(_:) + 115 in libXCTest.so
-14 [ra]          0x0000ffffa51d4d38 XCTest.run() + 163 in libXCTest.so
-15 [ra]          0x0000ffffa51d32cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-16 [ra]          0x0000ffffa51d4d38 XCTest.run() + 163 in libXCTest.so
-17 [ra]          0x0000ffffa51d32cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-18 [ra]          0x0000ffffa51d4d38 XCTest.run() + 163 in libXCTest.so
-19 [ra]          0x0000ffffa51d039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
-20 [ra]          0x0000ffffa51d0448 XCTMain(_:) + 39 in libXCTest.so
-21 [ra]          0x0000aaaaca958a7c static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:603:5
-22 [ra] [system] 0x0000aaaaca958a9c static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
-23 [ra] [system] 0x0000aaaaca958ab4 main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
-24 [ra]          0x0000ffffa4f584c4 <unknown> in libc.so.6
-25 [ra]          0x0000ffffa4f58598 <unknown> in libc.so.6
+ 0               0x0000ffff9f7e7468 <unknown> in libc.so.6
+ 1 [ra]          0x0000ffff9f79cb3c <unknown> in libc.so.6
+ 2 [ra]          0x0000ffff9f787e00 <unknown> in libc.so.6
+ 3 [ra]          0x0000ffffa15fc1b8 Crashes.testAborts() + 23 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:16:9
+ 4 [ra] [system] 0x0000aaaaab57485c implicit closure #4 in implicit closure #3 in __allDiscoveredTests() + 35 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+ 5 [ra] [thunk]  0x0000aaaaab5749b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
+ 6 [ra] [thunk]  0x0000aaaaab578124 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
+ 7 [ra] [thunk]  0x0000ffff9fa01d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
+ 8 [ra]          0x0000ffff9fa014ac closure #1 in test<A>(_:) + 71 in libXCTest.so
+ 9 [ra] [thunk]  0x0000ffff9fa01ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
+10 [ra] [thunk]  0x0000ffff9fa01cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
+11 [ra] [thunk]  0x0000ffff9fa02170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
+12 [ra] [thunk]  0x0000ffff9fa00240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+13 [ra]          0x0000ffff9fa0256c XCTestCase.invokeTest() + 411 in libXCTest.so
+14 [ra]          0x0000ffff9fa0222c XCTestCase.perform(_:) + 115 in libXCTest.so
+15 [ra]          0x0000ffff9fa04d38 XCTest.run() + 163 in libXCTest.so
+16 [ra]          0x0000ffff9fa032cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+17 [ra]          0x0000ffff9fa04d38 XCTest.run() + 163 in libXCTest.so
+18 [ra]          0x0000ffff9fa032cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+19 [ra]          0x0000ffff9fa04d38 XCTest.run() + 163 in libXCTest.so
+20 [ra]          0x0000ffff9fa0039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+21 [ra]          0x0000ffff9fa00448 XCTMain(_:) + 39 in libXCTest.so
+22 [ra]          0x0000aaaaab57a3e4 static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:612:5
+23 [ra] [system] 0x0000aaaaab57a404 static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
+24 [ra] [system] 0x0000aaaaab57a41c main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+25 [ra]          0x0000ffff9f7884c4 <unknown> in libc.so.6
+26 [ra]          0x0000ffff9f788598 <unknown> in libc.so.6
 
 Thread 1 "DispatchWorker":
 
-0      0x0000ffffa4fb1d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffffa4fbde88 <unknown> in libc.so.6
-2 [ra] 0x0000ffffa632d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffffa6325db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffffa632559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffffa4fb57bc <unknown> in libc.so.6
+0      0x0000ffff9f7e1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9f7ede88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa0b5d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa0b55db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa0b5559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff9f7e57bc <unknown> in libc.so.6
 
 Thread 2 "DispatchWorker":
 
-0      0x0000ffffa501bdb4 <unknown> in libc.so.6
-1 [ra] 0x0000ffffa632c87c _dispatch_event_loop_drain + 63 in libdispatch.so
-2 [ra] 0x0000ffffa6322084 _dispatch_mgr_invoke + 123 in libdispatch.so
-3 [ra] 0x0000ffffa6321ff8 _dispatch_mgr_thread + 131 in libdispatch.so
-4 [ra] 0x0000ffffa6325448 _dispatch_worker_thread + 643 in libdispatch.so
-5 [ra] 0x0000ffffa4fb57bc <unknown> in libc.so.6
+0      0x0000ffff9f84bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa0b5c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffffa0b52084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffffa0b51ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffffa0b55448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffff9f7e57bc <unknown> in libc.so.6
 
 Thread 3 "DispatchWorker":
 
-0      0x0000ffffa4fb1d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffffa4fbde88 <unknown> in libc.so.6
-2 [ra] 0x0000ffffa632d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffffa6325db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffffa632559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffffa4fb57bc <unknown> in libc.so.6
+0      0x0000ffff9f7e1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9f7ede88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa0b5d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa0b55db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa0b5559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff9f7e57bc <unknown> in libc.so.6
+
+
+Registers:
+
+ x0 0x0000000000000000  0
+ x1 0x0000000000000126  294
+ x2 0x0000000000000006  6
+ x3 0x0000ffffa1653020  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ x4 0x0000ffffa1669b50  00 70 21 4d 97 91 b2 0a 00 00 00 00 00 00 00 00  ·p!M··²·········
+ x5 0x0000000000000001  1
+ x6 0x0000000000000020  32
+ x7 0x0000000100000003  4294967299
+ x8 0x0000000000000083  131
+ x9 0x0000aaaad89ec140  38 fc 58 ab aa aa 00 00 03 00 00 00 00 00 00 00  8üX«ªª··········
+x10 0x0000000000000000  0
+x11 0x0000000000000000  0
+x12 0x0000ffffa16624e0  00 00 5f a1 ff ff 00 00 80 24 66 a1 ff ff 00 00  ··_¡ÿÿ···$f¡ÿÿ··
+x13 0x000000000000003d  61
+x14 0x00000000003c47b5  3950517
+x15 0x0000000000000000  0
+x16 0x0000000000000001  1
+x17 0x0000ffffa16200a8  0c 7d 78 9f ff ff 00 00 e0 a9 5f a1 ff ff 00 00  ·}x·ÿÿ··à©_¡ÿÿ··
+x18 0x000000000000001a  26
+x19 0x0000000000000126  294
+x20 0x0000ffffa1653020  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+x21 0x0000000000000006  6
+x22 0x0000ffffa16203d0  00 00 00 00 00 00 00 00 b0 0c a4 9f ff ff 00 00  ········°·¤·ÿÿ··
+x23 0x0000000000000000  0
+x24 0x0000ffff9fa01cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
+x25 0x0000ffff9fa04c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
+x26 0x0000fffff4aac250  64 9b 2e a1 ff ff 00 00 98 b8 9e d8 aa aa 00 00  d·.¡ÿÿ···¸·Øªª··
+x27 0x0000000000000000  0
+x28 0x0000aaaad89e8100  a0 5e 9e d8 aa aa 00 00 31 00 00 00 00 00 00 00   ^·Øªª··1·······
+ fp 0x0000fffff4aabf00  40 bf aa f4 ff ff 00 00 3c cb 79 9f ff ff 00 00  @¿ªôÿÿ··<Ëy·ÿÿ··
+ lr 0x0000ffff9f7e7454  e1 03 13 aa e2 03 15 aa 00 7c 40 93 68 10 80 d2  á··ªâ··ª·|@·h··Ò
+ sp 0x0000fffff4aabef0  00 00 00 00 00 00 00 00 00 70 21 4d 97 91 b2 0a  ·········p!M··²·
+ pc 0x0000ffff9f7e7468  1f 04 40 31 e0 97 80 5a df ff ff 17 e0 03 16 aa  ··@1à··Zßÿÿ·à··ª
+
+
+Images (21 omitted):
+
+0x0000aaaaab570000–0x0000aaaaab57e1b0 be5562659e1098a07a0644d4ab2ac1153b64f085 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
+0x0000ffff9f760000–0x0000ffff9f8f9ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffff9f9d0000–0x0000ffff9fa24008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
+0x0000ffffa0b20000–0x0000ffffa0b6ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
+0x0000ffffa15f0000–0x0000ffffa16034d0 8ff220ef053f9485ae881965f80ab5e4d9d83c40 FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
+
+Backtrace took 0.01s
+
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.530
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.530
+Test Case 'Shapes.testAsyncThrows' started at 2026-12-16 09:42:10.530
+<EXPR>:0: error: Shapes.testAsyncThrows : threw error "LibError()"
+Test Case 'Shapes.testAsyncThrows' failed (0.001 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.532
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.532
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.538
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.539
+Test Case 'Shapes.testFailsWithoutMessage' started at 2026-12-16 09:42:10.539
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:50: error: Shapes.testFailsWithoutMessage : failed - 
+Test Case 'Shapes.testFailsWithoutMessage' failed (0.001 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.539
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.539
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.538
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.538
+Test Case 'Shapes.testInAnExtension' started at 2026-12-16 09:42:10.538
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:76: error: Shapes.testInAnExtension : failed - in an extension
+Test Case 'Shapes.testInAnExtension' failed (0.001 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.539
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.540
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.544
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.545
+Test Case 'Shapes.testMainActorFails' started at 2026-12-16 09:42:10.545
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:46: error: Shapes.testMainActorFails : failed - main actor failure
+Test Case 'Shapes.testMainActorFails' failed (0.0 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.545
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.545
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.543
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.543
+Test Case 'Shapes.testInHelper' started at 2026-12-16 09:42:10.543
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:62: error: Shapes.testInHelper : failed - in a helper
+Test Case 'Shapes.testInHelper' failed (0.001 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.544
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.544
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.500
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.501
+Test Case 'SameNames.testTraps' started at 2026-12-16 09:42:10.501
+ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in First
+
+*** Signal 5: Backtracing from 0xffffa8fbd824... done ***
+
+*** Program crashed: System trap at 0x0000ffffa8fbd824 ***
+
+Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
+
+Thread 0 "FirstTests-test" crashed:
+
+ 0               0x0000ffffa8fbd824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+ 1 [ra]          0x0000ffffa94205f8 static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
+ 2 [ra]          0x0000ffffa941ce2c SameNames.testTraps() + 51 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/SameNames.swift:17:20
+ 3 [ra] [system] 0x0000aaaadded594c implicit closure #30 in implicit closure #29 in __allDiscoveredTests() + 35 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+ 4 [ra] [thunk]  0x0000aaaadded49b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
+ 5 [ra] [thunk]  0x0000aaaadded7dd0 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
+ 6 [ra] [thunk]  0x0000ffffa7821d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
+ 7 [ra]          0x0000ffffa78214ac closure #1 in test<A>(_:) + 71 in libXCTest.so
+ 8 [ra] [thunk]  0x0000ffffa7821ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
+ 9 [ra] [thunk]  0x0000ffffa7821cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
+10 [ra] [thunk]  0x0000ffffa7822170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
+11 [ra] [thunk]  0x0000ffffa7820240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+12 [ra]          0x0000ffffa782256c XCTestCase.invokeTest() + 411 in libXCTest.so
+13 [ra]          0x0000ffffa782222c XCTestCase.perform(_:) + 115 in libXCTest.so
+14 [ra]          0x0000ffffa7824d38 XCTest.run() + 163 in libXCTest.so
+15 [ra]          0x0000ffffa78232cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+16 [ra]          0x0000ffffa7824d38 XCTest.run() + 163 in libXCTest.so
+17 [ra]          0x0000ffffa78232cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+18 [ra]          0x0000ffffa7824d38 XCTest.run() + 163 in libXCTest.so
+19 [ra]          0x0000ffffa782039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+20 [ra]          0x0000ffffa7820448 XCTMain(_:) + 39 in libXCTest.so
+21 [ra]          0x0000aaaaddeda3e4 static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:612:5
+22 [ra] [system] 0x0000aaaaddeda404 static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
+23 [ra] [system] 0x0000aaaaddeda41c main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+24 [ra]          0x0000ffffa75a84c4 <unknown> in libc.so.6
+25 [ra]          0x0000ffffa75a8598 <unknown> in libc.so.6
+
+Thread 1 "DispatchWorker":
+
+0      0x0000ffffa7601d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa760de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa897d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa8975db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa897559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffa76057bc <unknown> in libc.so.6
+
+Thread 2 "DispatchWorker":
+
+0      0x0000ffffa766bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa897c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffffa8972084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffffa8971ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffffa8975448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffffa76057bc <unknown> in libc.so.6
+
+Thread 3 "DispatchWorker":
+
+0      0x0000ffffa7601d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa760de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa897d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa8975db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa897559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffa76057bc <unknown> in libc.so.6
 
 Thread 4 "DispatchWorker":
 
-0      0x0000ffffa501ebbc <unknown> in libc.so.6
-1 [ra] 0x0000ffffa50197a8 <unknown> in libc.so.6
-2 [ra] 0x0000ffffa5019da0 <unknown> in libc.so.6
-3 [ra] 0x0000ffffa5019f44 <unknown> in libc.so.6
-4 [ra] 0x0000ffffa630fb84 _dispatch_log + 167 in libdispatch.so
-5 [ra] 0x0000ffffa6325650 _dispatch_worker_thread + 1163 in libdispatch.so
-6 [ra] 0x0000ffffa4fb57bc <unknown> in libc.so.6
+0      0x0000ffffa7601d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa760de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa897d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa8975db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa897559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffa76057bc <unknown> in libc.so.6
 
 
 Registers:
 
  x0 0x8d00007473726940  10160121259500923200
  x1 0x0000000000000005  5
- x2 0x0000aaa0792053a6  187606203650982
- x3 0x0000aaaad38b9010  06 00 05 00 02 00 03 00 03 00 00 00 02 00 03 00  ················
+ x2 0x0000aaa045c100df  187605341765855
+ x3 0x0000aaaaef6e1010  06 00 05 00 02 00 03 00 03 00 00 00 02 00 03 00  ················
  x4 0x0000000000000002  2
- x5 0x0000aaaad38d65a0  a6 53 20 79 a0 aa 00 00 77 42 e6 e9 b0 23 d0 cb  ¦S y ª··wBæé°#ÐË
- x6 0xcbd023b0e9e64277  14686277627600585335
+ x5 0x0000aaaaef6ff050  df 00 c1 45 a0 aa 00 00 7c c7 da cc 56 84 2b e4  ß·ÁE ª··|ÇÚÌV·+ä
+ x6 0xe42b8456ccdac77c  16441380372985071484
  x7 0x617274203a726f72  7021802450792378226
  x8 0x0000000000000000  0
  x9 0x0000000000000000  0
 x10 0x0000000000000020  32
 x11 0x0000000000000000  0
-x12 0x0000ffffa6e2cfe0  00 00 6a a6 ff ff 00 00 b0 cf e2 a6 ff ff 00 00  ··j¦ÿÿ··°Ïâ¦ÿÿ··
+x12 0x0000ffffa9481fe0  00 00 cf a8 ff ff 00 00 b0 1f 48 a9 ff ff 00 00  ··Ï¨ÿÿ··°·H©ÿÿ··
 x13 0x000000000000002d  45
 x14 0x0000000000000001  1
 x15 0x0000000000000000  0
-x16 0x0000ffffa6c30038  20 6d fc a4 ff ff 00 00 e8 ae 7f a6 ff ff 00 00   mü¤ÿÿ··è®·¦ÿÿ··
-x17 0x0000ffffa4fc6d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x16 0x0000ffffa9280038  20 6d 61 a7 ff ff 00 00 e8 ae e4 a8 ff ff 00 00   ma§ÿÿ··è®ä¨ÿÿ··
+x17 0x0000ffffa7616d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
 x18 0x000000000000001a  26
-x19 0x0000aaaad38d03a0  00 08 df a6 ff ff 00 00 03 00 00 00 08 00 00 00  ··ß¦ÿÿ··········
-x20 0x0000aaaad38d03a0  00 08 df a6 ff ff 00 00 03 00 00 00 08 00 00 00  ··ß¦ÿÿ··········
+x19 0x0000aaaaef6f8ea0  48 08 44 a9 ff ff 00 00 03 00 00 00 08 00 00 00  H·D©ÿÿ··········
+x20 0x0000aaaaef6f8ea0  48 08 44 a9 ff ff 00 00 03 00 00 00 08 00 00 00  H·D©ÿÿ··········
 x21 0x0000000000000000  0
-x22 0x0000ffffa6df0800  00 00 00 00 00 00 00 00 b0 0c 21 a5 ff ff 00 00  ········°·!¥ÿÿ··
+x22 0x0000ffffa9440848  00 00 00 00 00 00 00 00 b0 0c 86 a7 ff ff 00 00  ········°··§ÿÿ··
 x23 0x0000000000000000  0
-x24 0x0000ffffa51d1cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
-x25 0x0000ffffa51d4c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
-x26 0x0000ffffc60216f0  64 9b ab a6 ff ff 00 00 e8 5d 8d d3 aa aa 00 00  d·«¦ÿÿ··è]·Óªª··
+x24 0x0000ffffa7821cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
+x25 0x0000ffffa7824c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
+x26 0x0000fffffb5d9d10  64 9b 10 a9 ff ff 00 00 98 e8 6f ef aa aa 00 00  d··©ÿÿ···èoïªª··
 x27 0x0000000000000000  0
-x28 0x0000aaaad38d2630  a0 03 8d d3 aa aa 00 00 31 00 00 00 00 00 00 00   ··Óªª··1·······
- fp 0x0000ffffc6021470  c0 14 02 c6 ff ff 00 00 4c d7 dc a6 ff ff 00 00  À··Æÿÿ··L×Ü¦ÿÿ··
- lr 0x0000ffffa696d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
- sp 0x0000ffffc6021450  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
- pc 0x0000ffffa696d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+x28 0x0000aaaaef6fb100  a0 8e 6f ef aa aa 00 00 31 00 00 00 00 00 00 00   ·oïªª··1·······
+ fp 0x0000fffffb5d9a90  e0 9a 5d fb ff ff 00 00 f8 05 42 a9 ff ff 00 00  à·]ûÿÿ··ø·B©ÿÿ··
+ lr 0x0000ffffa8fbd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000fffffb5d9a70  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ pc 0x0000ffffa8fbd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
 
 
 Images (20 omitted):
 
-0x0000aaaaca950000–0x0000aaaaca95bce8 5014c4e0209bd408667b6abcf341ab575d3fbc82 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
-0x0000ffffa4f30000–0x0000ffffa50c9ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
-0x0000ffffa51a0000–0x0000ffffa51f4008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
-0x0000ffffa62f0000–0x0000ffffa633ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
-0x0000ffffa66a0000–0x0000ffffa6c013d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so        /usr/lib/swift/linux/libswiftCore.so
-0x0000ffffa6dc0000–0x0000ffffa6dcfe50 a29d364209e96b6fee751c8bd5b838d6aad7dacf FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
+0x0000aaaadded0000–0x0000aaaaddede1b0 be5562659e1098a07a0644d4ab2ac1153b64f085 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
+0x0000ffffa7580000–0x0000ffffa7719ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffffa77f0000–0x0000ffffa7844008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
+0x0000ffffa8940000–0x0000ffffa898ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
+0x0000ffffa8cf0000–0x0000ffffa92513d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so        /usr/lib/swift/linux/libswiftCore.so
+0x0000ffffa9410000–0x0000ffffa94234d0 8ff220ef053f9485ae881965f80ab5e4d9d83c40 FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
 
-Backtrace took 0.03s
+Backtrace took 0.04s
 
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.232
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.233
-Test Case 'Shapes.testFailsWithoutMessage' started at 2026-12-15 22:31:55.233
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:50: error: Shapes.testFailsWithoutMessage : failed - 
-Test Case 'Shapes.testFailsWithoutMessage' failed (0.001 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.233
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.549
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.550
+Test Case 'Shapes.testMessageLooksLikeAnIssue' started at 2026-12-16 09:42:10.550
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:54: error: Shapes.testMessageLooksLikeAnIssue : failed - a : b
+/x/Y.swift:3: error: Shapes.testOther : not this test
+Test Case 'Shapes.testMessageLooksLikeAnIssue' failed (0.001 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.551
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.233
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.551
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.151
-Test Suite 'Crashes' started at 2026-12-15 22:31:55.154
-Test Case 'Crashes.testDeepTrap' started at 2026-12-15 22:31:55.154
-ConsoleLib/ConsoleLib.swift:11: Fatal error: deep trap
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.465
+Test Suite 'Crashes' started at 2026-12-16 09:42:10.470
+Test Case 'Crashes.testKilled' started at 2026-12-16 09:42:10.470
 
-*** Signal 5: Backtracing from 0xffff9456d824... done ***
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.464
+Test Suite 'Crashes' started at 2026-12-16 09:42:10.471
+Test Case 'Crashes.testFailsThenTraps' started at 2026-12-16 09:42:10.471
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:24: error: Crashes.testFailsThenTraps : failed - before the trap
+ConsoleLib/ConsoleLib.swift:11: Fatal error: after a failure
 
-*** Program crashed: System trap at 0x0000ffff9456d824 ***
+*** Signal 5: Backtracing from 0xffffba1cd824... done ***
+
+*** Program crashed: System trap at 0x0000ffffba1cd824 ***
 
 Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
 
 Thread 0 "FirstTests-test" crashed:
 
-  0               0x0000ffff9456d824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
-  1 [ra]          0x0000ffff949cd74c static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
-  2 [ra]          0x0000ffff949cd78c static ConsoleLib.trap(atDepth:) + 63 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:17:13
-  3 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
-  4 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
-  5 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
-  6 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
-  7 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
-  8 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
-  9 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 10 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 11 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 12 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 13 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 14 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 15 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 16 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 17 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 18 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 19 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 20 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 21 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 22 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 23 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 24 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 25 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 26 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 27 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 28 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 29 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 30 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 31 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 32 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 33 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 34 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 35 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 36 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 37 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 38 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 39 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 40 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 41 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 42 [ra]          0x0000ffff949cd7ac static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
- 43 [ra] [system] 0x0000ffff949ca024 implicit closure #1 in Crashes.testDeepTrap() + 31 in FirstTests.so at //<compiler-generated>
- 44 [ra]          0x0000ffff92dd7838 closure #1 in XCTAssertEqual<A>(_:_:_:file:line:) + 95 in libXCTest.so
- 45 [ra]          0x0000ffff92dd8ae8 XCTAssertEqual<A>(_:_:_:file:line:) + 71 in libXCTest.so
- 46 [ra]          0x0000ffff92dd97e8 XCTAssertEqual<A>(_:_:_:file:line:) + 51 in libXCTest.so
-...
- 55 [ra] [thunk]  0x0000ffff92dd2170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
- 56 [ra] [thunk]  0x0000ffff92dd0240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
- 57 [ra]          0x0000ffff92dd256c XCTestCase.invokeTest() + 411 in libXCTest.so
- 58 [ra]          0x0000ffff92dd222c XCTestCase.perform(_:) + 115 in libXCTest.so
- 59 [ra]          0x0000ffff92dd4d38 XCTest.run() + 163 in libXCTest.so
- 60 [ra]          0x0000ffff92dd32cc XCTestSuite.perform(_:) + 171 in libXCTest.so
- 61 [ra]          0x0000ffff92dd4d38 XCTest.run() + 163 in libXCTest.so
- 62 [ra]          0x0000ffff92dd32cc XCTestSuite.perform(_:) + 171 in libXCTest.so
- 63 [ra]          0x0000ffff92dd4d38 XCTest.run() + 163 in libXCTest.so
- 64 [ra]          0x0000ffff92dd039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
- 65 [ra]          0x0000ffff92dd0448 XCTMain(_:) + 39 in libXCTest.so
- 66 [ra]          0x0000aaaac3588a7c static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:603:5
- 67 [ra] [system] 0x0000aaaac3588a9c static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
- 68 [ra] [system] 0x0000aaaac3588ab4 main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
- 69 [ra]          0x0000ffff92b584c4 <unknown> in libc.so.6
- 70 [ra]          0x0000ffff92b58598 <unknown> in libc.so.6
+ 0               0x0000ffffba1cd824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+ 1 [ra]          0x0000ffffba6305f8 static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
+ 2 [ra]          0x0000ffffba62c270 Crashes.testFailsThenTraps() + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:25:20
+ 3 [ra] [system] 0x0000aaaaae104bd4 implicit closure #8 in implicit closure #7 in __allDiscoveredTests() + 35 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+ 4 [ra] [thunk]  0x0000aaaaae1049b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
+ 5 [ra] [thunk]  0x0000aaaaae108124 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
+ 6 [ra] [thunk]  0x0000ffffb8a31d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
+ 7 [ra]          0x0000ffffb8a314ac closure #1 in test<A>(_:) + 71 in libXCTest.so
+ 8 [ra] [thunk]  0x0000ffffb8a31ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
+ 9 [ra] [thunk]  0x0000ffffb8a31cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
+10 [ra] [thunk]  0x0000ffffb8a32170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
+11 [ra] [thunk]  0x0000ffffb8a30240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+12 [ra]          0x0000ffffb8a3256c XCTestCase.invokeTest() + 411 in libXCTest.so
+13 [ra]          0x0000ffffb8a3222c XCTestCase.perform(_:) + 115 in libXCTest.so
+14 [ra]          0x0000ffffb8a34d38 XCTest.run() + 163 in libXCTest.so
+15 [ra]          0x0000ffffb8a332cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+16 [ra]          0x0000ffffb8a34d38 XCTest.run() + 163 in libXCTest.so
+17 [ra]          0x0000ffffb8a332cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+18 [ra]          0x0000ffffb8a34d38 XCTest.run() + 163 in libXCTest.so
+19 [ra]          0x0000ffffb8a3039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+20 [ra]          0x0000ffffb8a30448 XCTMain(_:) + 39 in libXCTest.so
+21 [ra]          0x0000aaaaae10a3e4 static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:612:5
+22 [ra] [system] 0x0000aaaaae10a404 static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
+23 [ra] [system] 0x0000aaaaae10a41c main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+24 [ra]          0x0000ffffb87b84c4 <unknown> in libc.so.6
+25 [ra]          0x0000ffffb87b8598 <unknown> in libc.so.6
 
 Thread 1 "DispatchWorker":
 
-0      0x0000ffff92bb1d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff92bbde88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff93f2d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff93f25db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff93f2559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff92bb57bc <unknown> in libc.so.6
+0      0x0000ffffb8811d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffb881de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffb9b8d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffb9b85db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffb9b8559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffb88157bc <unknown> in libc.so.6
 
 Thread 2 "DispatchWorker":
 
-0      0x0000ffff92c1bdb4 <unknown> in libc.so.6
-1 [ra] 0x0000ffff93f2c87c _dispatch_event_loop_drain + 63 in libdispatch.so
-2 [ra] 0x0000ffff93f22084 _dispatch_mgr_invoke + 123 in libdispatch.so
-3 [ra] 0x0000ffff93f21ff8 _dispatch_mgr_thread + 131 in libdispatch.so
-4 [ra] 0x0000ffff93f25448 _dispatch_worker_thread + 643 in libdispatch.so
-5 [ra] 0x0000ffff92bb57bc <unknown> in libc.so.6
+0      0x0000ffffb887bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffffb9b8c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffffb9b82084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffffb9b81ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffffb9b85448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffffb88157bc <unknown> in libc.so.6
 
 Thread 3 "DispatchWorker":
 
-0      0x0000ffff92bb1d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff92bbde88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff93f2d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff93f25db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff93f2559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff92bb57bc <unknown> in libc.so.6
+0      0x0000ffffb8811d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffb881de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffb9b8d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffb9b85db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffb9b8559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffb88157bc <unknown> in libc.so.6
+
+
+Registers:
+
+ x0 0x8f6572756c696160  10332790768727056736
+ x1 0x0000000000000004  4
+ x2 0x0000aaa01f3fb51c  187604695758108
+ x3 0x0000aaaab592f010  06 00 04 00 02 00 03 00 03 00 02 00 02 00 03 00  ················
+ x4 0x0000000000000002  2
+ x5 0x0000aaaab594c7b0  1c b5 3f 1f a0 aa 00 00 8f f4 37 9b 02 ce 32 ff  ·µ?· ª···ô7··Î2ÿ
+ x6 0xff32ce029b37f48f  18388986739096548495
+ x7 0x746661203a726f72  8387498147071553394
+ x8 0x0000000000000000  0
+ x9 0x0000000000000000  0
+x10 0x0000000000000020  32
+x11 0x0000000000000000  0
+x12 0x0000ffffba696fe0  00 00 f0 b9 ff ff 00 00 b0 6f 69 ba ff ff 00 00  ··ð¹ÿÿ··°oiºÿÿ··
+x13 0x000000000000002d  45
+x14 0x0000000000000001  1
+x15 0x0000000000003432  13362
+x16 0x0000ffffba490038  20 6d 82 b8 ff ff 00 00 e8 ae 05 ba ff ff 00 00   m·¸ÿÿ··è®·ºÿÿ··
+x17 0x0000ffffb8826d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x18 0x000000000000001a  26
+x19 0x0000aaaab5946eb0  d0 03 65 ba ff ff 00 00 03 00 00 00 08 00 00 00  Ð·eºÿÿ··········
+x20 0x0000aaaab5946eb0  d0 03 65 ba ff ff 00 00 03 00 00 00 08 00 00 00  Ð·eºÿÿ··········
+x21 0x0000000000000000  0
+x22 0x0000ffffba6503d0  00 00 00 00 00 00 00 00 b0 0c a7 b8 ff ff 00 00  ········°·§¸ÿÿ··
+x23 0x0000000000000000  0
+x24 0x0000ffffb8a31cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
+x25 0x0000ffffb8a34c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
+x26 0x0000ffffcc666cc0  64 9b 31 ba ff ff 00 00 58 85 95 b5 aa aa 00 00  d·1ºÿÿ··X··µªª··
+x27 0x0000000000000000  0
+x28 0x0000aaaab5949160  b0 6e 94 b5 aa aa 00 00 31 00 00 00 00 00 00 00  °n·µªª··1·······
+ fp 0x0000ffffcc666a20  70 6a 66 cc ff ff 00 00 f8 05 63 ba ff ff 00 00  pjfÌÿÿ··ø·cºÿÿ··
+ lr 0x0000ffffba1cd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000ffffcc666a00  01 00 00 00 65 72 72 6f 72 3a 20 43 72 61 73 68  ····error: Crash
+ pc 0x0000ffffba1cd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+
+
+Images (20 omitted):
+
+0x0000aaaaae100000–0x0000aaaaae10e1b0 be5562659e1098a07a0644d4ab2ac1153b64f085 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
+0x0000ffffb8790000–0x0000ffffb8929ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffffb8a00000–0x0000ffffb8a54008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
+0x0000ffffb9b50000–0x0000ffffb9b9ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
+0x0000ffffb9f00000–0x0000ffffba4613d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so        /usr/lib/swift/linux/libswiftCore.so
+0x0000ffffba620000–0x0000ffffba6334d0 8ff220ef053f9485ae881965f80ab5e4d9d83c40 FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
+
+Backtrace took 0.05s
+
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.467
+Test Suite 'Crashes' started at 2026-12-16 09:42:10.470
+Test Case 'Crashes.testDeepTrap' started at 2026-12-16 09:42:10.470
+ConsoleLib/ConsoleLib.swift:11: Fatal error: deep trap
+swift-runtime: failed to suspend thread 323 retrying...
+swift-runtime: failed to suspend thread 338 retrying...
+
+*** Signal 5: Backtracing from 0xffffaa1cd824... done ***
+
+*** Program crashed: System trap at 0x0000ffffaa1cd824 ***
+
+Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
+
+Thread 0 "FirstTests-test" crashed:
+
+  0               0x0000ffffaa1cd824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+  1 [ra]          0x0000ffffaa6305f8 static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
+  2 [ra]          0x0000ffffaa630638 static ConsoleLib.trap(atDepth:) + 63 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:17:13
+  3 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+  4 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+  5 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+  6 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+  7 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+  8 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+  9 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 10 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 11 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 12 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 13 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 14 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 15 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 16 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 17 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 18 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 19 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 20 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 21 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 22 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 23 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 24 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 25 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 26 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 27 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 28 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 29 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 30 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 31 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 32 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 33 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 34 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 35 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 36 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 37 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 38 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 39 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 40 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 41 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 42 [ra]          0x0000ffffaa630658 static ConsoleLib.trap(atDepth:) + 95 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:19:16
+ 43 [ra] [system] 0x0000ffffaa62baf4 implicit closure #1 in Crashes.testDeepTrap() + 31 in FirstTests.so at //<compiler-generated>
+ 44 [ra]          0x0000ffffa8a37838 closure #1 in XCTAssertEqual<A>(_:_:_:file:line:) + 95 in libXCTest.so
+ 45 [ra]          0x0000ffffa8a38ae8 XCTAssertEqual<A>(_:_:_:file:line:) + 71 in libXCTest.so
+ 46 [ra]          0x0000ffffa8a397e8 XCTAssertEqual<A>(_:_:_:file:line:) + 51 in libXCTest.so
+...
+ 55 [ra] [thunk]  0x0000ffffa8a32170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
+ 56 [ra] [thunk]  0x0000ffffa8a30240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+ 57 [ra]          0x0000ffffa8a3256c XCTestCase.invokeTest() + 411 in libXCTest.so
+ 58 [ra]          0x0000ffffa8a3222c XCTestCase.perform(_:) + 115 in libXCTest.so
+ 59 [ra]          0x0000ffffa8a34d38 XCTest.run() + 163 in libXCTest.so
+ 60 [ra]          0x0000ffffa8a332cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+ 61 [ra]          0x0000ffffa8a34d38 XCTest.run() + 163 in libXCTest.so
+ 62 [ra]          0x0000ffffa8a332cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+ 63 [ra]          0x0000ffffa8a34d38 XCTest.run() + 163 in libXCTest.so
+ 64 [ra]          0x0000ffffa8a3039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+ 65 [ra]          0x0000ffffa8a30448 XCTMain(_:) + 39 in libXCTest.so
+ 66 [ra]          0x0000aaaacfcca3e4 static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:612:5
+ 67 [ra] [system] 0x0000aaaacfcca404 static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
+ 68 [ra] [system] 0x0000aaaacfcca41c main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+ 69 [ra]          0x0000ffffa87b84c4 <unknown> in libc.so.6
+ 70 [ra]          0x0000ffffa87b8598 <unknown> in libc.so.6
+
+Thread 1 "DispatchWorker":
+
+0      0x0000ffffa8811d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa881de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa9b8d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa9b85db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa9b8559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffa88157bc <unknown> in libc.so.6
+
+Thread 2 "DispatchWorker":
+
+0      0x0000ffffa887bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa9b8c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffffa9b82084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffffa9b81ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffffa9b85448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffffa88157bc <unknown> in libc.so.6
+
+Thread 3 "DispatchWorker":
+
+0      0x0000ffffa8811d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa881de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa9b8d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa9b85db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa9b8559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffa88157bc <unknown> in libc.so.6
+
+Thread 4 "DispatchWorker":
+
+0      0x0000ffffa8811d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffa881de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffa9b8d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffa9b85db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffa9b8559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffa88157bc <unknown> in libc.so.6
 
 
 Registers:
 
  x0 0x8900000000000070  9871890383196127344
  x1 0x0000000000000006  6
- x2 0x0000aaa0750e4330  187606135358256
- x3 0x0000aaaadfa13010  06 00 05 00 01 00 04 00 03 00 00 00 02 00 03 00  ················
+ x2 0x0000aaa057f5a6cc  187605647206092
+ x3 0x0000aaaafd57e010  06 00 05 00 01 00 04 00 03 00 00 00 02 00 03 00  ················
  x4 0x0000000000000000  0
- x5 0x0000aaaadfa30a20  30 43 0e 75 a0 aa 00 00 dc a4 ef e6 86 de aa 9c  0C·u ª··Ü¤ïæ·Þª·
- x6 0x9caade86e6efa4dc  11289080086939018460
+ x5 0x0000aaaafd59c4d0  cc a6 f5 57 a0 aa 00 00 f4 56 a9 b7 ac e3 8a 4b  Ì¦õW ª··ôV©·¬ã·K
+ x6 0x4b8ae3acb7a956f4  5443413430585874164
  x7 0x656564203a726f72  7306356060060807026
  x8 0x0000000000000000  0
  x9 0x0000000000000000  0
 x10 0x0000000000000020  32
 x11 0x0000000000000000  0
-x12 0x0000ffff94a31fe0  00 00 2a 94 ff ff 00 00 b0 1f a3 94 ff ff 00 00  ··*·ÿÿ··°·£·ÿÿ··
+x12 0x0000ffffaa699fe0  00 00 f0 a9 ff ff 00 00 b0 9f 69 aa ff ff 00 00  ··ð©ÿÿ··°·iªÿÿ··
 x13 0x000000000000002d  45
 x14 0x0000000000000001  1
 x15 0x0000000000000000  0
-x16 0x0000ffff94830038  20 6d bc 92 ff ff 00 00 e8 ae 3f 94 ff ff 00 00   m¼·ÿÿ··è®?·ÿÿ··
-x17 0x0000ffff92bc6d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x16 0x0000ffffaa490038  20 6d 82 a8 ff ff 00 00 e8 ae 05 aa ff ff 00 00   m·¨ÿÿ··è®·ªÿÿ··
+x17 0x0000ffffa8826d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
 x18 0x000000000000001a  26
-x19 0x0000ffff94821750  00 02 00 00 00 00 00 00 d0 c4 85 94 ff ff 00 00  ········ÐÄ··ÿÿ··
+x19 0x0000ffffaa481750  00 02 00 00 00 00 00 00 d0 c4 4b aa ff ff 00 00  ········ÐÄKªÿÿ··
 x20 0x0000000000000000  0
 x21 0x0000000000000000  0
-x22 0x0000ffffe2eaba10  00 00 00 00 00 00 00 00 88 03 9f 94 ff ff 00 00  ············ÿÿ··
-x23 0x0000ffffe2eaba20  00 00 00 00 00 00 00 00 f4 1c dd 92 ff ff 00 00  ········ô·Ý·ÿÿ··
-x24 0x0000ffff9482c900  f4 38 85 94 ff ff 00 00 ac a6 55 94 ff ff 00 00  ô8··ÿÿ··¬¦U·ÿÿ··
-x25 0x0000ffff949ca03c  1f 01 00 f9 c0 03 5f d6 ff 43 00 d1 e0 07 00 f9  ···ùÀ·_ÖÿC·Ñà··ù
+x22 0x0000ffffeb7b4df0  00 00 00 00 00 00 00 00 d0 03 65 aa ff ff 00 00  ········Ð·eªÿÿ··
+x23 0x0000ffffeb7b4e00  00 00 00 00 00 00 00 00 f4 1c a3 a8 ff ff 00 00  ········ô·£¨ÿÿ··
+x24 0x0000ffffaa48c900  f4 38 4b aa ff ff 00 00 ac a6 1b aa ff ff 00 00  ô8Kªÿÿ··¬¦·ªÿÿ··
+x25 0x0000ffffaa62bb0c  1f 01 00 f9 c0 03 5f d6 ff 43 00 d1 e0 07 00 f9  ···ùÀ·_ÖÿC·Ñà··ù
 x26 0x0000000000000000  0
-x27 0x0000ffff9482d1e0  98 b6 6b 94 ff ff 00 00 a4 b6 6b 94 ff ff 00 00  ·¶k·ÿÿ··¤¶k·ÿÿ··
+x27 0x0000ffffaa48d1e0  98 b6 31 aa ff ff 00 00 a4 b6 31 aa ff ff 00 00  ·¶1ªÿÿ··¤¶1ªÿÿ··
 x28 0x0000000000000000  0
- fp 0x0000ffffe2eab1e0  30 b2 ea e2 ff ff 00 00 4c d7 9c 94 ff ff 00 00  0²êâÿÿ··L×··ÿÿ··
- lr 0x0000ffff9456d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
- sp 0x0000ffffe2eab1c0  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
- pc 0x0000ffff9456d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ fp 0x0000ffffeb7b45c0  10 46 7b eb ff ff 00 00 f8 05 63 aa ff ff 00 00  ·F{ëÿÿ··ø·cªÿÿ··
+ lr 0x0000ffffaa1cd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000ffffeb7b45a0  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ pc 0x0000ffffaa1cd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
 
 
 Images (20 omitted):
 
-0x0000aaaac3580000–0x0000aaaac358bce8 5014c4e0209bd408667b6abcf341ab575d3fbc82 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
-0x0000ffff92b30000–0x0000ffff92cc9ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
-0x0000ffff92da0000–0x0000ffff92df4008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
-0x0000ffff93ef0000–0x0000ffff93f3ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
-0x0000ffff942a0000–0x0000ffff948013d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so        /usr/lib/swift/linux/libswiftCore.so
-0x0000ffff949c0000–0x0000ffff949cfe50 a29d364209e96b6fee751c8bd5b838d6aad7dacf FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
+0x0000aaaacfcc0000–0x0000aaaacfcce1b0 be5562659e1098a07a0644d4ab2ac1153b64f085 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
+0x0000ffffa8790000–0x0000ffffa8929ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffffa8a00000–0x0000ffffa8a54008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
+0x0000ffffa9b50000–0x0000ffffa9b9ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
+0x0000ffffa9f00000–0x0000ffffaa4613d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so        /usr/lib/swift/linux/libswiftCore.so
+0x0000ffffaa620000–0x0000ffffaa6334d0 8ff220ef053f9485ae881965f80ab5e4d9d83c40 FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
 
 Backtrace took 0.04s
 
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.151
-Test Suite 'Base' started at 2026-12-15 22:31:55.154
-Test Case 'Base.testInherited' started at 2026-12-15 22:31:55.154
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:82: error: Base.testInherited : failed - inherited, in Base
-Test Case 'Base.testInherited' failed (0.001 seconds)
-Test Suite 'Base' failed at 2026-12-15 22:31:55.155
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.155
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.153
-Test Suite 'Crashes' started at 2026-12-15 22:31:55.154
-Test Case 'Crashes.testTrapsOnAnotherThread' started at 2026-12-15 22:31:55.154
 ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in a task
-swift-runtime: failed to suspend thread 335 retrying...
-swift-runtime: failed to suspend thread 335 retrying...
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.469
+Test Suite 'Crashes' started at 2026-12-16 09:42:10.470
+Test Case 'Crashes.testTrapsOnAnotherThread' started at 2026-12-16 09:42:10.470
+swift-runtime: failed to suspend thread 340 retrying...
 
-*** Signal 5: Backtracing from 0xffffb4dbd824... done ***
+*** Signal 5: Backtracing from 0xffffae1ad824... done ***
 
-*** Program crashed: System trap at 0x0000ffffb4dbd824 ***
+*** Program crashed: System trap at 0x0000ffffae1ad824 ***
 
 Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
 
 Thread 4 "DispatchWorker" crashed:
 
-0                  0x0000ffffb4dbd824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
-1 [ra]             0x0000ffffb521d74c static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
-2 [ra]             0x0000ffffb5219af0 closure #1 in Crashes.testTrapsOnAnotherThread() + 59 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:8:42
-3 [async] [thunk]  0x0000ffffb5219bbc partial apply for closure #1 in Crashes.testTrapsOnAnotherThread() in FirstTests.so at //<compiler-generated>
-4 [async] [thunk]  0x0000ffffb521a288 thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@out A) in FirstTests.so at //<compiler-generated>
-5 [async] [thunk]  0x0000ffffb521a404 partial apply for thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@out A) in FirstTests.so at //<compiler-generated>
-6 [async] [system] 0x0000ffffb4a706fc completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) in libswift_Concurrency.so
+0                  0x0000ffffae1ad824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+1 [ra]             0x0000ffffae6105f8 static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
+2 [ra]             0x0000ffffae60b5c0 closure #1 in Crashes.testTrapsOnAnotherThread() + 59 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:8:42
+3 [async] [thunk]  0x0000ffffae60b68c partial apply for closure #1 in Crashes.testTrapsOnAnotherThread() in FirstTests.so at //<compiler-generated>
+4 [async] [thunk]  0x0000ffffae60bd58 thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@out A) in FirstTests.so at //<compiler-generated>
+5 [async] [thunk]  0x0000ffffae60bed4 partial apply for thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@out A) in FirstTests.so at //<compiler-generated>
+6 [async] [system] 0x0000ffffade606fc completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*) in libswift_Concurrency.so
 
 Thread 0 "FirstTests-test":
 
- 0               0x0000ffffb34610cc <unknown> in libc.so.6
- 1 [ra]          0x0000ffffb4496244 __CFRunLoopServiceFileDescriptors + 103 in libFoundation.so
- 2 [ra]          0x0000ffffb4492160 __CFRunLoopRun + 983 in libFoundation.so
- 3 [ra]          0x0000ffffb4491b14 CFRunLoopRunSpecific + 455 in libFoundation.so
- 4 [ra]          0x0000ffffb4416e74 RunLoop.run(mode:before:) + 187 in libFoundation.so
- 5 [ra]          0x0000ffffb3620b60 awaitUsingExpectation(_:) + 1087 in libXCTest.so
- 6 [ra] [thunk]  0x0000ffffb3621bec partial apply for closure #1 in closure #1 in asyncTest<A>(_:) + 15 in libXCTest.so
- 7 [ra] [thunk]  0x0000aaaac51840b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
- 8 [ra] [thunk]  0x0000aaaac5186dd0 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
- 9 [ra] [thunk]  0x0000ffffb3621d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
-10 [ra]          0x0000ffffb36214ac closure #1 in test<A>(_:) + 71 in libXCTest.so
-11 [ra] [thunk]  0x0000ffffb3621ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
-12 [ra] [thunk]  0x0000ffffb3621cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
-13 [ra] [thunk]  0x0000ffffb3622170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
-14 [ra] [thunk]  0x0000ffffb3620240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
-15 [ra]          0x0000ffffb362256c XCTestCase.invokeTest() + 411 in libXCTest.so
-16 [ra]          0x0000ffffb362222c XCTestCase.perform(_:) + 115 in libXCTest.so
-17 [ra]          0x0000ffffb3624d38 XCTest.run() + 163 in libXCTest.so
-18 [ra]          0x0000ffffb36232cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-19 [ra]          0x0000ffffb3624d38 XCTest.run() + 163 in libXCTest.so
-20 [ra]          0x0000ffffb36232cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-21 [ra]          0x0000ffffb3624d38 XCTest.run() + 163 in libXCTest.so
-22 [ra]          0x0000ffffb362039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
-23 [ra]          0x0000ffffb3620448 XCTMain(_:) + 39 in libXCTest.so
-24 [ra]          0x0000aaaac5188a7c static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:603:5
-25 [ra] [system] 0x0000aaaac5188a9c static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
-26 [ra] [system] 0x0000aaaac5188ab4 main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
-27 [ra]          0x0000ffffb33a84c4 <unknown> in libc.so.6
-28 [ra]          0x0000ffffb33a8598 <unknown> in libc.so.6
+ 0               0x0000ffffae339dc0 swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool) + 828 in libswiftCore.so
+ 1 [ra]          0x0000ffffae338f40 swift_conformsToProtocol + 35 in libswiftCore.so
+ 2 [ra]          0x0000ffffae1b300c swift_unboxFromSwiftValueWithType + 443 in libswiftCore.so
+ 3 [ra]          0x0000ffffae2ef248 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool) + 1067 in libswiftCore.so
+ 4 [ra]          0x0000ffffae2ef400 tryCast(swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*, swift::TargetMetadata<swift::InProcess> const*&, swift::TargetMetadata<swift::InProcess> const*&, bool, bool, bool) + 1507 in libswiftCore.so
+ 5 [ra]          0x0000ffffae2eedac swift_dynamicCast + 79 in libswiftCore.so
+ 6 [ra]          0x0000ffffad6c2480 static __SwiftValue.fetch(nonOptional:) + 259 in libFoundation.so
+ 7 [ra]          0x0000ffffad75dd74 NSDictionary.object(forKey:) + 187 in libFoundation.so
+ 8 [ra]          0x0000ffffaca1d938 specialized static WaiterManager.current.getter + 139 in libXCTest.so
+ 9 [ra]          0x0000ffffaca10aac awaitUsingExpectation(_:) + 907 in libXCTest.so
+10 [ra] [thunk]  0x0000ffffaca11bec partial apply for closure #1 in closure #1 in asyncTest<A>(_:) + 15 in libXCTest.so
+11 [ra] [thunk]  0x0000aaaabf7c49b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
+12 [ra] [thunk]  0x0000aaaabf7c8124 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
+13 [ra] [thunk]  0x0000ffffaca11d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
+14 [ra]          0x0000ffffaca114ac closure #1 in test<A>(_:) + 71 in libXCTest.so
+15 [ra] [thunk]  0x0000ffffaca11ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
+16 [ra] [thunk]  0x0000ffffaca11cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
+17 [ra] [thunk]  0x0000ffffaca12170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
+18 [ra] [thunk]  0x0000ffffaca10240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+19 [ra]          0x0000ffffaca1256c XCTestCase.invokeTest() + 411 in libXCTest.so
+20 [ra]          0x0000ffffaca1222c XCTestCase.perform(_:) + 115 in libXCTest.so
+21 [ra]          0x0000ffffaca14d38 XCTest.run() + 163 in libXCTest.so
+22 [ra]          0x0000ffffaca132cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+23 [ra]          0x0000ffffaca14d38 XCTest.run() + 163 in libXCTest.so
+24 [ra]          0x0000ffffaca132cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+25 [ra]          0x0000ffffaca14d38 XCTest.run() + 163 in libXCTest.so
+26 [ra]          0x0000ffffaca1039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+27 [ra]          0x0000ffffaca10448 XCTMain(_:) + 39 in libXCTest.so
+28 [ra]          0x0000aaaabf7ca3e4 static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:612:5
+29 [ra] [system] 0x0000aaaabf7ca404 static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
+30 [ra] [system] 0x0000aaaabf7ca41c main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+31 [ra]          0x0000ffffac7984c4 <unknown> in libc.so.6
+32 [ra]          0x0000ffffac798598 <unknown> in libc.so.6
 
 Thread 1 "DispatchWorker":
 
-0      0x0000ffffb3401d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffffb340de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffffb477d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffffb4775db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffffb477559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffffb34057bc <unknown> in libc.so.6
+0      0x0000ffffac7f1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffac7fde88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffadb6d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffadb65db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffadb6559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffac7f57bc <unknown> in libc.so.6
 
 Thread 2 "DispatchWorker":
 
-0      0x0000ffffb346bdb4 <unknown> in libc.so.6
-1 [ra] 0x0000ffffb477c87c _dispatch_event_loop_drain + 63 in libdispatch.so
-2 [ra] 0x0000ffffb4772084 _dispatch_mgr_invoke + 123 in libdispatch.so
-3 [ra] 0x0000ffffb4771ff8 _dispatch_mgr_thread + 131 in libdispatch.so
-4 [ra] 0x0000ffffb4775448 _dispatch_worker_thread + 643 in libdispatch.so
-5 [ra] 0x0000ffffb34057bc <unknown> in libc.so.6
+0      0x0000ffffac85bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffffadb6c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffffadb62084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffffadb61ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffffadb65448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffffac7f57bc <unknown> in libc.so.6
 
 Thread 3 "DispatchWorker":
 
-0      0x0000ffffb3401d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffffb340de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffffb477d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffffb4775db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffffb477559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffffb34057bc <unknown> in libc.so.6
+0      0x0000ffffac7f1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffac7fde88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffadb6d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffadb65db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffadb6559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffac7f57bc <unknown> in libc.so.6
 
 Thread 5 "DispatchWorker":
 
-0      0x0000ffffb3401d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffffb340de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffffb477d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffffb4775db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffffb477559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffffb34057bc <unknown> in libc.so.6
-
-Thread 6 "DispatchWorker":
-
-0      0x0000ffffb3401d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffffb340de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffffb477d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffffb4775db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffffb477559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffffb34057bc <unknown> in libc.so.6
+0      0x0000ffffac7f1d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffac7fde88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffadb6d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffadb65db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffadb6559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffac7f57bc <unknown> in libc.so.6
 
 
 Registers:
 
  x0 0x8e006b7361742060  10232296496686178400
  x1 0x0000000000000001  1
- x2 0x0000000ffffa0000  68719083520
- x3 0x0000ffffa00008e0  00 00 01 00 00 00 01 00 00 00 00 00 00 00 00 00  ················
+ x2 0x0000000ffff94000  68719034368
+ x3 0x0000ffff940008e0  00 00 01 00 00 00 01 00 00 00 00 00 00 00 00 00  ················
  x4 0x0000000000000002  2
- x5 0x0000ffffa0000d90  00 00 fa ff 0f 00 00 00 14 aa c1 06 23 39 02 a9  ··úÿ·····ªÁ·#9·©
- x6 0xa902392306c1aa14  12178359164963236372
+ x5 0x0000ffff94000d90  00 40 f9 ff 0f 00 00 00 d6 9d 66 bc 7a e6 3a 04  ·@ùÿ····Ö·f¼zæ:·
+ x6 0x043ae67abc669dd6  304809339622170070
  x7 0x617274203a726f72  7021802450792378226
  x8 0x0000000000000000  0
  x9 0x0000000000000000  0
 x10 0x0000000000000020  32
 x11 0x0000000000000000  0
-x12 0x0000ffffb527efe0  00 00 af b4 ff ff 00 00 b0 ef 27 b5 ff ff 00 00  ··¯´ÿÿ··°ï'µÿÿ··
+x12 0x0000ffffae66efe0  00 00 ee ad ff ff 00 00 b0 ef 66 ae ff ff 00 00  ··î­ÿÿ··°ïf®ÿÿ··
 x13 0x000000000000002d  45
 x14 0x0000000000000001  1
 x15 0x0000000000000000  0
-x16 0x0000ffffb5080038  20 6d 41 b3 ff ff 00 00 e8 ae c4 b4 ff ff 00 00   mA³ÿÿ··è®Ä´ÿÿ··
-x17 0x0000ffffb3416d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x16 0x0000ffffae470038  20 6d 80 ac ff ff 00 00 e8 ae 03 ae ff ff 00 00   m·¬ÿÿ··è®·®ÿÿ··
+x17 0x0000ffffac806d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
 x18 0x000000000000001a  26
-x19 0x0000aaaae155c7b0  40 19 aa b4 ff ff 00 00 03 00 00 00 02 00 00 00  @·ª´ÿÿ··········
-x20 0x0000aaaae155c7b0  40 19 aa b4 ff ff 00 00 03 00 00 00 02 00 00 00  @·ª´ÿÿ··········
+x19 0x0000aaaad76821a0  40 19 e9 ad ff ff 00 00 03 00 00 00 02 00 00 00  @·é­ÿÿ··········
+x20 0x0000aaaad76821a0  40 19 e9 ad ff ff 00 00 03 00 00 00 02 00 00 00  @·é­ÿÿ··········
 x21 0x0000000000000038  56
-x22 0x0000aaaae1565ab0  80 5a 56 e1 aa aa 00 00 bc 9b 21 b5 ff ff 00 00  ·ZVáªª··¼·!µÿÿ··
-x23 0x0000ffffaf25f870  56 01 00 00 00 00 00 00 c0 28 00 a8 ff ff 00 00  V·······À(·¨ÿÿ··
-x24 0x0000aaaae1565a50  d0 c8 55 e1 aa aa 00 00 04 a4 21 b5 ff ff 00 00  ÐÈUáªª···¤!µÿÿ··
+x22 0x0000aaaad768b4a0  70 b4 68 d7 aa aa 00 00 8c b6 60 ae ff ff 00 00  p´h×ªª···¶`®ÿÿ··
+x23 0x0000ffff9bfff870  53 01 00 00 00 00 00 00 40 2a 00 a4 ff ff 00 00  S·······@*·¤ÿÿ··
+x24 0x0000aaaad768b440  c0 22 68 d7 aa aa 00 00 d4 be 60 ae ff ff 00 00  À"h×ªª··Ô¾`®ÿÿ··
 x25 0x0000000000005419  21529
-x26 0x0000ffffaf25f820  50 29 00 a8 ff ff 00 00 00 00 00 00 00 00 00 00  P)·¨ÿÿ··········
+x26 0x0000ffff9bfff820  d0 2a 00 a4 ff ff 00 00 00 00 00 00 00 00 00 00  Ð*·¤ÿÿ··········
 x27 0x0000000000000000  0
-x28 0x0000ffffaf25f870  56 01 00 00 00 00 00 00 c0 28 00 a8 ff ff 00 00  V·······À(·¨ÿÿ··
- fp 0x0000ffffaf25e5b0  00 e6 25 af ff ff 00 00 4c d7 21 b5 ff ff 00 00  ·æ%¯ÿÿ··L×!µÿÿ··
- lr 0x0000ffffb4dbd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
- sp 0x0000ffffaf25e590  01 00 00 00 54 5a 69 66 32 00 00 00 00 00 00 00  ····TZif2·······
- pc 0x0000ffffb4dbd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+x28 0x0000ffff9bfff870  53 01 00 00 00 00 00 00 40 2a 00 a4 ff ff 00 00  S·······@*·¤ÿÿ··
+ fp 0x0000ffff9bffe5b0  00 e6 ff 9b ff ff 00 00 f8 05 61 ae ff ff 00 00  ·æÿ·ÿÿ··ø·a®ÿÿ··
+ lr 0x0000ffffae1ad824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000ffff9bffe590  01 00 00 00 54 5a 69 66 32 00 00 00 00 00 00 00  ····TZif2·······
+ pc 0x0000ffffae1ad824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
 
 
 Images (18 omitted):
 
-0x0000aaaac5180000–0x0000aaaac518bce8 5014c4e0209bd408667b6abcf341ab575d3fbc82 FirstTests-test-runner  /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
-0x0000ffffb3380000–0x0000ffffb3519ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6               /usr/lib/aarch64-linux-gnu/libc.so.6
-0x0000ffffb35f0000–0x0000ffffb3644008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so            /usr/lib/swift/linux/libXCTest.so
-0x0000ffffb40e0000–0x0000ffffb458ff50 6c694af60c95cb5fc6d835d59333fd2347d013df libFoundation.so        /usr/lib/swift/linux/libFoundation.so
-0x0000ffffb4740000–0x0000ffffb478ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so          /usr/lib/swift/linux/libdispatch.so
-0x0000ffffb4a00000–0x0000ffffb4a8c028 2179518d7026b2ed31141b5cf3bc5724e076f50e libswift_Concurrency.so /usr/lib/swift/linux/libswift_Concurrency.so
-0x0000ffffb4af0000–0x0000ffffb50513d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so         /usr/lib/swift/linux/libswiftCore.so
-0x0000ffffb5210000–0x0000ffffb521fe50 a29d364209e96b6fee751c8bd5b838d6aad7dacf FirstTests.so           /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
+0x0000aaaabf7c0000–0x0000aaaabf7ce1b0 be5562659e1098a07a0644d4ab2ac1153b64f085 FirstTests-test-runner  /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
+0x0000ffffac770000–0x0000ffffac909ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6               /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffffac9e0000–0x0000ffffaca34008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so            /usr/lib/swift/linux/libXCTest.so
+0x0000ffffad4d0000–0x0000ffffad97ff50 6c694af60c95cb5fc6d835d59333fd2347d013df libFoundation.so        /usr/lib/swift/linux/libFoundation.so
+0x0000ffffadb30000–0x0000ffffadb7ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so          /usr/lib/swift/linux/libdispatch.so
+0x0000ffffaddf0000–0x0000ffffade7c028 2179518d7026b2ed31141b5cf3bc5724e076f50e libswift_Concurrency.so /usr/lib/swift/linux/libswift_Concurrency.so
+0x0000ffffadee0000–0x0000ffffae4413d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so         /usr/lib/swift/linux/libswiftCore.so
+0x0000ffffae600000–0x0000ffffae6134d0 8ff220ef053f9485ae881965f80ab5e4d9d83c40 FirstTests.so           /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
 
-Backtrace took 0.06s
-
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.150
-Test Suite 'Crashes' started at 2026-12-15 22:31:55.154
-Test Case 'Crashes.testAborts' started at 2026-12-15 22:31:55.154
-
-*** Signal 6: Backtracing from 0xffff86327468... done ***
-
-*** Program crashed: Aborted at 0x0000ffff86327468 ***
-
-Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
-
-Thread 0 "FirstTests-test" crashed:
-
- 0               0x0000ffff86327468 <unknown> in libc.so.6
- 1 [ra]          0x0000ffff862dcb3c <unknown> in libc.so.6
- 2 [ra]          0x0000ffff862c7e00 <unknown> in libc.so.6
- 3 [ra]          0x0000ffff8813a6e8 Crashes.testAborts() + 23 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:16:9
- 4 [ra] [system] 0x0000aaaae0143f5c implicit closure #4 in implicit closure #3 in __allDiscoveredTests() + 35 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
- 5 [ra] [thunk]  0x0000aaaae01440b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
- 6 [ra] [thunk]  0x0000aaaae0146dd0 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
- 7 [ra] [thunk]  0x0000ffff86541d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
- 8 [ra]          0x0000ffff865414ac closure #1 in test<A>(_:) + 71 in libXCTest.so
- 9 [ra] [thunk]  0x0000ffff86541ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
-10 [ra] [thunk]  0x0000ffff86541cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
-11 [ra] [thunk]  0x0000ffff86542170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
-12 [ra] [thunk]  0x0000ffff86540240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
-13 [ra]          0x0000ffff8654256c XCTestCase.invokeTest() + 411 in libXCTest.so
-14 [ra]          0x0000ffff8654222c XCTestCase.perform(_:) + 115 in libXCTest.so
-15 [ra]          0x0000ffff86544d38 XCTest.run() + 163 in libXCTest.so
-16 [ra]          0x0000ffff865432cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-17 [ra]          0x0000ffff86544d38 XCTest.run() + 163 in libXCTest.so
-18 [ra]          0x0000ffff865432cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-19 [ra]          0x0000ffff86544d38 XCTest.run() + 163 in libXCTest.so
-20 [ra]          0x0000ffff8654039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
-21 [ra]          0x0000ffff86540448 XCTMain(_:) + 39 in libXCTest.so
-22 [ra]          0x0000aaaae0148a7c static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:603:5
-23 [ra] [system] 0x0000aaaae0148a9c static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
-24 [ra] [system] 0x0000aaaae0148ab4 main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
-25 [ra]          0x0000ffff862c84c4 <unknown> in libc.so.6
-26 [ra]          0x0000ffff862c8598 <unknown> in libc.so.6
-
-Thread 1 "DispatchWorker":
-
-0      0x0000ffff86321d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff8632de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff8769d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff87695db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff8769559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff863257bc <unknown> in libc.so.6
-
-Thread 2 "DispatchWorker":
-
- 0      0x0000ffff86387284 <unknown> in libc.so.6
- 1 [ra] 0x0000ffff86332f60 <unknown> in libc.so.6
- 2 [ra] 0x0000ffff8633341c <unknown> in libc.so.6
- 3 [ra] 0x0000ffff86335ba0 <unknown> in libc.so.6
- 4 [ra] 0x0000ffff86337bb8 <unknown> in libc.so.6
- 5 [ra] 0x0000ffff87684ec8 _dispatch_calloc + 23 in libdispatch.so
- 6 [ra] 0x0000ffff8769be74 _dispatch_timer_heap_grow + 67 in libdispatch.so
- 7 [ra] 0x0000ffff8769b9b4 _dispatch_timer_unote_arm + 307 in libdispatch.so
- 8 [ra] 0x0000ffff87697a54 _dispatch_source_invoke + 1575 in libdispatch.so
- 9 [ra] 0x0000ffff8768f134 _dispatch_lane_serial_drain + 271 in libdispatch.so
-10 [ra] 0x0000ffff876920ac _dispatch_mgr_invoke + 163 in libdispatch.so
-11 [ra] 0x0000ffff87691ff8 _dispatch_mgr_thread + 131 in libdispatch.so
-12 [ra] 0x0000ffff87695448 _dispatch_worker_thread + 643 in libdispatch.so
-13 [ra] 0x0000ffff863257bc <unknown> in libc.so.6
-
-Thread 3 "DispatchWorker":
-
-0      0x0000ffff86321d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff8632de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff8769d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff87695db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff8769559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff863257bc <unknown> in libc.so.6
+Backtrace took 0.07s
 
 
-Registers:
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.555
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.556
+Test Case 'Shapes.testTwoFailures' started at 2026-12-16 09:42:10.556
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:31: error: Shapes.testTwoFailures : XCTAssertTrue failed - one
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:32: error: Shapes.testTwoFailures : XCTAssertNil failed: "2" - two
+Test Case 'Shapes.testTwoFailures' failed (0.0 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.556
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.556
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.0 (0.0) seconds
 
- x0 0x0000000000000000  0
- x1 0x0000000000000125  293
- x2 0x0000000000000006  6
- x3 0x0000ffff88198020  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
- x4 0x0000ffff881aeb50  00 ba 82 04 5d 30 59 9f 00 00 00 00 00 00 00 00  ·º··]0Y·········
- x5 0x0000000000000001  1
- x6 0x0000000000000020  32
- x7 0x0000000100000003  4294967299
- x8 0x0000000000000083  131
- x9 0x0000aaab1c5f7690  38 fc 15 e0 aa aa 00 00 03 00 00 00 00 00 00 00  8ü·àªª··········
-x10 0x0000000000000000  0
-x11 0x0000000000000000  0
-x12 0x0000ffff881a74e0  00 00 13 88 ff ff 00 00 80 74 1a 88 ff ff 00 00  ····ÿÿ···t··ÿÿ··
-x13 0x000000000000003d  61
-x14 0x00000000003c47b5  3950517
-x15 0x0000000000000000  0
-x16 0x0000000000000001  1
-x17 0x0000ffff881600a8  0c 7d 2c 86 ff ff 00 00 98 8f 13 88 ff ff 00 00  ·},·ÿÿ······ÿÿ··
-x18 0x000000000000001a  26
-x19 0x0000000000000125  293
-x20 0x0000ffff88198020  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
-x21 0x0000000000000006  6
-x22 0x0000ffff88160388  00 00 00 00 00 00 00 00 b0 0c 58 86 ff ff 00 00  ········°·X·ÿÿ··
-x23 0x0000000000000000  0
-x24 0x0000ffff86541cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
-x25 0x0000ffff86544c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
-x26 0x0000ffffe3c88260  64 9b e2 87 ff ff 00 00 e8 6d 5f 1c ab aa 00 00  d·â·ÿÿ··èm_·«ª··
-x27 0x0000000000000000  0
-x28 0x0000aaab1c5f3630  a0 13 5f 1c ab aa 00 00 31 00 00 00 00 00 00 00   ·_·«ª··1·······
- fp 0x0000ffffe3c87f10  50 7f c8 e3 ff ff 00 00 3c cb 2d 86 ff ff 00 00  P·Èãÿÿ··<Ë-·ÿÿ··
- lr 0x0000ffff86327454  e1 03 13 aa e2 03 15 aa 00 7c 40 93 68 10 80 d2  á··ªâ··ª·|@·h··Ò
- sp 0x0000ffffe3c87f00  00 00 00 00 00 00 00 00 00 ba 82 04 5d 30 59 9f  ·········º··]0Y·
- pc 0x0000ffff86327468  1f 04 40 31 e0 97 80 5a df ff ff 17 e0 03 16 aa  ··@1à··Zßÿÿ·à··ª
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.560
+Test Suite 'Unfinished' started at 2026-12-16 09:42:10.560
+Test Case 'Unfinished.testAroundEveryLine' started at 2026-12-16 09:42:10.560
+one 
 
+two three
+four /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:24: error: Unfinished.testAroundEveryLine : failed - first
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:26: error: Unfinished.testAroundEveryLine : failed - second
+Test Case 'Unfinished.testAroundEveryLine' failed (0.001 seconds)
+Test Suite 'Unfinished' failed at 2026-12-16 09:42:10.561
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.561
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.001 (0.001) seconds
 
-Images (21 omitted):
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.562
+Test Suite 'ThrowsInTearDown' started at 2026-12-16 09:42:10.563
+Test Case 'ThrowsInTearDown.testBeforeTearDown' started at 2026-12-16 09:42:10.563
+<EXPR>:0: error: ThrowsInTearDown.testBeforeTearDown : threw error "LibError()"
+Test Case 'ThrowsInTearDown.testBeforeTearDown' failed (0.001 seconds)
+Test Suite 'ThrowsInTearDown' failed at 2026-12-16 09:42:10.564
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.564
+	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
 
-0x0000aaaae0140000–0x0000aaaae014bce8 5014c4e0209bd408667b6abcf341ab575d3fbc82 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
-0x0000ffff862a0000–0x0000ffff86439ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
-0x0000ffff86510000–0x0000ffff86564008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
-0x0000ffff87660000–0x0000ffff876aace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
-0x0000ffff88130000–0x0000ffff8813fe50 a29d364209e96b6fee751c8bd5b838d6aad7dacf FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.560
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.560
+Test Case 'Shapes.testUnwrap' started at 2026-12-16 09:42:10.560
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:9: error: Shapes.testUnwrap : XCTUnwrap failed: expected non-nil value of type "Int" - 
+Test Case 'Shapes.testUnwrap' failed (0.0 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.561
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.561
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
 
-Backtrace took 0.01s
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.563
+Test Suite 'Unfinished' started at 2026-12-16 09:42:10.563
+Test Case 'Unfinished.testBeforeTheIssue' started at 2026-12-16 09:42:10.563
+connecting... /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:14: error: Unfinished.testBeforeTheIssue : failed - after text
+Test Case 'Unfinished.testBeforeTheIssue' failed (0.0 seconds)
+Test Suite 'Unfinished' failed at 2026-12-16 09:42:10.564
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.564
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
 
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.551
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.553
+Test Case 'Shapes.testTimeout' started at 2026-12-16 09:42:10.553
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:17: error: Shapes.testTimeout : Asynchronous wait failed - Exceeded timeout of 0.05 seconds, with unfulfilled expectations: never
+Test Case 'Shapes.testTimeout' failed (0.051 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.604
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.051 (0.051) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.604
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.051 (0.051) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.153
-Test Suite 'Crashes' started at 2026-12-15 22:31:55.154
-Test Case 'Crashes.testKilled' started at 2026-12-15 22:31:55.154
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.569
+Test Suite 'Unfinished' started at 2026-12-16 09:42:10.570
+Test Case 'Unfinished.testThenExits' started at 2026-12-16 09:42:10.570
+leaving... 
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.570
+Test Suite 'Unfinished' started at 2026-12-16 09:42:10.571
+Test Case 'Unfinished.testThenTraps' started at 2026-12-16 09:42:10.571
+falling... ConsoleLib/ConsoleLib.swift:11: Fatal error: after text
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:46: error: Unfinished.testThenTraps : failed - before text
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.150
-Test Suite 'Crashes' started at 2026-12-15 22:31:55.154
-Test Case 'Crashes.testFailsThenTraps' started at 2026-12-15 22:31:55.154
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:24: error: Crashes.testFailsThenTraps : failed - before the trap
-ConsoleLib/ConsoleLib.swift:11: Fatal error: after a failure
-swift-runtime: failed to suspend thread 319 retrying...
-swift-runtime: failed to suspend thread 333 retrying...
+*** Signal 5: Backtracing from 0xffffb08dd824... done ***
 
-*** Signal 5: Backtracing from 0xffff89d9d824... done ***
-
-*** Program crashed: System trap at 0x0000ffff89d9d824 ***
+*** Program crashed: System trap at 0x0000ffffb08dd824 ***
 
 Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
 
 Thread 0 "FirstTests-test" crashed:
 
- 0               0x0000ffff89d9d824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
- 1 [ra]          0x0000ffff8a1fd74c static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
- 2 [ra]          0x0000ffff8a1fa7a0 Crashes.testFailsThenTraps() + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/Crashes.swift:25:20
- 3 [ra] [system] 0x0000aaaae24a42d4 implicit closure #8 in implicit closure #7 in __allDiscoveredTests() + 35 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
- 4 [ra] [thunk]  0x0000aaaae24a40b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
- 5 [ra] [thunk]  0x0000aaaae24a6dd0 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
- 6 [ra] [thunk]  0x0000ffff88601d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
- 7 [ra]          0x0000ffff886014ac closure #1 in test<A>(_:) + 71 in libXCTest.so
- 8 [ra] [thunk]  0x0000ffff88601ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
- 9 [ra] [thunk]  0x0000ffff88601cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
-10 [ra] [thunk]  0x0000ffff88602170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
-11 [ra] [thunk]  0x0000ffff88600240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
-12 [ra]          0x0000ffff8860256c XCTestCase.invokeTest() + 411 in libXCTest.so
-13 [ra]          0x0000ffff8860222c XCTestCase.perform(_:) + 115 in libXCTest.so
-14 [ra]          0x0000ffff88604d38 XCTest.run() + 163 in libXCTest.so
-15 [ra]          0x0000ffff886032cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-16 [ra]          0x0000ffff88604d38 XCTest.run() + 163 in libXCTest.so
-17 [ra]          0x0000ffff886032cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-18 [ra]          0x0000ffff88604d38 XCTest.run() + 163 in libXCTest.so
-19 [ra]          0x0000ffff8860039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
-20 [ra]          0x0000ffff88600448 XCTMain(_:) + 39 in libXCTest.so
-21 [ra]          0x0000aaaae24a8a7c static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:603:5
-22 [ra] [system] 0x0000aaaae24a8a9c static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
-23 [ra] [system] 0x0000aaaae24a8ab4 main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
-24 [ra]          0x0000ffff883884c4 <unknown> in libc.so.6
-25 [ra]          0x0000ffff88388598 <unknown> in libc.so.6
+ 0               0x0000ffffb08dd824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+ 1 [ra]          0x0000ffffb0d405f8 static ConsoleLib.trap(_:) + 139 in FirstTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
+ 2 [ra]          0x0000ffffb0d3ff90 Unfinished.testThenTraps() + 183 in FirstTests.so at /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:48:20
+ 3 [ra] [system] 0x0000aaaab4e2739c implicit closure #78 in implicit closure #77 in __allDiscoveredTests() + 35 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+ 4 [ra] [thunk]  0x0000aaaab4e249b0 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in FirstTests-test-runner at //<compiler-generated>
+ 5 [ra] [thunk]  0x0000aaaab4e278d0 partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in FirstTests-test-runner at //<compiler-generated>
+ 6 [ra] [thunk]  0x0000ffffaf141d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
+ 7 [ra]          0x0000ffffaf1414ac closure #1 in test<A>(_:) + 71 in libXCTest.so
+ 8 [ra] [thunk]  0x0000ffffaf141ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
+ 9 [ra] [thunk]  0x0000ffffaf141cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
+10 [ra] [thunk]  0x0000ffffaf142170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
+11 [ra] [thunk]  0x0000ffffaf140240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+12 [ra]          0x0000ffffaf14256c XCTestCase.invokeTest() + 411 in libXCTest.so
+13 [ra]          0x0000ffffaf14222c XCTestCase.perform(_:) + 115 in libXCTest.so
+14 [ra]          0x0000ffffaf144d38 XCTest.run() + 163 in libXCTest.so
+15 [ra]          0x0000ffffaf1432cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+16 [ra]          0x0000ffffaf144d38 XCTest.run() + 163 in libXCTest.so
+17 [ra]          0x0000ffffaf1432cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+18 [ra]          0x0000ffffaf144d38 XCTest.run() + 163 in libXCTest.so
+19 [ra]          0x0000ffffaf14039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+20 [ra]          0x0000ffffaf140448 XCTMain(_:) + 39 in libXCTest.so
+21 [ra]          0x0000aaaab4e2a3e4 static __SwiftPMGeneratedTestRunner.main() + 235 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift:612:5
+22 [ra] [system] 0x0000aaaab4e2a404 static __SwiftPMGeneratedTestRunner.$main() + 11 in FirstTests-test-runner at //<compiler-generated>
+23 [ra] [system] 0x0000aaaab4e2a41c main + 11 in FirstTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/FirstTests-test-runner.build/DerivedSources/test_entry_point.swift
+24 [ra]          0x0000ffffaeec84c4 <unknown> in libc.so.6
+25 [ra]          0x0000ffffaeec8598 <unknown> in libc.so.6
 
 Thread 1 "DispatchWorker":
 
-0      0x0000ffff883e1d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff883ede88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff8975d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff89755db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff8975559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff883e57bc <unknown> in libc.so.6
+0      0x0000ffffaef21d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffaef2de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffb029d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffb0295db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffb029559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffaef257bc <unknown> in libc.so.6
 
 Thread 2 "DispatchWorker":
 
-0      0x0000ffff8844bdb4 <unknown> in libc.so.6
-1 [ra] 0x0000ffff8975c87c _dispatch_event_loop_drain + 63 in libdispatch.so
-2 [ra] 0x0000ffff89752084 _dispatch_mgr_invoke + 123 in libdispatch.so
-3 [ra] 0x0000ffff89751ff8 _dispatch_mgr_thread + 131 in libdispatch.so
-4 [ra] 0x0000ffff89755448 _dispatch_worker_thread + 643 in libdispatch.so
-5 [ra] 0x0000ffff883e57bc <unknown> in libc.so.6
+0      0x0000ffffaef8bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffffb029c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffffb0292084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffffb0291ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffffb0295448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffffaef257bc <unknown> in libc.so.6
 
 Thread 3 "DispatchWorker":
 
-0      0x0000ffff883e1d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff883ede88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff8975d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff89755db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff8975559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff883e57bc <unknown> in libc.so.6
-
-Thread 4 "DispatchWorker":
-
-0      0x0000ffff883e1d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff883ede88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff8975d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff89755db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff8975559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff883e57bc <unknown> in libc.so.6
+0      0x0000ffffaef21d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffffaef2de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffffb029d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffffb0295db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffffb029559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffffaef257bc <unknown> in libc.so.6
 
 
 Registers:
 
- x0 0x8f6572756c696160  10332790768727056736
- x1 0x0000000000000005  5
- x2 0x0000aaa1a5d27da8  187611248491944
- x3 0x0000aaab0f60b010  06 00 05 00 02 00 03 00 03 00 02 00 02 00 03 00  ················
- x4 0x0000000000000002  2
- x5 0x0000aaab0f6285b0  a8 7d d2 a5 a1 aa 00 00 4e 11 66 af 27 aa 1a 63  ¨}Ò¥¡ª··N·f¯'ª·c
- x6 0x631aaa27af66114e  7141207246572491086
+ x0 0x8a00000000007478  9943947977234084984
+ x1 0x0000000000000006  6
+ x2 0x0000aaa07e1f8841  187606287484993
+ x3 0x0000aaaad4b03010  06 00 02 00 00 00 03 00 03 00 01 00 02 00 03 00  ················
+ x4 0x0000000000000000  0
+ x5 0x0000aaaad4b214e0  41 88 1f 7e a0 aa 00 00 15 8c 0c 75 64 25 bb 45  A··~ ª·····ud%»E
+ x6 0x45bb2564750c8c15  5024650922652634133
  x7 0x746661203a726f72  8387498147071553394
  x8 0x0000000000000000  0
  x9 0x0000000000000000  0
 x10 0x0000000000000020  32
 x11 0x0000000000000000  0
-x12 0x0000ffff8a25efe0  00 00 ad 89 ff ff 00 00 b0 ef 25 8a ff ff 00 00  ··­·ÿÿ··°ï%·ÿÿ··
+x12 0x0000ffffb0da5fe0  00 00 61 b0 ff ff 00 00 b0 5f da b0 ff ff 00 00  ··a°ÿÿ··°_Ú°ÿÿ··
 x13 0x000000000000002d  45
 x14 0x0000000000000001  1
-x15 0x0000000000003432  13362
-x16 0x0000ffff8a060038  20 6d 3f 88 ff ff 00 00 e8 ae c2 89 ff ff 00 00   m?·ÿÿ··è®Â·ÿÿ··
-x17 0x0000ffff883f6d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x15 0x0000ffffb0ba81f0  00 00 00 00 00 00 00 00 1b 36 ac b0 ff ff 00 00  ·········6¬°ÿÿ··
+x16 0x0000ffffb0ba0038  20 6d f3 ae ff ff 00 00 e8 ae 76 b0 ff ff 00 00   mó®ÿÿ··è®v°ÿÿ··
+x17 0x0000ffffaef36d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
 x18 0x000000000000001a  26
-x19 0x0000aaab0f6223b0  88 03 22 8a ff ff 00 00 03 00 00 00 08 00 00 00  ··"·ÿÿ··········
-x20 0x0000aaab0f6223b0  88 03 22 8a ff ff 00 00 03 00 00 00 08 00 00 00  ··"·ÿÿ··········
+x19 0x0000aaaad4b1aeb0  e8 19 d6 b0 ff ff 00 00 03 00 00 00 08 00 00 00  è·Ö°ÿÿ··········
+x20 0x0000aaaad4b1aeb0  e8 19 d6 b0 ff ff 00 00 03 00 00 00 08 00 00 00  è·Ö°ÿÿ··········
 x21 0x0000000000000000  0
-x22 0x0000ffff8a220388  00 00 00 00 00 00 00 00 b0 0c 64 88 ff ff 00 00  ········°·d·ÿÿ··
+x22 0x0000ffffb0d619e8  00 00 00 00 00 00 00 00 b0 0c 18 af ff ff 00 00  ········°··¯ÿÿ··
 x23 0x0000000000000000  0
-x24 0x0000ffff88601cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
-x25 0x0000ffff88604c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
-x26 0x0000ffffd76dad10  64 9b ee 89 ff ff 00 00 08 3b 63 0f ab aa 00 00  d·î·ÿÿ···;c·«ª··
+x24 0x0000ffffaf141cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
+x25 0x0000ffffaf144c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
+x26 0x0000ffffc59fb9c0  64 9b a2 b0 ff ff 00 00 58 c5 b2 d4 aa aa 00 00  d·¢°ÿÿ··XÅ²Ôªª··
 x27 0x0000000000000000  0
-x28 0x0000aaab0f624690  b0 23 62 0f ab aa 00 00 31 00 00 00 00 00 00 00  °#b·«ª··1·······
- fp 0x0000ffffd76daa70  c0 aa 6d d7 ff ff 00 00 4c d7 1f 8a ff ff 00 00  Àªm×ÿÿ··L×··ÿÿ··
- lr 0x0000ffff89d9d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
- sp 0x0000ffffd76daa50  01 00 00 00 65 72 72 6f 72 3a 20 43 72 61 73 68  ····error: Crash
- pc 0x0000ffff89d9d824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+x28 0x0000aaaad4b1d0c0  b0 ae b1 d4 aa aa 00 00 31 00 00 00 00 00 00 00  °®±Ôªª··1·······
+ fp 0x0000ffffc59fb720  70 b7 9f c5 ff ff 00 00 f8 05 d4 b0 ff ff 00 00  p··Åÿÿ··ø·Ô°ÿÿ··
+ lr 0x0000ffffb08dd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000ffffc59fb700  01 00 00 00 74 3a 34 36 3a 20 65 72 72 6f 72 3a  ····t:46: error:
+ pc 0x0000ffffb08dd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
 
 
 Images (20 omitted):
 
-0x0000aaaae24a0000–0x0000aaaae24abce8 5014c4e0209bd408667b6abcf341ab575d3fbc82 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
-0x0000ffff88360000–0x0000ffff884f9ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
-0x0000ffff885d0000–0x0000ffff88624008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
-0x0000ffff89720000–0x0000ffff8976ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
-0x0000ffff89ad0000–0x0000ffff8a0313d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so        /usr/lib/swift/linux/libswiftCore.so
-0x0000ffff8a1f0000–0x0000ffff8a1ffe50 a29d364209e96b6fee751c8bd5b838d6aad7dacf FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
+0x0000aaaab4e20000–0x0000aaaab4e2e1b0 be5562659e1098a07a0644d4ab2ac1153b64f085 FirstTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests-test-runner
+0x0000ffffaeea0000–0x0000ffffaf039ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6              /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffffaf110000–0x0000ffffaf164008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so           /usr/lib/swift/linux/libXCTest.so
+0x0000ffffb0260000–0x0000ffffb02aace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so         /usr/lib/swift/linux/libdispatch.so
+0x0000ffffb0610000–0x0000ffffb0b713d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so        /usr/lib/swift/linux/libswiftCore.so
+0x0000ffffb0d30000–0x0000ffffb0d434d0 8ff220ef053f9485ae881965f80ab5e4d9d83c40 FirstTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/FirstTests.so
 
-Backtrace took 0.04s
+Backtrace took 0.03s
 
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.235
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.236
-Test Case 'Shapes.testInAnExtension' started at 2026-12-15 22:31:55.236
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:76: error: Shapes.testInAnExtension : failed - in an extension
-Test Case 'Shapes.testInAnExtension' failed (0.001 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.237
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.237
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.238
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.239
-Test Case 'Shapes.testInHelper' started at 2026-12-15 22:31:55.239
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:62: error: Shapes.testInHelper : failed - in a helper
-Test Case 'Shapes.testInHelper' failed (0.004 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.243
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.004 (0.004) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.243
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.004 (0.004) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.245
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.245
-Test Case 'Shapes.testTwoFailures' started at 2026-12-15 22:31:55.245
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:31: error: Shapes.testTwoFailures : XCTAssertTrue failed - one
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:32: error: Shapes.testTwoFailures : XCTAssertNil failed: "2" - two
-Test Case 'Shapes.testTwoFailures' failed (0.002 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.247
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.002 (0.002) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.247
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.002 (0.002) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.246
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.246
-Test Case 'Shapes.testUnwrap' started at 2026-12-15 22:31:55.246
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:9: error: Shapes.testUnwrap : XCTUnwrap failed: expected non-nil value of type "Int" - 
-Test Case 'Shapes.testUnwrap' failed (0.0 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.247
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.247
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.253
-Test Suite 'ThrowsInTearDown' started at 2026-12-15 22:31:55.253
-Test Case 'ThrowsInTearDown.testBeforeTearDown' started at 2026-12-15 22:31:55.253
-<EXPR>:0: error: ThrowsInTearDown.testBeforeTearDown : threw error "LibError()"
-Test Case 'ThrowsInTearDown.testBeforeTearDown' failed (0.001 seconds)
-Test Suite 'ThrowsInTearDown' failed at 2026-12-15 22:31:55.254
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.571
+Test Suite 'Unfinished' started at 2026-12-16 09:42:10.571
+Test Case 'Unfinished.testThenThrows' started at 2026-12-16 09:42:10.571
+opening... <EXPR>:0: error: Unfinished.testThenThrows : threw error "LibError()"
+Test Case 'Unfinished.testThenThrows' failed (0.001 seconds)
+Test Suite 'Unfinished' failed at 2026-12-16 09:42:10.572
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.254
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.572
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.253
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.253
-Test Case 'SameNames.testExits' started at 2026-12-15 22:31:55.253
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.570
+Test Suite 'Unfinished' started at 2026-12-16 09:42:10.571
+reading /private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swiftTest Case 'Unfinished.testNamesAFileFirst' started at 2026-12-16 09:42:10.572
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:32: error: Unfinished.testNamesAFileFirst : failed - after a path
+Test Case 'Unfinished.testNamesAFileFirst' failed (0.001 seconds)
+Test Suite 'Unfinished' failed at 2026-12-16 09:42:10.572
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.572
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.570
+Test Suite 'Unfinished' started at 2026-12-16 09:42:10.571
+Test Case 'Unfinished.testBeforeTheLastLine' started at 2026-12-16 09:42:10.571
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:18: error: Unfinished.testBeforeTheLastLine : failed - before text
+closing... Test Case 'Unfinished.testBeforeTheLastLine' failed (0.0 seconds)
+Test Suite 'Unfinished' failed at 2026-12-16 09:42:10.571
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.571
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.555
+Test Suite 'Shapes' started at 2026-12-16 09:42:10.556
+Test Case 'Shapes.testTimeoutThenThrows' started at 2026-12-16 09:42:10.556
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:21: error: Shapes.testTimeoutThenThrows : Asynchronous wait failed - Exceeded timeout of 0.05 seconds, with unfulfilled expectations: never
+<EXPR>:0: error: Shapes.testTimeoutThenThrows : threw error "LibError()"
+Test Case 'Shapes.testTimeoutThenThrows' failed (0.055 seconds)
+Test Suite 'Shapes' failed at 2026-12-16 09:42:10.610
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.055 (0.055) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.610
+	 Executed 1 test, with 2 failures (1 unexpected) in 0.055 (0.055) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.609
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.609
+Test Case 'SameNames.testExits' started at 2026-12-16 09:42:10.609
 exit in Second
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.255
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.256
-Test Case 'SameNames.testFails' started at 2026-12-15 22:31:55.256
-/private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:21: error: SameNames.testFails : failed - failure in Second
-Test Case 'SameNames.testFails' failed (0.0 seconds)
-Test Suite 'SameNames' failed at 2026-12-15 22:31:55.256
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.256
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+class setUp... setUp... Test Suite 'Selected tests' started at 2026-12-16 09:42:10.609
+Test Suite 'UnfinishedAroundTheTest' started at 2026-12-16 09:42:10.609
+Test Case 'UnfinishedAroundTheTest.testExits' started at 2026-12-16 09:42:10.609
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.259
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.259
-Test Case 'SameNames.testThrows' started at 2026-12-15 22:31:55.259
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.613
+Test Suite 'UnfinishedAroundTheTest' started at 2026-12-16 09:42:10.614
+class setUp... setUp... tearDown... Test Case 'UnfinishedAroundTheTest.testFails' started at 2026-12-16 09:42:10.614
+/private/tmp/revid-xctest-probe/Tests/FirstTests/Unfinished.swift:60: error: UnfinishedAroundTheTest.testFails : failed - between texts
+Test Case 'UnfinishedAroundTheTest.testFails' failed (0.001 seconds)
+Test Suite 'UnfinishedAroundTheTest' failed at 2026-12-16 09:42:10.615
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.615
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
+class tearDown... 
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.612
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.612
+Test Case 'SameNames.testThrows' started at 2026-12-16 09:42:10.612
 <EXPR>:0: error: SameNames.testThrows : threw error "LibError()"
 Test Case 'SameNames.testThrows' failed (0.001 seconds)
-Test Suite 'SameNames' failed at 2026-12-15 22:31:55.260
+Test Suite 'SameNames' failed at 2026-12-16 09:42:10.613
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.260
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.613
 	 Executed 1 test, with 1 failure (1 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.259
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.259
-Test Case 'SameNames.testFailsInOne' started at 2026-12-15 22:31:55.259
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.615
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.616
+Test Case 'SameNames.testFailsInOne' started at 2026-12-16 09:42:10.616
 /private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:25: error: SameNames.testFailsInOne : XCTAssertEqual failed: ("Second") is not equal to ("First") - 
-Test Case 'SameNames.testFailsInOne' failed (0.001 seconds)
-Test Suite 'SameNames' failed at 2026-12-15 22:31:55.260
+Test Case 'SameNames.testFailsInOne' failed (0.0 seconds)
+Test Suite 'SameNames' failed at 2026-12-16 09:42:10.616
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.616
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
+
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.611
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.612
+Test Case 'SameNames.testFails' started at 2026-12-16 09:42:10.612
+/private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:21: error: SameNames.testFails : failed - failure in Second
+Test Case 'SameNames.testFails' failed (0.001 seconds)
+Test Suite 'SameNames' failed at 2026-12-16 09:42:10.613
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.260
+Test Suite 'Selected tests' failed at 2026-12-16 09:42:10.613
 	 Executed 1 test, with 1 failure (0 unexpected) in 0.001 (0.001) seconds
 
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.261
-Test Suite 'SameNames' started at 2026-12-15 22:31:55.262
-Test Case 'SameNames.testTraps' started at 2026-12-15 22:31:55.262
+Test Suite 'Selected tests' started at 2026-12-16 09:42:10.612
+Test Suite 'SameNames' started at 2026-12-16 09:42:10.612
+Test Case 'SameNames.testTraps' started at 2026-12-16 09:42:10.612
 ConsoleLib/ConsoleLib.swift:11: Fatal error: trap in Second
+swift-runtime: failed to suspend thread 607 retrying...
+swift-runtime: failed to suspend thread 613 retrying...
 
-*** Signal 5: Backtracing from 0xffff9a2dd824... done ***
+*** Signal 5: Backtracing from 0xffff988cd824... done ***
 
-*** Program crashed: System trap at 0x0000ffff9a2dd824 ***
+*** Program crashed: System trap at 0x0000ffff988cd824 ***
 
 Platform: arm64 Linux (Ubuntu 24.04.5 LTS)
 
 Thread 0 "SecondTests-tes" crashed:
 
- 0               0x0000ffff9a2dd824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
- 1 [ra]          0x0000ffff9a7340f4 static ConsoleLib.trap(_:) + 139 in SecondTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
- 2 [ra]          0x0000ffff9a733ca8 SameNames.testTraps() + 51 in SecondTests.so at /private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:17:20
- 3 [ra] [system] 0x0000aaaac2da2658 implicit closure #10 in implicit closure #9 in __allDiscoveredTests() + 35 in SecondTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/SecondTests-test-runner.build/DerivedSources/test_entry_point.swift
- 4 [ra] [thunk]  0x0000aaaac2da2258 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in SecondTests-test-runner at //<compiler-generated>
- 5 [ra] [thunk]  0x0000aaaac2da298c partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in SecondTests-test-runner at //<compiler-generated>
- 6 [ra] [thunk]  0x0000ffff98b41d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
- 7 [ra]          0x0000ffff98b414ac closure #1 in test<A>(_:) + 71 in libXCTest.so
- 8 [ra] [thunk]  0x0000ffff98b41ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
- 9 [ra] [thunk]  0x0000ffff98b41cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
-10 [ra] [thunk]  0x0000ffff98b42170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
-11 [ra] [thunk]  0x0000ffff98b40240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
-12 [ra]          0x0000ffff98b4256c XCTestCase.invokeTest() + 411 in libXCTest.so
-13 [ra]          0x0000ffff98b4222c XCTestCase.perform(_:) + 115 in libXCTest.so
-14 [ra]          0x0000ffff98b44d38 XCTest.run() + 163 in libXCTest.so
-15 [ra]          0x0000ffff98b432cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-16 [ra]          0x0000ffff98b44d38 XCTest.run() + 163 in libXCTest.so
-17 [ra]          0x0000ffff98b432cc XCTestSuite.perform(_:) + 171 in libXCTest.so
-18 [ra]          0x0000ffff98b44d38 XCTest.run() + 163 in libXCTest.so
-19 [ra]          0x0000ffff98b4039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
-20 [ra]          0x0000ffff98b40448 XCTMain(_:) + 39 in libXCTest.so
-21 [ra]          0x0000aaaac2da329c static __SwiftPMGeneratedTestRunner.main() + 235 in SecondTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/SecondTests-test-runner.build/DerivedSources/test_entry_point.swift:576:5
-22 [ra] [system] 0x0000aaaac2da32bc static __SwiftPMGeneratedTestRunner.$main() + 11 in SecondTests-test-runner at //<compiler-generated>
-23 [ra] [system] 0x0000aaaac2da32d4 main + 11 in SecondTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/SecondTests-test-runner.build/DerivedSources/test_entry_point.swift
-24 [ra]          0x0000ffff988c84c4 <unknown> in libc.so.6
-25 [ra]          0x0000ffff988c8598 <unknown> in libc.so.6
+ 0               0x0000ffff988cd824 _assertionFailure(_:_:file:line:flags:) + 208 in libswiftCore.so
+ 1 [ra]          0x0000ffff98d240f4 static ConsoleLib.trap(_:) + 139 in SecondTests.so at /private/tmp/revid-xctest-probe/Sources/ConsoleLib/ConsoleLib.swift:11:9
+ 2 [ra]          0x0000ffff98d23ca8 SameNames.testTraps() + 51 in SecondTests.so at /private/tmp/revid-xctest-probe/Tests/SecondTests/SameNames.swift:17:20
+ 3 [ra] [system] 0x0000aaaae81e2658 implicit closure #10 in implicit closure #9 in __allDiscoveredTests() + 35 in SecondTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/SecondTests-test-runner.build/DerivedSources/test_entry_point.swift
+ 4 [ra] [thunk]  0x0000aaaae81e2258 thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 23 in SecondTests-test-runner at //<compiler-generated>
+ 5 [ra] [thunk]  0x0000aaaae81e298c partial apply for thunk for @escaping @callee_guaranteed () -> (@error @owned Error) + 27 in SecondTests-test-runner at //<compiler-generated>
+ 6 [ra] [thunk]  0x0000ffff97131d64 partial apply for thunk for @escaping @callee_guaranteed () -> (@out (), @error @owned Error) + 19 in libXCTest.so
+ 7 [ra]          0x0000ffff971314ac closure #1 in test<A>(_:) + 71 in libXCTest.so
+ 8 [ra] [thunk]  0x0000ffff97131ccc partial apply for closure #1 in test<A>(_:) + 19 in libXCTest.so
+ 9 [ra] [thunk]  0x0000ffff97131cac partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 23 in libXCTest.so
+10 [ra] [thunk]  0x0000ffff97132170 partial apply for thunk for @escaping @callee_guaranteed (@guaranteed XCTestCase) -> (@error @owned Error) + 11 in libXCTest.so
+11 [ra] [thunk]  0x0000ffff97130240 partial apply for thunk for @escaping @callee_guaranteed (@in_guaranteed XCTestCase) -> (@out (), @error @owned Error) + 27 in libXCTest.so
+12 [ra]          0x0000ffff9713256c XCTestCase.invokeTest() + 411 in libXCTest.so
+13 [ra]          0x0000ffff9713222c XCTestCase.perform(_:) + 115 in libXCTest.so
+14 [ra]          0x0000ffff97134d38 XCTest.run() + 163 in libXCTest.so
+15 [ra]          0x0000ffff971332cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+16 [ra]          0x0000ffff97134d38 XCTest.run() + 163 in libXCTest.so
+17 [ra]          0x0000ffff971332cc XCTestSuite.perform(_:) + 171 in libXCTest.so
+18 [ra]          0x0000ffff97134d38 XCTest.run() + 163 in libXCTest.so
+19 [ra]          0x0000ffff9713039c XCTMain(_:arguments:observers:) + 239 in libXCTest.so
+20 [ra]          0x0000ffff97130448 XCTMain(_:) + 39 in libXCTest.so
+21 [ra]          0x0000aaaae81e329c static __SwiftPMGeneratedTestRunner.main() + 235 in SecondTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/SecondTests-test-runner.build/DerivedSources/test_entry_point.swift:576:5
+22 [ra] [system] 0x0000aaaae81e32bc static __SwiftPMGeneratedTestRunner.$main() + 11 in SecondTests-test-runner at //<compiler-generated>
+23 [ra] [system] 0x0000aaaae81e32d4 main + 11 in SecondTests-test-runner at /private/tmp/revid-xctest-probe/.build/out/Intermediates.noindex/XCTestConsoleProbe.build/Debug-linux-aarch64/SecondTests-test-runner.build/DerivedSources/test_entry_point.swift
+24 [ra]          0x0000ffff96eb84c4 <unknown> in libc.so.6
+25 [ra]          0x0000ffff96eb8598 <unknown> in libc.so.6
 
 Thread 1 "DispatchWorker":
 
-0      0x0000ffff98921d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff9892de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff99c9d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff99c95db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff99c9559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff989257bc <unknown> in libc.so.6
+0      0x0000ffff96f11d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff96f1de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff9828d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff98285db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff9828559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff96f157bc <unknown> in libc.so.6
 
 Thread 2 "DispatchWorker":
 
-0      0x0000ffff9898bdb4 <unknown> in libc.so.6
-1 [ra] 0x0000ffff99c9c87c _dispatch_event_loop_drain + 63 in libdispatch.so
-2 [ra] 0x0000ffff99c92084 _dispatch_mgr_invoke + 123 in libdispatch.so
-3 [ra] 0x0000ffff99c91ff8 _dispatch_mgr_thread + 131 in libdispatch.so
-4 [ra] 0x0000ffff99c95448 _dispatch_worker_thread + 643 in libdispatch.so
-5 [ra] 0x0000ffff989257bc <unknown> in libc.so.6
+0      0x0000ffff96f7bdb4 <unknown> in libc.so.6
+1 [ra] 0x0000ffff9828c87c _dispatch_event_loop_drain + 63 in libdispatch.so
+2 [ra] 0x0000ffff98282084 _dispatch_mgr_invoke + 123 in libdispatch.so
+3 [ra] 0x0000ffff98281ff8 _dispatch_mgr_thread + 131 in libdispatch.so
+4 [ra] 0x0000ffff98285448 _dispatch_worker_thread + 643 in libdispatch.so
+5 [ra] 0x0000ffff96f157bc <unknown> in libc.so.6
 
 Thread 3 "DispatchWorker":
 
-0      0x0000ffff98921d00 <unknown> in libc.so.6
-1 [ra] 0x0000ffff9892de88 <unknown> in libc.so.6
-2 [ra] 0x0000ffff99c9d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
-3 [ra] 0x0000ffff99c95db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
-4 [ra] 0x0000ffff99c9559c _dispatch_worker_thread + 983 in libdispatch.so
-5 [ra] 0x0000ffff989257bc <unknown> in libc.so.6
+0      0x0000ffff96f11d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff96f1de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff9828d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff98285db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff9828559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff96f157bc <unknown> in libc.so.6
 
 Thread 4 "DispatchWorker":
 
-0      0x0000ffff98987284 <unknown> in libc.so.6
-1 [ra] 0x0000ffff98932eb4 <unknown> in libc.so.6
-2 [ra] 0x0000ffff9893341c <unknown> in libc.so.6
-3 [ra] 0x0000ffff98935ba0 <unknown> in libc.so.6
-4 [ra] 0x0000ffff98936e70 <unknown> in libc.so.6
-5 [ra] 0x0000ffff99c986c0 _dispatch_source_handler_dispose + 31 in libdispatch.so
-6 [ra] 0x0000ffff99c97938 _dispatch_source_invoke + 1291 in libdispatch.so
-7 [ra] 0x0000ffff99c95448 _dispatch_worker_thread + 643 in libdispatch.so
-8 [ra] 0x0000ffff989257bc <unknown> in libc.so.6
+0      0x0000ffff96f11d00 <unknown> in libc.so.6
+1 [ra] 0x0000ffff96f1de88 <unknown> in libc.so.6
+2 [ra] 0x0000ffff9828d070 _dispatch_sema4_timedwait + 83 in libdispatch.so
+3 [ra] 0x0000ffff98285db0 _dispatch_semaphore_wait_slow + 35 in libdispatch.so
+4 [ra] 0x0000ffff9828559c _dispatch_worker_thread + 983 in libdispatch.so
+5 [ra] 0x0000ffff96f157bc <unknown> in libc.so.6
 
 
 Registers:
 
  x0 0x8e00646e6f636550  10232288778863732048
  x1 0x0000000000000005  5
- x2 0x0000aaa0428bbb03  187605287942915
- x3 0x0000aaaae8238010  06 00 05 00 02 00 03 00 03 00 00 00 02 00 03 00  ················
+ x2 0x0000aaa1b1c26e6d  187611448766061
+ x3 0x0000aaab1b722010  06 00 05 00 02 00 03 00 03 00 00 00 02 00 03 00  ················
  x4 0x0000000000000002  2
- x5 0x0000aaaae8253380  03 bb 8b 42 a0 aa 00 00 13 d2 fb 43 bf 4e 79 b4  ·»·B ª···ÒûC¿Ny´
- x6 0xb4794ebf43fbd213  13004511982395314707
+ x5 0x0000aaab1b73d380  6d 6e c2 b1 a1 aa 00 00 72 d8 95 81 97 a3 43 f8  mnÂ±¡ª··rØ···£Cø
+ x6 0xf843a3978195d872  17889322015955212402
  x7 0x617274203a726f72  7021802450792378226
  x8 0x0000000000000000  0
  x9 0x0000000000000000  0
 x10 0x0000000000000020  32
 x11 0x0000000000000000  0
-x12 0x0000ffff9a78cfe0  00 00 01 9a ff ff 00 00 b0 cf 78 9a ff ff 00 00  ····ÿÿ··°Ïx·ÿÿ··
+x12 0x0000ffff98d7bfe0  00 00 60 98 ff ff 00 00 b0 bf d7 98 ff ff 00 00  ··`·ÿÿ··°¿×·ÿÿ··
 x13 0x000000000000002d  45
 x14 0x0000000000000001  1
 x15 0x0000000000000000  0
-x16 0x0000ffff9a5a0038  20 6d 93 98 ff ff 00 00 e8 ae 16 9a ff ff 00 00   m··ÿÿ··è®··ÿÿ··
-x17 0x0000ffff98936d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
+x16 0x0000ffff98b90038  20 6d f2 96 ff ff 00 00 e8 ae 75 98 ff ff 00 00   mò·ÿÿ··è®u·ÿÿ··
+x17 0x0000ffff96f26d20  a0 08 00 b4 fd 7b bc a9 fd 03 00 91 f5 5b 02 a9   ··´ý{¼©ý···õ[·©
 x18 0x000000000000001a  26
-x19 0x0000aaaae824cf00  80 02 75 9a ff ff 00 00 03 00 00 00 08 00 00 00  ··u·ÿÿ··········
-x20 0x0000aaaae824cf00  80 02 75 9a ff ff 00 00 03 00 00 00 08 00 00 00  ··u·ÿÿ··········
+x19 0x0000aaab1b736f00  80 02 d4 98 ff ff 00 00 03 00 00 00 08 00 00 00  ··Ô·ÿÿ··········
+x20 0x0000aaab1b736f00  80 02 d4 98 ff ff 00 00 03 00 00 00 08 00 00 00  ··Ô·ÿÿ··········
 x21 0x0000000000000000  0
-x22 0x0000ffff9a750280  00 00 00 00 00 00 00 00 b0 0c b8 98 ff ff 00 00  ········°·¸·ÿÿ··
+x22 0x0000ffff98d40280  00 00 00 00 00 00 00 00 b0 0c 17 97 ff ff 00 00  ········°···ÿÿ··
 x23 0x0000000000000000  0
-x24 0x0000ffff98b41cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
-x25 0x0000ffff98b44c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
-x26 0x0000fffff44ddb70  64 9b 42 9a ff ff 00 00 c8 2b 25 e8 aa aa 00 00  d·B·ÿÿ··È+%èªª··
+x24 0x0000ffff97131cf4  ff c3 00 d1 fd 7b 01 a9 f4 13 00 f9 fd 43 00 91  ÿÃ·Ñý{·©ô··ùýC··
+x25 0x0000ffff97134c94  ff 83 01 d1 fd 7b 03 a9 f5 23 00 f9 f4 4f 05 a9  ÿ··Ñý{·©õ#·ùôO·©
+x26 0x0000ffffc053bdc0  64 9b a1 98 ff ff 00 00 c8 cb 73 1b ab aa 00 00  d·¡·ÿÿ··ÈËs·«ª··
 x27 0x0000000000000000  0
-x28 0x0000aaaae824f270  00 cf 24 e8 aa aa 00 00 31 00 00 00 00 00 00 00  ·Ï$èªª··1·······
- fp 0x0000fffff44dd8f0  40 d9 4d f4 ff ff 00 00 f4 40 73 9a ff ff 00 00  @ÙMôÿÿ··ô@s·ÿÿ··
- lr 0x0000ffff9a2dd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
- sp 0x0000fffff44dd8d0  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
- pc 0x0000ffff9a2dd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+x28 0x0000aaab1b739270  00 6f 73 1b ab aa 00 00 31 00 00 00 00 00 00 00  ·os·«ª··1·······
+ fp 0x0000ffffc053bb40  90 bb 53 c0 ff ff 00 00 f4 40 d2 98 ff ff 00 00  ·»SÀÿÿ··ô@Ò·ÿÿ··
+ lr 0x0000ffff988cd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
+ sp 0x0000ffffc053bb20  01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ················
+ pc 0x0000ffff988cd824  20 00 20 d4 28 00 80 52 89 12 80 52 00 17 00 90   · Ô(··R···R····
 
 
 Images (20 omitted):
 
-0x0000aaaac2da0000–0x0000aaaac2da3f30 8c5a1bacad9b456e997731e7c729be93faa7e555 SecondTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/SecondTests-test-runner
-0x0000ffff988a0000–0x0000ffff98a39ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6               /usr/lib/aarch64-linux-gnu/libc.so.6
-0x0000ffff98b10000–0x0000ffff98b64008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so            /usr/lib/swift/linux/libXCTest.so
-0x0000ffff99c60000–0x0000ffff99caace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so          /usr/lib/swift/linux/libdispatch.so
-0x0000ffff9a010000–0x0000ffff9a5713d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so         /usr/lib/swift/linux/libswiftCore.so
-0x0000ffff9a730000–0x0000ffff9a734988 a6a653c06f7565b94b2557c3fe55bfa1e4f4b1aa SecondTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/SecondTests.so
+0x0000aaaae81e0000–0x0000aaaae81e3f30 8c5a1bacad9b456e997731e7c729be93faa7e555 SecondTests-test-runner /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/SecondTests-test-runner
+0x0000ffff96e90000–0x0000ffff97029ed1 bdc1d7ba27eca48615c2a0dd25de151c9cdd1ef0 libc.so.6               /usr/lib/aarch64-linux-gnu/libc.so.6
+0x0000ffff97100000–0x0000ffff97154008 bfb8c92e9fbf8e3bd90beb459f6d6cd96a60778a libXCTest.so            /usr/lib/swift/linux/libXCTest.so
+0x0000ffff98250000–0x0000ffff9829ace0 82696f1640f97c408657badbad2eced9e7f1f7dd libdispatch.so          /usr/lib/swift/linux/libdispatch.so
+0x0000ffff98600000–0x0000ffff98b613d0 1f3b0a511b706c9b3eaabcc1cf3dcf8b3baa9d6e libswiftCore.so         /usr/lib/swift/linux/libswiftCore.so
+0x0000ffff98d20000–0x0000ffff98d24988 a6a653c06f7565b94b2557c3fe55bfa1e4f4b1aa SecondTests.so          /private/tmp/revid-xctest-probe/.build/out/Products/Debug-linux-aarch64/SecondTests.so
 
 Backtrace took 0.03s
 
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.242
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.242
-Test Case 'Shapes.testMessageLooksLikeAnIssue' started at 2026-12-15 22:31:55.242
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:54: error: Shapes.testMessageLooksLikeAnIssue : failed - a : b
-/x/Y.swift:3: error: Shapes.testOther : not this test
-Test Case 'Shapes.testMessageLooksLikeAnIssue' failed (0.004 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.246
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.004 (0.004) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.246
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.004 (0.004) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.246
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.248
-Test Case 'Shapes.testTimeoutThenThrows' started at 2026-12-15 22:31:55.248
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:21: error: Shapes.testTimeoutThenThrows : Asynchronous wait failed - Exceeded timeout of 0.05 seconds, with unfulfilled expectations: never
-<EXPR>:0: error: Shapes.testTimeoutThenThrows : threw error "LibError()"
-Test Case 'Shapes.testTimeoutThenThrows' failed (0.053 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.300
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.053 (0.053) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.300
-	 Executed 1 test, with 2 failures (1 unexpected) in 0.053 (0.053) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.241
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.242
-Test Case 'Shapes.testMainActorFails' started at 2026-12-15 22:31:55.242
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:46: error: Shapes.testMainActorFails : failed - main actor failure
-Test Case 'Shapes.testMainActorFails' failed (0.0 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.242
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.242
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.0 (0.0) seconds
-
-Test Suite 'Selected tests' started at 2026-12-15 22:31:55.245
-Test Suite 'Shapes' started at 2026-12-15 22:31:55.246
-Test Case 'Shapes.testTimeout' started at 2026-12-15 22:31:55.246
-/private/tmp/revid-xctest-probe/Tests/FirstTests/Shapes.swift:17: error: Shapes.testTimeout : Asynchronous wait failed - Exceeded timeout of 0.05 seconds, with unfulfilled expectations: never
-Test Case 'Shapes.testTimeout' failed (0.051 seconds)
-Test Suite 'Shapes' failed at 2026-12-15 22:31:55.297
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.051 (0.051) seconds
-Test Suite 'Selected tests' failed at 2026-12-15 22:31:55.297
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.051 (0.051) seconds
 
 Note: Some test targets reported failures:
   - SecondTests (XCTest)

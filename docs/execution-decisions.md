@@ -155,7 +155,7 @@ xUnit's message, located at the test's declaration from the arm's inventory with
 `location: the test's declaration; the console gave none (E9)` (NO-2, amended by E77). Skips and matched expected failures read PASS, so
 `reports_skipped` and `reports_expected_failure` are false, and so is `reports_xpass`: a
 non-strict `XCTExpectFailure` that matched nothing passes silently. Linux's console is read in its own
-dialect (E112).
+dialect (E112). On both platforms XCTest's lines count after text a test left unfinished (E113).
 
 **E10. Paths are package-relative.** Locations and test files under the package root are
 written relative to it, accepting both `/tmp` and `/private/tmp` spellings, so readings of one
@@ -3039,8 +3039,7 @@ crash read FAIL(outside) "failure".
   SwiftPM's crash line names the test without `-XCTest`. Its lines never name the module, so two test targets with the
   same class and method cannot be told apart from a line alone.
 - *The dialect is the platform's.* `XCTestConsoleDialect.host` is `darwin` or `corelibs` by `#if`, not by looking at the
-  console: tests of log parsers print the other platform's lines. The `darwin` path reads the same lines as before, except that
-  a message ending in a carriage return no longer joins the next line.
+  console: tests of log parsers print the other platform's lines. The `darwin` path is E113's.
 - *Whose output it is.* SwiftPM's `ParallelTestRunner.run` (6.4.4) keeps finished tests in one array, prints the output of each
   failing one in that order and returns the array that xUnit is written from. So the outputs are in the order of xUnit's failures, though
   some may be missing. An output names its test (`Class.method`), or only its class when the process ended in `class func setUp`, and
@@ -3053,7 +3052,7 @@ crash read FAIL(outside) "failure".
   test runs that will still print its last line, such a line is one it printed.
 - *Lines joined and out of order.* XCTest writes to stdout and the runtime to stderr, and SwiftPM reads the two separately, so
   a trap's lines can precede the first line of their process, and text without a line end can precede any of XCTest's.
-  XCTest's lines are therefore found anywhere on a line. `CorelibsIssuePath` takes the path from the package root, a test module's
+  XCTest's lines are therefore found anywhere on a line. `XCTestIssuePath` takes the path from the package root, a test module's
   `#fileID` spelling or `<EXPR>`. `CorelibsProcesses` gives what follows the end of one output to the next process, and
   `CorelibsOutputEnd` finds that end.
 - *Where an output ends.* SwiftPM writes one empty line after an output. XCTest's lines end their line, so the end is looked
@@ -3084,7 +3083,7 @@ crash read FAIL(outside) "failure".
   process that printed XCTest's closing summary does not read CRASH unless SwiftPM reports a signal, whatever line is missing: it reads
   ERROR when every failure that summary counts is unexpected (a thrown error), else FAIL(outside). When the summary counts more failures than
   the console shows, a warning says so. So a failing test that prints non-ASCII text can read FAIL@A in one run and FAIL(outside) in the
-  next, and one whose summary is dropped as well still reads CRASH. On macOS the printed text is lost and XCTest's lines stayed in every run seen.
+  next, and one whose summary is dropped as well still reads CRASH. On macOS it can take XCTest's lines too (E113).
 - *A stopped run (E111).* A failure the console says nothing about may be a process the watchdog stopped before it printed, so
   `SwiftTestRun.settled` has it rerun alone, on both platforms. It used to read FAIL(outside). The tests that ended without a result are rerun
   first, so that the one that hung is within the rerun limit; what is past the limit reads UNATTRIBUTED, since it may be a healthy test.
@@ -3110,11 +3109,42 @@ crash read FAIL(outside) "failure".
   reported (the test reads PASS); an `XCTestCase` subclass that declares no test of its own runs none of the tests it
   inherits (NOT-RUN); no subclass runs those of a base class in another module, which revid's inventory does not list on
   either platform (D21), so no row shows it; and a nested `XCTestCase` class stops the test build. `stack_frames` stays false (SW-3): the frames are evidence in a log.
-- *Open on macOS.* Text written to stderr without a line end still joins XCTest's next line there. `Asynchronous wait failed: …` beside a thrown error reads ERROR there, since E9 takes any
+- *Open on macOS.* `Asynchronous wait failed: …` beside a thrown error reads ERROR there, since E9 takes any
   issue that is not an assertion's for an exception when the unexpected count is above 0. On Linux it reads FAIL@A.
-- *Tests.* `Probes/XCTestConsoleProbe` has 38 tests in two targets with a class of the same name, captured on macOS and Linux with 6.4.4;
+- *Tests.* `Probes/XCTestConsoleProbe` has 47 tests in two targets with a class of the same name, captured on macOS and Linux with 6.4.4;
   `XCTestConsoleProbeTests` checks every outcome on both, and on Linux the evidence of the namesakes, the thrown
   errors, the printed lookalikes and the crash logs. `LinuxStreamProbeTests` reads StreamProbe's Linux captures to macOS's
   outcomes. `CorelibsConsoleTests`, `CorelibsOwnersTests`, `CorelibsOutputEndTests`, `CorelibsInterleavingTests`,
   `CorelibsEvidenceTests` and `CorelibsMisleadingLinesTests` (the reviews' findings) and `SwiftBacktraceTrimmerTests` cover the lines, the order, the missing output, and the joined and out-of-order lines of real runs;
   `StoppedXCTestRunTests` and `WatchdogActivityEndToEndTests` (REVID_E2E=1) cover the reruns.
+
+**E113. On macOS XCTest's lines are found after text a test left unfinished, and a running test is believed only about itself
+(SW-3, NO-2, NO-3; amends E9).**
+- *The problem.* Apple's XCTest writes its console to stderr. Text a test wrote before it without ending its line (`connecting... ` on
+  stderr, or on stdout when flushed) stands in front of XCTest's next line. The reader found a test's lines only at the start of a line and took all
+  before an issue's `:line: error:` as its path. So a failed assertion read CRASH when the text came before the test's last line, and
+  FAIL(outside) when it came before the issue. A test that exited after such text from `class func setUp` read FAIL(outside), not CRASH.
+- *Anywhere on a line.* `DarwinConsole` finds a test's first and last line (`XCTestConsoleMark`), an issue and a process's first and last suite
+  line after any text. That text goes to the test's log, and to the details of the issue before it, as printed lines do. XCTest ends its
+  lines, so a mark counts only at the end of its line.
+- *Where the path starts.* `XCTestIssuePath`, shared with Linux (E112), takes the last place the package root is spelled (with or without `/private`),
+  since the text may name a file of the package itself; then E112's other spellings; then, for a file outside the root, the last `/` after a space.
+  With a root of one directory (`/app`) the path starts at the first such place in its word, so `/app/app/A.swift` stays whole. On Linux, text that ends
+  in a file of the package hides a `#fileID` path after it (`reading /r/w/a.json T/K.swift`), which reads FAIL(outside): looking for the module first would misread
+  directories with spaces.
+- *A running test is believed only about itself.* Looking anywhere on a line would also believe more of what a test prints. So between a
+  test's first line and its last, only an issue that names it counts, and everything else is text it printed, such as another test's lines. Before, those lines
+  went to the other test. A test has no last line when its process died: another failing test's output starts first. A copy of such an output does not count,
+  and it is a copy when that test's first line stands elsewhere too. A test's last line is the last one before the next process starts, since a child process
+  that runs the same test prints one too.
+- *A test that died* has no last line to end what it printed, so XCTest's lines after its first one are checked. Another test's first line counts only when it is the only one,
+  its issue and last line only when SwiftPM dropped that test's first line, and the closing `Selected tests` line only when its counts follow. All else is text of the test that died.
+  A test whose last line was read is never opened again. Two limits: a test that prints its own last line, or XCTest's closing lines with their counts, and then exits does not read CRASH, and neither does one that
+  exits before an output of which SwiftPM kept only the closing lines. Each reads by the issues it has, FAIL(outside) with none.
+- *A dropped last line.* XCTest's closing `Selected tests` line shows that the process ended by itself, so a test whose own last line SwiftPM
+  dropped does not read CRASH, as on Linux. SwiftPM 6.4.4 drops a piece that is not valid UTF-8 on macOS too. A test that writes such bytes to stderr beside a failed
+  assertion can lose XCTest's issue line, and reads FAIL(outside), or every line after the bytes, and reads CRASH: that console is the same as one of a process that exited.
+- *Expected failures.* `Expected failure … but none recorded` reads XPASS also when the test prints after it. Any line
+  printed later used to make it ERROR.
+- *Tests.* `DarwinConsoleTests` has the shapes of real runs. `Unfinished.swift` in `Probes/XCTestConsoleProbe` is captured on both platforms, and
+  `XCTestConsoleProbeTests` checks its outcomes and locations.

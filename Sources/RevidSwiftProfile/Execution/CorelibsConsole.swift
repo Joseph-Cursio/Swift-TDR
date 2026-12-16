@@ -9,14 +9,14 @@ struct CorelibsConsole {
     /// Outputs that could not be given to a test, and outputs with lines missing.
     private(set) var warnings: [String] = []
 
-    private let paths: CorelibsIssuePath
+    private let paths: XCTestIssuePath
     /// SwiftPM's crash lines, by runner ID.
     private var crashes: [String: CorelibsConsoleLine.Crash] = [:]
 
     /// `root` is the package root as the runner spells it.
     init(_ console: [Substring], cases: [XUnitTestCase], root: String?) {
         let failures = cases.filter { !$0.failureMessages.isEmpty }
-        paths = CorelibsIssuePath(root: root, cases: cases)
+        paths = XCTestIssuePath(root: root, cases: cases)
         let taken = CorelibsCrashLines(console, failures: failures)
         let found = CorelibsAttribution(taken, failures: failures)
         for crash in taken.crashes {

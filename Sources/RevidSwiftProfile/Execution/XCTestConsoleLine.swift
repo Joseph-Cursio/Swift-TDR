@@ -17,7 +17,8 @@ enum XCTestConsoleLine: Hashable, Sendable {
     /// Any other `Test Suite '…'` line.
     case suite
 
-    /// Reads one console line, or `nil` for lines readings ignore.
+    /// Reads one console line, or `nil` for lines readings ignore. All but an issue start their line here;
+    /// ``DarwinConsole`` finds the ones after printed text (E113).
     static func parse(_ text: Substring) -> Self? {
         if text.hasPrefix("Test Case '-["), let close = text.range(of: "]' ") {
             let id = runnerID(fromMethod: text[text.index(text.startIndex, offsetBy: 13)..<close.lowerBound])
@@ -41,22 +42,50 @@ enum XCTestConsoleLine: Hashable, Sendable {
             let id = text[range.upperBound...].prefix { $0 != " " && $0 != "'" }
             return id.contains("/") ? .crash(runnerID: String(id), line: String(text)) : nil
         }
-        guard let marker = text.range(of: ": error: -[") else {
+        return issue(in: text, marker: ": error: -[")
+    }
+
+    /// The issue of the test `id` alone: what stands before it on its line may look like another's.
+    static func issue(in text: Substring, of id: String) -> Self? {
+        guard text.contains(": error: -[") else { return nil }
+        return issue(in: text, marker: ": error: -[\(id.replacingOccurrences(of: "/", with: " "))] : ")
+    }
+
+    /// `marker` starts with `: error: -[`. The path has whatever was printed before it on the line.
+    private static func issue(in text: Substring, marker: String) -> Self? {
+        guard let found = text.range(of: marker) else {
             return nil
         }
-        let location = text[..<marker.lowerBound]
-        let rest = text[marker.upperBound...]
+        let location = text[..<found.lowerBound]
+        let rest = text[found.lowerBound...].dropFirst(": error: -[".count)
         guard let colon = location.lastIndex(of: ":"),
               let line = Int(location[location.index(after: colon)...]),
-              let close = rest.range(of: "] : ") else {
-            return nil
-        }
-        guard let id = runnerID(fromMethod: rest[..<close.lowerBound]) else {
+              let close = rest.range(of: "] : "),
+              let id = runnerID(fromMethod: rest[..<close.lowerBound]) else {
             return nil
         }
         return .issue(
             runnerID: id, path: String(location[..<colon]), line: line, message: String(rest[close.upperBound...])
         )
+    }
+
+    /// The first line of a test process: every `--parallel` process runs one test.
+    static func isProcessStart(_ text: Substring) -> Bool {
+        selectedTests(text, "started")
+    }
+
+    /// The last suite line of a test process that ended by itself.
+    static func isProcessEnd(_ text: Substring) -> Bool {
+        selectedTests(text, "failed") || selectedTests(text, "passed")
+    }
+
+    /// `Test Suite 'Selected tests' <verdict> at 2026-12-15 16:31:46.516.`, after whatever stands before it.
+    private static func selectedTests(_ text: Substring, _ verdict: String) -> Bool {
+        guard text.hasSuffix("."),
+              let line = text.range(of: "Test Suite 'Selected tests' \(verdict) at ", options: .backwards) else {
+            return false
+        }
+        return text[line.upperBound...].allSatisfy { $0.isNumber || "-:. ".contains($0) }
     }
 
     /// `Module.Class method` → `Module.Class/method`.
