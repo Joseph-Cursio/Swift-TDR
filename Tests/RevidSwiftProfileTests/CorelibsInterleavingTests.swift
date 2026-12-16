@@ -135,7 +135,7 @@ struct CorelibsInterleavingTests {
     @Test("A test that prints a whole XCTest log keeps its own result, and the test it names keeps its own")
     func printedLog() throws {
         let log = Self.start + "\n" + Self.started("K.testA") + "/x/Y.swift:3: error: K.testA : printed\n"
-            + "Test Case 'K.testA' failed (0.1 seconds)\n" + Self.crashLine("T.K/testA")
+            + "Test Case 'K.testA' failed (0.1 seconds)\n" + Self.crashLine("X.K/testA")
         let console = Self.start + "\n" + Self.started("K.testP") + log + Self.issue("K.testP") + Self.ended("K.testP")
             + Self.start + "\n" + Self.started("K.testA") + Self.issue("K.testA") + Self.ended("K.testA")
         let cells = try Self.read(console, failing: ["T.K/testP", "T.K/testA"])

@@ -24,10 +24,17 @@ enum CorelibsOwners {
 
     /// For each output the index of its failure, by bare ID; `nil` where more than one is possible.
     static func indices(of outputs: [Name], in failures: [String]) -> [Int?] {
-        let first = earliest(outputs, failures)
-        let last = earliest(outputs.reversed(), failures.reversed())
-        guard let first, let last else { return byName(outputs, failures) }
-        return zip(first, last.reversed()).map { $0 == failures.count - 1 - $1 ? $0 : nil }
+        guard let ranges = ranges(of: outputs, in: failures) else { return byName(outputs, failures) }
+        return ranges.map { $0.count == 1 ? $0.lowerBound : nil }
+    }
+
+    /// For each output the first and the last failure it can have; `nil` when the order does not hold.
+    static func ranges(of outputs: [Name], in failures: [String]) -> [ClosedRange<Int>]? {
+        guard let first = earliest(outputs, failures),
+              let last = earliest(outputs.reversed(), failures.reversed()) else {
+            return nil
+        }
+        return zip(first, last.reversed()).map { $0...(failures.count - 1 - $1) }
     }
 
     /// The first failure each output can have with the ones before it placed; `nil` when they cannot all be placed.

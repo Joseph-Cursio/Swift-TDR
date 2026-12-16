@@ -3054,18 +3054,34 @@ crash read FAIL(outside) "failure".
 - *Lines joined and out of order.* XCTest writes to stdout and the runtime to stderr, and SwiftPM reads the two separately, so
   a trap's lines can precede the first line of their process, and text without a line end can precede any of XCTest's.
   XCTest's lines are therefore found anywhere on a line. `CorelibsIssuePath` takes the path from the package root, a test module's
-  `#fileID` spelling or `<EXPR>`. `CorelibsProcessOutput` gives what follows the end of one output to the next process, and
-  `CorelibsOutputEnd` finds that end: the empty line SwiftPM writes after XCTest's closing summary or after the backtrace's own empty line, or else the
-  last empty line before the next process's trap. That last rule is a guess: a test that writes empty lines to stderr can leave the
-  rest to the next test's log, never to its outcome.
-  SwiftPM's crash lines are taken out first, since they can land inside another test's output.
+  `#fileID` spelling or `<EXPR>`. `CorelibsProcesses` gives what follows the end of one output to the next process, and
+  `CorelibsOutputEnd` finds that end.
+- *Where an output ends.* SwiftPM writes one empty line after an output. XCTest's lines end their line, so the end is looked
+  for only after XCTest's last one: an empty line the test printed before it ends nothing. The end is the empty line right after the closing
+  summary, the one after the backtrace's own empty line, or else the last empty line before the next process's report. That last
+  rule is a guess. Lines a process writes to stderr before its first stdout line, or after its summary, can read as the neighbouring test's log when
+  empty lines stand among them.
+- *How the process ended decides which report is its own.* A process SwiftPM reports no crash of left no report, so one after its summary is the next
+  process's. After a signal the report is one that signal can leave: a `SIGSEGV`'s is no trap's,
+  and a plain stack trace is a trap's or, when its second frame is the runtime's own error function (a read of a destroyed `unowned` reference), a `SIGABRT`'s. One before
+  XCTest's last line ends nothing: a test can print a backtrace. SwiftPM's crash line names the module and the
+  output does not, so where failures of one name ended differently `CorelibsAttribution` reads the outputs twice: first to find whose they are, then
+  with the owner's signal. The second reading counts only when it finds the same outputs.
+- *SwiftPM's crash lines* are taken out first (`CorelibsCrashLines`), since they can land inside another test's output. There only a line that names a
+  failing test of the run is SwiftPM's, and it counts whatever that test's own output says: a process that fails its test and dies of a signal at its exit can
+  leave no report. So a test that prints such a line for a test failing in the same run makes that one read CRASH.
+- *A dead test ends at its namesake's output.* A test still running at the next process's first line may have printed that line. It did not
+  when a `started` line of its name is missing and another test's only one comes before its own last line (`CorelibsMarkOrder`): that last line is a namesake's, whose
+  `started` line SwiftPM dropped.
   Where the text stands still varies from run to run, so a failure's detail lines may too when a test writes to stderr.
-- *A child process's crash is not the test's.* A child leaves the same `Fatal error:` line and backtrace. `CorelibsRuntimeReport` takes
-  a backtrace for the test process's own only when its main thread, or a frame of the plain stack trace, names a runner SwiftPM
-  reported a crash of (Linux keeps 15 bytes of a thread's name).
+- *A child process's crash is not the test's.* A child leaves the same `Fatal error:` line and backtrace. `CorelibsDumpScan` takes
+  a backtrace for the test process's own only when its images name a runner SwiftPM reported a crash of or, with no images, its main thread
+  (Linux keeps 15 bytes of a thread's name) or a frame of the plain stack trace does. It reads both headings, `*** Program crashed: … ***` and
+  `*** Swift runtime failure: … ***` (a trap the compiler inlined, such as an overflow, which prints no `Fatal error:` line), backtraces
+  SwiftPM dropped the end of, and stack traces another line interrupts, whose frames it joins by their numbers.
 - *Lines SwiftPM drops.* Up to 6.4.4 SwiftPM decodes each piece of at most 4,096 bytes by itself and drops one that is not valid UTF-8, or that splits a
   character (swift-package-manager issue 10636; fixed on `main` and `release/6.5.x`, not in 6.4). XCTest's lines in that piece go too. A
-  process that printed XCTest's closing summary ended by itself, so it does not read CRASH whatever line is missing: it reads
+  process that printed XCTest's closing summary does not read CRASH unless SwiftPM reports a signal, whatever line is missing: it reads
   ERROR when every failure that summary counts is unexpected (a thrown error), else FAIL(outside). When the summary counts more failures than
   the console shows, a warning says so. So a failing test that prints non-ASCII text can read FAIL@A in one run and FAIL(outside) in the
   next, and one whose summary is dropped as well still reads CRASH. On macOS the printed text is lost and XCTest's lines stayed in every run seen.
@@ -3078,9 +3094,11 @@ crash read FAIL(outside) "failure".
 - *Crash logs (E11).* Linux prints a symbolicated backtrace by default: the crashed thread, then every other thread, the
   registers and the images, 8 KB or more after the `Fatal error:` line, so the 4 KiB tail held neither. `SwiftBacktraceTrimmer` keeps
   the crashed thread's frames up to 2 KiB, says what it left out, and blanks the addresses and thread numbers, which differ from
-  run to run (a near-null fault address stays). It applies to both frameworks' logs on every platform, and only to a whole
-  dump, from `*** Program crashed: … ***` through a crashed thread to `Backtrace took`: lines a test printed that look
-  like part of one stay. Without a dump only the addresses right after `Current stack trace:` are blanked, which Linux prints with the backtracer off.
+  run to run (a near-null fault address stays). It applies to both frameworks' logs on every platform, and cuts only a whole
+  dump, from its heading through a crashed thread to `Backtrace took`: lines a test printed that look
+  like part of one stay. `CorelibsCrashLog` first mends a dump SwiftPM dropped lines of. The addresses of the runtime's signal line, its headings and its messages about a
+  failed cast, a destroyed `unowned` reference and an exclusivity violation are blanked with or without a dump, and those of the numbered frames when a `Current stack trace:` line is there, which Linux prints
+  with the backtracer off.
   On Linux `CorelibsCrashLog` puts the test process's own report after everything the test printed, since the two streams' order varies (NFR-1) and 4 KiB
   of printed text after the `Fatal error:` line would push it out. A trap in `class func setUp` or `tearDown` keeps its report too.
 - *A cut-off xUnit file.* Linux's `XMLParser` accepts a file that ends inside an element, so its missing tests would have
@@ -3097,6 +3115,6 @@ crash read FAIL(outside) "failure".
 - *Tests.* `Probes/XCTestConsoleProbe` has 38 tests in two targets with a class of the same name, captured on macOS and Linux with 6.4.4;
   `XCTestConsoleProbeTests` checks every outcome on both, and on Linux the evidence of the namesakes, the thrown
   errors, the printed lookalikes and the crash logs. `LinuxStreamProbeTests` reads StreamProbe's Linux captures to macOS's
-  outcomes. `CorelibsConsoleTests`, `CorelibsOwnersTests`, `CorelibsOutputEndTests`, `CorelibsInterleavingTests` and
-  `SwiftBacktraceTrimmerTests` cover the lines, the order, the missing output, and the joined and out-of-order lines of real runs;
+  outcomes. `CorelibsConsoleTests`, `CorelibsOwnersTests`, `CorelibsOutputEndTests`, `CorelibsInterleavingTests`,
+  `CorelibsEvidenceTests` and `CorelibsMisleadingLinesTests` (the reviews' findings) and `SwiftBacktraceTrimmerTests` cover the lines, the order, the missing output, and the joined and out-of-order lines of real runs;
   `StoppedXCTestRunTests` and `WatchdogActivityEndToEndTests` (REVID_E2E=1) cover the reruns.

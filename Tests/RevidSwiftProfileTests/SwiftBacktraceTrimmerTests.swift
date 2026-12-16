@@ -71,6 +71,14 @@ struct SwiftBacktraceTrimmerTests {
         #expect(SwiftBacktraceTrimmer.trim(plain) == plain)
     }
 
+    @Test("A register that points at the runtime's message is no message")
+    func messageInRegister() throws {
+        var lines = Self.trace(frames: [])
+        let registers = try #require(lines.firstIndex(of: "Registers:"))
+        lines.insert("x22 0x0000aaab0fa122e0  46 61 74 61 6c 20 65 72  Fatal error: Att", at: registers + 1)
+        #expect(!SwiftBacktraceTrimmer.trim(lines).contains { $0.contains("Fatal error: ") })
+    }
+
     @Test("Two backtraces in one log each keep their first frames")
     func twoBacktraces() {
         let traces = ["child", "parent"].flatMap { name in
@@ -122,5 +130,51 @@ struct SwiftBacktraceTrimmerTests {
             "0    libswiftCore.so                    0x… <unavailable>", "printed 0xaaab00073090",
         ]))
         #expect(kept.contains("*** Program crashed: Bad pointer dereference at 0x0000000000000008 ***"))
+    }
+
+    @Test("Without a dump only the runtime's own lines lose their addresses", arguments: [
+        ("Could not cast value of type 'Swift.String' (0xffffa6ccf240) to 'Swift.Int' (0xffffa6cd1750).",
+         "Could not cast value of type 'Swift.String' (0x…) to 'Swift.Int' (0x…)."),
+        ("p*** Signal 5: Backtracing from 0xffff9c3ad824...", "p*** Signal 5: Backtracing from 0x…..."),
+        (" Signal 5: Backtracing from 0xffff9c3ad824... done ***", " Signal 5: Backtracing from 0x…... done ***"),
+        ("*** Program crashed: System trap at 0x0000ffff9c3ad824 ***", "*** Program crashed: System trap at 0x… ***"),
+        ("0    T.so      0x0000ffff9c91c870 f() + 1", "0    T.so      0x0000ffff9c91c870 f() + 1"),
+        ("pointer 0xffff9c3ad824", "pointer 0xffff9c3ad824"),
+        ("Fatal error: Attempted to read an unowned reference but object 0xaaab0fa122e0 was already destroyed",
+         "Fatal error: Attempted to read an unowned reference but object 0x… was already destroyed"),
+    ])
+    func blankingWithoutDump(line: String, kept: String) {
+        #expect(SwiftBacktraceTrimmer.trim(line) == kept)
+        #expect(SwiftBacktraceTrimmer.trim("a\n\(line)\nb") == "a\n\(kept)\nb")
+    }
+
+    @Test("An exclusivity violation's report loses its addresses without a dump")
+    func exclusivity() {
+        let report = """
+            Simultaneous accesses to 0xaaaab2e662f0, but modification requires exclusive access.
+            Previous access (a modification) started at T.so`H.go() + 68 (0xffff979bc3e0).
+            Current access (a modification) started at:
+            0    libswiftCore.so                    0x0000ffff973ec870 <unavailable> + 1427568
+            printed 0xffff979bc3e0
+            T.so`H.go() + 68 (0xffff979bc3e0).
+            """
+        #expect(SwiftBacktraceTrimmer.trim(report) == """
+            Simultaneous accesses to 0x…, but modification requires exclusive access.
+            Previous access (a modification) started at T.so`H.go() + 68 (0x…).
+            Current access (a modification) started at:
+            0    libswiftCore.so                    0x… <unavailable> + 1427568
+            printed 0xffff979bc3e0
+            T.so`H.go() + 68 (0x…).
+            """)
+        let printed = "Current stack trace:\nPrevious access (by admin) (0xffff979bc3e0).\n (0xffff979bc3e0)."
+        #expect(SwiftBacktraceTrimmer.trim(printed) == printed)
+    }
+
+    @Test("Once there is a plain stack trace every frame loses its address, after printed text too")
+    func stackFrames() {
+        let frame = "T.so      0x0000ffff9c91c870 f() + 1"
+        let kept = "T.so      0x… f() + 1"
+        #expect(SwiftBacktraceTrimmer.trim("1    \(frame)\nFatal.Current stack trace:\n0    \(frame)\nx2    \(frame)")
+            == "1    \(kept)\nFatal.Current stack trace:\n0    \(kept)\nx2    \(kept)")
     }
 }

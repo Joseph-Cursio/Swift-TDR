@@ -35,9 +35,17 @@ enum CorelibsConsoleText {
         "*** Signal \(number): Backtracing from 0xffff9320d824... done ***\n\n"
     }
 
-    static func dump(_ frame: String, thread: String = "T-test-runner") -> String {
-        """
-        *** Program crashed: System trap at 0x0000ffff9320d824 ***
+    /// `program` is its first image's; `heading` the one of a trap that was not inlined.
+    static func dump(
+        _ frame: String,
+        thread: String = "T-test-runner",
+        program: String = "",
+        heading: String = "Program crashed: System trap at 0x0000ffff9320d824"
+    ) -> String {
+        let image = program.isEmpty ? ""
+            : "0x0000aaaaba1f0000–0x0000aaaaba1fb1a8 7461f9d6f56f3f2a183101f0136c9a4b \(program)  /b/\(program)\n"
+        return """
+        *** \(heading) ***
 
         Thread 0 "\(thread)" crashed:
 
@@ -45,6 +53,7 @@ enum CorelibsConsoleText {
 
         Images (20 omitted):
 
+        \(image)
         Backtrace took 0.07s
 
 
@@ -61,8 +70,8 @@ enum CorelibsConsoleText {
         """
     }
 
-    static func crashLine(_ id: String, signal: Int = 5) -> String {
-        "error: Process '/b/T-test-runner \(id)' exited with unexpected signal code \(signal)\n"
+    static func crashLine(_ id: String, signal: Int = 5, runner: String = "T-test-runner") -> String {
+        "error: Process '/b/\(runner) \(id)' exited with unexpected signal code \(signal)\n"
     }
 
     static func read(_ console: String, failing: [String]) throws -> RunReading {

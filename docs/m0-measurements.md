@@ -1632,6 +1632,17 @@ Linux with 6.4.4. With E112's reader:
   `connecting... ` on stderr, it read 12 of 120 failures right, 30 as CRASH. The same 40 consoles now give all 320 traps their own log and
   all 120 failures their message and location (one backtrace was cut short by the runtime itself). These packages are not committed;
   `CorelibsInterleavingTests` has their shapes.
+- **Reviews with known answers found more.** Generated packages whose tests say in their output which test printed it, run with and without
+  load, worker limits and the backtracer, gave 1,063 Linux runs. The reader as committed first (3af06c3) read a failed test as CRASH when it had
+  printed an empty line and then wrote text without a line end after XCTest's summary: 545 failures in those runs. It read 35 crashes as
+  FAIL(outside), where SwiftPM's crash line stood inside another output, and in 2 of 40 runs of one package 29 failures lost their
+  evidence after a dead test took the outputs up to its namesake's. All of these now read as they ended. `CorelibsEvidenceTests` and
+  `CorelibsMisleadingLinesTests` have the shapes.
+- **What is left is evidence in the wrong log, or lost text.** Lines a process writes to stderr before its first stdout line, or late, can land in a neighbour's
+  log (113 of the logs in those runs, 454 with the first version). A failing test that prints Japanese text read FAIL@A in some runs and FAIL(outside) or CRASH in
+  others, since SwiftPM 6.4.4 drops the pieces that split a character (swift-package-manager issue 10636). In the 236 runs read with the failure-site
+  locator (about 36,600 test results), one other outcome was wrong: SwiftPM's warning about `--build-system native`, which revid does not use, had cut a
+  process's first line in two, and its thrown error read FAIL(outside) with a warning.
 - **revid builds and runs there.** One constant glibc's header hides had stopped the build. In the same image `revid pr` at Tier 2 ran on
   a small package whose two XCTest targets share a class and its method names (10 tests, 8 of them new): an assertion failure, an error thrown
   in an assertion, a thrown error and an out-of-bounds trap on the old code read FAIL@A, FAIL@A, ERROR and CRASH in each target, with
@@ -1672,6 +1683,7 @@ have no capture here; the class-level `setUp` is in `Probes/XCTestConsoleProbe`.
 | On Linux XCTest prints `Class.method`, not `-[Module.Class method]`, and SwiftPM's crash line has no `-XCTest`, so `XCTestConsoleLine` matches neither: assertion failures, thrown errors and crashes all read FAIL(outside) "failure", with no warning | SW-3, SW-26, E9 (found by the Linux stream probe) | Fixed (E112) |
 | XCTest's own lines on Linux do not name the module, so when two test targets have a class and test of the same name, a thrown error (`<EXPR>:0`) or an `exit` cannot be attributed from its lines alone. An assertion failure and a trap's backtrace have a file path, and SwiftPM's crash line names the module. The failing tests' outputs come in the order of xUnit's failures: SwiftPM prints them and writes the file from one array (its source at 6.4.4, and 10 of 10 runs) | SW-3, SW-26 (found by the Linux stream probe) | Fixed (E112: attributed in that order) |
 | A Linux crash log's kept tail (4,096 bytes) holds other threads, registers and images, not the `Fatal error:` line or the crashed thread's frames. At 6.4.4 on macOS that line is within the last 400 bytes | NO-2, WL-1, E11, `CellResult.boundedLog` (found by the Linux stream probe) | Fixed (E112: the backtrace is cut to the crashed thread) |
+| SwiftPM up to 6.4.4 drops each piece of a test process's output that is not valid UTF-8 or splits a character, XCTest's own lines in it included, so a failing Linux test that prints non-ASCII text can read FAIL(outside) or CRASH from one run to the next (swift-package-manager issue 10636, fixed on `main` and `release/6.5.x`). Rerunning such a test alone through the built runner would recover it | SW-3, SW-26, E112 (found by E112's reviews) | Open (disclosed by a warning when the summary counts more failures than the console shows) |
 | On macOS a failed `wait(for:timeout:)` (`Asynchronous wait failed: …`) beside a thrown error reads ERROR, not FAIL@A: E9 takes any issue that is not an assertion's for an exception when XCTest counts an unexpected failure | E9, E3, `XCTestResultReader` (found by the Linux XCTest reader) | Open |
 | On macOS text a test writes to stderr without ending its line joins XCTest's next line: before an issue line the path is wrong (FAIL(outside), not FAIL@A), before the test's last line the failed assertion reads CRASH. The Linux reader handles both (E112) | E9, SW-3, `XCTestConsoleLine` (found by E112's review) | Open |
 | §12.1 says versions 6.3 and 6.4 add `iteration` **[V]**. 6.3 never had it, and 6.4.4 dropped it from 6.4 | §12.1's channel row (found by the Linux stream probe) | PRD question |

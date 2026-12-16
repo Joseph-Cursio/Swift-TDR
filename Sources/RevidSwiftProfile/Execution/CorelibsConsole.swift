@@ -17,60 +17,21 @@ struct CorelibsConsole {
     init(_ console: [Substring], cases: [XUnitTestCase], root: String?) {
         let failures = cases.filter { !$0.failureMessages.isEmpty }
         paths = CorelibsIssuePath(root: root, cases: cases)
-        let rest = takeCrashLines(from: console, failures: failures)
-        var found = CorelibsProcessOutput.Crashes(programs: Set(crashes.values.map(\.program)))
-        for failure in failures {
-            guard let crash = crashes[failure.runnerID] else { continue }
-            found.signals[failure.bareID] = crash.signal
-            found.suiteSignals[failure.bareID.prefix { $0 != "/" }] = crash.signal
+        let taken = CorelibsCrashLines(console, failures: failures)
+        let found = CorelibsAttribution(taken, failures: failures)
+        for crash in taken.crashes {
+            lines.append((Substring(crash.text), .crash(runnerID: crash.id, line: crash.text)))
+            crashes[crash.id] = crash
         }
-        let processes = CorelibsProcessOutput.processes(in: rest, crashes: found)
-        let failing = Set(failures.map(\.bareID))
-        let outputs = processes.filter { $0.test.map(failing.contains) ?? true }
         let listed = Set(cases.map(\.bareID))
-        for id in Set(processes.compactMap(\.test)).subtracting(listed) {
+        for id in found.tests.subtracting(listed) {
             warnings.append("console reports \(id), which the xUnit file does not list")
         }
-        let owners = CorelibsOwners.indices(of: outputs.map(\.name), in: failures.map(\.bareID))
-        warnUnattributed(outputs, owners: owners, failures: failures)
-        for (output, owner) in zip(outputs, owners) {
+        warnUnattributed(found.outputs, owners: found.owners, failures: failures)
+        for (output, owner) in zip(found.outputs, found.owners) {
             if let owner { add(output, owner: failures[owner]) }
         }
         warnings.sort()
-    }
-
-    /// SwiftPM writes a crash line when the process ends, which can be in the middle of another test's
-    /// output. There, only a line naming a failing test whose own last line does not say it failed is
-    /// SwiftPM's (one that says it passed ended before its process did, in `class func tearDown`); any
-    /// other is one the test printed.
-    private mutating func takeCrashLines(from console: [Substring], failures: [XUnitTestCase]) -> [Substring] {
-        guard console.contains(where: { $0.contains("error: Process '") }) else { return console }
-        var unfinished = Dictionary(grouping: failures, by: \.bareID).mapValues(\.count)
-        for text in console where text.contains("Test Case '") {
-            if let mark = CorelibsConsoleLine.mark(in: text), mark.kind == .finished, !mark.passed {
-                unfinished[mark.id, default: 0] -= 1
-            }
-        }
-        let names = Dictionary(failures.map { ($0.runnerID, $0.bareID) }) { first, _ in first }
-        var rest: [Substring] = []
-        // The text crash lines interrupted, which goes on after them.
-        var cut: [Substring] = []
-        var isInOutput = false
-        for text in console {
-            if text.contains("error: Process '"), let crash = CorelibsConsoleLine.crash(in: text),
-               !isInOutput || names[crash.id].map({ unfinished[$0, default: 0] > 0 }) ?? false {
-                lines.append((Substring(crash.text), .crash(runnerID: crash.id, line: crash.text)))
-                crashes[crash.id] = crash
-                cut += [text[..<crash.range.lowerBound], text[crash.range.upperBound...]].filter { !$0.isEmpty }
-                continue
-            }
-            let line = cut.isEmpty ? text : Substring(cut.joined() + text)
-            cut = []
-            isInOutput = isInOutput || CorelibsConsoleLine.processStart(in: line) != nil
-            rest.append(line)
-        }
-        if !cut.isEmpty { rest.append(Substring(cut.joined())) }
-        return rest
     }
 
     /// The failures no output could be given to. A crash line says what became of a test without one.

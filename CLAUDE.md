@@ -116,8 +116,9 @@ Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/Rev
 follow `docs/execution-decisions.md` (E1–E12): `SwiftTestingStreamReader` reads the event stream at
 the pinned versions 6.3 / 6.4 only (SW-2; no underscored field is decoded), one segment per test
 process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3),
-in the platform's `XCTestConsoleDialect` (E112: Linux's lines name no module, so `CorelibsOwners` matches outputs to xUnit's failures in
-order and `CorelibsProcessOutput` / `CorelibsOutputEnd` tell one process's text from the next; `SwiftBacktraceTrimmer` cuts a crash log's backtrace to the crashed thread). Failure
+in the platform's `XCTestConsoleDialect` (E112: Linux's lines name no module, so `CorelibsAttribution` / `CorelibsOwners` match outputs to xUnit's failures in
+order, reading them twice where namesakes ended differently; `CorelibsCrashLines` takes SwiftPM's crash lines out, `CorelibsProcesses` / `CorelibsOutputEnd` tell one
+process's text from the next, `CorelibsDumpScan` whose backtrace it is; `SwiftBacktraceTrimmer` cuts a crash log's backtrace to the crashed thread). Failure
 sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`; a
 `#fileID`-spelled path names its test file through `FileIDIndex` (E90).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing

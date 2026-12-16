@@ -67,13 +67,28 @@ enum CorelibsConsoleLine {
         return start.lowerBound
     }
 
-    /// `Test Suite 'Class' started at <date>`, the line after a process's first one.
-    static func suiteStart(_ text: Substring) -> Substring? {
-        guard text.hasPrefix("Test Suite '"), let end = text.range(of: "' started at "),
-              isTimestamp(text[end.upperBound...]) else {
+    /// `Test Suite 'Class' started at <date>`, or its `passed` / `failed` line.
+    struct Suite: Hashable {
+        var name: Substring
+        var isStart: Bool
+        /// What stands before it on its line.
+        var prefix: Substring
+    }
+
+    static func suite(in text: Substring) -> Suite? {
+        guard let open = text.range(of: "Test Suite '", options: .backwards),
+              let close = text[open.upperBound...].range(of: "' ") else {
             return nil
         }
-        return text[..<end.lowerBound].dropFirst("Test Suite '".count)
+        let words = text[close.upperBound...].split(separator: " ", maxSplits: 2)
+        guard words.count == 3, ["started", "passed", "failed"].contains(words[0]), words[1] == "at",
+              isTimestamp(words[2]) else {
+            return nil
+        }
+        return Suite(
+            name: text[open.upperBound..<close.lowerBound], isStart: words[0] == "started",
+            prefix: text[..<open.lowerBound]
+        )
     }
 
     /// `<path>:<line>: error: Class.method : <message>`, for the test `id` only.
@@ -114,11 +129,8 @@ enum CorelibsConsoleLine {
     /// The last line of a test process that ended by itself: XCTest's `Executed` line for the whole process
     /// follows it.
     static func isProcessEnd(_ text: Substring) -> Bool {
-        guard text.contains("Test Suite 'Selected tests' ") else { return false }
-        return ["failed", "passed"].contains { verdict in
-            text.range(of: "Test Suite 'Selected tests' \(verdict) at ", options: .backwards)
-                .map { isTimestamp(text[$0.upperBound...]) } ?? false
-        }
+        guard text.contains("Test Suite 'Selected tests' "), let suite = suite(in: text) else { return false }
+        return suite.name == "Selected tests" && !suite.isStart
     }
 
     /// `\t Executed 1 test, with 2 failures (1 unexpected) in …`
