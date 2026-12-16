@@ -8,6 +8,9 @@ struct RepositoryLayoutTests {
         ("docs/conformance/inventory-fixture/Package.swift", "docs", .swiftSource),
         ("Probes/HybridProbe/README.md", "Probes", .projectGuide),
         ("Probes/StreamProbe/run.sh", "Probes", .shellScript),
+        ("Specs/RevidSpecs/RowSteps.swift", "Specs", .swiftSource),
+        ("Specs/STEPS.md", "Specs", .projectGuide),
+        ("Specs/Features/rules/unchanged.feature", "Specs", .feature),
         ("docs/conformance/ledger-pr42-m1.md", "docs", nil),
         ("Probes/StreamProbe/Captures/swift-6.4/stream.jsonl", "Probes", nil),
     ])
@@ -23,6 +26,16 @@ struct RepositoryLayoutTests {
         ])
         #expect(SyntheticSpec.violations(in: "# E62 (EX-8)", role: .shellScript, path: "Probes/X/run.sh") == [
             "Probes/X/run.sh:1: unknown requirement EX-8",
+        ])
+    }
+
+    @Test("A feature file's requirements, decisions and sections are checked")
+    func featureFiles() {
+        let feature = "Feature: F (EX-8)\n\n  # What E62 says (§17).\n  Scenario: S\n"
+        #expect(SyntheticSpec.violations(in: feature, role: .feature, path: "Specs/Features/f.feature") == [
+            "Specs/Features/f.feature:1: unknown requirement EX-8",
+            "Specs/Features/f.feature:3: unknown decision E62",
+            "Specs/Features/f.feature:3: unknown section §17",
         ])
     }
 }

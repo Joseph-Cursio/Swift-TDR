@@ -17,6 +17,10 @@ Section map: §6 concepts, §7 behavior-matrix requirements and rule table (§7.
 - No bill-of-health wording in any output string (FI-9). `DenyList` enforces it; run new
   templates through it in tests.
 - Swift 6 language mode, nonisolated by default. Tests use Swift Testing, not XCTest.
+- `Specs/` is living documentation (#27): `Specs/Features/**/*.feature` run as Swift Testing cases through
+  SwiftGherkin. Behaviour a feature states changes in the feature too; a new rule needs a scenario or an entry in
+  `RuleCoverageTests`; a new phrase goes in `Specs/STEPS.md` and has a wrong result its Then fails on
+  (`VocabularyTests`). `@undecided` states today's behaviour, `@wip` is not expected to pass.
 - SwiftLint uses the shared config at `../SwiftLintConfig/.swiftlint.yml`; keep `swiftlint lint`
   at zero warnings. `file_types_order` wants supporting types before the main type, so one
   type per file is simplest.
@@ -39,6 +43,7 @@ swift run revid config --explain                            # resolved .revid.ym
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
 swift run revid clean                                       # removes leftover arm workspaces
+swift test --filter '^RevidSpecs\.'                          # the feature files in Specs/Features and the tests of their steps
 swift run doc-lint                                          # every requirement, decision and § reference resolves (E82)
 REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
 REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens

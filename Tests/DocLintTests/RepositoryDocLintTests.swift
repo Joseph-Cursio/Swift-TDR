@@ -50,6 +50,8 @@ struct RepositoryDocLintTests {
         #expect(paths.contains("Package.swift"))
         #expect(paths.contains("Probes/StreamProbe/README.md"))
         #expect(paths.contains("Probes/StreamProbe/run.sh"))
+        #expect(paths.contains("Specs/README.md"))
+        #expect(paths.contains("Specs/Features/rules/unchanged.feature"))
         #expect(paths.contains("docs/conformance/inventory-fixture/Package.swift"))
         #expect(!paths.contains { $0.hasPrefix("docs/conformance/") && !$0.hasSuffix(".swift") })
         #expect(!paths.contains { $0.contains("/.build/") })

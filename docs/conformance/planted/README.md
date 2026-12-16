@@ -27,8 +27,8 @@ named `planted`, `control`, or something descriptive such as `bare-try`. A varia
 plus `<variant>/head/`, minus `delete_at_head`. Both commits are made with a fixed author, committer
 and date (`2025-01-01T12:00:00Z`), so a fixture's SHAs are the same on every run.
 
-Nothing here is built or linted as part of the root package: SwiftPM reads only `Sources/` and
-`Tests/`, and SwiftLint is limited to those two directories. doc-lint does read the `.swift` files
+Nothing here is built or linted as part of the root package: SwiftPM reads only `Sources/`,
+`Specs/` and `Tests/`, and SwiftLint is limited to those three directories. doc-lint does read the `.swift` files
 under `docs/` (E82), so any requirement a fixture source names must exist. Keep requirement IDs in
 `expect.json`, not in fixture sources, because the tool reads those sources.
 

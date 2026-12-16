@@ -4,8 +4,9 @@ import Foundation
 ///
 /// Linted: the PRD and every other top-level `docs/*.md` (including the generated
 /// `docs/rules.md`, which must resolve like any other page), `CLAUDE.md`, `README.md`, the root
-/// `Package.swift`, every `.swift` file under `Sources`, `Tests`, `Probes` and `docs` (the
-/// conformance fixture's sources), and every `.md` and `.sh` file under `Probes`. Committed
+/// `Package.swift`, every `.swift` file under `Sources`, `Specs`, `Tests`, `Probes` and `docs` (the
+/// conformance fixture's sources), every `.md` and `.sh` file under `Probes`, and every `.md` and
+/// `.feature` file under `Specs`. Committed
 /// captures, goldens (`docs/conformance/*.md` / `.txt`) and JSON are generated output and are never
 /// read. Hidden directories and `.build` are skipped.
 public enum RepositoryLayout {
@@ -31,7 +32,7 @@ public enum RepositoryLayout {
         if manager.fileExists(atPath: root.appendingPathComponent("Package.swift").path) {
             files.append(LintedFile(path: "Package.swift", role: .swiftSource))
         }
-        for directory in ["Sources", "Tests", "Probes", "docs"] {
+        for directory in ["Sources", "Specs", "Tests", "Probes", "docs"] {
             for path in walk(root, directory) {
                 if let role = role(ofWalked: path, under: directory) {
                     files.append(LintedFile(path: path, role: role))
@@ -44,10 +45,12 @@ public enum RepositoryLayout {
     /// The role of a file found by the walk, or nil when it is not linted.
     static func role(ofWalked path: String, under directory: String) -> FileRole? {
         if path.hasSuffix(".swift") { return .swiftSource }
-        guard directory == "Probes" else { return nil }
-        if path.hasSuffix(".md") { return .projectGuide }
-        if path.hasSuffix(".sh") { return .shellScript }
-        return nil
+        switch directory {
+        case "Probes" where path.hasSuffix(".md"), "Specs" where path.hasSuffix(".md"): return .projectGuide
+        case "Probes" where path.hasSuffix(".sh"): return .shellScript
+        case "Specs" where path.hasSuffix(".feature"): return .feature
+        default: return nil
+        }
     }
 
     private static func role(ofDocument path: String) -> FileRole {

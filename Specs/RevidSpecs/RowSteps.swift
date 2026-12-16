@@ -1,0 +1,123 @@
+import Gherkin
+import RevidCore
+
+/// The steps of Features/rules: one test's row of cells, judged by the rule table (§7.7).
+enum RowSteps {
+    /// The columns `Then the recorded findings are:` can have.
+    enum FindingColumn: String, CaseIterable {
+        case rule, level, note
+
+        func value(in finding: Finding) -> String {
+            switch self {
+            case .rule: finding.rule.rawValue
+            case .level: finding.level.rawValue
+            case .note: finding.annotations.joined(separator: "; ")
+            }
+        }
+    }
+
+    static func define(in registry: inout StepRegistry<SpecWorld>) throws {
+        try defineTest(in: &registry)
+        try defineCells(in: &registry)
+        try defineRun(in: &registry)
+        try defineWhen(in: &registry)
+        try defineThen(in: &registry)
+    }
+
+    private static func defineTest(in registry: inout StepRegistry<SpecWorld>) throws {
+        for article in ["a", "an"] {
+            try registry.define("\(article) {word} test") { world, context in
+                try setClass(context.arguments[0].text, in: world)
+            }
+        }
+        try registry.define("the edit to its assertions is {word}") { world, context in
+            let text = context.arguments[0].text
+            guard let direction = AssertionDirection(rawValue: text), direction != .equivalent else {
+                throw StepFailure("\"\(text)\" is no direction: stricter, looser, changed or unknown.")
+            }
+            world.row.direction = direction
+        }
+        try registry.define("it is an XCTest test") { world, _ in
+            world.row.framework = "xctest"
+        }
+        try registry.define("its inputs are random") { world, _ in
+            world.row.hasRandomInputs = true
+        }
+        try registry.define("it is the only test that names the changed code") { world, _ in
+            world.row.link = .onlyThisTest
+        }
+        try registry.define("another new test that names the same changed code fails without the change") { world, _ in
+            world.row.link = .anotherDemonstrates
+        }
+    }
+
+    private static func setClass(_ text: String, in world: SpecWorld) throws {
+        guard let changeClass = ChangeClass(rawValue: text) else {
+            let known = ChangeClass.allCases.map(\.rawValue).joined(separator: ", ")
+            throw StepFailure("\"\(text)\" is no change class. The classes are \(known).")
+        }
+        world.row.changeClass = changeClass
+    }
+
+    /// One to four cells, each an arm and its outcome: `its cells are R00 PASS and R11 FAIL@A`.
+    private static func defineCells(in registry: inout StepRegistry<SpecWorld>) throws {
+        let phrases = [
+            "its only cell is {word} {word}",
+            "its cells are {word} {word} and {word} {word}",
+            "its cells are {word} {word}, {word} {word} and {word} {word}",
+            "its cells are {word} {word}, {word} {word}, {word} {word} and {word} {word}",
+        ]
+        for phrase in phrases {
+            try registry.define(phrase) { world, context in
+                let words = context.arguments.map(\.text)
+                for index in stride(from: 0, to: words.count, by: 2) {
+                    try world.row.setCell(words[index], words[index + 1])
+                }
+            }
+        }
+    }
+
+    private static func defineRun(in registry: inout StepRegistry<SpecWorld>) throws {
+        try registry.define("the run is at tier {int}") { world, context in
+            guard case let .int(number) = context.arguments[0], let tier = Tier(rawValue: number) else {
+                throw StepFailure("The tiers are 0, 1 and 2.")
+            }
+            world.row.tier = tier
+        }
+        try registry.define("the base revision does not build") { world, _ in
+            world.row.buildFailed.insert(.base)
+        }
+        try registry.define("the head revision does not build") { world, _ in
+            world.row.buildFailed.insert(.head)
+        }
+    }
+
+    private static func defineWhen(in registry: inout StepRegistry<SpecWorld>) throws {
+        try registry.define("the row is judged") { world, _ in
+            try world.row.judge()
+        }
+        try registry.define("a row matches both {word} and {word}") { world, context in
+            try world.row.pickPrimary(among: context.arguments.map(\.text))
+        }
+    }
+
+    private static func defineThen(in registry: inout StepRegistry<SpecWorld>) throws {
+        try registry.define("the primary finding is {word} at level {word}") { world, context in
+            let primary = try world.row.requireVerdict().primaryFinding
+            try expectEqual(
+                rows: [[primary.rule.rawValue, primary.level.rawValue]], [context.arguments.map(\.text)],
+                what: "The primary finding", header: ["rule", "level"]
+            )
+        }
+        try registry.define("it reads {string}") { world, context in
+            let primary = try world.row.requireVerdict().primaryFinding
+            try expectEqual(primary.longLabel, context.arguments[0].text, what: "The primary finding's text")
+        }
+        try registry.define("the recorded findings are:") { world, context in
+            let table = try StepTable<FindingColumn>(context.dataTable(), first: .rule)
+            try table.check(try world.row.requireVerdict().findings, what: "The recorded findings") { column, finding in
+                column.value(in: finding)
+            }
+        }
+    }
+}
