@@ -37,13 +37,14 @@ Specs/
 |---|---|
 | [rules/unchanged](Features/rules/unchanged.feature) | What becomes of a test the pull request did not edit: the U and S rules |
 | [rules/new_and_modified](Features/rules/new_and_modified.feature) | What becomes of one it added or edited: the N and M rules |
+| [rules/dropped_and_silenced](Features/rules/dropped_and_silenced.feature) | What becomes of one it removed or silenced: the X rules |
 | [rules/primary_finding](Features/rules/primary_finding.feature) | Which finding a row is listed under when several rules match, or one can't be decided (FI-1) |
 | [config/revid_yml](Features/config/revid_yml.feature) | The keys of `.revid.yml`, what wins over what, and what revid refuses |
 | [classification/change_classes](Features/classification/change_classes.feature) | What makes a test unchanged, modified, new, dropped, silenced or support-affected |
 
-Not written yet: dropped and silenced tests (the X rules), a structural edit whose two versions disagree on the
-same code (CL-8), the rules about a whole run (C2 to C4, CR1), the
-known-flaky list (CF-2), assertion helpers folded into their tests (E106), and which commit's `.revid.yml` is read.
+Not written yet ([#32](https://github.com/Joseph-Cursio/Swift-TDR/issues/32)): a structural edit whose two versions
+disagree on the same code (CL-8), the rules about a whole run (C2 to C4, CR1), the known-flaky list (CF-2), assertion
+helpers folded into their tests (E106), and which commit's `.revid.yml` is read.
 `RuleCoverageTests` keeps the list of rules with no scenario: it fails when a rule is on neither side, or on both.
 
 The parser and runner are [SwiftGherkin](https://github.com/Joseph-Cursio/SwiftGherkin)'s, not Cucumber's: a package

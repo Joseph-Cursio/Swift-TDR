@@ -49,6 +49,15 @@ enum RowSteps {
         try registry.define("another new test that names the same changed code fails without the change") { world, _ in
             world.row.link = .anotherDemonstrates
         }
+        try registry.define("another new test that names the same changed code passes without the change") { world, _ in
+            world.row.link = .anotherPassesAnyway
+        }
+        try registry.define("two new tests with the same body name the same changed code") { world, _ in
+            world.row.link = .twoCopies
+        }
+        try registry.define("its compile errors name that code") { world, _ in
+            world.row.hasErrorsNamingHunk = true
+        }
     }
 
     private static func setClass(_ text: String, in world: SpecWorld) throws {
@@ -83,6 +92,9 @@ enum RowSteps {
                 throw StepFailure("The tiers are 0, 1 and 2.")
             }
             world.row.tier = tier
+        }
+        try registry.define("the pull request changes only tests") { world, _ in
+            world.row.isTestOnly = true
         }
         try registry.define("the base revision does not build") { world, _ in
             world.row.buildFailed.insert(.base)

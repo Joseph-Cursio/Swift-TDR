@@ -11,8 +11,13 @@ struct RowWorld {
         case onlyThisTest
         /// It names a changed hunk that another new test names too, and that one fails without the change.
         case anotherDemonstrates
+        /// It names a changed hunk that another new test names too, and that one passes without the change.
+        case anotherPassesAnyway
+        /// It names a changed hunk that two new tests with its body name too, so it is matched with neither (D2).
+        case twoCopies
     }
 
+    private static let file = "Tests/LedgerTests/LedgerTests.swift"
     private static let hunk = HunkID(path: "Sources/Ledger/Ledger.swift", start: 1, end: 5)
 
     var changeClass: ChangeClass?
@@ -21,6 +26,10 @@ struct RowWorld {
     var hasRandomInputs = false
     var tier = Tier.two
     var link: Link?
+    /// The R10 compile errors name the changed hunk (X3, E46).
+    var hasErrorsNamingHunk = false
+    /// No changed path is production code (E47).
+    var isTestOnly = false
     /// The revisions whose own code does not build: the base (EX-13) or the head (E100).
     var buildFailed: Set<Revision> = []
     private(set) var cells: [Arm: Outcome] = [:]
@@ -55,8 +64,7 @@ struct RowWorld {
     mutating func judge() throws {
         let row = try matrixRow()
         let engine = FindingsEngine(table: try RuleTable.standard(), context: context(for: row))
-        let others = link == .anotherDemonstrates ? [Self.demonstratingRow] : []
-        let judged = engine.evaluate([row] + others).rows
+        let judged = engine.evaluate([row] + otherRows).rows
         verdict = judged.first { $0.key == row.key }?.verdict
     }
 
@@ -104,9 +112,27 @@ struct RowWorld {
                 cells[arm] == .dncTarget, "\(arm.rawValue) needs the build that failed, so its cell is DNC(target)."
             )
         }
+        try checkLinks(changeClass)
+        let copies = link == .twoCopies ? otherRows.map { RowLink(kind: .possibleSplit, target: $0.key) } : []
         return Self.row(
             "total()", changeClass, cells, framework: framework,
-            facts: RowFacts(direction: direction, flags: hasRandomInputs ? [.randomisedInputs] : [])
+            facts: RowFacts(direction: direction, flags: hasRandomInputs ? [.randomisedInputs] : [], links: copies)
+        )
+    }
+
+    /// What the scenario says of the changed code must be able to hold together.
+    private func checkLinks(_ changeClass: ChangeClass) throws {
+        try expect(
+            !isTestOnly || link == nil, "The pull request changes only tests, so no test names changed code."
+        )
+        try expect(
+            link != .twoCopies || changeClass == .dropped, "Only a dropped test can have new tests with its body (D2)."
+        )
+        guard hasErrorsNamingHunk else { return }
+        try expect(link != nil, "\"That code\" is none: say first which tests name the changed code.")
+        try expect(
+            [.dropped, .silenced].contains(changeClass) && cells[.r10] == .dncUnit,
+            "Compile errors are read for a dropped or silenced test whose R10 is DNC(unit)."
         )
     }
 
@@ -114,9 +140,26 @@ struct RowWorld {
         arms.isEmpty ? "none" : arms.map(\.rawValue).joined(separator: ", ")
     }
 
-    /// A new test that fails at an assertion without the change and passes with it: N1.
-    private static var demonstratingRow: MatrixRow {
-        row("other()", .new, [.r01: .fail(site: .assertion), .r11: .pass], framework: "swift-testing")
+    /// The other tests that name the changed hunk: one that demonstrates the change (N1) or
+    /// passes without it (N3), or two copies of a dropped test, which say on each code what it says.
+    private var otherRows: [MatrixRow] {
+        switch link {
+        case .anotherDemonstrates:
+            [Self.row("other()", .new, [.r01: .fail(site: .assertion), .r11: .pass], framework: "swift-testing")]
+
+        case .anotherPassesAnyway:
+            [Self.row("other()", .new, [.r01: .pass, .r11: .pass], framework: "swift-testing")]
+
+        case .twoCopies:
+            ["first()", "second()"].map { name in
+                Self.row(
+                    name, .new, [.r01: cells[.r00] ?? .notRun, .r11: cells[.r10] ?? .notRun], framework: framework
+                )
+            }
+
+        case .onlyThisTest, nil:
+            []
+        }
     }
 
     private static func row(
@@ -133,7 +176,7 @@ struct RowWorld {
             headKey: [.dropped, .silenced].contains(changeClass) ? nil : key,
             changeClass: changeClass,
             framework: framework,
-            file: "Tests/LedgerTests/LedgerTests.swift",
+            file: file,
             cells: Arm.allCases.map { ArmCell(arm: $0, cell: CellResult(outcome: cells[$0] ?? .notMeaningful)) },
             facts: facts
         )
@@ -148,6 +191,11 @@ struct RowWorld {
             tier: tier, arms: arms, capabilities: SwiftChannelCapabilities.byFramework(),
             baseBroken: buildFailed.contains(.base) ? MatrixBuilder(tier: tier, arms: arms).baseBroken([row]) : nil
         )
+        if isTestOnly {
+            context.changedPaths = [
+                ChangedPath(path: Self.file, change: .modified, pathClass: .test, module: "LedgerTests"),
+            ]
+        }
         if link != nil {
             context.linkage = linkage(of: row)
         }
@@ -155,7 +203,11 @@ struct RowWorld {
     }
 
     private func linkage(of row: MatrixRow) -> LinkageReport {
-        let links = [HunkLink(hunk: Self.hunk, via: .static, sides: [.head], symbols: ["total"])]
+        let linked = ([row] + otherRows).map { test in
+            let side: Revision = test.headKey == nil ? .base : .head
+            let names = HunkLink(hunk: Self.hunk, via: .static, sides: [side], symbols: ["total"])
+            return RowHunkLinks(key: test.key, links: [names])
+        }
         let span = LineSpan(start: Self.hunk.start, end: Self.hunk.end)
         return LinkageReport(
             state: .built,
@@ -165,8 +217,10 @@ struct RowWorld {
                     spans: HunkSpans(preImage: span, postImage: span)
                 ),
             ],
-            rows: [RowHunkLinks(key: row.key, links: links)]
-                + (link == .anotherDemonstrates ? [RowHunkLinks(key: Self.demonstratingRow.key, links: links)] : [])
+            rows: linked,
+            // `revid pr` records a removed test that doesn't compile even when its errors name no changed code.
+            diagnostics: cells[.r10] == .dncUnit
+                ? [RowDiagnosticHunks(key: row.key, hunks: hasErrorsNamingHunk ? [Self.hunk] : [])] : []
         )
     }
 }

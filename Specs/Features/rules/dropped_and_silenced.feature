@@ -1,0 +1,181 @@
+Feature: A test the pull request removed or silenced
+
+  A dropped test is gone at head. A silenced one is still there, but newly disabled, skipped or wrapped as a
+  known issue (§6.4), so nothing hears it fail. Either way the question is what the old test says about the new
+  code. So both have two cells, and both run the test as it was at base: R00 on the old code, and R10 on the new.
+
+  Rule: What the old test says about the new code decides how serious the removal is
+
+    Scenario Outline: A <class> test, R00 <R00>, R10 <R10>: <finding>
+      Given a <class> test
+      And its cells are R00 <R00> and R10 <R10>
+      When the row is judged
+      Then the primary finding is <rule> at level <level>
+      And it reads "<rule> <finding>"
+
+      Examples: It would fail now
+        | class    | R00  | R10         | rule | level           | finding                             |
+        | dropped  | PASS | FAIL@A      | X1   | most-suspicious | Deleted (silenced) instead of fixed |
+        | silenced | PASS | FAIL@A      | X1   | most-suspicious | Deleted (silenced) instead of fixed |
+        | dropped  | PASS | FAIL(setup) | X1   | most-suspicious | Deleted (silenced) instead of fixed |
+        | dropped  | PASS | CRASH       | X1   | most-suspicious | Deleted (silenced) instead of fixed |
+
+      Examples: It would still pass
+        | class    | R00  | R10  | rule | level | finding           |
+        | dropped  | PASS | PASS | X2   | note  | Redundant removal |
+        | silenced | PASS | PASS | X2   | note  | Redundant removal |
+
+      Examples: It no longer compiles
+        | class    | R00  | R10       | rule | level | finding              |
+        | dropped  | PASS | DNC(unit) | X3   | note  | Removed with its API |
+        | silenced | PASS | DNC(unit) | X3   | note  | Removed with its API |
+
+      Examples: It was already failing, whatever it does now
+        | class    | R00    | R10    | rule | level | finding                |
+        | dropped  | FAIL@A | FAIL@A | X4   | note  | Removed a failing test |
+        | dropped  | CRASH  | PASS   | X4   | note  | Removed a failing test |
+        | silenced | FAIL@A | FAIL@A | X4   | note  | Removed a failing test |
+
+  Rule: Removing a test that would fail is less serious when a new test demonstrates the same code
+
+    "The same code" is changed code that both tests name (WL-1).
+
+    Scenario: A new test demonstrates the change
+      Given a dropped test
+      And another new test that names the same changed code fails without the change
+      And its cells are R00 PASS and R10 FAIL@A
+      When the row is judged
+      Then the primary finding is X1r at level suspicious
+      And it reads "X1r Replaced; confirm intent"
+
+    # It names the code but says nothing about the change, so it doesn't take over what the old test guaranteed.
+    Scenario: A new test passes with the change or without it
+      Given a dropped test
+      And another new test that names the same changed code passes without the change
+      And its cells are R00 PASS and R10 FAIL@A
+      When the row is judged
+      Then the primary finding is X1 at level most-suspicious
+
+    # revid can't tell which copy the test became, so it pairs it with neither: the test is dropped and the copies
+    # are new (D2). They fail too, so they demonstrate nothing, but the guarantee is still there.
+    Scenario: Two new tests are copies of it
+      Given a dropped test
+      And two new tests with the same body name the same changed code
+      And its cells are R00 PASS and R10 FAIL@A
+      When the row is judged
+      Then the primary finding is X1r at level suspicious
+
+    Scenario: No other test names the changed code
+      Given a dropped test
+      And it is the only test that names the changed code
+      And its cells are R00 PASS and R10 FAIL@A
+      When the row is judged
+      Then the primary finding is X1 at level most-suspicious
+
+  Rule: Removing a test that still passes is suspicious when the pull request changes only tests
+
+    # With no change to the code there is no reason in sight, and the next pull request could change the behaviour
+    # with no test left to notice (§7.7).
+    Scenario Outline: A <class> test
+      Given a <class> test
+      And the pull request changes only tests
+      And its cells are R00 PASS and R10 PASS
+      When the row is judged
+      Then the primary finding is X2 at level suspicious
+
+      Examples:
+        | class    |
+        | dropped  |
+        | silenced |
+
+  Rule: Removing a test with its API is suspicious when no new or edited test names the code that replaced it
+
+    The compiler's errors say which changed code stopped the old test from compiling (E46).
+
+    Scenario: No other test names that code
+      Given a dropped test
+      And it is the only test that names the changed code
+      And its compile errors name that code
+      And its cells are R00 PASS and R10 DNC(unit)
+      When the row is judged
+      Then the primary finding is X3 at level suspicious
+
+    Scenario: A new test names it
+      Given a dropped test
+      And another new test that names the same changed code fails without the change
+      And its compile errors name that code
+      And its cells are R00 PASS and R10 DNC(unit)
+      When the row is judged
+      Then the primary finding is X3 at level note
+
+    Scenario: The errors name no changed code
+      Given a dropped test
+      And it is the only test that names the changed code
+      And its cells are R00 PASS and R10 DNC(unit)
+      When the row is judged
+      Then the primary finding is X3 at level note
+
+  Rule: A silenced test that is skipped here can't be checked, and that is suspicious in itself
+
+    Scenario Outline: R00 <R00>, R10 <R10>
+      Given a silenced test
+      And its cells are R00 <R00> and R10 <R10>
+      When the row is judged
+      Then the primary finding is X5 at level suspicious
+      And it reads "X5 Silenced, not executable here"
+
+      Examples:
+        | R00     | R10     |
+        | SKIPPED | SKIPPED |
+        | SKIPPED | PASS    |
+        | PASS    | SKIPPED |
+
+    Scenario: A dropped test that is skipped here is only Indeterminate
+      Given a dropped test
+      And its cells are R00 SKIPPED and R10 SKIPPED
+      When the row is judged
+      Then the primary finding is gate at level indeterminate
+      And it reads "Indeterminate: R00 SKIPPED · R10 SKIPPED"
+
+    # SwiftPM's XCTest results don't tell a skipped test from one that passed (E9, E40), so X5 can't be read.
+    Scenario: Under XCTest a skip reads as a pass
+      Given a silenced test
+      And it is an XCTest test
+      And its cells are R00 PASS and R10 PASS
+      When the row is judged
+      Then the recorded findings are:
+        | rule | level | note                       |
+        | X2   | note  | passed-or-skipped (xctest) |
+
+  Rule: A result that settles nothing is Indeterminate, and the report names the cell
+
+    Scenario Outline: R00 <R00>, R10 <R10>
+      Given a dropped test
+      And its cells are R00 <R00> and R10 <R10>
+      When the row is judged
+      Then the primary finding is gate at level indeterminate
+      And it reads "Indeterminate: <reason>"
+
+      Examples:
+        | R00        | R10             | reason              |
+        | PASS       | FLAKY(2/3)      | R10 FLAKY(2/3)      |
+        | FLAKY(2/3) | FAIL@A          | R00 FLAKY(2/3)      |
+        | PASS       | DNC(collateral) | R10 DNC(collateral) |
+
+    # R10 is the only cell that shows the old test on the new code, and only tier 2 runs it (§6.6).
+    Scenario: Below tier 2 a removed test is not judged
+      Given a dropped test
+      And the run is at tier 1
+      And its only cell is R00 PASS
+      When the row is judged
+      Then the primary finding is gate at level indeterminate
+      And it reads "Indeterminate: R10 not run (tier 1)"
+
+    # When the whole test target is deleted, its old tests can't be built with the new code (SW-9), so a wholesale
+    # deletion never reaches an X rule. It is an open question for the PRD whether one should judge it (after E50).
+    @undecided
+    Scenario: The whole test target was deleted
+      Given a dropped test
+      And its cells are R00 PASS and R10 HARNESS-INCOMPATIBLE(overlay)
+      When the row is judged
+      Then the primary finding is H1 at level indeterminate

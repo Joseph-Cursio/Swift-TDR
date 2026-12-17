@@ -154,6 +154,45 @@ struct RowStepsTests {
                 """
         ),
         GlueCase(
+            "changed code in a pull request that changes only tests", fails: "the row is judged",
+            saying: "changes only tests",
+            steps: """
+                    Given a dropped test
+                    And the pull request changes only tests
+                    And it is the only test that names the changed code
+                    And its cells are R00 PASS and R10 PASS
+                    When the row is judged
+                """
+        ),
+        GlueCase(
+            "copies of a test that is still there", fails: "the row is judged", saying: "Only a dropped test",
+            steps: """
+                    Given a silenced test
+                    And two new tests with the same body name the same changed code
+                    And its cells are R00 PASS and R10 FAIL@A
+                    When the row is judged
+                """
+        ),
+        GlueCase(
+            "compile errors that name code no step gave", fails: "the row is judged", saying: "\"That code\" is none",
+            steps: """
+                    Given a dropped test
+                    And its compile errors name that code
+                    And its cells are R00 PASS and R10 DNC(unit)
+                    When the row is judged
+                """
+        ),
+        GlueCase(
+            "compile errors in a test that compiled", fails: "the row is judged", saying: "whose R10 is DNC(unit)",
+            steps: """
+                    Given a dropped test
+                    And it is the only test that names the changed code
+                    And its compile errors name that code
+                    And its cells are R00 PASS and R10 PASS
+                    When the row is judged
+                """
+        ),
+        GlueCase(
             "a tier there is not", fails: "the run is at tier 3", saying: "The tiers are 0, 1 and 2",
             steps: "    Given the run is at tier 3"
         ),

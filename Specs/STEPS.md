@@ -31,13 +31,17 @@ ambiguous.
 | `Given the edit to its assertions is {word}` | Which way a `modified-assertive` test's assertions went: `stricter`, `looser`, `changed` or `unknown`. Needed for that class, and an error for any other. | `RowFacts.direction`. |
 | `Given it is an XCTest test` | It runs under XCTest. Without this it is a Swift Testing test. | `MatrixRow.framework`. |
 | `Given its inputs are random` | It is a property test, whose inputs differ from run to run. | The `randomised-inputs` flag. |
-| `Given it is the only test that names the changed code` | Its code names a symbol the pull request changed (WL-1), and no other test's does. Without this or the next step the scenario has no links between tests and changes. | A `LinkageReport` with one hunk, linked to this row. |
+| `Given it is the only test that names the changed code` | Its code names a symbol the pull request changed (WL-1), and no other test's does. Without this or one of the next three steps the scenario has no links between tests and changes. | A `LinkageReport` with one hunk, linked to this row. |
 | `Given another new test that names the same changed code fails without the change` | As above, with a second new test linked to the same hunk whose cells are R01 FAIL@A and R11 PASS. | A second row, judged in the same run. |
+| `Given another new test that names the same changed code passes without the change` | The same, but its cells are R01 PASS and R11 PASS, so it demonstrates nothing (N3). | As above. |
+| `Given two new tests with the same body name the same changed code` | A dropped test and two new copies of it, all naming the same changed code. revid can't tell which copy it became, so it matches none (D2). Each copy's R01 and R11 are the dropped test's R00 and R10. An error for any other class. | Two more rows, and a `possible-split` link to each. |
+| `Given its compile errors name that code` | The errors that stop a dropped or silenced test from compiling on the new code name the changed code of the step before (E46). Needs R10 `DNC(unit)`. Without this the errors name no changed code. | `LinkageReport.diagnostics`. |
 | `Given its only cell is {word} {word}` | The one cell the row has: `R11 PASS`. | `MatrixRow.cells`. |
 | `Given its cells are {word} {word} and {word} {word}` | Two cells, each an arm and its result. | As above. |
 | `Given its cells are {word} {word}, {word} {word} and {word} {word}` | Three. | As above. |
 | `Given its cells are {word} {word}, {word} {word}, {word} {word} and {word} {word}` | Four. | As above. |
 | `Given the run is at tier {int}` | Which arms run (§6.6). Without this it is tier 2, all four. | `FindingsContext.tier`. |
+| `Given the pull request changes only tests` | No production code changed (E47), so no test can name changed code. Without this the pull request may have changed some. | One changed path, of class `test`, in `FindingsContext.changedPaths`. |
 | `Given the base revision does not build` | R00's own build failed, so every cell on the old code, R00 and R01, is `DNC(target)`. | The `ArmResult`s of R00 and R01 are `buildFailed`, and the base is broken (EX-13). |
 | `Given the head revision does not build` | R11's own build failed, likewise for R11 and R10 (E100). | The `ArmResult`s of R11 and R10 are `buildFailed`. |
 

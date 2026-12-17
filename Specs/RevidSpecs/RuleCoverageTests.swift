@@ -8,9 +8,6 @@ struct RuleCoverageTests {
     /// The rules no feature shows yet. A new feature takes its rules off, and the test fails until it does,
     /// so the list can't go stale.
     static let rulesWithoutAScenario: Set<RuleID> = [
-        // The X rules judge a dropped or silenced test. They are not written yet, and need no new step except for
-        // X1r and X3's raise, which read the links between tests and changes (WL-1).
-        .x01, .x1r, .x02, .x03, .x04, .x05,
         // C1a to C4 and CR1 judge the run or a hunk, not one test's row. C5 judges a row, but it needs coverage, as
         // C1a and C1b do, so M1 has the three off.
         .c1a, .c1b, .c02, .c03, .c04, .c05, .cr1,
