@@ -48,6 +48,12 @@ swift run revid schema                                # the JSON Schema of revid
 swift run revid clean                                 # removes what killed runs left; skips live runs
 ```
 
+**`revid pr` runs the code of both commits on your machine without a sandbox** (manifests, plugins, macros and
+tests), so that code can read and change your files and use your network access. Run it only on code you would
+run yourself (NFR-9). Builds and dependency resolution get only the toolchain, path, network and language variables of your
+environment, and tests fewer, so an access token in your shell is not handed to them (NFR-13). A package whose build needs
+another variable gets it with `--pass-env NAME`, as do its tests; in the report its value reads `<NAME>`.
+
 `revid pr` runs four arms: R00 (old code, old tests), R01 (old code, new tests), R10 (new code,
 old tests) and R11 (new code, new tests). It writes each commit's tree to a scratch workspace
 (the checkout is never touched), builds it, and runs its Swift Testing and XCTest tests under

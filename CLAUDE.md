@@ -39,6 +39,7 @@ swift run revid classify --base <rev> --head <rev> --support-scope callgraph  # 
 swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
 swift run revid pr --base <rev> --head <rev> --format markdown  # RP-4's PR comment
 swift run revid pr --base <rev> --head <rev> --resolution-cutoff 2025-03-14  # EX-10: no-lock-file cutoff (default: today, UTC)
+swift run revid pr --base <rev> --head <rev> --pass-env NAME  # NFR-13: pass this variable to builds and tests (E116)
 swift run revid config --explain                            # resolved .revid.yml values and their sources (CF-3)
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
@@ -149,7 +150,8 @@ process's `TMPDIR`, `ActivityDirectory`, since swiftbuild writes the channel fil
 `SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT/SIGTERM. Test
 processes get only `SwiftDeterminismControls.testEnvironment` (`LC_ALL=C`, E105; on macOS their fresh home's own empty
 default keychain, `TestKeychain`, E109; macOS still shares Foundation's temp dir and
-UserDefaults; E15). EX-10's locale is `LocaleProbe` (E102): `revid pr` runs its own hidden
+UserDefaults; E15); builds and resolution get only `SwiftBuildEnvironment`'s list (E116, NFR-13; `--pass-env NAME` adds one to builds and tests, and its value reads `<NAME>` in reports),
+and `LocalRunWarning` goes to stderr before the first build (NFR-9). EX-10's locale is `LocaleProbe` (E102): `revid pr` runs its own hidden
 `revid locale-probe <file>` once per run under `testEnvironment` (`ArmSettings.localeProbe`, `.notConfigured` in
 in-process tests), and `LocaleReading` gives the fingerprint's `locale` value. Report paths under the run's scratch
 directory read `<run>` and SwiftPM's `/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89), the

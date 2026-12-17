@@ -2,7 +2,7 @@ import Foundation
 
 /// Reads one `revid pr --tier 0` run into a ``BuildEntry`` (pure): a revid killed by a signal is
 /// `tool-error` with no exit code (its termination status is the signal number, never an RP-8 code);
-/// exit 2 is `tool-error` with standard error's first line as evidence, exit 3 is `infra` (RP-8);
+/// exit 2 is `tool-error` with standard error's deciding line as evidence, exit 3 is `infra` (RP-8);
 /// otherwise R00's and R11's statuses decide the status and ``BuildCauseClassifier`` each side's cause.
 enum BuildEntryReader {
     /// The base build's arm.
@@ -12,7 +12,7 @@ enum BuildEntryReader {
 
     /// The entry for the pull request `id` built with the resolution cutoff `cutoff`.
     static func entry(id: String, cutoff: String, result: RevidRunResult) -> BuildEntry {
-        let stderrLine = BuildSideEvidence.lines(result.stderr).first.map(EvidenceScrubber.scrub)
+        let stderrLine = decidingLine(result.stderr).map(EvidenceScrubber.scrub)
         if let signal = result.signal {
             var entry = BuildEntry(id: id, status: .toolError, exitCode: nil, cutoff: cutoff)
             let line = EvidenceScrubber.scrub(
@@ -47,6 +47,14 @@ enum BuildEntryReader {
         }
         read(report, exitCode: result.exitCode, into: &entry)
         return entry
+    }
+
+    /// The first `error:` line, else the first line that is not a `warning:`: `revid pr` warns on
+    /// standard error before it builds anything (NFR-9, E116).
+    static func decidingLine(_ stderr: String) -> String? {
+        let lines = BuildSideEvidence.lines(stderr)
+        return lines.first { $0.lowercased().hasPrefix("error:") }
+            ?? lines.first { !$0.lowercased().hasPrefix("warning:") }
     }
 
     /// The status and per-side causes from a report that read.

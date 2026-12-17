@@ -128,7 +128,7 @@ config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > prof
   tier: 2 (profile default)
   watchdog: 120 (profile default)
 · cache hits: none (no cache is built; every arm is built and run from scratch, EX-15)
-· integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed (NFR-8, M5)
+· integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed, with the access of the account that ran revid (NFR-8, NFR-9, M5)
 · coverage: none
 · disabled: C1a, C1b, C5: coverage not collected (M1)
 · disabled (coverage arm): C4: coverage not collected (M1)

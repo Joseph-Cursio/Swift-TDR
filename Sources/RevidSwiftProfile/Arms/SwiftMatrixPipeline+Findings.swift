@@ -13,7 +13,9 @@ extension SwiftMatrixPipeline {
     ) {
         var linkage = linkage(request, analysis: analysis, scrubber: scrubber)
         if linkage.state.isBuilt {
-            linkage.diagnostics = SwiftLinkage.diagnosticHunks(diagnosticInputs(report.rows), hunks: linkage.hunks)
+            linkage.diagnostics = SwiftLinkage.diagnosticHunks(
+                diagnosticInputs(report.rows, scrubber: scrubber), hunks: linkage.hunks
+            )
         }
         let context = findingsContext(
             report, request: request, analysis: analysis, linkage: linkage, baseBroken: baseBroken
@@ -67,14 +69,15 @@ extension SwiftMatrixPipeline {
         }
     }
 
-    /// X3: each dropped or silenced row whose R10 cell is DNC(unit), with its diagnostics.
-    static func diagnosticInputs(_ rows: [MatrixRow]) -> [SwiftDiagnosticInput] {
+    /// X3: each dropped or silenced row whose R10 cell is DNC(unit), with its diagnostics as the compiler
+    /// wrote them (``RunPathScrubber/restored(_:)``).
+    static func diagnosticInputs(_ rows: [MatrixRow], scrubber: RunPathScrubber) -> [SwiftDiagnosticInput] {
         rows.compactMap { row in
             guard [.dropped, .silenced].contains(row.changeClass), let cell = row.cell(.r10),
                   cell.outcome == .dncUnit else {
                 return nil
             }
-            return SwiftDiagnosticInput(key: row.key, issues: cell.issues)
+            return SwiftDiagnosticInput(key: row.key, issues: cell.issues.map(scrubber.restored))
         }
     }
 }

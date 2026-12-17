@@ -47,7 +47,8 @@ enum SwiftBuildLogParser {
                 guard message != summary, !noise.contains(where: message.contains) else {
                     continue
                 }
-                reading.unlocated.append(paths.scrub(withoutCompileCommand(message)))
+                let cause = manifestCause(message, after: lines[(index + 1)...])
+                reading.unlocated.append(paths.scrub(withoutCompileCommand(message) + cause))
             } else if line.contains(": error: "), !noise.contains(where: line.contains) {
                 // `<root>/Package.swift: Target-product: clang: error: …` and other prefixed errors.
                 reading.unlocated.append(paths.scrub(line))
@@ -64,6 +65,27 @@ enum SwiftBuildLogParser {
             return message
         }
         return String(message[..<range.lowerBound])
+    }
+
+    /// What Swift prints when a program stops itself with `fatalError`, `precondition`, `assert` or an
+    /// error it throws at top level (`Swift/ErrorType.swift:254: Fatal error: Error raised at top level: …`).
+    private static var manifestStop: Regex<(Substring, Substring)> {
+        /[\w@.+\-]+\.swift:\d+: ((?:Fatal error|Precondition failed|Assertion failed)(?:: .*)?)$/
+    }
+
+    /// E116: a manifest that stops itself (`main/Package.swift:3: Fatal error: Please set JDK_ROOT`) says why
+    /// after `Invalid manifest`, often naming the variable it needs. The compiler's warnings may stand
+    /// between, and the message may follow the last of them on one line.
+    private static func manifestCause(_ message: String, after lines: some Sequence<String>) -> String {
+        guard message.contains("Invalid manifest") else {
+            return ""
+        }
+        for line in lines.prefix(while: { !$0.hasPrefix("error: ") }) {
+            if let match = line.firstMatch(of: manifestStop) {
+                return ": \(match.1)"
+            }
+        }
+        return ""
     }
 
     private static func append(_ error: BuildError, to reading: inout BuildLogReading, seen: inout Set<BuildError>) {

@@ -8,22 +8,41 @@ import RevidCore
 /// E93, E114: the machine's temporary-directory root (`/var/folders/…/T`) reads `<tmp>` and the home
 /// directory `<home>` (``MachineRoots``), after the scratch directory. `PackagePaths` applies the same
 /// scrub before a log is bounded (NO-2), so a cut never leaves a per-run or per-machine fragment.
+/// E116: the value of a variable `--pass-env` names reads `<NAME>`.
 struct RunPathScrubber: Sendable {
     static let placeholder = "<run>"
     static let temporaryPlaceholder = "TemporaryDirectory.<tmp>"
     private let spellings: [String]
     /// E93, E114: the machine's roots, the process's unless a test supplies its own.
     let machineRoots: MachineRoots
+    /// NFR-13: blanked after the scratch directory, which holds a random name and which a value may be
+    /// a parent of (NFR-1), and before the roots, which would change a value that is a path.
+    let redactor: Redactor
 
-    init(scratch: String, machineRoots: MachineRoots = .process) {
+    init(scratch: String, machineRoots: MachineRoots = .process, redactions: [Redaction] = []) {
         let other = scratch.hasPrefix("/private/") ? String(scratch.dropFirst("/private".count)) : "/private" + scratch
         spellings = [scratch, other].sorted { $0.count > $1.count }
         self.machineRoots = machineRoots
+        redactor = Redactor(redactions)
     }
 
     func scrub(_ text: String) -> String {
         let scratchFree = spellings.reduce(text) { $0.replacingOccurrences(of: $1, with: Self.placeholder) }
-        return Self.machinePaths(in: scratchFree, machineRoots: machineRoots)
+        return Self.machinePaths(in: redact(scratchFree), machineRoots: machineRoots)
+    }
+
+    /// E116: `text` without the values `--pass-env` passed.
+    func redact(_ text: String) -> String {
+        redactor.redact(text)
+    }
+
+    /// E116: `issue` with the passed values back, for a reader that compares names and prints none of
+    /// this: a value may be the name of the very symbol a diagnostic misses (X3).
+    func restored(_ issue: IssueEvidence) -> IssueEvidence {
+        var restored = issue
+        restored.message = redactor.restore(issue.message)
+        restored.details = issue.details.map(redactor.restore)
+        return restored
     }
 
     /// E89, E93, E114: `text` with the machine's roots and SwiftPM's temporary directories' random

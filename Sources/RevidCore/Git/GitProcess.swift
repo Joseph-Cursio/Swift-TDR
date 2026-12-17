@@ -31,8 +31,9 @@ enum GitProcess {
     ) throws -> GitOutput {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        // `core.fsmonitor=false`: a configured fsmonitor hook is a program git would run.
-        process.arguments = ["git", "-c", "core.fsmonitor=false"] + arguments
+        // A configured fsmonitor hook and the repository's own hooks are programs git would run, with
+        // revid's whole environment: `core.hooksPath` may name a directory of the checkout (NFR-13).
+        process.arguments = ["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"] + arguments
         var environment = environment()
         // A private index file, never the repository's own (NFR-4).
         environment["GIT_INDEX_FILE"] = indexFile

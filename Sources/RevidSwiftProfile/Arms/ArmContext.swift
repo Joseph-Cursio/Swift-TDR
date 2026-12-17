@@ -45,8 +45,11 @@ struct ArmContext {
     }
 
     /// NFR-1, E89: the run's scratch scrub. Workspaces and runners apply it before a log is
-    /// bounded; the pipeline applies it to every arm and row.
-    var scrubber: RunPathScrubber { RunPathScrubber(scratch: scratch) }
+    /// bounded; the pipeline applies it to every arm and row. It blanks `--pass-env`'s values too (E116).
+    var scrubber: RunPathScrubber {
+        let passed = request.settings.passedVariables
+        return RunPathScrubber(scratch: scratch, redactions: SwiftBuildEnvironment.redactions(requested: passed))
+    }
 
     /// E94: the request's monotonic clock.
     var clock: RunClock { request.clock }

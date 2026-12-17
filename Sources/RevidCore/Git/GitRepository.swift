@@ -8,7 +8,7 @@ import Foundation
 /// `/usr/bin/env git -C <root> ...`.
 ///
 /// The PRD's integrity limit for untrusted steps (NFR-8) does not apply here: no code from
-/// the repository runs, only git itself (a configured fsmonitor hook is switched off).
+/// the repository runs, only git itself (hooks, a configured fsmonitor one included, are switched off).
 public struct GitRepository: Hashable, Sendable {
     /// The top-level directory of the working tree, as `git rev-parse --show-toplevel` prints it.
     public let root: String

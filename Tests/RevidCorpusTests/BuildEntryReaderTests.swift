@@ -11,6 +11,19 @@ struct BuildEntryReaderTests {
         return BuildEntryReader.entry(id: "owner/repo#7", cutoff: "2025-03-14", result: result)
     }
 
+    @Test("NFR-9, E116: revid's own warning is never the evidence; its error line is")
+    func warningIsNotEvidence() {
+        let warning = "warning: revid pr builds and runs the code of both commits (base a, head b)\n"
+        let error = "error: no Package.swift at . in base or head (D23)"
+        let failed = Self.entry(Data(), exit: 2, stderr: warning + error + "\n")
+        #expect(failed.evidenceBase == error)
+        #expect(failed.evidenceHead == failed.evidenceBase)
+        #expect(Self.entry(Data(), exit: 1, stderr: warning).evidenceBase
+            == "revid exited 1 and its JSON report did not read")
+        let trapped = Self.entry(Data(), exit: 1, stderr: warning + "Illegal instruction\n")
+        #expect(trapped.evidenceBase == "Illegal instruction")
+    }
+
     @Test("Both builds ran without repair: builds, no cause, the cutoff recorded")
     func builds() {
         let entry = Self.entry(Fixture.builds)

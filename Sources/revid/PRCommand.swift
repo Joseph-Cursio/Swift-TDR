@@ -9,10 +9,14 @@ import RevidSwiftProfile
 /// checkout (NFR-4), and removed afterwards (NFR-7). Only Tier 0 (R00 + R11) is built so far.
 /// Exit codes (RP-8): 0 when the report was written, whatever it found; 2 for usage, git and
 /// configuration errors; 3 when an arm could not run (INFRA).
+/// Before the first build it warns, on standard error, that both commits' code runs with the
+/// user's privileges (NFR-9).
 struct PRCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "pr",
-        abstract: "Build and run the tests at both commits and show how each test's outcome moved."
+        abstract: "Build and run the tests at both commits and show how each test's outcome moved.",
+        discussion: "Both commits' code runs on this machine without a sandbox, with your access to files and the "
+            + "network (NFR-9). Run it only on code you would run yourself."
     )
 
     enum Format: String, ExpressibleByArgument, CaseIterable {
@@ -77,6 +81,16 @@ struct PRCommand: ParsableCommand {
     )
     var resolutionCutoff: String?
 
+    /// NFR-13: for a package that needs a variable ``SwiftBuildEnvironment`` does not pass.
+    @Option(
+        name: .long, parsing: .singleValue,
+        help: ArgumentHelp(
+            "Pass this variable of your environment to builds and tests; repeatable. All code of both commits can read "
+                + "it. In the report a value of 8 or more characters reads <NAME> (NFR-13).", valueName: "name"
+        )
+    )
+    var passEnv: [String] = []
+
     @Option(name: .long, help: "Output format: \(Format.allCases.map(\.rawValue).joined(separator: ", ")).")
     var format: Format = .text
 
@@ -104,6 +118,9 @@ struct PRCommand: ParsableCommand {
         }
         guard repairRounds >= 1 else {
             throw ValidationError("--repair-rounds must be at least 1")
+        }
+        if let problem = SwiftBuildEnvironment.problem(with: passEnv) {
+            throw ValidationError(problem)
         }
         if let resolutionCutoff, ResolutionCutoff(resolutionCutoff) == nil {
             throw ValidationError("--resolution-cutoff must be a date written YYYY-MM-DD; got '\(resolutionCutoff)'")
@@ -169,6 +186,7 @@ struct PRCommand: ParsableCommand {
             repairRounds: repairRounds,
             hybridFull: hybridFull,
             pinned: resolved.pinned,
+            passedVariables: SwiftBuildEnvironment.completed(passEnv),
             resolutionCutoff: resolutionCutoff.flatMap(ResolutionCutoff.init) ?? .runDate(),
             localeProbe: LocaleProbeCommand.launch
         )
@@ -185,6 +203,7 @@ struct PRCommand: ParsableCommand {
         )
         request.config = resolved
         request.supportScope = supportScope
+        FileHandle.standardError.write(Data((LocalRunWarning.text(selection) + "\n").utf8))
         var report = try SwiftMatrixPipeline.run(request)
         report.warnings = configWarnings + report.warnings
         return report

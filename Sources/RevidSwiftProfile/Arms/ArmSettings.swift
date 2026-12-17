@@ -26,6 +26,8 @@ public struct ArmSettings: Hashable, Sendable {
     public var hybridFull: Bool
     /// EX-11, CF-1 (E61): variables `.revid.yml` pins in every test process, beside the profile's.
     public var pinned: [String: String]
+    /// NFR-13 (E116): `--pass-env`, the names of the variables every build and test process gets beside revid's lists.
+    public var passedVariables: [String]
     /// EX-10, SW-9: `--resolution-cutoff`, the day a revision with no committed `Package.resolved`
     /// resolves under (default: the run date, UTC).
     public var resolutionCutoff: ResolutionCutoff
@@ -44,6 +46,7 @@ public struct ArmSettings: Hashable, Sendable {
         repairRounds: Int = 5,
         hybridFull: Bool = false,
         pinned: [String: String] = [:],
+        passedVariables: [String] = [],
         resolutionCutoff: ResolutionCutoff = .runDate(),
         localeProbe: LocaleProbeLaunch = .notConfigured
     ) {
@@ -58,7 +61,18 @@ public struct ArmSettings: Hashable, Sendable {
         self.repairRounds = repairRounds
         self.hybridFull = hybridFull
         self.pinned = pinned
+        self.passedVariables = passedVariables
         self.resolutionCutoff = resolutionCutoff
         self.localeProbe = localeProbe
+    }
+
+    /// CF-1, NFR-13: what every test process gets beside revid's own variables.
+    var testVariables: [String: String] {
+        SwiftBuildEnvironment.testVariables(pinned: pinned, requested: passedVariables)
+    }
+
+    /// EX-10, EX-11: the same variables as the report states them, a passed one without its value.
+    var describedVariables: [String: String] {
+        SwiftBuildEnvironment.describedVariables(pinned: pinned, requested: passedVariables)
     }
 }

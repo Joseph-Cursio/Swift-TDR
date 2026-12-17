@@ -146,4 +146,4 @@ Feature: The .revid.yml file
           TZ: Europe/Paris
         """
       When the configuration is read
-      Then revid refuses it at line 2: "`pinned` cannot set TZ: revid sets it in every test process (EX-11); reserved: CFFIXED_USER_HOME, DEVELOPER_DIR, HOME, LC_ALL, LOGNAME, PATH, SDKROOT, SWIFT_DETERMINISTIC_HASHING, TMPDIR, TOOLCHAINS, TZ, USER"
+      Then revid refuses it at line 2: "`pinned` cannot set TZ: revid sets it in every test process (EX-11); reserved: CFFIXED_USER_HOME, DEVELOPER_DIR, HOME, LC_ALL, LOGNAME, PATH, SDKROOT, SWIFTLY_BIN_DIR, SWIFTLY_HOME_DIR, SWIFTLY_TOOLCHAINS_DIR, SWIFT_DETERMINISTIC_HASHING, TMPDIR, TOOLCHAINS, TZ, USER"

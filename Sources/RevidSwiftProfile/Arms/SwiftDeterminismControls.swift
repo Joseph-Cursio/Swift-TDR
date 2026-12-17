@@ -14,8 +14,13 @@ public enum SwiftDeterminismControls {
     ]
 
     /// Variables passed through from revid's own environment: what finds the toolchain, and
-    /// nothing else, so no credential reaches a test (NFR-8's spirit in local mode).
-    static let passedThrough = ["PATH", "DEVELOPER_DIR", "TOOLCHAINS", "SDKROOT", "USER", "LOGNAME"]
+    /// nothing else, so no credential reaches a test (NFR-13; a build: ``SwiftBuildEnvironment``).
+    static let passedThrough = [
+        "PATH", "DEVELOPER_DIR", "TOOLCHAINS", "SDKROOT", "USER", "LOGNAME",
+        "SWIFTLY_HOME_DIR", "SWIFTLY_BIN_DIR", "SWIFTLY_TOOLCHAINS_DIR",
+    ]
+    /// `PATH` when revid's own environment has none.
+    static let defaultPath = "/usr/bin:/bin:/usr/sbin:/sbin"
 
     /// The controls with what each can mask, for the header (EX-11).
     public static let controls: [DeterminismControl] = [
@@ -93,7 +98,7 @@ public enum SwiftDeterminismControls {
         for name in passedThrough {
             environment[name] = inherited[name]
         }
-        environment["PATH"] = environment["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
+        environment["PATH"] = environment["PATH"] ?? defaultPath
         environment["HOME"] = home
         environment["CFFIXED_USER_HOME"] = home
         environment["TMPDIR"] = temporary.hasSuffix("/") ? temporary : temporary + "/"

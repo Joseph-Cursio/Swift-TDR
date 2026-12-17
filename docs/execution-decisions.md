@@ -207,11 +207,11 @@ XCTest cells always come from one process per test. Each runs only when the arm'
 tests of that framework.
 
 **E15. Every test process gets the pinned controls and nothing else (EX-11, NFR-5) (amended by
-E102: the fingerprint reads the effective Locale.current; by E105: `LC_ALL=C`).** The environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
+E102: the fingerprint reads the effective Locale.current; by E105: `LC_ALL=C`; by E116: a build gets a list too).** The environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
 revid's own, `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`, `LC_ALL=C` (`en_US_POSIX` until E105), and a new `HOME`,
 `CFFIXED_USER_HOME` and `TMPDIR` for every process, reruns included. Nothing else is passed, so
 no credential reaches a test. The build runs with revid's environment: it needs the developer's
-package caches and credentials, and it is not a test run. **Not isolated on macOS:**
+package caches and credentials, and it is not a test run (superseded by E116: the developer's home and a list of variables). **Not isolated on macOS:**
 Foundation's temporary directory comes from `confstr(_CS_DARWIN_USER_TEMP_DIR)`, not `TMPDIR`,
 and `UserDefaults` suites go through `cfprefsd` to the developer's own `~/Library/Preferences`
 whatever `CFFIXED_USER_HOME` says. State a test writes there carries over between arms and runs
@@ -1406,7 +1406,7 @@ A manifest is now static exactly when `ManifestReader` reads its targets (D19, E
 layout and its header line, the overlay (`PackageTargets`, built from the layout) and `ManifestDrift`
 share one answer; the identifier test is gone. Reading the environment (`ProcessInfo`, `Context`)
 changes neither whether the targets were read nor whether they can be compared: every arm of a run
-builds with revid's own environment and runs its tests with `SwiftDeterminismControls.testEnvironment`,
+builds with revid's own environment (since E116, the same list of it) and runs its tests with `SwiftDeterminismControls.testEnvironment`,
 and a workspace is an export with no `.git` (`Context.gitInformation` is nil in every arm), so the
 manifest computes the same from them in every arm. A file-scope `if` (on the environment or anything
 else) keeps the targets read when its branches leave `.targets` alone apart from E85's settings loop;
@@ -2692,7 +2692,7 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
 - *Buildability* (`corpus build`, §16 M0, EX-10): serially, one PR at a time (two arms never overlap on one
   machine, the owner decision in the v0.6 revision notes), `revid pr --tier 0 --format json
   --resolution-cutoff <merged_day> --config <corpus>/revid.yml` on the landed pair (E81: the merge day, one
-  value for both revisions). Exit 2 reads `tool-error` (standard error's first line the evidence), and so does
+  value for both revisions). Exit 2 reads `tool-error` (standard error's `error:` line the evidence, E116), and so does
   revid killed by a signal (no exit code; the evidence names the signal); exit 3 or an `infra` arm reads
   `infra`; otherwise R00 and R11 decide `base-broken`, `head-broken` or `both-broken`, and
   both built reads `builds`, or `builds-with-repair` when EX-4's compile repair excluded a file or gave up a
@@ -3187,3 +3187,40 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
   of a D2 collision, which share a key. A Modified row has the same key at both revisions, so no other row has it and the entry is the row's own. No other class reads another's links.
 - *Found by* writing CL-8's scenarios (#32).
 - *Tests.* `ClassifierContradictionLinkageTests`; `Specs/Features/rules/classifier_contradiction.feature`.
+
+## What the code under test can reach (NFR-9, NFR-13)
+
+NFR-8 to NFR-14 are M5's. These two parts come earlier, since M1's users run revid in their own account. Nothing here is a sandbox: both commits' code still runs
+with that account's access to files, the network and other processes.
+
+**E116. A build gets a list of revid's environment, and `revid pr` warns before it builds (NFR-9, NFR-13; amends E15 and E107).**
+- *The problem.* E15 gave a test process a list of variables and a build revid's whole environment. A build runs the manifest, build plugins and macros of both
+  commits, so an access token in the shell reached them, and SwiftPM's own sandbox does not hide a variable. Nothing said that the code runs with the user's access.
+- *The list.* `SwiftBuildEnvironment` names what `swift build` and `swift package resolve` get, and the `git` commands of EX-10's resolution: what finds the
+  toolchain (a test process's variables, `HOME`, `TMPDIR`), the search paths of compilers and `pkg-config`, the cache and settings directories,
+  what git and SwiftPM need to reach a host (certificates, git's settings files, proxies), and the language. Any other is unset, `CI` and `GIT_DIR` included.
+  Two listed variables lead to credentials and hold none: `SSH_AUTH_SOCK`, the socket of the SSH agent, and `DBUS_SESSION_BUS_ADDRESS`, through which a Linux keyring is
+  reached. A private dependency needs them, and code in the same account finds both without being told. Tests also get swiftly's three directories, without which its `swift` finds no
+  toolchain from a fresh home.
+- *Withheld and named.* A proxy with a user part (`http://user:password@host`), a `GIT_SSH_COMMAND` with `sshpass`, and the variables SwiftPM and git take a login from are not passed. The header names
+  each one that is set (`SwiftBuildEnvironment.credentials`). A program that asks for a password (`GIT_ASKPASS`) is withheld without a line, since an editor's terminal sets it for every shell.
+- *`--pass-env NAME`* passes one more to builds and tests, and may be repeated. It is an option and not a `.revid.yml` key: the variable is in the user's shell, so the user
+  decides and not the repository. Tests get it too, since `swift test` reads the manifest again: with the variable in the build alone, a manifest that needs it stopped `swift test`, and every test read CRASH. It wins over `pinned`
+  (E61); the controls line (EX-11) and the fingerprint (EX-10) then say `NAME=<NAME>`, never the value, so a future cache (EX-15) must not reuse such an arm. `GIT_CONFIG_COUNT` brings the numbered
+  keys and values it counts, without which git stops. A name revid sets in every test process (`TZ`, `HOME`) is refused, as in `.revid.yml`. A name that is not set is a usage error (exit 2) that does not repeat the argument,
+  since after `--pass-env $TOKEN` the argument is the token.
+- *In the report.* SwiftPM prints the address of a dependency it cannot clone, and a manifest may have put a token in it. So the value of a variable `--pass-env` names reads `<NAME>` in every log, message,
+  detail and header line, before NO-2's bound (`Redaction`, `Redactor`). Each character matches as itself, with a backslash, or as `%XX`, since URL encoders differ in what they encode; each line of a longer
+  value is blanked too, since a runner's output is read line by line. X3 reads the diagnostics with the value back, since it may be the name of the symbol they miss. A value, or a line of one, shorter than 8
+  characters stays: replacing `1` or `debug` would garble the text. A value that the code prints in another form (base64, in pieces) stays too.
+- *A build that fails.* When an arm does not build, a warning says that builds do not get every variable and names the option. A manifest that stops itself
+  (`Invalid manifest`) now shows the first line of its own message, which often names the variable.
+- *The warning.* `revid pr` writes `LocalRunWarning` to standard error after the commits are resolved and before any of their code runs: both commits' code runs without a sandbox and can
+  read and change the user's files. Standard output does not change (NFR-1). `--help` says it too, and RP-1's integrity line says whose access the arms had. So standard error's first line is
+  no longer the error: `BuildEntryReader` (E107) takes the first `error:` line, else the first that is no `warning:`.
+- *Hooks.* revid's own `git` runs no hook of the repository (`core.hooksPath=/dev/null`). With `core.hooksPath` in the tree, writing a workspace ran the checkout's
+  `post-index-change` with revid's whole environment.
+- *Limits.* Files are not covered: `~/.netrc`, `~/.ssh` and SwiftPM's registry logins are readable, and a process can read the environment of another of the same user, revid's
+  included. Those need the isolation NFR-10 asks for. A manifest that reads a listed variable tests do not get (`PKG_CONFIG_PATH`, `HTTPS_PROXY`) still sees it in the build and not in `swift test`.
+- *Tests.* `SwiftBuildEnvironmentTests`, `LocalRunWarningTests`, `CLIExitCodeTests`, `GitExportTests`, `BuildEntryReaderTests`. `BuildEnvironmentEndToEndTests` (`REVID_E2E=1`) puts a recording `swift` first on
+  `PATH` and reads what each command of a real run got and whether the warning stood before it, and looks for a passed value in a failed build's three formats.

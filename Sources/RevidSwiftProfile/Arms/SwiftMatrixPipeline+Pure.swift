@@ -78,7 +78,8 @@ extension SwiftMatrixPipeline {
         var resolution = CutoffResolution(
             packageRoot: packageRoot, cutoff: settings.resolutionCutoff,
             logDirectory: FilePath.join(context.scratch, revision.rawValue),
-            inactivityTimeout: settings.buildInactivity
+            inactivityTimeout: settings.buildInactivity,
+            environment: SwiftBuildEnvironment.environment(requested: settings.passedVariables)
         )
         let start = context.clock.now()
         let outcome = resolution.apply()

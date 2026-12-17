@@ -33,7 +33,7 @@ public enum SwiftMatrixPipeline {
         try ScratchRuns.claim(scratch)
         let locale = LocaleProbe.run(
             request.settings.localeProbe, directory: FilePath.join(scratch, "locale-probe"),
-            configured: request.settings.pinned
+            configured: request.settings.testVariables
         )
         defer {
             if !request.settings.keepWorkspaces {
@@ -158,13 +158,23 @@ public enum SwiftMatrixPipeline {
                 runs: request.settings.repetitions, repeatedRows: repeatedRows,
                 hybridRuns: request.settings.hybridRepetitions
             ),
-            controls: SwiftDeterminismControls.controls(configured: request.settings.pinned),
+            controls: SwiftDeterminismControls.controls(configured: request.settings.describedVariables),
             changedPaths: analysis.result.changedPaths,
-            disclosures: analysis.result.disclosures.map(prDisclosure) + context.disclosures
+            disclosures: analysis.result.disclosures.map(prDisclosure)
+                + context.disclosures.map(context.scrubber.redact)
                 + runDisclosures(tier: request.tier, arms: arms, rows: rows, analysis: analysis)
-                + propertyBasedDisclosures(context),
+                + propertyBasedDisclosures(context)
+                + SwiftBuildEnvironment.disclosures(
+                    requested: request.settings.passedVariables, pinned: request.settings.pinned
+                ),
             warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings + armWarnings
-                + [context.locale.warning].compactMap(\.self)
+                + [
+                    context.locale.warning,
+                    SwiftBuildEnvironment.failureHint(
+                        arms: arms.filter { $0.status == .buildFailed }.map(\.arm.rawValue)
+                    ),
+                ]
+                .compactMap(\.self)
         )
     }
 

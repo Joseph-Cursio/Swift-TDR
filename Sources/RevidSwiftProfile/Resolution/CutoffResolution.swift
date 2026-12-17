@@ -24,6 +24,8 @@ struct CutoffResolution {
     let logDirectory: String
     /// Seconds a command may print nothing before it is stopped.
     let inactivityTimeout: Double
+    /// NFR-13: what each command gets; resolving runs the revision's manifest.
+    let environment: [String: String]
     private var commands = 0
     /// The versions the unbounded resolution chose, by identity: no pick goes above them.
     private var ceilings: [String: SemanticVersion] = [:]
@@ -31,11 +33,18 @@ struct CutoffResolution {
     private var rejected: [String: Set<SemanticVersion>] = [:]
     private var tagCache: [String: [DependencyTag]] = [:]
 
-    init(packageRoot: String, cutoff: ResolutionCutoff, logDirectory: String, inactivityTimeout: Double) {
+    init(
+        packageRoot: String,
+        cutoff: ResolutionCutoff,
+        logDirectory: String,
+        inactivityTimeout: Double,
+        environment: [String: String]
+    ) {
         self.packageRoot = packageRoot
         self.cutoff = cutoff
         self.logDirectory = logDirectory
         self.inactivityTimeout = inactivityTimeout
+        self.environment = environment
     }
 
     /// EX-10: the newest release tag dated on or before the cutoff's last second (UTC), not above
@@ -235,7 +244,7 @@ struct CutoffResolution {
         let log = FilePath.join(logDirectory, "resolution/\(commands)-\(label).log")
         try? FileManager.default.createDirectory(atPath: FilePath.parent(log), withIntermediateDirectories: true)
         let outcome = try? SupervisedProcess.run(ProcessRequest(
-            executable: executable, arguments: arguments, environment: ProcessInfo.processInfo.environment,
+            executable: executable, arguments: arguments, environment: environment,
             directory: directory, logPath: log, inactivityTimeout: inactivityTimeout
         ))
         guard let outcome, outcome.termination.succeeded, !outcome.timedOut else {

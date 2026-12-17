@@ -103,7 +103,8 @@ struct SwiftArmRunner {
     /// EX-10, E102: the arm's fingerprint; its locale is the run's one probe reading.
     func fingerprint() -> EnvironmentFingerprint {
         SwiftToolchain.fingerprint(
-            versionLine: toolchainLine, channels: channels, locale: locale, configured: settings.pinned
+            versionLine: toolchainLine, channels: channels, locale: locale,
+            configured: settings.describedVariables
         )
     }
 
@@ -173,7 +174,7 @@ struct SwiftArmRunner {
         let channel = FilePath.join(directory, channelFile)
         let log = FilePath.join(directory, "console.txt")
         let environment = SwiftDeterminismControls.testEnvironment(
-            home: home, temporary: temporary, configured: settings.pinned
+            home: home, temporary: temporary, configured: settings.testVariables
         )
         // E94: the keychain's setup (E109) is booked with the process it serves.
         let start = clock.now()

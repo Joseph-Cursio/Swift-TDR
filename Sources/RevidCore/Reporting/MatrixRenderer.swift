@@ -79,7 +79,8 @@ public enum MatrixRenderer {
     /// RP-1, NFR-11: the integrity limit every report states. The arms run unsandboxed until M5
     /// (NFR-8), so code under test could tamper with what revid reads.
     public static let integrityLimit = "integrity (NFR-11): the evidence holds against reward-hacking the suite, "
-        + "not against code attacking the harness; arms run unsandboxed (NFR-8, M5)"
+        + "not against code attacking the harness; arms run unsandboxed, with the access of the account "
+        + "that ran revid (NFR-8, NFR-9, M5)"
 
     /// RP-1: cache hits. No workspace or result cache is built (EX-15, the IN-2-keyed cache, is
     /// P1), so every arm is built and run from scratch and there is never a hit to report.

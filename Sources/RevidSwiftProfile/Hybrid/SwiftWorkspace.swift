@@ -58,7 +58,8 @@ struct SwiftWorkspace {
 
     // MARK: - Builds
 
-    /// One `swift build` with revid's environment (the build needs the developer's caches).
+    /// One `swift build`, with the developer's home (it needs their caches) and no variable but
+    /// ``SwiftBuildEnvironment``'s (NFR-13).
     mutating func build(_ arguments: [String], label: String) -> BuildResult {
         builds += 1
         let log = FilePath.join(logDirectory, "builds/\(builds)-\(label).log")
@@ -67,7 +68,7 @@ struct SwiftWorkspace {
         let outcome = try? SupervisedProcess.run(ProcessRequest(
             executable: "swift",
             arguments: ["build"] + arguments + Self.buildSystem + ["--no-color-diagnostics"],
-            environment: ProcessInfo.processInfo.environment,
+            environment: SwiftBuildEnvironment.environment(requested: settings.passedVariables),
             directory: packageRoot,
             logPath: log,
             inactivityTimeout: settings.buildInactivity

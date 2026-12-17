@@ -9,17 +9,23 @@ struct CLIRun {
     var stderr: String
 
     /// Runs the `revid` executable built next to the test bundle with `arguments`, or `binary`
-    /// when given (the planted suite's `REVID_BIN`, E96).
-    static func revid(_ arguments: [String], binary given: URL? = nil) throws -> Self {
+    /// when given (the planted suite's `REVID_BIN`, E96), and `adding` beside this process's environment.
+    /// Standard error goes to `stderrURL` while it runs.
+    static func revid(
+        _ arguments: [String],
+        binary given: URL? = nil,
+        adding environment: [String: String] = [:],
+        stderrURL: URL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("revid-cli-stderr-\(UUID().uuidString)")
+    ) throws -> Self {
         let process = Process()
         // Unwrapped into a non-optional first: assigned straight to the optional
         // `executableURL`, #require would infer `URL?` and check nothing.
         let binary: URL = try #require(given ?? binaryURL(), "build the revid executable first (swift build)")
         process.executableURL = binary
         process.arguments = arguments
+        process.environment = ProcessInfo.processInfo.environment.merging(environment) { _, new in new }
         let outputPipe = Pipe()
-        let stderrURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-cli-stderr-\(UUID().uuidString)")
         FileManager.default.createFile(atPath: stderrURL.path, contents: nil)
         defer { try? FileManager.default.removeItem(at: stderrURL) }
         let stderrHandle = try FileHandle(forWritingTo: stderrURL)
@@ -69,6 +75,18 @@ struct CLIExitCodeTests {
         #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
         #expect(run.stderr.contains("Error:"))
         #expect(run.stdout.isEmpty)
+    }
+
+    @Test("--pass-env takes the name of a variable that is set, and never repeats its argument (NFR-13)", arguments: [
+        "planted-secret", "A=planted-secret", "",
+    ])
+    func passedVariable(name: String) throws {
+        let run = try CLIRun.revid(["pr", "--pass-env", "REVID_SET", "--pass-env", name], adding: ["REVID_SET": "1"])
+        #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(run.stderr.contains("argument 2 of --pass-env is not the name of a variable that is set"))
+        #expect(!run.stderr.contains("planted-secret"))
+        // NFR-9's warning stands before a run, not before a refusal.
+        #expect(!run.stderr.contains("warning:"))
     }
 
     @Test("--help and --version still exit 0", arguments: [

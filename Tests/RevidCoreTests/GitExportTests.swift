@@ -5,6 +5,27 @@ import Testing
 /// NFR-4: writing a commit's tree into a scratch directory leaves the checkout and its index alone.
 @Suite("Workspace export: a commit's tree, without touching the checkout (NFR-4)")
 struct GitExportTests {
+    @Test("NFR-13, E116: writing a workspace runs no hook of the repository, also one core.hooksPath names in its tree")
+    func noHook() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        try fixture.write("a.txt", "a\n")
+        let ran = fixture.root.appendingPathComponent("ran")
+        try fixture.write(".githooks/post-index-change", "#!/bin/sh\ntouch '\(ran.path)'\n")
+        let hook = fixture.root.appendingPathComponent(".githooks/post-index-change").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: hook)
+        let commit = try fixture.commit("init")
+        try fixture.git("config", "core.hooksPath", ".githooks")
+        try fixture.git("-c", "core.hooksPath=.githooks", "read-tree", "HEAD")
+        #expect(FileManager.default.fileExists(atPath: ran.path), "git itself runs the hook")
+        try FileManager.default.removeItem(at: ran)
+
+        let target = FileManager.default.temporaryDirectory.appendingPathComponent("revid-hook-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: target) }
+        _ = try GitRepository.discover(containing: fixture.root.path).export(commit, to: target.path)
+        #expect(!FileManager.default.fileExists(atPath: ran.path))
+    }
+
     @Test("The commit's files arrive, export-ignore included; the checkout's index and files do not change")
     func export() throws {
         let fixture = try GitFixture()
