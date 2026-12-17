@@ -27,6 +27,30 @@ struct ClassificationStepsTests {
             "a cause it does not have", saying: "the rows differ",
             header: "| test | cause |", row: "| LedgerTests/total() | helper Tests/LedgerTests/Helpers.swift |"
         ),
+        GlueCase(
+            "a flag it does not have", fails: "the change classes are:", saying: "the rows differ",
+            steps: loosened + """
+                    Then the change classes are:
+                      | test                | flags         |
+                      | LedgerTests/total() | folded-helper |
+                """
+        ),
+        GlueCase(
+            "a flag left out", fails: "the change classes are:", saying: "folded-helper",
+            steps: """
+                    Given the test file, the same at base and head:
+                      \"\"\"swift
+                      struct LedgerTests {
+                          @Test func total() { check(ledger.total) }
+                          func check(_ value: Int) { #expect(value == 3) }
+                      }
+                      \"\"\"
+                    When the tests are classified
+                    Then the change classes are:
+                      | test                            | flags |
+                      | LedgerTests.LedgerTests/total() |       |
+                """
+        ),
         wrongTable(
             "another test", saying: "LedgerTests/total()",
             header: "| test | class |", row: "| LedgerTests/count() | modified-assertive |"

@@ -7,7 +7,7 @@ enum ClassificationSteps {
     enum ClassColumn: String, CaseIterable {
         case test
         case changeClass = "class"
-        case direction, reason, marker, cause
+        case direction, reason, marker, cause, flags
 
         func value(in row: ClassifiedRow) -> String {
             switch self {
@@ -17,6 +17,7 @@ enum ClassificationSteps {
             case .reason: row.reasons.joined(separator: "; ")
             case .marker: row.silenceMarkers.joined(separator: "; ")
             case .cause: row.supportCauses.map { "\($0.kind.rawValue) \($0.path)" }.joined(separator: "; ")
+            case .flags: row.flags.map(\.rawValue).sorted().joined(separator: ", ")
             }
         }
     }
