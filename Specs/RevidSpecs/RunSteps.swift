@@ -1,7 +1,7 @@
 import Gherkin
 import RevidCore
 
-/// The steps of Features/rules/whole_run: every test of a run, judged by the rules about the run (E47).
+/// The steps of Features/rules/whole_run and known_flaky: every test of a run, judged together (E47, CF-2).
 enum RunSteps {
     /// The columns `Then the run's findings are:` can have.
     enum FindingColumn: String, CaseIterable {
@@ -18,15 +18,31 @@ enum RunSteps {
         }
     }
 
+    /// The columns `Then the tests' findings are:` can have.
+    enum TestColumn: String, CaseIterable {
+        case test, finding, level, note, recorded
+
+        func value(of test: TestKey, _ verdict: RowVerdict) -> String {
+            switch self {
+            case .test: test.description
+            case .finding: verdict.primaryFinding.longLabel
+            case .level: verdict.level.rawValue
+            case .note: verdict.annotations.joined(separator: "; ")
+            case .recorded: verdict.findings.map(\.rule.rawValue).joined(separator: ", ")
+            }
+        }
+    }
+
     static let judged = "the run is judged"
     static let findings = "the run's findings are:"
 
     static func define(in registry: inout StepRegistry<SpecWorld>) throws {
         try defineGiven(in: &registry)
         try registry.define(judged) { world, _ in
-            try world.run.judge()
+            try world.run.judge(knownFlaky: try world.config.readKnownFlaky())
         }
         try defineThen(in: &registry)
+        try defineReportLines(in: &registry)
     }
 
     private static func defineGiven(in registry: inout StepRegistry<SpecWorld>) throws {
@@ -54,6 +70,12 @@ enum RunSteps {
     }
 
     private static func defineThen(in registry: inout StepRegistry<SpecWorld>) throws {
+        try registry.define("the tests' findings are:") { world, context in
+            let table = try StepTable<TestColumn>(context.dataTable(), first: .test)
+            try table.check(try world.run.requireVerdicts(), what: "The tests' findings") { column, item in
+                column.value(of: item.test, item.verdict)
+            }
+        }
         try registry.define(findings) { world, context in
             let table = try StepTable<FindingColumn>(context.dataTable(), first: .rule)
             try expect(!table.rows.isEmpty, "The table has no row. Write \"the run has no findings\".")
@@ -65,12 +87,22 @@ enum RunSteps {
             let lines = try world.run.requireReport().runFindings.map(\.line)
             try expect(lines.isEmpty, "The run has findings: \(lines.joined(separator: " · "))")
         }
+    }
+
+    private static func defineReportLines(in registry: inout StepRegistry<SpecWorld>) throws {
+        try registry.define("the headline says {string}") { world, context in
+            try expectLine(context.arguments[0].text, in: try world.run.requireHeadline(), of: "headline")
+        }
         try registry.define("the provenance says {string}") { world, context in
             let lines = FindingsProvenance.lines(try world.run.requireReport(), linkage: nil)
-            try expect(
-                lines.contains(context.arguments[0].text),
-                "The provenance has no such line. Its lines are:\n  " + lines.joined(separator: "\n  ")
-            )
+            try expectLine(context.arguments[0].text, in: lines, of: "provenance")
         }
+    }
+
+    private static func expectLine(_ line: String, in lines: [String], of part: String) throws {
+        try expect(
+            lines.contains(line),
+            "The \(part) has no such line. Its lines are:\n  " + lines.joined(separator: "\n  ")
+        )
     }
 }

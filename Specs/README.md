@@ -40,12 +40,13 @@ Specs/
 | [rules/dropped_and_silenced](Features/rules/dropped_and_silenced.feature) | What becomes of one it removed or silenced: the X rules |
 | [rules/primary_finding](Features/rules/primary_finding.feature) | Which finding a row is listed under when several rules match, or one can't be decided (FI-1) |
 | [rules/whole_run](Features/rules/whole_run.feature) | What revid says about the run as a whole: C2, C3, C4 and CR1 |
+| [rules/known_flaky](Features/rules/known_flaky.feature) | What becomes of a test the repository lists as known flaky (CF-2) |
 | [config/revid_yml](Features/config/revid_yml.feature) | The keys of `.revid.yml`, what wins over what, and what revid refuses |
 | [classification/change_classes](Features/classification/change_classes.feature) | What makes a test unchanged, modified, new, dropped, silenced or support-affected |
 
 Not written yet ([#32](https://github.com/Joseph-Cursio/Swift-TDR/issues/32)): a structural edit whose two versions
-disagree on the same code (CL-8), the known-flaky list (CF-2), assertion helpers folded into their tests (E106), and
-which commit's `.revid.yml` is read.
+disagree on the same code (CL-8), assertion helpers folded into their tests (E106), and which commit's `.revid.yml`
+is read.
 `RuleCoverageTests` keeps the list of rules with no scenario: it fails when a rule is on neither side, or on both.
 
 The parser and runner are [SwiftGherkin](https://github.com/Joseph-Cursio/SwiftGherkin)'s, not Cucumber's: a package

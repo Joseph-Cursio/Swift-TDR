@@ -8,6 +8,7 @@ struct RunWorld {
     /// The columns `Given the tests are:` can have.
     enum TestColumn: String, CaseIterable {
         case test
+        case baseTest = "test at base"
         case changeClass = "class"
         case r00 = "R00"
         case r10 = "R10"
@@ -27,7 +28,8 @@ struct RunWorld {
     private var moduleReach: ModuleReach?
     /// The manifest can't be read without running it, so no test target's modules are known (D19).
     private var hasUnreadableTargets = false
-    private var report: FindingsReport?
+    private var judged: FindingsOutcome?
+    private var baseBroken: String?
 
     /// `Given the pull request changes ...`: the file's class by SwiftPM's conventions (IN-6).
     mutating func change(_ path: String) throws {
@@ -67,6 +69,13 @@ struct RunWorld {
         }
         try RowWorld.checkCells(cells, of: changeClass, at: .two)
         var row = RowWorld.row(key, changeClass, cells)
+        if let baseName = text[.baseTest], !baseName.isEmpty {
+            try expect(
+                row.baseKey != nil && row.headKey != nil,
+                "A \(changeClass.rawValue) test is in one revision only, so it wasn't renamed."
+            )
+            row.baseKey = try Self.key(baseName)
+        }
         row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: .two)
         rows.append(row)
     }
@@ -103,26 +112,46 @@ struct RunWorld {
     }
 
     /// `When the run is judged`: the findings engine, with the rule table and the channels' capabilities
-    /// `revid pr` uses.
-    mutating func judge() throws {
+    /// `revid pr` uses, and the tests the configuration lists as known flaky (CF-2).
+    mutating func judge(knownFlaky: [String]) throws {
         try expect(!changedPaths.isEmpty, "No change yet: say first which files the pull request changes.")
         try expect(!rows.isEmpty, "No tests yet: a run has some.")
         try checkModules()
         let arms = Arm.allCases.map { ArmResult(arm: $0, status: .ran, unreproducedCrashes: crashes[$0] ?? []) }
+        baseBroken = MatrixBuilder(tier: .two, arms: arms).baseBroken(rows)
         var context = FindingsContext(
-            tier: .two, arms: arms, capabilities: SwiftChannelCapabilities.byFramework(),
-            baseBroken: MatrixBuilder(tier: .two, arms: arms).baseBroken(rows)
+            tier: .two, arms: arms, capabilities: SwiftChannelCapabilities.byFramework(), baseBroken: baseBroken
         )
+        context.knownFlaky = knownFlaky
         context.changedPaths = changedPaths
         context.linkage = LinkageReport(state: .built, hunks: hunks, moduleReach: moduleReach)
-        report = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(rows).report
+        judged = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(rows)
     }
 
     func requireReport() throws -> FindingsReport {
-        guard let report else {
+        try requireJudged().report
+    }
+
+    /// Every test with its verdict, in the order the scenario gives them.
+    func requireVerdicts() throws -> [(test: TestKey, verdict: RowVerdict)] {
+        try requireJudged().rows.map { row in
+            guard let verdict = row.verdict else {
+                throw StepFailure("\(row.key.description) has no verdict.")
+            }
+            return (row.key, verdict)
+        }
+    }
+
+    /// The lines the report opens with (RP-2).
+    func requireHeadline() throws -> [String] {
+        HeadlineRenderer.lines(try requireReport(), baseBroken: baseBroken)
+    }
+
+    private func requireJudged() throws -> FindingsOutcome {
+        guard let judged else {
             throw StepFailure("Nothing was judged yet: a When step comes before this.")
         }
-        return report
+        return judged
     }
 
     /// A finding can rest on the modules a test target uses, so a scenario it could rest on says what they are.

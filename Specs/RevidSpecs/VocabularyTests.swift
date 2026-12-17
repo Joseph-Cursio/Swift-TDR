@@ -24,8 +24,8 @@ struct VocabularyTests {
     @Test("Every Then has a wrong result it fails on")
     func everyThenCanFail() throws {
         let thens = try #require(try StepVocabulary.read().phrases["Then"])
-        let wrong = RowStepsTests.wrongResults + RunStepsTests.wrongResults + ConfigStepsTests.wrongResults
-            + ClassificationStepsTests.wrongResults
+        let wrong = RowStepsTests.wrongResults + RunStepsTests.wrongResults + KnownFlakyStepsTests.wrongResults
+            + ConfigStepsTests.wrongResults + ClassificationStepsTests.wrongResults
         for phrase in thens {
             let expression = try CucumberExpression(phrase)
             let isCovered = wrong.contains { expression.match($0.failingStep) != nil }

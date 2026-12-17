@@ -98,6 +98,12 @@ struct RunStepsTests {
             "part of a provenance line", fails: "the provenance says \"coverage\"", saying: "no such line",
             steps: moved + "    Then the provenance says \"coverage\""
         ),
+        GlueCase(
+            "another count in the headline",
+            fails: "the headline says \"0 of 1 tests change outcome between old and new code.\"",
+            saying: "1 of 1 tests change outcome",
+            steps: moved + "    Then the headline says \"0 of 1 tests change outcome between old and new code.\""
+        ),
     ]
 
     static let badScenarios: [GlueCase] = [

@@ -6,7 +6,7 @@ describe what a user sees (the cells, the finding, the settings, the code of a t
 built.
 
 The step definitions are in `RevidSpecs/`, one file for each kind of feature: `RowSteps.swift` (`rules/`),
-`RunSteps.swift` (`rules/whole_run`), `ConfigSteps.swift` (`config/`) and `ClassificationSteps.swift`
+`RunSteps.swift` (`rules/whole_run` and `rules/known_flaky`), `ConfigSteps.swift` (`config/`) and `ClassificationSteps.swift`
 (`classification/`). What a scenario builds up is in the `…World.swift` beside each. They use the public API of `RevidCore`
 and `RevidSwiftProfile` only. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
 used by a feature, and each Then has a wrong result it fails on in the `…StepsTests.swift` beside it. It also fails on a
@@ -54,14 +54,15 @@ the `2/3`, so they stand for any reason and any counts.
 A scenario gives every cell its class reads at its tier and no other, or fails: revid would judge a cell left out
 as one that did not run, and the reader would not see it.
 
-#### A whole run (`rules/whole_run`)
+#### A whole run (`rules/whole_run` and `rules/known_flaky`)
 
-The run is at tier 2, and every arm built.
+The run is at tier 2, and every arm built. Its known-flaky list is the `.revid.yml`'s, from the configuration steps
+below, and empty without one. Judging reads no other setting, so a file that has one fails.
 
 | Phrase | Means | Step definition |
 |---|---|---|
 | `Given the pull request changes {word}` | One changed file, by its path in the package. A scenario can have several. What kind of file it is comes from the path, by SwiftPM's conventions (IN-6). Production code is under `Sources/<module>`. | A `ChangedPath` classified by `SwiftPathClassifier`, and one changed hunk for a production file. |
-| `Given the tests are:` and a table with `test`, then `class`, `R00`, `R10`, `R01` and `R11` | Every test of the run: its target and name, its change class, and its cells. A cell the class doesn't read is left empty, and a column no test needs is left out. | One `MatrixRow` each. |
+| `Given the tests are:` and a table with `test`, then `class`, `R00`, `R10`, `R01`, `R11` and `test at base` | Every test of the run: its target and name, its change class, and its cells. `test at base` is the name a renamed test had in the base commit (ID-5). A cell the class doesn't read is left empty, and a column no test needs is left out. | One `MatrixRow` each. |
 | `Given the modules each test target uses are:` and a table with `test target` and `modules` | The production modules each test target depends on, directly or through other targets. Needed when production code and a test's outcome both changed, as C4 reads it then. | `LinkageReport.moduleReach`. |
 | `Given the targets can't be read from Package.swift` | The manifest computes its targets, and revid never runs one (D19, NFR-8), so the modules are unknown. | No `moduleReach`. |
 | `Given a test process of {word} crashed while {word} and {word} ran, and neither crashes alone` | In that arm's run a process crashed with these two tests running, and each was rerun alone without crashing (EX-9). So both are `UNATTRIBUTED` in that arm. | An `UnreproducedCrash` on the arm. |
@@ -105,8 +106,10 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then the primary finding is {word} at level {word}` | The finding the row is listed under, by its rule ID, and its level (§6.7). `gate` is a row that is Indeterminate because of a cell. | `RowVerdict.primaryFinding`. |
 | `Then it reads {string}` | The primary finding in words: its ID and title, or `Indeterminate:` and the cell that settles nothing (FI-2). The report's table leaves `Indeterminate:` out, as its LEVEL column says it. | `Finding.longLabel`. |
 | `Then the recorded findings are:` and a table with `rule`, then `level` or `note` | Every finding recorded for the row, the most severe first, and at one level by rule ID. | `RowVerdict.findings`; `note` is `Finding.annotations`. |
+| `Then the tests' findings are:` and a table with `test`, then `finding`, `level`, `note` or `recorded` | Every test of the run, in the scenario's order, with its primary finding in words and that finding's level. `note` is what the report adds about the test, and `recorded` the rule of every finding recorded for it, in the order of the recorded findings above. | `RowVerdict`. |
 | `Then the run's findings are:` and a table with `rule`, then `level`, `title`, `evidence` or `tests` | Every finding about the run, in the order of the report's `Run:` line. `evidence` is what the report says the run showed, and `tests` the tests it rests on. | `FindingsReport.runFindings`. |
 | `Then the run has no findings` | The report has no `Run:` line. | As above, empty. |
+| `Then the headline says {string}` | One of the lines the report opens with (RP-2), word for word: how many tests change outcome, or what its `lead:` line says comes first. | `HeadlineRenderer.lines`. |
 | `Then the provenance says {string}` | One line of the report's list of what the run did and left out (RP-1), word for word. | `FindingsProvenance.lines`. |
 | `Then the settings are:` and a table with `setting`, then `value` or `source` | Every setting, by name, as `revid config --explain` prints them. | `ResolvedConfig.entries`, which must agree with the values a run uses. |
 | `Then the setting {word} is {string}, from {string}` | One setting, its value and where it came from. | As above. |

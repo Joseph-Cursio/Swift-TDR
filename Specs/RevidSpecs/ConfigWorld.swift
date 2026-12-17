@@ -51,6 +51,21 @@ struct ConfigWorld {
         }
     }
 
+    /// `When the run is judged`: the tests the file lists as known flaky (CF-2), none when the scenario has no
+    /// file. Judging reads no other setting, so one the scenario gives fails instead of being ignored.
+    mutating func readKnownFlaky() throws -> [String] {
+        guard isSaid || commandLine != ResolvedConfig.CommandLine() else {
+            return []
+        }
+        try read()
+        let others = try requireSettings().filter { $0.source != "profile default" && $0.key != "known_flaky" }
+        try expect(
+            others.isEmpty,
+            "Judging a run reads only known_flaky, and the scenario sets \(others.map(\.key).joined(separator: ", "))."
+        )
+        return try requireOutcome().get().knownFlaky
+    }
+
     /// Every setting with its value and source, as `revid config --explain` lists them. The values a run uses are
     /// kept apart from that list, so one that differs fails.
     func requireSettings() throws -> [ConfigEntry] {
