@@ -17,7 +17,6 @@ struct RowWorld {
         case twoCopies
     }
 
-    private static let file = "Tests/LedgerTests/LedgerTests.swift"
     private static let hunk = HunkID(path: "Sources/Ledger/Ledger.swift", start: 1, end: 5)
 
     var changeClass: ChangeClass?
@@ -37,6 +36,10 @@ struct RowWorld {
 
     private static func key(_ name: String) -> TestKey {
         TestKey(module: "LedgerTests", suitePath: [], name: name)
+    }
+
+    private static func file(of key: TestKey) -> String {
+        "Tests/\(key.module)/\(key.module).swift"
     }
 
     /// The finding `rule` leaves, at the level the table gives it.
@@ -82,6 +85,14 @@ struct RowWorld {
         return verdict
     }
 
+    static func changeClass(_ text: String) throws -> ChangeClass {
+        guard let named = ChangeClass(rawValue: text) else {
+            let known = ChangeClass.allCases.map(\.rawValue).joined(separator: ", ")
+            throw StepFailure("\"\(text)\" is no change class. The classes are \(known).")
+        }
+        return named
+    }
+
     static func rule(_ text: String) throws -> RuleID {
         guard let rule = RuleID(rawValue: text) else {
             throw StepFailure("\"\(text)\" is no rule of the table.")
@@ -91,8 +102,7 @@ struct RowWorld {
 
     // MARK: - The engine's input
 
-    /// The row the scenario describes. It must give every cell its class reads at its tier, and no other:
-    /// a cell left out would be judged as one that did not run, and the scenario would not say so.
+    /// The row the scenario describes.
     private func matrixRow() throws -> MatrixRow {
         guard let changeClass else {
             throw StepFailure("No test yet: a scenario starts with a step such as \"Given an unchanged test\".")
@@ -101,13 +111,8 @@ struct RowWorld {
             (changeClass == .modifiedAssertive) == (direction != nil),
             "The edit to a test's assertions is said for a modified-assertive test, and for no other."
         )
-        let read = ClassReads.readSet(changeClass).filter(tier.arms.contains)
-        try expect(
-            Set(read) == Set(cells.keys),
-            "At tier \(tier.rawValue) a \(changeClass.rawValue) test's row reads \(Self.list(read)), and the scenario "
-                + "gives \(Self.list(cells.keys.sorted()))."
-        )
-        for arm in read where buildFailed.contains(arm.production) {
+        try Self.checkCells(cells, of: changeClass, at: tier)
+        for arm in cells.keys.sorted() where buildFailed.contains(arm.production) {
             try expect(
                 cells[arm] == .dncTarget, "\(arm.rawValue) needs the build that failed, so its cell is DNC(target)."
             )
@@ -115,7 +120,7 @@ struct RowWorld {
         try checkLinks(changeClass)
         let copies = link == .twoCopies ? otherRows.map { RowLink(kind: .possibleSplit, target: $0.key) } : []
         return Self.row(
-            "total()", changeClass, cells, framework: framework,
+            Self.key("total()"), changeClass, cells, framework: framework,
             facts: RowFacts(direction: direction, flags: hasRandomInputs ? [.randomisedInputs] : [], links: copies)
         )
     }
@@ -136,6 +141,17 @@ struct RowWorld {
         )
     }
 
+    /// A scenario must give every cell a test's class reads at its tier, and no other: a cell left out would be
+    /// judged as one that did not run, and the scenario would not say so.
+    static func checkCells(_ cells: [Arm: Outcome], of changeClass: ChangeClass, at tier: Tier) throws {
+        let read = ClassReads.readSet(changeClass).filter(tier.arms.contains)
+        try expect(
+            Set(read) == Set(cells.keys),
+            "At tier \(tier.rawValue) a \(changeClass.rawValue) test's row reads \(list(read)), and the scenario "
+                + "gives \(list(cells.keys.sorted()))."
+        )
+    }
+
     private static func list(_ arms: [Arm]) -> String {
         arms.isEmpty ? "none" : arms.map(\.rawValue).joined(separator: ", ")
     }
@@ -145,15 +161,16 @@ struct RowWorld {
     private var otherRows: [MatrixRow] {
         switch link {
         case .anotherDemonstrates:
-            [Self.row("other()", .new, [.r01: .fail(site: .assertion), .r11: .pass], framework: "swift-testing")]
+            [Self.row(Self.key("other()"), .new, [.r01: .fail(site: .assertion), .r11: .pass])]
 
         case .anotherPassesAnyway:
-            [Self.row("other()", .new, [.r01: .pass, .r11: .pass], framework: "swift-testing")]
+            [Self.row(Self.key("other()"), .new, [.r01: .pass, .r11: .pass])]
 
         case .twoCopies:
             ["first()", "second()"].map { name in
                 Self.row(
-                    name, .new, [.r01: cells[.r00] ?? .notRun, .r11: cells[.r10] ?? .notRun], framework: framework
+                    Self.key(name), .new, [.r01: cells[.r00] ?? .notRun, .r11: cells[.r10] ?? .notRun],
+                    framework: framework
                 )
             }
 
@@ -162,21 +179,21 @@ struct RowWorld {
         }
     }
 
-    private static func row(
-        _ name: String,
+    /// The matrix row of the test `key`, with no cell where `cells` has none.
+    static func row(
+        _ key: TestKey,
         _ changeClass: ChangeClass,
         _ cells: [Arm: Outcome],
-        framework: String,
+        framework: String = "swift-testing",
         facts: RowFacts = RowFacts()
     ) -> MatrixRow {
-        let key = key(name)
-        return MatrixRow(
+        MatrixRow(
             key: key,
             baseKey: changeClass == .new ? nil : key,
             headKey: [.dropped, .silenced].contains(changeClass) ? nil : key,
             changeClass: changeClass,
             framework: framework,
-            file: file,
+            file: file(of: key),
             cells: Arm.allCases.map { ArmCell(arm: $0, cell: CellResult(outcome: cells[$0] ?? .notMeaningful)) },
             facts: facts
         )
@@ -193,7 +210,7 @@ struct RowWorld {
         )
         if isTestOnly {
             context.changedPaths = [
-                ChangedPath(path: Self.file, change: .modified, pathClass: .test, module: "LedgerTests"),
+                ChangedPath(path: Self.file(of: row.key), change: .modified, pathClass: .test, module: "LedgerTests"),
             ]
         }
         if link != nil {

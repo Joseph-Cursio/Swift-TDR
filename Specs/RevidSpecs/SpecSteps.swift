@@ -6,6 +6,7 @@ enum SpecSteps {
     static func registry() throws -> StepRegistry<SpecWorld> {
         var registry = StepRegistry<SpecWorld>()
         try RowSteps.define(in: &registry)
+        try RunSteps.define(in: &registry)
         try ConfigSteps.define(in: &registry)
         try ClassificationSteps.define(in: &registry)
         return registry

@@ -3,6 +3,8 @@
 final class SpecWorld {
     /// Features/rules: one test's row of cells, and its findings.
     var row = RowWorld()
+    /// Features/rules/whole_run: every test of a run, and what is found about the run.
+    var run = RunWorld()
     /// Features/config: a `.revid.yml`, the command line, and what they resolve to.
     var config = ConfigWorld()
     /// Features/classification: test files at base and at head, and each test's change class.

@@ -27,7 +27,7 @@ enum RowSteps {
     private static func defineTest(in registry: inout StepRegistry<SpecWorld>) throws {
         for article in ["a", "an"] {
             try registry.define("\(article) {word} test") { world, context in
-                try setClass(context.arguments[0].text, in: world)
+                world.row.changeClass = try RowWorld.changeClass(context.arguments[0].text)
             }
         }
         try registry.define("the edit to its assertions is {word}") { world, context in
@@ -58,14 +58,6 @@ enum RowSteps {
         try registry.define("its compile errors name that code") { world, _ in
             world.row.hasErrorsNamingHunk = true
         }
-    }
-
-    private static func setClass(_ text: String, in world: SpecWorld) throws {
-        guard let changeClass = ChangeClass(rawValue: text) else {
-            let known = ChangeClass.allCases.map(\.rawValue).joined(separator: ", ")
-            throw StepFailure("\"\(text)\" is no change class. The classes are \(known).")
-        }
-        world.row.changeClass = changeClass
     }
 
     /// One to four cells, each an arm and its outcome: `its cells are R00 PASS and R11 FAIL@A`.

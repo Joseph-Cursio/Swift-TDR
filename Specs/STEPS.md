@@ -6,8 +6,8 @@ describe what a user sees (the cells, the finding, the settings, the code of a t
 built.
 
 The step definitions are in `RevidSpecs/`, one file for each kind of feature: `RowSteps.swift` (`rules/`),
-`ConfigSteps.swift` (`config/`) and `ClassificationSteps.swift` (`classification/`). What a scenario builds up is
-in `RowWorld.swift`, `ConfigWorld.swift` and `ClassificationWorld.swift`. They use the public API of `RevidCore`
+`RunSteps.swift` (`rules/whole_run`), `ConfigSteps.swift` (`config/`) and `ClassificationSteps.swift`
+(`classification/`). What a scenario builds up is in the `…World.swift` beside each. They use the public API of `RevidCore`
 and `RevidSwiftProfile` only. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
 used by a feature, and each Then has a wrong result it fails on in the `…StepsTests.swift` beside it. It also fails on a
 scenario with no Then, and on a table or doc string under a phrase that takes none (one that doesn't end in `:`).
@@ -54,6 +54,19 @@ the `2/3`, so they stand for any reason and any counts.
 A scenario gives every cell its class reads at its tier and no other, or fails: revid would judge a cell left out
 as one that did not run, and the reader would not see it.
 
+#### A whole run (`rules/whole_run`)
+
+The run is at tier 2, and every arm built.
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given the pull request changes {word}` | One changed file, by its path in the package. A scenario can have several. What kind of file it is comes from the path, by SwiftPM's conventions (IN-6). Production code is under `Sources/<module>`. | A `ChangedPath` classified by `SwiftPathClassifier`, and one changed hunk for a production file. |
+| `Given the tests are:` and a table with `test`, then `class`, `R00`, `R10`, `R01` and `R11` | Every test of the run: its target and name, its change class, and its cells. A cell the class doesn't read is left empty, and a column no test needs is left out. | One `MatrixRow` each. |
+| `Given the modules each test target uses are:` and a table with `test target` and `modules` | The production modules each test target depends on, directly or through other targets. Needed when production code and a test's outcome both changed, as C4 reads it then. | `LinkageReport.moduleReach`. |
+| `Given the targets can't be read from Package.swift` | The manifest computes its targets, and revid never runs one (D19, NFR-8), so the modules are unknown. | No `moduleReach`. |
+| `Given a test process of {word} crashed while {word} and {word} ran, and neither crashes alone` | In that arm's run a process crashed with these two tests running, and each was rerun alone without crashing (EX-9). So both are `UNATTRIBUTED` in that arm. | An `UnreproducedCrash` on the arm. |
+| `Given a test process of {word} crashed with no test running` | A process crashed between tests, or after the last one. | An `UnreproducedCrash` with no test. |
+
 #### The configuration (`config/`)
 
 | Phrase | Means | Step definition |
@@ -78,6 +91,7 @@ as one that did not run, and the reader would not see it.
 |---|---|---|
 | `When the row is judged` | The rule table decides the row's findings, as at the end of `revid pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
 | `When a row matches both {word} and {word}` | Two rules matched the same row, and one finding is picked (FI-1). For the pairs no real row can match. | `PrimarySelector.select(_:stoppedLevels:)`. |
+| `When the run is judged` | The rule table decides the findings about the whole run, as at the end of `revid pr`. The base counts as broken when more than 20% of the tests that ran on it fail (EX-13). No test runs. | As above, with every test of the scenario. |
 | `When the configuration is read` | The file is checked, then each setting is taken from the command line, the file or the default, in that order. | `RevidConfig.parse`, `SwiftDeterminismControls.checkConfigured`, then `ResolvedConfig`. |
 | `When the tests are classified` | Every test at base is compared with its match at head (CL-1). | `SwiftTestInventory.snapshots` and `ChangeClassifier`, on the files in memory instead of two commits. |
 
@@ -91,6 +105,9 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then the primary finding is {word} at level {word}` | The finding the row is listed under, by its rule ID, and its level (§6.7). `gate` is a row that is Indeterminate because of a cell. | `RowVerdict.primaryFinding`. |
 | `Then it reads {string}` | The primary finding in words: its ID and title, or `Indeterminate:` and the cell that settles nothing (FI-2). The report's table leaves `Indeterminate:` out, as its LEVEL column says it. | `Finding.longLabel`. |
 | `Then the recorded findings are:` and a table with `rule`, then `level` or `note` | Every finding recorded for the row, the most severe first, and at one level by rule ID. | `RowVerdict.findings`; `note` is `Finding.annotations`. |
+| `Then the run's findings are:` and a table with `rule`, then `level`, `title`, `evidence` or `tests` | Every finding about the run, in the order of the report's `Run:` line. `evidence` is what the report says the run showed, and `tests` the tests it rests on. | `FindingsReport.runFindings`. |
+| `Then the run has no findings` | The report has no `Run:` line. | As above, empty. |
+| `Then the provenance says {string}` | One line of the report's list of what the run did and left out (RP-1), word for word. | `FindingsProvenance.lines`. |
 | `Then the settings are:` and a table with `setting`, then `value` or `source` | Every setting, by name, as `revid config --explain` prints them. | `ResolvedConfig.entries`, which must agree with the values a run uses. |
 | `Then the setting {word} is {string}, from {string}` | One setting, its value and where it came from. | As above. |
 | `Then revid refuses it at line {int}: {string}` | revid stops with this error, on this line of the file. | `ConfigError.line` and `.message`. |
