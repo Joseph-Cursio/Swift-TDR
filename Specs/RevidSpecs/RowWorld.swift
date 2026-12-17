@@ -32,6 +32,9 @@ struct RowWorld {
     /// The revisions whose own code does not build: the base (EX-13) or the head (E100).
     var buildFailed: Set<Revision> = []
     private(set) var cells: [Arm: Outcome] = [:]
+    /// What R00 or R11 is when every test runs, where its run of a selection differs (EX-6).
+    private var fullRun: [Arm: Outcome] = [:]
+    private var judged: MatrixRow?
     private(set) var verdict: RowVerdict?
 
     private static func key(_ name: String) -> TestKey {
@@ -62,13 +65,28 @@ struct RowWorld {
         cells[arm] = try OutcomeText.outcome(outcome)
     }
 
+    /// `And its R11 is PASS when every test runs`: the cell given before is then from the run of the selection the
+    /// hybrid with the same tests runs (EX-6).
+    mutating func setFullRun(_ name: String, _ outcome: String) throws {
+        guard let arm = Arm(rawValue: name),
+              let hybrid = Arm.allCases.first(where: { ComparisonPairs.partner(of: $0) == arm }) else {
+            throw StepFailure("Only R00 and R11 run every test and then a selection, and \"\(name)\" is neither.")
+        }
+        guard let selected = cells[arm], cells[hybrid] != nil else {
+            throw StepFailure("\(name) runs a selection to compare with \(hybrid.rawValue): give both cells first.")
+        }
+        let full = try OutcomeText.outcome(outcome)
+        try expect(full != selected, "\(name) is \(outcome) in both runs, so the report shows it once.")
+        fullRun[arm] = full
+    }
+
     /// `When the row is judged`: the findings engine, with the rule table and the channels' capabilities
     /// `revid pr` uses.
     mutating func judge() throws {
         let row = try matrixRow()
         let engine = FindingsEngine(table: try RuleTable.standard(), context: context(for: row))
-        let judged = engine.evaluate([row] + otherRows).rows
-        verdict = judged.first { $0.key == row.key }?.verdict
+        judged = engine.evaluate([row] + otherRows).rows.first { $0.key == row.key }
+        verdict = judged?.verdict
     }
 
     /// `When a row matches both ...`: FI-1's choice among the findings of rules that all matched.
@@ -83,6 +101,14 @@ struct RowWorld {
             throw StepFailure("Nothing was judged yet: a When step comes before this.")
         }
         return verdict
+    }
+
+    /// The row as the report has it once it is judged.
+    func requireRow() throws -> MatrixRow {
+        guard let judged else {
+            throw StepFailure("Nothing was judged yet: a When step comes before this.")
+        }
+        return judged
     }
 
     static func changeClass(_ text: String) throws -> ChangeClass {
@@ -119,10 +145,17 @@ struct RowWorld {
         }
         try checkLinks(changeClass)
         let copies = link == .twoCopies ? otherRows.map { RowLink(kind: .possibleSplit, target: $0.key) } : []
-        return Self.row(
+        var row = Self.row(
             Self.key("total()"), changeClass, cells, framework: framework,
             facts: RowFacts(direction: direction, flags: hasRandomInputs ? [.randomisedInputs] : [], links: copies)
         )
+        for index in row.cells.indices {
+            if let full = fullRun[row.cells[index].arm] {
+                row.cells[index].run = .selection
+                row.cells[index].fullRunCell = CellResult(outcome: full)
+            }
+        }
+        return row
     }
 
     /// What the scenario says of the changed code must be able to hold together.
@@ -223,7 +256,7 @@ struct RowWorld {
         let linked = ([row] + otherRows).map { test in
             let side: Revision = test.headKey == nil ? .base : .head
             let names = HunkLink(hunk: Self.hunk, via: .static, sides: [side], symbols: ["total"])
-            return RowHunkLinks(key: test.key, links: [names])
+            return RowHunkLinks(key: test.key, links: [names], changeClass: test.changeClass)
         }
         let span = LineSpan(start: Self.hunk.start, end: Self.hunk.end)
         return LinkageReport(

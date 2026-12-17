@@ -40,6 +40,7 @@ ambiguous.
 | `Given its cells are {word} {word} and {word} {word}` | Two cells, each an arm and its result. | As above. |
 | `Given its cells are {word} {word}, {word} {word} and {word} {word}` | Three. | As above. |
 | `Given its cells are {word} {word}, {word} {word}, {word} {word} and {word} {word}` | Four. | As above. |
+| `Given its {word} is {word} when every test runs` | R00 or R11 read differently in the run of every test than in the run of the selection that is compared with R10 or R01 (EX-6). The cells step gives the selection's result, and the report prints both: `FAIL@A (full run: PASS)`. | `ArmCell.fullRunCell`. |
 | `Given the run is at tier {int}` | Which arms run (§6.6). Without this it is tier 2, all four. | `FindingsContext.tier`. |
 | `Given the pull request changes only tests` | No production code changed (E47), so no test can name changed code. Without this the pull request may have changed some. | One changed path, of class `test`, in `FindingsContext.changedPaths`. |
 | `Given the base revision does not build` | R00's own build failed, so every cell on the old code, R00 and R01, is `DNC(target)`. | The `ArmResult`s of R00 and R01 are `buildFailed`, and the base is broken (EX-13). |
@@ -105,6 +106,7 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 |---|---|---|
 | `Then the primary finding is {word} at level {word}` | The finding the row is listed under, by its rule ID, and its level (§6.7). `gate` is a row that is Indeterminate because of a cell. | `RowVerdict.primaryFinding`. |
 | `Then it reads {string}` | The primary finding in words: its ID and title, or `Indeterminate:` and the cell that settles nothing (FI-2). The report's table leaves `Indeterminate:` out, as its LEVEL column says it. | `Finding.longLabel`. |
+| `Then the test is reported as:` and a table with `class`, then `direction`, `flags` or `changed code`, and one row | What the report says the test is after it is judged: its change class, which way its assertions went, the flags the JSON report gives it, and the changed code it names (WL-1), by file and lines. | The judged `MatrixRow`. |
 | `Then the recorded findings are:` and a table with `rule`, then `level` or `note` | Every finding recorded for the row, the most severe first, and at one level by rule ID. | `RowVerdict.findings`; `note` is `Finding.annotations`. |
 | `Then the tests' findings are:` and a table with `test`, then `finding`, `level`, `note` or `recorded` | Every test of the run, in the scenario's order, with its primary finding in words and that finding's level. `note` is what the report adds about the test, and `recorded` the rule of every finding recorded for it, in the order of the recorded findings above. | `RowVerdict`. |
 | `Then the run's findings are:` and a table with `rule`, then `level`, `title`, `evidence` or `tests` | Every finding about the run, in the order of the report's `Run:` line. `evidence` is what the report says the run showed, and `tests` the tests it rests on. | `FindingsReport.runFindings`. |

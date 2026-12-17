@@ -16,6 +16,22 @@ enum RowSteps {
         }
     }
 
+    /// The columns `Then the test is reported as:` can have.
+    enum TestColumn: String, CaseIterable {
+        case changeClass = "class"
+        case direction, flags
+        case changedCode = "changed code"
+
+        func value(in row: MatrixRow) -> String {
+            switch self {
+            case .changeClass: row.changeClass.rawValue
+            case .direction: row.facts.direction?.rawValue ?? ""
+            case .flags: row.facts.flags.map(\.rawValue).joined(separator: ", ")
+            case .changedCode: (row.verdict?.links ?? []).map(\.hunk.description).joined(separator: ", ")
+            }
+        }
+    }
+
     static func define(in registry: inout StepRegistry<SpecWorld>) throws {
         try defineTest(in: &registry)
         try defineCells(in: &registry)
@@ -76,6 +92,9 @@ enum RowSteps {
                 }
             }
         }
+        try registry.define("its {word} is {word} when every test runs") { world, context in
+            try world.row.setFullRun(context.arguments[0].text, context.arguments[1].text)
+        }
     }
 
     private static func defineRun(in registry: inout StepRegistry<SpecWorld>) throws {
@@ -116,6 +135,12 @@ enum RowSteps {
         try registry.define("it reads {string}") { world, context in
             let primary = try world.row.requireVerdict().primaryFinding
             try expectEqual(primary.longLabel, context.arguments[0].text, what: "The primary finding's text")
+        }
+        try registry.define("the test is reported as:") { world, context in
+            let table = try StepTable<TestColumn>(context.dataTable(), first: .changeClass)
+            try table.check([try world.row.requireRow()], what: "The reported test") { column, row in
+                column.value(in: row)
+            }
         }
         try registry.define("the recorded findings are:") { world, context in
             let table = try StepTable<FindingColumn>(context.dataTable(), first: .rule)
