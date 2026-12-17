@@ -39,11 +39,14 @@ public struct LinkageReport: Hashable, Sendable, Codable {
     }
 
     /// The links of the row `key` of `changeClass`: an entry of that class, else one that names
-    /// no class (WL-1, E46).
+    /// no class (WL-1, E46). The links are built before any test runs, so a row CL-8 made
+    /// Modified-assertive has its entry under Modified-structural (E117).
     public func links(of key: TestKey, changeClass: ChangeClass) -> [HunkLink] {
         let candidates = rows.filter { $0.key == key }
         let exact = candidates.first { $0.changeClass == changeClass }
-        return (exact ?? candidates.first { $0.changeClass == nil })?.links ?? []
+        let reclassified = changeClass == .modifiedAssertive
+            ? candidates.first { $0.changeClass == .modifiedStructural } : nil
+        return (exact ?? reclassified ?? candidates.first { $0.changeClass == nil })?.links ?? []
     }
 
     /// The diagnostic hunks of `key`; `nil` when the row has no R10 DNC(unit) diagnostics recorded.

@@ -525,7 +525,7 @@ down by primary level. Held is the rows whose primary is U1; the level counts ar
 primary level (flagged levels); neutral primaries other than U1 are counted as "other neutral".
 Run-level findings never count. `MatrixRow.changesOutcome` stays the pre-gate input to EX-5.
 
-**E42. Red kind, edit kinds, CL-8.** The red kind is FAIL, ERROR, CRASH or TIMEOUT; a FAIL's
+**E42. Red kind, edit kinds, CL-8 (amended by E117).** The red kind is FAIL, ERROR, CRASH or TIMEOUT; a FAIL's
 site is not part of it, so FAIL@A → FAIL(setup) is U4. U5 reads single runs (EX-5 reruns P/R
 differences only). M1/M2/M2s read the edit kind from class and direction: a missing or
 `equivalent` direction reads `unknown`; Modified-input and Expectation-rerecorded read M2 with
@@ -3178,3 +3178,12 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
 - *The rule.* `MessageNormaliser` blanks the address after `unknown context at `, as it does `0x…`. No other `$` is touched, since `$100` is a value. The evidence
   keeps the address, as it keeps `0x…`.
 - *Tests.* `MessageNormaliserTests`, `FindingsEngineTests`.
+
+**E117. A row CL-8 reclassifies keeps its links (CL-8, WL-1; amends E42 and E45).**
+- *The problem.* Links are built before any test runs and stored with the row's class (E45), here Modified-structural. CL-8 then makes the row Modified-assertive, and
+  every lookup asked for links of that class and found none. So the row read "no changed symbol referenced" and claimed no hunk: a new test linked to the same hunk read N3
+  raised to suspicious, "which no N1/M3/M5/M10 row links", and a dropped one read X1, not X1r.
+- *The rule.* A Modified-assertive row with no entry of its own class takes the one stored under Modified-structural. The class is stored to keep apart the Dropped and the New row
+  of a D2 collision, which share a key. A Modified row has the same key at both revisions, so no other row has it and the entry is the row's own. No other class reads another's links.
+- *Found by* writing CL-8's scenarios (#32).
+- *Tests.* `ClassifierContradictionLinkageTests`; `Specs/Features/rules/classifier_contradiction.feature`.
