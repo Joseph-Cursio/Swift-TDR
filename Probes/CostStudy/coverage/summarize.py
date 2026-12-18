@@ -1,6 +1,11 @@
 """Summarise the coverage cost study (issue #16) into Markdown tables.
 
 usage: python3 -I summarize.py REPORTS_DIR [--tier2 DIR] TIMINGS.tsv [TIMINGS.tsv ...] > coverage-tables.md
+       python3 -I summarize.py --corpus OUT_DIR SAMPLE.tsv > coverage-corpus.md
+
+The second form reads guest.sh's results (the corpus PRs, run in the VM): OUT_DIR/round1 and round2's timings and
+work files, and OUT_DIR/reports/<label>-r<round>.json, guest.sh's summary of each round's revid report. There, (d)
+takes each PR's Tier 2 and head build+test as the mean of its two rounds.
 
 Reads lib.sh's timing lines (label, step, seconds, exit, load before, load after) and the revid PR
 reports for the held and flagged counts and E94's timing block. Medians are statistics.median; p90 is
@@ -72,6 +77,8 @@ def pr_and_round(label):
 
 
 def flagged(document):
+    if "flagged" in document:  # guest.sh's summary
+        return tuple(document["flagged"])
     rows = [r for r in document["rows"]
             if r["verdict"]["level"] != "neutral" or r["class"] == "new" or r["class"].startswith("modified")]
     idle = ("NOT-RUN", "\u2014", None)
@@ -82,22 +89,44 @@ def flagged(document):
 
 def main():
     args = sys.argv[1:]
-    reports_dir = args.pop(0)
-    fresh_dir = None
-    if args and args[0] == "--tier2":
-        args.pop(0)
-        fresh_dir = args.pop(0)
-    paths = args
+    corpus = args[0] == "--corpus"
+    docs, sources, rounds = {}, {}, {}
+    if corpus:
+        out_dir, sample = args[1], args[2]
+        with open(sample) as handle:
+            labels = [line.split("\t")[5] for line in handle.read().splitlines()[1:] if line]
+        ORDER[:] = labels
+        paths = [os.path.join(out_dir, f"round{r}", "timings.tsv") for r in (1, 2)]
+        paths = [p for p in paths if os.path.exists(p)]
+        for pr in labels:
+            found = []
+            for r in (1, 2):
+                path = os.path.join(out_dir, "reports", f"{pr}-r{r}.json")
+                if os.path.exists(path):
+                    with open(path) as handle:
+                        summary = json.load(handle)
+                    if "error" not in summary and summary.get("timing"):
+                        found.append(summary)
+            if found:
+                docs[pr], rounds[pr] = found[0], found
+                sources[pr] = f"{len(found)} round{'s' if len(found) > 1 else ''}"
+    else:
+        reports_dir = args.pop(0)
+        fresh_dir = None
+        if args and args[0] == "--tier2":
+            args.pop(0)
+            fresh_dir = args.pop(0)
+        paths = args
+        for pr, rel in REPORTS.items():
+            path = os.path.join(reports_dir, rel)
+            fresh = os.path.join(fresh_dir, pr + ".json") if fresh_dir else None
+            if fresh and os.path.exists(fresh) and os.path.getsize(fresh) > 0:
+                path = fresh
+            sources[pr] = "fresh (tier2.sh)" if path == fresh else rel
+            with open(path) as handle:
+                docs[pr] = json.load(handle)
+            rounds[pr] = [docs[pr]]
     table, failures, loads = read_timings(paths)
-    docs, sources = {}, {}
-    for pr, rel in REPORTS.items():
-        path = os.path.join(reports_dir, rel)
-        fresh = os.path.join(fresh_dir, pr + ".json") if fresh_dir else None
-        if fresh and os.path.exists(fresh) and os.path.getsize(fresh) > 0:
-            path = fresh
-        sources[pr] = "fresh (tier2.sh)" if path == fresh else rel
-        with open(path) as handle:
-            docs[pr] = json.load(handle)
 
     out = []
     w = out.append
@@ -186,16 +215,25 @@ def main():
                       ("share", "Plain hybrid build ÷ plain pure build")]:
         w(f"| {name} | {stats(hyb[key])} |")
     w("")
-    w(f"Seconds added per instrumented hybrid range from {min(hyb['extra']):.2f} to {max(hyb['extra']):.2f}: "
-      "within run-to-run noise (several are negative). The SM-8 model in (d) counts a negative delta as 0.\n")
+    if not corpus:
+        w(f"Seconds added per instrumented hybrid range from {min(hyb['extra']):.2f} to {max(hyb['extra']):.2f}: "
+          "within run-to-run noise (several are negative). The SM-8 model in (d) counts a negative delta as 0.\n")
+    elif hyb["extra"]:
+        w(f"Seconds added per instrumented hybrid range from {min(hyb['extra']):.2f} to {max(hyb['extra']):.2f}. "
+          "The SM-8 model in (d) counts a negative delta as 0.\n")
+    else:
+        w("No hybrid ran a selection.\n")
 
     # (c) held coverage
     w("### (c) SW-23 held-coverage mode: one instrumented run per held test (build reused)\n")
-    w("Seconds per held test. Run = revid's single-test `swift test --skip-build --filter` (XCTest with "
-      "`--parallel`) on the instrumented build with `LLVM_PROFILE_FILE`; M+E = merge + lcov export of the PR's "
-      "changed production files; SwiftPM = the same run with `--enable-code-coverage`; direct = the bundle run "
-      "without `swift test` (`xcrun xctest -XCTest` for XCTest, from round 1; `swiftpm-testing-helper` for Swift "
-      "Testing, round 2 only). Extrapolation = held count × median per-test (run+M+E), one side.\n")
+    text = ("Seconds per held test. Run = revid's single-test `swift test --skip-build --filter` (XCTest with "
+            "`--parallel`) on the instrumented build with `LLVM_PROFILE_FILE`; M+E = merge + lcov export of the PR's "
+            "changed production files; SwiftPM = the same run with `--enable-code-coverage`; direct = the bundle run "
+            "without `swift test` (`xcrun xctest -XCTest` for XCTest, from round 1; `swiftpm-testing-helper` for Swift "
+            "Testing, round 2 only). Extrapolation = held count × median per-test (run+M+E), one side.\n")
+    if corpus:
+        text = text.replace("from round 1; ", "").replace(", round 2 only", "")
+    w(text)
     w("| PR | Tests (ST/XC) | Run | M+E | Run+M+E | SwiftPM path | Direct bundle run | Held (report) | "
       "Held mode, one side (s) | ÷ probe's plain B+T (no resolution) | ÷ E94 head B+T |")
     w("|---|---|---|---|---|---|---|---|---|---|---|")
@@ -215,23 +253,40 @@ def main():
             totals += [a + b for a, b in zip(steps["held-test"], me)]
             spm += steps["held-spm"]
             direct += steps.get("held-direct", [])
-        if not runs:
+        if not runs or pr not in docs:
             continue
-        held = docs[pr]["headline"]["held"]
+        held = statistics.mean(held_count(d) for d in rounds[pr])
         per = statistics.median(totals)
         plain_bt = statistics.mean(per_pr[pr]["pbt"]) if per_pr[pr]["pbt"] else None
         extra = held * per
         for k, v in (("run", runs), ("me", mes), ("tot", totals), ("spm", spm), ("direct", direct)):
             held_all[k] += v
         held_all["ratio"].append(extra / plain_bt if plain_bt else None)
-        e94 = (docs[pr].get("timing") or {}).get("head_build_test_seconds")
+        heads = [(d.get("timing") or {}).get("head_build_test_seconds") for d in rounds[pr]]
+        heads = [h for h in heads if h]
+        e94 = statistics.mean(heads) if heads else None
         held_all["ratio94"].append(extra / e94 if e94 else None)
         w(f"| {pr} | {kinds['st']}/{kinds['xc']} | {stats(runs)} | {stats(mes)} | {stats(totals)} | {stats(spm)} | "
-          f"{stats(direct)} | {held} | {extra:.0f} | {fmt(extra / plain_bt if plain_bt else None)} | "
+          f"{stats(direct)} | {count(held)} | {extra:.0f} | {fmt(extra / plain_bt if plain_bt else None)} | "
           f"{fmt(extra / e94 if e94 else None)} |")
     w("")
-    w("The six tests per package are the same in both rounds, so n counts runs: 108 runs of 54 distinct tests "
-      "(91 direct runs).\n")
+    if not corpus:
+        w("The six tests per package are the same in both rounds, so n counts runs: 108 runs of 54 distinct tests "
+          "(91 direct runs).\n")
+    else:
+        differ = []
+        for pr in ORDER:
+            picks = []
+            for r in (1, 2):
+                path = os.path.join(out_dir, f"round{r}", "work", f"{pr}-r{r}-cov", "held", "picked.txt")
+                if os.path.exists(path):
+                    with open(path) as handle:
+                        picks.append(handle.read())
+            if len(picks) == 2 and picks[0] != picks[1]:
+                differ.append(pr)
+        same = ("Both rounds picked the same tests" if not differ else
+                "Both rounds picked the same tests except in " + ", ".join(differ) + " (picked anew in each round)")
+        w(f"{same}; n counts runs: {len(held_all['run'])} runs ({len(held_all['direct'])} direct runs).\n")
     w("| Figure (every sampled run) | Median / p90 |")
     w("|---|---|")
     for key, name in [("run", "Instrumented single-test run (s)"), ("me", "Merge + changed-file export (s)"),
@@ -244,7 +299,9 @@ def main():
 
     # SW-23 default per-test coverage (flagged ∪ new/modified) and SM-8
     w("### (d) SM-8: Tier 2 ÷ head build+test, without and with coverage\n")
-    w("Tier 2 and head B+T from E94's timing block (the v3 report, or a fresh tier2.sh run where the saved report predates E94). Coverage terms from (a)–(c) for the same PR, "
+    w(("Tier 2 and head B+T from E94's timing block, the mean of guest.sh's two Tier 2 runs. " if corpus else
+       "Tier 2 and head B+T from E94's timing block (the v3 report, or a fresh tier2.sh run where the saved report predates E94). ")
+      + "Coverage terms from (a)–(c) for the same PR, "
       "measured on the head tree and applied to both pure sides. In place: the pure arms themselves are built "
       "and run instrumented (adds the build and test deltas plus merge+export, per side). Separate (SW-22's "
       "wording): an extra cold instrumented build + instrumented test runs + merge+export per side. Per-test: "
@@ -272,57 +329,89 @@ def main():
     sm8 = collections.defaultdict(list)
     sm8_no_timeout = collections.defaultdict(list)  # PRs with no TIMEOUT cell (watchdog time dominates the rest)
     for pr in ORDER:
-        timing = docs[pr].get("timing")
+        timing = docs[pr].get("timing") if pr in docs else None
         if not timing or not per_pr[pr]["pbt"]:
             continue
-        tier2, head = timing["total_seconds"], timing["head_build_test_seconds"]
+        tier2 = statistics.mean([d["timing"]["total_seconds"] for d in rounds[pr]])
+        head = statistics.mean([d["timing"]["head_build_test_seconds"] for d in rounds[pr]])
         mean = lambda k: statistics.mean(per_pr[pr][k])
         inplace = 2 * (mean("cb") - mean("pb") + mean("ct") - mean("pt") + mean("me"))
         separate = 2 * (mean("cb") + mean("ct") + mean("me"))
         per_test_cost = statistics.median(held_tot(table, pr)) if held_tot(table, pr) else 0.0
-        rows, not_run = flagged(docs[pr])
+        # Counts that a run decides (flagged rows, held tests, hybrids run) are each PR's mean over its rounds too.
+        counts = [flagged(d) for d in rounds[pr]]
+        rows = statistics.mean(c[0] for c in counts)
+        not_run = statistics.mean(c[1] for c in counts)
         per_test = 2 * (rows - not_run) * per_test_cost
-        hybrids = [a for a in timing["arms"] if a["arm"] in ("R01", "R10") and a["seconds"] > 0]
-        hextra = len(hybrids) * max(0.0, statistics.mean(hyb_by_pr[pr]) if hyb_by_pr.get(pr) else hyb_median)
-        held_n = docs[pr]["headline"]["held"]
+        hybrids = statistics.mean(sum(1 for a in d["timing"]["arms"] if a["arm"] in ("R01", "R10") and a["seconds"] > 0)
+                                  for d in rounds[pr])
+        hextra = hybrids * max(0.0, statistics.mean(hyb_by_pr[pr]) if hyb_by_pr.get(pr) else hyb_median)
+        held_n = statistics.mean(held_count(d) for d in rounds[pr])
         base = tier2 + inplace + per_test + hextra
         direct = held_direct(table, pr)
         direct_cost = (statistics.median(direct) + statistics.median(held_me(table, pr))) if direct else None
         sm8["pertest"].append(per_test / head)
-        values = dict(plain=tier2 / head, inplace=(tier2 + inplace + per_test) / head,
+        sm8["inplace_delta"].append(inplace / head)
+        sm8["separate_delta"].append(separate / head)
+        sm8["inplace_pt_delta"].append((inplace + per_test) / head)
+        values = dict(plain=tier2 / head, inplace_np=(tier2 + inplace) / head, separate_np=(tier2 + separate) / head,
+                      inplace=(tier2 + inplace + per_test) / head,
                       separate=(tier2 + separate + per_test) / head,
                       hybrid=base / head,
                       held1=(base + held_n * per_test_cost) / head,
                       held2=(base + 2 * held_n * per_test_cost) / head,
                       helddirect=(base + held_n * direct_cost) / head if direct_cost else None)
-        timeouts = any((c or {}).get("label") == "TIMEOUT" for r in docs[pr]["rows"] for c in r["cells"].values())
+        if corpus:
+            timeouts = any(d["timeouts"] for d in rounds[pr])
+        else:
+            timeouts = any((c or {}).get("label") == "TIMEOUT" for r in docs[pr]["rows"] for c in r["cells"].values())
         for k, v in values.items():
             if v is not None:
                 sm8[k].append(v)
                 if not timeouts:
                     sm8_no_timeout[k].append(v)
-        w(f"| {pr} | {sources[pr]} | {tier2:.1f} | {head:.1f} | {values['plain']:.2f} | {rows} ({not_run}) | "
+        w(f"| {pr} | {sources[pr]} | {tier2:.1f} | {head:.1f} | {values['plain']:.2f} | {count(rows)} ({count(not_run)}) | "
           f"{per_test / head:.2f} | {values['inplace']:.2f} | "
-          f"{values['separate']:.2f} | {values['hybrid']:.2f} ({len(hybrids)}) | {held_n} | {values['held1']:.2f} | "
+          f"{values['separate']:.2f} | {values['hybrid']:.2f} ({count(hybrids)}) | {count(held_n)} | {values['held1']:.2f} | "
           f"{values['held2']:.2f} | {fmt(values['helddirect'])} |")
     w("")
     w("| Multiplier | Median / p90, every PR | Median / p90, PRs with no TIMEOUT cell |")
     w("|---|---|---|")
-    for key, name in [("plain", "Tier 2, no coverage"), ("inplace", "+ pure-arm coverage, in place, + per-test"),
+    for key, name in [("plain", "Tier 2, no coverage"), ("inplace_np", "+ pure-arm coverage, in place"),
+                      ("separate_np", "+ pure-arm coverage, separate build"),
+                      ("inplace", "+ pure-arm coverage, in place, + per-test"),
                       ("separate", "+ pure-arm coverage, separate build, + per-test"),
                       ("hybrid", "+ instrumented hybrids"), ("held1", "+ held-coverage mode, R11 only"),
                       ("held2", "+ held-coverage mode, both pure sides"),
                       ("helddirect", "+ held-coverage mode, R11 only, direct bundle runs")]:
         w(f"| {name} | {stats(sm8[key])} | {stats(sm8_no_timeout[key])} |")
     w("")
-    w("With n ≤ 9 the nearest-rank p90 is the maximum: over every PR it is one PR's single Tier 2 run "
-      "(service-lifecycle 250 for the plain multiplier). The per-test term alone (both sides, an upper bound) "
-      f"ranges from {min(sm8['pertest']):.2f} to {max(sm8['pertest']):.2f}× head B+T.\n")
+    if not corpus:
+        w("With n ≤ 9 the nearest-rank p90 is the maximum: over every PR it is one PR's single Tier 2 run "
+          "(service-lifecycle 250 for the plain multiplier). The per-test term alone (both sides, an upper bound) "
+          f"ranges from {min(sm8['pertest']):.2f} to {max(sm8['pertest']):.2f}× head B+T.\n")
+    elif sm8["pertest"]:
+        w(f"PRs in (d): {len(sm8['plain'])}. Tier 2, head B+T, per-test rows, held tests and hybrids run are each PR's mean over its rounds. The per-test "
+          f"term alone (both sides, an upper bound) ranges from {min(sm8['pertest']):.2f} to "
+          f"{max(sm8['pertest']):.2f}× head B+T.\n")
+        for key, name in (("inplace_delta", "in place"), ("inplace_pt_delta", "in place with per-test runs"),
+                          ("separate_delta", "separate build")):
+            w(f"Pure-arm coverage, {name}, adds a median {statistics.median(sm8[key]):.2f}× head B+T "
+              f"({min(sm8[key]):.2f} to {max(sm8[key]):.2f}).\n")
     w(f"Load average (1 min) across every timed step: median {statistics.median(loads):.2f}, "
       f"max {max(loads):.2f}, min {min(loads):.2f}.\n")
     if failures:
         w("Non-zero exits: " + "; ".join(sorted(set(failures))) + "\n")
     print("\n".join(out))
+
+
+def count(value):
+    """A count, or a mean of counts over rounds: whole numbers print as integers."""
+    return f"{value:g}" if value != int(value) else str(int(value))
+
+
+def held_count(document):
+    return document["held"] if "held" in document else document["headline"]["held"]
 
 
 def held_steps(table, pr, step):

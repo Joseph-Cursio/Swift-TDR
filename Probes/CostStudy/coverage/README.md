@@ -51,3 +51,38 @@ The hybrid reports are the latest revid run of each PR that built a hybrid with 
 (`results-v3` for swift-log 522 and async-algorithms 451, the v2 reruns for numerics 352,
 custom-dump 170, argument-parser 961 and case-paths 248). A hybrid's selection run exits 1 when its new tests fail
 on old code, as they should (N1); that is not a probe failure.
+
+## On corpus PRs, in the VM
+
+M0 asks for coverage cost on at least 10 SwiftPM repositories. The nine PRs above come from the real-repository run;
+the corpus half adds tuning-1 PRs, one per repository, chosen by a fixed rule. Building them runs third-party code,
+so it runs only in the Tart VM revid-corpus, never on the host.
+
+| File | What it does |
+|---|---|
+| `corpus-select.py` | The sample: tuning-1 PRs whose landed sides both build (build.json `builds`), with a test target and at least one row, ranked by SHA-256 of `<seed>\|coverage\|<database id>\|<number>`, the first of each repository, 12 repositories. Output committed as `corpus-tuning-1.tsv` |
+| `guest.sh` | The run, per PR: an untimed resolve of the head tree to fill SwiftPM's caches, then two rounds of revid's Tier 2 run (the SM-8 numerator and E94's head build+test), `arm.sh` plain and instrumented (order alternating as `run-all.sh`), `held.sh` with 6 tests, and `hybrid.sh` on R01 when its selection is not empty. The arms reuse the Tier 2 run's pins (EX-10's cutoff) |
+
+On this run every step has a watchdog (`lib.sh`'s `STEP_CAP`, 3,600 s in all) and every test step (`held-spm` and
+`held-direct` included) is stopped after `QUIET`, 120 s, in which neither its log nor any file under a
+`swiftpm-test-output` directory (Swift Testing's live event streams, E110) changed: revid's activity signal less its
+process churn. Every step also has revid's current test environment (`TEST_LC_ALL=C`, E105; `KEYCHAIN=1`, a fresh
+home with its own empty default keychain, E109, in the VM only). The nine-PR run had neither. `held.sh` sorts the
+test list before picking, so both rounds pick the same tests; the first corpus run did not, and HTMLKit #222's rounds
+picked different ones.
+
+The first corpus run's watchdog matched only files whose own name held `swiftpm-test-output`, so it never saw the
+event streams inside that directory and stopped every Swift Testing step 120 s after it started. Only
+homomorphic-encryption #196 had a Swift Testing step that long; it was run again with the fix.
+
+```bash
+# <stage>/in: guest.sh, lib.sh, arm.sh, held.sh, hybrid.sh, selection_filters.py, sample.tsv (corpus-tuning-1.tsv),
+# revid.bundle (`git bundle create <stage>/in/revid.bundle HEAD`); <stage>/out empty. The guest holds the clones.
+python3 -I Probes/CostStudy/coverage/corpus-select.py tuning-1 > Probes/CostStudy/coverage/corpus-tuning-1.tsv
+Probes/EnvProbe/Keychain/vm.sh <stage> guest.sh <revid commit> sample.tsv
+python3 -I Probes/CostStudy/coverage/summarize.py --corpus <stage>/out Probes/CostStudy/coverage/corpus-tuning-1.tsv \
+    > Probes/CostStudy/results/coverage-corpus.md
+```
+
+`summarize.py --corpus` reads the guest's report summaries (`reports/<label>-r<round>.json`, never the reports) and
+takes each PR's Tier 2 and head build+test as the mean of its two rounds.

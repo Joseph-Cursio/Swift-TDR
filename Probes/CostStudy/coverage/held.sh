@@ -37,7 +37,8 @@ if (( ${#changed} == 0 )); then
 fi
 print -l -- "${changed[@]}" > "$L/changed-files.txt"
 
-all=("${(@f)$(grep -E '^[A-Za-z_][A-Za-z0-9_]*\.' "$W/tests.txt")}")
+# Sorted: `swift test list`'s order can differ from one build to the next, and both rounds pick the same tests.
+all=("${(@f)$(grep -E '^[A-Za-z_][A-Za-z0-9_]*\.' "$W/tests.txt" | LC_ALL=C sort -u)}")
 n=${#all}
 picked=()
 for (( i = 0; i < K && i < n; i++ )); do picked+=("${all[$(( i * n / K + 1 ))]}"); done

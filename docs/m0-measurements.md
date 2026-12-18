@@ -40,8 +40,8 @@ captures are scrubbed of personal paths.
 | §12.6 AppleLocale pin | Measured | The per-arm home's global defaults do nothing. A launch argument works, but only if revid launches the runner itself (`swiftpm-testing-helper` or `xcrun xctest -XCTest`), not through `swift test` | #15 (4) |
 | §12.6 fresh-home row: Keychain | Measured | Under the redirect there is no default keychain (-25307). With user interaction off a file-based `SecItemAdd` fails (-25308); with it allowed (splint #32's `CredentialTests`) it blocks until the 120 s watchdog. The redirected `HOME` is the cause, not the stripped environment or the new session. An item already in the login keychain reads -25300 (not found) under the redirect. Since E109 each test process's home has an empty keychain of its own as its default and only search-list entry: splint's tests pass, and its run fell from 1,032 s to 57 s. Checked from inside a test process under `revid pr` (#20): the login item still reads -25300, and a write with interaction allowed succeeds at once and lands only in that keychain; naming the login keychain's path still reaches it (no isolation, NFR-10) | #15 (4), NFR-15, E109, #20 |
 | EX-10 fingerprint locale | Fixed (E102) | The header said "AppleLocale not set" while every test process saw en_US | #15 (4) |
-| SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02×). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs). Instrumented hybrids cost what plain ones cost | #16 |
-| SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; opt-in, as SW-23 says | #16 |
+| SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine; 12 tuning-1 PRs from 12 other repositories, in the VM, two rounds) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02× on both samples). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs); on the corpus PRs 2.65× → 3.12× and 4.72× (2.64× and 4.24× without; p90 3.24 → 4.96 and 6.46). There the median PR gains 0.08× in place with per-test runs: the median moves because one PR, ChaosTesting #1, crosses a gap between two groups. In place adds a median 0.03× head build+test, a separate build 1.62×. Instrumented hybrids cost what plain ones cost | #16 |
+| SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs; 12 corpus PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; on the corpus PRs 1.51 s (p90 4.95) and 0.16 s; opt-in, as SW-23 says | #16 |
 | NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories, two rounds at fdb89ac) | Tier 2 ÷ a cold head build + test, each PR's mean of two rounds: median 3.18×, p90 5.07× (n = 26); round 1 3.14× and 4.82×, round 2 3.29× and 5.33×. 11 of 26 at or below 3×, 23 at or below 5×. PRs where a hybrid swapped a test tree: median 3.99× (n = 11), none at or below 3×; the rest 2.86× (n = 15). Not met as written, on the p90, and the median is above 3× in both rounds; a 5× bound at the p90 is on the line. No coverage, which NFR-15's budget includes (#16); the revision is the PRD's. The first run (34cc4cd, before E109) read 3.05× and 5.38× (n = 27, one an upper bound) | NFR-15 |
 | VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.18× a cold head build + test (n = 26), 2.35× E94's head build+test (n = 27), against the 5× line. Coverage modes not included (#16) | NFR-15 |
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
@@ -61,7 +61,7 @@ captures are scrubbed of personal paths.
 | SW-9 gated hybrids (VA-1, SM-5) | Measured (tuning-1) | Every hybrid cell gated in 22 of 134 drawn PRs (16.4 %; Wilson 11.1–23.6 %): 14 inherited-field diffs, 8 manifests that cannot be compared; some cell gated in 23. They hold 36 % of non-unchanged rows | tuning-1 |
 | VA-3 firing-rate upper bounds | Estimated (tuning-1, static) | Per-PR bounds: X family 6.0 % (≤ 11.3 %; at least 180–340 drawn PRs for 20 firing PRs), X5 0.7 % (one PR; at least 500–2,700), M 11–13 %, S 20.1 %, N 23.9 %, U 61.2 % | tuning-1 |
 | VA-7 test-change share | Measured (tuning-1, static half) | 92 of 134 drawn PRs (68.7 %; Wilson 60.4–75.9 %) have no test change, above the illustrative 50 %; among PRs with a test target 56.3 % (46.3–65.7 %). The discrimination share and the SM-13 strata are not measured | tuning-1 |
-| Corpus items still open (enriched arm, SM-13 strata, discrimination share, mutation on the tuning subsample, SM-8's coverage figures on ≥ 10 repositories) | Still open | The random-sample arm's tuning draw is built (tuning-1); its judgement keys are not filled in, and the enriched arm is not started | Still not measured |
+| Corpus items still open (enriched arm, SM-13 strata, discrimination share, mutation on the tuning subsample) | Still open | The random-sample arm's tuning draw is built (tuning-1); its judgement keys are not filled in, and the enriched arm is not started | Still not measured |
 
 ## #15: the committed probe package (SW-1a, WL-1, EX-9, §12.6)
 
@@ -300,6 +300,74 @@ are assembled from the measurements above, since no revid build with coverage ex
 Fixed in the committed script: `summarize.py` counted modified rows by the class names `new` and
 `modified`, but reports spell them `modified-assertive` / `modified-input`; no figure changed (no
 neutral modified row in this sample). Single observations: every Tier 2 figure; n=2 per PR elsewhere.
+
+### On corpus PRs (tuning-1, in the VM)
+
+M0 asks for SM-8's figures on at least 10 SwiftPM repositories. Twelve tuning-1 PRs, one per repository and none of
+the nine above, were chosen by a fixed rule (`corpus-select.py`: both landed sides build, a test target, at least one
+row, ranked by a hash of the draw's seed and the PR) and run in the Tart VM revid-corpus, since they are third-party
+code. Tables: `Probes/CostStudy/results/coverage-corpus.md`.
+
+```bash
+python3 -I Probes/CostStudy/coverage/corpus-select.py tuning-1 > Probes/CostStudy/coverage/corpus-tuning-1.tsv
+Probes/EnvProbe/Keychain/vm.sh <stage> guest.sh <revid commit> sample.tsv   # <stage>/in as the probe's README says
+python3 -I Probes/CostStudy/coverage/summarize.py --corpus <stage>/out Probes/CostStudy/coverage/corpus-tuning-1.tsv
+```
+
+Each PR ran two rounds: a fresh Tier 2 run at `85b9932` (EX-10's cutoff from corpus build, `docs/corpus/revid.yml`),
+then the head tree's pure arm plain and instrumented in alternating order, 6 held tests, and R01's hybrid where the
+report's R01 ran a selection. Tier 2 and head build+test are each PR's mean over the two rounds. Unlike the nine
+above, every step ran under a watchdog (3,600 s in all; test and held runs also stopped after 120 s with no change to
+their output or to a Swift Testing stream file) and revid's current test environment (E105, E109), on a 6-CPU VM (load
+median 2.40, max 9.60). The first run's watchdog did not read the stream files, which cut homomorphic-encryption #196's
+Swift Testing runs short; that PR was run again with the fix, and no other PR had a test step near the limit.
+
+| Configuration | Median / p90, n=12 | Without homomorphic-encryption #196, n=11 |
+|---|---|---|
+| No coverage | 2.65 / 3.24 | 2.31 / 3.08 |
+| + pure arms instrumented in place | 2.64 / 3.35 | 2.30 / 3.12 |
+| + a separate cold instrumented build per side (SW-22 as written) | 4.24 / 5.15 | 3.92 / 4.93 |
+| + pure arms in place, + SW-23's default per-test runs | 3.12 / 4.96 | 3.11 / 3.60 |
+| + separate build, + per-test | 4.72 / 6.46 | 4.63 / 5.20 |
+| + instrumented hybrids (in place) | 3.13 / 4.96 | 3.12 / 3.61 |
+| + held mode, R11 only | 6.42 / 16.67 | 5.96 / 16.67 |
+| + held mode, both pure sides | 10.01 / 30.20 | 8.80 / 30.20 |
+| + held mode, R11, run from the bundles | 3.78 / 7.59 | 3.37 / 5.27 |
+
+- **The same answers as the nine PRs.** Instrumenting a pure arm costs 1.02× (p90 1.05, n = 12 PRs); in head
+  build+test units in place adds a median 0.03× (−0.03 to 0.11) and SW-22's separate build 1.62× (1.51 to 1.95).
+  Instrumented hybrids add a median 0.20 s (−0.28 to 2.64 s, n = 8 on 4 PRs). Held mode costs 1.51 s per held test
+  per side through `swift test` (p90 4.95, n = 142 runs), 0.16 s from the bundle.
+- **Lower multipliers than the nine** (2.65× against 4.40×), on a different machine, environment and sample; the
+  probe's plain head build+test has a median of 16 s here against 20 s there. The PRs fall in two groups: six with no hybrid run at
+  2.11–2.31×, five with hybrid runs at 2.99–3.24×. The n = 12 median lies between them (the mean of 2.31 and 2.99),
+  so it moves with one PR: in place with per-test runs reads 3.12× because ChaosTesting #1 crosses to the upper
+  group, while the median PR gains 0.08× (without ChaosTesting's per-test term the median would read about 2.7×).
+- **SW-23's per-test term** is zero on 7 of the 12 (no flagged, new or modified row that ran). ChaosTesting #1's 21
+  rows (17 new, 2 modified, 2 support-affected) add 2.84× its 16.3 s head build+test counted on both sides; a new row
+  reads R11 only, so about 1.69× is the tighter figure. Per-test runs lift the p90 from 3.35× to 4.96×: FloconSwift
+  #7's 0.62× alone would take it to 3.60×, ChaosTesting's to 4.96×.
+- **homomorphic-encryption #196** (11.41× without coverage) is SW-20's case: revid's Swift Testing step ends with
+  TIMEOUT cells after 202–207 s, then 940–1,185 s of EX-9 reruns per pure arm; its second round also ran four EX-5
+  repeats per pure arm (Tier 2 2,439 s and 3,685 s). The probe's channel runs stop the same way, after 120 s with no
+  change at about 198 s, so its (a) test seconds are the time to that stop.
+- **SwiftPM's coverage path** for a held test was dearer only on the two largest packages: HTMLKit 13.9 s against
+  7.2 s, homomorphic-encryption 15.2 s against 4.5 s per test. It always ran second; its cause was not isolated.
+- **Held picks.** `held.sh` now sorts `swift test list`'s output before it picks; on the first run's script the picks
+  followed its order, which differed between rounds in HTMLKit #222 alone (two samples of its tests, not one).
+
+**Answers on ≥ 10 repositories** (12 here, 21 with the nine above):
+- **SM-8:** without coverage 2.65× (p90 3.24); with pure-arm coverage and SW-23's default per-test runs 3.12× in
+  place (p90 4.96), 4.72× with SW-22's separate build (p90 6.46); instrumented hybrids +0.01×; held mode apart: 6.42×
+  (R11) and 10.01× (both sides), 3.78× with bundle runs.
+- **VA-2:** not triggered by coverage. Every median but held mode's stays below 5×; SW-22's separate build takes the
+  p90 past it (6.46×, 5.15× without per-test runs); in place it stays under (4.96×). In-place instrumentation needs
+  SW-22 changed, which is the PRD's decision.
+- **WL-2:** as with the nine, price is no reason to restrict it.
+- **NFR-15:** E94's head build+test is not NFR-15's cold reference, and these 12 PRs were not drawn as NFR-15's were.
+  As a share of head build+test, in-place coverage adds a median 0.03× (0.08× with per-test runs) and a separate
+  build about 1.6×; NFR-15's tuning-1 ratios would move by roughly that much times E94's 1.2× ratio to the cold
+  reference, an estimate, not a measurement.
 
 ## #17: changed-line mutation cost (TK-13, SW-33, TQ-4, TQ-7, §7.11)
 
@@ -1180,7 +1248,9 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
     line: 3.05× and 3.16× in the two rounds, 2.97× on each PR's mean. The p90 is still missed (5.29×, 6.74×, 6.02×).
   - These are plain Tier 2 figures. NFR-15 leaves out only SW-23's held-coverage mode, so SW-22/SW-23's
     default coverage falls inside its budget, and no revid build collects it yet. On #16's nine PRs it
-    raised the median from 4.40× to 4.66× in place, and to 6.52× with SW-22's separate instrumented build.
+    raised the median from 4.40× to 4.66× in place, and to 6.52× with SW-22's separate instrumented build; on 12
+    corpus PRs (#16's corpus section) from 2.65× to 3.12× and 4.72×, against E94's head build+test (the median
+    PR there gains 0.08× in place; the 3.12× is one PR crossing a gap between two groups).
     So these ratios read low for NFR-15 as written.
 - **What crosses 3×.**
   - Hybrids, for the most part: all 11 PRs where a hybrid swapped a test tree are above 3× in both rounds, with a
@@ -1785,5 +1855,5 @@ and macOS. Round 2 was stopped from outside after four PRs, and the rest ran aft
   pilot's 10 PRs and the scripts are in `docs/corpus/labelling-coordinator.md`, E118; no PR is labelled yet);
   VA-7's discrimination share and the SM-13 strata on the tuning split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's
   subsample. Buildability by cause, the gated-hybrid share, the firing-rate bounds, VA-7's test-change
-  share and NFR-15's ratio are measured on tuning-1; NFR-15 with coverage (SM-8's other figures) on a
-  corpus sample is not.
+  share and NFR-15's ratio are measured on tuning-1, and SM-8's coverage figures on 12 of its PRs (#16's corpus
+  section); NFR-15's ratio with coverage, against its cold reference, is not.
