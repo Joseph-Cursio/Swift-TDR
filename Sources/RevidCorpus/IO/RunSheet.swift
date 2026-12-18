@@ -10,11 +10,13 @@ public enum RunSheet {
     public static let columns = [
         "pr", "url", "merged_day", "split", "merge_method", "landed_base", "landed_head", "strata", "classes",
         "randomised_changed_rows", "test_declaration_diff", "build_status", "cause_base", "cause_head",
-        "va7_pr_type_labeller_1", "va7_pr_type_labeller_2", "notes",
+        "va7_pr_type_labeller_1", "va7_pr_type_labeller_2", "va7_pr_type_adjudicated", "notes",
     ]
 
     /// The key columns, last in every row.
-    public static let keyColumns = ["va7_pr_type_labeller_1", "va7_pr_type_labeller_2", "notes"]
+    public static let keyColumns = [
+        "va7_pr_type_labeller_1", "va7_pr_type_labeller_2", "va7_pr_type_adjudicated", "notes",
+    ]
 
     /// The sheet's text.
     public static func tsv(_ rows: [SheetRow]) -> String {

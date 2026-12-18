@@ -249,6 +249,7 @@ declarations are then not compared; otherwise `test-declaration` / `none` / `not
 `test_declaration_diff`'s `differs` / `same` / `not-compared`; empty when not screened), `build_status` (a
 `build.json` status, or `stale-pair` when the entry was built on another landed pair than the screen's, with
 no causes), `cause_base`, `cause_head`, and the key columns `va7_pr_type_labeller_1`,
-`va7_pr_type_labeller_2`, `notes`, which people fill in. Tabs, carriage returns and line feeds in any field
-are replaced by a space, and a field holding a `"` is quoted (`"..."`, inner quotes doubled). No revid matrix output
+`va7_pr_type_labeller_2`, `va7_pr_type_adjudicated`, `notes`, which people fill in by
+[labelling-guide.md](labelling-guide.md), merged as [labelling-coordinator.md](labelling-coordinator.md) says.
+Tabs, carriage returns and line feeds in any field are replaced by a space, and a field holding a `"` is quoted (`"..."`, inner quotes doubled). No revid matrix output
 (rows, cells, findings) ever appears here, so VA-7's labels stay independent of the matrix.

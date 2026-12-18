@@ -31,9 +31,9 @@ public struct SheetRow: Hashable, Sendable {
     public var causeBase = ""
     /// The head side's buildability cause.
     public var causeHead = ""
-    /// The key columns, `va7_pr_type_labeller_1`, `va7_pr_type_labeller_2` and `notes`, as the
-    /// labellers wrote them.
-    public var keys = ["", "", ""]
+    /// The key columns, `va7_pr_type_labeller_1`, `va7_pr_type_labeller_2`, `va7_pr_type_adjudicated`
+    /// and `notes`, as the labellers and the adjudicator wrote them (docs/corpus/labelling-guide.md).
+    public var keys = ["", "", "", ""]
 
     /// A row for a drawn pull request that has not been screened or built yet.
     public init(drawn: DrawnPullRequest, split: CorpusSplit) {

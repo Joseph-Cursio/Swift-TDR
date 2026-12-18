@@ -65,6 +65,7 @@ swift run corpus screen --draw <n> --clones <dir>              # offline static 
 swift run corpus build --draw <n> --clones <dir> --revid .build/release/revid [--open] [--only <id,...>]  # runs third-party code
 swift run corpus sheet --draw <n>                             # regenerates sheet.tsv, keeping its key columns
 swift run corpus ledger                                       # every subcommand takes --corpus <dir> (default docs/corpus)
+python3 -I Probes/Labelling/pilot.py tuning-1 > docs/corpus/labelling/tuning-1/pilot.tsv   # labelling (E118): docs/corpus/labelling-coordinator.md
 swift test --filter RevidCorpusTests                          # the corpus tool's tests (no network)
 ```
 

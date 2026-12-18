@@ -1781,8 +1781,9 @@ and macOS. Round 2 was stopped from outside after four PRs, and the rest ran aft
 - **VA-9** (b) and (c): (a), (d) and (e) are measured on tuning-1 (none), and (b) and (c) need the matrix's
   reruns.
 - **The corpus items:** the enriched corpus; the random-sample arm's judgement keys (VA-7's PR-type labels
-  and the answer key, filled in by people); VA-7's discrimination share and the SM-13 strata on the tuning
-  split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's
+  and the answer key, filled in by people: the guide is `docs/corpus/labelling-guide.md`, the procedure, the
+  pilot's 10 PRs and the scripts are in `docs/corpus/labelling-coordinator.md`, E118; no PR is labelled yet);
+  VA-7's discrimination share and the SM-13 strata on the tuning split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's
   subsample. Buildability by cause, the gated-hybrid share, the firing-rate bounds, VA-7's test-change
   share and NFR-15's ratio are measured on tuning-1; NFR-15 with coverage (SM-8's other figures) on a
   corpus sample is not.

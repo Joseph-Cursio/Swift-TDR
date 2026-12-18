@@ -48,7 +48,7 @@ struct ScreenDrawTests {
         #expect(fields[8] == "dropped=1 modified-assertive=1 new=1 unchanged=1")
         #expect(fields[9] == "0")
         #expect(fields[10] == "none")
-        #expect(Array(fields[14...]) == ["", "", ""])
+        #expect(Array(fields[14...]) == ["", "", "", ""])
         let missing = lines[2].split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
         #expect(missing[8] == "missing-commit")
 

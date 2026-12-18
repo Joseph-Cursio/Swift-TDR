@@ -1,11 +1,16 @@
 """VA-8's cost table from guest.sh's results.
 
-python3 -I Probes/CostStudy/sweep/summarize.py HISTORY SAMPLE OUT RECORD [DRAW] [--corpus DIR] > va8.md
+python3 -I Probes/CostStudy/sweep/summarize.py HISTORY SAMPLE OUT RECORD [DRAW] [--corpus DIR] [--marks MARKS] > va8.md
 
 HISTORY and SAMPLE are history.py's and select.py's outputs, OUT the directory guest.sh filled (its <n>.json and
 <n>-w<k>.json may be gathered in one reports.jsonl, as in results/: each line the report with its `name`). RECORD is
-written: one line per drawn PR, with an empty `curated` column, so the figures can be recomputed once the
-histories are labelled (VA-8's second bullet, not done here).
+written: one line per drawn PR. Its `curated` column is empty unless MARKS, the labellers' commit-marks.tsv
+(docs/corpus/labelling-coordinator.md), is given: then a PR with at least 2 buildable commits whose own commits all
+have an adjudicated mark reads `yes` when at most TANGLED_K of them are marked tangled or unclear (VA-8's second
+bullet, CM-3's k, E118), else `no`; a PR with a commit still unmarked stays empty. A step marked `base-advance` (left
+out as CM-4's) is not counted, and marks made under a pilot guide version (v0.x) are never read. The table then
+gains the curated share: VA-8's figure, over the PRs with at least 2 buildable commits (again without the PRs whose
+notes say pilot-exposed, when there are any).
 
 The sweep (CM-18) of one PR, in seconds:
   anchor    checkout, resolution, cold build and tests of the commit before the PR's first. The resolution is R00's
@@ -48,6 +53,7 @@ import statistics
 import sys
 
 SUPERVISION = 0.68  # seconds: the median of true-supervised in setup/alone.tsv
+TANGLED_K = 1  # CM-3's illustrative k, applied to labeller marks (VA-8)
 
 
 def rows(path, names=None):
@@ -66,6 +72,26 @@ def load_reports(out):
 
 def reviewable(step):
     return step["kind"] in ("commit", "merge") and step["tree"] == "changed" and "fixup" not in step["marks"]
+
+
+def curate(record, history, marks_path):
+    """Fills record's `curated` from the adjudicated commit marks (see the docstring)."""
+    marks, exposed = collections.defaultdict(dict), set()
+    with open(marks_path, encoding="utf-8-sig", newline="") as handle:
+        for line in csv.DictReader(handle, dialect="excel-tab"):
+            if line["guide_version"].startswith("v0."):
+                sys.exit(f"{marks_path}: {line['pr']} step {line['k']} was marked under pilot guide {line['guide_version']}")
+            marks[line["pr"]][line["k"]] = line["mark_adjudicated"].strip()
+            if "pilot-exposed" in line["notes"]:
+                exposed.add(line["pr"])
+    for line in record:
+        if line["walked"] not in ("cost", "build") or sum(map(int, str(line["buildable"]).split("+"))) < 2:
+            continue
+        own = [marks[line["id"]].get(step["k"], "") for step in history[line["id"]] if reviewable(step)]
+        own = [mark for mark in own if mark != "base-advance"]
+        if own and all(own):
+            line["curated"] = "yes" if sum(m in ("tangled", "unclear") for m in own) <= TANGLED_K else "no"
+    return exposed
 
 
 def nearest_rank(values, q):
@@ -208,11 +234,13 @@ def costs(steps, timings, states, windows, report, reports, per_process, per_col
 
 def main(argv):
     history_path, sample_path, out, record_path, *rest = argv
-    draw, corpus = "tuning-1", "docs/corpus"
+    draw, corpus, marks_path = "tuning-1", "docs/corpus", None
     while rest:
         arg = rest.pop(0)
         if arg == "--corpus":
             corpus = rest.pop(0)
+        elif arg == "--marks":
+            marks_path = rest.pop(0)
         else:
             draw = arg
     build = {p["id"]: p for p in json.load(open(os.path.join(corpus, "draws", draw, "build.json"), encoding="utf-8"))["prs"]}
@@ -289,6 +317,8 @@ def main(argv):
             fair = (sweep - per_process * count) / (wall - per_process * processes(report))
             costed.append((pr, own, sweep / wall, both, part, sweep, wall, production, (sweep - shared) / wall, fair,
                            [str(s["n"])] + [names[k] for k in names if names[k] in summaries], charge))
+    if marks_path:
+        exposed = curate(record, history, marks_path)
     with open(record_path, "w", encoding="utf-8") as handle:
         handle.write("\t".join(record[0]) + "\n")
         for line in record:
@@ -352,6 +382,19 @@ def main(argv):
     print(f"\nPRs with at least 2 buildable commits: {two} of {len(record)} drawn ({strict} counting only commits whose tests "
           f"build too); {len(walked)} walked, {sum(r['walked'] == 'failed' for r in record)} failed or unfinished. Not walked with 2 or more commits of "
           f"their own: {sum(r['walked'] == '-' and r['own_commits'] >= 2 for r in record)}.\n")
+    if marks_path:
+        loose = [r for r in walked if sum(map(int, str(r["buildable"]).split("+"))) >= 2]
+        strict_rows = [r for r in walked if int(str(r["buildable"]).split("+")[0]) >= 2]
+        shown = [("at least 2 buildable commits", loose), ("at least 2 commits whose tests build", strict_rows)]
+        if exposed:
+            shown.append((f"at least 2 buildable commits, without the {len(exposed)} pilot-exposed",
+                          [r for r in loose if r["id"] not in exposed]))
+        for name, denominator in shown:
+            yes = sum(r["curated"] == "yes" for r in denominator)
+            judged = sum(r["curated"] in ("yes", "no") for r in denominator)
+            share = f" ({yes / judged:.0%} of those judged)" if judged else ""
+            print(f"Curated by the labellers' marks (at most {TANGLED_K} tangled or unclear), PRs with {name}: {yes} of "
+                  f"{judged} judged{share}; {len(denominator) - judged} not fully marked; {len(denominator)} in all.\n")
     head = ["PR", "commits", "buildable", "touching", "anchor", "builds", "tests", "hybrids", "repeats", "reruns", "other", "process", "supervision", "sweep (s)",
             "tier 2 (s)", "ratio", "with PR view", "repeats shared", "notes"]
     print("| " + " | ".join(head) + " |\n|" + "---|" * len(head))

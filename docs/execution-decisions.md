@@ -2737,7 +2737,7 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   the first parent is the landed base; draw.json `repos` by rank; screen and build `prs` in draw order;
   `ledger.json` `draws` in creation order), absent values omitted rather than `null`; timing lives only in `build-timing.json` (NFR-1, as E94 keeps
   revid's). The sheet is one row per drawn PR in draw order with the screen and build columns and the empty
-  key columns `va7_pr_type_labeller_1`, `va7_pr_type_labeller_2`, `notes`; every field has tabs, CR and LF
+  key columns `va7_pr_type_labeller_1`, `va7_pr_type_labeller_2`, `va7_pr_type_adjudicated` (E118), `notes`; every field has tabs, CR and LF
   replaced by a space (NFR-14's spirit), and a field holding a `"` is quoted as spreadsheets quote it.
   `test_declaration_diff` puts SW-9's two screen fields in one word: `inherited-field` when
   `inherited_field_diff` differs (the test declarations are then not compared), else `test-declaration`,
@@ -3224,3 +3224,67 @@ with that account's access to files, the network and other processes.
   included. Those need the isolation NFR-10 asks for. A manifest that reads a listed variable tests do not get (`PKG_CONFIG_PATH`, `HTTPS_PROXY`) still sees it in the build and not in `swift test`.
 - *Tests.* `SwiftBuildEnvironmentTests`, `LocalRunWarningTests`, `CLIExitCodeTests`, `GitExportTests`, `BuildEntryReaderTests`. `BuildEnvironmentEndToEndTests` (`REVID_E2E=1`) puts a recording `swift` first on
   `PATH` and reads what each command of a real run got and whether the warning stood before it, and looks for a passed value in a failed build's three formats.
+
+## Labelling the random-sample corpus (VA-7, VA-8)
+
+**E118. People label the corpus by a versioned guide, from blind packets in two phases, and the keys record both
+labellers and an adjudicated value (VA-7, VA-8, §13.1; amends E107).**
+- *The problem.* VA-7 needs each drawn PR's type "labelled independently of the matrix (by the blind labellers)",
+  and VA-8 needs each own commit marked structure, behaviour or tangled "from its diff alone (message hidden)". The
+  PRD names three PR types and no others, defines no adjudication procedure for either (SM-4 and SM-1 name
+  adjudication; SM-4's agreement reporting is the model here), and says nothing about who may label. E107's run sheet
+  had two free-text type columns and `notes`, and no file held commit marks.
+- *Two documents.* `docs/corpus/labelling-guide.md` is the labellers' and the adjudicator's, handed out as a single
+  file that links nothing in this repository, since the repository holds revid's output about the drawn PRs.
+  `docs/corpus/labelling-coordinator.md` is the coordinator's: roles, blindness, the pilot, the commands and how the
+  keys are read. The guide is versioned (v0.1 for the pilot, then v1.0, fixed for the main round) and binding for the
+  keys; its revisions are decided by the labellers and the adjudicator, not by the coordinator, who may be a revid
+  author.
+- *PR types* are a closed list: `bug-fix`, `feature`, `behaviour-change`, `refactor`, `tests`, `maintenance`, `docs`,
+  `unclear`. Any change to what production code does decides among the first three, so VA-7's denominator never
+  loses a PR with a behaviour change. Production edits made only to keep the code building are `maintenance`, and a
+  language-mode migration's annotations are too unless a caller-facing capability is its purpose. VA-7's primary
+  share reads the PRD literally, over `bug-fix` and `behaviour-change` (CM-10 and §6.8 keep features apart);
+  `feature` is reported beside it, alone and merged in.
+- *Commit marks* add `unclear` to VA-8's three, counted with `tangled`, as CM-3 counts Unlabelled with Mixed. Part B
+  follows §6.8: tests that say something new and build inputs that change what runs are behaviour, CI, diagnostics-
+  only settings, examples and moves among non-public access levels are structure, and the guide sets the four cases
+  where that differs from part A side by side. Neighbouring diffs of the same PR may be read: "from its diff alone"
+  is read as excluding metadata, not context. A PR is curated when every own commit has an adjudicated mark and at
+  most k (CM-3's, illustratively 1) are `tangled` or `unclear`; VA-8's figure is curated ÷ PRs with at least 2
+  buildable commits.
+- *Who.* Two labellers and an adjudicator who are not revid's authors and have not seen revid's output for the draw.
+  §13.1 says this of adjudicators, and the guide extends it to labellers. No AI assistant labels. A revid author may
+  coordinate and wrote the worked examples, which come from the M0 real-repository run; `packets.py` leaves those
+  PRs out. The pilot's people do not label the pilot's PRs in the main round (`packets.py --exclude`); where no one else
+  can, `merge.py --exposed` marks them `pilot-exposed` and figures are given with and without them (`summarize.py`
+  prints VA-8's both ways).
+- *Blind packets.* `Probes/Labelling/packets.py` reads git objects only, so it runs on the host. Per commit it writes
+  the diff against the first parent (renames found at 30 % similarity, the clone's attributes ignored) with git's
+  `index` lines removed: no message, author, date or ids, though file contents may still name them, which the guide
+  says is no evidence. Phase 1 is the commit-marks form and the diffs; the PR-type form, whose links show the
+  messages, is handed out only once a labeller's marks are back, and the adjudicator decides the marks first, from
+  the diffs. Packet names are `p` and 9 hex digits of a salted hash, so a spreadsheet keeps them as text. Every PR
+  with at least 2 own commits gets a packet (`--commits all`), so which PRs have one says nothing about revid's
+  builds. Merge steps `history.py` did not see as base advances are printed for the coordinator, who leaves out
+  CM-4's with `--base-advance`; a PR with a fixup is refused, as CM-5's folding is not implemented, and a revert is
+  marked by its own diff, unpaired.
+- *Keys.* The run sheet gains `va7_pr_type_adjudicated`, before `notes`. `RunSheet.keyColumns` has four columns, and
+  a sheet without one is refused as before: tuning-1's sheet, whose keys were all empty, was regenerated. The value is
+  the agreed type or the adjudicator's decision. `notes` starts with the guide version and the labellers. Commit marks
+  go to `docs/corpus/labelling/<draw>/commit-marks.tsv`: `pr`, `k` (its history step), `sha`, both labellers' marks,
+  the adjudicated mark, `notes`, `guide_version` and `labellers`. `merge.py` writes both, never under a pilot
+  version, and keeps the adjudicator's decisions across runs. It prints raw agreement, Cohen's κ with a 95 %
+  bootstrap interval over PRs, the confusion tables and the minutes, for the types, for VA-7's grouping, for the
+  marks and for each labeller's curated verdicts. With `--marks`, `summarize.py` fills `record.tsv`'s `curated`
+  (refusing pilot-version marks); without it, the probe's outputs are byte-identical to before.
+- *The pilot.* `Probes/Labelling/pilot.py` picks 10 PRs of a draw by a SHA-256 walk with its own purpose: cells by
+  test change, buildability and commit count, quotas, one PR per repository, and no PR with more than 10 own commits.
+  It lists the same walk's next two PRs per cell as replacements. The committed `pilot.tsv` holds no cell: those are
+  revid output and go to standard error. Pilot labels are never data.
+- *Order.* The keys are committed before any §7.7 rule is scored on the draw (VA-7). An evaluation draw's keys come
+  before `--open` (E107). SM-14 reuses part B with decoy commits; its mapping of the marks to "behaviour-preserving"
+  and how decoys are shown are fixed before its draw opens.
+- *Tests.* The scripts are probes. Their mechanics were checked on the pilot's real packets and on dummy forms,
+  never as data, against a copy of the corpus. `RunSheetTests`, `BuildRecorderTests` and `ScreenDrawTests` cover the
+  fourth key column.

@@ -195,25 +195,25 @@ struct BuildRecorderTests {
         let fixture = try BuildDrawFixture(split: .tuning)
         defer { fixture.remove() }
         var rows = try fixture.sheetLines()
-        rows[1][rows[1].count - 3] = "feature"
+        rows[1][rows[1].count - 4] = "feature"
         rows[1][rows[1].count - 1] = "checked by hand"
         let text = rows.map { $0.joined(separator: "\t") }.joined(separator: "\n") + "\n"
         try fixture.store.write(Data(text.utf8), to: fixture.store.drawFile("d1", "sheet.tsv"))
         try fixture.recorder(revid: BuildDrawFixture.revid(Self.builds, Self.builds))
             .build(BuildRequest(name: "d1"))
         let after = try fixture.sheetLines()
-        #expect(Array(after[1].suffix(3)) == ["feature", "", "checked by hand"])
+        #expect(Array(after[1].suffix(4)) == ["feature", "", "", "checked by hand"])
         #expect(after[1][try #require(RunSheet.columns.firstIndex(of: "build_status"))] == "builds")
-        #expect(Array(after[2].suffix(3)) == ["", "", ""])
+        #expect(Array(after[2].suffix(4)) == ["", "", "", ""])
     }
 
     @Test("Key columns read back by pull request, with CRLF line ends and short rows")
     func keysFromTSV() throws {
         let header = RunSheet.columns.joined(separator: "\t")
-        let filled = (["owner/repo#1"] + Array(repeating: "", count: 13) + ["bugfix", "refactor", "n"])
+        let filled = (["owner/repo#1"] + Array(repeating: "", count: 13) + ["bugfix", "refactor", "bugfix", "n"])
             .joined(separator: "\t")
         let text = header + "\r\n" + filled + "\r\nowner/repo#2\tx\r\n"
-        #expect(try RunSheet.keys(fromTSV: text) == ["owner/repo#1": ["bugfix", "refactor", "n"]])
+        #expect(try RunSheet.keys(fromTSV: text) == ["owner/repo#1": ["bugfix", "refactor", "bugfix", "n"]])
         #expect(throws: CorpusError.self) { try RunSheet.keys(fromTSV: "no header\n") }
         #expect(try RunSheet.keys(fromTSV: "").isEmpty)
     }
