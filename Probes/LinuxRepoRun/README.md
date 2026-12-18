@@ -26,3 +26,18 @@ The scripts are tidied versions of the ones the run used, with the same `revid p
 none reached. `build.sh` and `run.sh` were tried afterwards on one PR in the macOS VM.
 
 Run of 2026-12-16: revid f9af224, Tart VMs with 6 CPUs and 10 GB on an Apple M1 with 16 GB, one VM at a time.
+
+## `corpus/`: the same comparison on corpus pull requests
+
+78 tuning-1 PRs from 32 repositories: every one whose base and head `corpus build` built on macOS, with a test target and at least one test
+in its report, except swift-homomorphic-encryption's three (SW-20's timeout case). Each runs through `revid pr` at Tier 2 in the Linux VM and in the macOS
+VM, with the same revid commit, Swift 6.4.4, and `corpus build`'s cutoff and configuration. It needs the corpus clones (`corpus fetch`).
+
+| File | Where it runs | What it does |
+|---|---|---|
+| `select.py` | Host | Writes the sample, `sample-tuning-1.tsv`, from the draw's committed files |
+| `vm.sh linux\|macos <stage> <round> [label …]` | Host | Starts the VM, runs `guest.sh` in it and copies the round's reports back |
+| `guest.sh` | Either VM | Builds revid from the bundle and runs it on each PR; keeps the report, the dependency pins and a description of the machine |
+| `compare.py <sample> <A> <B> [--a2 …] [--b2 …]` | Host | Compares two rounds: which PRs did not build and why, then each row that differs; with second rounds, whether it repeated |
+
+`<stage>/in` holds `revid.bundle`, `guest.sh`, `../linux-root.sh` and the sample under the name `sample.tsv`.
