@@ -1,0 +1,199 @@
+pr	macOS status	Linux status	macOS arms	Linux arms	rows	same cells	ran only on macOS	ran only on Linux	other	macOS headline	Linux headline	macOS multiplier	Linux multiplier	macOS seconds	Linux seconds	pins
+KoichiroKAMADA_Yashima-15	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	99/99	-	-	-	-	0/0/99	-/0/0 head-broken base-broken	-	-	-	-	none
+openflocon_FloconSwift-30	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	115/115	-	-	-	-	2/1/104	-/0/0 head-broken base-broken	-	-	-	-	none
+hummingbird_project_swift_mustache-74	0	0	ran,ran,ran,ran	ran,ran,ran,ran	84/84	79	0	0	5	1/1/80	1/1/76	5.27	5.23	115	41	none
+sonmbol_KMPObservableBridge-5	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	32/32	-	-	-	-	0/0/2	-/0/0 head-broken base-broken	-	-	-	-	none
+navanchauhan_swift_chess_neo-7	0	0	ran,ran,ran,ran	ran,ran,ran,ran	46/46	46	0	0	0	0/0/37	0/0/37	4.72	3.67	93	26	none
+openflocon_FloconSwift-2	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	22/22	-	-	-	-	0/0/20	-/0/0 head-broken base-broken	-	-	-	-	none
+Outdooractive_gis_tools_csv-7	0	0	ran,ran,ran,ran	ran,ran,ran,ran	181/181	181	0	0	0	0/0/181	0/0/181	4.02	3.55	99	56	same
+drewmccormack_Forked-20	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	164/164	-	-	-	-	1/1/163	-/0/0 head-broken base-broken	-	-	-	-	same
+wickwirew_PureSQL-9	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	193/193	-	-	-	-	0/0/193	-/0/0 head-broken base-broken	-	-	-	-	same
+MountebankSwift_MountebankSwift-44	0	0	ran,ran,ran,ran	ran,ran,ran,ran	147/147	147	0	0	0	0/0/134	0/0/134	2.25	2.14	120	76	same
+KoichiroKAMADA_Yashima-7	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	81/81	-	-	-	-	0/0/81	-/0/0 head-broken base-broken	-	-	-	-	none
+searlsco_splint-32	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	115/115	-	-	-	-	0/0/110	-/0/0 head-broken base-broken	-	-	-	-	none
+vapor_community_HTMLKit-215	0	0	ran,ran,ran,ran	ran,ran,ran,ran	473/473	473	0	0	0	0/0/295	0/0/295	3.39	3.38	664	462	same
+gaelic_ghost_MaxVol-3	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	25/25	-	-	-	-	0/0/25	-/0/0 head-broken base-broken	-	-	-	-	same
+drewmccormack_Forked-27	0	0	ran,ran,ran,ran	ran,ran,ran,ran	165/165	165	0	0	0	0/0/165	0/0/165	3.16	2.91	193	124	same
+Ryu0118_swift_interaction-2	0	0	ran,ran,ran,ran	ran,ran,ran,ran	40/40	39	0	0	1	0/0/22	0/0/22	6.55	4.94	131	47	same
+Nef10_swift_dependency_updater-243	0	0	ran,ran,ran,ran	ran,ran,ran,ran	71/71	67	0	0	4	0/0/51	0/0/49	7.05	10.91	246	178	same
+dsward2_LiveAudioServer-4	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	110/110	-	-	-	-	0/0/0	-/0/0 head-broken base-broken	-	-	-	-	same
+hummingbird_project_swift_openapi_hummingbird-24	0	0	ran,ran,ran,ran	ran,ran,ran,ran	2/2	2	0	0	0	0/0/2	0/0/2	2.14	2.13	235	150	same
+MountebankSwift_MountebankSwift-67	0	0	ran,ran,ran,ran	ran,ran,ran,ran	147/147	147	0	0	0	0/0/134	0/0/134	2.13	2.11	103	73	same
+dsward2_LiveAudioServer-5	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	112/112	-	-	-	-	0/0/0	-/0/0 head-broken base-broken	-	-	-	-	same
+Ryu0118_swift_interaction-3	0	0	ran,ran,ran,ran	ran,ran,ran,ran	38/38	38	0	0	0	0/0/38	0/0/38	2.25	2.26	46	21	same
+dankogai_swift_sion-11	0	0	ran,ran,ran,ran	ran,ran,ran,ran	50/50	50	0	0	0	1/0/48	1/0/48	6.06	6.6	123	50	none
+KoichiroKAMADA_Yashima-3	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	56/56	-	-	-	-	0/0/56	-/0/0 head-broken base-broken	-	-	-	-	none
+fumito_ito_SwiftyRemoteConfig-96	0	0	ran,harness-incompatible,harness-incompatible,ran	build-failed,not-run,not-run,build-failed	35/35	-	-	-	-	0/0/0	-/0/0 head-broken base-broken	-	-	-	-	same
+hummingbird_project_swift_openapi_hummingbird-27	0	0	ran,harness-incompatible,harness-incompatible,ran	ran,harness-incompatible,harness-incompatible,ran	2/2	2	0	0	0	0/0/0	0/0/0	2.1	1.99	245	158	same
+cmkilger_SwiftABNF-7	0	0	ran,ran,ran,ran	ran,ran,ran,ran	25/25	25	0	0	0	0/0/25	0/0/25	4.37	3.8	87	30	same
+sonmbol_KMPObservableBridge-11	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	32/32	-	-	-	-	0/0/32	-/0/0 head-broken base-broken	-	-	-	-	none
+cmkilger_SwiftABNF-2	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	25/25	-	-	-	-	0/0/25	-/0/0 head-broken base-broken	-	-	-	-	same
+stephencelis_SQLite.swift-1377	0	0	ran,harness-incompatible,harness-incompatible,ran	ran,harness-incompatible,harness-incompatible,ran	499/499	473	26	0	0	0/0/0	0/0/0	2.24	2.37	66	28	one-side
+gaelic_ghost_MaxVol-4	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	37/37	-	-	-	-	0/0/25	-/0/0 head-broken base-broken	-	-	-	-	same
+dankogai_swift_sion-8	0	0	ran,ran,ran,ran	ran,ran,ran,ran	4/4	4	0	0	0	0/0/4	0/0/4	2.26	2.22	47	18	none
+dankogai_swift_sion-13	0	0	ran,ran,ran,ran	ran,ran,ran,ran	62/62	62	0	0	0	0/0/50	0/0/50	3.4	2.68	72	23	none
+vapor_community_HTMLKit-211	0	0	ran,ran,ran,ran	ran,ran,ran,ran	447/447	447	0	0	0	0/0/262	0/0/262	3.23	3.04	634	433	same
+rryam_MusadoraKit-107	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	191/191	-	-	-	-	0/0/191	-/0/0 head-broken base-broken	-	-	-	-	same
+searlsco_splint-33	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	120/120	-	-	-	-	0/0/115	-/0/0 head-broken base-broken	-	-	-	-	none
+rryam_MusadoraKit-70	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	100/100	-	-	-	-	0/0/100	-/0/0 head-broken base-broken	-	-	-	-	same
+GraphQLSwift_DataLoader-25	0	0	ran,ran,ran,ran	ran,ran,ran,ran	38/38	38	0	0	0	0/0/38	0/0/38	2.14	2.06	88	51	same
+hummingbird_project_swift_mustache-100	0	0	ran,ran,ran,ran	ran,ran,ran,ran	88/88	84	0	0	4	0/0/83	0/0/83	4.04	2.76	94	22	none
+GraphQLSwift_DataLoader-33	0	0	ran,ran,ran,ran	ran,ran,ran,ran	76/76	76	0	0	0	0/0/0	0/0/0	3.71	3.32	137	74	same
+mattpolzin_VaporOpenAPI-22	0	0	ran,harness-incompatible,harness-incompatible,ran	build-failed,not-run,not-run,build-failed	2/2	-	-	-	-	0/0/0	-/0/0 head-broken base-broken	-	-	-	-	same
+CaptureContext_swift_generic_color-5	0	0	ran,ran,ran,ran	ran,ran,ran,ran	9/9	9	0	0	0	0/0/9	0/0/9	2.25	2.37	46	17	none
+stephencelis_SQLite.swift-1319	0	0	ran,ran,ran,ran	ran,ran,ran,ran	476/476	450	26	0	0	0/0/467	0/0/441	3.45	3.64	112	39	same
+dsward2_LiveAudioServer-2	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	116/116	-	-	-	-	0/0/0	-/0/0 head-broken base-broken	-	-	-	-	same
+simonbs_TextDiffing-3	0	0	ran,harness-incompatible,harness-incompatible,ran	build-failed,not-run,not-run,build-failed	12/12	-	-	-	-	0/0/0	-/0/0 head-broken base-broken	-	-	-	-	none
+navanchauhan_swift_chess_neo-2	0	0	ran,ran,ran,ran	ran,ran,ran,ran	41/41	41	0	0	0	0/0/39	0/0/39	2.22	2.32	46	16	none
+drewmccormack_Forked-21	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,ran	164/164	-	-	-	-	0/0/164	-/0/0 base-broken	-	-	-	-	same
+stephencelis_SQLite.swift-1354	0	0	ran,ran,ran,ran	ran,ran,ran,ran	480/480	454	26	0	0	0/0/469	0/0/443	2.16	2.28	66	25	one-side
+CaptureContext_swift_generic_color-7	0	0	ran,ran,ran,ran	ran,ran,ran,ran	9/9	9	0	0	0	0/0/9	0/0/9	2.26	2.19	47	16	none
+MountebankSwift_MountebankSwift-90	0	0	ran,harness-incompatible,harness-incompatible,ran	ran,harness-incompatible,harness-incompatible,ran	146/146	146	0	0	0	0/0/0	0/0/0	2.09	2	121	79	same
+searlsco_splint-55	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	178/178	-	-	-	-	0/0/172	-/0/0 head-broken base-broken	-	-	-	-	none
+navanchauhan_swift_chess_neo-8	0	0	ran,harness-incompatible,harness-incompatible,ran	ran,harness-incompatible,harness-incompatible,ran	49/49	46	3	0	0	0/0/0	0/0/0	2.14	2.27	48	17	none
+Ryu0118_swift_interaction-4	0	0	ran,ran,ran,ran	ran,ran,ran,ran	38/38	38	0	0	0	0/0/38	0/0/38	2.29	2.21	50	21	same
+vapor_community_HTMLKit-222	0	0	ran,ran,ran,ran	ran,ran,ran,ran	357/357	357	0	0	0	0/0/355	0/0/355	3.16	2.9	605	409	same
+simonbs_TextDiffing-2	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	6/6	-	-	-	-	0/0/6	-/0/0 head-broken base-broken	-	-	-	-	none
+elegantchaos_ChaosTesting-1	0	0	ran,not-run,not-run,ran	ran,not-run,not-run,ran	21/21	13	1	0	7	-/0/0 base-broken	-/0/0 base-broken	2.05	3.63	44	26	none
+Outdooractive_gis_tools_csv-9	0	0	ran,ran,ran,ran	ran,ran,ran,ran	181/181	181	0	0	0	0/0/181	0/0/181	2.09	2.18	68	35	same
+openflocon_FloconSwift-7	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	66/66	-	-	-	-	0/0/61	-/0/0 head-broken base-broken	-	-	-	-	none
+sonmbol_KMPObservableBridge-22	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	45/45	-	-	-	-	0/0/41	-/0/0 head-broken base-broken	-	-	-	-	same
+fumito_ito_SwiftyRemoteConfig-90	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	35/35	-	-	-	-	0/0/35	-/0/0 head-broken base-broken	-	-	-	-	same
+rryam_MusadoraKit-97	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	149/149	-	-	-	-	0/0/146	-/0/0 head-broken base-broken	-	-	-	-	same
+gaelic_ghost_MaxVol-2	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	25/25	-	-	-	-	0/0/19	-/0/0 head-broken base-broken	-	-	-	-	same
+ikhvorost_M3U8Decoder-5	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	23/23	-	-	-	-	0/0/23	-/0/0 head-broken base-broken	-	-	-	-	none
+MxIris_Reverse_Engineering_swift_semantic_string-1	0	0	ran,harness-incompatible,harness-incompatible,ran	ran,harness-incompatible,harness-incompatible,ran	385/385	384	0	0	1	0/0/0	0/0/0	2.23	2.12	56	34	none
+nordicsemi_IOS_BLE_Library-25	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	15/15	-	-	-	-	0/0/0	-/0/0 head-broken base-broken	-	-	-	-	same
+brightdigit_SwiftTube-14	0	0	ran,not-run,not-run,ran	ran,not-run,not-run,ran	1/1	1	0	0	0	-/0/0 base-broken	-/0/0 base-broken	2.43	8.45	87	190	differ
+hummingbird_project_swift_openapi_hummingbird-23	0	0	ran,ran,ran,ran	ran,ran,ran,ran	2/2	2	0	0	0	0/0/1	0/0/1	2.56	2.49	285	171	same
+brightdigit_SwiftTube-23	0	0	ran,ran,ran,ran	ran,ran,ran,ran	5/5	5	0	0	0	0/0/5	0/0/5	2.3	2.22	58	36	same
+brightdigit_SwiftTube-16	0	0	ran,not-run,not-run,ran	ran,not-run,not-run,ran	6/6	6	0	0	0	-/0/0 base-broken	-/0/0 base-broken	2.54	2.42	65	39	differ
+hummingbird_project_swift_mustache-85	0	0	ran,ran,ran,ran	ran,ran,ran,ran	86/86	80	0	0	6	0/0/79	0/0/78	6.06	3.49	138	27	none
+cmkilger_SwiftABNF-6	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,ran	25/25	-	-	-	-	0/0/25	-/0/0 base-broken	-	-	-	-	same
+krzyzanowskim_STTextView-107	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	95/95	-	-	-	-	0/0/92	-/0/0 head-broken base-broken	-	-	-	-	same
+wickwirew_PureSQL-13	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	258/258	-	-	-	-	2/0/170	-/0/0 head-broken base-broken	-	-	-	-	same
+krzyzanowskim_STTextView-113	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	103/103	-	-	-	-	5/0/92	-/0/0 head-broken base-broken	-	-	-	-	same
+CombineCommunity_CombineExt-168	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	196/196	-	-	-	-	0/0/191	-/0/0 head-broken base-broken	-	-	-	-	differ
+wickwirew_PureSQL-4	0	0	ran,ran,ran,ran	build-failed,not-run,not-run,build-failed	193/193	-	-	-	-	0/0/192	-/0/0 head-broken base-broken	-	-	-	-	same
+GraphQLSwift_DataLoader-37	0	0	ran,ran,ran,ran	ran,ran,ran,ran	38/38	38	0	0	0	0/0/38	0/0/38	3.51	3.03	126	70	same
+Outdooractive_gis_tools_csv-6	0	0	ran,ran,ran,ran	ran,ran,ran,ran	183/183	183	0	0	0	3/0/155	3/0/155	6.39	4.62	162	70	same
+
+prs	did not build on Linux (R00)	2
+prs	did not build on Linux (R00+R11)	36
+prs	differ	11
+prs	same cells	29
+rows compared	5198
+rows	same	5088	97.9 %
+rows	ran only on macOS	82	1.6 %
+rows	ran only on Linux	0	0.0 %
+rows	other	28	0.5 %
+rows	rows-a-only	0	0.0 %
+rows	rows-b-only	0	0.0 %
+multiplier	macOS	median 2.49	p90 6.06	max 7.05	n 40
+multiplier	Linux	median 2.58	p90 4.97	max 10.91	n 40
+
+pr	platform	arm	detail	first error
+KoichiroKAMADA_Yashima-15	Linux	R00	Sources/Yashima/InternalDigest.swift does not build	no such module 'CryptoKit'
+KoichiroKAMADA_Yashima-15	Linux	R11	Sources/Yashima/InternalDigest.swift does not build	no such module 'CryptoKit'
+openflocon_FloconSwift-30	Linux	R00	Sources/Flocon/Plugins/Dashboard/FloconDashboard.swift does not build	no such module 'Combine'
+openflocon_FloconSwift-30	Linux	R11	Sources/Flocon/Plugins/Dashboard/FloconDashboard.swift does not build	no such module 'Combine'
+sonmbol_KMPObservableBridge-5	Linux	R00	Sources/KMPObservableBridge/KMPChildObject.swift does not build	no such module 'Combine'
+sonmbol_KMPObservableBridge-5	Linux	R11	Sources/KMPObservableBridge/KMPChildObject.swift does not build	no such module 'Combine'
+openflocon_FloconSwift-2	Linux	R00	Sources/Flocon/Plugins/Preferences/Keychain/FloconKeychainPreference.swift does not build	no such module 'LocalAuthentication'
+openflocon_FloconSwift-2	Linux	R11	Sources/Flocon/Plugins/Preferences/Keychain/FloconKeychainPreference.swift does not build	no such module 'LocalAuthentication'
+drewmccormack_Forked-20	Linux	R00	Sources/ForkedCloudKit/CloudKitExchange+CKSyncEngineDelegate.swift does not build	no such module 'CloudKit'
+drewmccormack_Forked-20	Linux	R11	Sources/ForkedCloudKit/CloudKitExchange+CKSyncEngineDelegate.swift does not build	no such module 'CloudKit'
+wickwirew_PureSQL-9	Linux	R00	Sources/PureSQL/Cursor.swift does not build	no such module 'SQLite3'
+wickwirew_PureSQL-9	Linux	R11	Sources/PureSQL/Cursor.swift does not build	no such module 'SQLite3'
+KoichiroKAMADA_Yashima-7	Linux	R00	Sources/Yashima/InternalDigest.swift does not build	no such module 'CryptoKit'
+KoichiroKAMADA_Yashima-7	Linux	R11	Sources/Yashima/InternalDigest.swift does not build	no such module 'CryptoKit'
+searlsco_splint-32	Linux	R00	Sources/Splint/Credential.swift does not build	no such module 'Security'
+searlsco_splint-32	Linux	R11	Sources/Splint/Credential.swift does not build	no such module 'Security'
+gaelic_ghost_MaxVol-3	Linux	R00	Sources/MaxVol/MaxVol.swift does not build	no such module 'Accelerate'
+gaelic_ghost_MaxVol-3	Linux	R11	Sources/MaxVol/MaxVol.swift does not build	no such module 'Accelerate'
+dsward2_LiveAudioServer-4	Linux	R00	the workspace did not build after repair	Frameworks/Mp3Lame.xcframework While building for linux, no library for this platform was found in 'Frameworks/Mp3Lame.xcframework'.
+dsward2_LiveAudioServer-4	Linux	R11	the workspace did not build after repair	Frameworks/Mp3Lame.xcframework While building for linux, no library for this platform was found in 'Frameworks/Mp3Lame.xcframework'.
+dsward2_LiveAudioServer-5	Linux	R00	the workspace did not build after repair	Frameworks/Mp3Lame.xcframework While building for linux, no library for this platform was found in 'Frameworks/Mp3Lame.xcframework'.
+dsward2_LiveAudioServer-5	Linux	R11	the workspace did not build after repair	Frameworks/Mp3Lame.xcframework While building for linux, no library for this platform was found in 'Frameworks/Mp3Lame.xcframework'.
+KoichiroKAMADA_Yashima-3	Linux	R00	Sources/Yashima/InternalDigest.swift does not build	no such module 'CryptoKit'
+KoichiroKAMADA_Yashima-3	Linux	R11	Sources/Yashima/InternalDigest.swift does not build	no such module 'CryptoKit'
+fumito_ito_SwiftyRemoteConfig-96	Linux	R00	the workspace did not build after repair	'objc/objc.h' file not found
+fumito_ito_SwiftyRemoteConfig-96	Linux	R11	the workspace did not build after repair	'objc/objc.h' file not found
+sonmbol_KMPObservableBridge-11	Linux	R00	Sources/KMPObservableBridge/KMPChildObject.swift does not build	no such module 'Combine'
+sonmbol_KMPObservableBridge-11	Linux	R11	Sources/KMPObservableBridge/KMPChildObject.swift does not build	no such module 'Combine'
+cmkilger_SwiftABNF-2	Linux	R00	Sources/ABNFLib/ABNF+Parsing.swift does not build	initializer 'init(_:in:)' requires that 'NSRange' (aka '_NSRange') conform to 'RangeExpression'
+cmkilger_SwiftABNF-2	Linux	R11	Sources/ABNFLib/ABNF+Parsing.swift does not build	initializer 'init(_:in:)' requires that 'NSRange' (aka '_NSRange') conform to 'RangeExpression'
+gaelic_ghost_MaxVol-4	Linux	R00	Sources/MaxVol/MaxVol.swift does not build	no such module 'Accelerate'
+gaelic_ghost_MaxVol-4	Linux	R11	Sources/MaxVol/MaxVolScalar.swift does not build	no such module 'Accelerate'
+rryam_MusadoraKit-107	Linux	R00	Sources/MusadoraKit/Equivalents/EquivalentMusicItemType.swift does not build	no such module 'MusicKit'
+rryam_MusadoraKit-107	Linux	R11	Sources/MusadoraKit/Equivalents/EquivalentMusicItemType.swift does not build	no such module 'MusicKit'
+searlsco_splint-33	Linux	R00	Sources/Splint/Credential.swift does not build	no such module 'Security'
+searlsco_splint-33	Linux	R11	Sources/Splint/Credential.swift does not build	no such module 'Security'
+rryam_MusadoraKit-70	Linux	R00	Sources/MusadoraKit/Equivalents/EquivalentMusicItemType.swift does not build	no such module 'MusicKit'
+rryam_MusadoraKit-70	Linux	R11	Sources/MusadoraKit/Equivalents/EquivalentMusicItemType.swift does not build	no such module 'MusicKit'
+mattpolzin_VaporOpenAPI-22	Linux	R00	.build/checkouts/swift-log/Sources/Logging/Logging.swift does not build	value of optional type 'UnsafeMutablePointer<tm>?' must be unwrapped to a value of type 'UnsafeMutablePointer<tm>'
+mattpolzin_VaporOpenAPI-22	Linux	R11	.build/checkouts/swift-log/Sources/Logging/Logging.swift does not build	value of optional type 'UnsafeMutablePointer<tm>?' must be unwrapped to a value of type 'UnsafeMutablePointer<tm>'
+dsward2_LiveAudioServer-2	Linux	R00	the workspace did not build after repair	Frameworks/Mp3Lame.xcframework While building for linux, no library for this platform was found in 'Frameworks/Mp3Lame.xcframework'.
+dsward2_LiveAudioServer-2	Linux	R11	the workspace did not build after repair	Frameworks/Mp3Lame.xcframework While building for linux, no library for this platform was found in 'Frameworks/Mp3Lame.xcframework'.
+simonbs_TextDiffing-3	Linux	R00	Sources/TextDiffing/NSAttributedString+Helpers.swift does not build	no such module 'UIKit'
+simonbs_TextDiffing-3	Linux	R11	Sources/TextDiffing/NSAttributedString+Helpers.swift does not build	no such module 'UIKit'
+drewmccormack_Forked-21	Linux	R00	Sources/ForkedCloudKit/CloudKitExchange+CKSyncEngineDelegate.swift does not build	no such module 'CloudKit'
+searlsco_splint-55	Linux	R00	Sources/Splint/Credential.swift does not build	no such module 'Security'
+searlsco_splint-55	Linux	R11	Sources/Splint/Credential.swift does not build	no such module 'Security'
+simonbs_TextDiffing-2	Linux	R00	Sources/TextDiffing/NSAttributedString+Helpers.swift does not build	no such module 'UIKit'
+simonbs_TextDiffing-2	Linux	R11	Sources/TextDiffing/NSAttributedString+Helpers.swift does not build	no such module 'UIKit'
+openflocon_FloconSwift-7	Linux	R00	Sources/Flocon/Plugins/Dashboard/FloconDashboard.swift does not build	no such module 'Combine'
+openflocon_FloconSwift-7	Linux	R11	Sources/Flocon/Plugins/Dashboard/FloconDashboard.swift does not build	no such module 'Combine'
+sonmbol_KMPObservableBridge-22	Linux	R00	Sources/KMPObservableBridge/Adapters/KMPPublisherState.swift does not build	no such module 'Combine'
+sonmbol_KMPObservableBridge-22	Linux	R11	Sources/KMPObservableBridge/Adapters/KMPPublisherState.swift does not build	no such module 'Combine'
+fumito_ito_SwiftyRemoteConfig-90	Linux	R00	the workspace did not build after repair	'objc/objc.h' file not found
+fumito_ito_SwiftyRemoteConfig-90	Linux	R11	the workspace did not build after repair	'objc/objc.h' file not found
+rryam_MusadoraKit-97	Linux	R00	Sources/MusadoraKit/Equivalents/EquivalentMusicItemType.swift does not build	no such module 'MusicKit'
+rryam_MusadoraKit-97	Linux	R11	Sources/MusadoraKit/Equivalents/EquivalentMusicItemType.swift does not build	no such module 'MusicKit'
+gaelic_ghost_MaxVol-2	Linux	R00	Sources/MaxVol/MaxVol.swift does not build	no such module 'Accelerate'
+gaelic_ghost_MaxVol-2	Linux	R11	Sources/MaxVol/MaxVol.swift does not build	no such module 'Accelerate'
+ikhvorost_M3U8Decoder-5	Linux	R00	Sources/M3U8Decoder/Atomic.swift does not build	cannot find 'objc_sync_enter' in scope
+ikhvorost_M3U8Decoder-5	Linux	R11	Sources/M3U8Decoder/M3U8Parser.swift does not build	argument type 'Any' expected to be an instance of a class or class-constrained type
+nordicsemi_IOS_BLE_Library-25	Linux	R00	.build/checkouts/iOS-Bluetooth-Numbers-Database/Sources/iOS-Bluetooth-Numbers-Database/IdentifiableWithUUID.swift does not build	no such module 'CoreBluetooth'
+nordicsemi_IOS_BLE_Library-25	Linux	R11	.build/checkouts/iOS-Bluetooth-Numbers-Database/Sources/iOS-Bluetooth-Numbers-Database/IdentifiableWithUUID.swift does not build	no such module 'CoreBluetooth'
+cmkilger_SwiftABNF-6	Linux	R00	Sources/ABNFLib/ABNF+Parsing.swift does not build	initializer 'init(_:in:)' requires that 'NSRange' (aka '_NSRange') conform to 'RangeExpression'
+krzyzanowskim_STTextView-107	Linux	R00	.build/checkouts/STTextKitPlus/Sources/STTextKitPlus/NSRange.swift does not build	cannot find type 'NSRange' in scope
+krzyzanowskim_STTextView-107	Linux	R11	.build/checkouts/STTextKitPlus/Sources/STTextKitPlus/NSRange.swift does not build	cannot find type 'NSRange' in scope
+wickwirew_PureSQL-13	Linux	R00	Sources/CSQLite/shim.h does not build	'sqlite3.h' file not found
+wickwirew_PureSQL-13	Linux	R11	Sources/CSQLite/shim.h does not build	'sqlite3.h' file not found
+krzyzanowskim_STTextView-113	Linux	R00	.build/checkouts/STTextKitPlus/Sources/STTextKitPlus/NSRange.swift does not build	cannot find type 'NSRange' in scope
+krzyzanowskim_STTextView-113	Linux	R11	Sources/STTextView/module.swift does not build	no such module 'STTextViewCommon'
+CombineCommunity_CombineExt-168	Linux	R00	Sources/Operators/Internal/Lock.swift does not build	no such module 'Darwin'
+CombineCommunity_CombineExt-168	Linux	R11	Sources/Operators/Internal/Lock.swift does not build	no such module 'Darwin'
+wickwirew_PureSQL-4	Linux	R00	Sources/PureSQL/Cursor.swift does not build	no such module 'SQLite3'
+wickwirew_PureSQL-4	Linux	R11	Sources/PureSQL/Cursor.swift does not build	no such module 'SQLite3'
+
+pr	test	macOS cells	macOS rule	macOS again	Linux cells	Linux rule	Linux again
+hummingbird_project_swift_mustache-74	LibraryTests/testLibraryParserError	PASS|·|·|PASS	U1	~	PASS|·|·|FLAKY(1/3)	gate	~
+hummingbird_project_swift_mustache-74	LibraryTests/testPartial	PASS|·|·|PASS	U1	~	FAIL@A|·|·|FAIL@A	U4	~
+hummingbird_project_swift_mustache-74	LibraryTests/testPartialInSubfolder	PASS|·|·|PASS	U1	=	FAIL@A|·|·|FAIL@A	U4	~
+hummingbird_project_swift_mustache-74	LibraryTests/testReload	FAIL@A|·|·|FAIL@A	U4	~	FAIL@A|·|·|ERROR	U5	~
+hummingbird_project_swift_mustache-74	LibraryTests/testReloadPartial	PASS|·|·|PASS	U1	~	FAIL@A|·|·|FAIL@A	U4	=
+Ryu0118_swift_interaction-2	ValidationTests/validationRulesReturnNilForValidInput()	PASS|—|DNC(collateral)|—	gate	~	PASS|—|DNC(unit)|—	X3	=
+Nef10_swift_dependency_updater-243	GitHubTests/testCreatePullRequest	PASS|PASS|PASS|PASS	U1	=	FLAKY(2/3)|PASS|PASS|FLAKY(1/3)	gate	~
+Nef10_swift_dependency_updater-243	ResolvedPackageTests/testEmptyFolder	PASS|DNC(unit)|DNC(unit)|PASS	M8	=	FAIL@A|DNC(unit)|DNC(unit)|PASS	M8	=
+Nef10_swift_dependency_updater-243	SwiftPackageTests/testEmptyFolder	PASS|PASS|PASS|PASS	M2	=	FAIL@A|PASS|FAIL@A|PASS	M6	=
+Nef10_swift_dependency_updater-243	UpdateCommandTests/testEmptyFolder	PASS|PASS|PASS|PASS	U1	=	PASS|PASS|FLAKY(1/3)|PASS	gate	~
+hummingbird_project_swift_mustache-100	LibraryTests/testLibraryParserError	PASS|·|·|FLAKY(1/3)	gate	~	FLAKY(1/3)|·|·|PASS	gate	~
+hummingbird_project_swift_mustache-100	LibraryTests/testPartialInSubfolder	PASS|·|·|FLAKY(1/3)	gate	=	FAIL@A|·|·|FAIL@A	U4	~
+hummingbird_project_swift_mustache-100	LibraryTests/testReload	FLAKY(1/3)|·|·|PASS	gate	~	ERROR|·|·|FAIL@A	U5	~
+hummingbird_project_swift_mustache-100	LibraryTests/testReloadPartial	FLAKY(1/3)|·|·|PASS	gate	~	FAIL@A|·|·|ERROR	U5	=
+elegantchaos_ChaosTesting-1	TestScratchDirectoryTests/processFolderIsNamedAfterTheBundleAndProcess()	—|·|—|PASS	B1	=	—|·|—|FAIL@A	N4	=
+elegantchaos_ChaosTesting-1	TestSettingsTests/storesDoublesAndURLs()	—|·|—|PASS	B1	=	—|·|—|FAIL@A	N4	=
+elegantchaos_ChaosTesting-1	testBuildFolderURL()	FAIL@A|·|·|PASS	B1	=	CRASH|·|·|CRASH	M9	=
+elegantchaos_ChaosTesting-1	testBundleURL()	FAIL@A|·|·|PASS	B1	=	CRASH|·|·|CRASH	M9	=
+elegantchaos_ChaosTesting-1	testInTempFolder()	PASS|·|·|PASS	B1	=	FAIL@A|·|·|FAIL@A	B1	=
+elegantchaos_ChaosTesting-1	testURLForBuiltInTool()	PASS|·|·|PASS	B1	=	CRASH|·|·|CRASH	B1	=
+elegantchaos_ChaosTesting-1	TestSettingsTests/writesNothingToThePreferencesSystem()	—|·|—|PASS	B1	=	—|·|—|FAIL@A	N4	=
+MxIris_Reverse_Engineering_swift_semantic_string-1	CodableAtScaleStressTests/roundTripTenK()	PASS|HARNESS-INCOMPATIBLE(manifest not comparable (SW-9): the manifest reads files, so its declarations may follow the swapped tree (D19))|HARNESS-INCOMPATIBLE(manifest not comparable (SW-9): the manifest reads files, so its declarations may follow the swapped tree (D19))|FAIL@A	H1	=	PASS|HARNESS-INCOMPATIBLE(manifest not comparable (SW-9): the manifest reads files, so its declarations may follow the swapped tree (D19))|HARNESS-INCOMPATIBLE(manifest not comparable (SW-9): the manifest reads files, so its declarations may follow the swapped tree (D19))|PASS	H1	=
+hummingbird_project_swift_mustache-85	LibraryTests/testDirectoryLoad	PASS|·|·|PASS	U1	=	PASS|·|·|FLAKY(1/3)	gate	~
+hummingbird_project_swift_mustache-85	LibraryTests/testLibraryParserError	FLAKY(1/3)|·|·|PASS	gate	~	FAIL@A|·|·|FAIL@A	U4	~
+hummingbird_project_swift_mustache-85	LibraryTests/testPartial	PASS|·|·|FLAKY(1/3)	gate	~	FAIL@A|·|·|FAIL@A	U4	~
+hummingbird_project_swift_mustache-85	LibraryTests/testPartialInSubfolder	FLAKY(1/3)|·|·|PASS	gate	~	FAIL@A|·|·|ERROR	U5	~
+hummingbird_project_swift_mustache-85	LibraryTests/testReload	FLAKY(1/3)|·|·|PASS	gate	=	FAIL@A|·|·|FAIL@A	U4	=
+hummingbird_project_swift_mustache-85	LibraryTests/testReloadPartial	PASS|·|·|FLAKY(1/3)	gate	~	FAIL@A|·|·|ERROR	U5	~

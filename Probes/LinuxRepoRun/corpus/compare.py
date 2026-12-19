@@ -9,7 +9,8 @@ side, other differences, headline, time multiplier, seconds, whether both sides 
 the first error of each arm that did not build, then every differing row. Rows are compared, and multipliers taken,
 only where both production builds (R00 and R11) succeeded on both platforms: elsewhere every row differs for that one
 reason. A test that ran on one side only is listed only when it failed there. With a second round of a platform, each
-listed row says whether that platform's cells repeated (=) or changed (~) in it.
+listed row says whether that platform's cells repeated (=) or changed (~) in it: the labels only, so a test can fail
+differently under an `=`, and a row that differs only in the second round is not listed.
 """
 import argparse
 import json
@@ -220,7 +221,10 @@ def main():
         print("rows", label, total[k], f"{100 * total[k] / rows:.1f} %" if rows else "-", sep="\t")
     for side, values in multipliers.items():
         if values:
-            print("multiplier", side, f"median {statistics.median(values):.2f}", f"n {len(values)}", sep="\t")
+            # p90 by linear interpolation; a single value is its own p90.
+            p90 = statistics.quantiles(values, n=10, method="inclusive")[8] if len(values) > 1 else values[0]
+            print("multiplier", side, f"median {statistics.median(values):.2f}", f"p90 {p90:.2f}", f"max {max(values):.2f}",
+                  f"n {len(values)}", sep="\t")
     print()
     print("pr", "platform", "arm", "detail", "first error", sep="\t")
     for failure in failures:

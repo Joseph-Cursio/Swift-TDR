@@ -52,6 +52,7 @@ captures are scrubbed of personal paths.
 | NFR-19 peak extra disk | Measured (10 repositories); met under NFR-19's 5 % tolerance | On a first run with empty SwiftPM caches (5 tuning-1 PRs, VM, references at revid's path length) the peak exceeds two trees plus their `.build` by 0.2–0.3 % on four PRs, hybrids or not, and 2.2 % on one whose hybrid swaps grow both workspaces (single sampled peaks; one repeat moved 1.6 %); the shared caches grow by what a plain cold build adds (64–384 MiB); counted by blocks, run directory and caches together peak at 0.87–0.98× of the budget. With a warm cache (5 earlier PRs, references at an unrecorded path length, error unknown) within 2 % | #20 |
 | SW-26 / OQ-11 Linux stream | Measured (the probe package, Swift 6.4.4, Ubuntu 24.04 arm64 in a container) | Swift Testing's event stream is the same as on macOS: apart from times and backtraces (shorter on Linux, only in the versions revid does not read), the records at every version differ only in the run header, and revid reads the same outcomes, locations and messages. XCTest's console is not: revid read every Linux XCTest failure, error and crash as FAIL(outside) with the message "failure", until E112 gave it a reader for Linux. A nested `XCTestCase` class stops the whole test build, and a failure in `class func setUp` is lost | Linux stream |
 | SW-26 `revid pr` on real packages | Measured (20 hand-picked PRs of ten packages, Swift 6.4.4 on both platforms, VMs) | 3,626 of 3,823 rows have the same four cells on Linux as on macOS (3,428 with a result). Of the rest, 189 are tests one platform does not compile, 5 are assertions a package's library cannot record on Linux, and 3 are compile errors some builds do not report. The 13 assertion failures common to both have the same locations. Two Linux rounds gave the same cells | Linux stream |
+| SW-26 `revid pr` on corpus PRs | Measured (tuning-1: 78 PRs of 32 repositories that build on macOS, Swift 6.4.4 on both platforms, VMs) | 40 build on Linux at base and head, 36 at neither, 2 at the head only; 33 of those 38 stop at an Apple-only module or API, and none was traced to revid. In those 40, 5,088 of 5,198 rows (97.9%) have the same four cells. 82 are tests a source `#if` leaves out on Linux, 15 a race between one package's tests, 13 other causes in the packages, Foundation, `libdispatch` or the compiler's log. No misreading was found on Linux only, but two that do not depend on the platform drop results: a test target with a hyphen in its name (seen on macOS; its package does not build on Linux), and XCTest twins under `#if`/`#else` (seen on both). Multiplier: median 2.49× on macOS, 2.58× on Linux | Linux stream |
 | NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
 | VA-8 per-commit cost (CM-18, NFR-18) | Measured (tuning-1, 33 PRs from 20 repositories, a reconstructed sweep; curation not labelled) | The sweep costs a median 1.13× the PR-level Tier 2 run (p90 2.15×, range 0.85–9.32×), above VA-8's illustrative 2× on 5 of 33. It grows with the commits: 1.02× at 2, 1.18× at 3, 1.64× at 4–6 (n = 8), 2.04× and 4.13× on the two longer ones. Whichever of these PRs are curated, any 11 or more of them have a median at or below 2× | VA-8 |
 | VA-8 history profile | Partly measured (tuning-1, 134 PRs) | 50 of 134 PRs have ≥ 2 buildable commits after folding (37.3 %; Wilson 29.6–45.7 %), at most 69 (51.5 %) if the 19 with both landed sides broken were buildable. The curated share needs labellers | VA-8 |
@@ -1795,6 +1796,76 @@ waits out the 120 s watchdog four times (the run, the alone rerun and two repeat
 Caveats: 20 hand-picked PRs, one architecture and one Swift version. The macOS VM has the slower disk and display services, so the platforms' absolute times are not a comparison of Linux
 and macOS. Round 2 was stopped from outside after four PRs, and the rest ran afterwards, the fifth from its start.
 
+### Seventy-eight corpus pull requests (SW-26)
+
+**Method.** `Probes/LinuxRepoRun/corpus` runs 78 tuning-1 PRs from 32 repositories through `revid pr` at Tier 2 on both platforms, with the same revid (8c91a71), cutoffs,
+configuration, Swift 6.4.4 and VMs as above. The sample is every tuning-1 PR whose base and head built on macOS, with a test target and a test in its report, except
+swift-homomorphic-encryption's three. So the share that builds on Linux is a share of PRs that build on macOS. Round 1 ran all 78 on both platforms. Round 2 repeated the
+11 whose rows differed. All 178 runs wrote a report and exited 0. Causes were traced in the packages' source and the reports, then checked by a second reader; the figures were computed twice, by
+separate scripts. `Probes/LinuxRepoRun/results/corpus-macos-linux.tsv` has the comparison.
+
+**40 of the 78 build on Linux at base and head, 36 at neither, 2 at the head only.** By repository, 15 always build, 15 never do and 2 are mixed. On macOS all 78 build. The 38 that fail on Linux:
+
+| Cause of the first error | PRs |
+|---|---|
+| The package's own source needs an Apple module or API: Combine 5, CryptoKit 3, Security 3, Accelerate 3, MusicKit 3, UIKit 2, CloudKit 2, the SDK's `SQLite3` 2, LocalAuthentication 1, Darwin's locks 1, the Objective-C runtime 1, a Foundation overload Linux lacks 2 | 28 |
+| A dependency needs one: GoogleUtilities 2, STTextKitPlus 2, iOS-Bluetooth-Numbers-Database 1. Each of these packages also imports Apple frameworks itself | 5 |
+| A binary target with no Linux library (LiveAudioServer) | 3 |
+| The pinned swift-log 1.5.3 does not compile with this toolchain and C library; 1.5.4 fixed it (VaporOpenAPI 22) | 1 |
+| Our image has no `sqlite3.h` (PureSQL 13, whose Linux CI installs `libsqlite3-dev`) | 1 |
+
+None was traced to revid. PureSQL 13 is the only PR whose package claims Linux support at both revisions and did not build here. Forked 21 and SwiftABNF 6 build at the head only because adding Linux
+support is what they do. revid reads their rows B1, "the base does not build", which is EX-13's rule. No report says that a package may not support the platform it ran on.
+
+**In the 40 PRs, 5,088 of 5,198 rows (97.9%) have the same four cells, and all of those the same primary rule.** 3,760 rows are XCTest, 1,438 Swift Testing. In 5,000 of the
+5,088 every test that ran passed. 52 have a failure on both platforms; 39 of these are MountebankSwift tests that need a server neither VM ran. 36 read NOT-RUN on both: 30 are SQLite.swift's SQLCipher tests, which an `#if` leaves out,
+and 6 are an XCTest pair of which 3 rows are wrong (below). 29 PRs have no difference. The 110 rows that differ in round 1:
+
+| Rows | PRs | Cause |
+|---|---|---|
+| 82 | SQLite.swift 1319, 1354, 1377 (26 each), swift-chess-neo 8 (3), ChaosTesting 1 (1) | The test stands under an `#if` that is false on Linux (`!os(Linux)`, `canImport(SwiftUI)`), checked at both revisions. All are flagged `config-dependent`, and all pass on macOS |
+| 15 | swift-mustache 74, 85, 100 | A race between the package's tests (below) |
+| 7 | ChaosTesting 1 | The package expects macOS. Four tests look for `.xctest` in the arguments, but the Linux runner is `ChaosTestingTests-test-runner`: three trap and one fails. One expects `/var/folders/`. Two get other values from Linux's `UserDefaults` |
+| 2 | swift-dependency-updater 243 | The tests expect an older text of a Foundation error. The PR updates it, so the base is red on Linux only, and one row reads M6 there and M2 on macOS, both right |
+| 2 | swift-dependency-updater 243 | A test process, or the tool it starts, sometimes dies with signal 11. The two backtraces in the reports are the same crash in `libdispatch`, with no package frame on the thread. It never happened on macOS |
+| 1 | swift-interaction 2 | One compile error of 12 was missing on macOS in round 1, so the row read DNC(collateral) and not DNC(unit). In round 2 macOS read as Linux does. It looks like swift-case-paths 216's effect, above, but the build log was not kept |
+| 1 | swift-semantic-string 1 | A test has a 200 ms limit. On macOS the head took 279 and 234 ms; the base, and both on Linux, stayed under it. Whether the PR slowed it or the load did cannot be told from these runs |
+
+**The mustache race.** Six tests create and delete the same relative directory, `templates`. `swift test --parallel` runs each in its own process, so they interfere. Over both rounds the
+first run was red in 59 of 72 cells on Linux and 26 of 72 on macOS, and every failed cell that was repeated alone passed. A control without revid, on PR 100's head on Linux, gave 20 red runs of 20 for the six tests with `--parallel`, 0 of 20
+without it, and 0 of 20 for `testPartialInSubfolder` alone, the one test revid never saw pass there. Why Linux loses the race more often was not measured. PR 100 changes neither sources nor tests, and still
+5 of its Linux rows over the two rounds read U5, "Failure changed shape". revid repeats a row only where one side passes and the other is red, or where a hybrid ran and some cell is red.
+These rows are Unchanged and have no hybrid, so a test red on both sides is read from single runs: the more often a race is lost, the less likely it reads FLAKY.
+
+**Round 2.** Of the 110 rows, 93 have the same cells on each platform again: the 82, ChaosTesting's 7, the 2 error texts, the time limit and one mustache row, which failed at other lines. Over all 2,279 rows of the 11 PRs, 18 changed
+cells on Linux and 14 on macOS: mustache (15 and 13), the crash (3 on Linux) and the compile error (1 on macOS). The other 29 PRs ran once on each platform, so a flaky test that happened to agree there is not known.
+
+**What revid got wrong.** No misreading was found on Linux alone. Looking for tests read but not shown in a row turned up two that lose results, which a comparison of the platforms cannot show. The second was seen on both platforms, the first on macOS only:
+its package does not build on Linux, but the code that joins results to rows is the same there. Both were reproduced on macOS with a package of two test targets:
+
+- **A test target whose name is not a Swift identifier.** Rows use the target's name (`iOS-BLE-LibraryTests`), runners the module's (`iOS_BLE_LibraryTests`), so every row reads NOT-RUN. IOS-BLE-Library 25 has 15 tests, and on macOS its
+  report says 15 of 15 indeterminate with no warning. It is the only such package of the 78.
+- **An XCTest declared in both branches of an `#if`/`#else`.** Its two rows carry a file as tie-breaker, and XCTest's results name no file, so neither row gets the result. In swift-chess-neo 2, 7 and 8 the test that ran reads NOT-RUN. With
+  Swift Testing the one result goes to both rows: in the reproduction the test in the `#else`, which was never compiled, reads PASS.
+
+Both are still open. The smaller ones are in the table below.
+
+**Time.** Ratios to E94's head build + test, round 1, the 40 PRs.
+
+| | macOS | Linux |
+|---|---|---|
+| Median multiplier | 2.49× | 2.58× |
+| p90 (linear) / largest | 6.06× / 7.05× | 4.97× / 10.91× |
+| PRs where a hybrid swapped a test tree (n = 18), median | 3.87× | 3.52× |
+| The rest (n = 22), median | 2.24× | 2.22× |
+| Median whole run | 96 s | 40 s |
+| Median head build + test | 25 s | 15 s |
+
+The largest on both is swift-dependency-updater 243. On Linux 55% of its time is repeats of four rows, two of them there because of the crash; without repeats the ratio would be 4.89× on Linux and 6.15× on macOS.
+
+Caveats: one architecture and one Swift version. `LANG` is `C.UTF-8` in the Linux VM and unset in the macOS one; revid sets `LC_ALL=C` for tests on both. Five PRs resolve one more
+dependency on Linux (csqlite, CryptoSwift or OpenCombine); the pins they share are the same. Status checks ran on the Mac during round 1. No raw runner output was kept, so readings were checked against the reports and the source only.
+
 ## Defects and PRD questions found
 
 | Item | Where | Status |
@@ -1837,11 +1908,18 @@ and macOS. Round 2 was stopped from outside after four PRs, and the rest ran aft
 | `MessageNormaliser` blanked `0x…` addresses but not the `$…` ones in Swift's names of private and local types (`(unknown context at $1083b1784)`), so NZ-1 could split one cause in several XCTest tests, which run one process each, into several groups. On both platforms it was only in a detail line here, which NZ-1 does not read | NZ-1, `MessageNormaliser` (found by the Linux real-package run) | Fixed by E115 (no group was affected in the 20 PRs) |
 | macOS reports named the developer directory in full: XCTest's crash line (`Process '<Xcode>/Contents/Developer/usr/bin/xctest …'`) and a failed build's log. With Xcode in `/Applications` that says nothing, but an Xcode under a home directory put the user's name in the JSON and the report, and the text differed between machines. `RunPathScrubber` covered the run's scratch directory and the temporary root only (141 places in the macOS run, whose Xcode was in the VM account's home) | NFR-1, E89, E93, `RunPathScrubber` (found by the review of the Linux real-package run) | Fixed by E114: the home directory reads `<home>` |
 | E107 said network failures read `other`, but SwiftPM's "Failed to clone repository" reads `dependency-resolution` | E107, E108 | Fixed (E107's wording) |
+| A test target whose name is not a Swift identifier (`My-LibTests`) never matches its results: rows carry the target's name, XCTest and Swift Testing the module's (`My_LibTests`). Every row reads NOT-RUN. With Swift Testing a warning says there is no inventory entry; with XCTest only there is none | ID-1, E18, `SwiftPackageTarget.name` (found by the Linux corpus run, IOS-BLE-Library 25; reproduced) | Open |
+| An XCTest whose key has ID-3's file tie-breaker never matches its result, because XCTest results carry no file. In practice these are twins in `#if`/`#else`. With Swift Testing both twins get the one result, so the one that was not compiled reads PASS. The warning says only that the key collides | ID-3, E18, `XCTestResultReader`, `MatrixBuilder.reading(for:in:)` (found by the Linux corpus run, swift-chess-neo 2, 7, 8; reproduced) | Open |
+| Runner results that match no row are left out by decision (E53). A warning names each of Swift Testing's, but nothing says that any of XCTest's were left out, or how many. A count would have shown both defects above, and shows 12 results per arm of SQLite.swift on macOS, probably cases its classes add at run time. `tests_read` cannot serve as that count: it includes the DNC cells of repair (HTMLKit 215's R01 ran 189 tests and says 366 on Linux, 442 on macOS) | E53, `PRReportDocument+Arm` (found by the Linux corpus run) | Open |
+| `SwiftBuildLogParser` does not read clang's `fatal error:` lines, so a header missing from a C or Objective-C file that clang compiles leaves `build_diagnostics` empty and the head line says only "the workspace did not build after repair". One missed while Swift imports a C module is read (PureSQL 13). The log in the JSON has the line | E23, E100 (found by the Linux corpus run, SwiftyRemoteConfig 90, 96) | Open |
+| A FLAKY cell whose red runs crashed carries no crash log: `RepetitionProtocol.combine` keeps the issues and drops the log | NO-2, EX-5 (found by the Linux corpus run, swift-dependency-updater 243) | Open |
+| The header says cells whose old- and new-code outcomes differ are repeated, but FAIL against ERROR is not: only pass against red is. So U4 and U5 on Unchanged rows, which have no hybrid, rest on single runs, and the report does not say it | EX-5, E32, E42, `MatrixRenderer.repetitionLine` (found by the Linux corpus run, swift-mustache) | Open (whether such rows should be repeated is a PRD question) |
+| SwiftPM's `swiftpm-test-output-.XXXXXX` directory is not scrubbed from a crash log, so the JSON can differ between runs. Seen once in 178 reports | NFR-1, E89, `RunPathScrubber` (found by the Linux corpus run, PureSQL 13 on macOS) | Open |
 
 ## Still not measured
 
-- **Linux beyond 20 hand-picked PRs** (SW-26): no corpus PR, no planted fixture and no end-to-end test ran on Linux, and x86_64, other
-  distributions and Swift 6.3 were not tried (the Linux stream section).
+- **Linux beyond one machine type** (SW-26): no planted fixture and no end-to-end test ran on Linux, and x86_64, other distributions and Swift 6.3
+  were not tried. The corpus PRs that agreed ran once on each platform.
 - **macOS isolation mechanism** (NFR-10): not attempted; CI mode stays Linux-only until it is.
 - **VA-8's curated share**: blind labellers mark the commits (`Probes/CostStudy/sweep/results/record.tsv` has the
   empty column). The history profile and the sweep's cost are measured on tuning-1, the cost with no coverage and on

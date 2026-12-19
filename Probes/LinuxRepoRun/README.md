@@ -41,3 +41,8 @@ VM, with the same revid commit, Swift 6.4.4, and `corpus build`'s cutoff and con
 | `compare.py <sample> <A> <B> [--a2 …] [--b2 …]` | Host | Compares two rounds: which PRs did not build and why, then each row that differs; with second rounds, whether it repeated |
 
 `<stage>/in` holds `revid.bundle`, `guest.sh`, `../linux-root.sh` and the sample under the name `sample.tsv`.
+
+`results/corpus-macos-linux.tsv` is `compare.py`'s output with both rounds: macOS is A, Linux B. Round 1 ran all 78 PRs on both platforms, round 2
+the 11 whose rows differed. The reports are not committed. What the run found is in `docs/m0-measurements.md`, "Seventy-eight corpus pull requests".
+
+Run of 2026-12-18: revid 8c91a71, the same VMs as above.
