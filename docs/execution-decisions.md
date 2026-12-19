@@ -260,7 +260,7 @@ the class does not use and R01 / R10 read `·`. A test the inventory has and the
 report reads NOT-RUN. A run result is joined to its row by module, suite path and name, and by
 file when the key carries ID-3's tie-breaker. When several results still match (overloads in
 one file share a key) and their outcomes differ, the cell is INFRA naming the collision rather
-than one of them picked.
+than one of them picked. E119 tells such declarations apart where the runner gives a line.
 
 **E19. Change outcomes (FI-10).** At Tier 0 only Unchanged rows compare R00 with R11: every other
 class's pair of cells includes R01 or R10, so at Tier 0 it never counts (Tiers 1 and 2: E30). A row counts when both
@@ -3187,6 +3187,28 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
   of a D2 collision, which share a key. A Modified row has the same key at both revisions, so no other row has it and the entry is the row's own. No other class reads another's links.
 - *Found by* writing CL-8's scenarios (#32).
 - *Tests.* `ClassifierContradictionLinkageTests`; `Specs/Features/rules/classifier_contradiction.feature`.
+
+**E119. A result reaches the row of the declaration that ran (ID-3, SW-5; amends E17, E18 and E90).**
+- *The problem.* Two kinds of test lost their results. Rows name a test target as the manifest does (`My-LibTests`), and both runners name the module SwiftPM builds it as
+  (`My_LibTests`), so every row of such a target read NOT-RUN. And declarations that share a key and a file, in practice the two branches of an `#if`, share one result: with
+  Swift Testing both rows took it, so a test that was never compiled read PASS; with XCTest, whose results name no file, neither row did and both read NOT-RUN.
+- *Module names.* Rows, gates, repair and reports keep the target's name. `TestModuleNames` translates where a runner is met: `--filter` patterns, the runner ID of a test taken
+  from the inventory and `#fileID` paths use the module's name, and both readers give a result's key the target's name back, from the arm's own inventory. The module name is SwiftPM's
+  `c99name`: each character C99 does not allow in an identifier becomes `_`, and so does a leading digit. `TestModuleNamesTests` holds what `swift package describe` printed at 6.4.4.
+  Outside ASCII the rule approximates C99's table by Unicode's identifier characters; *Limits* says where that fails.
+- *Swift Testing's twins.* The runner gives the line of each test, so a row whose key several declarations of its file share takes the result on its declaration's lines, and reads NOT-RUN
+  when there is none. Overloads in one file now each read their own outcome too; E18's INFRA is left for results without a line.
+- *XCTest's twins.* Nothing XCTest reports says which declaration ran. When the run reported fewer tests of a name than the tree declares, each of those rows reads INFRA with the outcome and the two counts. A
+  declaration that has a cell of its own (DNC after repair) does not count: what is left is the others'. Giving the outcome to both rows would report a test that never ran, and NOT-RUN would hide
+  one that did. Deciding which branch is compiled needs the build's conditions (SW-17) and is not attempted.
+- *One row each.* EX-5's repeats, the hybrid's selection and EX-9's reruns go by the declaration and not by the key. A row whose class the hybrid does not run keeps its full run's cell even when a
+  row with the same key was selected (EX-6). When a run wrote no readable results and its tests are rerun from the inventory, a declaration the binary does not hold takes no namesake's result, from its
+  file or another: once a rerun lists its module with a namesake and without it, it reads NOT-RUN and is not rerun again, since its filter selects the namesake each time. XCTest twins are rerun once. A failure on either twin's lines is at an assertion,
+  and one with no location is not placed at either's declaration.
+- *Limits.* A test target named with a letter that Unicode allows in an identifier and C99's older table does not (`ẞ`, Romanian `ș`) still matches no result. A rerun that itself leaves no readable results does not say which twin ran, so both read its CRASH
+  or TIMEOUT. `#sourceLocation` is no limit: `@Test` gives the runner the line in the file itself (checked in the macro's expansion at 6.4.4). WL-1's links and NZ-1's groups still go by key and class, which twins share.
+- *Found by* the Linux corpus run (SW-26): IOS-BLE-Library 25, swift-chess-neo 2, 7 and 8.
+- *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`; `ResultJoinEndToEndTests` (`REVID_E2E=1`) runs both kinds through `revid pr`.
 
 ## What the code under test can reach (NFR-9, NFR-13)
 

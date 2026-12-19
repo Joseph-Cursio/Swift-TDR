@@ -49,8 +49,14 @@ public struct MatrixBuilder: Sendable {
     /// The matrix rows. Under B1 no row changes outcome: every row it affects is
     /// Indeterminate(base broken) (EX-13).
     public func rows(for classification: ClassificationResult) -> [MatrixRow] {
+        let baseCounts = DeclarationCounts(classification.rows.compactMap(\.baseKey))
+        let headCounts = DeclarationCounts(classification.rows.compactMap(\.headKey))
         let rows = classification.rows.map { classified in
-            let cells = Arm.allCases.map { arm in armCell(for: classified, in: arm) }
+            let baseTest = baseCounts.declaration(classified.baseKey, span: classified.baseSpan)
+            let headTest = headCounts.declaration(classified.headKey, span: classified.headSpan)
+            let cells = Arm.allCases.map { arm in
+                armCell(for: classified.changeClass, test: arm.tests == .base ? baseTest : headTest, in: arm)
+            }
             var row = MatrixRow(
                 key: classified.key,
                 baseKey: classified.baseKey,
@@ -61,7 +67,9 @@ public struct MatrixBuilder: Sendable {
                 cells: cells,
                 facts: RowFacts(classified),
                 match: classified.match,
-                caseDelta: classified.caseDelta
+                caseDelta: classified.caseDelta,
+                baseTest: baseTest,
+                headTest: headTest
             )
             row.changesOutcome = Self.changesOutcome(row, tier: tier)
             row.selectionDependent = cells.contains { armCell in
@@ -168,16 +176,17 @@ public struct MatrixBuilder: Sendable {
                     }
                 }
             }
-            return wanted.isEmpty ? nil : RepeatRequest(row: row.key, arms: Array(wanted))
+            return wanted.isEmpty ? nil : RepeatRequest(row: row.identity, arms: Array(wanted))
         }
     }
 
-    private func armCell(for row: ClassifiedRow, in arm: Arm) -> ArmCell {
-        guard tier.arms.contains(arm), Self.meaningful(row.changeClass, in: arm) else {
-            let absent = (arm.tests == .base ? row.baseKey : row.headKey) == nil && tier.arms.contains(arm)
+    /// `arm`'s cell for `test`, the row's test in its tree (`nil`: the tree does not have it).
+    private func armCell(for changeClass: ChangeClass, test: TestDeclaration?, in arm: Arm) -> ArmCell {
+        guard tier.arms.contains(arm), Self.meaningful(changeClass, in: arm) else {
+            let absent = test == nil && tier.arms.contains(arm)
             return ArmCell(arm: arm, cell: CellResult(outcome: absent ? .absent : .notMeaningful))
         }
-        guard let key = arm.tests == .base ? row.baseKey : row.headKey else {
+        guard let test else {
             return ArmCell(arm: arm, cell: CellResult(outcome: .absent))
         }
         guard let result = arms[arm] else {
@@ -197,58 +206,33 @@ public struct MatrixBuilder: Sendable {
         case .buildFailed:
             // NO-2, E93: a DNC cell's evidence is the build's diagnostics; the arm's bounded build log
             // is stated once, on the arm (RP-5's `build_log`), not copied into every row.
-            let cell = Self.reading(for: key, in: result.tests)?.cell
+            let cell = Self.reading(for: test, in: result.tests)?.cell
                 ?? CellResult(outcome: .dncTarget, issues: result.buildDiagnostics)
             return ArmCell(arm: arm, cell: cell)
 
         case .ran:
-            return ranCell(key: key, result: result, arm: arm)
+            return ranCell(for: changeClass, test: test, result: result, arm: arm)
         }
     }
 
     /// EX-6: a pure arm's cell for a row its hybrid partner ran comes from the selection run;
-    /// the full run's cell is kept beside it when the two read differently.
-    private func ranCell(key: TestKey, result: ArmResult, arm: Arm) -> ArmCell {
-        let full = Self.cell(for: key, in: result.tests)
-        guard !arm.isHybrid, let selection = result.selection, selection.contains(key),
+    /// the full run's cell is kept beside it when the two read differently. Rows can share a key, so a row
+    /// whose class the hybrid does not run keeps its full run's cell whatever its key's other row did (E119).
+    private func ranCell(for changeClass: ChangeClass, test: TestDeclaration, result: ArmResult, arm: Arm) -> ArmCell {
+        let full = Self.cell(for: test, in: result.tests)
+        guard !arm.isHybrid, let selection = result.selection, selection.contains(test.key),
+              selection.isFull || Self.meaningful(changeClass, in: selection.hybrid),
               let hybrid = arms[selection.hybrid], tier.arms.contains(selection.hybrid),
               hybrid.status == .ran else {
             return ArmCell(arm: arm, cell: full ?? CellResult(outcome: .notRun))
         }
-        let selected = Self.cell(for: key, in: result.selectionTests) ?? CellResult(outcome: .notRun)
+        let selected = Self.cell(for: test, in: result.selectionTests) ?? CellResult(outcome: .notRun)
         let differs = full.map { $0.outcome != selected.outcome } ?? false
         return ArmCell(arm: arm, cell: selected, run: .selection, fullRunCell: differs ? full : nil)
     }
 
-    /// The cell of `key`'s result: UNATTRIBUTED when the run reported it without an outcome.
-    private static func cell(for key: TestKey, in tests: [TestRunResult]) -> CellResult? {
-        reading(for: key, in: tests).map { $0.cell ?? CellResult(outcome: .unattributed) }
-    }
-
-    /// The run result of the test `key`: matched on module, suite path and name, and on the
-    /// file when the key carries a tie-breaker (ID-3, SW-5a).
-    public static func reading(for key: TestKey, in tests: [TestRunResult]) -> TestRunResult? {
-        var candidates = tests.filter { test in
-            test.key.module == key.module && test.key.suitePath == key.suitePath && test.key.name == key.name
-        }
-        if let file = key.tieBreakerFile {
-            candidates = candidates.filter { $0.file == file }
-        }
-        guard let first = candidates.first else {
-            return nil
-        }
-        let outcomes = Set(candidates.map { $0.cell?.outcome })
-        guard outcomes.count > 1 else {
-            return first
-        }
-        // Overloads in one file share the key after tie-breaking: which result is the row's is
-        // unknown, so when they disagree the cell says so instead of picking one.
-        let cell = CellResult(outcome: .infra(raw: Self.ambiguousKey(candidates.count)))
-        return TestRunResult(key: first.key, runnerID: first.runnerID, file: first.file, cell: cell)
-    }
-
-    /// The INFRA detail of a key that names several results that disagree (ID-3).
-    static func ambiguousKey(_ count: Int) -> String {
-        "\(count) tests share this key after tie-breaking and their outcomes differ (ID-3)"
+    /// The cell of `test`'s result: UNATTRIBUTED when the run reported it without an outcome.
+    private static func cell(for test: TestDeclaration, in tests: [TestRunResult]) -> CellResult? {
+        reading(for: test, in: tests).map { $0.cell ?? CellResult(outcome: .unattributed) }
     }
 }

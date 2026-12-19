@@ -109,6 +109,10 @@ struct AttributionState {
             phase.tests.append(test.result(cell))
             resolved.insert(test.id)
 
+        case .compiledOut:
+            phase.tests.append(test.result(AloneRun.compiledOut.cell))
+            resolved.insert(test.id)
+
         case .finished:
             pool.append(test)
         }
@@ -140,7 +144,7 @@ struct AttributionState {
 
     /// Sorts one chunk's tests by what its together run showed.
     private mutating func absorb(_ chunk: [PendingTest], run: TogetherRun) {
-        let match = run.tests.map(SwiftTestRun.matcher)
+        let match = run.matcher()
         var running: [PendingTest] = []
         var suspects: [PendingTest] = []
         var again: [PendingTest] = []
@@ -231,7 +235,7 @@ struct AttributionState {
             left -= 1
             phase.rerunProcesses += 1
             let run = together(chunk)
-            let match = run.tests.map(SwiftTestRun.matcher)
+            let match = run.matcher()
             var running: [PendingTest] = []
             var rest: [PendingTest] = []
             for test in chunk {

@@ -45,4 +45,5 @@ VM, with the same revid commit, Swift 6.4.4, and `corpus build`'s cutoff and con
 `results/corpus-macos-linux.tsv` is `compare.py`'s output with both rounds: macOS is A, Linux B. Round 1 ran all 78 PRs on both platforms, round 2
 the 11 whose rows differed. The reports are not committed. What the run found is in `docs/m0-measurements.md`, "Seventy-eight corpus pull requests".
 
-Run of 2026-12-18: revid 8c91a71, the same VMs as above.
+Run of 2026-12-18: revid 8c91a71, the same VMs as above. IOS-BLE-Library 25 and swift-chess-neo 2, 7 and 8 were run again the same day with E119's fixes;
+`results/corpus-macos-linux.tsv` holds the figures from before them.

@@ -12,11 +12,13 @@ struct SwiftTestingOutcomeMapper {
 
     var locator: FailureSiteLocator?
     var paths: PackagePaths
+    /// E119: the runner's module names, back to their targets'.
+    var modules = TestModuleNames()
 
     /// E5: in a process that died, a test with no `testEnded` or `testSkipped` is left for an
     /// isolated rerun; in one that finished, it reads INFRA.
     func result(for observation: TestObservation, processCompleted: Bool) -> TestRunResult? {
-        guard let key = RunnerTestID.key(from: observation.runnerID) else {
+        guard let key = RunnerTestID.key(from: observation.runnerID).map(modules.key) else {
             return nil
         }
         let declared = observation.declaredLocation
@@ -24,7 +26,7 @@ struct SwiftTestingOutcomeMapper {
         let file = paths.relative(declared?.filePath, fallback: declared?.fileID)
             .map { locator?.resolved(file: $0, test: key) ?? $0 }
         func done(_ cell: CellResult) -> TestRunResult {
-            TestRunResult(key: key, runnerID: observation.runnerID, file: file, cell: cell)
+            TestRunResult(key: key, runnerID: observation.runnerID, file: file, cell: cell, line: declared?.line)
         }
 
         if !observation.unknownEvents.isEmpty {
@@ -52,7 +54,9 @@ struct SwiftTestingOutcomeMapper {
             }
             let reason: UnresolvedReason = observation.started
                 ? .startedWhenProcessDied : .notStartedWhenProcessDied
-            return TestRunResult(key: key, runnerID: observation.runnerID, file: file, unresolved: reason)
+            return TestRunResult(
+                key: key, runnerID: observation.runnerID, file: file, unresolved: reason, line: declared?.line
+            )
         }
         return done(cell(issues, observation, key: key, file: file))
     }

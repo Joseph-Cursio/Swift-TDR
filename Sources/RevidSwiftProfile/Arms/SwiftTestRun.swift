@@ -60,13 +60,37 @@ struct SwiftTestRun {
                 return exact
             }
             let sameKey = byKey[keyIndex(test.key)] ?? []
-            return sameKey.first { $0.file == test.file } ?? (sameKey.count == 1 ? sameKey.first : nil)
+            return pick(test, from: sameKey)
         }
     }
 
     /// Module, suite path and name: what ``match(_:in:)`` compares.
     private static func keyIndex(_ key: TestKey) -> String {
         ([key.module] + key.suitePath + [key.name]).joined(separator: "\u{0}")
+    }
+
+    /// The result of `sameKey` (all with `test`'s key) that is `test`'s: the one of its file, on its lines
+    /// when both are known (E119); with none of its file, the only one, unless it is a namesake's.
+    private static func pick(_ test: PendingTest, from sameKey: [TestRunResult]) -> TestRunResult? {
+        let inFile = sameKey.filter { $0.file == test.file }
+        if !inFile.isEmpty {
+            return inFile.first(where: test.mayBe)
+        }
+        guard sameKey.count == 1, let only = sameKey.first else {
+            return nil
+        }
+        return test.hasNamesake && only.file != nil ? nil : only
+    }
+
+    /// EX-9: whether a run of `test` alone died with it: the test is unresolved, or the run failed before its
+    /// channel reported it.
+    func died(with test: PendingTest) -> Bool {
+        result(for: test).map { $0.unresolved != nil } ?? !outcome.termination.succeeded
+    }
+
+    /// E119: whether a run of `test` alone ran only its namesakes (``TogetherRun/compiledOut()``).
+    func isCompiledOut(_ test: PendingTest) -> Bool {
+        result(for: test) == nil && TogetherRun(self).compiledOut()(test)
     }
 
     /// EX-9: the result in `tests` for `test`: the one with its runner ID, else the one with its
@@ -79,6 +103,6 @@ struct SwiftTestRun {
             result.key.module == test.key.module && result.key.suitePath == test.key.suitePath
                 && result.key.name == test.key.name
         }
-        return sameKey.first { $0.file == test.file } ?? (sameKey.count == 1 ? sameKey.first : nil)
+        return pick(test, from: sameKey)
     }
 }

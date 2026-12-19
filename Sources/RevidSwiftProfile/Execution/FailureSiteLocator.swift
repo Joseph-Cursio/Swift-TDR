@@ -26,7 +26,8 @@ public struct FailureSiteLocator: Sendable {
         }
     }
 
-    private var testSpans: [Place: LineSpan] = [:]
+    /// Several for declarations that share a place: an `#if`'s branches, or overloads (E119).
+    private var testSpans: [Place: [LineSpan]] = [:]
     /// E106: the declarations of the assertion helpers each test folds, matched on the issue's
     /// path alone (an XCTest issue names no declaring file).
     private var helperSpans: [Identity: [FoldedHelper]] = [:]
@@ -39,7 +40,7 @@ public struct FailureSiteLocator: Sendable {
     /// revision's test files by module, for `#fileID`-spelled issue paths (E90).
     public init(entries: [InventoryEntry], setupSpans: [String: [LineSpan]], fileIDs: FileIDIndex = .empty) {
         for entry in entries {
-            testSpans[Self.place(entry.key, file: entry.file)] = entry.span
+            testSpans[Self.place(entry.key, file: entry.file), default: []].append(entry.span)
             if let helpers = entry.fold?.helpers, !helpers.isEmpty {
                 helperSpans[Identity(entry.key), default: []] += helpers
             }
@@ -78,18 +79,21 @@ public struct FailureSiteLocator: Sendable {
     /// NO-2: where the inventory declares `key`, as the first line of its span: the location a
     /// FAIL cell carries when its runner gave none. Without `file` (XCTest's console names no
     /// declaring file) the key's ID-3 tie-breaker file is used, else the one file that declares
-    /// it; a key declared in several files gives `nil` rather than a guess.
+    /// it; a key declared in several files, or more than once in one, gives `nil` rather than a guess.
     public func declaration(of key: TestKey, file: String?) -> IssueLocation? {
         if let declaring = file ?? key.tieBreakerFile {
-            return testSpans[Self.place(key, file: declaring)].map { IssueLocation(path: declaring, line: $0.start) }
+            guard let spans = testSpans[Self.place(key, file: declaring)], spans.count == 1 else {
+                return nil
+            }
+            return IssueLocation(path: declaring, line: spans[0].start)
         }
         let found = testSpans.filter { place, _ in
             place.module == key.module && place.suitePath == key.suitePath && place.name == key.name
         }
-        guard found.count == 1, let (place, span) = found.first else {
+        guard found.count == 1, let (place, spans) = found.first, spans.count == 1 else {
             return nil
         }
-        return IssueLocation(path: place.file, line: span.start)
+        return IssueLocation(path: place.file, line: spans[0].start)
     }
 
     /// A test's place, ignoring any tie-breaker already on its key (ID-3).
@@ -104,8 +108,8 @@ public struct FailureSiteLocator: Sendable {
             return .outside
         }
         if let declaring = file.map({ resolved(file: $0, test: key) }),
-           let span = testSpans[Self.place(key, file: declaring)],
-           place.path == declaring, (span.start...span.end).contains(place.line) {
+           let spans = testSpans[Self.place(key, file: declaring)], place.path == declaring,
+           spans.contains(where: { ($0.start...$0.end).contains(place.line) }) {
             return .assertion
         }
         let inHelper = helperSpans[Identity(key)]?.contains { helper in

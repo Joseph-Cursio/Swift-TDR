@@ -16,11 +16,12 @@ extension SwiftMatrixPipeline {
             rows, hybrid: hybrid, preassigned: preassigned, hybridFull: context.request.settings.hybridFull
         )
         for row in selected {
-            guard let key = row.key(in: hybrid) else { continue }
+            guard let test = row.declaration(in: hybrid) else { continue }
+            let key = test.key
             keys.append(key)
             if row.framework == SwiftArmRunner.xctest {
                 xctest.append(TestSelection.Pattern(SwiftTestFilter.xctest(key), key: key))
-            } else if let reading = MatrixBuilder.reading(for: key, in: partnerTests),
+            } else if let reading = MatrixBuilder.reading(for: test, in: partnerTests),
                       SwiftTestFilter.hasSourceLocation(reading.runnerID) {
                 swiftTesting.append(TestSelection.Pattern(
                     SwiftTestFilter.swiftTesting(PendingTest(reading)), key: key, file: key.tieBreakerFile

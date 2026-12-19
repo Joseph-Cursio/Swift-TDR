@@ -28,6 +28,8 @@ public struct XCTestResultReader: Sendable {
 
     public var locator: FailureSiteLocator?
     public var dialect: XCTestConsoleDialect
+    /// E119: the runner's module names, back to their targets'.
+    public var modules = TestModuleNames()
     private var paths: PackagePaths
 
     public init(packageRoot: String?, locator: FailureSiteLocator?, dialect: XCTestConsoleDialect = .host) {
@@ -60,7 +62,7 @@ public struct XCTestResultReader: Sendable {
         var seen: Set<String> = []
         var unexplained: Set<String> = []
         for testCase in cases {
-            guard let key = RunnerTestID.key(from: testCase.keyedRunnerID) else {
+            guard let key = RunnerTestID.key(from: testCase.keyedRunnerID).map(modules.key) else {
                 warnings.append("xUnit test case without a module and class: \(testCase.runnerID)")
                 continue
             }

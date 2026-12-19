@@ -15,15 +15,17 @@ enum SwiftTestFilter {
         return "^" + components.map { escape(String($0)) }.joined(separator: "/") + "$"
     }
 
-    /// The prefix pattern for a key: every test with that module, suite path and name.
+    /// The prefix pattern for a key: every test with that module, suite path and name. A key's module is
+    /// its target's name; the runner's is the module SwiftPM builds it as (E119).
     static func swiftTesting(_ key: TestKey) -> String {
         let path = (key.suitePath + [key.name]).map(escape).joined(separator: "/")
-        return "^" + escape(key.module) + "\\." + path
+        return "^" + escape(TestModuleNames.module(ofTarget: key.module)) + "\\." + path
     }
 
     /// XCTest matches `Module.Class/method`, anchored at both ends.
     static func xctest(_ key: TestKey) -> String {
-        "^" + ([key.module] + key.suitePath).map(escape).joined(separator: "\\.") + "/" + escape(key.name) + "$"
+        let type = [TestModuleNames.module(ofTarget: key.module)] + key.suitePath
+        return "^" + type.map(escape).joined(separator: "\\.") + "/" + escape(key.name) + "$"
     }
 
     /// Whether a Swift Testing runner ID ends with its `/File.swift:line:column` component.

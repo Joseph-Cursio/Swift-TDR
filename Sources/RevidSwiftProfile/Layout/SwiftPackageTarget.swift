@@ -17,7 +17,7 @@ public struct SwiftPackageTarget: Hashable, Sendable {
         case plugin
     }
 
-    /// The target's name, which is also its module name.
+    /// The target's name; its module's can differ (``TestModuleNames``, E119).
     public var name: String
     /// What kind of target it is.
     public var kind: Kind

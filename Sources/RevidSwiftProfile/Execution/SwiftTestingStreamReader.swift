@@ -15,6 +15,8 @@ public struct SwiftTestingStreamReader: Sendable {
 
     public var version: String
     public var locator: FailureSiteLocator?
+    /// E119: the runner's module names, back to their targets'.
+    public var modules: TestModuleNames
     private var paths: PackagePaths
 
     /// - Parameters:
@@ -23,13 +25,17 @@ public struct SwiftTestingStreamReader: Sendable {
     ///     under it are reported relative to it.
     ///   - locator: the arm's inventory, for failure sites (NO-3). Without it every failure
     ///     reads `outside` and `assertion_site` is false.
-    public init(version: String, packageRoot: String?, locator: FailureSiteLocator?) throws {
+    ///   - modules: the arm's test targets, for those whose module has another name (E119).
+    public init(
+        version: String, packageRoot: String?, locator: FailureSiteLocator?, modules: TestModuleNames = .init()
+    ) throws {
         guard SwiftTestingStreamVersion.supported.contains(version) else {
             throw StreamFormatError.unsupportedVersion(version)
         }
         self.version = version
         self.paths = PackagePaths(root: packageRoot)
         self.locator = locator
+        self.modules = modules
     }
 
     /// - Parameter stoppedAt: when the watchdog stopped the run (``ProcessOutcome/stoppedAt``), if it did. E111: a
@@ -38,12 +44,12 @@ public struct SwiftTestingStreamReader: Sendable {
     ///   they read ``UnresolvedReason/notStartedWhenProcessDied``.
     public func read(_ data: Data, stoppedAt: Double? = nil) throws -> RunReading {
         let segments = try segments(of: data)
-        let mapper = SwiftTestingOutcomeMapper(locator: locator, paths: paths)
+        let mapper = SwiftTestingOutcomeMapper(locator: locator, paths: paths, modules: modules)
         var tests: [TestRunResult] = []
         var processes: [ProcessSegment] = []
         var warnings: [String] = []
         for (index, segment) in segments.enumerated() {
-            var modules: Set<String> = []
+            var listed: Set<String> = []
             let afterStop = stoppedAt.map { stop in segment.startedAt.map { $0 > stop } ?? false } ?? false
             for observation in segment.tests.values {
                 guard var result = mapper.result(for: observation, processCompleted: segment.runEnded) else {
@@ -53,7 +59,7 @@ public struct SwiftTestingStreamReader: Sendable {
                 if afterStop, result.unresolved == .startedWhenProcessDied {
                     result.unresolved = .notStartedWhenProcessDied
                 }
-                modules.insert(result.key.module)
+                listed.insert(result.key.module)
                 if let locator, let file = result.file, !locator.knows(result.key, file: file) {
                     warnings.append(
                         "no inventory entry for \(result.key.description) in \(file): failure site read as outside"
@@ -63,7 +69,7 @@ public struct SwiftTestingStreamReader: Sendable {
             }
             processes.append(ProcessSegment(
                 index: index,
-                modules: Array(modules),
+                modules: Array(listed),
                 completed: segment.runEnded,
                 testCount: segment.tests.count,
                 listedAll: segment.runStarted

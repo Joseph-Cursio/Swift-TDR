@@ -84,7 +84,7 @@ extension SwiftArmRunner {
             (phase.tests, pending) = run.settled(reading.tests)
         } else {
             phase.warnings.append("no XCTest results: every XCTest test is rerun alone")
-            pending = candidates.map(PendingTest.init)
+            pending = Self.unplaced(candidates)
         }
         let previous = activity
         activity = .rerun
@@ -102,21 +102,30 @@ extension SwiftArmRunner {
         return phase
     }
 
+    /// The tests XCTest can name among `candidates`: declarations that share a class and method are one to
+    /// it, so one rerun is theirs together (E119).
+    static func unplaced(_ candidates: [InventoryEntry]) -> [PendingTest] {
+        var seen: Set<String> = []
+        return candidates.map { PendingTest($0).unplaced() }.filter { seen.insert($0.id).inserted }
+    }
+
     /// Runs `test` alone in a fresh process of its channel. The process dying with the test
     /// unresolved, or failing before the channel reported it, is a CRASH for both frameworks.
     mutating func runAlone(_ test: PendingTest, framework: String) -> AloneRun {
         let run = framework == Self.xctest
             ? xctestRun(filters: [SwiftTestFilter.xctest(test.key)])
             : swiftTestingRun(filters: [SwiftTestFilter.swiftTesting(test)])
+        if run.isCompiledOut(test) {
+            return .compiledOut
+        }
         if run.outcome.timedOut {
             let issue = IssueEvidence(location: nil, message: Self.timedOutAlone(settings.watchdog))
             return .timedOut(CellResult(outcome: .timeout, issues: [issue], log: run.logTail))
         }
-        let result = run.result(for: test)
-        if result?.unresolved != nil || (result == nil && !run.outcome.termination.succeeded) {
+        if run.died(with: test) {
             let issue = IssueEvidence(location: nil, message: Self.crashedAlone)
             return .crashed(CellResult(outcome: .crash, issues: [issue], log: run.logTail))
         }
-        return .finished(result?.cell)
+        return .finished(run.result(for: test)?.cell)
     }
 }

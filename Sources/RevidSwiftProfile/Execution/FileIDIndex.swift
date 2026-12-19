@@ -6,7 +6,8 @@ import RevidCore
 /// `<Module>/<File>.swift`: the module and the file's name, with no directories. Such a path
 /// names a test file when the module is the test's own target module and exactly one Swift file
 /// of that target has the name; a name two files of the target share stays as the runner spelled
-/// it, since either could be meant.
+/// it, since either could be meant. Targets go by their own names here, and `#fileID`'s module is the one
+/// SwiftPM builds the target as (E119).
 public struct FileIDIndex: Hashable, Sendable {
     /// No file is known, so no `#fileID` path is resolved.
     public static let empty = Self(testFiles: [:])
@@ -21,7 +22,7 @@ public struct FileIDIndex: Hashable, Sendable {
         var byFileID: [String: [String]] = [:]
         for (path, module) in testFiles {
             let name = path.split(separator: "/").last.map(String.init) ?? path
-            byFileID["\(module)/\(name)", default: []].append(path)
+            byFileID["\(TestModuleNames.module(ofTarget: module))/\(name)", default: []].append(path)
         }
         unique = byFileID.compactMapValues { $0.count == 1 ? $0.first : nil }
         files = Set(testFiles.keys)
@@ -43,10 +44,11 @@ public struct FileIDIndex: Hashable, Sendable {
     /// file's package path or not `<module>/<File>.swift`; the one file of `module` with that
     /// name otherwise, and `path` unchanged when there is none or several.
     public func packagePath(_ path: String, module: String) -> String {
-        guard !files.contains(path), path.hasPrefix(module + "/") else {
+        let prefix = TestModuleNames.module(ofTarget: module) + "/"
+        guard !files.contains(path), path.hasPrefix(prefix) else {
             return path
         }
-        let name = path.dropFirst(module.count + 1)
+        let name = path.dropFirst(prefix.count)
         guard !name.isEmpty, !name.contains("/") else {
             return path
         }

@@ -9,16 +9,16 @@ import Testing
 struct SwiftArmPartsTests {
     @Test("A Swift Testing filter is anchored at the module and ends at the name; XCTest's at both ends")
     func filters() throws {
-        let key = TestKey(module: "Lib.Tests", suitePath: ["Outer", "Inner"], name: "rounds(value:)")
-        #expect(SwiftTestFilter.swiftTesting(key) == #"^Lib\.Tests\.Outer/Inner/rounds\(value:\)"#)
+        let key = TestKey(module: "LibTests", suitePath: ["Outer", "Inner"], name: "rounds(value:)")
+        #expect(SwiftTestFilter.swiftTesting(key) == #"^LibTests\.Outer/Inner/rounds\(value:\)"#)
         let free = TestKey(module: "M", suitePath: [], name: "free()")
         #expect(SwiftTestFilter.swiftTesting(free) == #"^M\.free\(\)"#)
         let xctest = TestKey(module: "M", suitePath: ["C"], name: "testX")
         #expect(SwiftTestFilter.xctest(xctest) == #"^M\.C/testX$"#)
         let regex = try NSRegularExpression(pattern: SwiftTestFilter.swiftTesting(key))
-        let id = "Lib.Tests.Outer/Inner/rounds(value:)/F.swift:3:6"
+        let id = "LibTests.Outer/Inner/rounds(value:)/F.swift:3:6"
         #expect(regex.firstMatch(in: id, range: NSRange(id.startIndex..., in: id)) != nil)
-        let other = "Lib.Tests.Outer/Inner/rounds(value:other:)/F.swift:3:6"
+        let other = "LibTests.Outer/Inner/rounds(value:other:)/F.swift:3:6"
         #expect(regex.firstMatch(in: other, range: NSRange(other.startIndex..., in: other)) == nil)
     }
 

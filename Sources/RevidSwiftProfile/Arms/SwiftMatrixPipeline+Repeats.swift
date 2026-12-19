@@ -2,10 +2,9 @@ import RevidCore
 
 /// EX-5 phase 2: the requested cells rerun alone in fresh processes, grouped by workspace state.
 extension SwiftMatrixPipeline {
-    /// One cell to repeat: its row, the test's key in the arm's tree and how to select it.
+    /// One cell to repeat: its row and how to select its test.
     struct RepeatTarget {
-        var row: TestKey
-        var key: TestKey
+        var row: RowIdentity
         var test: PendingTest
     }
 
@@ -13,13 +12,13 @@ extension SwiftMatrixPipeline {
         let repeats = collectRepeats(rows, requests: requests, context: &context)
         let tier = context.request.tier
         return rows.map { row in
-            let requested = repeats.filter { $0.value[row.key] != nil }
+            let requested = repeats.filter { $0.value[row.identity] != nil }
             guard !requested.isEmpty else {
                 return row
             }
             var updated = row
             updated.cells = row.cells.map { armCell in
-                guard let runs = requested[armCell.arm]?[row.key] else {
+                guard let runs = requested[armCell.arm]?[row.identity] else {
                     return armCell
                 }
                 var combined = armCell
@@ -35,9 +34,9 @@ extension SwiftMatrixPipeline {
     /// The repeats' cells per arm and row.
     static func collectRepeats(
         _ rows: [MatrixRow], requests: [RepeatRequest], context: inout ArmContext
-    ) -> [Arm: [TestKey: [CellResult]]] {
+    ) -> [Arm: [RowIdentity: [CellResult]]] {
         let settings = context.request.settings
-        var repeats: [Arm: [TestKey: [CellResult]]] = [:]
+        var repeats: [Arm: [RowIdentity: [CellResult]]] = [:]
         for arm in repeatOrder(context) {
             let wanted = requests.filter { $0.arms.contains(arm) }
             let times = (arm.isHybrid ? settings.hybridRepetitions : settings.repetitions) - 1
@@ -60,13 +59,16 @@ extension SwiftMatrixPipeline {
             }
             context.bookTests(arm, runner: &runner)
             context.runners[arm] = runner
-            for target in targets {
-                repeats[arm, default: [:]][target.row] = runs.compactMap { run in
-                    MatrixBuilder.reading(for: target.key, in: run)?.cell
-                }
-            }
+            repeats[arm] = repeatedCells(targets, runs: runs)
         }
         return repeats
+    }
+
+    /// Each target's cells in `runs`, which hold one result per target in the targets' order. A lookup by key
+    /// would miss the namesakes whose cells the arm's own run placed (E119).
+    static func repeatedCells(_ targets: [RepeatTarget], runs: [[TestRunResult]]) -> [RowIdentity: [CellResult]] {
+        let cells = targets.indices.map { index in runs.compactMap { $0[index].cell } }
+        return Dictionary(zip(targets.map(\.row), cells)) { first, _ in first }
     }
 
     /// The tests to repeat in `arm`, selected from the run its row's cell came from.
@@ -74,12 +76,20 @@ extension SwiftMatrixPipeline {
         _ requests: [RepeatRequest], rows: [MatrixRow], arm: Arm, result: ArmResult
     ) -> [RepeatTarget] {
         requests.compactMap { request in
-            guard let row = rows.first(where: { $0.key == request.row }), let key = row.key(in: arm) else {
+            guard let row = rows.first(where: { $0.identity == request.row }),
+                  let test = row.declaration(in: arm) else {
                 return nil
             }
             let selected = row.cells.first { $0.arm == arm }?.run == .selection
-            let reading = MatrixBuilder.reading(for: key, in: selected ? result.selectionTests : result.tests)
-            return reading.map { RepeatTarget(row: request.row, key: key, test: PendingTest($0)) }
+            let reading = MatrixBuilder.reading(for: test, in: selected ? result.selectionTests : result.tests)
+            return reading.map { reading in
+                var pending = PendingTest(reading)
+                if test.twins > 1, !SwiftTestFilter.hasSourceLocation(pending.runnerID) {
+                    // Its filter runs its twins too, so its own result is the one on its lines (E119).
+                    pending.span = test.span
+                }
+                return RepeatTarget(row: request.row, test: pending)
+            }
         }
     }
 

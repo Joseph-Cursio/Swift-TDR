@@ -6,6 +6,8 @@ enum AloneRun {
     case timedOut(CellResult)
     /// The process died with the test running, or before it reported anything: CRASH.
     case crashed(CellResult)
+    /// The binary holds only namesakes of the test, whatever became of them: NOT-RUN (E119).
+    case compiledOut
     /// The process ended normally; the test's cell, when the channel had one.
     case finished(CellResult?)
 
@@ -14,6 +16,9 @@ enum AloneRun {
         switch self {
         case .timedOut(let cell), .crashed(let cell):
             cell
+
+        case .compiledOut:
+            CellResult(outcome: .notRun)
 
         case .finished(let cell):
             cell ?? CellResult(outcome: .unattributed)

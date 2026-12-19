@@ -28,6 +28,13 @@ public struct TestKey: Hashable, Sendable, Codable, Comparable {
         self.tieBreakerFile = tieBreakerFile
     }
 
+    /// The key without ID-3's tie-breaker: the module, suite path, name and case a runner can name.
+    public var withoutTieBreaker: Self {
+        var bare = self
+        bare.tieBreakerFile = nil
+        return bare
+    }
+
     /// `Module.Suite.Nested/name`, the display form used in reports.
     public var description: String {
         var text = ([module] + suitePath).joined(separator: ".") + "/" + name

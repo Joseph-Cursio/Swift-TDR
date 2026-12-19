@@ -23,6 +23,11 @@ public struct SwiftRevisionAnalysis: Sendable {
             self.partitions = partitions
         }
 
+        /// E119: this side's test targets by the module names its runners use.
+        public var moduleNames: TestModuleNames {
+            TestModuleNames(targets: snapshot.entries.map(\.key.module))
+        }
+
         /// NO-3: failure sites for this side's runs; a `#fileID`-spelled issue path names a test
         /// file through the side's own layout and paths (NO-2, E90).
         public var locator: FailureSiteLocator {

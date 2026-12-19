@@ -23,6 +23,10 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
     public var flags: Set<RowFlag>
     /// `count:` budgets of the head version's property checks, else the base version's (D16).
     public var trialBudgets: [Int?]
+    /// E119: the declaration's lines at the base and at head, which tell apart rows that share a key after
+    /// ID-3's tie-breaker. Set by classification and never encoded.
+    public var baseSpan: LineSpan?
+    public var headSpan: LineSpan?
 
     public init(
         key: TestKey,
@@ -39,7 +43,9 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
         caseDelta: CaseDelta? = nil,
         links: [RowLink] = [],
         flags: Set<RowFlag> = [],
-        trialBudgets: [Int?] = []
+        trialBudgets: [Int?] = [],
+        baseSpan: LineSpan? = nil,
+        headSpan: LineSpan? = nil
     ) {
         self.key = key
         self.baseKey = baseKey
@@ -56,6 +62,8 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
         self.file = file
         self.flags = flags
         self.trialBudgets = trialBudgets
+        self.baseSpan = baseSpan
+        self.headSpan = headSpan
     }
 
     private enum CodingKeys: String, CodingKey {

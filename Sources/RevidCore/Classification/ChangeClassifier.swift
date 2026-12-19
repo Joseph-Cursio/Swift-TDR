@@ -103,7 +103,9 @@ public struct ChangeClassifier: Sendable {
             supportCauses: rowSupport.causes,
             caseDelta: StaticCaseDelta.between(base: base.arguments, head: head.arguments),
             flags: base.flags.union(head.flags).union(rowSupport.narrowed ? [.narrowed] : []),
-            trialBudgets: head.body.trialBudgets
+            trialBudgets: head.body.trialBudgets,
+            baseSpan: base.span,
+            headSpan: head.span
         )
         // D4: only markers added at head count, as a multiset; a removed marker is not Silenced.
         let addedMarkers = head.silenceMarkers.removingOccurrences(of: base.silenceMarkers).sorted()
@@ -166,7 +168,8 @@ public struct ChangeClassifier: Sendable {
             silenceMarkers: [noLongerDiscoverableMarker],
             supportCauses: rowSupport.causes,
             flags: base.flags.union(rowSupport.narrowed ? [.narrowed] : []),
-            trialBudgets: base.body.trialBudgets
+            trialBudgets: base.body.trialBudgets,
+            baseSpan: base.span
         )
     }
 
@@ -183,15 +186,18 @@ public struct ChangeClassifier: Sendable {
             file: entry.file,
             links: unmatched.links,
             flags: entry.flags,
-            trialBudgets: entry.body.trialBudgets
+            trialBudgets: entry.body.trialBudgets,
+            baseSpan: isBase ? entry.span : nil,
+            headSpan: isBase ? nil : entry.span
         )
     }
 
-    /// Rows sort by key; file and class break ties between keys that still collide (ID-3).
+    /// Rows sort by key; file, class and line break ties between keys that still collide (ID-3).
     private static func rowPrecedes(_ lhs: ClassifiedRow, _ rhs: ClassifiedRow) -> Bool {
         if lhs.key != rhs.key { return TestMatcher.keyPrecedes(lhs.key, rhs.key) }
         if lhs.file != rhs.file { return lhs.file < rhs.file }
-        return lhs.changeClass.rawValue < rhs.changeClass.rawValue
+        if lhs.changeClass != rhs.changeClass { return lhs.changeClass.rawValue < rhs.changeClass.rawValue }
+        return (lhs.headSpan ?? lhs.baseSpan)?.start ?? 0 < (rhs.headSpan ?? rhs.baseSpan)?.start ?? 0
     }
 
     /// IN-6: changed paths sort by path; change and class break ties.

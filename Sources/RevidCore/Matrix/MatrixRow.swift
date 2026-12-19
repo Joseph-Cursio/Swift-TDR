@@ -4,6 +4,10 @@ public struct MatrixRow: Hashable, Sendable, Codable {
     /// The key at the base and at head; `nil` where the test does not exist (§6.6).
     public var baseKey: TestKey?
     public var headKey: TestKey?
+    /// E119: the test as each tree declares it, which joins a run's results to the row; `nil` where the
+    /// row was not built from a classification.
+    public var baseTest: TestDeclaration?
+    public var headTest: TestDeclaration?
     public var changeClass: ChangeClass
     public var framework: String
     public var file: String
@@ -38,7 +42,9 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         facts: RowFacts = RowFacts(),
         match: TestMatch? = nil,
         caseDelta: CaseDelta? = nil,
-        verdict: RowVerdict? = nil
+        verdict: RowVerdict? = nil,
+        baseTest: TestDeclaration? = nil,
+        headTest: TestDeclaration? = nil
     ) {
         self.key = key
         self.baseKey = baseKey
@@ -54,11 +60,23 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         self.match = match
         self.caseDelta = caseDelta
         self.verdict = verdict
+        self.baseTest = baseTest
+        self.headTest = headTest
     }
 
     /// The key the test has in `arm`'s test tree.
     public func key(in arm: Arm) -> TestKey? {
         arm.tests == .base ? baseKey : headKey
+    }
+
+    /// The test as `arm`'s tree declares it (E119).
+    public func declaration(in arm: Arm) -> TestDeclaration? {
+        (arm.tests == .base ? baseTest : headTest) ?? key(in: arm).map { TestDeclaration(key: $0) }
+    }
+
+    /// Which row this is: rows can share a key (E119).
+    public var identity: RowIdentity {
+        RowIdentity(key: key, baseSpan: baseTest?.span, headSpan: headTest?.span)
     }
 
     /// The cell of `arm`.

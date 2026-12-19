@@ -219,7 +219,8 @@ struct SwiftArmRunner {
         if let data = FileManager.default.contents(atPath: channel) {
             do {
                 let reader = try SwiftTestingStreamReader(
-                    version: streamVersion, packageRoot: packageRoot, locator: side.locator
+                    version: streamVersion, packageRoot: packageRoot, locator: side.locator,
+                    modules: side.moduleNames
                 )
                 reading = try reader.read(data, stoppedAt: outcome?.stoppedAt)
                 warnings += reading?.warnings ?? []
@@ -246,7 +247,8 @@ struct SwiftArmRunner {
         var unexplained: Set<String> = []
         if let data = FileManager.default.contents(atPath: channel) {
             do {
-                let reader = XCTestResultReader(packageRoot: packageRoot, locator: side.locator, run: scrubber)
+                var reader = XCTestResultReader(packageRoot: packageRoot, locator: side.locator, run: scrubber)
+                reader.modules = side.moduleNames
                 let read = try reader.readWithGaps(xunit: data, console: console)
                 (reading, unexplained) = (read.reading, read.unexplained)
                 warnings += reading?.warnings ?? []

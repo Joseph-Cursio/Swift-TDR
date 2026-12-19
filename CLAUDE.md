@@ -124,7 +124,11 @@ process's text from the next, `CorelibsDumpScan` whose backtrace it is; `SwiftBa
 macOS's is `DarwinConsole`, which finds XCTest's lines after text a test left unfinished, `XCTestConsoleMark`, and believes a running test only about itself, E113; both split
 an issue's path from such text with `XCTestIssuePath`). Failure
 sites (NO-3) come from `FailureSiteLocator`, built from the arm's inventory and `SetupSpanFinder`; a
-`#fileID`-spelled path names its test file through `FileIDIndex` (E90).
+`#fileID`-spelled path names its test file through `FileIDIndex` (E90). Rows and results carry the test target's
+name; runners, `--filter` and `#fileID` carry its module's, and `TestModuleNames` translates at that boundary (E119).
+A row finds its result with `MatrixBuilder.reading(for: TestDeclaration, in:)`: declarations that share a key and a
+file (`#if` twins, overloads) are told apart by the runner's line, and XCTest twins, which have none, read INFRA.
+Two rows can share a `key`, so key per-row data by `MatrixRow.identity` (E119).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
 a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures (Linux's, `swift-6.4.4-linux/`, with `run-linux.sh`, Docker;
 `Probes/XCTestConsoleProbe` likewise on both platforms). The other M0 probes

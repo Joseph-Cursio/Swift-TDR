@@ -117,8 +117,8 @@ struct MatrixHybridTests {
         ])
         let requests = MatrixBuilder(tier: .two, arms: []).repeatRequests(rows)
         #expect(requests == [
-            RepeatRequest(row: Self.key("n()"), arms: [.r01, .r11]),
-            RepeatRequest(row: Self.key("s()"), arms: [.r00, .r01, .r10, .r11]),
+            RepeatRequest(row: RowIdentity(key: Self.key("n()")), arms: [.r01, .r11]),
+            RepeatRequest(row: RowIdentity(key: Self.key("s()")), arms: [.r00, .r01, .r10, .r11]),
         ])
     }
 
