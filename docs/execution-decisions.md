@@ -2848,8 +2848,10 @@ leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
   flag; there the leak fix alone applies (M3).
 - *Tests.* `SupervisedProcessTests` gives the test process a descriptor at 200 without close-on-exec and
   checks the command sees only 0, 1 and 2. `DescriptorLeakTests` runs 60 drained pipes, process scans and
-  git calls and checks fewer than 20 descriptors remain (other suites run in parallel). Without the fix
-  the scan and git checks report 102 and 57 left open, and the command sees descriptor 200.
+  git calls, each kind in a process of its own (an exit test), and checks fewer than 5 more descriptors are
+  open after them. Without the fix each reports 60 left open, and the command sees descriptor 200. Until #37
+  they ran beside the other suites, whose own descriptors (up to about 60 at a moment, none left open) could
+  fail the check or hide a leak.
 - *The record.* tuning-1 was first built by the leaking binary, and a draw is built by one revid
   (checkPins), so it was rebuilt whole with the fixed one, not `--only` the three PRs. The three PRs now
   read `builds`, and no other PR's status or cause changed: 100 builds, 4 builds-with-repair, 26
