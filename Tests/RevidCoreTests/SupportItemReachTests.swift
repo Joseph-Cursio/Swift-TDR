@@ -179,7 +179,7 @@ struct SupportItemReachTests {
     private static let strict = "private func check ( ) { strict }"
     private static let loose = "private func check ( ) { loose }"
 
-    @Test("A test file moved to another target marks neither, unless its private helper changed (D2, #39)")
+    @Test("A test file moved to another target marks nothing there, unless its private helper changed (D2, #39, #41)")
     func privateHelperMovedToAnotherTarget() {
         let (oldFile, movedFile) = ("Tests/LedgerTests/P.swift", "Tests/OtherTests/P.swift")
         for (text, marked) in [(Self.strict, false), (Self.loose, true)] {
@@ -192,7 +192,7 @@ struct SupportItemReachTests {
             )
             let row = result.rows.first { $0.file == movedFile }
             #expect(row?.changeClass == (marked ? .supportAffected : .unchanged))
-            #expect(existingRowsUnmarked(result) == !marked)
+            #expect(existingRowsUnmarked(result))
         }
     }
 

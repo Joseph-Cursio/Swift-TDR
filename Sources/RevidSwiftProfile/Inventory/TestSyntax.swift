@@ -21,6 +21,21 @@ enum TestSyntax {
         attribute(named: ["Suite", "Testing.Suite"], in: attributes)
     }
 
+    /// D9: a type's attributes as token text, without `@Suite`'s display name, which is not a change (D7), and without
+    /// a `@Suite` that gives nothing else: a type with tests is a suite either way.
+    static func attributesText(_ attributes: AttributeListSyntax) -> String {
+        let suite = suiteAttribute(in: attributes)
+        let texts = attributes.compactMap { element -> String? in
+            guard let suite, element.id == suite.id else { return BodyHasher.normalisedText(element) }
+            guard case let .argumentList(arguments) = suite.arguments, let first = arguments.first else { return nil }
+            let isNamed = first.label == nil && first.expression.is(StringLiteralExprSyntax.self)
+            let traits = arguments.dropFirst(isNamed ? 1 : 0).map { BodyHasher.normalisedText($0) }
+            let name = BodyHasher.normalisedText(suite.attributeName)
+            return traits.isEmpty ? nil : "@ \(name) ( \(traits.joined(separator: " ")) )"
+        }
+        return texts.joined(separator: " ")
+    }
+
     static func attribute(named names: Set<String>, in attributes: AttributeListSyntax) -> AttributeSyntax? {
         attributes.lazy
             .compactMap { $0.as(AttributeSyntax.self) }

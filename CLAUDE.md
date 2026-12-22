@@ -80,8 +80,9 @@ collapsed per test target with the cause list once; `--all` affects text only. T
 is shortened only in the renderer (`ClassificationDisclosures.unclassifiedWarning(_:shownPaths:)`);
 `ClassificationResult.warnings` and the JSON keep the full list. The same-commit warning comes
 from `ClassificationDisclosures.selectionWarnings(_:)`, added by the CLI. D9's out-of-reach
-support items (types missing at the other revision, private items of one-side files) are
-filtered in `SupportItemReach`. `Revid.main()` maps
+support items (test suites the other revision lacks, private items of one-side files) are
+filtered in `SupportItemReach`; a suite whose tests were matched across a rename, nesting or move is compared with
+its old self (`SuiteCounterparts`, #41). `Revid.main()` maps
 ArgumentParser's usage exit (64) to 2; `--help` / `--version` still exit 0.
 
 Each revision's targets come from `SwiftPackageLayout.parse(manifest:paths:manifestName:)`, a

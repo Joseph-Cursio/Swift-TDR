@@ -155,12 +155,13 @@ struct SupportAnalysis {
         }
     }
 
-    /// D9: the multiset of support items per module, compared without file. Each differing
-    /// item gives cause `helper` with its file. Items no test present on both sides can reach
-    /// are left out first (``SupportItemReach``): items of a type (or extension) with no declaration
-    /// at the other revision, suite attributes included, and `private` / `fileprivate` items
-    /// in a file that exists on only one side. SW-14: an item that declares a name is narrowable
-    /// to the rows whose members name it (``ContextMember/members(of:)``).
+    /// D9: the multiset of support items per module, compared without file. Each differing item gives cause
+    /// `helper` with its file, in its own module or, for one gone with a suite or file that moved to another target,
+    /// where its tests went (``SupportItemReach/modules(reachingBase:in:)``). Items no test present on both sides can
+    /// reach are left out first (``SupportItemReach``): items of a test suite with no declaration and no matched test
+    /// at the other revision, suite attributes included, and `private` / `fileprivate` items in a file that exists on
+    /// only one side. SW-14: an item that declares a name is narrowable to the rows whose members name it
+    /// (``ContextMember/members(of:)``).
     private mutating func addSupportItemCauses(
         base: InventorySnapshot, head: InventorySnapshot, pairs: [TestMatcher.Pair]
     ) {
@@ -175,19 +176,25 @@ struct SupportAnalysis {
             let headFiles = headItems.map(\.file)
             let removed = baseFiles.removingOccurrences(of: headFiles)
             let added = headFiles.removingOccurrences(of: baseFiles)
-            let differing = removed.filter { !reach.isCopied(signature, in: $0, atHead: false) }
-                + added.filter { !reach.isCopied(signature, in: $0, atHead: true) }
             let members = (baseItems + headItems).first.map(ContextMember.members(of:)) ?? []
-            for file in differing {
-                let cause = SupportCause(kind: .helper, path: file)
-                if members.isEmpty {
-                    causesByModule[signature.module, default: []].insert(cause)
-                } else {
-                    narrowableByModule[signature.module, default: []].insert(
-                        NarrowableCause(cause: cause, reach: .members(members))
-                    )
+            for file in removed where !reach.isCopied(signature, in: file, atHead: false) {
+                for module in reach.modules(reachingBase: signature, in: file) {
+                    addHelperCause(file, module: module, members: members)
                 }
             }
+            for file in added where !reach.isCopied(signature, in: file, atHead: true) {
+                addHelperCause(file, module: signature.module, members: members)
+            }
+        }
+    }
+
+    /// Cause `helper` with `file` for the rows of `module`, a head module; narrowable when the item has `members`.
+    private mutating func addHelperCause(_ file: String, module: String, members: Set<String>) {
+        let cause = SupportCause(kind: .helper, path: file)
+        if members.isEmpty {
+            causesByModule[module, default: []].insert(cause)
+        } else {
+            narrowableByModule[module, default: []].insert(NarrowableCause(cause: cause, reach: .members(members)))
         }
     }
 

@@ -96,21 +96,40 @@ function, an import, or a bare type shell. That covers helpers, stored propertie
 `setUp` / `tearDown`, `init`, file-scope functions and globals, and suite attributes.
 If the multiset of support items differs between base and head, every test in the
 target is Support-affected, with the changed files as causes (NZ-1 needs the file).
-Suite attributes of a suite that exists on only one side are ignored, because they can
-only affect that suite's own tests, which are New or Dropped. For the same reason, items
-declared inside a test suite (a type, or an extension of one, that holds tests or undiscovered
-candidates) that has no declaration at the other revision are ignored, and so are `private` /
-`fileprivate` items in a file that exists on only one side: no test that exists on both sides
-can reach them. A type that holds no tests (a fixture type, or an extension of a production type
-such as `extension JSONSerialization`) always counts, since an existing test may call a helper
-added to it. A file counts as existing at the other side when it is there by path, or when it
-holds a test matched to one there (by key or by identical body, D1, D2) or a non-private item that is
-there too, so a private helper of tests that moved with their file still counts. Comparing the two
-revisions' keys missed a moved test whose name another file had gained (ID-3's tie-breaker is decided per
-revision) and a renamed one, and hid the helper's change (#39). A private item such a file brings word
-for word from every file its matched tests came from (or keeps in every file they went to) is no change:
-a file moved to another target, or split off with a copy of its helper, marks nothing. So a new test file that
-holds only tests marks nothing (L1063).
+Suite attributes of a suite that exists on only one side (no test of it matched across) are ignored, because
+they can only affect that suite's own tests, which are New or Dropped. For the same reason, items declared
+inside a test suite (a type, or an extension of one, that holds tests or undiscovered candidates) that has no
+declaration at the other revision and no test matched to one there are ignored, and so are `private` /
+`fileprivate` items in a file that exists on only one side: no test that exists on both sides can reach them. A
+type that holds no tests (a fixture type, or an extension of a production type such as `extension
+JSONSerialization`) always counts, since an existing test may call a helper added to it. A file counts as
+existing at the other side when it is there by path, or when it holds a test matched to one there (by key or by
+identical body, D1, D2) or a non-private item or a folded assertion helper (E106) that is there too, so a
+private helper of tests that moved with their file still counts. Comparing the two revisions' keys missed a
+moved test whose name another file had gained (ID-3's tie-breaker is decided per revision) and a renamed one,
+and hid the helper's change (#39). A private item such a file brings word for word from every file its matched
+tests came from (or keeps in every file they went to) is no change: a file moved to another target, or split off
+with a copy of its helper, marks nothing. A suite whose tests were matched across a rename, a nesting or a move
+(D1, D2) exists at both revisions (`SuiteCounterparts`), so its items and attributes count, each compared with
+those of every suite its matched tests came from or went to: a weakened helper in a renamed suite is a change,
+and a plain rename is none. So does a suite declared inside a renamed one that was there before, even when none
+of its own tests was matched. Before, such suites read as one-sided, which hid the change (#41). In an item of
+the suite, its own name and those of the types around it follow the rename, except as a member (`.Old`), in a
+string's own words or in a regex. A type that holds no tests, unless it is declared in such a suite, still
+always counts, even when it is renamed with the suites in it and nothing else changes: tests that used the old
+name may reach another declaration now. A folded assertion helper (E106) counts as held by its suite. An item
+gone with a suite, or a private one gone with a file, marks the target its tests went to, not the one they left.
+`@Suite`'s display name is left out of the attributes, as a test's is (D7), and a `@Suite` with nothing else is
+no item.
+
+The comparison has costs. It marks a target in which nothing that matters changed when: a new suite takes in an
+existing test and declares a helper that test's old suite lacked; a suite is split or merged with its helpers
+divided; a test that uses no helper moves out of a suite as it is renamed; an item outside the suite, or in
+another renamed one, names it; an item names the suite after a `/` or a raw string, or declares something else
+of its name, or that name has a space; a new file has its own private helper beside a matched test, or beside a
+helper that moved there. And it compares items, not what each test reaches, so a test still reads unchanged when
+another, unchanged declaration answers to a name it uses, because the test moved, or because the suite that
+declared the helper moved or was renamed (#42). So a new test file that holds only tests marks nothing (L1063).
 
 **D10. Changed non-Swift files under `Tests/<Target>/`** are `resource/snapshot` and
 mark that target Support-affected (cause `resource`).
