@@ -77,7 +77,7 @@ extension SwiftMatrixPipeline {
                   cell.outcome == .dncUnit else {
                 return nil
             }
-            return SwiftDiagnosticInput(key: row.key, issues: cell.issues.map(scrubber.restored))
+            return SwiftDiagnosticInput(row: row.identity, issues: cell.issues.map(scrubber.restored))
         }
     }
 }

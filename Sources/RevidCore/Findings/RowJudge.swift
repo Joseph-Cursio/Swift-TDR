@@ -29,7 +29,7 @@ public struct RowJudge: Sendable {
     public func verdict(_ row: MatrixRow, cross: CrossRowFacts) -> RowVerdict {
         let read = rowContext(row, cross: cross)
         let evaluation = RowEvaluator.evaluate(table.resolved(for: row.changeClass), context: read)
-        let links = context.linkage.links(of: row.key, changeClass: row.changeClass)
+        let links = context.linkage.links(of: row.identity, changeClass: row.changeClass)
         let builder = FindingBuilder(
             context: read, flags: context.flags(for: row.framework), whereToLook: whereToLook(row, links: links)
         )

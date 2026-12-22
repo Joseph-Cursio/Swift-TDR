@@ -66,6 +66,11 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
         self.headSpan = headSpan
     }
 
+    /// Which row this is, as ``MatrixRow/identity`` spells it: rows can share a key (E119).
+    public var identity: RowIdentity {
+        RowIdentity(key: key, baseSpan: baseSpan, headSpan: headSpan)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case key, baseKey, headKey, changeClass = "class", direction, reasons, match, silenceMarkers
         case supportCauses, caseDelta, links, framework, file, flags, trialBudgets

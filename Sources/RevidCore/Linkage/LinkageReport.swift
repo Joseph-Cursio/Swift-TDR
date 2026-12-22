@@ -38,19 +38,19 @@ public struct LinkageReport: Hashable, Sendable, Codable {
         rows.first { $0.key == key }?.links ?? []
     }
 
-    /// The links of the row `key` of `changeClass`: an entry of that class, else one that names
-    /// no class (WL-1, E46). The links are built before any test runs, so a row CL-8 made
+    /// The links of `row`, of `changeClass`: its entry of that class, else one that names
+    /// no class (WL-1, E46, E119). The links are built before any test runs, so a row CL-8 made
     /// Modified-assertive has its entry under Modified-structural (E117).
-    public func links(of key: TestKey, changeClass: ChangeClass) -> [HunkLink] {
-        let candidates = rows.filter { $0.key == key }
+    public func links(of row: RowIdentity, changeClass: ChangeClass) -> [HunkLink] {
+        let candidates = rows.filter { $0.row.matches(row) }
         let exact = candidates.first { $0.changeClass == changeClass }
         let reclassified = changeClass == .modifiedAssertive
             ? candidates.first { $0.changeClass == .modifiedStructural } : nil
         return (exact ?? reclassified ?? candidates.first { $0.changeClass == nil })?.links ?? []
     }
 
-    /// The diagnostic hunks of `key`; `nil` when the row has no R10 DNC(unit) diagnostics recorded.
-    public func diagnosticHunks(of key: TestKey) -> [HunkID]? {
-        diagnostics.first { $0.key == key }?.hunks
+    /// The diagnostic hunks of `row`; `nil` when the row has no R10 DNC(unit) diagnostics recorded.
+    public func diagnosticHunks(of row: RowIdentity) -> [HunkID]? {
+        diagnostics.first { $0.row.matches(row) }?.hunks
     }
 }

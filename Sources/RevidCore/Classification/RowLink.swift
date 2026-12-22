@@ -7,10 +7,18 @@ public struct RowLink: Hashable, Sendable, Codable, Comparable {
 
     public var kind: Kind
     public var target: TestKey
+    /// E119: the lines of the target's declarations at the other revision, since `target` can name more tests than
+    /// those linked. Empty when not known. Set by classification and never encoded.
+    public var targetSpans: Set<LineSpan> = []
 
-    public init(kind: Kind, target: TestKey) {
+    private enum CodingKeys: String, CodingKey {
+        case kind, target
+    }
+
+    public init(kind: Kind, target: TestKey, targetSpans: Set<LineSpan> = []) {
         self.kind = kind
         self.target = target
+        self.targetSpans = targetSpans
     }
 
     public static func < (lhs: Self, rhs: Self) -> Bool {

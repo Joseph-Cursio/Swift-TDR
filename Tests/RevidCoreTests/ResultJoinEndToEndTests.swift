@@ -105,5 +105,9 @@ struct ResultJoinEndToEndTests {
         // The edited overload is Dropped and New (ID-3); the other, Unchanged, is the regression.
         #expect(cells("over(_:)").contains(["PASS", "·", "·", "FAIL@A"]), "\(cells("over(_:)"))")
         #expect(!run.stdout.contains("no inventory entry"))
+        // Both twins of `twin()` are Unchanged, and only the first one's body names the changed function (#34).
+        let links = rows.filter { ($0["id"] as? [String: Any])?["name"] as? String == "twin()" }
+            .map { (($0["verdict"] as? [String: Any])?["links"] as? [Any])?.count }
+        #expect(links == [1, 0])
     }
 }

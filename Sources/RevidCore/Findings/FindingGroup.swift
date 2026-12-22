@@ -8,7 +8,7 @@ public struct FindingGroup: Hashable, Sendable, Codable, Comparable {
     /// `support`, `message`, `hunks` or `reason`.
     public var keyKind: String
     public var keyText: String
-    /// Sorted; a member is a key and a class, so same-key rows stay apart (D2).
+    /// Sorted; a member is a row and its class, so same-key rows stay apart (D2, E119).
     public var members: [GroupMember]
 
     public init(

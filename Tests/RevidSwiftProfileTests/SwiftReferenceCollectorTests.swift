@@ -11,7 +11,7 @@ struct SwiftReferenceCollectorTests {
         manifest: String? = nil
     ) throws -> Set<String> {
         let side = LinkageFixture.side(.head, manifest: manifest, files: files)
-        let entry = try #require(side.entries[key])
+        let entry = try #require(side.entry(of: key, span: nil))
         return SwiftReferenceCollector.names(of: entry, in: side)
     }
 

@@ -61,7 +61,7 @@ struct ClassifierContradictionLinkageTests {
         }
         for stored in ChangeClass.allCases {
             for asked in ChangeClass.allCases {
-                let isFound = !linkage(stored).links(of: key, changeClass: asked).isEmpty
+                let isFound = !linkage(stored).links(of: RowIdentity(key: key), changeClass: asked).isEmpty
                 let isReclassified = stored == .modifiedStructural && asked == .modifiedAssertive
                 #expect(isFound == (stored == asked || isReclassified), "\(stored) read as \(asked)")
             }

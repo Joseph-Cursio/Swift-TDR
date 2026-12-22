@@ -74,8 +74,8 @@ struct SwiftStaticLinkerTests {
         let base = LinkageFixture.side(.base, manifest: LinkageFixture.staticManifest, files: Self.files)
         let head = LinkageFixture.side(.head, manifest: LinkageFixture.staticManifest, files: Self.files)
         let links = SwiftStaticLinker.links(
-            base: base.matches(of: key, hunks: Self.hunks),
-            head: head.matches(of: key, hunks: Self.hunks)
+            base: base.matches(of: key, span: nil, hunks: Self.hunks),
+            head: head.matches(of: key, span: nil, hunks: Self.hunks)
         )
         #expect(links == [HunkLink(hunk: hunk.id, via: .static, sides: [.base, .head], symbols: ["rounded"])])
     }
@@ -84,14 +84,14 @@ struct SwiftStaticLinkerTests {
     func noChangedSymbol() {
         let head = LinkageFixture.side(.head, manifest: LinkageFixture.staticManifest, files: Self.files)
         let key = LinkageFixture.key("keepsCents()", suite: "MoneyTests")
-        #expect(head.matches(of: key, hunks: Self.hunks).isEmpty)
+        #expect(head.matches(of: key, span: nil, hunks: Self.hunks).isEmpty)
     }
 
     @Test("A test target that does not reach the hunk's module does not link it (D19)")
     func moduleFilter() throws {
         let head = LinkageFixture.side(.head, manifest: LinkageFixture.staticManifest, files: Self.files)
         let key = LinkageFixture.key("roundsToo()", suite: "RoundingTests", module: "OtherTests")
-        #expect(head.matches(of: key, hunks: Self.hunks).isEmpty)
+        #expect(head.matches(of: key, span: nil, hunks: Self.hunks).isEmpty)
         let reach = try #require(head.reach)
         #expect(reach.reach == ["LedgerTests": ["Ledger"], "OtherTests": ["Other"]])
     }
@@ -101,7 +101,7 @@ struct SwiftStaticLinkerTests {
         let head = LinkageFixture.side(.head, manifest: LinkageFixture.dynamicManifest, files: Self.files)
         #expect(head.reach == nil)
         let key = LinkageFixture.key("roundsToo()", suite: "RoundingTests", module: "OtherTests")
-        #expect(head.matches(of: key, hunks: Self.hunks).values.map { $0.sorted() } == [["rounded"]])
+        #expect(head.matches(of: key, span: nil, hunks: Self.hunks).values.map { $0.sorted() } == [["rounded"]])
         #expect(SwiftLinkage.disclosures(unfiltered: [.base, .head]) == [
             "[static] links not filtered by production module at base and head: targets mapped by SwiftPM "
                 + "convention, so their dependencies are not known (D19, E45)",
@@ -163,9 +163,11 @@ struct SwiftStaticLinkerTests {
             SourceFile(path: Self.moneyPath, contents: head),
         ]
         let side = LinkageFixture.side(.head, manifest: LinkageFixture.staticManifest, files: sources)
-        let linked = side.matches(of: LinkageFixture.key("subscripts()", suite: "MoneyTests"), hunks: changed)
+        let subscripts = LinkageFixture.key("subscripts()", suite: "MoneyTests")
+        let linked = side.matches(of: subscripts, span: nil, hunks: changed)
         #expect(linked == [subscriptHunk.id: ["subscript"]])
-        #expect(side.matches(of: LinkageFixture.key("arrays()", suite: "MoneyTests"), hunks: changed).isEmpty)
+        let arrays = LinkageFixture.key("arrays()", suite: "MoneyTests")
+        #expect(side.matches(of: arrays, span: nil, hunks: changed).isEmpty)
     }
 
     @Test("A row unions its versions by class; each link records the sides that made it")

@@ -4,7 +4,9 @@ import RevidCore
 /// and test-support files, each test target's helpers and its module reach.
 struct SwiftLinkageSide {
     var revision: Revision
-    var entries: [TestKey: InventoryEntry]
+    /// The side's tests by key without ID-3's tie-breaker, in inventory order: several share one when they are
+    /// in different files, in both branches of an `#if`, or overloads (E119).
+    var entries: [TestKey: [InventoryEntry]]
     /// Package path → text, for the side's test and test-support Swift files.
     var sources: [String: String]
     var references: [String: SwiftFileReferences]
@@ -19,11 +21,8 @@ struct SwiftLinkageSide {
     ///   - supportFiles: The side's test-support Swift files (``SwiftCommittedFiles``).
     init(revision: Revision, analysis: SwiftRevisionAnalysis.Side, supportFiles: [SourceFile]) {
         self.revision = revision
-        var byKey: [TestKey: InventoryEntry] = [:]
-        for entry in analysis.snapshot.entries where byKey[entry.key] == nil {
-            byKey[entry.key] = entry
-        }
-        entries = byKey
+        let all = analysis.snapshot.entries
+        entries = Dictionary(grouping: all, by: \.key.withoutTieBreaker)
         var texts: [String: String] = [:]
         for file in analysis.sources + supportFiles where texts[file.path] == nil {
             texts[file.path] = file.contents
@@ -34,7 +33,7 @@ struct SwiftLinkageSide {
 
         let layout = analysis.package.layout
         let indexes = texts.mapValues(SwiftDeclarationIndex.init(source:))
-        let tests = Set(byKey.values.map { SwiftHelperDeclaration(file: $0.file, span: $0.span) })
+        let tests = Set(all.map { SwiftHelperDeclaration(file: $0.file, span: $0.span) })
         var files: [String: [String]] = [:]
         for file in analysis.sources {
             if let module = layout.testModule(forSwiftFile: file.path) {
@@ -46,7 +45,7 @@ struct SwiftLinkageSide {
                 files[module, default: []].append(file.path)
             }
         }
-        for entry in byKey.values where files[entry.key.module] == nil {
+        for entry in all where files[entry.key.module] == nil {
             files[entry.key.module] = []
         }
         helpers = files.mapValues { SwiftHelperIndex(files: $0, indexes: indexes, tests: tests) }
@@ -58,10 +57,19 @@ struct SwiftLinkageSide {
         reach?.modules(reachedBy: testModule)
     }
 
-    /// The hunks the version of `key` on this side links, with the matched names; empty when the
-    /// side has no such test.
-    func matches(of key: TestKey?, hunks: [ProductionHunk]) -> [HunkID: Set<String>] {
-        guard let key, let entry = entries[key] else {
+    /// The test a row calls `key`, declared on `span`. A row's tie-breaker is decided over both revisions
+    /// (ID-3), so this side's own key may lack it: a test that gains a namesake at head keeps its base version.
+    func entry(of key: TestKey, span: LineSpan?) -> InventoryEntry? {
+        let named = (entries[key.withoutTieBreaker] ?? []).filter { entry in
+            key.tieBreakerFile.map { $0 == entry.file } ?? true
+        }
+        return named.first { $0.span == span } ?? (span == nil || named.count == 1 ? named.first : nil)
+    }
+
+    /// The hunks the version of `key` on this side, declared on `span`, links, with the matched names;
+    /// empty when the side has no such test.
+    func matches(of key: TestKey?, span: LineSpan?, hunks: [ProductionHunk]) -> [HunkID: Set<String>] {
+        guard let key, let entry = entry(of: key, span: span) else {
             return [:]
         }
         let names = SwiftReferenceCollector.names(of: entry, in: self)

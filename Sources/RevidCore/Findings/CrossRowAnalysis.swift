@@ -8,20 +8,20 @@ public enum CrossRowAnalysis {
         rows: [MatrixRow], firstPass: [RowEvaluation], context: FindingsContext
     ) -> [CrossRowFacts] {
         let linkage = context.linkage
-        var claimedBy: [HunkID: [TestKey]] = [:]
+        var claimedBy: [HunkID: [RowIdentity]] = [:]
         for (row, evaluation) in zip(rows, firstPass)
         where RuleTableValidator.discriminators.contains(where: evaluation.matches) {
-            for link in linkage.links(of: row.key, changeClass: row.changeClass) {
-                claimedBy[link.hunk, default: []].append(row.key)
+            for link in linkage.links(of: row.identity, changeClass: row.changeClass) {
+                claimedBy[link.hunk, default: []].append(row.identity)
             }
         }
         let linkedByEdited = Set(rows.filter(isNewOrModified).flatMap { row in
-            linkage.links(of: row.key, changeClass: row.changeClass).map(\.hunk)
+            linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
         })
         let testOnly = context.productionDiff.testOnly
         return rows.map { row in
             var facts = CrossRowFacts()
-            let hunks = linkage.links(of: row.key, changeClass: row.changeClass).map(\.hunk)
+            let hunks = linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
             if row.changeClass == .new {
                 let unclaimed = hunks.filter { claimedBy[$0] == nil }
                 if let first = unclaimed.first {
@@ -36,7 +36,7 @@ public enum CrossRowAnalysis {
             if testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
             }
-            facts.diagnosticHunks = linkage.diagnosticHunks(of: row.key)
+            facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
             if let named = facts.diagnosticHunks, let first = named.first,
                named.allSatisfy({ !linkedByEdited.contains($0) }) {
                 facts.escalations[.diagnosticHunksUnlinked] = "its R10 diagnostics name \(first)"
@@ -48,20 +48,30 @@ public enum CrossRowAnalysis {
 
     /// X1r: the claimed rows, and the `possible-split` partners, that share a hunk with `row`.
     static func replacement(
-        _ row: MatrixRow, hunks: [HunkID], claimedBy: [HunkID: [TestKey]], linkage: LinkageReport
+        _ row: MatrixRow, hunks: [HunkID], claimedBy: [HunkID: [RowIdentity]], linkage: LinkageReport
     ) -> FindingLinks? {
-        let replacements = hunks.flatMap { claimedBy[$0] ?? [] }.filter { $0 != row.key }
+        let replacements = hunks.flatMap { claimedBy[$0] ?? [] }.filter { $0 != row.identity }.map(\.key)
         let own = Set(hunks)
-        // A split partner is a row on the other side: never this dropped or silenced row itself,
-        // which shares its key with the New row of a D2 collision.
-        let partners = row.facts.links.filter { $0.kind == .possibleSplit }.map(\.target).filter { target in
-            linkage.rows.contains { entry in
-                entry.key == target && ![.dropped, .silenced].contains(entry.changeClass)
-                    && entry.links.contains { own.contains($0.hunk) }
+        // A split partner is a head test nothing matched (D2), so a New row: never this dropped or silenced
+        // row itself, nor another overload that shares the partner's key (E119).
+        let partners = row.facts.links.filter { split in
+            split.kind == .possibleSplit && linkage.rows.contains { entry in
+                isPartner(entry, of: split) && entry.links.contains { own.contains($0.hunk) }
             }
         }
-        let links = FindingLinks(replacement: replacements, split: partners)
+        let links = FindingLinks(replacement: replacements, split: partners.map(\.target))
         return links.isEmpty ? nil : links
+    }
+
+    /// Whether `entry` is a New row that `split` names, by its lines where both sides give them.
+    private static func isPartner(_ entry: RowHunkLinks, of split: RowLink) -> Bool {
+        guard entry.key == split.target, [.new, nil].contains(entry.changeClass) else {
+            return false
+        }
+        guard let span = entry.row.headSpan, !split.targetSpans.isEmpty else {
+            return true
+        }
+        return split.targetSpans.contains(span)
     }
 
     static func isNewOrModified(_ row: MatrixRow) -> Bool {
