@@ -104,8 +104,12 @@ candidates) that has no declaration at the other revision are ignored, and so ar
 can reach them. A type that holds no tests (a fixture type, or an extension of a production type
 such as `extension JSONSerialization`) always counts, since an existing test may call a helper
 added to it. A file counts as existing at the other side when it is there by path, or when it
-holds a test or a non-private item that is there too, so a private helper of tests that moved
-with their file still counts. So a new test file that
+holds a test matched to one there (by key or by identical body, D1, D2) or a non-private item that is
+there too, so a private helper of tests that moved with their file still counts. Comparing the two
+revisions' keys missed a moved test whose name another file had gained (ID-3's tie-breaker is decided per
+revision) and a renamed one, and hid the helper's change (#39). A private item such a file brings word
+for word from every file its matched tests came from (or keeps in every file they went to) is no change:
+a file moved to another target, or split off with a copy of its helper, marks nothing. So a new test file that
 holds only tests marks nothing (L1063).
 
 **D10. Changed non-Swift files under `Tests/<Target>/`** are `resource/snapshot` and

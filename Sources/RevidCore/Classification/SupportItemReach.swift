@@ -9,9 +9,10 @@
 ///   `extension JSONSerialization`) is never left out this way: an existing test may call a
 ///   helper added to it;
 /// - a `private` / `fileprivate` declaration in a file that exists on only one side. A file
-///   counts as existing at the other side when it is there by path, or when it holds a test, or
-///   a non-private item, that is there too (a moved or renamed file), so a private helper of
-///   tests that moved with their file still counts.
+///   counts as existing at the other side when it is there by path, or when it holds a test matched
+///   to one there (by key or by identical body, whatever else shares its name), or a non-private
+///   item that is there too (a moved or renamed file), so a private helper of tests that moved
+///   with their file still counts.
 ///
 /// Type and file presence come from the snapshots: entries, undiscovered candidates and support
 /// items. A type that is only an empty shell at a revision is not seen there.
@@ -22,20 +23,70 @@ struct SupportItemReach {
         var path: [String]
     }
 
+    /// A private item where it is declared, whatever its module.
+    private struct PlacedItem: Hashable {
+        var file: String
+        var suitePath: [String]
+        var text: String
+    }
+
     /// The base revision's items that count.
     let countedBaseItems: [SupportItem]
     /// The head revision's items that count.
     let countedHeadItems: [SupportItem]
+    /// Private items of one-side files that moved or were copied unchanged with their tests.
+    private let copiedBaseItems: Set<PlacedItem>
+    private let copiedHeadItems: Set<PlacedItem>
 
-    init(base: InventorySnapshot, head: InventorySnapshot) {
+    /// `pairs`: the tests present at both revisions, as ``TestMatcher`` matched them.
+    init(base: InventorySnapshot, head: InventorySnapshot, pairs: [TestMatcher.Pair]) {
         let baseSuites = Self.suites(in: base)
         let headSuites = Self.suites(in: head)
         countedBaseItems = Self.counted(
-            in: base, other: head, oneSidedTestSuites: Self.testSuites(in: base).subtracting(headSuites)
+            in: base, other: head, matchedFiles: Set(pairs.map(\.base.file)),
+            oneSidedTestSuites: Self.testSuites(in: base).subtracting(headSuites)
         )
         countedHeadItems = Self.counted(
-            in: head, other: base, oneSidedTestSuites: Self.testSuites(in: head).subtracting(baseSuites)
+            in: head, other: base, matchedFiles: Set(pairs.map(\.head.file)),
+            oneSidedTestSuites: Self.testSuites(in: head).subtracting(baseSuites)
         )
+        let moved = pairs.filter { $0.base.file != $0.head.file }
+        copiedBaseItems = Self.copied(
+            countedBaseItems, other: head,
+            counterparts: Dictionary(grouping: moved, by: \.base.file).mapValues { Set($0.map(\.head.file)) }
+        )
+        copiedHeadItems = Self.copied(
+            countedHeadItems, other: base,
+            counterparts: Dictionary(grouping: moved, by: \.head.file).mapValues { Set($0.map(\.base.file)) }
+        )
+    }
+
+    /// Whether the item of `signature` in `file`, of the head revision or the base, is a private one that its file's
+    /// matched tests had at the other revision too, word for word: in another target or a split file it has no
+    /// partner to cancel it, but nothing changed for them.
+    func isCopied(_ signature: SupportAnalysis.ItemSignature, in file: String, atHead: Bool) -> Bool {
+        (atHead ? copiedHeadItems : copiedBaseItems).contains(
+            PlacedItem(file: file, suitePath: signature.suitePath, text: signature.text)
+        )
+    }
+
+    /// The private `items` of files missing at `other` that every counterpart file of their file holds there.
+    /// Every one, since a test from a file that held another version of the helper did see a change.
+    private static func copied(
+        _ items: [SupportItem], other: InventorySnapshot, counterparts: [String: Set<String>]
+    ) -> Set<PlacedItem> {
+        guard !counterparts.isEmpty else { return [] }
+        let otherFiles = files(in: other)
+        let there = Set(other.supportItems.map { item in
+            PlacedItem(file: item.file, suitePath: item.suitePath, text: item.text)
+        })
+        let found = items.filter { item in
+            guard let matched = counterparts[item.file], !otherFiles.contains(item.file) else { return false }
+            return isPrivateDeclaration(item) && matched.allSatisfy { file in
+                there.contains(PlacedItem(file: file, suitePath: item.suitePath, text: item.text))
+            }
+        }
+        return Set(found.map { PlacedItem(file: $0.file, suitePath: $0.suitePath, text: $0.text) })
     }
 
     /// `side`'s items, without those of a type missing at `other` and without private items of
@@ -43,6 +94,7 @@ struct SupportItemReach {
     private static func counted(
         in side: InventorySnapshot,
         other: InventorySnapshot,
+        matchedFiles: Set<String>,
         oneSidedTestSuites: Set<SuiteID>
     ) -> [SupportItem] {
         // An item inside a one-sided test suite (or a type nested in one) is out of reach.
@@ -53,12 +105,8 @@ struct SupportItemReach {
         }
         guard typed.contains(where: isPrivateDeclaration) else { return typed }
 
-        let otherKeys = Set(other.entries.map(\.key))
         let otherSignatures = Set(other.supportItems.map(SupportAnalysis.ItemSignature.init))
-        var anchoredFiles = files(in: other)
-        for entry in side.entries where otherKeys.contains(entry.key) {
-            anchoredFiles.insert(entry.file)
-        }
+        var anchoredFiles = files(in: other).union(matchedFiles)
         for item in side.supportItems where !isPrivateDeclaration(item) {
             if otherSignatures.contains(SupportAnalysis.ItemSignature(item)) {
                 anchoredFiles.insert(item.file)

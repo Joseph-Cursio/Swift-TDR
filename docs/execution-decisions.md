@@ -1980,8 +1980,8 @@ started later are not running, and a module no process listed waits in the pool)
   claims a running test that was not rerun (#21), and those processes get the warning. An earlier
   process whose running tests all ran alone without crashing is examined even when they end
   UNATTRIBUTED, as CR1's pair is: its record names them. Unexplained, examined processes form the run's record,
-  `UnreproducedCrash` (RevidCore): the process count, the union of their running tests' keys
-  (`suspects`, sorted and unique) and those rerun alone (`rerunAlone`). `ArmResult.unreproducedCrashes`
+  `UnreproducedCrash` (RevidCore): the process count, the union of their running tests
+  (`suspects`, sorted and unique by key, file and line, #39) and those rerun alone (`rerunAlone`). `ArmResult.unreproducedCrashes`
   holds one record per run: the arm's own and, for a pure arm, its run of a hybrid's selection
   (`rerunFor`, EX-6), merged per run by `UnreproducedCrash.merged`; before, the selection run's flag
   was dropped. `ArmResult.unreproducedCrash` is now computed (any record). CR1 is still one finding per
@@ -3213,7 +3213,9 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
   first declaration in the file, so a regression could read `no-changed-symbol-referenced`, and a row that held took the group of a failing row with its key. A split partner is a New row on
   the lines of the test D2 linked (`RowLink.targetSpans`, not encoded): another overload with the partner's key is none, matched or New. A row's tie-breaker is decided over both revisions (ID-3) and an inventory's over its own, so links are looked up
   without it, by file and lines. Before, a test that gained a namesake at head lost its base version's links, and one edited with its production change read X1 instead of X1r.
-  No test is a helper, a second overload included, so what a test reaches only by calling another test is not linked (#40). Three places outside the findings still join by key (#39).
+  No test is a helper, a second overload included, so what a test reaches only by calling another test is not linked (#40).
+- *Reruns (#39).* A test waits for EX-9's reruns unless it has a cell itself, by key, file and line (`PlacedTest`): by key alone, a test whose namesake in another file was DNC was left out and read NOT-RUN. CR1's suspects are
+  placed in the same way, so two that share a key count as two, and its members are their rows' keys. A run-level finding lists one key per row, so rows that share a key repeat it.
 - *Found by* the Linux corpus run (SW-26): IOS-BLE-Library 25, swift-chess-neo 2, 7 and 8; the findings' part by a probe package (#34).
 - *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`REVID_E2E=1`) runs both kinds through `revid pr`.
 

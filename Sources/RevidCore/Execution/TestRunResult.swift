@@ -32,6 +32,8 @@ public struct TestRunResult: Hashable, Sendable, Codable {
         self.unresolved = unresolved
     }
 
+    public var placed: PlacedTest { PlacedTest(key: key, file: file, line: line) }
+
     /// The outcome, if the run gave one.
     public var outcome: Outcome? { cell?.outcome }
 

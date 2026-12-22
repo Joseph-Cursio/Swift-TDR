@@ -13,6 +13,7 @@ enum DocumentFixture {
     /// An arm with every optional field set.
     static func arm(_ arm: Arm) -> ArmResult {
         let key = Fixture.key("t()")
+        let suspects = [PlacedTest(key: key)]
         let issue = IssueEvidence(
             location: IssueLocation(path: "Tests/LibTests/S.swift", line: 4, column: 9),
             message: "cannot find 'f' in scope", details: ["note: did you mean 'g'?"]
@@ -27,7 +28,7 @@ enum DocumentFixture {
             buildLog: arm == .r10 ? "Package.swift:5:8: error: 'f' is unavailable" : nil,
             buildDiagnostics: [issue], isolatedReruns: 1,
             unreproducedCrashes: arm == .r11
-                ? [UnreproducedCrash(processes: 1, suspects: [key], rerunAlone: [key])] : [],
+                ? [UnreproducedCrash(processes: 1, suspects: suspects, rerunAlone: suspects)] : [],
             warnings: ["a warning"],
             selection: arm.isHybrid ? nil : SelectionSummary(hybrid: .r01, keys: [key], isFull: false),
             repair: RepairReport(

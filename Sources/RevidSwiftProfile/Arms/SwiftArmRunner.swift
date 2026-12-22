@@ -110,18 +110,20 @@ struct SwiftArmRunner {
 
     /// Runs the arm's tests once (EX-5 phase 1) with EX-9's reruns: the whole tree, or only
     /// `selection` (EX-2). Swift Testing's reruns share one budget of rerun processes (E101). Tests in
-    /// `preassigned` already have a cell (DNC, HARNESS-INCOMPATIBLE) and are never run. Each EX-2
+    /// `preassigned` already have a cell (DNC, HARNESS-INCOMPATIBLE) and are never run; another test with
+    /// the name of one, in another file, is (E119). Each EX-2
     /// batch's candidates are the tests its own patterns select (E104), so a batch with no readable
     /// results leaves only those pending.
-    mutating func run(selection: TestSelection?, preassigned: Set<TestKey>) -> ChannelPhase {
+    mutating func run(selection: TestSelection?, preassigned: [TestRunResult]) -> ChannelPhase {
         var total = ChannelPhase()
         rerunProcessesLeft = max(2, settings.rerunProcessLimit)
         let allEntries = side.snapshot.entries
+        let assigned = Set(preassigned.map(\.placed))
         let candidates = { (framework: String, batch: FilterBatch?) in
             allEntries.filter { entry in
-                let key = PendingTest(entry).key
-                return entry.framework == framework && !preassigned.contains(key)
-                    && (batch?.contains(key, file: entry.file) ?? true)
+                let test = PendingTest(entry)
+                return entry.framework == framework && !assigned.contains(test.placed)
+                    && (batch?.contains(test.key, file: entry.file) ?? true)
             }
         }
         for framework in [Self.swiftTesting, Self.xctest] where !entries(framework).isEmpty {

@@ -41,6 +41,30 @@ struct UnlistedAfterStopTests {
         #expect(pending.allSatisfy { !$0.running })
     }
 
+    @Test("A listed test does not stand for its namesakes: an overload or another file's test is pending (E119, #39)")
+    func unlistedNamesakes() {
+        let (file, other) = ("Tests/CTests/A.swift", "Tests/CTests/B.swift")
+        let candidates = [(file, 3), (file, 7), (other, 3)].map { path, line in
+            InventoryEntry(
+                key: TestKey(module: "CTests", suitePath: ["S"], name: "o(_:)", tieBreakerFile: path), file: path,
+                span: LineSpan(start: line, end: line + 2), framework: "swift-testing", bodyHash: "h"
+            )
+        }
+        // The runner gives `@Test`'s line, which can be below the declaration's first attribute.
+        let listed = TestRunResult(
+            key: TestKey(module: "CTests", suitePath: ["S"], name: "o(_:)"), runnerID: "CTests.S/o(_:)/A.swift:4:2",
+            file: file, unresolved: .notStartedWhenProcessDied, line: 4
+        )
+        let process = ProcessSegment(index: 0, modules: ["CTests"], completed: false, testCount: 1, listedAll: false)
+        let reading = RunReading(
+            channel: SwiftTestingStreamReader.channel, channelVersion: "6.4",
+            capabilities: SwiftChannelCapabilities.swiftTesting(assertionSite: false), tests: [listed],
+            processes: [process], warnings: []
+        )
+        let pending = SwiftArmRunner.unlistedAfterStop(candidates, reading: reading)
+        #expect(pending.map(\.placed) == candidates.dropFirst().map { PendingTest($0).placed })
+    }
+
     private static func result(_ module: String, _ name: String, _ reason: UnresolvedReason) -> TestRunResult {
         TestRunResult(
             key: TestKey(module: module, suitePath: ["S"], name: name),

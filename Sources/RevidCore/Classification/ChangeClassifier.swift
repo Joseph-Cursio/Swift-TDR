@@ -49,7 +49,9 @@ public struct ChangeClassifier: Sendable {
         supportScope: SupportScope = .target
     ) -> ClassificationResult {
         let matching = TestMatcher(base: base, head: head)
-        let support = SupportAnalysis(base: base, head: head, changedPaths: changedPaths, scope: supportScope)
+        let support = SupportAnalysis(
+            base: base, head: head, pairs: matching.pairs, changedPaths: changedPaths, scope: supportScope
+        )
         var rows = matching.pairs.map { row(for: $0, support: support) }
         rows += matching.noLongerDiscoverable.map { Self.noLongerDiscoverableRow($0, support: support) }
         rows += matching.dropped.map { Self.unmatchedRow($0, changeClass: .dropped) }

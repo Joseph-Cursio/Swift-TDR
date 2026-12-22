@@ -149,6 +149,71 @@ struct SupportItemReachTests {
         ])
     }
 
+    /// `check()` is weakened in a file moved from Old.swift to Moved.swift; `extra` is added at head beside it.
+    private func moved(base: InventoryEntry, head: InventoryEntry, extra: InventoryEntry?) -> ClassificationResult {
+        classify(
+            baseItems: [Fixture.item("private func check ( ) { strict }", file: base.file, suite: [])],
+            headItems: [Fixture.item("private func check ( ) { loose }", file: head.file, suite: [])],
+            baseEntries: [base], headEntries: [head] + (extra.map { [$0] } ?? [])
+        )
+    }
+
+    @Test("A moved test's private helper counts when another file gains a test with its name, or it was renamed (#39)")
+    func privateHelperOfMatchedTest() throws {
+        let (oldFile, movedFile) = ("Tests/LedgerTests/Old.swift", "Tests/LedgerTests/Moved.swift")
+        let base = Fixture.entry("a()", file: oldFile, body: "same")
+        let extra = Fixture.entry("a()", file: "Tests/LedgerTests/Extra.swift", body: "other")
+        let causes = [movedFile, oldFile].map { SupportCause(kind: .helper, path: $0) }
+        for (name, added) in [("a()", extra), ("renamed()", nil)] {
+            let head = Fixture.entry(name, file: movedFile, body: "same")
+            let row = try #require(moved(base: base, head: head, extra: added).rows.first { $0.baseKey != nil })
+            #expect(row.headKey?.name == name && row.file == movedFile)
+            #expect(row.changeClass == .supportAffected)
+            #expect(row.supportCauses == causes)
+        }
+        // Edited and moved beside a namesake, it is Dropped and New, so no test at both sides reaches the helper.
+        let edited = moved(base: base, head: Fixture.entry("a()", file: movedFile, body: "edited"), extra: extra)
+        #expect(edited.rows.allSatisfy { [.dropped, .new].contains($0.changeClass) })
+    }
+
+    private static let strict = "private func check ( ) { strict }"
+    private static let loose = "private func check ( ) { loose }"
+
+    @Test("A test file moved to another target marks neither, unless its private helper changed (D2, #39)")
+    func privateHelperMovedToAnotherTarget() {
+        let (oldFile, movedFile) = ("Tests/LedgerTests/P.swift", "Tests/OtherTests/P.swift")
+        for (text, marked) in [(Self.strict, false), (Self.loose, true)] {
+            let result = classify(
+                baseItems: [Fixture.item(Self.strict, file: oldFile, suite: [])],
+                headItems: [Fixture.item(text, module: "OtherTests", file: movedFile, suite: [])],
+                baseEntries: Self.entries + [Fixture.entry("moves()", file: oldFile, body: "moves")],
+                headEntries: Self.entries
+                    + [Fixture.entry("moves()", module: "OtherTests", file: movedFile, body: "moves")]
+            )
+            let row = result.rows.first { $0.file == movedFile }
+            #expect(row?.changeClass == (marked ? .supportAffected : .unchanged))
+            #expect(existingRowsUnmarked(result) == !marked)
+        }
+    }
+
+    @Test("A new file with a copy of the private helper marks nothing, unless a test came from a file without it")
+    func privateHelperCopiedToNewFile() {
+        let files = ["P", "Q", "N"].map { "Tests/LedgerTests/\($0).swift" }
+        let kept = zip([Self.loose, Self.strict], files).map { Fixture.item($0, file: $1, suite: []) }
+        for fromBoth in [false, true] {
+            let sources = [files[0], fromBoth ? files[1] : files[0]]
+            let result = classify(
+                baseItems: kept, headItems: kept + [Fixture.item(Self.loose, file: files[2], suite: [])],
+                baseEntries: Self.entries + zip(["one()", "two()"], sources).map { name, file in
+                    Fixture.entry(name, file: file, body: name)
+                },
+                headEntries: Self.entries + ["one()", "two()"].map { Fixture.entry($0, file: files[2], body: $0) }
+            )
+            #expect(existingRowsUnmarked(result) == !fromBoth)
+            #expect(result.row("two()")?.changeClass == (fromBoth ? .supportAffected : .unchanged))
+        }
+    }
+
     @Test("A private helper moved with an unchanged internal helper of the same file still counts")
     func privateHelperAnchoredByInternalItem() {
         let oldFile = "Tests/LedgerTests/Fixtures.swift"

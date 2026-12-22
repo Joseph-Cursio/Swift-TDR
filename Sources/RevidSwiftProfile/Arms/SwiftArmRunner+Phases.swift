@@ -60,12 +60,15 @@ extension SwiftArmRunner {
     /// full: a test process SwiftPM started after the watchdog fired can be killed before or while it lists its tests,
     /// so they had not started and wait in the pool, as tests missing from a stopped rerun do. A process that reached
     /// `runStarted` had listed all its tests (E5), so its modules keep their unlisted entries out (an entry the binary
-    /// does not hold, such as one compiled out by `#if`, still reads NOT-RUN). Key order.
+    /// does not hold, such as one compiled out by `#if`, still reads NOT-RUN). A test with a namesake is held only by
+    /// a result of its own file and lines (E119). Key order.
     static func unlistedAfterStop(_ candidates: [InventoryEntry], reading: RunReading) -> [PendingTest] {
         let listed = Set(reading.processes.filter(\.listedAll).flatMap(\.modules))
         let read = Set(reading.tests.map(\.key))
-        let pending = candidates.map(PendingTest.init).filter {
-            !listed.contains($0.key.module) && !read.contains($0.key)
+        let match = SwiftTestRun.matcher(reading.tests)
+        let pending = candidates.map(PendingTest.init).filter { test in
+            !listed.contains(test.key.module)
+                && (test.hasNamesake ? match(test) == nil : !read.contains(test.key))
         }
         return pending.sorted(by: PendingTest.precedes)
     }

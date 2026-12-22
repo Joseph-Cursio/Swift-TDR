@@ -139,6 +139,21 @@ struct TwinDeclarationTests {
         #expect(phase.warnings.isEmpty)
     }
 
+    @Test("CR1: overloads that crash only together are two suspects, each rerun alone (E119)")
+    func overloadsCrashTogether() throws {
+        let tests = [Self.entry(3...5), Self.entry(7...9)].map { PendingTest($0).asRunning() }
+        let start = AttributionState(
+            tests, first: TogetherRun(tests: [], crashed: true, stopped: false), processLimit: 10, splitAbove: 8
+        )
+        let phase = CrashAttribution.attribute(
+            start, split: { [$0] }, alone: { _ in .finished(CellResult(outcome: .pass)) },
+            together: { _ in TogetherRun(tests: nil, crashed: true, stopped: false) }
+        )
+        let record = try #require(phase.unreproducedCrash)
+        #expect(record.suspects.map(\.line) == [3, 7])
+        #expect(record.rerunAlone == record.suspects)
+    }
+
     @Test("EX-9: a pool run that lists only the namesake settles the compiled-out twin")
     func poolRun() {
         let absent = PendingTest(Self.entry(7...9))

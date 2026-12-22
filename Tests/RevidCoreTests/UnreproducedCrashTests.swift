@@ -1,11 +1,11 @@
 @testable import RevidCore
 import Testing
 
-/// CR1's per-run record (EX-9, E101): one per `rerunFor`, processes summed, keys unioned and sorted.
+/// CR1's per-run record (EX-9, E101): one per `rerunFor`, processes summed, tests unioned and sorted.
 @Suite("CR1 records: merging and the selection run (E101)")
 struct UnreproducedCrashTests {
-    private static func key(_ name: String) -> TestKey {
-        TestKey(module: "LibTests", suitePath: [], name: name)
+    private static func key(_ name: String) -> PlacedTest {
+        PlacedTest(key: TestKey(module: "LibTests", suitePath: [], name: name))
     }
 
     @Test("merged: nothing, one record, and many records per run")
@@ -27,6 +27,16 @@ struct UnreproducedCrashTests {
             processes: 3, suspects: [Self.key("a()"), Self.key("b()")], rerunAlone: [Self.key("b()")]
         ))
         #expect(UnreproducedCrash.merged(records.reversed()) == merged)
+    }
+
+    @Test("Tests that share a key are several suspects, by file and line; one test in two records is one (E119)")
+    func sharedKey() {
+        let key = Self.key("o(_:)").key
+        let tests = [("A.swift", 3), ("A.swift", 7), ("B.swift", 3)].map { PlacedTest(key: key, file: $0, line: $1) }
+        let one = UnreproducedCrash(processes: 1, suspects: tests.reversed(), rerunAlone: [tests[1]])
+        #expect(one.suspects == tests)
+        let merged = UnreproducedCrash.merged([one, one])
+        #expect(merged.map(\.suspects) == [tests] && merged.map(\.rerunAlone) == [[tests[1]]])
     }
 
     @Test("rerun(for:) names the hybrid and keeps the rest")

@@ -62,6 +62,7 @@ struct FilterBatchTests {
         let key = { (name: String) in try #require(entries.first { $0.key.name == name }).key }
         let selected = try ["a()", "b()", "testA", "testB"].map(key)
         let preassigned = try key("c()")
+        let preassignedResult = try #require(entries.first { $0.key == preassigned }.map(Self.uncompiled))
         let selection = TestSelection(
             rowKeys: selected + [preassigned],
             swiftTesting: selected.prefix(2).map { .init(SwiftTestFilter.swiftTesting($0), key: $0) }
@@ -73,7 +74,7 @@ struct FilterBatchTests {
         )
         runner.filterBatchLimit = 1
 
-        let phase = runner.run(selection: selection, preassigned: [preassigned])
+        let phase = runner.run(selection: selection, preassigned: [preassignedResult])
         let timing = runner.takeTiming()
 
         // Three Swift Testing batches (c()'s too: its pattern is in the selection) and two XCTest ones.
@@ -123,7 +124,26 @@ struct FilterBatchTests {
         #expect(phase.tests.compactMap(\.file).sorted() == tied.map(\.file).sorted())
     }
 
+    @Test("ID-3 ties: a test that has a cell from repair keeps only itself from the run, not its namesakes (E119)")
+    func preassignedNamesake() throws {
+        let tied = Self.side.snapshot.entries.filter { $0.key.name == "e()" }
+        try #require(tied.count == 2)
+        let root = try Self.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+        for (assigned, waiting) in [(tied[0], tied[1]), (tied[1], tied[0])] {
+            var runner = SwiftMatrixPipeline.runner(
+                for: .r11, packageRoot: FilePath.join(root, "missing-package"), context: Self.context(root: root)
+            )
+            let phase = runner.run(selection: nil, preassigned: [Self.uncompiled(assigned)])
+            #expect(phase.tests.filter { $0.key.name == "e()" }.map(\.file) == [waiting.file])
+        }
+    }
+
     // MARK: - Fixtures
+
+    private static func uncompiled(_ entry: InventoryEntry) -> TestRunResult {
+        PendingTest(entry).result(CellResult(outcome: .dncUnit))
+    }
 
     private static let manifest = """
         // swift-tools-version: 6.0

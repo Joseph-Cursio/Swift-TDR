@@ -64,6 +64,7 @@ struct SupportAnalysis {
     init(
         base: InventorySnapshot,
         head: InventorySnapshot,
+        pairs: [TestMatcher.Pair],
         changedPaths: [ChangedPath],
         scope: SupportScope = .target
     ) {
@@ -76,7 +77,7 @@ struct SupportAnalysis {
         }
         resourceMembers = readers
         addPathCauses(changedPaths, testModules: Set((base.entries + head.entries).map(\.key.module)))
-        addSupportItemCauses(base: base, head: head)
+        addSupportItemCauses(base: base, head: head, pairs: pairs)
         addManifestCauses(changedPaths, base: base, head: head)
     }
 
@@ -160,8 +161,10 @@ struct SupportAnalysis {
     /// at the other revision, suite attributes included, and `private` / `fileprivate` items
     /// in a file that exists on only one side. SW-14: an item that declares a name is narrowable
     /// to the rows whose members name it (``ContextMember/members(of:)``).
-    private mutating func addSupportItemCauses(base: InventorySnapshot, head: InventorySnapshot) {
-        let reach = SupportItemReach(base: base, head: head)
+    private mutating func addSupportItemCauses(
+        base: InventorySnapshot, head: InventorySnapshot, pairs: [TestMatcher.Pair]
+    ) {
+        let reach = SupportItemReach(base: base, head: head, pairs: pairs)
         let baseGroups = Dictionary(grouping: reach.countedBaseItems, by: ItemSignature.init)
         let headGroups = Dictionary(grouping: reach.countedHeadItems, by: ItemSignature.init)
         for signature in Set(baseGroups.keys).union(headGroups.keys) {
@@ -170,7 +173,10 @@ struct SupportAnalysis {
             guard baseItems.count != headItems.count else { continue }
             let baseFiles = baseItems.map(\.file)
             let headFiles = headItems.map(\.file)
-            let differing = baseFiles.removingOccurrences(of: headFiles) + headFiles.removingOccurrences(of: baseFiles)
+            let removed = baseFiles.removingOccurrences(of: headFiles)
+            let added = headFiles.removingOccurrences(of: baseFiles)
+            let differing = removed.filter { !reach.isCopied(signature, in: $0, atHead: false) }
+                + added.filter { !reach.isCopied(signature, in: $0, atHead: true) }
             let members = (baseItems + headItems).first.map(ContextMember.members(of:)) ?? []
             for file in differing {
                 let cause = SupportCause(kind: .helper, path: file)
