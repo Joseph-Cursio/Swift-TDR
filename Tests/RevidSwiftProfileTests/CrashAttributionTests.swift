@@ -74,7 +74,7 @@ struct CrashAttributionTests {
             Sim.name(left): .unattributed, Sim.name(right): .unattributed, Sim.name(third): .pass,
         ])
         let record = try #require(phase.unreproducedCrash)
-        let both = [left.key, right.key]
+        let both = [left.placed, right.placed]
         #expect(record == UnreproducedCrash(processes: 2, suspects: both, rerunAlone: both))
         #expect(phase.warnings == [CrashAttribution.leftOverWarning(2)])
     }
@@ -88,7 +88,7 @@ struct CrashAttributionTests {
         #expect(Self.count(phase, .pass) == 20)
         let record = try #require(phase.unreproducedCrash)
         #expect(record.processes == 1)
-        #expect(record.suspects == crowd.map(\.key))
+        #expect(record.suspects == crowd.map(\.placed))
         #expect(record.rerunAlone.isEmpty)
     }
 

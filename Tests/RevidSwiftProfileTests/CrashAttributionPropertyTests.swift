@@ -124,7 +124,7 @@ struct CrashAttributionPropertyTests {
 
     @Test("ChannelPhase.absorb merges the records and sums the counters")
     func absorb() {
-        let (left, right) = (Sim.test("a()").key, Sim.test("b()").key)
+        let (left, right) = (Sim.test("a()").placed, Sim.test("b()").placed)
         var phase = ChannelPhase(reruns: 1, rerunProcesses: 2)
         phase.unreproducedCrash = UnreproducedCrash(processes: 1, suspects: [left], rerunAlone: [left])
         var other = ChannelPhase(reruns: 3, rerunProcesses: 4)

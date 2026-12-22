@@ -14,7 +14,7 @@ public enum FindingClusterer {
             guard let key = key(for: row, table: table) else {
                 continue
             }
-            members[key, default: []].append(GroupMember(key: row.key, changeClass: row.changeClass))
+            members[key, default: []].append(GroupMember(row))
         }
         let groups = members.compactMap { key, keys in
             keys.count < 2 ? nil : FindingGroup(
@@ -24,8 +24,8 @@ public enum FindingClusterer {
         return groups.sorted()
     }
 
-    /// `rows` with each grouped row's group ID set: a row takes the group of its own key and
-    /// class, so a D2 collision's other row never inherits it.
+    /// `rows` with each grouped row's group ID set: only a member takes a group, so
+    /// another row with its key never inherits it (D2, E119).
     public static func assign(_ groups: [FindingGroup], to rows: [MatrixRow]) -> [MatrixRow] {
         var byMember: [GroupMember: String] = [:]
         for group in groups {
@@ -35,7 +35,7 @@ public enum FindingClusterer {
         }
         return rows.map { row in
             var grouped = row
-            grouped.verdict?.group = byMember[GroupMember(key: row.key, changeClass: row.changeClass)]
+            grouped.verdict?.group = byMember[GroupMember(row)]
             return grouped
         }
     }

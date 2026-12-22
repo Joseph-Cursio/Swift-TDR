@@ -165,8 +165,8 @@ struct TestMatcher {
                 pairedHead.insert(headIndices[0])
                 continue
             }
-            let toHead = Self.splitLinks(to: headIndices.map { head[$0].key })
-            let toBase = Self.splitLinks(to: baseIndices.map { base[$0].key })
+            let toHead = Self.splitLinks(to: headIndices.map { head[$0] })
+            let toBase = Self.splitLinks(to: baseIndices.map { base[$0] })
             for index in baseIndices { baseLinks[index] = toHead }
             for index in headIndices { headLinks[index] = toBase }
         }
@@ -191,13 +191,17 @@ struct TestMatcher {
         let baseKeys = Set(base.map(\.entry.key)).intersection(ambiguousKeys)
         let headKeys = Set(head.map(\.entry.key)).intersection(ambiguousKeys)
         let linked = baseKeys.intersection(headKeys)
-        func addLink(_ unmatched: inout Unmatched) {
-            guard linked.contains(unmatched.entry.key) else { return }
-            let link = RowLink(kind: .possibleSplit, target: unmatched.entry.key)
-            unmatched.links = Array(Set(unmatched.links + [link])).sorted()
+        // The whole group on the other side, which holds any identical body already linked there.
+        func addLinks(to side: inout [Unmatched], from other: [InventoryEntry]) {
+            for index in side.indices where linked.contains(side[index].entry.key) {
+                let key = side[index].entry.key
+                let group = splitLinks(to: other.filter { $0.key == key })
+                side[index].links = (side[index].links.filter { $0.target != key } + group).sorted()
+            }
         }
-        for index in base.indices { addLink(&base[index]) }
-        for index in head.indices { addLink(&head[index]) }
+        let (baseEntries, headEntries) = (base.map(\.entry), head.map(\.entry))
+        addLinks(to: &base, from: headEntries)
+        addLinks(to: &head, from: baseEntries)
     }
 
     private static func groupByBody(_ entries: [InventoryEntry]) -> [BodyIdentity: [Int]] {
@@ -209,8 +213,11 @@ struct TestMatcher {
     }
 
     /// D2, D14: sorted `possible-split` links, one per distinct target.
-    private static func splitLinks(to targets: [TestKey]) -> [RowLink] {
-        Set(targets).map { RowLink(kind: .possibleSplit, target: $0) }.sorted()
+    private static func splitLinks(to targets: [InventoryEntry]) -> [RowLink] {
+        Dictionary(grouping: targets, by: \.key).map { key, entries in
+            RowLink(kind: .possibleSplit, target: key, targetSpans: Set(entries.map(\.span)))
+        }
+        .sorted()
     }
 
     /// D1: a same-key pair.

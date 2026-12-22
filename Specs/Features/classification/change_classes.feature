@@ -211,6 +211,46 @@ Feature: The change class of a test
 
   Rule: A test whose own code is the same but whose support changed is support-affected
 
+    Scenario: A helper is weakened in a suite that is renamed
+      Given the test file at base:
+        """swift
+        @Suite struct LedgerTests {
+            func balanced(_ total: Int) -> Bool { total == 3 }
+            @Test func total() { #expect(balanced(ledger.total)) }
+        }
+        """
+      And the test file at head:
+        """swift
+        @Suite struct BalanceTests {
+            func balanced(_ total: Int) -> Bool { true }
+            @Test func total() { #expect(balanced(ledger.total)) }
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                             | class            |
+        | LedgerTests.BalanceTests/total() | support-affected |
+
+    Scenario: A suite is renamed and nothing else changes
+      Given the test file at base:
+        """swift
+        @Suite("Ledger") struct LedgerTests {
+            func balanced(_ total: Int) -> Bool { total == 3 }
+            @Test func total() { #expect(balanced(ledger.total)) }
+        }
+        """
+      And the test file at head:
+        """swift
+        @Suite("Balance") struct BalanceTests {
+            func balanced(_ total: Int) -> Bool { total == 3 }
+            @Test func total() { #expect(balanced(ledger.total)) }
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                             | class     |
+        | LedgerTests.BalanceTests/total() | unchanged |
+
     Scenario: A helper changes, and every test in the target may use it
       Given the test file, the same at base and head:
         """swift

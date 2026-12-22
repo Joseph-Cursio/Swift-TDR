@@ -186,6 +186,26 @@ struct InventorySnapshotTests {
         #expect(attributes.map(\.text) == ["@ Suite ( . serialized )", ": Sendable"])
     }
 
+    @Test("A suite's display name is not a change (D7, D9): its attributes read as without one, or as none")
+    func suiteDisplayName() {
+        let attributes = [
+            "@Suite(.serialized)", "@Testing.Suite(\"Old\", .serialized)", "@Suite(\"Old name\")",
+            "@MainActor @Suite(\"Old\", .serialized, .tags(.slow))",
+            "@MainActor @Suite(.serialized, .tags(.slow))", "@Suite(named(\"Old\"))",
+        ]
+        let texts = attributes.map { attribute in
+            supportTexts("\(attribute) struct Tests { @Test func t() {} }")
+        }
+        #expect(texts[0] == ["@ Suite ( . serialized )"] && texts[1] == ["@ Testing . Suite ( . serialized )"])
+        #expect(texts[2].isEmpty)
+        #expect(texts[3] == ["@ MainActor @ Suite ( . serialized , . tags ( . slow ) )"] && texts[4] == texts[3])
+        #expect(texts[5] == ["@ Suite ( named ( \" Old \" ) )"])
+        for bare in ["@Suite", "@Suite()", "@Testing.Suite"] {
+            #expect(supportTexts("\(bare) struct Tests { @Test func t() {} }").isEmpty)
+        }
+        #expect(supportTexts("@MainActor @Suite struct Tests { @Test func t() {} }") == ["@ MainActor"])
+    }
+
     @Test("Imports and bare type shells are not items; nested types recurse")
     func shellsAndNesting() {
         #expect(supportTexts("import Testing\nstruct Empty {}\nenum Namespace { struct Inner {} }").isEmpty)

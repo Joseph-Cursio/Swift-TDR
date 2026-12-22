@@ -184,7 +184,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         ))
         // D9: the suite's attribute list and inheritance clause, when it has either.
         let nodes = [Syntax(node.attributes), node.inheritanceClause.map(Syntax.init)].compactMap(\.self)
-        let parts = nodes.map { BodyHasher.normalisedText($0) }.filter { !$0.isEmpty }
+        let inheritance = node.inheritanceClause.map { BodyHasher.normalisedText($0) } ?? ""
+        let parts = [TestSyntax.attributesText(node.attributes), inheritance].filter { !$0.isEmpty }
         if !parts.isEmpty {
             var references = ContextReferences()
             for part in nodes {

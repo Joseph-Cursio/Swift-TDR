@@ -84,7 +84,8 @@ struct DiagnosticReferenceRegressionTests {
     }
 
     private static func named(_ issue: IssueEvidence, _ hunks: [ProductionHunk]) -> [HunkID] {
-        let result = SwiftLinkage.diagnosticHunks([SwiftDiagnosticInput(key: key, issues: [issue])], hunks: hunks)
+        let input = SwiftDiagnosticInput(row: RowIdentity(key: key), issues: [issue])
+        let result = SwiftLinkage.diagnosticHunks([input], hunks: hunks)
         return result.first?.hunks ?? []
     }
 

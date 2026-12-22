@@ -83,7 +83,8 @@ struct RepairDiagnosticsRegressionTests {
             path: "Sources/Shop/Price.swift", base: Self.basePrice, head: Self.headPrice, module: "Shop"
         )
         let removed = try #require(hunks.first { $0.baseSymbols.contains { $0.name == "legacyTotal" } })
-        let result = SwiftLinkage.diagnosticHunks([SwiftDiagnosticInput(key: legacy.key, issues: issues)], hunks: hunks)
+        let input = SwiftDiagnosticInput(row: RowIdentity(key: legacy.key), issues: issues)
+        let result = SwiftLinkage.diagnosticHunks([input], hunks: hunks)
         #expect(result == [RowDiagnosticHunks(key: legacy.key, hunks: [removed.id])])
     }
 

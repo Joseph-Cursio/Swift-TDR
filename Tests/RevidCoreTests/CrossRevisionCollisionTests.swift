@@ -143,7 +143,12 @@ struct CrossRevisionCollisionTests {
         #expect(result.countsByClass == [.new: 2, .dropped: 2])
         #expect(result.rows.allSatisfy { $0.match == nil })
         let groupKey = Self.tieBroken("f(x:)", file: file)
-        #expect(result.rows.allSatisfy { $0.links == [RowLink(kind: .possibleSplit, target: groupKey)] })
+        // One link to the group's key, with the lines of both declarations it can mean (E119).
+        let group = RowLink(
+            kind: .possibleSplit, target: groupKey,
+            targetSpans: [Fixture.entry("f(x:)", line: 1).span, Fixture.entry("f(x:)", line: 5).span]
+        )
+        #expect(result.rows.allSatisfy { $0.links == [group] })
     }
 
     @Test("A still-colliding key with exactly one entry per side pairs by key, edited or not")

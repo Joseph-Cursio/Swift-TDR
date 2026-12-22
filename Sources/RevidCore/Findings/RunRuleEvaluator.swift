@@ -30,11 +30,31 @@ public enum RunRuleEvaluator {
                 found.append(RunFinding(
                     spec: spec,
                     evidence: records.map { crashEvidence($0, arm: arm.arm) }.joined(separator: "; "),
-                    members: records.flatMap(\.suspects)
+                    members: members(Set(records.flatMap(\.suspects)), rows: rows, arm: arm.arm)
                 ))
             }
         }
         return found
+    }
+
+    /// The keys of the suspects' rows, with ID-3's tie-breaker where the row has one (E119); a suspect's own
+    /// key when no row or more than one can be its. One per row: two runs can place a test on different lines,
+    /// the runner's (`@Test`'s) and the inventory's (the first attribute's).
+    private static func members(_ suspects: Set<PlacedTest>, rows: [MatrixRow], arm: Arm) -> [TestKey] {
+        let named = Dictionary(grouping: rows) { $0.key(in: arm)?.withoutTieBreaker }
+        var found = Set<RowIdentity>()
+        var unknown = Set<PlacedTest>()
+        for suspect in suspects {
+            let own = (named[suspect.key.withoutTieBreaker] ?? []).filter { row in
+                row.declaration(in: arm).map(suspect.isDeclared) ?? false
+            }
+            if own.count == 1 {
+                found.insert(own[0].identity)
+            } else {
+                unknown.insert(PlacedTest(key: suspect.key, file: suspect.file))
+            }
+        }
+        return found.map(\.key) + unknown.map(\.key)
     }
 
     /// CR1's phrase for one run's record (E101): `R11: a test process crashed; 3 tests running in it

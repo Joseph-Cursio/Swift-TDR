@@ -10,6 +10,8 @@ private let flaky = Outcome.flaky(failures: 2, runs: 3)
 /// against the deny list, and every finding text a sample of rows across classes produces.
 @Suite("FI-9: rendered reports and finding texts pass the deny list")
 struct FindingsDenyListTests {
+    private static let suspects = [PlacedTest(key: Fixture.key("t()"))]
+
     static var variants: [ReportVariant] {
         let hunk = Fixture.hunk("Sources/Lib/A.swift", 1, 4)
         var crashed = Fixture.context()
@@ -17,8 +19,8 @@ struct FindingsDenyListTests {
             ArmResult(
                 arm: .r11, status: .ran, fingerprint: EnvironmentFingerprint([:]), isolatedReruns: 3,
                 unreproducedCrashes: [
-                    UnreproducedCrash(processes: 1, suspects: [Fixture.key("t()")], rerunAlone: [Fixture.key("t()")]),
-                    UnreproducedCrash(processes: 2, suspects: [Fixture.key("t()")], rerunAlone: [], rerunFor: .r01),
+                    UnreproducedCrash(processes: 1, suspects: Self.suspects, rerunAlone: Self.suspects),
+                    UnreproducedCrash(processes: 2, suspects: Self.suspects, rerunAlone: [], rerunFor: .r01),
                 ],
                 key: ArmKeyFixture.key(.r11, fingerprint: EnvironmentFingerprint([:]))
             ),

@@ -4,12 +4,12 @@ public struct UnreproducedCrash: Hashable, Sendable, Codable {
     /// EX-6: the hybrid whose selection a pure arm reran; nil for the arm's own run.
     public var rerunFor: Arm?
     public var processes: Int
-    /// The tests running in those processes, sorted and unique.
-    public var suspects: [TestKey]
+    /// The tests running in those processes, sorted and unique: tests that share a key are several (E119).
+    public var suspects: [PlacedTest]
     /// The suspects rerun alone, sorted.
-    public var rerunAlone: [TestKey]
+    public var rerunAlone: [PlacedTest]
 
-    public init(processes: Int, suspects: [TestKey], rerunAlone: [TestKey], rerunFor: Arm? = nil) {
+    public init(processes: Int, suspects: [PlacedTest], rerunAlone: [PlacedTest], rerunFor: Arm? = nil) {
         self.rerunFor = rerunFor
         self.processes = processes
         self.suspects = Array(Set(suspects)).sorted()
@@ -23,7 +23,7 @@ public struct UnreproducedCrash: Hashable, Sendable, Codable {
         return record
     }
 
-    /// One record per `rerunFor`: processes summed, keys unioned and sorted; own run first, then by `rerunFor`.
+    /// One record per `rerunFor`: processes summed, tests unioned and sorted; own run first, then by `rerunFor`.
     public static func merged(_ records: [Self]) -> [Self] {
         let groups = Dictionary(grouping: records) { $0.rerunFor }
         let order = groups.keys.sorted { lhs, rhs in

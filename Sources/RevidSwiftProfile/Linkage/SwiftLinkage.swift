@@ -51,10 +51,10 @@ public enum SwiftLinkage {
         let rows = analysis.result.rows.compactMap { row -> RowHunkLinks? in
             let sides = SwiftStaticLinker.sides(of: row.changeClass)
             let links = SwiftStaticLinker.links(
-                base: sides.contains(.base) ? base.matches(of: row.baseKey, hunks: hunks) : [:],
-                head: sides.contains(.head) ? head.matches(of: row.headKey, hunks: hunks) : [:]
+                base: sides.contains(.base) ? base.matches(of: row.baseKey, span: row.baseSpan, hunks: hunks) : [:],
+                head: sides.contains(.head) ? head.matches(of: row.headKey, span: row.headSpan, hunks: hunks) : [:]
             )
-            return links.isEmpty ? nil : RowHunkLinks(key: row.key, links: links, changeClass: row.changeClass)
+            return links.isEmpty ? nil : RowHunkLinks(row: row.identity, links: links, changeClass: row.changeClass)
         }
         return LinkageReport(
             state: .built,
@@ -68,8 +68,8 @@ public enum SwiftLinkage {
     /// X3 (E46): for each input row, the changed base hunks its R10 DNC(unit) diagnostics name
     /// (``SwiftDiagnosticNames``): a hunk whose base symbol a diagnostic refers to, by name and, for
     /// a member, by the type the diagnostic names (E97). Every input
-    /// key gets an entry, empty when the diagnostics name no changed symbol; inputs sharing a key
-    /// are merged. Sorted by key.
+    /// row gets an entry, empty when the diagnostics name no changed symbol; inputs of one row
+    /// are merged. Sorted by row.
     ///
     /// - Parameters:
     ///   - inputs: Each dropped or silenced row with an R10 DNC(unit) cell, and that cell's issues.
@@ -78,14 +78,14 @@ public enum SwiftLinkage {
         _ inputs: [SwiftDiagnosticInput],
         hunks: [ProductionHunk]
     ) -> [RowDiagnosticHunks] {
-        var issues: [TestKey: [IssueEvidence]] = [:]
+        var issues: [RowIdentity: [IssueEvidence]] = [:]
         for input in inputs {
-            issues[input.key, default: []] += input.issues
+            issues[input.row, default: []] += input.issues
         }
         return issues
-            .map { key, issues in
+            .map { row, issues in
                 RowDiagnosticHunks(
-                    key: key,
+                    row: row,
                     hunks: SwiftDiagnosticNames.hunks(
                         referencedBy: SwiftDiagnosticNames.references(in: issues), in: hunks
                     )

@@ -143,10 +143,12 @@ struct FindingsReportTests {
     }
 
     private static let crashKeys = ["a()", "b()", "c()"].map { Fixture.key($0) }
+    private static let crashSuspects = crashKeys.map { PlacedTest(key: $0) }
 
     @Test("E47, E101: CR1 is one finding per arm with an unreproduced crash; its members are the suspects")
     func crash() throws {
-        let record = UnreproducedCrash(processes: 1, suspects: Self.crashKeys, rerunAlone: Self.crashKeys)
+        let suspects = Self.crashSuspects
+        let record = UnreproducedCrash(processes: 1, suspects: suspects, rerunAlone: suspects)
         let findings = try Self.crashFindings([record])
         #expect(findings.map(\.line) == [
             "CR1 Unreproduced crash (note): R11: a test process crashed; 3 tests running in it were rerun alone, "
@@ -157,7 +159,7 @@ struct FindingsReportTests {
 
     @Test("E101: CR1's phrase with no test running, in smaller groups, and for several processes")
     func crashShapes() throws {
-        let keys = Self.crashKeys
+        let keys = Self.crashSuspects
         let shapes: [(UnreproducedCrash, String)] = [
             (
                 UnreproducedCrash(processes: 1, suspects: [], rerunAlone: []),
@@ -187,7 +189,7 @@ struct FindingsReportTests {
 
     @Test("E101: a selection run's record names the hybrid; two records join on one line, members unioned")
     func crashSelection() throws {
-        let keys = Self.crashKeys
+        let keys = Self.crashSuspects
         let selection = UnreproducedCrash(processes: 1, suspects: [keys[2]], rerunAlone: [keys[2]], rerunFor: .r01)
         let only = try Self.crashFindings([selection])
         #expect(only.map(\.evidence) == [
@@ -200,9 +202,37 @@ struct FindingsReportTests {
         #expect(both.first?.evidence == "R11: a test process crashed; 2 tests running in it were rerun alone, none "
             + "crashed; R11 (rerunning R01's selection): a test process crashed; 1 tests running in it were rerun "
             + "alone, none crashed")
-        #expect(both.first?.members == keys)
+        #expect(both.first?.members == Self.crashKeys)
         let line = both.first?.line ?? ""
         #expect(DenyList.violations(in: line).isEmpty)
+    }
+
+    @Test("CR1: suspects that share a key are counted and listed apart, by their rows' keys (ID-3, E119)")
+    func crashSharedKey() throws {
+        let (file, other) = ("Tests/LibTests/S.swift", "Tests/LibTests/T.swift")
+        let rows = [(file, 3), (file, 7), (other, 3)].map { path, line in
+            var row = Fixture.row(.unchanged, [.r00: .pass, .r11: .pass], name: "o(_:)")
+            row.key.tieBreakerFile = path
+            let span = LineSpan(start: line, end: line + 1)
+            row.headTest = TestDeclaration(key: row.key, span: span, namesakes: 3, twins: path == file ? 2 : 1)
+            return row
+        }
+        let suspects = [(file, 4), (file, 8), (other, 4)].map { path, line in
+            PlacedTest(key: Fixture.key("o(_:)"), file: path, line: line)
+        }
+        var context = Fixture.context()
+        let record = UnreproducedCrash(processes: 1, suspects: suspects, rerunAlone: suspects)
+        context.arms = [ArmResult(arm: .r11, status: .ran, unreproducedCrashes: [record, record.rerun(for: .r01)])]
+        let finding = try #require(try Fixture.evaluate(rows, context: context).report.runFindings.first)
+        #expect(finding.evidence?.hasPrefix("R11: a test process crashed; 3 tests running in it were rerun") == true)
+        #expect(finding.members == rows.map(\.key))
+
+        // The selection run places the same tests a line up, as the inventory does: still one member per row.
+        let moved = suspects.map { PlacedTest(key: $0.key, file: $0.file, line: ($0.line ?? 0) - 1) }
+        let selection = UnreproducedCrash(processes: 1, suspects: moved, rerunAlone: moved, rerunFor: .r01)
+        context.arms = [ArmResult(arm: .r11, status: .ran, unreproducedCrashes: [record, selection])]
+        let both = try #require(try Fixture.evaluate(rows, context: context).report.runFindings.first)
+        #expect(both.members == rows.map(\.key))
     }
 
     @Test("FI-9: the report's templates and the Appendix A golden pass the deny list")

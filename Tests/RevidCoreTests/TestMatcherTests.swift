@@ -95,14 +95,12 @@ struct TestMatcherTests {
         #expect(result.rows.allSatisfy { $0.match == nil })
         let dropped = try #require(result.row("total()"))
         #expect(dropped.changeClass == .dropped)
-        #expect(dropped.links == [
-            RowLink(kind: .possibleSplit, target: Fixture.key("totalA()")),
-            RowLink(kind: .possibleSplit, target: Fixture.key("totalB()")),
-        ])
+        #expect(dropped.links.map(\.target) == [Fixture.key("totalA()"), Fixture.key("totalB()")])
+        #expect(dropped.links.allSatisfy { $0.kind == .possibleSplit })
         for name in ["totalA()", "totalB()"] {
             let row = try #require(result.row(name))
             #expect(row.changeClass == .new)
-            #expect(row.links == [RowLink(kind: .possibleSplit, target: Fixture.key("total()"))])
+            #expect(row.links.map(\.target) == [Fixture.key("total()")])
         }
     }
 

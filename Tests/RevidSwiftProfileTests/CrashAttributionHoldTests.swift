@@ -56,7 +56,7 @@ struct CrashAttributionHoldTests {
         #expect(sim.calls.filter { $0 == .alone(Sim.name(crowd[4])) }.count == 1)
         #expect(sim.calls.count == 7)
         let record = try #require(phase.unreproducedCrash)
-        let running = [crowd[4].key, crowd[5].key, crowd[6].key]
+        let running = [crowd[4].placed, crowd[5].placed, crowd[6].placed]
         #expect(record == UnreproducedCrash(processes: 1, suspects: running, rerunAlone: running))
     }
 
@@ -135,7 +135,7 @@ struct CrashAttributionHoldTests {
         #expect(phase.warnings == [
             CrashAttribution.leftOverWarning(6), CrashAttribution.notEvaluatedWarning(1, RerunBudget(limit: 100)),
         ])
-        let both = [crowd[0].key, crowd[1].key]
+        let both = [crowd[0].placed, crowd[1].placed]
         #expect(phase.unreproducedCrash == UnreproducedCrash(processes: 1, suspects: both, rerunAlone: both))
     }
 

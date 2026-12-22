@@ -8,7 +8,7 @@ public struct RunFinding: Hashable, Sendable, Codable {
     /// What the run showed, e.g. `R11: a test process crashed; 3 tests running in it were rerun alone, none
     /// crashed` (CR1, E101).
     public var evidence: String?
-    /// The rows it rests on, sorted.
+    /// The keys of the rows it rests on, sorted: one per row, so rows that share a key repeat it (E119).
     public var members: [TestKey]
 
     public init(spec: RuleSpec, evidence: String?, members: [TestKey] = []) {
@@ -18,7 +18,7 @@ public struct RunFinding: Hashable, Sendable, Codable {
         whyFlagged = spec.text.whyFlagged
         whyBenign = spec.text.whyBenign
         self.evidence = evidence
-        self.members = Array(Set(members)).sorted()
+        self.members = members.sorted()
     }
 
     /// `C3 Test-only PR (neutral)`, with its evidence when it has one.

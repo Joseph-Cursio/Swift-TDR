@@ -37,6 +37,8 @@ struct PendingTest {
     /// E101: identity for membership: runner ID and file, and the line for what twins share (E119).
     var id: String { [runnerID, file ?? "", span.map { String($0.start) } ?? ""].joined(separator: "\u{0}") }
 
+    var placed: PlacedTest { PlacedTest(key: key, file: file, line: line) }
+
     /// E119: the test without a declaration, as XCTest's results name it: no file and no line.
     func unplaced() -> Self {
         var test = self

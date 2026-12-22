@@ -108,7 +108,8 @@ struct RunWorld {
                 "\(key.description) ran when a process crashed and doesn't crash alone, so its \(name) is UNATTRIBUTED."
             )
         }
-        crashes[arm, default: []].append(UnreproducedCrash(processes: 1, suspects: keys, rerunAlone: keys))
+        let tests = keys.map { PlacedTest(key: $0) }
+        crashes[arm, default: []].append(UnreproducedCrash(processes: 1, suspects: tests, rerunAlone: tests))
     }
 
     /// `When the run is judged`: the findings engine, with the rule table and the channels' capabilities

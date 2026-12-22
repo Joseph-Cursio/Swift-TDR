@@ -100,7 +100,7 @@ extension SwiftMatrixPipeline {
         let selection = selection(for: hybrid, rows: rows, context: context)
         context.selections[hybrid] = selection
         let phase = selection.keys.isEmpty
-            ? ChannelPhase() : runner.run(selection: selection, preassigned: Set(preassigned.map(\.key)))
+            ? ChannelPhase() : runner.run(selection: selection, preassigned: preassigned)
         let warnings = phase.warnings + runner.takeKeychainWarning()
         context.bookTests(hybrid, runner: &runner)
         context.runners[hybrid] = runner
@@ -181,7 +181,7 @@ extension SwiftMatrixPipeline {
                 TestRunResult(key: key, runnerID: key.description, file: nil, cell: cell)
             }
         } else {
-            let phase = runner.run(selection: selection, preassigned: Set(preassigned.map(\.key)))
+            let phase = runner.run(selection: selection, preassigned: preassigned)
             context.bookTests(partner, runner: &runner, asSelection: true)
             let selected = preassigned.filter { selection.contains($0.key) }
             result.selectionTests = (phase.tests + selected).sorted(by: TestRunResult.precedes)

@@ -59,9 +59,9 @@ struct SwiftDiagnosticNamesTests {
         let unknown = IssueEvidence(location: nil, message: "cannot find 'x' in scope")
         let result = SwiftLinkage.diagnosticHunks(
             [
-                SwiftDiagnosticInput(key: silenced, issues: [unknown]),
-                SwiftDiagnosticInput(key: dropped, issues: [Self.issues[1]]),
-                SwiftDiagnosticInput(key: dropped, issues: [Self.issues[0]]),
+                SwiftDiagnosticInput(row: RowIdentity(key: silenced), issues: [unknown]),
+                SwiftDiagnosticInput(row: RowIdentity(key: dropped), issues: [Self.issues[1]]),
+                SwiftDiagnosticInput(row: RowIdentity(key: dropped), issues: [Self.issues[0]]),
             ],
             hunks: [truncated, headOnly, unrelated]
         )

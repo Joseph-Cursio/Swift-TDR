@@ -302,8 +302,8 @@ struct AttributionState {
         if !recorded.isEmpty {
             let suspects = recorded.flatMap(\.self)
             phase.unreproducedCrash = UnreproducedCrash(
-                processes: recorded.count, suspects: suspects.map(\.key),
-                rerunAlone: suspects.filter { ranAlone.contains($0.id) }.map(\.key)
+                processes: recorded.count, suspects: suspects.map(\.placed),
+                rerunAlone: suspects.filter { ranAlone.contains($0.id) }.map(\.placed)
             )
         }
         phase.tests.sort(by: TestRunResult.precedes)
