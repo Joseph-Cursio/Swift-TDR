@@ -18,11 +18,70 @@ struct TestModuleNamesTests {
         ("\u{65E5}\u{672C}Tests", "\u{65E5}\u{672C}Tests"), ("\u{3A9}Tests", "\u{3A9}Tests"),
         ("\u{AA}\u{BA}\u{B7}Tests", "\u{AA}\u{BA}\u{B7}Tests"), ("A\u{B2}Tests", "A_Tests"),
         ("na\u{EF}ve\u{2014}dash", "na\u{EF}ve_dash"), ("x\u{1F600}Tests", "x_Tests"),
+        // Letters C99's table lacks (#35), then characters it has though Unicode allows none of them in an identifier
+        // or counts them as no decimal digit.
+        ("\u{1E9E}Tests", "_Tests"), ("Ia\u{219}iTests", "Ia_iTests"), ("\u{3400}Tests", "_Tests"),
+        ("x\u{309B}", "x\u{309B}"), ("x\u{F2A}", "x\u{F2A}"), ("\u{F2A}x", "_x"),
     ])
     func moduleName(target: String, module: String) {
         let found = TestModuleNames.module(ofTarget: target)
         #expect(Array(found.unicodeScalars) == Array(module.unicodeScalars))
         #expect(TestModuleNames.module(ofTarget: found) == found)
+    }
+
+    /// Every character but NUL, `/` and `\`, 8,000 to a name, which starts with a letter. Runs SwiftPM, so it runs only
+    /// with `REVID_E2E=1`.
+    @Test(
+        "The module name is the installed SwiftPM's for every character (REVID_E2E=1)",
+        .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1")
+    )
+    func everyCharacter() throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "revid-c99-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root.appending(path: "T"), withIntermediateDirectories: true)
+        try Data("import Testing\n".utf8).write(to: root.appending(path: "T/T.swift"))
+        for start in stride(from: UInt32(1), to: 0x30000, by: 8_000) {
+            let range = start...min(start + 7_999, 0x2FFFF)
+            var name = "x"
+            let scalars = range.compactMap(Unicode.Scalar.init)
+            name.unicodeScalars.append(contentsOf: scalars.filter { $0 != "/" && $0 != "\\" })
+            guard name != "x" else { continue }
+            let described = try Self.describedModule(in: root, scalars: range)
+            #expect(described.name.unicodeScalars.elementsEqual(name.unicodeScalars))
+            let found = Array(TestModuleNames.module(ofTarget: name).unicodeScalars)
+            let expected = Array(described.module.unicodeScalars)
+            try #require(found.count == expected.count)
+            let wrong = zip(name.unicodeScalars, zip(found, expected)).filter { $1.0 != $1.1 }
+            #expect(wrong.isEmpty, "\(wrong.map { String($0.0.value, radix: 16) }.prefix(20))")
+        }
+    }
+
+    /// The name and module `swift package describe` prints for a target named `x` and then `scalars`.
+    private static func describedModule(
+        in root: URL, scalars: ClosedRange<UInt32>
+    ) throws -> (name: String, module: String) {
+        let manifest = """
+            // swift-tools-version: 6.0
+            import PackageDescription
+            var name = "x"
+            for value in UInt32(\(scalars.lowerBound))...\(scalars.upperBound) where value != 0x2F && value != 0x5C {
+                if let scalar = Unicode.Scalar(value) { name.unicodeScalars.append(scalar) }
+            }
+            let package = Package(name: "P", targets: [.testTarget(name: name, path: "T")])
+            """
+        try Data(manifest.utf8).write(to: root.appending(path: "Package.swift"))
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+        process.arguments = ["swift", "package", "describe", "--type", "json"]
+        process.currentDirectoryURL = root
+        let output = Pipe()
+        process.standardOutput = output
+        try process.run()
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let described = try #require((json["targets"] as? [[String: Any]])?.first)
+        return (try #require(described["name"] as? String), try #require(described["c99name"] as? String))
     }
 
     @Test("A runner's module becomes its target's name; a target already named so keeps its own")

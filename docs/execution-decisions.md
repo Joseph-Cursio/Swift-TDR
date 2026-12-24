@@ -3197,7 +3197,8 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
 - *Module names.* Rows, gates, repair and reports keep the target's name. `TestModuleNames` translates where a runner is met: `--filter` patterns, the runner ID of a test taken
   from the inventory and `#fileID` paths use the module's name, and both readers give a result's key the target's name back, from the arm's own inventory. The module name is SwiftPM's
   `c99name`: each character C99 does not allow in an identifier becomes `_`, and so does a leading digit. `TestModuleNamesTests` holds what `swift package describe` printed at 6.4.4.
-  Outside ASCII the rule approximates C99's table by Unicode's identifier characters; *Limits* says where that fails.
+  Outside ASCII the characters are C99's Annex D, held in `C99Identifier` as SwiftPM's own table has them; `swift package describe` at 6.4.4 keeps exactly these of U+0001 to U+2FFFF. Before, the rule
+  approximated the table by Unicode's identifier characters, so every test of a target named `ẞTests` read NOT-RUN (#35); Swift Testing's results got only a `no inventory entry` warning, XCTest's none.
 - *Swift Testing's twins.* The runner gives the line of each test, so a row whose key several declarations of its file share takes the result on its declaration's lines, and reads NOT-RUN
   when there is none. Overloads in one file now each read their own outcome too; E18's INFRA is left for results without a line.
 - *XCTest's twins.* Nothing XCTest reports says which declaration ran. When the run reported fewer tests of a name than the tree declares, each of those rows reads INFRA with the outcome and the two counts. A
@@ -3207,7 +3208,7 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
   row with the same key was selected (EX-6). When a run wrote no readable results and its tests are rerun from the inventory, a declaration the binary does not hold takes no namesake's result, from its
   file or another: once a rerun lists its module with a namesake and without it, it reads NOT-RUN and is not rerun again, since its filter selects the namesake each time. XCTest twins are rerun once. A failure on either twin's lines is at an assertion,
   and one with no location is not placed at either's declaration.
-- *Limits.* A test target named with a letter that Unicode allows in an identifier and C99's older table does not (`ẞ`, Romanian `ș`) still matches no result. A rerun that itself leaves no readable results does not say which twin ran, so both read its CRASH
+- *Limits.* On macOS, 6.4.4's default build system cannot sign the test bundle of a target named with a composed letter such as `ș` or `é`, so its tests read DNC(target). A rerun that itself leaves no readable results does not say which twin ran, so both read its CRASH
   or TIMEOUT. `#sourceLocation` is no limit: `@Test` gives the runner the line in the file itself (checked in the macro's expansion at 6.4.4). CF-2's known-flaky list names a test by its key, so an entry covers every declaration with that key.
 - *Findings (#34).* WL-1's links, X3's diagnostics, NZ-1's groups and E46's claims go by the row (`RowIdentity`: the key and the declarations' lines) too. By key, every row with a shared key took the links of the
   first declaration in the file, so a regression could read `no-changed-symbol-referenced`, and a row that held took the group of a failing row with its key. A split partner is a New row on
@@ -3217,7 +3218,7 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
 - *Reruns (#39).* A test waits for EX-9's reruns unless it has a cell itself, by key, file and line (`PlacedTest`): by key alone, a test whose namesake in another file was DNC was left out and read NOT-RUN. CR1's suspects are
   placed in the same way, so two that share a key count as two, and its members are their rows' keys. A run-level finding lists one key per row, so rows that share a key repeat it.
 - *Found by* the Linux corpus run (SW-26): IOS-BLE-Library 25, swift-chess-neo 2, 7 and 8; the findings' part by a probe package (#34).
-- *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`REVID_E2E=1`) runs both kinds through `revid pr`.
+- *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`REVID_E2E=1`) runs both kinds through `revid pr`, and `TestModuleNamesTests` then compares every character with the installed SwiftPM's.
 
 ## What the code under test can reach (NFR-9, NFR-13)
 

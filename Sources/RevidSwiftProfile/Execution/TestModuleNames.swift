@@ -32,24 +32,14 @@ public struct TestModuleNames: Hashable, Sendable {
     }
 
     /// SwiftPM's `c99name`: each character a C99 identifier cannot hold becomes `_`, and so does a digit at
-    /// the start (`swift package describe` at 6.4.4: `iOS-BLE-Tests` → `iOS_BLE_Tests`, `9Lives` → `_Lives`).
-    /// Outside ASCII this approximates C99's table by Unicode's identifier characters, less combining
-    /// diacritics and everything past the basic plane.
+    /// the start (`swift package describe` at 6.4.4: `iOS-BLE-Tests` → `iOS_BLE_Tests`, `9Lives` → `_Lives`,
+    /// `ẞTests` → `_Tests`). ``C99Identifier`` holds the characters.
     static func module(ofTarget name: String) -> String {
         var module = String.UnicodeScalarView()
         for scalar in name.unicodeScalars {
-            let isLeadingDigit = module.isEmpty && scalar.properties.generalCategory == .decimalNumber
-            module.append(isIdentifier(scalar) && !isLeadingDigit ? scalar : "_")
+            let isLeadingDigit = module.isEmpty && C99Identifier.isDigit(scalar)
+            module.append(C99Identifier.allows(scalar) && !isLeadingDigit ? scalar : "_")
         }
         return String(module)
-    }
-
-    private static func isIdentifier(_ scalar: Unicode.Scalar) -> Bool {
-        if scalar.isASCII {
-            return scalar == "_" || scalar.properties.isAlphabetic || ("0"..."9").contains(scalar)
-        }
-        let diacritics: [ClosedRange<UInt32>] = [0x300...0x36F, 0x1AB0...0x1AFF, 0x1DC0...0x1DFF, 0x20D0...0x20FF]
-        return scalar.value < 0x10000 && scalar.properties.isXIDContinue
-            && !diacritics.contains { $0.contains(scalar.value) }
     }
 }
