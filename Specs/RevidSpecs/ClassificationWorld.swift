@@ -15,7 +15,11 @@ struct ClassificationWorld {
     /// a repaired version of it, not the code the scenario shows.
     mutating func write(_ text: String, to path: String, at revision: Revision) throws {
         try expect(files[revision]?[path] == nil, "The scenario gives \(path) at \(revision.rawValue) twice.")
-        try expect(path.hasPrefix("Tests/LedgerTests/"), "The scenario's files are under Tests/LedgerTests.")
+        let directories = path.split(separator: "/", omittingEmptySubsequences: false).dropLast()
+        try expect(
+            directories.count > 1 && directories.first == "Tests" && !directories.contains(""),
+            "The scenario's files are under Tests/<target>, and \(path) isn't."
+        )
         if path.hasSuffix(".swift") {
             try expect(!Parser.parse(source: text).hasError, "\(path) at \(revision.rawValue) doesn't parse.")
         }

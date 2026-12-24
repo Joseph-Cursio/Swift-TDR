@@ -10,6 +10,7 @@ struct RunWorld {
         case test
         case baseTest = "test at base"
         case changeClass = "class"
+        case framework
         case r00 = "R00"
         case r10 = "R10"
         case r01 = "R01"
@@ -22,14 +23,25 @@ struct RunWorld {
         case modules
     }
 
+    private var tier = Tier.two
+    /// The revisions whose own code does not build: the base (EX-13) or the head (E100).
+    var buildFailed: Set<Revision> = []
     private var changedPaths: [ChangedPath] = []
     private var rows: [MatrixRow] = []
     private var crashes: [Arm: [UnreproducedCrash]] = [:]
     private var moduleReach: ModuleReach?
     /// The manifest can't be read without running it, so no test target's modules are known (D19).
     private var hasUnreadableTargets = false
+    private var laterRuns: LaterRuns?
+    private var repeats: [RepeatRequest] = []
     private var judged: FindingsOutcome?
     private var baseBroken: String?
+
+    /// `Given the run is at tier ...`. The tests' cells are checked against the tier, so it comes before them.
+    mutating func setTier(_ tier: Tier) throws {
+        try expect(rows.isEmpty, "Say which tier the run is at before its tests: it decides which cells they have.")
+        self.tier = tier
+    }
 
     /// `Given the pull request changes ...`: the file's class by SwiftPM's conventions (IN-6).
     mutating func change(_ path: String) throws {
@@ -44,7 +56,7 @@ struct RunWorld {
         changedPaths.append(ChangedPath(path: path, change: .modified, pathClass: pathClass, module: module))
     }
 
-    /// `Given the tests are:`: one row of cells each, all four arms having run.
+    /// `Given the tests are:`: one row of cells each, all the tier's arms having run.
     mutating func setTests(_ dataTable: DataTable) throws {
         try expect(rows.isEmpty, "The scenario gives its tests twice.")
         let table = try StepTable<TestColumn>(dataTable, first: .test)
@@ -67,8 +79,11 @@ struct RunWorld {
                 cells[arm] = try OutcomeText.outcome(outcome)
             }
         }
-        try RowWorld.checkCells(cells, of: changeClass, at: .two)
-        var row = RowWorld.row(key, changeClass, cells)
+        // Whether the base is broken, so that only tier 0's cells are read, takes every test: `judge` checks that.
+        if (try? RowWorld.checkCells(cells, of: changeClass, at: .zero)) == nil {
+            try RowWorld.checkCells(cells, of: changeClass, at: tier)
+        }
+        var row = RowWorld.row(key, changeClass, cells, framework: try Self.framework(text[.framework], of: key))
         if let baseName = text[.baseTest], !baseName.isEmpty {
             try expect(
                 row.baseKey != nil && row.headKey != nil,
@@ -76,8 +91,14 @@ struct RunWorld {
             )
             row.baseKey = try Self.key(baseName)
         }
-        row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: .two)
+        row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: tier)
         rows.append(row)
+    }
+
+    /// `Given the runs after the first give:`.
+    mutating func setLaterRuns(_ dataTable: DataTable) throws {
+        try expect(laterRuns == nil, "The scenario gives the later runs twice.")
+        laterRuns = try LaterRuns(dataTable)
     }
 
     /// `Given the modules each test target uses are:`.
@@ -98,9 +119,7 @@ struct RunWorld {
 
     /// `Given a test process of ... crashed ...`: what EX-9's reruns record when none of `running` crashes alone.
     mutating func crash(in name: String, running: [String]) throws {
-        guard let arm = Arm(rawValue: name) else {
-            throw StepFailure("\"\(name)\" is no arm. The arms are R00, R01, R10 and R11.")
-        }
+        let arm = try Self.arm(name)
         let keys = try running.map(Self.key)
         for key in keys {
             try expect(
@@ -118,15 +137,40 @@ struct RunWorld {
         try expect(!changedPaths.isEmpty, "No change yet: say first which files the pull request changes.")
         try expect(!rows.isEmpty, "No tests yet: a run has some.")
         try checkModules()
-        let arms = Arm.allCases.map { ArmResult(arm: $0, status: .ran, unreproducedCrashes: crashes[$0] ?? []) }
-        baseBroken = MatrixBuilder(tier: .two, arms: arms).baseBroken(rows)
+        var arms = try armResults()
+        // The base is judged on the first runs, before any test is run again (E30).
+        let builder = MatrixBuilder(tier: tier, arms: arms)
+        baseBroken = builder.baseBroken(rows)
+        arms = RowWorld.arms(arms, baseBroken: baseBroken)
+        for row in rows {
+            let cells = row.cells.filter { $0.cell.outcome != .notMeaningful }.map { ($0.arm, $0.cell.outcome) }
+            try RowWorld.checkCells(
+                Dictionary(uniqueKeysWithValues: cells), of: row.changeClass, at: tier, baseBroken: baseBroken != nil
+            )
+        }
+        for arm in crashes.keys.sorted() {
+            try RunChecks.ranTests(arm, in: arms, rows: rows)
+        }
+        try RunChecks.flakyCells(rows, isRunAgain: baseBroken == nil && !buildFailed.contains(.head))
+        repeats = builder.repeatRequests(rows)
+        let joined = try (laterRuns ?? LaterRuns()).joined(to: rows, requests: repeats, tier: tier)
         var context = FindingsContext(
-            tier: .two, arms: arms, capabilities: SwiftChannelCapabilities.byFramework(), baseBroken: baseBroken
+            tier: tier, arms: arms, capabilities: SwiftChannelCapabilities.byFramework(), baseBroken: baseBroken
         )
         context.knownFlaky = knownFlaky
         context.changedPaths = changedPaths
         context.linkage = LinkageReport(state: .built, hunks: hunks, moduleReach: moduleReach)
-        judged = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(rows)
+        judged = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(joined)
+    }
+
+    /// Every test revid runs again, in the order the scenario gives them, with the cells it runs again.
+    func requireRepeats() throws -> [RepeatRequest] {
+        _ = try requireJudged()
+        try expect(
+            !rows.contains { row in row.cells.contains { $0.cell.outcome.group == .indeterminate } },
+            "A FLAKY cell was run again already: give its first result, and the later ones in their own table."
+        )
+        return repeats
     }
 
     func requireReport() throws -> FindingsReport {
@@ -174,6 +218,31 @@ struct RunWorld {
         )
     }
 
+    /// The tier's arms, all of which ran but those whose build failed. The error is in the first production file the
+    /// pull request changes, if it changes one.
+    private func armResults() throws -> [ArmResult] {
+        for row in rows {
+            for arm in tier.arms where buildFailed.contains(arm.production) {
+                try expect(
+                    [nil, .dncTarget, .notMeaningful].contains(row.outcome(arm)),
+                    "\(arm.rawValue) needs the build that failed, so its cell is DNC(target)."
+                )
+            }
+        }
+        if !buildFailed.contains(.base) {
+            try RunChecks.baseCompiles(rows)
+        }
+        try RunChecks.brokenBuilds(buildFailed.count, changedPaths: changedPaths)
+        let detail = changedPaths.first { $0.pathClass == .production }.map { "\($0.path) does not build" }
+            ?? "the workspace did not build after repair"
+        return tier.arms.map { arm in
+            guard buildFailed.contains(arm.production) else {
+                return ArmResult(arm: arm, status: .ran, unreproducedCrashes: crashes[arm] ?? [])
+            }
+            return ArmResult(arm: arm, status: .buildFailed, statusDetail: detail)
+        }
+    }
+
     /// One changed hunk for each changed production file.
     private var hunks: [ProductionHunk] {
         changedPaths.filter { $0.pathClass == .production }.map { file in
@@ -185,13 +254,34 @@ struct RunWorld {
         }
     }
 
-    /// `LedgerTests/total()`, as the report prints a test that is in no suite.
-    private static func key(_ text: String) throws -> TestKey {
+    /// `LedgerTests/total()`, or `LedgerTests.BalanceTests/total()` in a suite, as the report prints a test.
+    static func key(_ text: String) throws -> TestKey {
         let parts = text.split(separator: "/", maxSplits: 1).map(String.init)
         try expect(
-            parts.count == 2 && !parts[0].contains("."),
-            "\"\(text)\" is no test. Write its target and name, such as LedgerTests/total()."
+            parts.count == 2, "\"\(text)\" is no test. Write its target and name, such as LedgerTests/total()."
         )
-        return TestKey(module: parts[0], suitePath: [], name: parts[1])
+        let types = parts[0].split(separator: ".").map(String.init)
+        return TestKey(module: types[0], suitePath: Array(types.dropFirst()), name: parts[1])
+    }
+
+    static func arm(_ name: String) throws -> Arm {
+        guard let arm = Arm(rawValue: name) else {
+            throw StepFailure("\"\(name)\" is no arm. The arms are R00, R01, R10 and R11.")
+        }
+        return arm
+    }
+
+    /// The framework `text` names, Swift Testing without one. Every XCTest test is a method of a class.
+    private static func framework(_ text: String?, of key: TestKey) throws -> String {
+        guard let text, !text.isEmpty else { return "swift-testing" }
+        let known = SwiftChannelCapabilities.byFramework().map(\.framework)
+        try expect(
+            known.contains(text), "\"\(text)\" is no framework. The frameworks are \(known.joined(separator: ", "))."
+        )
+        try expect(
+            text != "xctest" || !key.suitePath.isEmpty,
+            "An XCTest test is in a class, so \(key.description) needs one: LedgerTests.LedgerTests/testTotal."
+        )
+        return text
     }
 }

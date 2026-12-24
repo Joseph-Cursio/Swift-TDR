@@ -103,15 +103,18 @@ enum RowSteps {
                 throw StepFailure("The tiers are 0, 1 and 2.")
             }
             world.row.tier = tier
+            try world.run.setTier(tier)
         }
         try registry.define("the pull request changes only tests") { world, _ in
             world.row.isTestOnly = true
         }
         try registry.define("the base revision does not build") { world, _ in
             world.row.buildFailed.insert(.base)
+            world.run.buildFailed.insert(.base)
         }
         try registry.define("the head revision does not build") { world, _ in
             world.row.buildFailed.insert(.head)
+            world.run.buildFailed.insert(.head)
         }
     }
 

@@ -42,9 +42,13 @@ Specs/
 | [rules/primary_finding](Features/rules/primary_finding.feature) | Which finding a row is listed under when several rules match, or one can't be decided (FI-1) |
 | [rules/whole_run](Features/rules/whole_run.feature) | What revid says about the run as a whole: C2, C3, C4 and CR1 |
 | [rules/known_flaky](Features/rules/known_flaky.feature) | What becomes of a test the repository lists as known flaky (CF-2) |
+| [rules/headline](Features/rules/headline.feature) | What the report's first lines count: changed outcomes, held tests, what new tests show, and what to read first (RP-2) |
+| [rules/repeats](Features/rules/repeats.feature) | Which results revid runs again, and when one is `FLAKY` (EX-5) |
 | [config/revid_yml](Features/config/revid_yml.feature) | The keys of `.revid.yml`, what wins over what, and what revid refuses |
 | [config/which_file](Features/config/which_file.feature) | Which commit's `.revid.yml` is read, and what `--config` does (E57) |
 | [classification/change_classes](Features/classification/change_classes.feature) | What makes a test unchanged, modified, new, dropped, silenced or support-affected |
+| [classification/matching](Features/classification/matching.feature) | Which test at head is which at base: renames, moves and copies (ID-5) |
+| [classification/silencing](Features/classification/silencing.feature) | When a test counts as silenced: skips, retry loops, `#if`, and tests the runner no longer finds (SW-15) |
 | [classification/assertion_helpers](Features/classification/assertion_helpers.feature) | When an edit to a helper that asserts counts as an edit to the tests that call it (E106) |
 
 Four rules have no scenario yet: C1a, C1b and C5 need coverage, which M1 doesn't collect (§16), and no combination of

@@ -27,6 +27,14 @@ struct ClassificationStepsTests {
             "a cause it does not have", saying: "the rows differ",
             header: "| test | cause |", row: "| LedgerTests/total() | helper Tests/LedgerTests/Helpers.swift |"
         ),
+        wrongTable(
+            "another name at base", saying: "the rows differ",
+            header: "| test | test at base |", row: "| LedgerTests/total() | LedgerTests/sum() |"
+        ),
+        wrongTable(
+            "a possible split it does not have", saying: "the rows differ",
+            header: "| test | possible split |", row: "| LedgerTests/total() | LedgerTests/sum() |"
+        ),
         GlueCase(
             "a flag it does not have", fails: "the change classes are:", saying: "the rows differ",
             steps: loosened + """
@@ -79,7 +87,7 @@ struct ClassificationStepsTests {
         ),
         GlueCase(
             "a file outside the test target", fails: "the file \"Sources/Ledger.swift\" at head:",
-            saying: "under Tests/LedgerTests",
+            saying: "under Tests/<target>",
             steps: """
                     Given the file "Sources/Ledger.swift" at head:
                       \"""swift
