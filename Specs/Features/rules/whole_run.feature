@@ -97,16 +97,17 @@ Feature: What a whole run says
         | SKIPPED | PASS       |
 
     # When more than 20% of the tests that ran on the base fail there, nothing is compared with it (EX-13), so
-    # total() says nothing here. In the first scenario of this rule the share is exactly 20%.
+    # total() says nothing here, and revid doesn't run R10 or R01. In the first scenario of this rule the share is
+    # exactly 20%.
     Scenario: The base is broken
       Given the pull request changes Tests/LedgerTests/Helpers.swift
       And the tests are:
-        | test                  | class            | R00    | R10    | R01  | R11    |
-        | LedgerTests/total()   | support-affected | FAIL@A | FAIL@A | PASS | PASS   |
-        | LedgerTests/add()     | unchanged        | FAIL@A |        |      | FAIL@A |
-        | LedgerTests/remove()  | unchanged        | PASS   |        |      | PASS   |
-        | LedgerTests/convert() | unchanged        | PASS   |        |      | PASS   |
-        | LedgerTests/parse()   | unchanged        | PASS   |        |      | PASS   |
+        | test                  | class            | R00    | R11    |
+        | LedgerTests/total()   | support-affected | FAIL@A | PASS   |
+        | LedgerTests/add()     | unchanged        | FAIL@A | FAIL@A |
+        | LedgerTests/remove()  | unchanged        | PASS   | PASS   |
+        | LedgerTests/convert() | unchanged        | PASS   | PASS   |
+        | LedgerTests/parse()   | unchanged        | PASS   | PASS   |
       When the run is judged
       Then the run's findings are:
         | rule | level   |

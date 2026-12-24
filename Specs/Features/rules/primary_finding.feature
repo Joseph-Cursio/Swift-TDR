@@ -127,7 +127,7 @@ Feature: Which finding a row is listed under
     # M9, so M9 stands.
     Scenario: A stopped rule that could only be less severe changes nothing
       Given a modified-structural test
-      And its cells are R00 FLAKY(2/3), R10 DNC(unit), R01 PASS and R11 FAIL@A
+      And its cells are R00 UNATTRIBUTED, R10 DNC(unit), R01 PASS and R11 FAIL@A
       When the row is judged
       Then the primary finding is M9 at level suspicious
       And the recorded findings are:
@@ -160,7 +160,7 @@ Feature: Which finding a row is listed under
     Scenario: A red new test needs no base
       Given a new test
       And the base revision does not build
-      And its cells are R01 DNC(target) and R11 FAIL@A
+      And its only cell is R11 FAIL@A
       When the row is judged
       Then the primary finding is N4 at level suspicious
       And the recorded findings are:

@@ -145,11 +145,21 @@ struct RowStepsTests {
         ),
         GlueCase(
             "a hybrid's result from a build that failed", fails: "the row is judged",
-            saying: "R01 needs the build that failed",
+            saying: "R10 needs the build that failed",
+            steps: """
+                    Given a dropped test
+                    And the head revision does not build
+                    And its cells are R00 PASS and R10 SKIPPED
+                    When the row is judged
+                """
+        ),
+        GlueCase(
+            "a hybrid's result beside a base that does not build", fails: "the row is judged",
+            saying: "neither R01 nor R10",
             steps: """
                     Given a new test
                     And the base revision does not build
-                    And its cells are R01 SKIPPED and R11 PASS
+                    And its cells are R01 DNC(target) and R11 PASS
                     When the row is judged
                 """
         ),

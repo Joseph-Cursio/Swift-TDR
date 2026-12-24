@@ -6,8 +6,8 @@ describe what a user sees (the cells, the finding, the settings, the code of a t
 built.
 
 The step definitions are in `RevidSpecs/`, one file for each kind of feature: `RowSteps.swift` (`rules/`),
-`RunSteps.swift` (`rules/whole_run` and `rules/known_flaky`), `ConfigSteps.swift` (`config/`) and `ClassificationSteps.swift`
-(`classification/`). What a scenario builds up is in the `…World.swift` beside each. They use the public API of `RevidCore`
+`RunSteps.swift` (`rules/whole_run`, `known_flaky`, `headline` and `repeats`), `ConfigSteps.swift` (`config/`) and
+`ClassificationSteps.swift` (`classification/`). What a scenario builds up is in the `…World.swift` beside each. They use the public API of `RevidCore`
 and `RevidSwiftProfile` only. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
 used by a feature, and each Then has a wrong result it fails on in the `…StepsTests.swift` beside it. It also fails on a
 scenario with no Then, and on a table or doc string under a phrase that takes none (one that doesn't end in `:`).
@@ -41,10 +41,10 @@ ambiguous.
 | `Given its cells are {word} {word}, {word} {word} and {word} {word}` | Three. | As above. |
 | `Given its cells are {word} {word}, {word} {word}, {word} {word} and {word} {word}` | Four. | As above. |
 | `Given its {word} is {word} when every test runs` | R00 or R11 read differently in the run of every test than in the run of the selection that is compared with R10 or R01 (EX-6). The cells step gives the selection's result, and the report prints both: `FAIL@A (full run: PASS)`. | `ArmCell.fullRunCell`. |
-| `Given the run is at tier {int}` | Which arms run (§6.6). Without this it is tier 2, all four. | `FindingsContext.tier`. |
+| `Given the run is at tier {int}` | Which arms run (§6.6). Without this it is tier 2, all four. In a whole run it comes before the tests. | `FindingsContext.tier`. |
 | `Given the pull request changes only tests` | No production code changed (E47), so no test can name changed code. Without this the pull request may have changed some. | One changed path, of class `test`, in `FindingsContext.changedPaths`. |
-| `Given the base revision does not build` | R00's own build failed, so every cell on the old code, R00 and R01, is `DNC(target)`. | The `ArmResult`s of R00 and R01 are `buildFailed`, and the base is broken (EX-13). |
-| `Given the head revision does not build` | R11's own build failed, likewise for R11 and R10 (E100). | The `ArmResult`s of R11 and R10 are `buildFailed`. |
+| `Given the base revision does not build` | R00's own build failed, so its cell is `DNC(target)` and the base is broken (EX-13). revid then runs neither R01 nor R10 (E30), so a scenario leaves those cells out. | The `ArmResult` of R00 is `buildFailed`, and those of R01 and R10 are `notRun`. |
+| `Given the head revision does not build` | R11's own build failed, so every cell on the new code, R11 and R10, is `DNC(target)` (E100). In a whole run the error is in the first production file the pull request changes. If it changes none, the headline says `the workspace did not build after repair`. | The `ArmResult`s of R11 and R10 are `buildFailed`. |
 
 A cell's result is written as the report prints it (§6.5): `PASS`, `XPASS`, `FAIL@A` (at an assertion),
 `FAIL(setup)`, `FAIL(outside)`, `ERROR`, `CRASH`, `TIMEOUT`, `SKIPPED`, `XFAIL`, `DNC(unit)`, `DNC(collateral)`,
@@ -55,18 +55,21 @@ the `2/3`, so they stand for any reason and any counts.
 A scenario gives every cell its class reads at its tier and no other, or fails: revid would judge a cell left out
 as one that did not run, and the reader would not see it.
 
-#### A whole run (`rules/whole_run` and `rules/known_flaky`)
+#### A whole run (`rules/whole_run`, `known_flaky`, `headline` and `repeats`)
 
-The run is at tier 2, and every arm built. Its known-flaky list is the `.revid.yml`'s, from the configuration steps
+The run is at tier 2, and every arm built, unless a step above says otherwise. Of those steps, only the
+tier and the two builds apply to a whole run. No test here names the changed code (WL-1), so N3 and X3 stay at their
+lower level, and X1 never reads X1r. The run's known-flaky list is the `.revid.yml`'s, from the configuration steps
 below, and empty without one. Judging reads no other setting, so a file that has one fails.
 
 | Phrase | Means | Step definition |
 |---|---|---|
 | `Given the pull request changes {word}` | One changed file, by its path in the package. A scenario can have several. What kind of file it is comes from the path, by SwiftPM's conventions (IN-6). Production code is under `Sources/<module>`. | A `ChangedPath` classified by `SwiftPathClassifier`, and one changed hunk for a production file. |
-| `Given the tests are:` and a table with `test`, then `class`, `R00`, `R10`, `R01`, `R11` and `test at base` | Every test of the run: its target and name, its change class, and its cells. `test at base` is the name a renamed test had in the base commit (ID-5). A cell the class doesn't read is left empty, and a column no test needs is left out. | One `MatrixRow` each. |
+| `Given the tests are:` and a table with `test`, then `class`, `framework`, `R00`, `R10`, `R01`, `R11` and `test at base` | Every test of the run: its target, suite and name, its change class, and its cells, each as it is before revid runs any again to check a difference (EX-5). `FLAKY(2/3)` is the exception: it is what several runs of a cell gave. `framework` is `xctest` or `swift-testing`, which it is when left empty. `test at base` is the name a renamed test had in the base commit (ID-5). A cell the class doesn't read is left empty, and a column no test needs is left out. | One `MatrixRow` each. |
 | `Given the modules each test target uses are:` and a table with `test target` and `modules` | The production modules each test target depends on, directly or through other targets. Needed when production code and a test's outcome both changed, as C4 reads it then. | `LinkageReport.moduleReach`. |
 | `Given the targets can't be read from Package.swift` | The manifest computes its targets, and revid never runs one (D19, NFR-8), so the modules are unknown. | No `moduleReach`. |
 | `Given a test process of {word} crashed while {word} and {word} ran, and neither crashes alone` | In that arm's run a process crashed with these two tests running, and each was rerun alone without crashing (EX-9). So both are `UNATTRIBUTED` in that arm. | An `UnreproducedCrash` on the arm. |
+| `Given the runs after the first give:` and a table with `test`, `cell`, `second` and `third` | What a cell gives when revid runs it again (EX-5), so that it has three runs in all, the default. A cell that is run again and isn't in the table gives its first result each time. One that isn't run again can't be in it. | `RepetitionProtocol.combine`, as `revid pr` joins the runs. |
 | `Given a test process of {word} crashed with no test running` | A process crashed between tests, or after the last one. | An `UnreproducedCrash` with no test. |
 
 #### The configuration (`config/`)
@@ -89,7 +92,7 @@ below, and empty without one. Judging reads no other setting, so a file that has
 | `Given the test file at base:` and a `"""swift` doc string | Tests/LedgerTests/LedgerTests.swift in the base commit. Swift that doesn't parse fails the step. | Kept for the When. |
 | `Given the test file at head:` and a `"""swift` doc string | The same file in the head commit. | As above. |
 | `Given the test file, the same at base and head:` and a `"""swift` doc string | Both at once. | As above. |
-| `Given the file {string} at base:` and a doc string | Another file of the test target, under Tests/LedgerTests: a helper or a resource. | As above. |
+| `Given the file {string} at base:` and a doc string | Another file of a test target, by its path under Tests/<target>: tests, a helper or a resource. There is no Package.swift in these scenarios, and every target counts as declared in both commits. Adding one would change it, and mark every test (D11). | As above. |
 | `Given the file {string} at head:` and a doc string | The same at head. | As above. |
 
 ### When
@@ -98,7 +101,7 @@ below, and empty without one. Judging reads no other setting, so a file that has
 |---|---|---|
 | `When the row is judged` | The rule table decides the row's findings, as at the end of `revid pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
 | `When a row matches both {word} and {word}` | Two rules matched the same row, and one finding is picked (FI-1). For the pairs no real row can match. | `PrimarySelector.select(_:stoppedLevels:)`. |
-| `When the run is judged` | The rule table decides the findings about the whole run, as at the end of `revid pr`. The base counts as broken when more than 20% of the tests that ran on it fail (EX-13). No test runs. | As above, with every test of the scenario. |
+| `When the run is judged` | The rule table decides the findings about the whole run, as at the end of `revid pr`. The base counts as broken when more than 20% of the tests that ran on it fail (EX-13). The cells revid runs again are first joined with their later runs (EX-5). No test runs. | As above, with every test of the scenario. |
 | `When the configuration is read` | revid picks the file (E57) and checks it, then takes each setting from the command line, the file or the default, in that order. | `RevisionSelection.resolve`, `ConfigLoader.load`, `SwiftDeterminismControls.checkConfigured`, then `ResolvedConfig`. |
 | `When the tests are classified` | Every test at base is compared with its match at head (CL-1). | `SwiftTestInventory.snapshots` and `ChangeClassifier`, on the files in memory instead of two commits. |
 
@@ -114,6 +117,8 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then the test is reported as:` and a table with `class`, then `direction`, `flags` or `changed code`, and one row | What the report says the test is after it is judged: its change class, which way its assertions went, the flags the JSON report gives it, and the changed code it names (WL-1), by file and lines. | The judged `MatrixRow`. |
 | `Then the recorded findings are:` and a table with `rule`, then `level` or `note` | Every finding recorded for the row, the most severe first, and at one level by rule ID. | `RowVerdict.findings`; `note` is `Finding.annotations`. |
 | `Then the tests' findings are:` and a table with `test`, then `finding`, `level`, `note` or `recorded` | Every test of the run, in the scenario's order, with its primary finding in words and that finding's level. `note` is what the report adds about the test, and `recorded` the rule of every finding recorded for it, in the order of the recorded findings above. | `RowVerdict`. |
+| `Then the tests run again are:` and a table with `test` and `cells` | Every test revid runs again, in the scenario's order, and which of its cells (EX-5). | `MatrixBuilder.repeatRequests(_:)`. |
+| `Then no test is run again` | It runs none again to check a difference. The reruns that find which test crashed (EX-9) aren't meant. | As above, empty. |
 | `Then the run's findings are:` and a table with `rule`, then `level`, `title`, `evidence` or `tests` | Every finding about the run, in the order of the report's `Run:` line. `evidence` is what the report says the run showed, and `tests` the tests it rests on. | `FindingsReport.runFindings`. |
 | `Then the run has no findings` | The report has no `Run:` line. | As above, empty. |
 | `Then the headline says {string}` | One of the lines the report opens with (RP-2), word for word: how many tests change outcome, or what its `lead:` line says comes first. | `HeadlineRenderer.lines`. |
@@ -125,7 +130,7 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then revid warns {string}` | The one warning revid gives on reading the configuration, word for word. | `ConfigLoader.Loaded.warnings`. |
 | `Then revid gives no warning` | It gives none on reading the configuration. | As above, empty. |
 | `Then revid stops with {string}` | revid stops with this error, word for word: the file, the line if it is known, and what is wrong. For a scenario about which file is at fault. | `ConfigError.description`. |
-| `Then the change classes are:` and a table with `test`, then `class`, `direction`, `reason`, `marker`, `cause` or `flags` | Every test, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `reason` is why an assertion edit has its direction, `marker` what silences the test, `cause` the support file that changed and its kind, and `flags` what else the report notes about it, such as `folded-helper`. | `ClassifiedRow`. |
+| `Then the change classes are:` and a table with `test`, then `class`, `test at base`, `direction`, `reason`, `marker`, `cause`, `flags` or `possible split` | Every test, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `test at base` is the name of the test it was matched with, its own if it was dropped, and empty if it is new, `reason` is why an assertion edit has its direction, `marker` what silences the test, `cause` the support file that changed and its kind, and `flags` what else the report notes about it, such as `folded-helper`. `possible split` lists the tests it might be in the other commit, when several have its body (D2), or several in its file have its name (ID-3). | `ClassifiedRow`. |
 
 ### Tags
 

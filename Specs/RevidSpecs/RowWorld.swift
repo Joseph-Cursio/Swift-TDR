@@ -137,7 +137,7 @@ struct RowWorld {
             (changeClass == .modifiedAssertive) == (direction != nil),
             "The edit to a test's assertions is said for a modified-assertive test, and for no other."
         )
-        try Self.checkCells(cells, of: changeClass, at: tier)
+        try Self.checkCells(cells, of: changeClass, at: tier, baseBroken: buildFailed.contains(.base))
         for arm in cells.keys.sorted() where buildFailed.contains(arm.production) {
             try expect(
                 cells[arm] == .dncTarget, "\(arm.rawValue) needs the build that failed, so its cell is DNC(target)."
@@ -176,13 +176,30 @@ struct RowWorld {
 
     /// A scenario must give every cell a test's class reads at its tier, and no other: a cell left out would be
     /// judged as one that did not run, and the scenario would not say so.
-    static func checkCells(_ cells: [Arm: Outcome], of changeClass: ChangeClass, at tier: Tier) throws {
-        let read = ClassReads.readSet(changeClass).filter(tier.arms.contains)
+    static func checkCells(
+        _ cells: [Arm: Outcome], of changeClass: ChangeClass, at tier: Tier, baseBroken: Bool = false
+    ) throws {
+        try expect(
+            !baseBroken || !cells.keys.contains(where: \.isHybrid),
+            "The base is broken, so revid runs neither R01 nor R10 (E30): leave those cells out."
+        )
+        let read = ClassReads.readSet(changeClass).filter { arm in
+            tier.arms.contains(arm) && !(baseBroken && arm.isHybrid)
+        }
         try expect(
             Set(read) == Set(cells.keys),
             "At tier \(tier.rawValue) a \(changeClass.rawValue) test's row reads \(list(read)), and the scenario "
                 + "gives \(list(cells.keys.sorted()))."
         )
+    }
+
+    /// `arms`, with R01 and R10 not run if the base is broken, as `revid pr` leaves them (E30).
+    static func arms(_ arms: [ArmResult], baseBroken: String?) -> [ArmResult] {
+        guard let baseBroken else { return arms }
+        return arms.map { result in
+            guard result.arm.isHybrid else { return result }
+            return ArmResult(arm: result.arm, status: .notRun, statusDetail: "base broken (EX-13): \(baseBroken)")
+        }
     }
 
     private static func list(_ arms: [Arm]) -> String {
@@ -237,9 +254,10 @@ struct RowWorld {
         let arms = tier.arms.map { arm in
             ArmResult(arm: arm, status: buildFailed.contains(arm.production) ? .buildFailed : .ran)
         }
+        let baseBroken = buildFailed.contains(.base) ? MatrixBuilder(tier: tier, arms: arms).baseBroken([row]) : nil
         var context = FindingsContext(
-            tier: tier, arms: arms, capabilities: SwiftChannelCapabilities.byFramework(),
-            baseBroken: buildFailed.contains(.base) ? MatrixBuilder(tier: tier, arms: arms).baseBroken([row]) : nil
+            tier: tier, arms: Self.arms(arms, baseBroken: baseBroken),
+            capabilities: SwiftChannelCapabilities.byFramework(), baseBroken: baseBroken
         )
         if isTestOnly {
             context.changedPaths = [

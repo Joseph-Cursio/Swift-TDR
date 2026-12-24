@@ -1,7 +1,8 @@
 import Gherkin
 import RevidCore
 
-/// The steps of Features/rules/whole_run and known_flaky: every test of a run, judged together (E47, CF-2).
+/// The steps of Features/rules/whole_run, known_flaky, headline and repeats: every test of a run, judged together
+/// (E47, CF-2, RP-2, EX-5).
 enum RunSteps {
     /// The columns `Then the run's findings are:` can have.
     enum FindingColumn: String, CaseIterable {
@@ -33,6 +34,18 @@ enum RunSteps {
         }
     }
 
+    /// The columns `Then the tests run again are:` has.
+    enum RepeatColumn: String, CaseIterable {
+        case test, cells
+
+        func value(of request: RepeatRequest) -> String {
+            switch self {
+            case .test: request.row.key.description
+            case .cells: request.arms.map(\.rawValue).joined(separator: ", ")
+            }
+        }
+    }
+
     static let judged = "the run is judged"
     static let findings = "the run's findings are:"
 
@@ -42,7 +55,25 @@ enum RunSteps {
             try world.run.judge(knownFlaky: try world.config.readKnownFlaky())
         }
         try defineThen(in: &registry)
+        try defineRepeats(in: &registry)
         try defineReportLines(in: &registry)
+    }
+
+    private static func defineRepeats(in registry: inout StepRegistry<SpecWorld>) throws {
+        try registry.define("the runs after the first give:") { world, context in
+            try world.run.setLaterRuns(try context.dataTable())
+        }
+        try registry.define("the tests run again are:") { world, context in
+            let table = try StepTable<RepeatColumn>(context.dataTable(), first: .test)
+            try expect(!table.rows.isEmpty, "The table has no row. Write \"no test is run again\".")
+            try table.check(try world.run.requireRepeats(), what: "The tests run again") { column, request in
+                column.value(of: request)
+            }
+        }
+        try registry.define("no test is run again") { world, _ in
+            let tests = try world.run.requireRepeats().map(\.row.key.description)
+            try expect(tests.isEmpty, "Run again: \(tests.joined(separator: ", "))")
+        }
     }
 
     private static func defineGiven(in registry: inout StepRegistry<SpecWorld>) throws {

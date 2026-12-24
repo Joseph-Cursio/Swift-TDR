@@ -7,18 +7,26 @@ enum ClassificationSteps {
     enum ClassColumn: String, CaseIterable {
         case test
         case changeClass = "class"
+        case baseTest = "test at base"
         case direction, reason, marker, cause, flags
+        case split = "possible split"
 
         func value(in row: ClassifiedRow) -> String {
             switch self {
             case .test: row.key.description
             case .changeClass: row.changeClass.rawValue
+            case .baseTest: row.baseKey?.description ?? ""
             case .direction: row.direction?.rawValue ?? ""
             case .reason: row.reasons.joined(separator: "; ")
             case .marker: row.silenceMarkers.joined(separator: "; ")
             case .cause: row.supportCauses.map { "\($0.kind.rawValue) \($0.path)" }.joined(separator: "; ")
             case .flags: row.flags.map(\.rawValue).sorted().joined(separator: ", ")
+            case .split: Self.possibleSplit(row)
             }
+        }
+
+        private static func possibleSplit(_ row: ClassifiedRow) -> String {
+            row.links.filter { $0.kind == .possibleSplit }.map(\.target.description).joined(separator: ", ")
         }
     }
 
