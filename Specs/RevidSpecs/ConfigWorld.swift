@@ -2,22 +2,50 @@ import Gherkin
 import RevidCore
 import RevidSwiftProfile
 
-/// A configuration file and a command line, and what they resolve to (CF-1, CF-3).
+/// A `.revid.yml`, in whichever commits the scenario puts it, and a command line, and what they resolve to
+/// (CF-1, CF-3, E57).
 struct ConfigWorld {
-    /// The base commit the file is read from; the report shortens it to `3f1c2ab`.
-    private static let base = "3f1c2ab4d5e6f708192a3b4c5d6e7f8091a2b3c4"
-
     /// What reading the file gave: the values, or why revid cannot use it.
     private var outcome: Result<ResolvedConfig, ConfigError>?
-    private var text: String?
-    private var isSaid = false
+    private var warnings: [String] = []
+    private var files = ConfigFiles()
+    /// The commit `--base` names.
+    private var baseOption: String?
+    /// The file `--config` names.
+    private var configOption: String?
     private var commandLine = ResolvedConfig.CommandLine()
 
-    /// `Given the .revid.yml:` (its text) or `Given no .revid.yml` (nil).
+    /// `Given the .revid.yml:` (its text) or `Given no .revid.yml` (nil): the base commit's.
     mutating func setFile(_ text: String?) throws {
-        try expect(!isSaid, "The scenario says twice what the .revid.yml is.")
-        self.text = text
-        isSaid = true
+        try expect(files.base == nil, "The scenario says twice what the .revid.yml is.")
+        files.base = text.map(ConfigFiles.Copy.text) ?? .absent
+    }
+
+    /// `And the .revid.yml at head:` or `And no .revid.yml at head` (nil).
+    mutating func setHeadFile(_ text: String?) throws {
+        try expect(files.head == nil, "The scenario says twice what the .revid.yml at head is.")
+        files.head = text.map(ConfigFiles.Copy.text) ?? .absent
+    }
+
+    /// `And main has since changed the .revid.yml to:`, in a commit the pull request's branch doesn't have.
+    mutating func setMainFile(_ text: String) throws {
+        try expect(files.main == nil, "The scenario says twice what main changed the .revid.yml to.")
+        files.main = .text(text)
+    }
+
+    /// `And an uncommitted ci.yml:`, in the checkout's package directory.
+    mutating func addUncommitted(_ name: String, _ text: String) throws {
+        try expect(!name.contains("/"), "\"\(name)\" is no file name: the file is in the package directory.")
+        try expect(files.uncommitted[name] == nil, "The scenario says twice what the uncommitted \(name) is.")
+        files.uncommitted[name] = text
+    }
+
+    /// `And the package is in Packages/Ledger, and the repository root has its own .revid.yml:`.
+    mutating func setPackage(_ directory: String, rootFile text: String) throws {
+        try expect(files.package.isEmpty, "The scenario says twice where the package is.")
+        files.package = ChangedPathDiff.normalisedPrefix(directory)
+        try expect(!files.package.isEmpty, "\"\(directory)\" is the repository root, not a directory below it.")
+        files.atRoot = text
     }
 
     /// `And the command line has --tier 0`. A value `revid pr` refuses fails, as no run would have it.
@@ -28,24 +56,27 @@ struct ConfigWorld {
         case "--tier" where whole.flatMap(Tier.init(rawValue:)) != nil: commandLine.tier = whole
         case "--repeat" where (whole ?? 0) >= 1: commandLine.repetitions = whole
         case "--watchdog" where (number ?? 0) > 0: commandLine.watchdog = number
+        case "--base" where value == "main": baseOption = value
+        case "--config": configOption = value
 
         default:
             throw StepFailure(
-                "\"\(option) \(value)\" is none of --tier (0 to 2), --repeat (1 or more) and --watchdog (above 0)."
+                "\"\(option) \(value)\" is none of --tier (0 to 2), --repeat (1 or more), "
+                    + "--watchdog (above 0), --base (main) and --config (a file)."
             )
         }
     }
 
-    /// `When the configuration is read`: as every revid command does it once it has the base commit's file
-    /// (parse, refuse reserved variables, then resolve against the command line and the defaults).
+    /// `When the configuration is read`: as every revid command does it once it knows the head (find the base
+    /// commit, load its file or `--config`'s, refuse reserved variables, then resolve against the command line and
+    /// the defaults).
     mutating func read() throws {
-        try expect(isSaid, "The scenario doesn't say what the .revid.yml is.")
-        let path = ConfigLoader.fileName
-        let file = text == nil ? ConfigFile.none(path: path, commit: Self.base) : .base(path: path, commit: Self.base)
+        try expect(files.base != nil, "The scenario doesn't say what the .revid.yml is.")
         do {
-            let config = try text.map { try RevidConfig.parse($0, origin: file.label) } ?? RevidConfig()
-            try SwiftDeterminismControls.checkConfigured(config, origin: file.label)
-            outcome = .success(ResolvedConfig(commandLine: commandLine, config: config, file: file))
+            let loaded = try ConfigRepository.load(files, base: baseOption, config: configOption)
+            try SwiftDeterminismControls.checkConfigured(loaded.config, origin: loaded.file.label)
+            outcome = .success(ResolvedConfig(commandLine: commandLine, config: loaded.config, file: loaded.file))
+            warnings = loaded.warnings
         } catch let error as ConfigError {
             outcome = .failure(error)
         }
@@ -54,7 +85,8 @@ struct ConfigWorld {
     /// `When the run is judged`: the tests the file lists as known flaky (CF-2), none when the scenario has no
     /// file. Judging reads no other setting, so one the scenario gives fails instead of being ignored.
     mutating func readKnownFlaky() throws -> [String] {
-        guard isSaid || commandLine != ResolvedConfig.CommandLine() else {
+        let hasOption = baseOption != nil || configOption != nil || commandLine != ResolvedConfig.CommandLine()
+        guard files != ConfigFiles() || hasOption else {
             return []
         }
         try read()
@@ -63,25 +95,32 @@ struct ConfigWorld {
             others.isEmpty,
             "Judging a run reads only known_flaky, and the scenario sets \(others.map(\.key).joined(separator: ", "))."
         )
-        return try requireOutcome().get().knownFlaky
+        return try requireConfig().knownFlaky
     }
 
     /// Every setting with its value and source, as `revid config --explain` lists them. The values a run uses are
     /// kept apart from that list, so one that differs fails.
     func requireSettings() throws -> [ConfigEntry] {
-        switch try requireOutcome() {
-        case .success(let config):
-            let used = Self.usedValues(config)
-            for entry in config.entries {
-                try expect(
-                    used[entry.key] == entry.values,
-                    "revid lists \(entry.values) for \(entry.key), and a run would use \(used[entry.key] ?? [])."
-                )
-            }
-            return config.entries
-
-        case .failure(let error): throw StepFailure("revid refuses the file: \(error)")
+        let config = try requireConfig()
+        let used = Self.usedValues(config)
+        for entry in config.entries {
+            try expect(
+                used[entry.key] == entry.values,
+                "revid lists \(entry.values) for \(entry.key), and a run would use \(used[entry.key] ?? [])."
+            )
         }
+        return config.entries
+    }
+
+    /// Where the report's header says the configuration came from (RP-1).
+    func requireSource() throws -> String {
+        try requireConfig().report.file
+    }
+
+    /// What revid warns of on reading the file.
+    func requireWarnings() throws -> [String] {
+        _ = try requireConfig()
+        return warnings
     }
 
     /// The values `revid pr` and `revid classify` read, by the setting's name.
@@ -102,6 +141,13 @@ struct ConfigWorld {
         switch try requireOutcome() {
         case .success: throw StepFailure("revid accepts the file.")
         case .failure(let error): return error
+        }
+    }
+
+    private func requireConfig() throws -> ResolvedConfig {
+        switch try requireOutcome() {
+        case .success(let config): return config
+        case .failure(let error): throw StepFailure("revid refuses the file: \(error)")
         }
     }
 

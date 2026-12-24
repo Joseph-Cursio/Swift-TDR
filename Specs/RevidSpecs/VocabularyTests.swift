@@ -26,7 +26,7 @@ struct VocabularyTests {
         let thens = try #require(try StepVocabulary.read().phrases["Then"])
         let wrong = RowStepsTests.wrongResults + RunStepsTests.wrongResults + KnownFlakyStepsTests.wrongResults
             + ReportedTestStepsTests.wrongResults + ConfigStepsTests.wrongResults
-            + ClassificationStepsTests.wrongResults
+            + ConfigSourceStepsTests.wrongResults + ClassificationStepsTests.wrongResults
         for phrase in thens {
             let expression = try CucumberExpression(phrase)
             let isCovered = wrong.contains { expression.match($0.failingStep) != nil }

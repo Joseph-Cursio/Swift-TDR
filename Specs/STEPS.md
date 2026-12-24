@@ -73,9 +73,14 @@ below, and empty without one. Judging reads no other setting, so a file that has
 
 | Phrase | Means | Step definition |
 |---|---|---|
-| `Given the .revid.yml:` and a `"""yaml` doc string | The base commit's `.revid.yml`. The base commit is 3f1c2ab in every scenario. | Kept for the When. |
+| `Given the .revid.yml:` and a `"""yaml` doc string | The `.revid.yml` of the commit where the pull request branched off main, in the package directory. That commit is 3f1c2ab in every scenario, and the base commit unless the command line has `--base`. The other commits have the same file unless a step below says otherwise. | A commit in a throwaway git repository. Its real name is replaced by 3f1c2ab. |
 | `Given no .revid.yml` | The base commit has none. | As above. |
-| `Given the command line has {word} {word}` | An option and a number revid accepts for it: `--tier 0`, `--repeat 7` or `--watchdog 45`. | `ResolvedConfig.CommandLine`. |
+| `Given the .revid.yml at head:` and a doc string | The pull request adds or changes the file: this is its last commit's. | A commit on the pull request's branch. |
+| `Given no .revid.yml at head` | The pull request deletes the file. | As above. |
+| `Given main has since changed the .revid.yml to:` and a doc string | A commit on main that the pull request's branch doesn't have: 9d04e6b. | A second commit on main. |
+| `Given an uncommitted {word}:` and a doc string | A file in the package directory of the checkout, by name, whose text is in no commit: a new file, or an edit to `.revid.yml`. The checkout has the pull request's last commit, and revid is given `--head`, so it doesn't stop at the edit (D17). | A file on disk. |
+| `Given the package is in {word}, and the repository root has its own .revid.yml:` and a doc string | The package is in a directory below the repository root. The root's file is the same in every commit. Without this the package is at the root. | `packagePrefix`, and a second file in each commit. |
+| `Given the command line has {word} {word}` | An option and a value revid accepts for it: `--tier 0`, `--repeat 7`, `--watchdog 45`, `--base main`, or `--config ci.yml`, a file in the directory revid is run in, which is the package's. | `ResolvedConfig.CommandLine`; for `--base`, `RevisionSelection.resolve`; for `--config`, `ConfigLoader`'s `explicitPath`. |
 
 #### Test files (`classification/`)
 
@@ -94,7 +99,7 @@ below, and empty without one. Judging reads no other setting, so a file that has
 | `When the row is judged` | The rule table decides the row's findings, as at the end of `revid pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
 | `When a row matches both {word} and {word}` | Two rules matched the same row, and one finding is picked (FI-1). For the pairs no real row can match. | `PrimarySelector.select(_:stoppedLevels:)`. |
 | `When the run is judged` | The rule table decides the findings about the whole run, as at the end of `revid pr`. The base counts as broken when more than 20% of the tests that ran on it fail (EX-13). No test runs. | As above, with every test of the scenario. |
-| `When the configuration is read` | The file is checked, then each setting is taken from the command line, the file or the default, in that order. | `RevidConfig.parse`, `SwiftDeterminismControls.checkConfigured`, then `ResolvedConfig`. |
+| `When the configuration is read` | revid picks the file (E57) and checks it, then takes each setting from the command line, the file or the default, in that order. | `RevisionSelection.resolve`, `ConfigLoader.load`, `SwiftDeterminismControls.checkConfigured`, then `ResolvedConfig`. |
 | `When the tests are classified` | Every test at base is compared with its match at head (CL-1). | `SwiftTestInventory.snapshots` and `ChangeClassifier`, on the files in memory instead of two commits. |
 
 ### Then
@@ -116,6 +121,10 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then the settings are:` and a table with `setting`, then `value` or `source` | Every setting, by name, as `revid config --explain` prints them. | `ResolvedConfig.entries`, which must agree with the values a run uses. |
 | `Then the setting {word} is {string}, from {string}` | One setting, its value and where it came from. | As above. |
 | `Then revid refuses it at line {int}: {string}` | revid stops with this error, on this line of the file. | `ConfigError.line` and `.message`. |
+| `Then the configuration comes from {string}` | The file the report's header names (RP-1), or that there is none. A file `--config` names reads as the scenario writes it. | `ConfigReport.file`. |
+| `Then revid warns {string}` | The one warning revid gives on reading the configuration, word for word. | `ConfigLoader.Loaded.warnings`. |
+| `Then revid gives no warning` | It gives none on reading the configuration. | As above, empty. |
+| `Then revid stops with {string}` | revid stops with this error, word for word: the file, the line if it is known, and what is wrong. For a scenario about which file is at fault. | `ConfigError.description`. |
 | `Then the change classes are:` and a table with `test`, then `class`, `direction`, `reason`, `marker`, `cause` or `flags` | Every test, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `reason` is why an assertion edit has its direction, `marker` what silences the test, `cause` the support file that changed and its kind, and `flags` what else the report notes about it, such as `folded-helper`. | `ClassifiedRow`. |
 
 ### Tags

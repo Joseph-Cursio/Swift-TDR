@@ -43,11 +43,13 @@ Specs/
 | [rules/whole_run](Features/rules/whole_run.feature) | What revid says about the run as a whole: C2, C3, C4 and CR1 |
 | [rules/known_flaky](Features/rules/known_flaky.feature) | What becomes of a test the repository lists as known flaky (CF-2) |
 | [config/revid_yml](Features/config/revid_yml.feature) | The keys of `.revid.yml`, what wins over what, and what revid refuses |
+| [config/which_file](Features/config/which_file.feature) | Which commit's `.revid.yml` is read, and what `--config` does (E57) |
 | [classification/change_classes](Features/classification/change_classes.feature) | What makes a test unchanged, modified, new, dropped, silenced or support-affected |
 | [classification/assertion_helpers](Features/classification/assertion_helpers.feature) | When an edit to a helper that asserts counts as an edit to the tests that call it (E106) |
 
-Not written yet ([#32](https://github.com/Joseph-Cursio/Swift-TDR/issues/32)): which commit's `.revid.yml` is read.
-`RuleCoverageTests` keeps the list of rules with no scenario: it fails when a rule is on neither side, or on both.
+Four rules have no scenario yet: C1a, C1b and C5 need coverage, which M1 doesn't collect (§16), and no combination of
+cells reaches Z1 today ([docs/rules.md](../docs/rules.md)). `RuleCoverageTests` keeps that list: it fails when a rule
+is on neither side, or on both.
 
 The parser and runner are [SwiftGherkin](https://github.com/Joseph-Cursio/SwiftGherkin)'s, not Cucumber's: a package
 with no dependencies of its own, which only the `RevidSpecs` target uses. It reads English keywords only, and its
