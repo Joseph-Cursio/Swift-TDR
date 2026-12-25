@@ -7,8 +7,8 @@ import RevidCore
 struct CalledNames {
     /// How a name is written, which says what can declare it.
     enum Use: Hashable {
-        /// `validate(s, strict: true)`, or `Report(…)`: with its argument labels, `_` for none. `Report<Int>` too, with
-        /// no labels.
+        /// `validate(s, strict: true)`, or `Report(…)`: with its argument labels, `_` for none. `Report<Int>` and
+        /// `Report.init(…)` too, with no labels.
         case call([String])
         /// `.validate(…)`, with the type it is called on when that is written: `Checker.validate(…)`.
         case memberCall([String], receiver: String?)
@@ -78,7 +78,8 @@ struct CalledNames {
             return nil
         }
         let following = index + 1 < tokens.count ? tokens[index + 1] : ""
-        let isCalled = following == "(" || following == "{" || (following == "<" && first.isUppercase)
+        let isConstructed = following == "<" || tokens[(index + 1)...].starts(with: [".", "init", "("])
+        let isCalled = following == "(" || following == "{" || (first.isUppercase && isConstructed)
         if previous == "." {
             let receiver = index > 1 && tokens[index - 2].first?.isUppercase == true ? String(tokens[index - 2]) : nil
             return isCalled

@@ -18,8 +18,10 @@ struct DeclaredName: Hashable {
     var kind: Kind
     /// It, or a type around it, is `private` or `fileprivate`.
     var isPrivate: Bool
-    /// The types a function is declared to return: `User` for `-> User?`, both for `-> (User, Store)`.
+    /// The types a function is declared to return: `User` for `-> User?` and `-> [User]`, both for `-> (User, Store)`.
     var returned: [String] = []
+    /// The enum that a case with associated values makes a value of.
+    var caseOf: String?
 
     var isFunction: Bool {
         if case .function = kind {

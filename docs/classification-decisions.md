@@ -243,37 +243,39 @@ class cause.
   share a name is structural.
 - **A name is computed by another function** (#48) when its binding pairs by name, but its value, read through the
   locals it is computed from, no longer names a function, member or type that it named, and now names another, and
-  each of them the package declares was there all along: the old ones are still declared at head, the new ones
-  already were at base. `validate(s)` → `lint(s)` is then another value, so the pair is split and an assertion on
-  the local is `changed`, as on a re-pointed name. Anything less reads as a renamed helper, which is structural: the
-  old name is gone, the new one is new, a call is only added or only dropped, or the package declares none of the
-  old names or none of the new ones (a dependency's or the standard library's proves nothing). No types are
-  resolved, so "still there" is strict: a name must keep every declaration it had in each type (or outside any) and
-  of each kind, so that `Checker.validate` → `Checker.lint` stays a rename when `Form` has a `validate` of its own.
-  Only a declaration the use can mean counts: a call is of a function, a case with values or a type, with the call's
-  argument labels (any may be left out); a name after a dot is a member's, of that type when a type is written
-  before the dot, and of test code after `Self.`; a name without one is declared at file scope or in test code; and
-  nothing `private` in production is meant. A constructor and a function whose declared return type is its type,
-  optional, `Self` or in a tuple included, make the same thing, so `User(name: "ann")` → `makeUser(name: "ann")` and
-  the reverse keep the pair: only what else was replaced counts (`validate(User())` → `lint(makeUser())`). The
-  package's production, test-support and test files are read only when some pair names other things on both sides.
-  Literals are masked, and nested functions, closure parameters and mutated locals are left as they were.
+  each of them the package declares was there all along: the old ones are still declared at head, the new ones already
+  were at base. `validate(s)` → `lint(s)` is then another value, so the pair is split and an assertion on the local is
+  `changed`, as on a re-pointed name. Anything less reads as a renamed helper, which is structural: the old name is
+  gone, the new one is new, a call is only added or only dropped, or the package declares none of the old names or
+  none of the new ones (a dependency's or the standard library's proves nothing). No types are resolved, so "still
+  there" is strict: a name must keep every declaration it had in each type (or outside any) and of each kind, so that
+  `Checker.validate` → `Checker.lint` stays a rename when `Form` has a `validate` of its own. Only a declaration the
+  use can mean counts: a call is of a function, a case with values or a type, with the call's argument labels (any may
+  be left out); a name after a dot is a member's, of that type when a type is written before the dot, and of test code
+  after `Self.`; a name without one is declared at file scope or in test code; and nothing `private` in production is
+  meant. A constructor (`User(…)`, `User.init(…)`) or an enum case with values, and a function whose declared return
+  type is its type, make the same thing. The type counts too when it is optional, `Self`, in a tuple, an array's
+  element or a dictionary's value. So `User(name: "ann")` → `makeUser(name: "ann")`, `[User(name: "ann")]` →
+  `makeUsers()` and the reverse keep the pair: only what else was replaced counts (`validate(User())` →
+  `lint(makeUser())`). The package's production, test-support and test files are read only when some pair names other
+  things on both sides. Literals are masked, and nested functions, closure parameters and mutated locals are left as
+  they were.
 - **A local computed from re-pointed ones** (#48) is followed, through any number of locals: when its value mentions
   re-pointed locals (or split pairs) at both revisions and, once those are paired by value, not the same ones in the
   same order, its pair is split too. So with `a` and `b` swapped, `merge(a, b)` is `changed` and `merge(b, a)`
   structural. Input literals (D13) read a split pair as one local.
-- Known limit: moving a test from one helper to another that does the same (`makeUser()` → `User.sample()`, both
-  there before) reads `changed`; so does moving between a constructor and a helper that is not declared to return
-  that type (a protocol or `some` one, a type alias) or a property (`fixture.user`); and so does a dependency's
-  renamed member when types of the package happen to declare both names, unchanged and with those labels. The
-  reverse reads structural: a constructor replaced by a function that returns the type but does more than make one
-  (`Report(s)` → `audit(s)`); another function called in the same pull request that adds it, or that removes or
-  renames any declaration of the old name, or its type; a static function called on a subclass or declared in a
-  protocol's extension (`Checker.lint(s)`); a function called through its module's name (`Ledger.lint(s)`) or with
-  several arguments for one variadic parameter; a function named without a call (`map(validate)`), called with
-  explicit generic arguments (`load<Int>()`), or of a type D13 reads as a literal (`Config.old`, an input change);
-  and, in a comparison with an expected literal, a call written in the subject itself (`#expect(lint(s).count ==
-  2)`) or a mutated local, since neither subject is part of the signature.
+- Known limit: moving a test from one helper to another that does the same (`makeUser()` → `User.sample()`, both there
+  before) reads `changed`; so does moving between a constructor and a helper that is not declared to return that type
+  (a protocol or `some` one, a type alias, a `Set<User>` or a `Result` of it) or a property (`fixture.user`); and so
+  does a dependency's renamed member when types of the package happen to declare both names, unchanged and with those
+  labels. The reverse reads structural: a constructor or a case replaced by a function that returns the type but does
+  more than make one (`Report(s)` → `audit(s)`); another function called in the same pull request that adds it, or
+  that removes or renames any declaration of the old name, or its type; a static function called on a subclass or
+  declared in a protocol's extension (`Checker.lint(s)`); a function called through its module's name
+  (`Ledger.lint(s)`) or with several arguments for one variadic parameter; a function named without a call
+  (`map(validate)`), called with explicit generic arguments (`load<Int>()`), or of a type D13 reads as a literal
+  (`Config.old`, an input change); and, in a comparison with an expected literal, a call written in the subject itself
+  (`#expect(lint(s).count == 2)`) or a mutated local, since neither subject is part of the signature.
 - Expected literals are canonical: trailing commas dropped in array and dictionary literals,
   integer and float literals compared by value (`1_000` = `1000`, `0xFF` = `255`,
   `5` = `5.0`), string

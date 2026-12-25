@@ -23,8 +23,8 @@ final class PackageDeclarations: Sendable {
 
     /// The declarations of one name.
     private struct Standing {
-        /// The name, when it is called: of a type, that is its constructor.
-        var called: String?
+        /// The types it makes a value of when called: of a type its own name, of a case its enum.
+        var made: Set<String> = []
         /// The types its declarations return, at either revision.
         var returned: Set<String> = []
         /// A file that is the same at both revisions declares it.
@@ -50,7 +50,7 @@ final class PackageDeclarations: Sendable {
 
         /// `User(…)` and a helper that returns a `User`: a value made another way, not another function.
         func makesSame(as other: Self) -> Bool {
-            called.map(other.returned.contains) == true || other.called.map(returned.contains) == true
+            !made.isDisjoint(with: other.returned) || !other.made.isDisjoint(with: returned)
         }
     }
 
@@ -119,6 +119,7 @@ final class PackageDeclarations: Sendable {
         }
         let files = files(&state)
         var returned: Set<String> = []
+        var made: Set<String> = question.uses == [.type] ? [] : [question.name]
         func places(_ file: File) -> [Place] {
             guard DeclarationSearch.mayDeclare(question.name, in: file.source.contents) else {
                 return []
@@ -130,6 +131,7 @@ final class PackageDeclarations: Sendable {
                     && question.uses.contains { declared.canBe($0, isTestCode: file.isTestCode) }
             }
             returned.formUnion(meant.flatMap(\.returned))
+            made.formUnion(meant.compactMap(\.caseOf))
             return meant.map { Place(container: $0.container, isFunction: $0.isFunction) }
         }
         func counted(_ files: [File]) -> [Place: Int] {
@@ -138,7 +140,7 @@ final class PackageDeclarations: Sendable {
         var standing = Standing(base: counted(files.base), head: counted(files.head))
         standing.isInUnchangedFile = !files.unchanged.flatMap(places).isEmpty
         standing.returned = returned
-        standing.called = question.uses == [.type] ? nil : question.name
+        standing.made = made
         state.standings[question] = standing
         return standing
     }

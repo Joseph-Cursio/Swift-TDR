@@ -53,6 +53,7 @@ final class DeclaredNameVisitor: SyntaxVisitor {
         for element in node.elements {
             let labels = element.parameterClause?.parameters.map { $0.firstName.map(Self.plain) ?? "_" }
             record(element.name, labels.map { .function(labels: $0) } ?? .value, node.modifiers)
+            names[names.count - 1].caseOf = labels == nil ? nil : containers.last?.name
         }
         return .skipChildren
     }
@@ -84,6 +85,15 @@ final class DeclaredNameVisitor: SyntaxVisitor {
     private func returnedTypes(_ type: TypeSyntax) -> [String] {
         if let optional = type.as(OptionalTypeSyntax.self) {
             return returnedTypes(optional.wrappedType)
+        }
+        if let optional = type.as(ImplicitlyUnwrappedOptionalTypeSyntax.self) {
+            return returnedTypes(optional.wrappedType)
+        }
+        if let array = type.as(ArrayTypeSyntax.self) {
+            return returnedTypes(array.element)
+        }
+        if let dictionary = type.as(DictionaryTypeSyntax.self) {
+            return returnedTypes(dictionary.value)
         }
         if let tuple = type.as(TupleTypeSyntax.self) {
             return tuple.elements.flatMap { returnedTypes($0.type) }
