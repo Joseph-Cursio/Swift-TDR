@@ -76,6 +76,8 @@ struct ModuleTypeIndex {
     /// Every declaration of each alias: `#if` clauses may declare one several times.
     var typealiases: [String: [Alias]] = [:]
     var protocols: Set<String> = []
+    /// D21: the widest access any declaration gives each type, protocol and typealias.
+    private var access: [String: TypeAccess] = [:]
 
     /// D21: the XCTest classes, set by ``finish()``.
     private(set) var xctestClasses: Set<String> = []
@@ -141,12 +143,17 @@ struct ModuleTypeIndex {
         ancestry(from: [.inTarget(path)])
     }
 
-    /// D21: the same for the type another target calls `name`; `nil` when this one declares no such type, or only
-    /// ones no other file sees.
-    func ancestry(ofType name: String) -> Ancestry? {
-        let declared = declarations[name] ?? []
-        guard declared.contains(where: { !$0.isFilePrivate }) || protocols.contains(name) || typealiases[name] != nil
-        else {
+    /// D21: notes one declaration of the type, protocol or typealias at `path`.
+    mutating func widenAccess(_ declared: TypeAccess, of path: String) {
+        access[path] = max(access[path] ?? .file, declared)
+    }
+
+    /// D21: the same for the type another target calls `name`; `nil` when this one declares no such type that a plain
+    /// import, or a `@testable` one, sees. The types it is nested in must be seen too, and declared here.
+    func ancestry(ofType name: String, isTestable: Bool) -> Ancestry? {
+        let needed = isTestable ? TypeAccess.module : .package
+        let path = name.split(separator: ".").map(String.init)
+        guard prefixes(of: path).allSatisfy({ (access[$0] ?? .file) >= needed }) else {
             return nil
         }
         return ancestry(from: resolve(name, file: "", scope: [], depth: 0))

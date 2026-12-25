@@ -80,8 +80,12 @@ inventory of one does not list them (#38, #48):
 - *The file left every target* (`Tests/T/A.swift` → `Disabled/A.swift`, `FilesOutsideTargets`): the same, for a
   head Swift file of class `other` with the file name of a test file that is no test file at head, read as part of
   the target that file was in. Several targets that each lost a file of the name are told apart by the file's text.
-  It is no evidence when it had the same text at base, when it is where a lost file already was, or below another
-  `Package.swift`; and what it declared at base cancels as above. So a test whose whole target is gone from the
+  The file must be the lost one, not another with its name (Xcode's templates give an example app's `LibTests.swift`
+  the package's names): it has the lost file's text, or a test of it with the same name and an identical non-empty
+  body (`MovedFileCheck`). A test that the file already declared at base is none, whatever its body was. It is no
+  evidence when it had the same text at base, when it is where a lost file already was, when it is below another
+  `Package.swift`, or when a target may hold it: it lies under a target's root, excluded there or not, or head's
+  manifest is not static and not every target call was read (D25). So a test whose whole target is gone from the
   manifest reads Dropped when its file stays where it was, and Silenced when the file moved out too.
 - *The class changed its name or target and stopped being an XCTestCase* (`RenamedClassScan`): a parameterless
   `test*` method with the same name and an identical non-empty body as a test that the class declared. The class has
@@ -92,10 +96,11 @@ inventory of one does not list them (#38, #48):
 
 Those files are read for this only: they are not inventoried and give no support items, and one left out at both
 revisions with the same text is not read.
-Not seen, so Dropped: a file moved out of the package's directory, or renamed as it moved (`A.swift.off`); a renamed
-class's tests whose bodies changed too, and those it inherited; and a class moved to a production or test-support
-target. A file that an Xcode project in the package's directory builds now still reads Silenced: the package no
-longer runs it.
+Not seen, so Dropped: a file moved out of the package's directory, or renamed as it moved (`A.swift.off`), or whose
+every test was edited or renamed as it moved; one moved to an excluded directory of a target that is no test target, or
+anywhere in a package with a target at its root (`path: "."`); a renamed class's tests whose bodies changed too, and
+those it inherited; and a class moved to a production or test-support target. A file that an Xcode project in the
+package's directory builds now still reads Silenced: the package no longer runs it.
 
 **D7. Trait changes that don't add a silence marker make that test Support-affected.**
 `traits` holds every trait as display text, silencing ones included, so a changed
@@ -382,15 +387,20 @@ target and the class declares at least one `test*` method (an assumption, report
 snapshot note with a count). Classification checks that assumption in the package's other targets where a row depends
 on it (#48, `OutsideSuperclassScan`): when the class was an XCTest class at the other revision for another reason or
 through another superclass; when it is new and an XCTest class is gone; and when a changed file of a target its file
-imports contains the superclass's name or `XCTestCase`. The superclass is looked up in the package's targets that
-the file naming it imports (`PackageTypeLookup`), and so is each class above it. When it is declared there and every
-chain ends in a class with no superclass, a protocol or `NSObject`, the class is no test class, so a test it had
-reads Silenced (D6). The assumption stands when nothing imported declares the name, when two such targets disagree,
-when an `#if` clause may make it a test class, and when a chain leaves the package or a module on it is imported
-only through another (`@_exported`). A superclass is looked up at both revisions, so another class that names it
-reads the same at both, and the note counts the classes that are still assumed, one whose superclass turned out to
-be an XCTestCase included. Elsewhere, and in `revid inventory`, which reads the test targets only, the assumption is
-not checked. `NSObject` and the common standard library protocols are known not
+imports contains the superclass's name or `XCTestCase`. The superclass is looked up in the package's targets that the
+file naming it imports (`PackageTypeLookup`), and so is each class above it. Only a declaration that the file can see
+counts (`TypeAccess`): a `package`, `public` or `open` one, or an `internal` one when the file imports the target with
+`@testable` only; without a modifier it has that of the extension it is a member of, and the types around it must be
+seen too. An `internal` type may share its name with the class of another module that the file does mean. When the
+superclass is declared there and every chain ends in a class with no superclass, a protocol or `NSObject`, the class is
+no test class, so a test it had reads Silenced (D6). The assumption stands when nothing imported declares the name, when
+two such targets disagree, when an `#if` clause may make it a test class, and when a chain leaves the package or a
+module on it is imported only through another (`@_exported`). A superclass is looked up at both revisions, so another
+class that names it reads the same at both. When a class is found to be no test class at one revision only and its own
+file is the same at both, the tests it had are no support items (D9) there (`LookedUpClassItems`): the target's other
+tests get no cause from an unchanged file. The note counts the classes that are still assumed, one whose superclass
+turned out to be an XCTestCase included. Elsewhere, and in `revid inventory`, which reads the test targets only, the
+assumption is not checked. `NSObject` and the common standard library protocols are known not
 to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
 declaration that may make it a test class, if there is one. `test*` methods in extensions of an XCTest
 class are tests.
@@ -457,7 +467,9 @@ literals, and reading them is still a syntactic read (NFR-8).
   newly excluded reads Silenced (D6). Only a literal list counts (for `resources:`, D19's forms), and an entry for
   the target's root itself is ignored. No list of a target is used when one of the two is computed, even in part,
   when two calls with its name have different lists, or when the manifest uses an `.exclude` or `.resources`
-  member. A file under a nested read root is that target's, whatever the outer one excludes. An incomplete read uses
+  member. Nor is one used for a file that another read target's root holds too, the same directory or one above or
+  below: `AT` and `BT` can share `Tests/`, each excluding the other's file, and so can the two branches of an `#if`.
+  Such a file stays a test file of the target it is read in, even when all of them exclude it. An incomplete read uses
   no list, since the call it could not read may build the file.
 - *One layout.* `PackageTargets` (the overlay, E86's per-target gates, repair rounds) takes the fallback's
   test targets from the classification, each at its read root or `Tests/<Name>`, so a repair round builds
@@ -469,7 +481,8 @@ literals, and reading them is still a syntactic read (NFR-8).
 - *Limits.* A call in an untaken `#if` or `if` branch, or one the manifest filters out at run time
   (Grafluent's `targets.filter`, which removes nothing with the variable unset), is still read, so its
   files take its module and its rows read NOT-RUN, as every nested target's did before. A file an outer
-  test target excludes with a computed list, and that no nested call holds, stays the outer module's. A manifest that builds can
+  test target excludes with a computed list, and that no nested call holds, stays the outer module's. So does one
+  that a literal list excludes when another target's root holds it as well. A manifest that builds can
   import only `PackageDescription` and `Foundation`, so every target it declares is spelled by a factory
   call in its own text; a complete read that still misses one would read its directory `other`, and the
   second header line names it.

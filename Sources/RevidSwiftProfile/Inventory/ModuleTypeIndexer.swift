@@ -82,6 +82,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
 
     override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind {
         index.protocols.insert(key(path + [node.name.text]))
+        index.widenAccess(TypeAccess(node), of: key(path + [node.name.text]))
         return .skipChildren
     }
 
@@ -90,6 +91,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
         index.typealiases[name, default: []].append(
             ModuleTypeIndex.Alias(text: node.initializer.value.trimmedDescription, file: file, scope: path)
         )
+        index.widenAccess(TypeAccess(node), of: name)
         return .skipChildren
     }
 
@@ -125,7 +127,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
     // MARK: Helpers
 
     private func declare(
-        _ node: some DeclGroupSyntax,
+        _ node: some DeclGroupSyntax & WithModifiersSyntax,
         names: [String],
         superclass: String?,
         isClass: Bool
@@ -140,6 +142,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             scope: scope,
             isFilePrivate: TestSyntax.isFilePrivate(node.modifiers)
         ))
+        index.widenAccess(TypeAccess(node), of: typePath)
         let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
         let markers = TestAttributeReader.read(suiteAttribute).silenceMarkers
         if !markers.isEmpty {

@@ -43,7 +43,7 @@ extension SwiftTestInventory {
     /// The same, with the superclasses the test targets don't declare looked up in the package's other targets where a
     /// row depends on them (D21, ``OutsideSuperclassScan``).
     static func snapshots(
-        base: RevisionFiles, head: RevisionFiles, package: (Revision) -> RevisionSwiftFiles
+        base: RevisionFiles, head: RevisionFiles, package: PackageSwiftFiles
     ) throws -> (base: InventorySnapshot, head: InventorySnapshot) {
         var baseScan = RevisionScan(files: parsed(base.built, testModule: base.testModule))
         var headScan = RevisionScan(files: parsed(head.built, testModule: head.testModule))
@@ -82,6 +82,11 @@ extension SwiftTestInventory {
         )
         headSnapshot.unbuilt = UnbuiltTestScan.functions(
             in: headScan, unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScans
+        )
+        MovedFileCheck.apply(base: baseSnapshot, baseFiles: base, head: &headSnapshot, headFiles: head)
+        (baseSnapshot.supportItems, headSnapshot.supportItems) = LookedUpClassItems.removed(
+            base: .init(items: baseSnapshot.supportItems, scan: baseScan, files: base),
+            head: .init(items: headSnapshot.supportItems, scan: headScan, files: head)
         )
         return (baseSnapshot, headSnapshot)
     }

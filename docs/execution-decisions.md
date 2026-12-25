@@ -1765,9 +1765,9 @@ every file under `Sources/`, `Source/`, `src/`, `srcs/` and `Plugins/` productio
 swift-system #367's `Sources/System/CMakeLists.txt`, which its manifest excludes through a variable
 (`exclude: filesToExclude`), read production and got a hunk with no symbols that no row could link (WL-4,
 E51), while the same file under a static `exclude:` reads `other` (D19). A fallback reads no `exclude:`,
-`resources:` or `plugins:`, so it cannot tell an excluded file from a declared resource or a plugin's
-input. It now classes such a path the way SwiftPM's own file rules would with no declaration
-(`SwiftPMFileRules`: `TargetSourcesBuilder.computeContents` and `FileRuleDescription` for swiftbuild on
+`resources:` or `plugins:` of the targets there (D25 reads literal lists of test targets only), so it cannot tell an
+excluded file from a declared resource or a plugin's input. It now classes such a path the way SwiftPM's own file rules
+would with no declaration (`SwiftPMFileRules`: `TargetSourcesBuilder.computeContents` and `FileRuleDescription` for swiftbuild on
 macOS, E26). A path is production when it is:
 - a source (`swift`, `c`, `m`, `mm`, `cc`, `cpp`, `cxx`, `s`, `S`);
 - a header (`h`, `hh`, `hpp`, `h++`, `hp`, `hxx`, `H`, `ipp`, `def`), a `modulemap` or an `apinotes` file;

@@ -84,12 +84,11 @@ public enum SwiftClassification {
 
         // E106: both inventories at once, so an assertion helper both revisions agree on is
         // folded into its callers at both; these are the snapshots every later step reads.
-        let (baseSnapshot, headSnapshot) = try sources.snapshots(baseLayout, headLayout) { side in
-            RevisionSwiftFiles(
-                repository: repository, blobs: (side == .base ? baseTree : headTree).blobs, packagePrefix: prefix,
-                layout: side == .base ? baseLayout : headLayout, undecodablePaths: undecodable
-            )
-        }
+        let (baseSnapshot, headSnapshot) = try sources.snapshots(package: PackageSwiftFiles(
+            repository: repository, packagePrefix: prefix, undecodablePaths: undecodable,
+            base: .init(blobs: baseTree.blobs, layout: baseLayout),
+            head: .init(blobs: headTree.blobs, layout: headLayout)
+        ))
         var result = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
             base: baseSnapshot,
             head: headSnapshot,

@@ -8,12 +8,12 @@ import Testing
 /// renamed as it stops being an XCTestCase.
 @Suite("Tests silenced by what other files say (D6, D21, D25)")
 struct SilencedAcrossFilesTests {
-    private typealias Tree = [String: String]
+    typealias Tree = [String: String]
 
-    private static let test = "LibTests.ATests/testTotal"
-    private static let path = "Tests/LibTests/ATests.swift"
+    static let test = "LibTests.ATests/testTotal"
+    static let path = "Tests/LibTests/ATests.swift"
 
-    private static func suite(_ declaration: String, imports: String = "Support", more: String = "") -> String {
+    static func suite(_ declaration: String, imports: String = "Support", more: String = "") -> String {
         """
         import XCTest
         import \(imports)
@@ -25,13 +25,15 @@ struct SilencedAcrossFilesTests {
         """
     }
 
-    private static func manifest(targets: String = "", exclude: String = "", tests: String? = nil) -> String {
+    static func manifest(
+        targets: String = "", exclude: String = "", tests: String? = nil, products: String = "\"Lib\""
+    ) -> String {
         let testTarget = tests ?? ".testTarget(name: \"LibTests\", dependencies: [\"Lib\", \"Support\"]\(exclude)),"
         return """
             // swift-tools-version: 6.0
             import PackageDescription
             let package = Package(
-                name: "Lib", products: [.library(name: "Lib", targets: ["Lib"])],
+                name: "Lib", products: [.library(name: "Lib", targets: [\(products)])],
                 targets: [.target(name: "Lib"), .target(name: "Support"), \(testTarget) \(targets)]
             )
             """
@@ -42,7 +44,7 @@ struct SilencedAcrossFilesTests {
         ["Package.swift": manifest(), "Sources/Lib/Lib.swift": "func total() -> Int { 3 }"].merging(files) { $1 }
     }
 
-    private static func result(base: Tree, head: Tree) throws -> ClassificationResult {
+    static func result(base: Tree, head: Tree) throws -> ClassificationResult {
         let (before, after) = (tree(base), tree(head))
         let fixture = try PackageRepositoryFixture()
         defer { fixture.remove() }
@@ -56,7 +58,7 @@ struct SilencedAcrossFilesTests {
     }
 
     /// Each row's key and class; Silenced only as `no-longer-discoverable`.
-    private static func classes(base: Tree, head: Tree) throws -> [String: ChangeClass] {
+    static func classes(base: Tree, head: Tree) throws -> [String: ChangeClass] {
         let rows = try result(base: base, head: head).rows
         for row in rows where row.changeClass == .silenced {
             #expect(row.silenceMarkers == ["no-longer-discoverable"])
@@ -67,7 +69,7 @@ struct SilencedAcrossFilesTests {
     // MARK: - A superclass in another target (D21)
 
     /// `ATests: XCTestCase` becomes `ATests: Fixture` with `Fixture` declared in these files.
-    private static func superclassChange(_ files: Tree, imports: String = "Support", name: String = "Fixture") throws
+    static func superclassChange(_ files: Tree, imports: String = "Support", name: String = "Fixture") throws
         -> ChangeClass? {
         try classes(
             base: files.merging([path: suite("final class ATests: XCTestCase", imports: imports)]) { $1 },
@@ -191,16 +193,18 @@ struct SilencedAcrossFilesTests {
 
     // MARK: - A file that leaves every target (D6)
 
-    private static let xctest = [path: suite("final class ATests: XCTestCase")]
-    private static let removed = "LibTests.ATests/testTotal"
+    static let xctest = [path: suite("final class ATests: XCTestCase")]
+    static let removed = "LibTests.ATests/testTotal"
 
-    @Test("A test file moved out of every target silences its tests, edited or not")
+    @Test("A test file moved out of every target silences its tests, those edited on the way too")
     func movedOut() throws {
-        let edited = Self.suite("final class ATests: XCTestCase").replacingOccurrences(of: "3)", with: "4)")
-        for text in [Self.xctest[Self.path], edited] {
-            #expect(try Self.classes(base: Self.xctest, head: ["Disabled/ATests.swift": text ?? ""])
-                == [Self.removed: .silenced])
-        }
+        #expect(try Self.classes(base: Self.xctest, head: ["Disabled/ATests.swift": Self.xctest[Self.path] ?? ""])
+            == [Self.removed: .silenced])
+        let more = "extension ATests { func testMore() { XCTAssertEqual(total(), 5) } }"
+        let two = Self.suite("final class ATests: XCTestCase", more: more)
+        let edited = two.replacingOccurrences(of: "3)", with: "4)")
+        #expect(try Self.classes(base: [Self.path: two], head: ["Disabled/ATests.swift": edited])
+            == [Self.removed: .silenced, "LibTests.ATests/testMore": .silenced])
     }
 
     @Test("A target removed with its file moved out is silenced, and one whose file stayed is dropped")

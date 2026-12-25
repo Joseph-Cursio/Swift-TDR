@@ -3,7 +3,8 @@ import RevidCore
 /// D6: the head Swift files, in no target, that a test file which left the test targets may have moved to.
 ///
 /// One has a lost file's name, was not there with the same text at base, and is not where a lost file was: a file that
-/// stays when its target goes is Dropped with it. A file below another `Package.swift` is that package's.
+/// stays when its target goes is Dropped with it. No target can hold it, and a file below another `Package.swift` is
+/// that package's. ``MovedFileCheck`` then tells a moved file from another one with its name.
 struct FilesOutsideTargets {
     struct File: Hashable {
         var path: String
@@ -16,10 +17,6 @@ struct FilesOutsideTargets {
     struct Side {
         var blobs: [String: String]
         var layout: SwiftPackageLayout
-
-        func isOther(_ path: String) -> Bool {
-            layout.classify(path).pathClass == .other
-        }
     }
 
     /// Sorted by path.
@@ -48,12 +45,12 @@ struct FilesOutsideTargets {
         for (path, sha) in after.blobs.sorted(by: { $0.key < $1.key }) {
             guard let candidates = byName[Self.name(path)], !lostPaths.contains(path), before.blobs[path] != sha,
                   let module = Self.module(of: sha, among: candidates),
-                  after.isOther(path),
+                  after.layout.isOutsideEveryTarget(path),
                   !packages.contains(where: path.hasPrefix) else {
                 continue
             }
             if let old = before.blobs[path] {
-                guard before.isOther(path) else { continue }
+                guard before.layout.classify(path).pathClass == .other else { continue }
                 base.append(File(path: path, sha: old, module: module))
             }
             head.append(File(path: path, sha: sha, module: module))

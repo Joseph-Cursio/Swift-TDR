@@ -207,6 +207,27 @@ struct LayoutLiteralTargetsTests {
             == "Tests/FlowsTests/OldTests.swift")
     }
 
+    @Test("D25: the line names a file directly in Tests/, and no list is used where two read roots hold the file")
+    func exclusionsAndOtherRoots() {
+        func layout(_ more: String) -> SwiftPackageLayout {
+            Self.layout("""
+                import PackageDescription
+                let targets: [Target] = [.testTarget(name: "KitTests", path: "Tests", exclude: ["Old.swift"]), \(more)]
+                let package = Package(name: "Kit", targets: targets)
+                """, paths: ["Tests/Old.swift", "Tests/New.swift", "Tests/Flows/Old.swift", "Tests/Flows/New.swift"])
+        }
+        let alone = layout("")
+        #expect(alone.classify("Tests/Old.swift") == Self.reads(.resourceOrSnapshot, "KitTests"))
+        #expect(alone.disclosures.last?.hasSuffix("are not inventoried: Tests/Old.swift (D25)") == true)
+        // The outer target may take the file by its `sources:`, which are not read.
+        let nested = layout(".testTarget(name: \"FlowsTests\", path: \"Tests/Flows\", exclude: [\"Old.swift\"])")
+        #expect(nested.classify("Tests/Flows/Old.swift") == Self.reads(.test, "FlowsTests"))
+        #expect(nested.classify("Tests/Old.swift") == Self.reads(.resourceOrSnapshot, "KitTests"))
+        // One name read with two roots.
+        let twice = layout(".testTarget(name: \"KitTests\", path: \"Tests/Flows\", exclude: [\"Old.swift\"])")
+        #expect(twice.classify("Tests/Flows/Old.swift") == Self.reads(.test, "KitTests"))
+    }
+
     @Test(
         "D25: no list is used when a call is not read, a second call has another one, or the manifest uses one",
         arguments: [

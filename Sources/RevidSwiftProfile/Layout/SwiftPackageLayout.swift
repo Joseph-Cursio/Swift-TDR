@@ -157,10 +157,10 @@ public struct SwiftPackageLayout: Hashable, Sendable {
             if classified.pathClass == .test, let module = classified.module {
                 modules.insert(module)
             }
-            guard components.count > 2, components[0] == "Tests" else { continue }
             if joined.hasSuffix(".swift"), classified.pathClass == .resourceOrSnapshot, classified.module != nil {
                 leftOut.insert(joined)
             }
+            guard components.count > 2, components[0] == "Tests" else { continue }
             if let owner = layout.literalTargets.testTarget(holding: joined), owner.root != "Tests/\(owner.name)" {
                 moved.insert(owner.name)
             } else if classified.pathClass == .other {
@@ -239,7 +239,8 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     ///   D25: under a non-static manifest, a file under the root of a `.testTarget` call it spells
     ///   with literals (at `Tests` or below, the longest) takes that module instead, and when every
     ///   target call was read, a file under `Tests/` that no read root holds is `other`, and one that a
-    ///   literal `exclude:` or `resources:` of its test target names is `resource/snapshot` of it.
+    ///   literal `exclude:` or `resources:` of its test target names, and no other read root holds, is
+    ///   `resource/snapshot` of it.
     /// - Manifest layout (the target with the longest root containing the path): under a test
     ///   target, an excluded path or one under a `resources:` rule is `resource/snapshot` of
     ///   that target (never inventoried), any other `.swift` file is `test` and anything else
@@ -280,8 +281,8 @@ public struct SwiftPackageLayout: Hashable, Sendable {
                 pathClass: .testSupport, module: components[1], dependentTestModules: conventionTestModules
             )
         }
-        // E99: a fallback reads no exclude:, resources: or plugins:, so a file SwiftPM would not
-        // build by its path alone belongs to no target.
+        // E99: a fallback reads no exclude:, resources: or plugins: of these targets (D25 reads test targets'), so a
+        // file SwiftPM would not build by its path alone belongs to no target.
         if components.count > 1, Self.conventionalProductionRoots.contains(first) {
             return SwiftPathClassification(
                 pathClass: SwiftPMFileRules.isBuilt(components.dropFirst()) ? .production : .other

@@ -8,14 +8,16 @@ struct RevisionFiles {
     /// D6: files a test target leaves out, and the target each belongs to by its place, or came from.
     var unbuilt: [SourceFile]
     var unbuiltModule: (String) -> String?
+    /// The target each unbuilt file that is in none now came from (``FilesOutsideTargets``).
+    var formerModules: [String: String]
 
-    /// `formerModules` give the target of an unbuilt file that is in none now (``FilesOutsideTargets``).
     init(
         built: [SourceFile], unbuilt: [SourceFile], layout: SwiftPackageLayout, formerModules: [String: String] = [:]
     ) {
         self.built = built
         testModule = layout.testModule(forSwiftFile:)
         self.unbuilt = unbuilt
+        self.formerModules = formerModules
         unbuiltModule = { layout.unbuiltTestModule(forSwiftFile: $0) ?? formerModules[$0] }
     }
 }

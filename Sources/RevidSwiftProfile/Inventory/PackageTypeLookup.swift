@@ -20,31 +20,34 @@ struct PackageTypeLookup {
     }
 
     /// Whether the type `name`, used in a file that imports `imported`, certainly does not inherit from `XCTestCase`:
-    /// an imported target of the package declares it, and every chain above each such declaration ends in the package.
-    mutating func isPlain(_ name: String, imported: Set<String>) throws -> Bool {
+    /// an imported target of the package declares it where the file can see it (``TypeAccess``), and every chain above
+    /// each such declaration ends in the package.
+    mutating func isPlain(_ name: String, imported: [String: Bool]) throws -> Bool {
         var visited: Set<String> = []
         return try isPlain(name, imported: imported, visited: &visited)
     }
 
-    private mutating func isPlain(_ name: String, imported: Set<String>, visited: inout Set<String>) throws -> Bool {
+    private mutating func isPlain(_ name: String, imported: [String: Bool], visited: inout Set<String>) throws -> Bool {
         guard visited.insert(name).inserted else {
             return false
         }
-        var candidates = imported
+        var candidates = Set(imported.keys)
         var type = name
-        if let dot = name.firstIndex(of: "."), imported.contains(String(name[..<dot])) {
+        if let dot = name.firstIndex(of: "."), candidates.contains(String(name[..<dot])) {
             candidates = [String(name[..<dot])]
             type = String(name[name.index(after: dot)...])
         }
         var isDeclared = false
         for module in candidates.sorted() {
-            guard let ancestry = try ancestry(of: type, in: module) else { continue }
+            guard let ancestry = try ancestry(of: type, in: module, isTestable: imported[module] == true) else {
+                continue
+            }
             isDeclared = true
             guard !ancestry.reachesXCTestCase else {
                 return false
             }
             for outside in ancestry.outside.sorted(by: { ($0.name, $0.file) < ($1.name, $1.file) }) {
-                let next = trees[outside.file].map(ImportedModules.names) ?? []
+                let next = trees[outside.file].map(ImportedModules.names) ?? [:]
                 guard try isPlain(outside.name, imported: next, visited: &visited) else {
                     return false
                 }
@@ -53,12 +56,14 @@ struct PackageTypeLookup {
         return isDeclared
     }
 
-    /// Where the chains above `type` leave `module`; `nil` when it declares no such type.
-    private mutating func ancestry(of type: String, in module: String) throws -> ModuleTypeIndex.Ancestry? {
-        var names: Set<String> = [Self.typeName(type)]
+    /// Where the chains above `type` leave `module`; `nil` when it declares no such type that the import sees.
+    private mutating func ancestry(
+        of type: String, in module: String, isTestable: Bool
+    ) throws -> ModuleTypeIndex.Ancestry? {
+        var names = Set(type.split(separator: ".").map(String.init))
         while true {
             let parsed = try parsedFiles(of: module, containing: names)
-            guard let ancestry = ModuleTypeIndexer.index(parsed).ancestry(ofType: type) else {
+            guard let ancestry = ModuleTypeIndexer.index(parsed).ancestry(ofType: type, isTestable: isTestable) else {
                 return nil
             }
             let more = names.union(ancestry.outside.map { Self.typeName($0.name) })

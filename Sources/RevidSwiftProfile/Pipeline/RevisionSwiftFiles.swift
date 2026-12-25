@@ -54,10 +54,13 @@ struct RevisionSwiftFiles: Sendable {
         guard !picked.isEmpty else {
             return []
         }
-        let contents = try repository.contents(ofBlobs: picked.map(\.sha))
-        return picked.compactMap { file in
-            contents[file.sha].flatMap { String(bytes: $0, encoding: .utf8) }
-                .map { SourceFile(path: file.path, contents: $0) }
-        }
+        let texts = try texts(of: picked)
+        return picked.compactMap { file in texts[file.sha].map { SourceFile(path: file.path, contents: $0) } }
+    }
+
+    /// The contents of `files`, of either revision, by blob, read with one `git cat-file --batch` call. One that is
+    /// not UTF-8 is left out.
+    func texts(of files: [File]) throws -> [String: String] {
+        try repository.contents(ofBlobs: files.map(\.sha)).compactMapValues { String(bytes: $0, encoding: .utf8) }
     }
 }
