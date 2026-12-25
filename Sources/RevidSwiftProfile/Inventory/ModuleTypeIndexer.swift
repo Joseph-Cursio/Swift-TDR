@@ -87,7 +87,9 @@ final class ModuleTypeIndexer: SyntaxVisitor {
 
     override func visit(_ node: TypeAliasDeclSyntax) -> SyntaxVisitorContinueKind {
         let name = key(path + [node.name.text])
-        index.typealiases[name] = ModuleTypeIndex.Alias(text: node.initializer.value.trimmedDescription, scope: path)
+        index.typealiases[name, default: []].append(
+            ModuleTypeIndex.Alias(text: node.initializer.value.trimmedDescription, scope: path)
+        )
         return .skipChildren
     }
 
@@ -135,7 +137,8 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             isClass: isClass,
             placement: ModuleTypeIndex.Placement(file: file, clauses: ifConfigClauses),
             superclassText: superclass,
-            scope: scope
+            scope: scope,
+            isFilePrivate: TestSyntax.isFilePrivate(node.modifiers)
         ))
         let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
         let markers = TestAttributeReader.read(suiteAttribute).silenceMarkers

@@ -3,9 +3,10 @@ import RevidCore
 /// D12 binding pairing: pairs the local bindings of the base and head versions of one test,
 /// then rewrites the `⟨id⟩` placeholders of either side so the two read alike.
 ///
-/// Bindings pair one to one, first by name (in declaration order: the n-th unpaired base
-/// binding of a name takes the first unpaired head binding of that name) when their kinds are
-/// compatible and, when either has mutations, their pairing definitions are equal; then by
+/// Bindings pair one to one, first by name (``pairingByName(base:head:)``: an equal pairing
+/// definition first, then in declaration order) when their kinds are compatible and, when either
+/// has mutations, their pairing definitions are equal, unless the name was re-pointed at the value
+/// another base local had: then the two bindings with that value pair; then by
 /// identical pairing definition among the rest, with definitions compared as rewritten under the
 /// pairs found so far, until no new pair appears. Closure parameters pair only by definition
 /// (their call's receiver, name and other arguments), so a `seq.forEach` parameter pairs with a
@@ -28,7 +29,8 @@ import RevidCore
 /// expected value, paired or not, decided per use; so does a mutated local whose value at that use
 /// is a literal assignment. A truth or `false` assertion whose whole subject is a comparison local
 /// reads as that comparison (negated for `false`), paired or not. Known limit: a binding without
-/// mutations that keeps its name while its initializer is swapped or re-pointed reads the same.
+/// mutations that keeps its name while its initializer becomes one no base local had reads the
+/// same: a renamed helper looks no different.
 struct LocalBindingPairing {
     /// Which version a text comes from.
     enum Side {
@@ -65,31 +67,23 @@ struct LocalBindingPairing {
     /// Tokens before which a placeholder ends a whole operand or argument.
     private static let operandEnds: Set<String> = [")", "]", ",", "}", ":", ";"]
 
-    private let base: [Int: LocalBindingFact]
-    private let head: [Int: LocalBindingFact]
+    let base: [Int: LocalBindingFact]
+    let head: [Int: LocalBindingFact]
     /// Base id → pair index; head id → pair index.
     private var baseLabels: [Int: Int] = [:]
     private var headLabels: [Int: Int] = [:]
+    /// D12: the bindings of each side that a re-pointed name touches (``NamePairs/repointed``).
+    private var baseRepointed: Set<Int> = []
+    private var headRepointed: Set<Int> = []
 
     init(base: [LocalBindingFact], head: [LocalBindingFact]) {
         self.base = Dictionary(base.map { ($0.id, $0) }) { first, _ in first }
         self.head = Dictionary(head.map { ($0.id, $0) }) { first, _ in first }
-        var pairs: [Int: Int] = [:]
         let baseCandidates = base.sorted { $0.id < $1.id }
         let headCandidates = head.sorted { $0.id < $1.id }
-        var pairedHead: Set<Int> = []
-        for binding in baseCandidates where binding.kind != .closureParameter {
-            let match = headCandidates.first { candidate in
-                !pairedHead.contains(candidate.id)
-                    && candidate.name == binding.name
-                    && candidate.kind.pairingGroup == binding.kind.pairingGroup
-                    && sameMutations(binding, candidate)
-            }
-            if let match {
-                pairs[binding.id] = match.id
-                pairedHead.insert(match.id)
-            }
-        }
+        let named = pairingByName(base: baseCandidates, head: headCandidates)
+        var pairs = named.pairs
+        var pairedHead = Set(pairs.values)
         setLabels(pairs)
         // Each pass compares definitions rewritten under the pairs of the passes before it.
         var foundPair = true
@@ -115,19 +109,35 @@ struct LocalBindingPairing {
             }
             setLabels(pairs)
         }
+        guard !named.repointed.isEmpty else {
+            return
+        }
+        baseRepointed = Set(base.filter { named.repointed.contains($0.name) && $0.kind != .closureParameter }.map(\.id))
+        headRepointed = Set(head.filter { named.repointed.contains($0.name) && $0.kind != .closureParameter }.map(\.id))
+        for (baseID, headID) in pairs where baseRepointed.contains(baseID) || headRepointed.contains(headID) {
+            baseRepointed.insert(baseID)
+            headRepointed.insert(headID)
+        }
     }
 
     /// `fact` with the placeholders in its subject, expected values and tolerance rewritten, a
     /// truth or `false` assertion on a comparison local read as that comparison, and each whole comparison
-    /// operand or tolerance that is a literal local read as its value.
-    func rewrite(_ fact: AssertionFact, side: Side) -> AssertionFact {
+    /// operand or tolerance that is a literal local read as its value; with what the re-pointed
+    /// locals of its subject, as read, stand for.
+    func compared(_ fact: AssertionFact, side: Side) -> ComparedAssertion {
         var rewritten = promotingLiteralOperands(readingComparisonLocal(fact, side: side), side: side)
+        var repointed: [String] = []
+        if !AssertionSignature.subjectIsOracle(rewritten) {
+            for referent in repointedReferents(in: rewritten.subject, side: side) where !repointed.contains(referent) {
+                repointed.append(referent)
+            }
+        }
         rewritten.subject = rewrite(rewritten.subject, side: side)
         rewritten.expected = rewritten.expected.map { rewrite($0, side: side) }
         rewritten.tolerance = rewritten.tolerance.map { tolerance in
             literalForm(ofOperand: tolerance, side: side) ?? rewrite(tolerance, side: side)
         }
-        return rewritten
+        return ComparedAssertion(fact: rewritten, repointed: repointed)
     }
 
     /// `text` with every placeholder `⟨id⟩` of `side` rewritten.
@@ -145,20 +155,33 @@ struct LocalBindingPairing {
         return inputs.indices.filter { !dropped.contains($0) }.map { rewrite(inputs[$0], side: side) }
     }
 
-    // MARK: Private
-
-    /// D12: two bindings of one name pair by name only when neither has mutations or their
-    /// pairing definitions are equal.
-    private func sameMutations(_ binding: LocalBindingFact, _ candidate: LocalBindingFact) -> Bool {
-        guard binding.isReassigned || candidate.isReassigned else {
-            return true
+    /// D12: what each re-pointed local in `text` stands for, in order: the locals of a
+    /// comparison with an expected literal, whose subject is otherwise no part of the signature.
+    func repointedReferents(in text: String, side: Side, depth: Int = 1) -> [String] {
+        let (bindings, labels, repointed) = side == .base
+            ? (base, baseLabels, baseRepointed) : (head, headLabels, headRepointed)
+        guard !repointed.isEmpty, depth <= Self.maximumDepth else {
+            return []
         }
-        guard let baseDefinition = binding.definition, let headDefinition = candidate.definition else {
-            return false
+        return PlaceholderSpelling.placeholders(in: text).flatMap { spelling, placeholder -> [String] in
+            if repointed.contains(placeholder.id) {
+                return [rewrite(spelling, side: side)]
+            }
+            guard labels[placeholder.id] == nil, let inlineForm = bindings[placeholder.id]?.inlineForm else {
+                return []
+            }
+            return repointedReferents(in: inlineForm, side: side, depth: depth + 1)
         }
-        return rewrite(baseDefinition, side: .base, depth: 1, form: .definition)
-            == rewrite(headDefinition, side: .head, depth: 1, form: .definition)
     }
+
+    /// `text` as compared before any binding is paired: every local reads as its form.
+    func unpairedText(of binding: LocalBindingFact, side: Side, masked: Bool) -> String? {
+        (masked ? binding.definition : binding.inlineForm).map {
+            rewrite($0, side: side, depth: 1, form: masked ? .definition : .inline)
+        }
+    }
+
+    // MARK: Private
 
     private mutating func setLabels(_ pairs: [Int: Int]) {
         baseLabels = [:]

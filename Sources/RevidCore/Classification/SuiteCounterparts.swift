@@ -98,7 +98,7 @@ struct SuiteCounterparts {
 
     /// `text` with each name of `own` replaced by the one at its place in `other` where ``ItemTextScanner`` is sure
     /// that it is code, and not as a member (`. Name`), which may be another declaration's.
-    private static func renaming(_ text: String, from own: [String], to other: [String]) -> String {
+    static func renaming(_ text: String, from own: [String], to other: [String]) -> String {
         let changed = zip(own, other).filter { $0 != $1 }
         guard !changed.isEmpty else { return text }
         let names = Dictionary(changed) { first, _ in first }

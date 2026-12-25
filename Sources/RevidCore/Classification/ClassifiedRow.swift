@@ -27,6 +27,9 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
     /// ID-3's tie-breaker. Set by classification and never encoded.
     public var baseSpan: LineSpan?
     public var headSpan: LineSpan?
+    /// E106: the other files that declare an assertion helper the test folds and this change edits, sorted.
+    /// Set by classification and never encoded: the reasons name the helpers.
+    public var changedHelperFiles: [String] = []
 
     public init(
         key: TestKey,
@@ -45,7 +48,8 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
         flags: Set<RowFlag> = [],
         trialBudgets: [Int?] = [],
         baseSpan: LineSpan? = nil,
-        headSpan: LineSpan? = nil
+        headSpan: LineSpan? = nil,
+        changedHelperFiles: [String] = []
     ) {
         self.key = key
         self.baseKey = baseKey
@@ -64,6 +68,7 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
         self.trialBudgets = trialBudgets
         self.baseSpan = baseSpan
         self.headSpan = headSpan
+        self.changedHelperFiles = changedHelperFiles
     }
 
     /// Which row this is, as ``MatrixRow/identity`` spells it: rows can share a key (E119).

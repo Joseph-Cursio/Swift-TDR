@@ -85,7 +85,8 @@ public enum SwiftClassification {
         // E106: both inventories at once, so an assertion helper both revisions agree on is
         // folded into its callers at both; these are the snapshots every later step reads.
         let (baseSnapshot, headSnapshot) = SwiftTestInventory.snapshots(
-            base: sources.base, baseLayout: baseLayout, head: sources.head, headLayout: headLayout
+            base: sources.base, baseLayout: baseLayout, head: sources.head, headLayout: headLayout,
+            unbuiltBase: sources.unbuiltBase, unbuiltHead: sources.unbuiltHead
         )
         var result = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
             base: baseSnapshot,

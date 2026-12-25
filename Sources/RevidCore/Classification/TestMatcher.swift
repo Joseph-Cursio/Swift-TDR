@@ -18,6 +18,8 @@ struct TestMatcher {
         var base: InventoryEntry
         var head: InventoryEntry
         var match: TestMatch
+        /// E106: the entries are read without a fold one of them had (``ChangeClassifier``).
+        var isUnfolded = false
     }
 
     /// A test left unmatched on one side, with links to the tests it might have become
@@ -57,8 +59,8 @@ struct TestMatcher {
         var leftovers = matchIdenticalBodies(base: unmatchedBase, head: unmatchedHead)
         let silenced = NoLongerDiscoverableMatcher.silencedIndices(
             of: leftovers.base.map(\.entry),
-            baseUndiscovered: base.undiscovered,
-            headUndiscovered: head.undiscovered
+            baseUndiscovered: base.undiscovered + base.unbuilt,
+            headUndiscovered: head.undiscovered + head.unbuilt
         )
         noLongerDiscoverable = leftovers.base.indices.filter(silenced.contains).map { leftovers.base[$0].entry }
         leftovers.base = leftovers.base.indices.filter { !silenced.contains($0) }.map { leftovers.base[$0] }

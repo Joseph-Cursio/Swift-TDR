@@ -85,14 +85,37 @@ public struct ChangeClassifier: Sendable {
         )
     }
 
+    /// E106, #42: the pair as the row compares it. A test that moved with its text unchanged may fold a helper on one
+    /// side only, since each target agrees on its own helpers, or the same helper of another suite. Neither is an
+    /// edit of its body, so both sides are read without their folds, and what the test reaches decides
+    /// (``SupportReachChange``). When a helper of one name folds on both sides and differs, the folds stand.
+    private static func comparable(_ pair: TestMatcher.Pair) -> TestMatcher.Pair {
+        let (base, head) = (pair.base, pair.head)
+        let (baseHelpers, headHelpers) = (base.fold?.helpers ?? [], head.fold?.helpers ?? [])
+        let differs = baseHelpers.contains { old in
+            headHelpers.contains { $0.baseName == old.baseName && $0.textHash != old.textHash }
+        }
+        guard base.bodyHash == head.bodyHash, baseHelpers.map(\.name) != headHelpers.map(\.name), !differs else {
+            return pair
+        }
+        // A known issue in a helper the test did not reach before silences it (D4).
+        let reachesSame = SupportReachChange.differences(base: base, head: head).isEmpty
+        var unfolded = pair
+        unfolded.base = base.unfolded(keepingMarkers: !reachesSame)
+        unfolded.head = head.unfolded(keepingMarkers: !reachesSame)
+        unfolded.isUnfolded = true
+        return unfolded
+    }
+
     /// A test present at both revisions (D3, D4, D7, D8, CL-3).
-    private func row(for pair: TestMatcher.Pair, support: SupportAnalysis) -> ClassifiedRow {
-        let base = pair.base
-        let head = pair.head
+    private func row(for matched: TestMatcher.Pair, support: SupportAnalysis) -> ClassifiedRow {
+        let pair = Self.comparable(matched)
+        let (base, head) = (pair.base, pair.head)
         let rowSupport = support.causes(
             module: head.key.module,
             members: Set(base.contextMembers + head.contextMembers),
-            trait: SupportAnalysis.traitCause(base: base, head: head)
+            trait: SupportAnalysis.traitCause(base: base, head: head),
+            reach: SupportReachChange.causes(base: base, head: head, isUnfolded: pair.isUnfolded)
         )
         var row = ClassifiedRow(
             key: head.key,
@@ -107,7 +130,8 @@ public struct ChangeClassifier: Sendable {
             flags: base.flags.union(head.flags).union(rowSupport.narrowed ? [.narrowed] : []),
             trialBudgets: head.body.trialBudgets,
             baseSpan: base.span,
-            headSpan: head.span
+            headSpan: head.span,
+            changedHelperFiles: Self.changedHelperFiles(base: base, head: head)
         )
         // D4: only markers added at head count, as a multiset; a removed marker is not Silenced.
         let addedMarkers = head.silenceMarkers.removingOccurrences(of: base.silenceMarkers).sorted()
@@ -145,11 +169,20 @@ public struct ChangeClassifier: Sendable {
     /// E106: one reason per assertion helper both versions fold whose declaration changed, by
     /// spelled name (`Suite.name`), sorted.
     static func foldReasons(base: InventoryEntry, head: InventoryEntry) -> [String] {
+        changedHelpers(base: base, head: head).map { foldReason(helper: $0.name) }.sorted()
+    }
+
+    /// E106, WL-1: the files other than the test's own that declare those helpers at head, sorted.
+    static func changedHelperFiles(base: InventoryEntry, head: InventoryEntry) -> [String] {
+        Set(changedHelpers(base: base, head: head).map(\.file)).subtracting([head.file]).sorted()
+    }
+
+    /// The assertion helpers both versions fold whose declaration changed, as head declares them.
+    private static func changedHelpers(base: InventoryEntry, head: InventoryEntry) -> [FoldedHelper] {
         let baseHashes = Dictionary((base.fold?.helpers ?? []).map { ($0.name, $0.textHash) }) { first, _ in first }
-        return (head.fold?.helpers ?? [])
-            .filter { helper in baseHashes[helper.name].map { $0 != helper.textHash } ?? false }
-            .map { foldReason(helper: $0.name) }
-            .sorted()
+        return (head.fold?.helpers ?? []).filter { helper in
+            baseHashes[helper.name].map { $0 != helper.textHash } ?? false
+        }
     }
 
     /// E106: the CL-3 reason for a changed folded helper.

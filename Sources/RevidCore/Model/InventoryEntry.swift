@@ -35,6 +35,9 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
     /// when both revisions agree on them. Not part of ID-1: never encoded, so `revid inventory`
     /// output is unchanged, and ``bodyHash`` stays the declaration's own (ID-5, D6 pair on it).
     public var fold: AssertionFold?
+    /// D9 (#42): the support declarations the test reaches, each name resolved from where the test is declared, sorted.
+    /// Read only by classification (``SupportReachChange``) and, like ``fold``, never encoded.
+    public var reachedSupport: [ReachedSupport] = []
 
     /// Whether the test is parameterised; v1 gives it one row (ID-4).
     public var isParameterized: Bool { arguments != nil }
@@ -45,6 +48,21 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
 
     /// CL-3, E106: the facts the comparator reads: the fold's composite body, else ``body``.
     public var comparedBody: BodyFacts { fold?.body ?? body }
+
+    /// The entry without its fold: the test's own text and, unless `keepingMarkers`, its own markers. What the
+    /// helper says is then read through ``reachedSupport``, which holds it either way.
+    func unfolded(keepingMarkers: Bool) -> Self {
+        guard let fold else {
+            return self
+        }
+        var entry = self
+        entry.fold = nil
+        entry.flags.remove(.foldedHelper)
+        if !keepingMarkers {
+            entry.silenceMarkers = silenceMarkers.removingOccurrences(of: fold.silenceMarkers).sorted()
+        }
+        return entry
+    }
 
     public init(
         key: TestKey,

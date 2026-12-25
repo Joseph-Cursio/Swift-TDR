@@ -6,6 +6,8 @@ public enum WhereToLook: Hashable, Sendable, Codable {
     case diagnosticHunk(HunkID)
     /// A support file that made the row Support-affected (CL-2).
     case supportFile(String)
+    /// E106: another file whose assertion helper, part of the test's body, the change edits.
+    case helperFile(String)
     /// The row references no changed symbol (WL-1).
     case noChangedSymbolReferenced
     /// X3: the R10 diagnostics name no changed symbol.
@@ -15,9 +17,16 @@ public enum WhereToLook: Hashable, Sendable, Codable {
 
     /// The kinds RP-5's document writes (E53), in declaration order.
     public static let kinds = [
-        "hunk", "diagnostic-hunk", "support-file", "no-changed-symbol-referenced",
+        "hunk", "diagnostic-hunk", "support-file", "helper-file", "no-changed-symbol-referenced",
         "diagnostics-name-no-changed-symbol", "linkage-not-built",
     ]
+
+    /// A changed helper's file, printed beside the place that a row without one would show.
+    var helperFile: String? {
+        if case .helperFile(let path) = self { path } else { nil }
+    }
+
+    var isHelperFile: Bool { helperFile != nil }
 
     /// The entry as the report prints it; `shortPath` shortens a hunk's path.
     public func text(shortPath: (String) -> String) -> String {
@@ -30,6 +39,9 @@ public enum WhereToLook: Hashable, Sendable, Codable {
 
         case .supportFile(let path):
             "\(shortPath(path)) [support]"
+
+        case .helperFile(let path):
+            "\(shortPath(path)) [helper]"
 
         case .noChangedSymbolReferenced:
             "no changed symbol referenced"

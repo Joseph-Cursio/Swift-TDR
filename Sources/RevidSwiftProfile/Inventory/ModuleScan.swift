@@ -6,7 +6,7 @@ import SwiftSyntax
 /// with no helpers is ID-1's inventory (``ModuleInventory``).
 struct ModuleScan {
     let module: String
-    private let index: ModuleTypeIndex
+    let index: ModuleTypeIndex
     private var declared: [InventoryEntry] = []
     private var tests: [DeclaredTest] = []
     private var references: [ContextReferences] = []
@@ -17,10 +17,17 @@ struct ModuleScan {
     private var helpers: [HelperDeclaration] = []
     private var protocolMemberNames: [String] = []
 
-    /// `files` are the target's parsed files, in path order.
-    init(module: String, files: [(path: String, tree: SourceFileSyntax)]) {
+    /// `files` are the target's parsed files, in path order. `formerXCTestClasses` are read as XCTest
+    /// classes whatever they inherit from (D6, ``UnbuiltTestScan``).
+    init(
+        module: String,
+        files: [(path: String, tree: SourceFileSyntax)],
+        formerXCTestClasses: Set<String> = []
+    ) {
         self.module = module
-        index = ModuleTypeIndexer.index(files)
+        var typeIndex = ModuleTypeIndexer.index(files)
+        typeIndex.treatAsXCTestClasses(formerXCTestClasses)
+        index = typeIndex
         for file in files {
             let visitor = TestDeclarationVisitor(module: module, file: file.path, tree: file.tree, index: index)
             visitor.walk(file.tree)
@@ -53,8 +60,9 @@ struct ModuleScan {
     /// The target's inventory with `folded` (this target's agreed helpers, E106) counted in their
     /// callers' bodies: each caller's entry is folded (``AssertionHelperFolding``) and reaches what the
     /// helper refers to, and the helper is neither a support item (no D9 cause) nor a context
-    /// declaration (SW-14). With no helpers it is ID-1's inventory.
-    func inventory(folding folded: [AssertionHelperCandidate] = []) -> ModuleInventory {
+    /// declaration (SW-14). With no helpers it is ID-1's inventory. `suites` are the types that hold tests at the
+    /// other revision (``LexicalReach``).
+    func inventory(folding folded: [AssertionHelperCandidate] = [], suites: Set<String> = []) -> ModuleInventory {
         var byName: [String: AssertionHelperCandidate] = [:]
         for candidate in folded where candidate.id.module == module {
             byName[candidate.id.name] = candidate
@@ -63,7 +71,10 @@ struct ModuleScan {
             names.count == 1 && byName[names[0]]?.id.suitePath == suitePath
         }
         let kept = declarations.filter { !isFolded(names: $0.names, suitePath: $0.suitePath) }
-        let context = TestContextBuilder(declarations: kept, index: index)
+        let allSuites = suites.union(index.suitePaths)
+        let context = TestContextBuilder(declarations: kept, index: index, suites: allSuites)
+        let lexical = byName.isEmpty ? nil
+            : LexicalReach(declarations: declarations, index: index, suites: allSuites)
         func entry(_ original: InventoryEntry, function: FunctionDeclSyntax, references: ContextReferences)
             -> InventoryEntry {
             let called = references.names.sorted().compactMap { byName[$0] }
@@ -72,11 +83,13 @@ struct ModuleScan {
             }
             var reached = references
             for helper in called {
-                reached.names.formUnion(helper.declaration.references.names)
-                reached.resources.formUnion(helper.declaration.references.resources)
+                reached.formUnion(helper.declaration.references)
             }
             let foldedEntry = AssertionHelperFolding.folded(original, function: function, body: body, helpers: called)
-            return context.applying(to: foldedEntry, references: reached)
+            var applied = context.applying(to: foldedEntry, references: reached)
+            // #42: with the folded helpers, for a test whose old and new suite don't both fold one.
+            applied.reachedSupport = lexical?.reached(by: original, references: references) ?? []
+            return applied
         }
         var inventory = ModuleInventory()
         inventory.entries = declared.indices.map { offset in

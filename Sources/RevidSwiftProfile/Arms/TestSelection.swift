@@ -29,7 +29,7 @@ struct TestSelection: Hashable, Sendable {
     var keys: Set<TestKey>
     /// The selected rows' keys as the matrix spells them (with ID-3's tie-breaker), sorted.
     var rowKeys: [TestKey]
-    /// Swift Testing patterns, one per test, sorted.
+    /// Swift Testing patterns, sorted: one per test, less those a namesake's prefix pattern covers.
     var swiftTesting: [String]
     /// XCTest patterns, one per test, sorted.
     var xctest: [String]
@@ -37,15 +37,29 @@ struct TestSelection: Hashable, Sendable {
     private var patternKeys: [String: Set<TestKey>]
 
     init(rowKeys: [TestKey], swiftTesting: [Pattern], xctest: [Pattern]) {
+        let testing = Self.withoutCovered(swiftTesting)
         self.rowKeys = rowKeys.sorted()
         self.keys = Set(rowKeys.map(Self.bare))
-        self.swiftTesting = Array(Set(swiftTesting.map(\.pattern))).sorted()
+        self.swiftTesting = Array(Set(testing.map(\.pattern))).sorted()
         self.xctest = Array(Set(xctest.map(\.pattern))).sorted()
         var owners: [String: Set<TestKey>] = [:]
-        for selected in swiftTesting + xctest {
+        for selected in testing + xctest {
             owners[selected.pattern, default: []].insert(selected.member)
         }
         self.patternKeys = owners
+    }
+
+    /// E104 (#38): a whole runner ID is left out when a namesake's prefix pattern already selects its test
+    /// (ID-3's ties, one with no reading that has a source location): cut into another batch, it would run the
+    /// test and hold it a second time. Both patterns are escaped literals anchored at the start, and only a
+    /// prefix pattern has no end anchor, so the one that starts with the other selects a subset of its tests.
+    private static func withoutCovered(_ patterns: [Pattern]) -> [Pattern] {
+        let byKey = Dictionary(grouping: patterns) { bare($0.key) }
+        return patterns.filter { selected in
+            !(byKey[bare(selected.key)] ?? []).contains { other in
+                other.pattern != selected.pattern && selected.pattern.hasPrefix(other.pattern)
+            }
+        }
     }
 
     func contains(_ key: TestKey) -> Bool {

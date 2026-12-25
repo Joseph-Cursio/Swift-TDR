@@ -61,6 +61,28 @@ Feature: The change class of a test
 
   Rule: An edit to an assertion is assertive, and says which way it went
 
+    Scenario: Two locals swap their values and the assertion stays
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            let opening = ledger.opening
+            let closing = ledger.closing
+            #expect(opening == 3)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            let opening = ledger.closing
+            let closing = ledger.opening
+            #expect(opening == 3)
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | direction |
+        | LedgerTests/total() | modified-assertive | changed   |
+
     Scenario Outline: <base> becomes <head>
       Given the test file at base:
         """swift

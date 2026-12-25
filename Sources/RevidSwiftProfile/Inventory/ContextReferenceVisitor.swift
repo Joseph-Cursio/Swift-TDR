@@ -13,19 +13,30 @@ import SwiftSyntax
 /// ``ContextReferences/anyResource`` (CL-2, E79) rather than nothing.
 final class ContextReferenceVisitor: SyntaxVisitor {
     private(set) var references = ContextReferences()
+    private let locals: LocalBindingTable
 
-    init() {
+    init(locals: LocalBindingTable) {
+        self.locals = locals
         super.init(viewMode: .sourceAccurate)
     }
 
     static func references(of node: some SyntaxProtocol) -> ContextReferences {
-        let visitor = ContextReferenceVisitor()
+        let visitor = ContextReferenceVisitor(locals: LocalBindingTable.resolve(in: node))
         visitor.walk(node)
         return visitor.references
     }
 
     override func visit(_ node: DeclReferenceExprSyntax) -> SyntaxVisitorContinueKind {
-        record(node.baseName)
+        let kind: WritableKeyPath<ContextReferences, Set<String>> = Self.isBare(node) ? \.bareNames : \.memberNames
+        record(node.baseName, as: locals.uses[node.baseName.id] == nil ? kind : nil)
+        return .visitChildren
+    }
+
+    /// `if let ledger {`: the name is also the property's or global's it unwraps.
+    override func visit(_ node: OptionalBindingConditionSyntax) -> SyntaxVisitorContinueKind {
+        if node.initializer == nil, let name = node.pattern.as(IdentifierPatternSyntax.self)?.identifier {
+            references.bareNames.insert(SwiftDeclarationVisitor.plain(name))
+        }
         return .visitChildren
     }
 
@@ -55,7 +66,7 @@ final class ContextReferenceVisitor: SyntaxVisitor {
     }
 
     override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
-        record(node.name)
+        record(node.name, as: \.memberNames)
         return .visitChildren
     }
 
@@ -78,11 +89,24 @@ final class ContextReferenceVisitor: SyntaxVisitor {
     /// Bundle methods that list every resource of a type.
     private static let bundleWideLabels: Set<String> = ["forResourcesWithExtension", "forResourcesOfType"]
 
-    private func record(_ token: TokenSyntax) {
+    /// Whether the name is used alone or after `self`, `Self` or `super`.
+    private static func isBare(_ node: DeclReferenceExprSyntax) -> Bool {
+        guard LocalBindingSyntax.isMemberName(node) else { return true }
+        guard let base = node.parent?.as(MemberAccessExprSyntax.self)?.base else { return false }
+        let name = base.as(DeclReferenceExprSyntax.self)?.baseName.tokenKind
+        return base.is(SuperExprSyntax.self) || name == .keyword(.self) || name == .keyword(.Self)
+    }
+
+    /// `kind` is how the name is used, `nil` for a local's.
+    private func record(
+        _ token: TokenSyntax, as kind: WritableKeyPath<ContextReferences, Set<String>>? = \.bareNames
+    ) {
         guard token.presence == .present else { return }
         switch token.tokenKind {
         case .identifier, .binaryOperator, .prefixOperator, .postfixOperator:
-            references.names.insert(SwiftDeclarationVisitor.plain(token))
+            let name = SwiftDeclarationVisitor.plain(token)
+            references.names.insert(name)
+            if let kind { references[keyPath: kind].insert(name) }
 
         default:
             break

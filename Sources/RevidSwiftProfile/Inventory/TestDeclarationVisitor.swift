@@ -22,6 +22,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         var isTestContext = false
         /// D15: this type or an enclosing one has `@available`.
         var hasAvailability = false
+        /// D9 (#42): an extension's modifiers; `nil` for the type itself.
+        var extensionModifiers: DeclModifierListSyntax?
     }
 
     private let module: String
@@ -180,7 +182,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             isTestContext: index.isTestContext(path),
             hasAvailability: parent?.hasAvailability == true
                 || TestSyntax.hasAvailability(node.attributes)
-                || index.hasAvailability(path)
+                || index.hasAvailability(path),
+            extensionModifiers: node.as(ExtensionDeclSyntax.self)?.modifiers
         ))
         // D9: the suite's attribute list and inheritance clause, when it has either.
         let nodes = [Syntax(node.attributes), node.inheritanceClause.map(Syntax.init)].compactMap(\.self)
@@ -189,9 +192,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         if !parts.isEmpty {
             var references = ContextReferences()
             for part in nodes {
-                let found = ContextReferenceVisitor.references(of: part)
-                references.names.formUnion(found.names)
-                references.resources.formUnion(found.resources)
+                references.formUnion(ContextReferenceVisitor.references(of: part))
             }
             appendSupportItem(
                 kind: .suiteAttributes, text: parts.joined(separator: " "), names: [],
@@ -220,7 +221,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             text: BodyHasher.normalisedText(node),
             names: ContextDeclaration.declaredNames(of: node),
             role: ContextDeclaration.role(of: node, inType: !scopes.isEmpty),
-            references: ContextReferenceVisitor.references(of: node)
+            references: ContextReferenceVisitor.references(of: node),
+            visibility: ContextDeclaration.visibility(of: node, inExtension: scopes.last?.extensionModifiers)
         )
     }
 
@@ -230,14 +232,16 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         text: String,
         names: [String],
         role: ContextDeclaration.Role,
-        references: ContextReferences
+        references: ContextReferences,
+        visibility: ContextDeclaration.Visibility = .target
     ) {
         let fullText = (ifConfigClauses.map(\.supportText) + [text]).joined(separator: " ")
         supportItems.append(SupportItem(
             module: module, file: file, kind: kind, suitePath: suitePath, text: fullText, names: names
         ))
         contextDeclarations.append(ContextDeclaration(
-            suitePath: suitePath, names: names, text: fullText, role: role, references: references
+            file: file, suitePath: suitePath, names: names, text: fullText, role: role, visibility: visibility,
+            references: references
         ))
     }
 

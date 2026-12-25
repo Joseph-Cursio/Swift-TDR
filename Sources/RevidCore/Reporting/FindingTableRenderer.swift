@@ -9,7 +9,7 @@ public enum FindingTableRenderer {
     /// RP-3: the finding table for `report`; `all` shows every row, uncapped and ungrouped.
     public static func lines(_ report: MatrixReport, all: Bool) -> [String] {
         let (entries, hidden) = shown(report, all: all)
-        let paths = (report.linkage?.hunks ?? []).map(\.path)
+        let paths = placePaths(report)
         var lines = table(entries) { ShortPath.of($0, among: paths) }
         if hidden > 0 {
             lines.append("… \(hidden) more (--all)")
@@ -22,6 +22,11 @@ public enum FindingTableRenderer {
             lines.append("… \(held) held\(other) rows collapsed (--all)")
         }
         return lines
+    }
+
+    /// RP-3: the paths a table's places are shortened against: the hunks' and the changed helpers' files (E106).
+    static func placePaths(_ report: MatrixReport) -> [String] {
+        (report.linkage?.hunks ?? []).map(\.path) + report.rows.flatMap(\.facts.changedHelperFiles)
     }
 
     /// The entries the table shows, in order, and how many rows the NZ-2 cap hid. `all` shows every
@@ -71,7 +76,9 @@ public enum FindingTableRenderer {
                 continue
             }
             if shown.insert(id).inserted {
-                entries.append(.group(group, first: row))
+                let places = rows.filter { $0.verdict?.group == id }
+                    .flatMap { $0.verdict?.primaryFinding.whereToLook ?? [] }
+                entries.append(.group(group, first: row, helperFiles: Set(places.compactMap(\.helperFile)).sorted()))
             }
         }
         return entries
@@ -95,7 +102,7 @@ public enum FindingTableRenderer {
         let verdict = row.verdict
         var test = row.key.description + (row.repeated ? " (repeated)" : "")
         var finding = ([verdict.map(findingText)].compactMap(\.self) + rowNotes(row)).joined(separator: " · ")
-        if case .group(let group, _) = entry, let verdict {
+        if case .group(let group, _, _) = entry, let verdict {
             test = "\(test) +\(group.count - 1) more"
             finding = groupText(group, verdict: verdict, shortPath: shortPath)
         }
@@ -105,7 +112,7 @@ public enum FindingTableRenderer {
             return armCell?.fullRunCell.map { "\(label) (full run: \(tableLabel($0.outcome)))" } ?? label
         }
         return [verdict?.level.rawValue ?? "", test, row.changeClass.rawValue] + arms
-            + [finding, verdict.map { whereText($0, shortPath: shortPath) } ?? ""]
+            + [finding, whereText(entry, shortPath: shortPath)]
     }
 
     /// NZ-1: an Indeterminate group reads `×n <reason>`; any other `<ID> ×n <title> · <key>`, then
@@ -134,19 +141,14 @@ public enum FindingTableRenderer {
         return ([primary.label + raised] + notes).joined(separator: " · ")
     }
 
-    static func whereText(_ verdict: RowVerdict, shortPath: (String) -> String) -> String {
-        let primary = verdict.primaryFinding
-        guard let first = primary.whereToLook.first else {
-            return ""
-        }
-        var text = first.text(shortPath: shortPath)
-        if let replacement = primary.links.replacement.first ?? primary.links.split.first {
-            text += " ↔ \(replacement.name)"
-        }
-        if primary.whereToLook.count > 1 {
-            text += " +\(primary.whereToLook.count - 1) more"
-        }
-        return text
+    /// The entry's places, then `+n more`; a replacement or split partner stands beside the hunk it covers,
+    /// never beside a helper's file.
+    static func whereText(_ entry: FindingTableEntry, shortPath: (String) -> String) -> String {
+        let (shown, more) = entry.places
+        let links = entry.lead.verdict?.primaryFinding.links
+        let partner = (links?.replacement.first ?? links?.split.first).map { " ↔ \($0.name)" } ?? ""
+        let texts = shown.map { $0.text(shortPath: shortPath) + ($0.isHelperFile ? "" : partner) }
+        return texts.joined(separator: ", ") + (more > 0 ? " +\(more) more" : "")
     }
 }
 

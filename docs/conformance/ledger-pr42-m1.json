@@ -33098,7 +33098,7 @@
   "run_findings" : [
 
   ],
-  "schema_version" : "1.5",
+  "schema_version" : "1.6",
   "test_quality" : {
     "buckets" : [
       {

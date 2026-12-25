@@ -124,6 +124,44 @@ struct FilterBatchTests {
         #expect(phase.tests.compactMap(\.file).sorted() == tied.map(\.file).sorted())
     }
 
+    @Test("ID-3 ties: a runner ID beside a namesake's prefix pattern is left out, so its test runs once (#38)")
+    func tiedRunnerIDAndPrefix() throws {
+        let tied = Self.side.snapshot.entries.filter { $0.key.name == "e()" }.sorted { $0.file < $1.file }
+        try #require(tied.count == 2)
+        let other = try #require(Self.side.snapshot.entries.first { $0.key.name == "a()" }).key
+        let rows = tied.map { entry in
+            TestKey(module: entry.key.module, suitePath: entry.key.suitePath, name: "e()", tieBreakerFile: entry.file)
+        }
+        // The partner's reading located one of the two only.
+        let located = SwiftTestFilter.swiftTesting(tied[0].key) + "/T\\.swift:6:2$"
+        let prefix = SwiftTestFilter.swiftTesting(rows[1])
+        let selection = TestSelection(
+            rowKeys: rows + [other],
+            swiftTesting: [
+                .init(located, key: rows[0], file: tied[0].file), .init(prefix, key: rows[1]),
+                .init(SwiftTestFilter.swiftTesting(other) + "/T\\.swift:2:2$", key: other),
+            ],
+            xctest: []
+        )
+        let batches = selection.batches(SwiftArmRunner.swiftTesting, limit: 1)
+        for entry in tied {
+            #expect(batches.filter { $0.contains(entry.key, file: entry.file) }.map(\.filter) == [prefix])
+        }
+        #expect(batches.count == 2, "a() keeps its runner ID: no prefix pattern selects it")
+        #expect(selection.rowKeys.count == 3)
+
+        let root = try Self.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(atPath: root) }
+        var runner = SwiftMatrixPipeline.runner(
+            for: .r11, packageRoot: FilePath.join(root, "missing-package"), context: Self.context(root: root)
+        )
+        runner.filterBatchLimit = 1
+        let phase = runner.run(selection: selection, preassigned: [])
+        // Before: the located test was in both batches, so it was rerun twice and had two cells.
+        #expect(phase.reruns == 3)
+        #expect(phase.tests.filter { $0.key.name == "e()" }.compactMap(\.file).sorted() == tied.map(\.file))
+    }
+
     @Test("ID-3 ties: a test that has a cell from repair keeps only itself from the run, not its namesakes (E119)")
     func preassignedNamesake() throws {
         let tied = Self.side.snapshot.entries.filter { $0.key.name == "e()" }

@@ -201,6 +201,16 @@ public struct SwiftPackageLayout: Hashable, Sendable {
         return classified.pathClass == .test ? classified.module : nil
     }
 
+    /// D6: the test target a Swift file belongs to by its place though the target doesn't build it: excluded or a
+    /// resource there (D19). `nil` for any other file, one whose target is gone included.
+    func unbuiltTestModule(forSwiftFile path: String) -> String? {
+        guard path.hasSuffix(".swift") else {
+            return nil
+        }
+        let classified = classify(path)
+        return classified.pathClass == .resourceOrSnapshot ? classified.module : nil
+    }
+
     /// IN-6: the class of one package-relative path, its target module (for `test`,
     /// `test-support` and `resource/snapshot` paths) and, for `test-support`, the test
     /// targets that depend on its target (SW-10, D19).

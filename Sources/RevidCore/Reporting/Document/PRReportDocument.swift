@@ -8,9 +8,10 @@ import Foundation
 /// bump the minor. 1.4 adds E100's `headline.head_broken` and `lead.head_broken`; since then a missing
 /// `headline.changed` has two causes, B1 or a failed head build, a change of meaning E53's list of
 /// breaking changes does not cover. 1.5 adds E106's `folded-helper` row flag.
+/// 1.6 adds the where-to-look kind `helper-file` (E106).
 public struct PRReportDocument: Hashable, Sendable, Encodable {
     /// The schema version this document follows.
-    public static let currentSchemaVersion = "1.5"
+    public static let currentSchemaVersion = "1.6"
 
     public var schemaVersion: String
     public var header: Header

@@ -39,7 +39,7 @@ public enum MarkdownComment {
 
     /// TQ-6: the leading section open and first; the hunk view collapsed when the table leads.
     static func findingsBlocks(_ report: MatrixReport, findings: FindingsReport) -> [[String]] {
-        let paths = (report.linkage?.hunks ?? []).map(\.path)
+        let paths = FindingTableRenderer.placePaths(report)
         let shortPath: ShortPather = { ShortPath.of($0, among: paths) }
         let entries = MarkdownFindingTable.entries(report)
         let leading = entries.filter(MarkdownFindingTable.leads)

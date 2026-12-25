@@ -9,10 +9,13 @@ public struct AssertionFold: Hashable, Sendable, Codable {
     public var hash: String
     /// CL-3's facts of the composite body: the helpers' declarations, then the test's statements.
     public var body: BodyFacts
+    /// The helpers' silence markers (D4), which ``InventoryEntry/silenceMarkers`` holds beside the test's own.
+    public var silenceMarkers: [String]
 
-    public init(helpers: [FoldedHelper], hash: String, body: BodyFacts) {
+    public init(helpers: [FoldedHelper], hash: String, body: BodyFacts, silenceMarkers: [String] = []) {
         self.helpers = helpers.sorted { $0.name < $1.name }
         self.hash = hash
         self.body = body
+        self.silenceMarkers = silenceMarkers
     }
 }

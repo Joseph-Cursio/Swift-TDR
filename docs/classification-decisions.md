@@ -71,8 +71,13 @@ unchanged (same key and body hash) among the base revision's undiscovered candid
 `test` prefix, ignoring case; or a name containing the base name, ignoring case (e.g.
 `DISABLED_testFoo`, `xtestFoo`). Matching order: same key, then identical body among
 discovered tests (ID-5), then this D6 pass, so a pure rename is never read as Silenced.
-A type that loses its `XCTestCase` superclass, or a
-file excluded through the manifest, still reads Dropped. That is the known gap.
+Two more kinds of candidate need both revisions, so the
+inventory of one does not list them (#38): every method of a class that was an XCTest class (D21) at base and at
+head is neither one nor a Swift Testing suite, with the methods it inherits in the target; and every test and
+candidate in a Swift file that a test target excludes or takes as a resource (D19). A test whose whole target is
+gone from the manifest reads Dropped, though its file may still be there. Those files are read for this only: they are not
+inventoried and give no support items, and one left out at both revisions with the same text is not read. A test
+whose new superclass is outside the target is still a test (D21).
 
 **D7. Trait changes that don't add a silence marker make that test Support-affected.**
 `traits` holds every trait as display text, silencing ones included, so a changed
@@ -127,9 +132,27 @@ existing test and declares a helper that test's old suite lacked; a suite is spl
 divided; a test that uses no helper moves out of a suite as it is renamed; an item outside the suite, or in
 another renamed one, names it; an item names the suite after a `/` or a raw string, or declares something else
 of its name, or that name has a space; a new file has its own private helper beside a matched test, or beside a
-helper that moved there. And it compares items, not what each test reaches, so a test still reads unchanged when
-another, unchanged declaration answers to a name it uses, because the test moved, or because the suite that
-declared the helper moved or was renamed (#42). So a new test file that holds only tests marks nothing (L1063).
+helper that moved there. So a new test file that holds only tests marks nothing (L1063).
+
+Comparing items misses a test that reaches another, unchanged declaration than it did, because the test moved, or
+because the suite that declared its helper moved or was renamed. So a matched test whose text, arguments and traits
+are the same, and which nothing else marks, is also compared by what it reaches (`LexicalReach`,
+`SupportReachChange`, #42), and that row alone is Support-affected when the texts differ. Its cause is `helper` with
+the file of each declaration only the head test reaches or, when there is none, that only the base test did; that
+file may be unchanged. Both support scopes do this. `contextMembers` (SW-14) can't tell: it goes by name alone, so
+two suites' `ok` are members of every test that says `ok`. Here a name is looked up as Swift does: in the type it is
+used in (a class's ancestors included), in each type around it, then at file scope, a `private` declaration only in
+its own file. What a superclass calls is looked up from the test's own class too, which may override it. A type's
+name reaches what the type declares, without the test suites nested in it and without what extensions declare
+`private` (a `private extension`'s members too): those are reached where a declaration in their file uses their name
+as a member, for a test suite's own extension beside the suite's name (`Ledger.sample()`, `ledger.isBalanced`) or,
+in a suite, as a bare name no type around it declares (`check()` from a `private extension XCTestCase`; a global of
+that name counts too). A type counts as a test suite when it holds tests at either revision. The suite's setUp,
+`init` and attributes always count, a stored property only when something reached names it. So a test that moves out
+of a suite with traits (`.tags` too) or a conformance the other lacks is marked, as is one whose helper has another
+access level there: texts are compared, as they are for items. Not seen: any other member of a value, an outer
+overload behind an inner declaration of the name, a resource of the same name in another target, and helpers in
+test-support targets (SW-10).
 
 **D10. Changed non-Swift files under `Tests/<Target>/`** are `resource/snapshot` and
 mark that target Support-affected (cause `resource`).
@@ -176,8 +199,9 @@ class cause.
   so `x` and `y` of nested closures differ while a named parameter and `$0` of the same
   closure are equal; an inlined form is shifted by the closures between the use and the text
   root, so an extracted inner closure never collides with an enclosing one. Subjects keep literal values; tuple indexes (`.0`) are member names, not
-  literals. The comparator pairs base and head bindings one to one, first by name (in
-  declaration order) when their kinds are compatible (initializer and destructured pair with
+  literals. The comparator pairs base and head bindings one to one, first by name (an
+  equal pairing definition first, then declaration order; a re-pointed name pairs by value,
+  below) when their kinds are compatible (initializer and destructured pair with
   each other; for-in only with for-in; pattern only with pattern; nested function only with
   nested function) and, when either has mutations, their pairing definitions are equal; then
   by identical pairing definition. A paired binding compares as the same value whatever its
@@ -198,9 +222,27 @@ class cause.
   a local's initializer are structural, while asserting on a different variable, a different
   tuple element, a reassigned value, a fabricated error, or a local stub of the called function
   is `changed`, and `#expect(issues.isEmpty)` → `#expect(issues.contains { … })` is `changed`.
-  Known limit: a binding that keeps its name while its initializer is swapped or re-pointed
-  (including a rename chain `a, b` → `b, c`) reads structural. The same placeholders apply
-  inside string interpolations, in subjects, expected values and input literals alike.
+  The same placeholders apply inside string interpolations, in subjects, expected values and
+  input literals alike.
+- **A name is re-pointed** (#38) when its head binding has the value (the inline form, with every local inlined)
+  that a base local of another name had and no longer has: a head binding keeps the value of one base binding of
+  its name at most, those in the same order and place first, so an unchanged block doesn't stand for another
+  block that uses the same names. Swapped initializers, a value taken over from a local that is gone, and a
+  rename chain `a, b` → `b, c` all are. The bindings with one value then pair, not those with one name. So an
+  assertion on the re-pointed name is `changed`, and names that move together with their values are structural.
+  A comparison with an expected literal, whose subject is otherwise no part of the signature, also carries what
+  the re-pointed locals of its subject stand for. It is decided from all the bindings at once, so declaration
+  order does not matter. When the old values moved on too (back round to the name, or to a name the base lacks),
+  that is enough. When they are gone, nothing is re-pointed if the two definitions differ only in literals
+  (`make(1)`, `make(2)` → `make(2)`, `make(3)` is an input change), if the new value is a single literal, or if
+  one value is computed from the other (`let raw = load()`, `let value = unwrap(raw)` → `let value = load()`
+  drops a step). Two single literals, pattern bindings, nested functions and closure parameters are never
+  re-pointed. Bindings of one name pair by equal definition before declaration order, so reordering blocks that
+  share a name is structural.
+- Known limit: these read structural. A binding that keeps its name while its initializer becomes one
+  no base local had (`validate(s)` → `lint(s)`), since a renamed helper looks no different; a local
+  computed from re-pointed ones (`merge(a, b)`), as `merge(b, a)` does; and a name re-pointed from
+  one single literal to another when the literals keep their order (`a = 1, b = 2` → `b = 1, c = 2`).
 - Expected literals are canonical: trailing commas dropped in array and dictionary literals,
   integer and float literals compared by value (`1_000` = `1000`, `0xFF` = `255`,
   `5` = `5.0`), string
@@ -319,7 +361,10 @@ link's path (cycles guarded). An unresolvable link is skipped with one warning l
 superclasses and extensions in each test target. A class is an XCTest class when its superclass
 chain inside the target reaches `XCTestCase`, or when its superclass is not declared in the
 target and the class declares at least one `test*` method (an assumption, reported as a
-snapshot note with a count). `test*` methods in extensions of an XCTest class are tests.
+snapshot note with a count). `NSObject` and the common standard library protocols are known not
+to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
+declaration that may make it a test class, if there is one. `test*` methods in extensions of an XCTest
+class are tests.
 Inherited `test*` methods give one identity per concrete subclass (SW-7), with the
 subclass's suite path and the ancestor's body.
 

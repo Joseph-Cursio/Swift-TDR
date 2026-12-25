@@ -82,7 +82,8 @@ is shortened only in the renderer (`ClassificationDisclosures.unclassifiedWarnin
 from `ClassificationDisclosures.selectionWarnings(_:)`, added by the CLI. D9's out-of-reach
 support items (test suites the other revision lacks, private items of one-side files) are
 filtered in `SupportItemReach`; a suite whose tests were matched across a rename, nesting or move is compared with
-its old self (`SuiteCounterparts`, #41). `Revid.main()` maps
+its old self (`SuiteCounterparts`, #41), and an unedited test nothing else marks is compared by the declarations its
+names resolve to (`LexicalReach`, `InventoryEntry.reachedSupport`, never encoded; `SupportReachChange`, #42). `Revid.main()` maps
 ArgumentParser's usage exit (64) to 2; `--help` / `--version` still exit 0.
 
 Each revision's targets come from `SwiftPackageLayout.parse(manifest:paths:manifestName:)`, a
@@ -146,9 +147,9 @@ EX-4). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invoc
 selection, which the pure partner reruns, EX-2/EX-6; each `--filter` batch is a `FilterBatch` whose candidates
 are the tests its patterns select, E104; a skipped hybrid runs and swaps nothing and
 `HybridSelectionDisclosure` says so, E92), with EX-9 reruns by whole runner ID (E101:
-`CrashAttribution.attribute` reruns the tests that were running alone, halves a crashed group of more than 8,
-runs the rest together, at most 100 rerun processes per run; CR1 needs every running test examined, recorded
-per run as `UnreproducedCrash`); `MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
+`CrashAttribution.attribute` reruns the tests that were running alone, halves a crashed group of more than 8
+(a stopped one only when the budget cannot run each alone, E120), runs the rest together, at most 100 rerun
+processes per run; CR1 needs every running test examined, recorded per run as `UnreproducedCrash`); `MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
 requests; `MatrixRenderer` prints it, headline first. Every command runs under `SupervisedProcess`: its own
 session (`ProcessSession` kills descendants in
 other process groups and orphans), SIGINT/SIGTERM at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`; a Swift Testing run's activity includes its targets' live streams under the
@@ -185,8 +186,8 @@ runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRe
 the table or the hunk view prints first. A head whose own build failed (R11 build-failed) is `HeadBuildFailure`
 (E100, `FindingsReport.headBroken`; `MatrixHeadline.headBroken` without findings): the head line after B1, no k,
 the lead says why, and a gate naming its arms outranks H1. `--format json` writes `PRReportDocument` (E53, RP-5): a
-snake_case wire model with `schema_version` (1.5: E93's `build_log`, E94's `timing`, E100's `head_broken`, E106's
-`folded-helper` flag), separate
+snake_case wire model with `schema_version` (1.6: E93's `build_log`, E94's `timing`, E100's `head_broken`, E106's
+`folded-helper` flag and `helper-file` place), separate
 from the internal Codable types. Its schema is
 built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked
 in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files

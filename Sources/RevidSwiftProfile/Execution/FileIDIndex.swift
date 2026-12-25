@@ -5,26 +5,26 @@ import RevidCore
 /// A helper that takes `file: StaticString = #file` reports `#fileID` in Swift 6 language mode,
 /// `<Module>/<File>.swift`: the module and the file's name, with no directories. Such a path
 /// names a test file when the module is the test's own target module and exactly one Swift file
-/// of that target has the name; a name two files of the target share stays as the runner spelled
-/// it, since either could be meant. Targets go by their own names here, and `#fileID`'s module is the one
+/// of that target has the name. Swift compiles no module that holds two files of one name, so where the
+/// layout gives a target two, SwiftPM leaves one of them out (an `exclude:` of a manifest that is not
+/// static, D19), and a file known to be compiled is the one meant; without one the name stays as the
+/// runner spelled it. Targets go by their own names here, and `#fileID`'s module is the one
 /// SwiftPM builds the target as (E119).
 public struct FileIDIndex: Hashable, Sendable {
     /// No file is known, so no `#fileID` path is resolved.
     public static let empty = Self(testFiles: [:])
 
-    /// `<Module>/<File>.swift` → the one package path with that module and name.
-    private var unique: [String: String] = [:]
+    /// `<Module>/<File>.swift` → the package paths with that module and name.
+    private var paths: [String: Set<String>] = [:]
     /// Every test file's package path.
     private var files: Set<String> = []
 
     /// `testFiles` maps each test-target Swift file's package-relative path to its module.
     public init(testFiles: [String: String]) {
-        var byFileID: [String: [String]] = [:]
         for (path, module) in testFiles {
             let name = path.split(separator: "/").last.map(String.init) ?? path
-            byFileID["\(TestModuleNames.module(ofTarget: module))/\(name)", default: []].append(path)
+            paths["\(TestModuleNames.module(ofTarget: module))/\(name)", default: []].insert(path)
         }
-        unique = byFileID.compactMapValues { $0.count == 1 ? $0.first : nil }
         files = Set(testFiles.keys)
     }
 
@@ -42,8 +42,9 @@ public struct FileIDIndex: Hashable, Sendable {
 
     /// The package path `path` names for a test of `module`: `path` itself when it is a test
     /// file's package path or not `<module>/<File>.swift`; the one file of `module` with that
-    /// name otherwise, and `path` unchanged when there is none or several.
-    public func packagePath(_ path: String, module: String) -> String {
+    /// name otherwise, or of several the `compiled` one, and `path` unchanged when there is none.
+    /// `compiled` is a test file the runner's build holds: the only one that declares a test that ran.
+    public func packagePath(_ path: String, module: String, compiled: String? = nil) -> String {
         let prefix = TestModuleNames.module(ofTarget: module) + "/"
         guard !files.contains(path), path.hasPrefix(prefix) else {
             return path
@@ -52,13 +53,17 @@ public struct FileIDIndex: Hashable, Sendable {
         guard !name.isEmpty, !name.contains("/") else {
             return path
         }
-        return unique[path] ?? path
+        let named = paths[path] ?? []
+        if let compiled, named.contains(compiled) {
+            return compiled
+        }
+        return named.count == 1 ? named.first ?? path : path
     }
 
-    /// `location` with its path resolved by ``packagePath(_:module:)``.
-    public func resolved(_ location: IssueLocation, module: String) -> IssueLocation {
+    /// `location` with its path resolved by ``packagePath(_:module:compiled:)``.
+    public func resolved(_ location: IssueLocation, module: String, compiled: String? = nil) -> IssueLocation {
         var resolved = location
-        resolved.path = packagePath(location.path, module: module)
+        resolved.path = packagePath(location.path, module: module, compiled: compiled)
         return resolved
     }
 }

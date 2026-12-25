@@ -1,7 +1,7 @@
 /// Why a row is Support-affected (CL-2). NZ-1 clusters findings by support file.
 public struct SupportCause: Hashable, Sendable, Codable, Comparable {
     public enum Kind: String, CaseIterable, Hashable, Sendable, Codable {
-        /// Non-test code in a test-target file changed (D9).
+        /// Non-test code in a test-target file changed, or the test now reaches other code there than it did (D9).
         case helper
         /// A non-Swift file under the test target changed (D10).
         case resource

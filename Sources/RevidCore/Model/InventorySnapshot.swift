@@ -5,6 +5,10 @@ public struct InventorySnapshot: Hashable, Sendable, Codable {
     /// Functions that look like tests but are not discovered (D6). Used to tell
     /// "no longer discoverable" (Silenced) apart from Dropped.
     public var undiscovered: [UndiscoveredFunction]
+    /// Functions that would be tests, or ``undiscovered`` ones, if their type were still a test class or
+    /// their file still built (D6). Only D6's pass reads them: this revision's targets do not declare the
+    /// files' code, so support analysis (D9) must not see it here.
+    public var unbuilt: [UndiscoveredFunction]
     /// Non-test code in test-target files (D9).
     public var supportItems: [SupportItem]
     /// Assumptions the profile made that a reader should know about (NFR-23), e.g. D21's
@@ -14,11 +18,13 @@ public struct InventorySnapshot: Hashable, Sendable, Codable {
     public init(
         entries: [InventoryEntry] = [],
         undiscovered: [UndiscoveredFunction] = [],
+        unbuilt: [UndiscoveredFunction] = [],
         supportItems: [SupportItem] = [],
         notes: [String] = []
     ) {
         self.entries = entries
         self.undiscovered = undiscovered
+        self.unbuilt = unbuilt
         self.supportItems = supportItems
         self.notes = notes
     }
