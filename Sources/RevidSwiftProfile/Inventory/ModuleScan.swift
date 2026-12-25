@@ -21,11 +21,27 @@ struct ModuleScan {
     /// Every test, before ID-3's tie-breakers.
     var tests: [InventoryEntry] { declared + inherited.map(\.entry) }
 
-    /// E106 (#48): the functions that the target calls by a name nothing in it declares, so another module does, and
-    /// XCTest's assertions.
+    /// E106 (#48): the functions that the target calls and another module declares, since what the name finds where the
+    /// call is written, if anything, can't be what it calls. And XCTest's assertions.
     var outsideNames: Set<String> {
-        let called = Set((references + declarations.map(\.references)).flatMap(\.calls.keys))
-        return called.subtracting(declarations.flatMap(\.names)).union(AssertionRecognizer.xctestFunctions)
+        let lookup = LexicalLookup(declarations: declarations, index: index, suites: index.suitePaths)
+        let ownNames = Set(declarations.flatMap(\.names))
+        var outside = AssertionRecognizer.xctestFunctions
+        func add(_ callsByName: [String: Set<BareCall>], at site: LexicalLookup.Site) {
+            for (name, calls) in callsByName where !outside.contains(name) {
+                let group = ownNames.contains(name) ? lookup.resolve(.bare(name), at: site) : LexicalLookup.Group()
+                if !calls.allSatisfy({ lookup.mayBe($0, of: group) }) { outside.insert(name) }
+            }
+        }
+        for (offset, entry) in declared.enumerated() {
+            let site = LexicalLookup.Site(suitePath: entry.key.suitePath, file: entry.file)
+            add(references[offset].calls, at: site)
+        }
+        for declaration in declarations {
+            let site = LexicalLookup.Site(suitePath: declaration.suitePath, file: declaration.file)
+            add(declaration.references.calls, at: site)
+        }
+        return outside
     }
 
     /// What a test-support target's own names reach (SW-10, ``TargetSurroundings``).

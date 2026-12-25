@@ -40,7 +40,11 @@ final class ContextReferenceVisitor: SyntaxVisitor {
 
     override func visit(_ node: DeclReferenceExprSyntax) -> SyntaxVisitorContinueKind {
         let kind: WritableKeyPath<ContextReferences, Set<String>> = Self.isBare(node) ? \.bareNames : \.memberNames
-        record(node.baseName, as: locals.uses[node.baseName.id] == nil ? kind : nil)
+        let isLocal = locals.uses[node.baseName.id] != nil
+        record(node.baseName, as: isLocal ? nil : kind)
+        if kind == \.bareNames, !isLocal, !Self.isCalled(node) {
+            references.valueNames.insert(SwiftDeclarationVisitor.plain(node.baseName))
+        }
         if kind == \.memberNames {
             record(node.baseName, ofType: Self.writtenType(of: node.parent?.as(MemberAccessExprSyntax.self)?.base))
         }
@@ -119,6 +123,13 @@ final class ContextReferenceVisitor: SyntaxVisitor {
         guard let base = node.parent?.as(MemberAccessExprSyntax.self)?.base else { return false }
         let name = base.as(DeclReferenceExprSyntax.self)?.baseName.tokenKind
         return base.is(SuperExprSyntax.self) || name == .keyword(.self) || name == .keyword(.Self)
+    }
+
+    /// Whether the name, alone or after its `self`, is what a call calls.
+    private static func isCalled(_ node: DeclReferenceExprSyntax) -> Bool {
+        let callee = LocalBindingSyntax.isMemberName(node) ? node.parent : Syntax(node)
+        guard let call = callee?.parent?.as(FunctionCallExprSyntax.self) else { return false }
+        return call.calledExpression.id == callee?.id
     }
 
     /// The name of the type that `base` spells, or makes a value of (`Ledger`, `Lib.Ledger`, `Ledger(1)`), going by its

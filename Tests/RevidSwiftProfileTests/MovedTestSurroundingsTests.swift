@@ -170,8 +170,47 @@ struct MovedTestSurroundingsTests {
         }
     }
 
+    @Test("An overload that the test doesn't call, in a test-support target, marks nothing")
+    func supportOverload() throws {
+        let text = "public func ok(_ v: String) -> Bool { v.isEmpty }\n"
+        let both = Self.manifest(["First", "Second"], lib: "\"First\"", other: "\"First\", \"Second\"")
+        #expect(try Self.causes(Self.rows(
+            Self.call, ["Sources/First/H.swift": Self.strict, "Sources/Second/H.swift": text], manifest: both,
+            imports: (Self.seen.lib, "import First\nimport Second\n")
+        )).isEmpty)
+        let later = Self.loose.replacing(") ->", with: ") async ->")
+        #expect(try Self.supported(Self.call, Self.strict.replacing(") ->", with: ") async ->"), later).isEmpty)
+        let near = "public func ok(_ v: Int, by d: Int) -> Bool { v < d }\n"
+        let anywhere = near.replacing("v < d", with: "true")
+        #expect(try Self.supported(Self.call, Self.strict + near, Self.strict + anywhere).isEmpty)
+        #expect(try Self.supported(Self.call, Self.strict + near, Self.loose + near) == Self.second)
+        let passed = "@Test func sum() { #expect(ok(rate()) && [rate()].allSatisfy(ok)) }"
+        #expect(try Self.supported(passed, Self.strict + near, Self.strict + anywhere) == Self.second)
+        let body = "public typealias Body = () -> Int\npublic func ok(_ body: Body) -> Bool { body() == 10 }\n"
+        let any = body.replacing("body() == 10", with: "true")
+        #expect(try Self.supported("@Test func sum() { #expect(ok { rate() }) }", body, any) == Self.second)
+    }
+
+    @Test("A suite's inherited helper is found through another file's import, a global only through the file's own")
+    func otherFilesImport() throws {
+        let test = "final class C: XCTestCase { func testC() { check(rate()) } }"
+        let beside = [Self.lib + "I.swift": "import First\n", Self.other + "I.swift": "import Second\n"]
+        let check = "public extension XCTestCase { func check(_ v: Int) { XCTAssertEqual(v, 10) } }"
+        let weaker = check.replacing("XCTAssertEqual(v, 10)", with: "_ = v")
+        #expect(try Self.supportedClass(test, check, weaker, beside: beside) == Self.second)
+        #expect(try Self.supportedClass(test, check, weaker).isEmpty)
+        let testable = beside.mapValues { "@testable " + $0 }
+        let internals = [check, weaker].map { $0.replacing("public ", with: "") }
+        #expect(try Self.supportedClass(test, internals[0], internals[1], beside: testable).isEmpty)
+        let global = "public func check(_ v: Int) { XCTAssertEqual(v, 10) }"
+        let changed = "public func check(_ v: Int) { _ = v }"
+        #expect(try Self.supportedClass(test, global, changed, beside: beside).isEmpty)
+    }
+
     /// `text`, a class with one test, moves to the other target in a file of its own.
-    private static func supportedClass(_ text: String, _ first: String, _ second: String) throws -> [SupportCause] {
+    private static func supportedClass(
+        _ text: String, _ first: String, _ second: String, beside: [String: String] = [:]
+    ) throws -> [SupportCause] {
         let fixture = try PackageRepositoryFixture()
         defer { fixture.remove() }
         try fixture.write("Package.swift", manifest(["First", "Second"], lib: "\"First\"", other: "\"Second\""))
@@ -179,6 +218,9 @@ struct MovedTestSurroundingsTests {
         try fixture.write("Sources/Second/H.swift", second)
         try fixture.write(lib + "T.swift", MovedTestReachTests.suite("A"))
         try fixture.write(other + "O.swift", MovedTestReachTests.suite("Bee"))
+        for (path, contents) in beside {
+            try fixture.write(path, contents)
+        }
         try fixture.write(lib + "C.swift", text)
         let base = try fixture.commit("base")
         try fixture.delete(lib + "C.swift")

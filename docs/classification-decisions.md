@@ -166,17 +166,22 @@ function, one with the same labels and parameter types. Where the test writes th
 the call of another overload, which marks the row for nothing; a member that one target alone declares is too likely
 another type's, and says nothing. *A resource* that the test, or what it reaches, names by literal (`forResource:`, with
 or without an extension), when both targets have a file of that name and the contents differ; the cause is `resource`,
-with the head's file. *A name nothing in its target declares* (an extension of a type does not declare it), looked up at
-file scope in the test-support targets that the target depends on (SW-10) and the file using the name imports, and among
-what they give the types its suite inherits from; an `internal` declaration only behind `@testable import`. When only
-one side finds such a declaration, and the other side's target has none of its own, the name may be a library's on both,
-and it says nothing. The resources and test-support files (`SurroundingsReader`) are looked for only when a body is gone
-from one target and new in another, and test-support files are read only when the two targets' differ.
+with the head's file. *A name nothing in its target declares* (an extension of a type does not declare it), looked up in
+the test-support targets that the target depends on (SW-10): among what they give the types its suite inherits from,
+which Swift finds when any file of the target imports the module, then at file scope, when the file using the name does;
+an `internal` declaration only behind that file's own `@testable import`. A name used only in calls finds the functions
+that one of those calls may be of, going by its labels, closures and `await`. When only one side finds a declaration of
+the name (for a function, one with the same labels and parameter types), and the other side's target has none of its
+own, the one used may be another on both, and it says nothing. A call may still be of another overload that both sides
+find, which marks the row for nothing when that one's texts differ. The resources and test-support files
+(`SurroundingsReader`) are looked for only when a body is gone from one target and new in another, and test-support
+files are read only when the two targets' differ.
 
 Not seen: what a value's member calls in turn; a member that one target alone declares, or that belongs to a type of the
-target nothing names; one that a type written at the call has from a protocol or a superclass; a member that a
-test-support target gives a type from elsewhere, unless the suite inherits from that type; a test-support declaration
-where the other side's name is declared by nothing revid reads, or whose module the file imports through another
+target nothing names; one that a type written at the call has from a protocol or a superclass, or under another name
+(`TimeInterval(rate()).isTen` with an `extension Double`: a library's typealias can't be told from a type of its own); a
+member that a test-support target gives a type from elsewhere, unless the suite inherits from that type; a test-support
+declaration where the other side's name is declared by nothing revid reads, or whose module is imported through another
 (`@_exported`) or in part (`import struct`); what a test-support target's helper uses from another one; a resource one
 target alone has, one with several different files of its name in a target, or one read by path or by a computed name; a
 protocol adopted through a typealias; and a name that another production module declares differently.

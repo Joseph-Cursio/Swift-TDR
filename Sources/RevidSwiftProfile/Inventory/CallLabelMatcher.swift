@@ -41,9 +41,19 @@ enum CallLabelMatcher {
                     label: parameter.firstName.tokenKind == .wildcard ? nil : plain(parameter.firstName),
                     hasDefault: parameter.defaultValue != nil,
                     isVariadic: parameter.ellipsis != nil,
-                    isFunctionType: isFunctionType(parameter.type)
+                    isFunctionType: isFunctionType(parameter.type),
+                    mayBeFunctionType: isFunctionType(parameter.type, orNamed: true)
                 )
             }
+        }
+
+        /// The same, with each type that may be a function type read as one.
+        var widened: Self {
+            var copy = self
+            for offset in all.indices {
+                copy.all[offset].isFunctionType = all[offset].mayBeFunctionType
+            }
+            return copy
         }
     }
 
@@ -60,6 +70,8 @@ enum CallLabelMatcher {
         var hasDefault: Bool
         var isVariadic: Bool
         var isFunctionType: Bool
+        /// Its type is a function type, or a name, which may stand for one.
+        var mayBeFunctionType: Bool
     }
 
     /// Whether `call`'s arguments can bind to `signature`'s parameters.
@@ -140,22 +152,22 @@ enum CallLabelMatcher {
         return false
     }
 
-    /// `() -> Void`, `@escaping (Int) -> Bool`, `(() -> Void)?` and the like.
-    private static func isFunctionType(_ type: TypeSyntax) -> Bool {
-        if type.is(FunctionTypeSyntax.self) {
+    /// `() -> Void`, `@escaping (Int) -> Bool`, `(() -> Void)?` and the like; with `orNamed`, a name (`Body`) too.
+    private static func isFunctionType(_ type: TypeSyntax, orNamed: Bool = false) -> Bool {
+        if type.is(FunctionTypeSyntax.self) || orNamed && type.is(IdentifierTypeSyntax.self) {
             return true
         }
         if let attributed = type.as(AttributedTypeSyntax.self) {
-            return isFunctionType(attributed.baseType)
+            return isFunctionType(attributed.baseType, orNamed: orNamed)
         }
         if let optional = type.as(OptionalTypeSyntax.self) {
-            return isFunctionType(optional.wrappedType)
+            return isFunctionType(optional.wrappedType, orNamed: orNamed)
         }
         if let optional = type.as(ImplicitlyUnwrappedOptionalTypeSyntax.self) {
-            return isFunctionType(optional.wrappedType)
+            return isFunctionType(optional.wrappedType, orNamed: orNamed)
         }
         if let tuple = type.as(TupleTypeSyntax.self), tuple.elements.count == 1, let only = tuple.elements.first {
-            return isFunctionType(only.type)
+            return isFunctionType(only.type, orNamed: orNamed)
         }
         return false
     }

@@ -12,8 +12,9 @@ public struct ReachedSupport: Hashable, Sendable, Codable {
         /// A member of a type the target doesn't declare (`Int.isTen`), reached by the member's name: the value may be
         /// of another type.
         case member(String)
-        /// What a name that the target doesn't declare reaches in a test-support target it imports (SW-10). Where only
-        /// one side has it, a library's declaration of that name may be the one used.
+        /// What a name that the target doesn't declare reaches in a test-support target it imports (SW-10), a
+        /// function's with its labels and types. Where only one side has it, a library's declaration of that name may
+        /// be the one used.
         case imported(String)
         /// A resource of the target, by its file name.
         case resource(String)

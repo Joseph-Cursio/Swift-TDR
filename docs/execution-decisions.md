@@ -2470,9 +2470,12 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   targets, so a helper that only moved is not named, unless it came from a test-support target. "Calls" is D9's lookup
   (`LexicalReach`): by its bare name, from the test or from what the test reaches, at file scope or in the test's own
   suite, a type around it or one these inherit from (`extension XCTestCase`). A wrong first place to look costs more
-  than none, so the call must fit that declaration and no other that is seen there, unchanged ones too: its arguments
-  bind (`CallLabelMatcher`), and an `async` function's call is awaited. And no other module is known to have one of the
-  name: it is none of XCTest's assertions, and the target called nothing of that name at base that it did not declare.
+  than none, so the call must fit that declaration and may be of no other that is seen there, unchanged ones too: its
+  arguments bind (`CallLabelMatcher`), and an `async` function's call is awaited. For the others, a parameter whose type
+  is a name (`Body`, a generic `T`) may take a closure, since the name may stand for a function type. And no other module
+  is known to have one of the name: it is none of XCTest's assertions, and every call of that name at base may be of what
+  the name finds in the target from where that call is written (a spy's `expectation` property is not what a test's
+  `expectation(description:)` calls).
   So a new overload of `XCTAssertThrowsError`, two that differ in types alone, and a function passed as a value
   (`forEach(check)`) name no file. Any such function counts, with an assertion or without: a predicate
   (`#expect(accepts(total))`) decides a test as much, and can't be told from a builder by its form. Not named: the

@@ -12,6 +12,8 @@ struct ContextReferences: Hashable {
     var typedMemberNames: Set<String> = []
     /// E106 (#48): the calls of ``bareNames``.
     var calls: [String: Set<BareCall>] = [:]
+    /// D9 (#48): those of ``bareNames`` that an expression uses in another way than to call them (`forEach(check)`).
+    var valueNames: Set<String> = []
     /// D9 (#48): the names in a type's inheritance clause, which are in ``names`` and ``bareNames`` too.
     var inheritedNames: Set<String> = []
     /// `name` or `name.ext`, from `forResource:` (and `withExtension:` / `ofType:`) string literals.
@@ -28,6 +30,7 @@ struct ContextReferences: Hashable {
         memberNames.formUnion(other.memberNames)
         typedMemberNames.formUnion(other.typedMemberNames)
         calls.merge(other.calls) { $0.union($1) }
+        valueNames.formUnion(other.valueNames)
         inheritedNames.formUnion(other.inheritedNames)
         resources.formUnion(other.resources)
     }

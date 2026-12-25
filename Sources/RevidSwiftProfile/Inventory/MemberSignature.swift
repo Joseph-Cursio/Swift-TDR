@@ -32,8 +32,15 @@ struct MemberSignature: Hashable {
         labels == other.labels && isStatic == other.isStatic && (isOverride || types == other.types)
     }
 
-    /// Whether `call` may be of the function: its arguments bind, and it waits for an `async` one.
+    /// Whether `call` fits the function: its arguments bind, and it waits for an `async` one.
     func accepts(_ call: BareCall) -> Bool {
         (!isAsync || call.isAwaited) && CallLabelMatcher.matches(call.arguments, parameters)
+    }
+
+    /// Whether `call` may be of the function: it fits, or it would if a parameter's type is a name for a function type
+    /// (a typealias or a generic parameter).
+    func mayAccept(_ call: BareCall) -> Bool {
+        accepts(call)
+            || (!isAsync || call.isAwaited) && CallLabelMatcher.matches(call.arguments, parameters.widened)
     }
 }

@@ -114,14 +114,16 @@ struct LexicalReach {
         }
     }
 
-    /// E106: the functions that the `calls` of `reference`'s name are sure to be of. A call is when it can be of one
-    /// declaration in `group` only, and no other module is known to declare a function of the name.
+    /// E106: the functions that the `calls` of `reference`'s name are sure to be of. A call is when it fits one and may
+    /// be of no other declaration in `group`, and no other module is known to declare a function of the name.
     private func callees(of reference: Reference, in group: Group, by calls: [String: Set<BareCall>]) -> [Int] {
         guard case let .bare(name) = reference, !group.named.isEmpty, group.contents.isEmpty,
               !outsideNames.contains(name) else { return [] }
         return (calls[name] ?? []).compactMap { call in
-            let fitting = group.named.filter { declarations[$0].signature?.accepts(call) ?? true }
-            return fitting.count == 1 && functionScopes[fitting[0]] != nil ? fitting[0] : nil
+            let fitting = group.named.filter { declarations[$0].signature?.mayAccept(call) ?? true }
+            guard fitting.count == 1, functionScopes[fitting[0]] != nil,
+                  declarations[fitting[0]].signature?.accepts(call) == true else { return nil }
+            return fitting[0]
         }
     }
 
@@ -141,7 +143,7 @@ struct LexicalReach {
         for name in lookup.named(by: references) {
             let group = lookup.resolve(name, at: site)
             if group.isUndeclared, case let .bare(name) = name.unscoped {
-                start.unresolved[name, default: []].insert(site.file)
+                start.unresolved[name, default: OutsideUse()].add(name, in: references, file: site.file)
             }
             start.groups.append(group)
             start.callees += callees(of: name, in: group, by: references.calls)
@@ -157,8 +159,8 @@ struct LexicalReach {
         var pending: [Int] = []
         /// The types whose functions the test can call by their names alone.
         var scopes: Set<String> = []
-        /// The names that nothing in the target declares → the files that use them.
-        var unresolved: [String: Set<String>] = [:]
+        /// The names that nothing in the target declares.
+        var unresolved: [String: OutsideUse] = [:]
         var open: [Int] = []
         var resources: Set<String> = []
         /// The types whose members may use what the suite declares.
@@ -188,8 +190,10 @@ struct LexicalReach {
                 resources.formUnion(declarations[offset].references.resources)
             }
             if !surroundings.support.isEmpty {
+                let declaration = declarations[offset]
                 for name in unresolvedNames(of: offset) {
-                    unresolved[name, default: []].insert(declarations[offset].file)
+                    unresolved[name, default: OutsideUse()]
+                        .add(name, in: declaration.references, file: declaration.file)
                 }
             }
             for group in groupsByDeclaration[offset] where !isFollowed[group] {
@@ -241,35 +245,47 @@ struct LexicalReach {
         }
     }
 
-    /// SW-10: what `names`, each with the files that use it, reach in the test-support targets that one of these files
-    /// imports.
-    private func imported(_ names: [String: Set<String>], outerTypes: [String]) -> [ReachedSupport] {
-        guard !surroundings.support.isEmpty else { return [] }
-        return names.sorted { $0.key < $1.key }.flatMap { name, files in
-            surroundings.support.flatMap { target in
-                let imports = files.compactMap { index.imports[$0]?[target.module] }
-                return imports.isEmpty ? [] : target.reach.reached(
-                    named: name, outerTypes: outerTypes, isTestable: imports.contains(true)
+    /// SW-10: what the names in `uses` reach in the test-support targets that one of the files using them imports. A
+    /// member that the suite inherits is found through any file's import.
+    private func imported(_ uses: [String: OutsideUse], outerTypes: [String]) -> [ReachedSupport] {
+        guard !uses.isEmpty else { return [] }
+        return surroundings.support.flatMap { target -> [ReachedSupport] in
+            guard index.imports.values.contains(where: { $0[target.module] != nil }) else { return [] }
+            return uses.sorted { $0.key < $1.key }.flatMap { name, use in
+                target.reach.reached(
+                    named: name, by: use, outerTypes: outerTypes,
+                    imports: use.files.compactMap { index.imports[$0]?[target.module] }
                 )
             }
         }
     }
 
     /// SW-10: what a name that nothing in a test target declares reaches in this test-support target of it.
-    /// `outerTypes` are those the test's suite inherits from. A type that this target only extends is reached by its
-    /// members' names there, not by its own.
-    private func reached(named name: String, outerTypes: [String], isTestable: Bool) -> [ReachedSupport] {
+    /// `outerTypes` are those the test's suite inherits from, and `imports` tell of each import of this target in the
+    /// files of the `use` whether it is `@testable`. A type that this target only extends is reached by its members'
+    /// names there, not by its own.
+    private func reached(
+        named name: String, by use: OutsideUse, outerTypes: [String], imports: [Bool]
+    ) -> [ReachedSupport] {
         let types = outerTypes.flatMap(index.lookupTypes)
+        let isTestable = imports.contains(true)
         guard var group = lookup.members(named: name, of: types, from: "")
-            ?? lookup.members(named: name, of: [""], from: "") else { return [] }
-        group.named.removeAll { !isTestable && !declarations[$0].isExported }
+            ?? (imports.isEmpty ? nil : lookup.members(named: name, of: [""], from: "")) else { return [] }
+        group.named.removeAll { offset in
+            let declaration = declarations[offset]
+            return !isTestable && !declaration.isExported || !use.mayBe(of: declaration.signature)
+        }
         let isTypeSeen = index.protocols.contains(name) && !group.named.isEmpty
             || (index.declarations[name] ?? []).contains { isTestable || $0.isExported }
         if !isTypeSeen { group.contents = [] }
-        var start = Start(site: Site(suitePath: [], file: ""))
-        start.groups = [group]
-        return reached(from: start).filter { $0.kind == .helper || $0.kind == .declaration }
-            .map { ReachedSupport(file: $0.file, text: $0.text, kind: .imported(name)) }
+        // Each overload apart, so that it is compared with the one of its signature.
+        let overloads = Dictionary(grouping: group.named) { declarations[$0].signature?.spelled ?? "" }
+        return overloads.merging(["": []]) { own, _ in own }.sorted { $0.key < $1.key }.flatMap { spelled, named in
+            var start = Start(site: Site(suitePath: [], file: ""))
+            start.groups = [Group(named: named, contents: spelled.isEmpty ? group.contents : [])]
+            return reached(from: start).filter { $0.kind == .helper || $0.kind == .declaration }
+                .map { ReachedSupport(file: $0.file, text: $0.text, kind: .imported(name + spelled)) }
+        }
     }
 
     /// The declaration as a member that a value of its type may have.

@@ -181,6 +181,12 @@ struct LexicalLookup {
         return Group(named: found, contents: ofType ?? [], isTypeDeclared: isTypeDeclared)
     }
 
+    /// Whether `call`, whose name finds `group`, may be of what the group holds.
+    func mayBe(_ call: BareCall, of group: Group) -> Bool {
+        group.isTypeDeclared || !group.contents.isEmpty
+            || group.named.contains { declarations[$0].signature?.mayAccept(call) ?? true }
+    }
+
     private func isReplaced(_ offset: Int, by nearer: [Int]) -> Bool {
         nearer.contains { other in
             switch (declarations[other].signature, declarations[offset].signature) {

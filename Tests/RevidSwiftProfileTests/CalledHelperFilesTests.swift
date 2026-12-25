@@ -114,6 +114,8 @@ struct CalledHelperFilesTests {
     private static let text = "func check(_ v: String) { #expect(v.isEmpty) }\n"
     private static let later = "func check(_ v: Int) async { #expect(v == 10) }\n"
 
+    private static let timed = "func check(times: Int = 1, _ body: () -> Int) { #expect(body() == times) }\n"
+
     /// A test's edit beside a file that stays, and one that the change adds.
     struct Edit: CustomTestStringConvertible, Sendable {
         var before = CalledHelperFilesTests.inline
@@ -139,6 +141,16 @@ struct CalledHelperFilesTests {
         Edit(after: "async let done = check(2); await done", adds: later, isNamed: true),
         Edit(after: "[2].forEach { check($0) }", adds: strict, isNamed: true),
         Edit(after: "[2].forEach(check)", adds: strict),
+        Edit(
+            before: "check { 1 }", after: "check { 2 }",
+            stays: "typealias Body = () -> Int\nfunc check(_ body: Body) {}\n", adds: timed
+        ),
+        Edit(
+            before: "check({ 1 })", after: "check({ 2 })",
+            stays: "func check<Body>(_ body: Body?) {}\n", adds: timed
+        ),
+        Edit(after: "check { 2 }", adds: timed, isNamed: true),
+        Edit(after: "check { 2 }", adds: "typealias Body = () -> Int\nfunc check(_ body: Body) {}\n"),
     ]
 
     @Test("Not a function that the call can't be of, nor one of several that it may be", arguments: edits)
@@ -165,5 +177,22 @@ struct CalledHelperFilesTests {
             #expect(![.unchanged, .supportAffected].contains(row.changeClass))
             #expect(row.changedHelperFiles.isEmpty)
         }
+    }
+
+    @Test("Not an overload of a function that base called and another module declares, whatever else has its name")
+    func outside() throws {
+        let added = Self.lib + "New.swift"
+        func files(_ stays: String, _ adds: String = Self.strict) throws -> [String] {
+            try Self.files(
+                "check(1)", "check(2)", base: [Self.checks: stays], head: [Self.checks: stays, added: adds]
+            )
+        }
+        #expect(try files("struct Spy { var check: Int? }\n").isEmpty)
+        #expect(try files("struct Fake { func check(_ v: Int) {} }\n").isEmpty)
+        #expect(try files(Self.near).isEmpty, "the target's own overload that base's call can't be of")
+        let spy = "final class Spy { func check(_ v: Int) {}\nfunc run() { check(3) } }\n"
+        #expect(try Self.files(
+            Self.inline, "check(rate())", base: [Self.checks: spy], head: [Self.checks: spy, added: Self.strict]
+        ) == [added], "every call at base was of a declaration of the target")
     }
 }
