@@ -83,17 +83,21 @@ struct SupportAnalysis {
 
     /// The causes for a row in `module`, plus the row's own trait cause; deduplicated
     /// and sorted (NFR-1). Under `callgraph`, a narrowable cause counts only when `members`
-    /// (the row's base and head context members) reach it; `narrowed` says one was left out.
-    func causes(module: String, members: Set<String> = [], trait: SupportCause? = nil) -> RowCauses {
+    /// (the row's base and head context members) reach it; `narrowed` says one was left out. `reach`
+    /// (``SupportReachChange``) counts only when nothing else marks the row: a helper that changed can itself reach
+    /// other declarations than before, and those are no causes of their own.
+    func causes(
+        module: String, members: Set<String> = [], trait: SupportCause? = nil, reach: Set<SupportCause> = []
+    ) -> RowCauses {
         var causes = causesByModule[module] ?? []
         if let trait { causes.insert(trait) }
         let narrowable = narrowableByModule[module] ?? []
         let all = causes.union(narrowable.map(\.cause))
         guard scope == .callgraph else {
-            return RowCauses(causes: all.sorted(), narrowed: false)
+            return RowCauses(causes: (all.isEmpty ? reach : all).sorted(), narrowed: false)
         }
         let kept = causes.union(narrowable.filter { $0.reach.isReached(by: members) }.map(\.cause))
-        return RowCauses(causes: kept.sorted(), narrowed: kept.count < all.count)
+        return RowCauses(causes: (kept.isEmpty ? reach : kept).sorted(), narrowed: kept.count < all.count)
     }
 
     /// D7: traits that differ between base and head make that one test Support-affected,

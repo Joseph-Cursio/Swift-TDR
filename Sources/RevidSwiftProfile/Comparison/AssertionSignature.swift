@@ -21,8 +21,12 @@ struct AssertionSignature: Hashable {
     /// The canonical subject, for relations with no expected literal; the full call text
     /// for opaque assertions.
     var subject: String?
+    /// D12: for a comparison with an expected literal, what its re-pointed locals stand for.
+    var repointed: [String]
 
-    init(_ fact: AssertionFact) {
+    init(_ compared: ComparedAssertion) {
+        let fact = compared.fact
+        repointed = compared.repointed
         strength = fact.strength
         relation = fact.relation
         expected = fact.expected

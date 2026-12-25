@@ -28,6 +28,8 @@ public struct FailureSiteLocator: Sendable {
 
     /// Several for declarations that share a place: an `#if`'s branches, or overloads (E119).
     private var testSpans: [Place: [LineSpan]] = [:]
+    /// E90: the files that declare each test.
+    private var declaringFiles: [Identity: Set<String>] = [:]
     /// E106: the declarations of the assertion helpers each test folds, matched on the issue's
     /// path alone (an XCTest issue names no declaring file).
     private var helperSpans: [Identity: [FoldedHelper]] = [:]
@@ -41,6 +43,7 @@ public struct FailureSiteLocator: Sendable {
     public init(entries: [InventoryEntry], setupSpans: [String: [LineSpan]], fileIDs: FileIDIndex = .empty) {
         for entry in entries {
             testSpans[Self.place(entry.key, file: entry.file), default: []].append(entry.span)
+            declaringFiles[Identity(entry.key), default: []].insert(entry.file)
             if let helpers = entry.fold?.helpers, !helpers.isEmpty {
                 helperSpans[Identity(entry.key), default: []] += helpers
             }
@@ -61,14 +64,21 @@ public struct FailureSiteLocator: Sendable {
 
     /// NO-2, E90: `location` with a `#fileID`-spelled path (`<Module>/<File>.swift`) replaced by
     /// the package path of the one file of `key`'s module with that name; any other path,
-    /// relative or absolute, is kept, and so is a name the module's files share.
+    /// relative or absolute, is kept. Of several files with the name it is the test's own, since the
+    /// test ran and Swift compiles only one of them.
     public func resolved(_ location: IssueLocation, test key: TestKey) -> IssueLocation {
-        fileIDs.resolved(location, module: key.module)
+        fileIDs.resolved(location, module: key.module, compiled: declaringFile(of: key))
     }
 
     /// E90: `file`, a test's declaring file as a runner spelled it, as a package path.
     public func resolved(file: String, test key: TestKey) -> String {
-        fileIDs.packagePath(file, module: key.module)
+        fileIDs.packagePath(file, module: key.module, compiled: declaringFile(of: key))
+    }
+
+    /// The one file that declares `key`; `nil` when several do, since only one of them may be compiled.
+    private func declaringFile(of key: TestKey) -> String? {
+        let files = declaringFiles[Identity(key)] ?? []
+        return files.count == 1 ? files.first : nil
     }
 
     /// Whether the inventory has the test declared in `file`.

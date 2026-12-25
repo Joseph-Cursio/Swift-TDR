@@ -103,7 +103,9 @@ public struct RowJudge: Sendable {
         return made
     }
 
-    /// WL-1: the row's hunks; without any, why not; then a Support-affected row's support files.
+    /// WL-1: the other files of the assertion helpers the test folds and the change edits (E106), first
+    /// because no other column names them; the row's hunks; without any, why not; then a Support-affected
+    /// row's support files.
     func whereToLook(_ row: MatrixRow, links: [HunkLink]) -> [WhereToLook] {
         var entries: [WhereToLook] = links.map { .hunk($0.hunk, $0.via) }
         if entries.isEmpty {
@@ -116,7 +118,7 @@ public struct RowJudge: Sendable {
             }
             entries += files.map { .supportFile($0) }
         }
-        return entries
+        return row.facts.changedHelperFiles.map { .helperFile($0) } + entries
     }
 
     func annotations(_ context: RowContext, countsInK: Bool) -> [String] {

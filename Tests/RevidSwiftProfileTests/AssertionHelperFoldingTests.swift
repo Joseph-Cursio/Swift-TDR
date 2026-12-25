@@ -101,6 +101,41 @@ struct AssertionHelperFoldingTests {
         #expect(row.reasons.last == "assertion helper `MathTests.check` changed (E106)")
     }
 
+    @Test("WL-1: a row carries the other file of a changed helper, not its own file or an unchanged helper's")
+    func changedHelperFiles() throws {
+        let checks = "Tests/AppTests/Checks.swift"
+        let helper = { (name: String, body: String) in
+            "import XCTest\nextension MathTests { func \(name)(_ value: Int) { \(body) } }"
+        }
+        let files = { (body: String) in
+            [
+                Self.path: Self.xctest("", one: "check(2); same(2)"),
+                checks: helper("check", body),
+                "Tests/AppTests/Same.swift": helper("same", "XCTAssertEqual(value * 2, 4)"),
+            ]
+        }
+        let base = files("XCTAssertEqual(value * 2, 4)")
+        let edited = RevisionPairFixture.classify(base: base, head: files("XCTAssertEqual(value * 2, 5)"))
+        let row = try RevisionPairFixture.row("AppTests.MathTests/testOne", in: edited)
+        #expect(row.changeClass == .modifiedAssertive)
+        #expect(row.changedHelperFiles == [checks])
+        #expect(RowFacts(row).changedHelperFiles == [checks])
+        let other = try RevisionPairFixture.row("AppTests.MathTests/testOther", in: edited)
+        #expect(other.changedHelperFiles.isEmpty)
+        // D4: a helper that gains a known issue makes its caller Silenced, and is still named.
+        let known = "XCTExpectFailure(); XCTAssertEqual(value * 2, 4)"
+        let silenced = try RevisionPairFixture.row(
+            "AppTests.MathTests/testOne", in: RevisionPairFixture.classify(base: base, head: files(known))
+        )
+        #expect(silenced.changeClass == .silenced)
+        #expect(silenced.changedHelperFiles == [checks])
+        let own = try Self.row(
+            "testOne", Self.xctest(), Self.xctest("func check(_ value: Int) { XCTAssertEqual(value * 2, 5) }")
+        )
+        #expect(own.changedHelperFiles.isEmpty)
+        #expect(own.reasons.last == "assertion helper `MathTests.check` changed (E106)")
+    }
+
     @Test("An assertion added to the helper is stricter; a widened tolerance is looser")
     func directions() throws {
         let stricter = try Self.row(

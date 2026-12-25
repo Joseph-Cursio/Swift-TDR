@@ -10,11 +10,12 @@ enum CrashAttribution {
     /// The suspects (``PendingTest/running``) are narrowed first: a crashed group of more than
     /// ``AttributionState/splitAbove``, or of more than the budget can run alone, is halved, each half
     /// one process per chunk holding fresh suspects only, when the budget holds both halves' chunks and
-    /// one more; otherwise each suspect runs alone in key order (CRASH when its process dies, TIMEOUT
-    /// when the watchdog stops it), keeping one process for the pool. The pool (tests that had not
-    /// started, and suspects that finished alone) then runs together, in the arm's own process model,
-    /// for real outcomes; a test running when that run crashes becomes a fresh suspect, so a lost start
-    /// event corrects itself. A suspect that already ran alone and is running again is set aside, after
+    /// one more. A stopped group is halved only when the budget cannot run each of its tests alone but can
+    /// after halving, and no further once both parts hang (E120). Otherwise each suspect runs alone in key
+    /// order (CRASH when its process dies, TIMEOUT when the watchdog stops it), keeping one process for the
+    /// pool. The pool (tests that had not started, and suspects that finished alone) then runs together, in the
+    /// arm's own process model, for real outcomes; a test running when that run crashes becomes a fresh suspect, so
+    /// a lost start event corrects itself. A suspect that already ran alone and is running again is set aside, after
     /// the crashed run's fresh suspects have run alone without one crashing (``AttributionHold``). When
     /// the pool is empty, the suspects the budget never ran alone run together in the kept process.
     /// What has no outcome at the end is UNATTRIBUTED, with a warning. A crashed process is CR1's
@@ -65,6 +66,12 @@ enum CrashAttribution {
     static func leftOverWarning(_ count: Int, _ budget: RerunBudget? = nil) -> String {
         let note = budget.flatMap { $0.reduced ? " (\($0.phrase))" : nil } ?? ""
         return "\(count) tests still had no outcome after EX-9's reruns\(note): UNATTRIBUTED"
+    }
+
+    /// W4 (E120): a stopped group whose halves left no test running.
+    static func stopNotReproducedWarning(_ count: Int) -> String {
+        "\(count) tests were running when the watchdog stopped a test process, and none was left running when "
+            + "they were rerun in two groups: what stopped it is not attributed"
     }
 
     /// W3 (E101): crashed processes CR1 cannot judge, because tests they left without an outcome were

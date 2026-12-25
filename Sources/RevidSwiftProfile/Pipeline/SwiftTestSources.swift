@@ -7,6 +7,11 @@ public struct SwiftTestSources: Hashable, Sendable {
     public var base: [SourceFile]
     /// Swift files in a test target at head, paths relative to the package root, sorted by path.
     public var head: [SourceFile]
+    /// D6: Swift files that belong to a test target by their place but that it does not build
+    /// (``SwiftPackageLayout/unbuiltTestModule(forSwiftFile:)``), at base and at head, sorted by path.
+    /// Never inventoried (D19). A file left out at both with the same text is not listed: it is no evidence.
+    public var unbuiltBase: [SourceFile] = []
+    public var unbuiltHead: [SourceFile] = []
     /// One line per file that is not valid UTF-8 and was left out: base first, then head, by path.
     public var warnings: [String]
 
@@ -33,9 +38,19 @@ public struct SwiftTestSources: Hashable, Sendable {
         headLayout: SwiftPackageLayout = .conventional,
         undecodablePaths: Set<String> = []
     ) throws -> Self {
-        let baseFiles = testBlobs(in: base, prefix: packagePrefix, layout: baseLayout, skipping: undecodablePaths)
-        let headFiles = testBlobs(in: head, prefix: packagePrefix, layout: headLayout, skipping: undecodablePaths)
-        let contents = try repository.contents(ofBlobs: (baseFiles + headFiles).map(\.sha))
+        func files(_ blobs: [String: String], module: (String) -> String?) -> [(path: String, sha: String)] {
+            testBlobs(in: blobs, prefix: packagePrefix, module: module, skipping: undecodablePaths)
+        }
+        let baseFiles = files(base, module: baseLayout.testModule(forSwiftFile:))
+        let headFiles = files(head, module: headLayout.testModule(forSwiftFile:))
+        var baseLeftOut = files(base, module: baseLayout.unbuiltTestModule(forSwiftFile:))
+        var headLeftOut = files(head, module: headLayout.unbuiltTestModule(forSwiftFile:))
+        let unchanged = Set(baseLeftOut.map { [$0.path, $0.sha] }).intersection(headLeftOut.map { [$0.path, $0.sha] })
+        baseLeftOut.removeAll { unchanged.contains([$0.path, $0.sha]) }
+        headLeftOut.removeAll { unchanged.contains([$0.path, $0.sha]) }
+        let contents = try repository.contents(
+            ofBlobs: (baseFiles + headFiles + baseLeftOut + headLeftOut).map(\.sha)
+        )
 
         var skipped: [String] = []
         func decode(_ files: [(path: String, sha: String)], side: String) -> [SourceFile] {
@@ -49,20 +64,24 @@ public struct SwiftTestSources: Hashable, Sendable {
         }
         let baseSources = decode(baseFiles, side: "base")
         let headSources = decode(headFiles, side: "head")
-        return Self(base: baseSources, head: headSources, warnings: skipped)
+        var sources = Self(base: baseSources, head: headSources, warnings: skipped)
+        // One that is not UTF-8 gets no warning: it was not to be inventoried.
+        sources.unbuiltBase = decode(baseLeftOut, side: "base")
+        sources.unbuiltHead = decode(headLeftOut, side: "head")
+        return sources
     }
 
-    /// Package-relative paths and SHAs of the test-target Swift files in a blob map, sorted by path.
+    /// Package-relative paths and SHAs of the files in a blob map that `module` places, sorted by path.
     private static func testBlobs(
         in blobs: [String: String],
         prefix packagePrefix: String,
-        layout: SwiftPackageLayout,
+        module: (String) -> String?,
         skipping undecodable: Set<String>
     ) -> [(path: String, sha: String)] {
         blobs.compactMap { repoPath, sha -> (path: String, sha: String)? in
             guard !undecodable.contains(repoPath),
                   let path = ChangedPathDiff.packageRelativePath(repoPath, prefix: packagePrefix),
-                  layout.testModule(forSwiftFile: path) != nil else {
+                  module(path) != nil else {
                 return nil
             }
             return (path: path, sha: sha)

@@ -13,6 +13,13 @@ public struct RowFacts: Hashable, Sendable, Codable {
     public var trialBudgets: [Int?]
     /// Newly added silence markers, for Silenced rows (SW-15).
     public var silenceMarkers: [String]
+    /// E106: the other files whose assertion helpers the test folds and this change edits, sorted. Never
+    /// encoded: the findings' where-to-look entries carry them (WL-1).
+    public var changedHelperFiles: [String] = []
+
+    private enum CodingKeys: String, CodingKey {
+        case direction, flags, links, supportCauses, trialBudgets, silenceMarkers
+    }
 
     public init(
         direction: AssertionDirection? = nil,
@@ -20,7 +27,8 @@ public struct RowFacts: Hashable, Sendable, Codable {
         links: [RowLink] = [],
         supportCauses: [SupportCause] = [],
         trialBudgets: [Int?] = [],
-        silenceMarkers: [String] = []
+        silenceMarkers: [String] = [],
+        changedHelperFiles: [String] = []
     ) {
         self.direction = direction
         self.flags = Array(Set(flags)).sorted { $0.rawValue < $1.rawValue }
@@ -28,6 +36,7 @@ public struct RowFacts: Hashable, Sendable, Codable {
         self.supportCauses = supportCauses.sorted()
         self.trialBudgets = trialBudgets
         self.silenceMarkers = silenceMarkers
+        self.changedHelperFiles = changedHelperFiles.sorted()
     }
 
     /// The facts of a classified row.
@@ -38,7 +47,8 @@ public struct RowFacts: Hashable, Sendable, Codable {
             links: row.links,
             supportCauses: row.supportCauses,
             trialBudgets: row.trialBudgets,
-            silenceMarkers: row.silenceMarkers
+            silenceMarkers: row.silenceMarkers,
+            changedHelperFiles: row.changedHelperFiles
         )
     }
 

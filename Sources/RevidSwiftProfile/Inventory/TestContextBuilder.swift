@@ -22,6 +22,7 @@ import RevidCore
 struct TestContextBuilder {
     private let declarations: [ContextDeclaration]
     private let index: ModuleTypeIndex
+    private let lexical: LexicalReach
     /// Name → indices of the declarations that declare it.
     private var byName: [String: [Int]] = [:]
     /// Dotted type path → indices of its lifecycle, stored-property and attribute declarations.
@@ -29,9 +30,11 @@ struct TestContextBuilder {
     /// A type's own name → its dotted paths.
     private var typesByName: [String: Set<String>] = [:]
 
-    init(declarations: [ContextDeclaration], index: ModuleTypeIndex) {
+    /// `suites`: see ``LexicalReach``.
+    init(declarations: [ContextDeclaration], index: ModuleTypeIndex, suites: Set<String>) {
         self.declarations = declarations
         self.index = index
+        lexical = LexicalReach(declarations: declarations, index: index, suites: suites)
         for (offset, declaration) in declarations.enumerated() {
             for name in declaration.names {
                 byName[name, default: []].append(offset)
@@ -46,7 +49,8 @@ struct TestContextBuilder {
         }
     }
 
-    /// `entry` with ``InventoryEntry/contextMembers`` and ``InventoryEntry/contextHash`` set.
+    /// `entry` with ``InventoryEntry/contextMembers``, ``InventoryEntry/contextHash`` and
+    /// ``InventoryEntry/reachedSupport`` set.
     func applying(to entry: InventoryEntry, references: ContextReferences) -> InventoryEntry {
         let (reached, resources) = reach(from: suiteContext(of: entry.key.suitePath), references: references)
         var lines: Set<String> = []
@@ -64,6 +68,7 @@ struct TestContextBuilder {
         }
         var updated = entry
         updated.contextMembers = Set(lines.map { String($0.prefix { $0 != "\t" }) }).sorted()
+        updated.reachedSupport = lexical.reached(by: entry, references: references)
         updated.contextHash = ContentHash.sha256(lines.sorted().joined(separator: "\n"))
         return updated
     }

@@ -64,15 +64,17 @@ public struct FindingBuilder: Sendable {
     }
 
     /// X3: the hunks its diagnostics name. Without linkage nothing was matched, so the entry says
-    /// so; with linkage but no diagnostics recorded, the row's own entries stand.
+    /// so; with linkage but no diagnostics recorded, the row's own entries stand. The files of the row's
+    /// changed helpers (E106) stay first.
     private func diagnosticWhere() -> [WhereToLook] {
+        let helperFiles = whereToLook.filter(\.isHelperFile)
         guard !whereToLook.contains(.linkageNotBuilt) else {
-            return [.linkageNotBuilt]
+            return helperFiles + [.linkageNotBuilt]
         }
         guard let hunks = context.cross.diagnosticHunks else {
             return whereToLook
         }
-        return hunks.isEmpty ? [.diagnosticsNameNoChangedSymbol] : hunks.map { .diagnosticHunk($0) }
+        return helperFiles + (hunks.isEmpty ? [.diagnosticsNameNoChangedSymbol] : hunks.map { .diagnosticHunk($0) })
     }
 
     private func annotations(_ rule: RuleID) -> [String] {

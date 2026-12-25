@@ -17,10 +17,22 @@ struct ContextDeclaration {
         case other
     }
 
+    /// D9 (#42): who can see the declaration.
+    enum Visibility: Equatable {
+        /// The target, as far as its type is seen.
+        case target
+        /// Its own file: `private` or `fileprivate`.
+        case file
+        /// Its own file, and declared in an extension: any file can give the type a member of this name.
+        case fileInExtension
+    }
+
+    var file: String
     var suitePath: [String]
     var names: [String]
     var text: String
     var role: Role
+    var visibility = Visibility.target
     var references: ContextReferences
 
     /// The context members this declaration contributes (``ContextMember``).
@@ -79,6 +91,15 @@ struct ContextDeclaration {
             return .storedProperty
         }
         return .other
+    }
+
+    /// D9 (#42): who sees a support declaration; `modifiers` are those of the extension it sits in, if it sits in one.
+    static func visibility(
+        of node: some SyntaxProtocol, inExtension modifiers: DeclModifierListSyntax?
+    ) -> Visibility {
+        let own = Syntax(node).asProtocol(WithModifiersSyntax.self)?.modifiers
+        guard [own, modifiers].compactMap(\.self).contains(where: TestSyntax.isFilePrivate) else { return .target }
+        return modifiers == nil ? .file : .fileInExtension
     }
 
     private static func isIdentifier(_ token: TokenSyntax) -> Bool {

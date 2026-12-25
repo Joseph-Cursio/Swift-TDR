@@ -36,9 +36,9 @@ enum AssertionHelperFolding {
             hasSyntaxErrors: function.hasError || helpers.map(\.declaration.function).contains(where: \.hasError),
             bindingLabels: composite.labels
         )
+        let markers = helpers.flatMap { $0.silenceMarkers.map(\.rawValue) }
         var updated = entry
-        updated.silenceMarkers = (entry.silenceMarkers + helpers.flatMap { $0.silenceMarkers.map(\.rawValue) })
-            .sorted()
+        updated.silenceMarkers = (entry.silenceMarkers + markers).sorted()
         updated.flags.insert(.foldedHelper)
         if helpers.contains(where: \.isConfigDependent) {
             updated.flags.insert(.configDependent)
@@ -54,7 +54,8 @@ enum AssertionHelperFolding {
                 )
             },
             hash: ContentHash.sha256(([entry.bodyHash] + lines).joined(separator: "\n")),
-            body: extracted.facts
+            body: extracted.facts,
+            silenceMarkers: markers
         )
         return updated
     }

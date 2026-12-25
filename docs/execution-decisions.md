@@ -1386,9 +1386,12 @@ package path it names when it has exactly two components, the first is the test'
 the path is not itself a test file's package path, and exactly one Swift file of that target has the
 name; the test's declaring file is read the same way. Anything else keeps its spelling: relative and
 absolute paths go through the package root as before, another module's file ID (a test-support target,
-production) is not the test's file, and a name two files of the target share (`Tests/T/A.swift`,
-`Tests/T/Nested/A.swift`) stays unmatched, since either could be meant, so its failure still reads
-`outside`. The resolution happens where the readers build a location (`XCTestResultReader`,
+production) is not the test's file. Swift compiles no module that holds two files of one name, so where
+revid sees two in a target (`Tests/T/A.swift`, `Tests/T/Nested/A.swift`), SwiftPM leaves one out, for
+instance by an `exclude:` in a manifest that is not static (D19). The name then means the file that
+declares the test, when exactly one file does: the test ran, so that file was compiled (#38). Otherwise
+(the test is in a third file, or both files declare it) the name stays as
+spelled and the failure reads `outside`. The resolution happens where the readers build a location (`XCTestResultReader`,
 `SwiftTestingOutcomeMapper`), so the evidence location (NO-2), the setup check, the run result's file
 that EX-9 and ID-3 match on, and the stream reader's no-inventory warning all see the package path.
 WL-1's `[stack]` linkage (`StackLinker`) compares frame paths with production hunks; the Swift profile
@@ -1904,7 +1907,8 @@ package"): pending tests rerun in key order up to a limit, and CR1 judged from t
 **E101. EX-9 reruns the tests that were running alone, halves a crashed group of more than 8, runs the
 rest together, within 100 rerun processes per run; CR1 needs every running test examined (EX-9, SW-19,
 SW-20, CR1, NFR-1, RP-5; amends E17, E47, E75; amended by E111: after a stop, the tests of a test process that
-started later are not running, and a module no process listed waits in the pool).**
+started later are not running, and a module no process listed waits in the pool; amended by E120: a stopped run's
+suspects past the budget are halved).**
 - *The problem.* In #19 a Swift Testing trap at the start of a parallel run left 151–245 tests pending.
   E17 reran the first 100 by `TestKey` order, and a free function's key sorts after every suite test's
   (`.` < `/`), so a free trap was never reached: its cell read UNATTRIBUTED, the row was Indeterminate
@@ -1947,7 +1951,7 @@ started later are not running, and a module no process listed waits in the pool)
   while processes are left): a cell is final, a test without one stays not rerun alone (it is not a new
   suspect), and a crash of that run is one more crashed process. Without it the kept process went
   unspent, and a culprit that crashed alone left its untried neighbours UNATTRIBUTED with budget left. In a half or pool run a cell is final; a test running when it died is a new suspect (halvable
-  only when that run crashed; a stopped or blind run is never halved), or, when it already ran alone,
+  only when that run crashed, or was stopped, E120; a blind run is never halved), or, when it already ran alone,
   set aside (E17's "set aside": never rerun alone again); a test not running in a run that completed
   normally is left without an outcome, as a survivor missing from the together run was; the rest
   return to the pool if the run made progress (a cell, a new suspect, or a test set aside or held)
@@ -2070,8 +2074,8 @@ started later are not running, and a module no process listed waits in the pool)
   not evaluated); a blind run never gives CR1.
 - A selection run's crash counts toward the pure arm's CR1.
 - The 100-process budget is the profile's; the PRD names none.
-- Known gap: a watchdog stop is not halved, so more than 99 hung suspects with the culprit sorting last
-  still read UNATTRIBUTED. Halving would cost 150 s per level (the watchdog's 120 s plus a run).
+- A watchdog stop with more suspects than the budget runs alone is halved (E120, #38); before, all but 99
+  of them read UNATTRIBUTED wherever the culprit sorted.
 - A flaky trap can use up the budget on halving: halving assumes a trap recurs whenever it runs.
 - The started-set size in real async packages is unmeasured (`Probes/WidthProbe` is synthetic).
 - #18's question (a property shrink under the watchdog) stays open: a shrink that finishes alone and
@@ -2248,10 +2252,10 @@ amends E31).**
   that file (`TestSelection.Pattern.member`, `FilterBatch.contains(_:file:)`), so two same-named tests in
   different files selected by their runner IDs belong to their own batches even when the cut falls
   between their adjacent patterns.
-- *Known gap.* Two tied rows where one has a runner ID and the other only the prefix pattern (its
-  partner's reading had no source location): the prefix pattern selects both tests, so its batch runs and
-  holds both, and the other batch holds one of them too. This predates E104 (the prefix run itself reports
-  both) and needs a selection over the byte limit with the cut between them.
+- *Ties with one runner ID (#38).* Two tied rows where one has a runner ID and the other only the prefix
+  pattern (its partner's reading had no source location): the prefix pattern selects both tests, so
+  `TestSelection` leaves the runner ID out. Before, a cut between the two patterns ran and held one test in
+  two batches. The tests selected are the same, and both rows keep their keys.
 - *Unchanged.* The batch order, the filters, the selection's keys and row keys, and XCTest's rerun limit,
   which stays per batch (E101). `SwiftArmRunner.filterBatchLimit` (default `SwiftTestFilter.batchLimit`)
   exists so tests can split a small selection.
@@ -2363,6 +2367,12 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   its callers read Modified-assertive, looser (changed when a return preceded the removed assertions,
   below); a test turned into a helper (or back) is a test at one
   revision, and a test is never a candidate, so nothing agrees and nothing folds.
+- *A test that moved (#42).* Agreement is per target and suite, so a test that moved with its text unchanged may
+  fold a helper on one side only, or the same helper of another suite. Then neither side's fold counts, and what the
+  test reaches decides (D9): the row is Unchanged when those are the texts it reached before, else Support-affected.
+  When they differ, a silence marker of a helper that folds at head still makes the row Silenced (D4), and a row
+  whose arguments changed too, so that it is Modified-input, still names the helper's file as a cause. When a helper
+  of one name folds on both sides and differs, the folds stand and the row is compared as folded.
 - *Mechanics.* `revid inventory` does not fold: ID-1, SW-13 and `docs/conformance/inventory-fixture.json`
   are byte for byte unchanged. Classification reads both revisions at once
   (`SwiftTestInventory.snapshots(base:baseLayout:head:headLayout:)`, from `SwiftClassification.analyze`,
@@ -2451,8 +2461,10 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   Swift Testing helper; a helper's D6 entry could only pair with a base test of the same key, which the
   uniqueness rule forbids, so leaving them in is sound. Uniqueness also counts type names and protocol
   requirement names (a helper may witness one). Each `FoldedHelper` carries its own declaration hash, so
-  the classifier can name the changed helpers. Where-to-look in the PR report gains no helper entry: a
-  Modified caller whose helper sits in another file no longer points at that file (known gap).
+  the classifier can name the changed helpers. A Modified or Silenced row whose changed folded helper sits in
+  another file names that file first in where-to-look (WL-1; `[helper]`, `helper-file` in the JSON, whose
+  schema goes to 1.6), X3's included: the tables print such files (at most three, and in an NZ-1 group every
+  member's), then the first other place, then `+n more`. No other column names a helper's file (#38).
 
 ### Departures and questions for the PRD
 
@@ -3319,3 +3331,35 @@ labellers and an adjudicated value (VA-7, VA-8, §13.1; amends E107).**
 - *Tests.* The scripts are probes. Their mechanics were checked on the pilot's real packets and on dummy forms,
   never as data, against a copy of the corpus. `RunSheetTests`, `BuildRecorderTests` and `ScreenDrawTests` cover the
   fourth key column.
+
+## Large groups stopped by the watchdog (#38)
+
+### Decisions
+
+**E120. A stopped run's running tests are halved when the budget cannot run each alone, until two parts hang (EX-9,
+SW-20, NFR-1, FI-9; amends E101).**
+- *The problem.* E101 ran a stopped run's suspects alone and never halved them. Of N suspects past 99, N - 99 read
+  UNATTRIBUTED wherever the culprit sorted, and the culprit too when it sorted last. It takes more than 99 tests that
+  have started and cannot end: a test that blocks the main actor holds every `@MainActor` test of its process.
+- *Measured.* A probe package of 150 `@MainActor` tests and a free test that blocks the main thread at head only (tier 1,
+  a 5 s watchdog, a busy machine): 52 tests read UNATTRIBUTED, the hang among them (Indeterminate), after 100 rerun
+  processes in 352 s. With E120 the hang reads TIMEOUT (U2), the other 150 pass, and 78 processes take 230 s.
+- *The rule.* A stopped run with a reading leaves a halvable group (`AttributionGroup.stopped`), halved only when it
+  has more tests than the budget left can run alone, never for having more than 8: a half that hangs costs the
+  watchdog's time again (about 150 s at the default). With the whole budget, up to 99 suspects run as before, and one
+  hang among 100 to 194 costs one more stop. When both halves hang, halving narrows nothing, and their tests run alone
+  in key order.
+- *A budget nearly spent.* Only an alone run gives TIMEOUT, so a stopped group is halved only when halving, at two
+  processes a level, reaches a part whose tests can still run alone (`AttributionState.shouldHalve(_:)`). Else they run
+  alone in key order, as before: with 5 processes left and 8 tests running, halving ended with 2 tests never run alone,
+  the hang among them, where E101 found a hang that sorted among the first 4.
+- *Several hangs.* Halving to the end was tried in the simulator and refused: 20 hangs among 200 tests left 119
+  UNATTRIBUTED, against 101 without halving, at about three times the time. Stopping at the first level where both
+  halves hang costs two processes and two stops there: 103 UNATTRIBUTED.
+- *A hang no half shows.* The halves' outcomes stand, as a crashed group's do. CR1 is for crashes, so a warning
+  says it: `<n> tests were running when the watchdog stopped a test process, and none was left running when they were
+  rerun in two groups: what stopped it is not attributed`.
+- *What it does not change.* A blind run is never halved. XCTest runs one process per test. A test that finishes alone
+  and stops every group (#18) still leaves the tests that share its last group UNATTRIBUTED.
+- *Tests.* `CrashAttributionStopTests`: one hang at three positions among 150, one among 400, 99 suspects never
+  halved, budgets too small and just large enough to narrow, a hang in each half, and a hang no half shows.

@@ -9,7 +9,9 @@ import Testing
 /// core classifier with ``SwiftBodyComparator``.
 enum RevisionPairFixture {
     /// Every row, by key, for `base` → `head` (`[path: contents]`).
-    static func classify(base: [String: String], head: [String: String]) -> ClassificationResult {
+    static func classify(
+        base: [String: String], head: [String: String], supportScope: SupportScope = .target
+    ) -> ClassificationResult {
         let (baseSnapshot, headSnapshot) = SwiftTestInventory.snapshots(base: files(base), head: files(head))
         let paths = SwiftClassification.changedPaths(
             base: base.mapValues { ContentHash.sha256($0) },
@@ -19,7 +21,8 @@ enum RevisionPairFixture {
         return ChangeClassifier(comparator: SwiftBodyComparator()).classify(
             base: baseSnapshot,
             head: headSnapshot,
-            changedPaths: paths
+            changedPaths: paths,
+            supportScope: supportScope
         )
     }
 

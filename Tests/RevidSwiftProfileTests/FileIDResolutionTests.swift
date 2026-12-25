@@ -27,8 +27,8 @@ struct FileIDResolutionTests {
     private static let unique = locator([
         "Tests/T/A.swift": "T", "Tests/T/Support/Asserts.swift": "T", "Tests/U/A.swift": "U",
     ])
-    /// Target `T` has two files named `A.swift`.
-    private static let ambiguous = locator(["Tests/T/A.swift": "T", "Tests/T/Nested/A.swift": "T"])
+    /// The layout gives target `T` two files named `A.swift`; SwiftPM compiles one of them.
+    private static let shared = locator(["Tests/T/A.swift": "T", "Tests/T/Nested/A.swift": "T"])
 
     @Test("The index resolves a unique name of the module and keeps every other path")
     func index() {
@@ -71,7 +71,7 @@ struct FileIDResolutionTests {
         #expect(index.packagePath("T/B.json", module: "T") == "T/B.json")
     }
 
-    @Test("NO-3: a file ID in the test body is an assertion, in setup is setup; ambiguous stays outside")
+    @Test("NO-3: a file ID in the test body is an assertion, in setup is setup")
     func locatorSites() {
         #expect(Self.unique.site(of: IssueLocation(path: "T/A.swift", line: 12), test: Self.key, file: "T/A.swift")
             == .assertion)
@@ -80,8 +80,6 @@ struct FileIDResolutionTests {
         ) == .assertion)
         #expect(Self.unique.site(of: IssueLocation(path: "T/A.swift", line: 4), test: Self.key, file: nil) == .setup)
         #expect(Self.unique.site(of: IssueLocation(path: "T/A.swift", line: 40), test: Self.key, file: "T/A.swift")
-            == .outside)
-        #expect(Self.ambiguous.site(of: IssueLocation(path: "T/A.swift", line: 12), test: Self.key, file: "T/A.swift")
             == .outside)
         // Another module's file of the same name is not the test's file.
         let other = TestKey(module: "U", suitePath: ["A"], name: "testX")
@@ -114,11 +112,33 @@ struct FileIDResolutionTests {
         #expect(absolute.issues.first?.location == IssueLocation(path: "Tests/T/A.swift", line: 12))
     }
 
-    @Test("E90: an ambiguous file ID stays as the runner spelled it and reads FAIL(outside)")
-    func xctestAmbiguousFileID() throws {
-        let cell = try #require(try reading(path: "T/A.swift", line: 12, locator: Self.ambiguous))
-        #expect(cell.outcome == .fail(site: .outside))
-        #expect(cell.issues.first?.location == IssueLocation(path: "T/A.swift", line: 12))
+    @Test("E90: of two files with the name, the file ID is the one that declares the test that ran")
+    func xctestSharedFileID() throws {
+        let cell = try #require(try reading(path: "T/A.swift", line: 12, locator: Self.shared))
+        #expect(cell.outcome == .fail(site: .assertion))
+        #expect(cell.issues.first?.location == IssueLocation(path: "Tests/T/A.swift", line: 12))
+        // The same file, outside the test's lines.
+        let outside = try #require(try reading(path: "T/A.swift", line: 40, locator: Self.shared))
+        #expect(outside.outcome == .fail(site: .outside))
+        #expect(Self.shared.site(of: IssueLocation(path: "T/A.swift", line: 4), test: Self.key, file: nil) == .setup)
+    }
+
+    @Test("E90: a shared name stays as spelled when no file of the name, or more than one, declares the test")
+    func undecidedFileID() throws {
+        let entry = { (file: String) in
+            InventoryEntry(
+                key: Self.key, file: file, span: LineSpan(start: 10, end: 14), framework: "xctest", bodyHash: "h"
+            )
+        }
+        let files = FileIDIndex(testFiles: [
+            "Tests/T/A.swift": "T", "Tests/T/Nested/A.swift": "T", "Tests/T/B.swift": "T",
+        ])
+        for entries in [[entry("Tests/T/B.swift")], [entry("Tests/T/A.swift"), entry("Tests/T/Nested/A.swift")]] {
+            let locator = FailureSiteLocator(entries: entries, setupSpans: [:], fileIDs: files)
+            let cell = try #require(try reading(path: "T/A.swift", line: 12, locator: locator))
+            #expect(cell.outcome == .fail(site: .outside))
+            #expect(cell.issues.first?.location == IssueLocation(path: "T/A.swift", line: 12))
+        }
     }
 
     @Test("NO-3: a Swift Testing file ID (file path outside the root) in the body reads FAIL@A")

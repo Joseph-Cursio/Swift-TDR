@@ -18,7 +18,8 @@ enum AssertionPairComparison {
     /// The directions one pair yields, in a fixed order: strength, relation, expected values
     /// (or, with no expected value, the subject: D12), tolerance, condition depth, swallowed. A
     /// pair involving an opaque assertion is `unknown`.
-    static func compare(_ base: AssertionFact, _ head: AssertionFact) -> [DirectionFinding] {
+    static func compare(_ baseAssertion: ComparedAssertion, _ headAssertion: ComparedAssertion) -> [DirectionFinding] {
+        let (base, head) = (baseAssertion.fact, headAssertion.fact)
         if base.relation == opaqueRelation || head.relation == opaqueRelation {
             let kinds = base.kind == head.kind ? base.kind : "\(base.kind) → \(head.kind)"
             return [DirectionFinding(direction: .unknown, reason: "opaque assertion changed: \(kinds)")]
@@ -43,6 +44,8 @@ enum AssertionPairComparison {
             // D12: with no expected literal the subject is the oracle (locals already rewritten by
             // binding pairing).
             findings.append(DirectionFinding(direction: .changed, reason: "condition changed"))
+        } else if baseAssertion.repointed != headAssertion.repointed {
+            findings.append(DirectionFinding(direction: .changed, reason: "compared local has another value"))
         }
         if let direction = toleranceDirection(from: base.tolerance, to: head.tolerance) {
             findings.append(DirectionFinding(

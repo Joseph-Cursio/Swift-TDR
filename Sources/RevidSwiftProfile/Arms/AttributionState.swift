@@ -42,8 +42,8 @@ struct AttributionState {
     var leftOver: [PendingTest] = []
     var phase = ChannelPhase()
 
-    /// The start: `first`'s running tests are the suspects (halvable when it crashed), the rest the pool;
-    /// at most `left` rerun processes (default `processLimit`, the configured limit).
+    /// The start: `first`'s running tests are the suspects (halvable when it crashed or was stopped), the rest
+    /// the pool; at most `left` rerun processes (default `processLimit`, the configured limit).
     init(_ pending: [PendingTest], first: TogetherRun, processLimit: Int, splitAbove: Int, left: Int? = nil) {
         self.left = max(0, left ?? processLimit)
         limit = processLimit
@@ -55,7 +55,7 @@ struct AttributionState {
             crashes.append(CrashedProcess(running: suspects, waiting: sorted.filter { !$0.running }))
         }
         if !suspects.isEmpty {
-            groups.append(AttributionGroup(tests: suspects, halvable: first.crashed))
+            groups.append(AttributionGroup(suspects, of: first))
         }
         if first.tests == nil {
             blind.formUnion(suspects.map(\.id))
@@ -63,8 +63,8 @@ struct AttributionState {
         pool = sorted.filter { !$0.running }
     }
 
-    /// One queued group: halved while it is large for the budget or above `splitAbove` and the budget
-    /// holds both halves' chunks plus the process kept for the pool, else each test alone.
+    /// One queued group: halved when ``shouldHalve(_:)`` says so and the budget holds both halves' chunks
+    /// plus the process kept for the pool, else each test alone.
     mutating func step(
         _ group: AttributionGroup,
         split: ([PendingTest]) -> [[PendingTest]],
@@ -72,12 +72,16 @@ struct AttributionState {
         together: ([PendingTest]) -> TogetherRun
     ) {
         let count = group.tests.count
-        if group.halvable, count > 1, count > splitAbove || count > left - 1, left >= 3 {
+        if shouldHalve(group) {
             let cut = (count + 1) / 2
             let halves = [Array(group.tests[..<cut]), Array(group.tests[cut...])].map(split)
             if halves.joined().count < left {
+                let queued = groups.count
                 for chunks in halves {
                     runChunks(chunks, together: together)
+                }
+                if group.stopped {
+                    settleStop(of: count, from: queued)
                 }
                 return
             }
@@ -178,7 +182,7 @@ struct AttributionState {
             crashes.append(CrashedProcess(running: running, waiting: rest))
         }
         if !suspects.isEmpty {
-            groups.append(AttributionGroup(tests: suspects.sorted(by: PendingTest.precedes), halvable: run.crashed))
+            groups.append(AttributionGroup(suspects.sorted(by: PendingTest.precedes), of: run))
         }
         // A crash that fresh suspects may explain does not yet set aside the tests that ran alone (#22);
         // a stopped run, or one with no fresh suspect, does (#18).

@@ -21,7 +21,7 @@ extension SwiftTestInventory {
     /// as an XCTest class only because its superclass is outside the target, the snapshot
     /// carries a note with the count (D21, NFR-23).
     static func snapshot(of files: [SourceFile], testModule: (String) -> String?) -> InventorySnapshot {
-        snapshot(of: scans(of: files, testModule: testModule).map { $0.inventory() })
+        snapshot(of: scans(parsed(files, testModule: testModule)).map { $0.inventory() })
     }
 
     /// E106: both revisions' inventories with the assertion helpers they agree on folded into
@@ -29,14 +29,15 @@ extension SwiftTestInventory {
     /// at both revisions (``AssertionHelperQualifier``, keyed by module, suite path and name) and
     /// has an assertion recognised by form at either; anything else stays D9 support at both, as
     /// in ``snapshot(of:testModule:)``. Each snapshot then notes how many helpers it folded.
+    /// D6: each also lists what its unbuilt files declare, and head's what the classes that were
+    /// XCTest classes at base still do (``UnbuiltTestScan``).
     static func snapshots(
-        base: [SourceFile],
-        baseModule: (String) -> String?,
-        head: [SourceFile],
-        headModule: (String) -> String?
+        base: RevisionFiles, head: RevisionFiles
     ) -> (base: InventorySnapshot, head: InventorySnapshot) {
-        let baseScans = scans(of: base, testModule: baseModule)
-        let headScans = scans(of: head, testModule: headModule)
+        let baseFiles = parsed(base.built, testModule: base.testModule)
+        let headFiles = parsed(head.built, testModule: head.testModule)
+        let baseScans = scans(baseFiles)
+        let headScans = scans(headFiles)
         var baseCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         var headCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         for scan in baseScans {
@@ -53,22 +54,40 @@ extension SwiftTestInventory {
         }
         let baseFolded = folded(baseCandidates)
         let headFolded = folded(headCandidates)
-        return (
-            snapshot(of: baseScans.map { $0.inventory(folding: baseFolded) }),
-            snapshot(of: headScans.map { $0.inventory(folding: headFolded) })
+        let suites = Dictionary((baseScans + headScans).map { ($0.module, $0.index.suitePaths) }) { $0.union($1) }
+        func inventories(_ scans: [ModuleScan], folding folded: [AssertionHelperCandidate]) -> [ModuleInventory] {
+            scans.map { $0.inventory(folding: folded, suites: suites[$0.module] ?? []) }
+        }
+        var baseSnapshot = snapshot(of: inventories(baseScans, folding: baseFolded))
+        var headSnapshot = snapshot(of: inventories(headScans, folding: headFolded))
+        baseSnapshot.unbuilt = UnbuiltTestScan.functions(
+            built: baseFiles, scans: baseScans,
+            unbuilt: parsed(base.unbuilt, testModule: base.unbuiltModule), before: []
         )
+        headSnapshot.unbuilt = UnbuiltTestScan.functions(
+            built: headFiles, scans: headScans,
+            unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScans
+        )
+        return (baseSnapshot, headSnapshot)
     }
 
-    /// One scan per test module, in module order; each file parsed once, in path order.
-    private static func scans(of files: [SourceFile], testModule: (String) -> String?) -> [ModuleScan] {
-        var filesByModule: [String: [(path: String, tree: SourceFileSyntax)]] = [:]
+    /// One scan per test module, in module order.
+    private static func scans(_ filesByModule: UnbuiltTestScan.ParsedModules) -> [ModuleScan] {
+        filesByModule.keys.sorted().map { ModuleScan(module: $0, files: filesByModule[$0] ?? []) }
+    }
+
+    /// Each test module's files, each parsed once, in path order.
+    private static func parsed(
+        _ files: [SourceFile], testModule: (String) -> String?
+    ) -> UnbuiltTestScan.ParsedModules {
+        var filesByModule: UnbuiltTestScan.ParsedModules = [:]
         for file in files.sorted(by: { $0.path < $1.path }) {
             guard let module = testModule(file.path) else {
                 continue
             }
             filesByModule[module, default: []].append((file.path, Parser.parse(source: file.contents)))
         }
-        return filesByModule.keys.sorted().map { ModuleScan(module: $0, files: filesByModule[$0] ?? []) }
+        return filesByModule
     }
 
     /// The snapshot of the modules' inventories, in module order.

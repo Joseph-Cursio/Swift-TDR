@@ -13,6 +13,9 @@ public struct FoldedHelper: Hashable, Sendable, Codable {
     /// default argument or constraint is seen; it names the helper in CL-3's reasons.
     public var textHash: String
 
+    /// The helper's name without its suite path.
+    var baseName: String { name.split(separator: ".").last.map(String.init) ?? name }
+
     public init(name: String, file: String, span: LineSpan, textHash: String) {
         self.name = name
         self.file = file

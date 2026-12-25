@@ -45,6 +45,15 @@ struct PlaceholderSpelling: Equatable {
         self.init(content: text.dropFirst().dropLast())
     }
 
+    /// Every placeholder of a local in `text`, in order, with its spelling.
+    static func placeholders(in text: String) -> [(spelling: String, placeholder: Self)] {
+        text.split(separator: "⟨").compactMap { part in
+            part.firstIndex(of: "⟩").flatMap { close in
+                Self(content: part[..<close]).map { ("⟨" + part[...close], $0) }
+            }
+        }
+    }
+
     /// The binding id when `text` is exactly one placeholder outside any closure, used after all
     /// of the binding's mutations (`⟨3⟩`).
     static func loneID(_ text: String) -> Int? {

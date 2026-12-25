@@ -95,9 +95,6 @@ Feature: Which test at head is which test at base
         | LedgerTests.LedgerTests/testTotal | dropped |
         | LedgerTests.LedgerTests/total()   | new     |
 
-    # sum() now calls the other suite's accepts(_:), which takes anything, so it checks less than it did. revid
-    # compares each helper with itself, and no helper changed. This is a known bug: https://github.com/Joseph-Cursio/Swift-TDR/issues/42.
-    @wip
     Scenario: A test moves to a suite whose helper of the same name is weaker
       Given the test file at base:
         """swift

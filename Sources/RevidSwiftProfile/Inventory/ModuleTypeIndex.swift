@@ -8,8 +8,10 @@
 ///   is assumed to be one if it or an ancestor in the target declares a `test*` method
 ///   (D21; counted in ``assumedClassCount`` for the snapshot note);
 /// - a superclass text naming a protocol declared in the target, a well-known standard
-///   library protocol, or a non-class type of the target means "no superclass".
-/// Typealiases declared in the target are followed (`typealias TC = XCTestCase`).
+///   library protocol, `NSObject`, or a non-class type of the target means "no superclass".
+/// Typealiases declared in the target are followed (`typealias TC = XCTestCase`). A class or
+/// typealias that `#if` clauses declare several times is judged by a declaration that may make it a
+/// test class, if there is one.
 struct ModuleTypeIndex {
     /// One primary declaration (not an extension) of a type.
     struct Declaration {
@@ -20,6 +22,8 @@ struct ModuleTypeIndex {
         var superclassText: String?
         /// The enclosing type path, for resolving the superclass name.
         var scope: [String]
+        /// D9 (#42): `private` or `fileprivate`, so that only its own file sees the type.
+        var isFilePrivate = false
     }
 
     /// D4: where a declaration sits: its file and the `#if` clauses around it, outermost first.
@@ -41,10 +45,11 @@ struct ModuleTypeIndex {
         case outside
     }
 
-    /// Protocols a class may list first that are never superclasses.
-    private static let wellKnownProtocols: Set<String> = [
+    /// What a class may list first that never makes it an XCTest class: protocols, and `NSObject`.
+    private static let neverTestClasses: Set<String> = [
         "Sendable", "Hashable", "Equatable", "Comparable", "Codable", "Decodable", "Encodable",
         "Identifiable", "CustomStringConvertible", "CustomDebugStringConvertible", "Error", "AnyObject",
+        "NSObject", "Foundation.NSObject", "ObjectiveC.NSObject",
     ]
 
     private static let xctestCaseNames: Set<String> = ["XCTestCase", "XCTest.XCTestCase"]
@@ -60,7 +65,8 @@ struct ModuleTypeIndex {
     var testMethodPaths: Set<String> = []
     /// D4: `XCTSkip` / `XCTExpectFailure` occurrences in each type's setUp and init bodies.
     var setUpMarkers: [String: [SilenceMarker]] = [:]
-    var typealiases: [String: Alias] = [:]
+    /// Every declaration of each alias: `#if` clauses may declare one several times.
+    var typealiases: [String: [Alias]] = [:]
     var protocols: Set<String> = []
 
     /// D21: the XCTest classes, set by ``finish()``.
@@ -96,6 +102,14 @@ struct ModuleTypeIndex {
         assumedClassCount = assumed
         ancestorsByClass = chains
     }
+
+    /// D6: reads the types at `paths` as XCTest classes, whatever they inherit from now.
+    mutating func treatAsXCTestClasses(_ paths: Set<String>) {
+        xctestClasses.formUnion(paths)
+    }
+
+    /// The types that hold tests: Swift Testing suites and XCTest classes.
+    var suitePaths: Set<String> { testContextPaths.union(xctestClasses) }
 
     /// D21: the type at `path` is an XCTest class.
     func isXCTestClass(_ path: [String]) -> Bool {
@@ -174,32 +188,67 @@ struct ModuleTypeIndex {
         return chain
     }
 
+    /// D21: `#if` clauses may declare a class several times (`Base: NSObject` on one platform and
+    /// `Base: XCTestCase` on the others): the first declaration that may make it a test class decides, else the first
+    /// with a superclass.
     private func superclass(of path: String) -> Superclass {
-        guard let declaration = declarations[path]?.first(where: { $0.isClass && $0.superclassText != nil }),
-              let text = declaration.superclassText else {
-            return .noSuperclass
+        let found = superclasses(of: path)
+        guard let first = found.first, found.contains(where: { $0 != first }) else {
+            return found.first ?? .noSuperclass
         }
-        return resolve(text, scope: declaration.scope, depth: 0)
+        let testClass = found.first { superclass in
+            var visited: Set<String> = [path]
+            return mayMakeTestClass(superclass, visited: &visited)
+        }
+        return testClass ?? found.first { $0 != .noSuperclass } ?? .noSuperclass
     }
 
-    private func resolve(_ rawText: String, scope: [String], depth: Int) -> Superclass {
+    /// What each declaration of the class at `path` names.
+    private func superclasses(of path: String) -> [Superclass] {
+        (declarations[path] ?? []).filter(\.isClass).flatMap { declaration in
+            declaration.superclassText.map { resolve($0, scope: declaration.scope, depth: 0) } ?? []
+        }
+    }
+
+    /// Its chain reaches `XCTestCase` or leaves the target. Each class is looked into once (`visited`).
+    private func mayMakeTestClass(_ superclass: Superclass, visited: inout Set<String>) -> Bool {
+        switch superclass {
+        case .noSuperclass:
+            return false
+
+        case .outside, .xctestCase:
+            return true
+
+        case .inTarget(let path):
+            guard visited.insert(path).inserted else {
+                return false
+            }
+            for parent in superclasses(of: path) where mayMakeTestClass(parent, visited: &visited) {
+                return true
+            }
+            return false
+        }
+    }
+
+    /// What `rawText` names: one answer, or one for each declaration of a typealias, the last first.
+    private func resolve(_ rawText: String, scope: [String], depth: Int) -> [Superclass] {
         let text = Self.stripped(rawText)
         if Self.xctestCaseNames.contains(text) {
-            return .xctestCase
+            return [.xctestCase]
         }
         for length in stride(from: scope.count, through: 0, by: -1) {
             let candidate = Self.key(Array(scope.prefix(length)) + [text])
             if isClass(candidate) {
-                return .inTarget(candidate)
+                return [.inTarget(candidate)]
             }
             if protocols.contains(candidate) || declarations[candidate] != nil {
-                return .noSuperclass
+                return [.noSuperclass]
             }
-            if let alias = typealiases[candidate], depth < 8 {
-                return resolve(alias.text, scope: alias.scope, depth: depth + 1)
+            if let aliases = typealiases[candidate], depth < 8 {
+                return aliases.reversed().flatMap { resolve($0.text, scope: $0.scope, depth: depth + 1) }
             }
         }
-        return Self.wellKnownProtocols.contains(text) ? .noSuperclass : .outside
+        return [Self.neverTestClasses.contains(text) ? .noSuperclass : .outside]
     }
 
     /// `@unchecked Sendable` → `Sendable`; `Base<Int>` → `Base`.

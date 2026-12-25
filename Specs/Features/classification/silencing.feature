@@ -252,7 +252,8 @@ Feature: When a test counts as silenced
 
     revid knows the function by its body, or by its name: the same one, the old one without its `test` (testTotal, now
     total), or one that contains the old one, such as DISABLED_total(). One that was edited and given an unrelated name
-    is dropped (D6).
+    is dropped (D6). A test whose file the manifest now excludes is silenced too, which no
+    scenario shows.
 
     # Without @Test the function counts as a helper, and a helper added to a target makes the target's other tests
     # support-affected, in this suite or not (D9).
@@ -320,8 +321,6 @@ Feature: When a test counts as silenced
         | outside any suite         | @Test func total() { #expect(ledger.total == 3) }                        | func total() { #expect(ledger.total == 3) }                        | LedgerTests/total()             |
         | that is alone in its type | struct LedgerTests { @Test func total() { #expect(ledger.total == 3) } } | struct LedgerTests { func total() { #expect(ledger.total == 3) } } | LedgerTests.LedgerTests/total() |
 
-    # This is a known bug: https://github.com/Joseph-Cursio/Swift-TDR/issues/38. revid says dropped.
-    @wip
     Scenario: A test class is no longer an XCTestCase
       Given the test file at base:
         """swift

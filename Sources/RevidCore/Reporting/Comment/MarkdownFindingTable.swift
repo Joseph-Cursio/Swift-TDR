@@ -86,7 +86,7 @@ enum MarkdownFindingTable {
         var test = MarkdownText.code(row.key.description + (row.repeated ? " (repeated)" : ""))
         var finding = ""
         if let verdict = row.verdict {
-            if case .group(let group, _) = entry {
+            if case .group(let group, _, _) = entry {
                 test += " +\(group.count - 1) more"
                 finding = groupText(group, verdict: verdict, emphasis: emphasis, shortPath: shortPath)
             } else {
@@ -106,7 +106,7 @@ enum MarkdownFindingTable {
             side(row, arms: [.r00, .r01], bold: false),
             side(row, arms: [.r10, .r11], bold: bold),
             finding,
-            row.verdict.map { whereText($0, shortPath: shortPath) } ?? "",
+            whereText(entry, shortPath: shortPath),
         ]
     }
 
@@ -175,14 +175,11 @@ enum MarkdownFindingTable {
         return ([head] + (verdict.annotations + primary.annotations).map(MarkdownText.prose)).joined(separator: " · ")
     }
 
-    /// The first where-to-look entry, paths as code spans, then `+n more`.
-    static func whereText(_ verdict: RowVerdict, shortPath: ShortPather) -> String {
-        let places = verdict.primaryFinding.whereToLook
-        guard let first = places.first else {
-            return ""
-        }
-        let more = places.count > 1 ? " +\(places.count - 1) more" : ""
-        return place(first, shortPath: shortPath) + more
+    /// The entry's places, paths as code spans, then `+n more`.
+    static func whereText(_ entry: FindingTableEntry, shortPath: ShortPather) -> String {
+        let (shown, more) = entry.places
+        let texts = shown.map { place($0, shortPath: shortPath) }
+        return texts.joined(separator: ", ") + (more > 0 ? " +\(more) more" : "")
     }
 
     static func place(_ place: WhereToLook, shortPath: ShortPather) -> String {
@@ -195,6 +192,9 @@ enum MarkdownFindingTable {
 
         case .supportFile(let path):
             "\(MarkdownText.code(shortPath(path))) [support]"
+
+        case .helperFile(let path):
+            "\(MarkdownText.code(shortPath(path))) [helper]"
 
         case .noChangedSymbolReferenced, .diagnosticsNameNoChangedSymbol, .linkageNotBuilt:
             MarkdownText.prose(place.text { $0 })

@@ -2598,6 +2598,7 @@
           "enum" : [
             "diagnostic-hunk",
             "diagnostics-name-no-changed-symbol",
+            "helper-file",
             "hunk",
             "linkage-not-built",
             "no-changed-symbol-referenced",
@@ -2622,7 +2623,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.5",
+  "$id" : "urn:revid:schema:pr-report:1.6",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2668,7 +2669,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.5"
+        "1.6"
       ],
       "type" : "string"
     },

@@ -25,14 +25,18 @@ public struct SwiftBodyComparator: BodyComparator {
         if base.comparedBody.hasSyntaxErrors || head.comparedBody.hasSyntaxErrors {
             return BodyComparison(kind: .assertive, direction: .unknown, reasons: ["syntax errors"])
         }
-        let (baseBody, headBody) = Self.pairingLocals(base: base.comparedBody, head: head.comparedBody)
-        let findings = Self.assertionFindings(base: baseBody.assertions, head: headBody.assertions)
-            + Self.weakeningFindings(base: baseBody, head: headBody)
+        let (baseBody, headBody) = (base.comparedBody, head.comparedBody)
+        let pairing = LocalBindingPairing(base: baseBody.bindings, head: headBody.bindings)
+        let findings = Self.assertionFindings(
+            base: baseBody.assertions.map { pairing.compared($0, side: .base) },
+            head: headBody.assertions.map { pairing.compared($0, side: .head) }
+        ) + Self.weakeningFindings(base: baseBody, head: headBody)
         if let direction = Self.combine(findings.map(\.direction)) {
             return BodyComparison(kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason)))
         }
         var inputReasons: [String] = []
-        if baseBody.inputLiterals != headBody.inputLiterals {
+        if pairing.rewriteInputs(baseBody.inputLiterals, side: .base)
+            != pairing.rewriteInputs(headBody.inputLiterals, side: .head) {
             inputReasons.append("literal input changed")
         }
         if base.arguments?.text != head.arguments?.text {
@@ -44,29 +48,12 @@ public struct SwiftBodyComparator: BodyComparator {
         return BodyComparison(kind: .structural, direction: nil, reasons: [])
     }
 
-    /// D12 binding pairing: both bodies with every local placeholder in subjects, expected
-    /// values and input literals rewritten under one pairing of their bindings, and unpaired
-    /// literal locals in comparison operands read as expected values.
-    static func pairingLocals(base: BodyFacts, head: BodyFacts) -> (BodyFacts, BodyFacts) {
-        guard !base.bindings.isEmpty || !head.bindings.isEmpty else {
-            return (base, head)
-        }
-        let pairing = LocalBindingPairing(base: base.bindings, head: head.bindings)
-        var rewrittenBase = base
-        var rewrittenHead = head
-        rewrittenBase.assertions = base.assertions.map { pairing.rewrite($0, side: .base) }
-        rewrittenBase.inputLiterals = pairing.rewriteInputs(base.inputLiterals, side: .base)
-        rewrittenHead.assertions = head.assertions.map { pairing.rewrite($0, side: .head) }
-        rewrittenHead.inputLiterals = pairing.rewriteInputs(head.inputLiterals, side: .head)
-        return (rewrittenBase, rewrittenHead)
-    }
-
     /// D12: assertions compared as multisets of signatures. Matching signatures cancel;
     /// what is left is paired in source order, and the surplus is removed (looser) or
     /// added (stricter).
-    static func assertionFindings(base: [AssertionFact], head: [AssertionFact]) -> [DirectionFinding] {
+    static func assertionFindings(base: [ComparedAssertion], head: [ComparedAssertion]) -> [DirectionFinding] {
         var unmatchedHead = Array(head.indices)
-        var removed: [AssertionFact] = []
+        var removed: [ComparedAssertion] = []
         for fact in base {
             let signature = AssertionSignature(fact)
             if let position = unmatchedHead.firstIndex(where: { AssertionSignature(head[$0]) == signature }) {
@@ -81,8 +68,8 @@ public struct SwiftBodyComparator: BodyComparator {
         for index in 0..<pairCount {
             findings += AssertionPairComparison.compare(removed[index], added[index])
         }
-        findings += removed.dropFirst(pairCount).map(AssertionPairComparison.removed)
-        findings += added.dropFirst(pairCount).map(AssertionPairComparison.added)
+        findings += removed.dropFirst(pairCount).map(\.fact).map(AssertionPairComparison.removed)
+        findings += added.dropFirst(pairCount).map(\.fact).map(AssertionPairComparison.added)
         return findings
     }
 

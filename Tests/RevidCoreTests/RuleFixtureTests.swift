@@ -228,7 +228,7 @@ struct RuleFixtureTests {
             #expect(verdict.level == level)
         }
         if let whereText = testCase.whereText {
-            #expect(FindingTableRenderer.whereText(verdict) { $0 } == whereText)
+            #expect(FindingTableRenderer.whereText(.row(try #require(outcome.rows.first))) { $0 } == whereText)
         }
     }
 
