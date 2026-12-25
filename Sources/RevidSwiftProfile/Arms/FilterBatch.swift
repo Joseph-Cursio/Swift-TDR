@@ -6,17 +6,16 @@ struct FilterBatch: Hashable, Sendable {
     /// The batch's patterns joined with `|`.
     var filter: String
     /// Its tests as ``TestSelection/Pattern/member`` spells them: a bare key stands for every test with
-    /// that module, suite path and name (a prefix pattern); one with a tie-breaker file only for the test
-    /// declared in that file (a whole runner ID).
-    var keys: Set<TestKey>
+    /// that module, suite path and name (a prefix pattern); one with a file only for the test declared
+    /// there, at that line when it has one (a whole runner ID).
+    var tests: Set<PlacedTest>
 
-    /// Whether the test with `key` declared in `file` is one of the batch's tests.
-    func contains(_ key: TestKey, file: String) -> Bool {
-        var member = TestSelection.bare(key)
-        if keys.contains(member) {
-            return true
-        }
-        member.tieBreakerFile = file
-        return keys.contains(member)
+    /// Whether the test with `key`, declared in `file` from `line` on, is one of the batch's tests.
+    func contains(_ key: TestKey, file: String, line: Int) -> Bool {
+        let bare = TestSelection.bare(key)
+        return [
+            PlacedTest(key: bare), PlacedTest(key: bare, file: file), PlacedTest(key: bare, file: file, line: line),
+        ]
+        .contains(where: tests.contains)
     }
 }

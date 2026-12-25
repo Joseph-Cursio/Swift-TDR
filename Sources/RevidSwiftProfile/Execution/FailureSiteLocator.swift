@@ -64,21 +64,30 @@ public struct FailureSiteLocator: Sendable {
 
     /// NO-2, E90: `location` with a `#fileID`-spelled path (`<Module>/<File>.swift`) replaced by
     /// the package path of the one file of `key`'s module with that name; any other path,
-    /// relative or absolute, is kept. Of several files with the name it is the test's own, since the
-    /// test ran and Swift compiles only one of them.
+    /// relative or absolute, is kept. Of several files with the name it is the test's own, or the one that
+    /// declares an assertion helper the test folds: the test ran, and Swift compiles only one of them.
     public func resolved(_ location: IssueLocation, test key: TestKey) -> IssueLocation {
-        fileIDs.resolved(location, module: key.module, compiled: declaringFile(of: key))
+        fileIDs.resolved(location, module: key.module, compiled: compiledFiles(for: key))
     }
 
     /// E90: `file`, a test's declaring file as a runner spelled it, as a package path.
     public func resolved(file: String, test key: TestKey) -> String {
-        fileIDs.packagePath(file, module: key.module, compiled: declaringFile(of: key))
+        fileIDs.packagePath(file, module: key.module, compiled: compiledFiles(for: key))
     }
 
-    /// The one file that declares `key`; `nil` when several do, since only one of them may be compiled.
-    private func declaringFile(of key: TestKey) -> String? {
+    /// E90: the file that declares `key` and those of the helpers it folds; none when several files declare it, since
+    /// only one of them may be compiled.
+    private func compiledFiles(for key: TestKey) -> Set<String> {
         let files = declaringFiles[Identity(key)] ?? []
-        return files.count == 1 ? files.first : nil
+        return files.count == 1 ? files.union((helperSpans[Identity(key)] ?? []).map(\.file)) : []
+    }
+
+    /// E90: the files an unresolved `#fileID`-spelled `path` can be for the test `key`, when each of them declares the
+    /// test: whichever was compiled, the path is the test's own file. `path` alone otherwise.
+    private func possibleFiles(_ path: String, test key: TestKey) -> Set<String> {
+        let declaring = declaringFiles[Identity(key)] ?? []
+        let isOwnFile = !declaring.isEmpty && declaring.isSubset(of: fileIDs.files(named: path, module: key.module))
+        return isOwnFile ? declaring : [path]
     }
 
     /// Whether the inventory has the test declared in `file`.
@@ -112,23 +121,28 @@ public struct FailureSiteLocator: Sendable {
     }
 
     /// The site of a failure at `location` for the test `key` declared in `file`.
-    /// A `#fileID`-spelled `location` or `file` is read as the package path it names (E90).
+    /// A `#fileID`-spelled `location` or `file` is read as the package path it names (E90). When that is one of several
+    /// files that each declare the test, the site is the one the line has in all of them, else `outside`.
     public func site(of location: IssueLocation?, test key: TestKey, file: String?) -> FailureSite {
         guard let place = location.map({ resolved($0, test: key) }) else {
             return .outside
         }
-        if let declaring = file.map({ resolved(file: $0, test: key) }),
-           let spans = testSpans[Self.place(key, file: declaring)], place.path == declaring,
-           spans.contains(where: { ($0.start...$0.end).contains(place.line) }) {
+        let declaring = file.map { resolved(file: $0, test: key) }
+        let sites = possibleFiles(place.path, test: key).map { path in
+            site(line: place.line, in: path, isTestFile: path != place.path || declaring == path, test: key)
+        }
+        return Set(sites).count == 1 ? sites[0] : .outside
+    }
+
+    /// The site of `line` in the file at `path`, which declares the test when `isTestFile`.
+    private func site(line: Int, in path: String, isTestFile: Bool, test key: TestKey) -> FailureSite {
+        let holdsLine = { (span: LineSpan) in (span.start...span.end).contains(line) }
+        if isTestFile, testSpans[Self.place(key, file: path)]?.contains(where: holdsLine) == true {
             return .assertion
         }
-        let inHelper = helperSpans[Identity(key)]?.contains { helper in
-            helper.file == place.path && (helper.span.start...helper.span.end).contains(place.line)
-        } ?? false
-        if inHelper {
+        if helperSpans[Identity(key)]?.contains(where: { $0.file == path && holdsLine($0.span) }) == true {
             return .assertion
         }
-        let inSetup = setupSpans[place.path]?.contains { ($0.start...$0.end).contains(place.line) } ?? false
-        return inSetup ? .setup : .outside
+        return setupSpans[path]?.contains(where: holdsLine) == true ? .setup : .outside
     }
 }

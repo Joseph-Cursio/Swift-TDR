@@ -250,11 +250,11 @@ struct LexicalReach {
     private func imported(_ uses: [String: OutsideUse], outerTypes: [String]) -> [ReachedSupport] {
         guard !uses.isEmpty else { return [] }
         return surroundings.support.flatMap { target -> [ReachedSupport] in
-            guard index.imports.values.contains(where: { $0[target.module] != nil }) else { return [] }
+            guard index.imports.values.contains(where: { $0.whole[target.module] != nil }) else { return [] }
             return uses.sorted { $0.key < $1.key }.flatMap { name, use in
                 target.reach.reached(
                     named: name, by: use, outerTypes: outerTypes,
-                    imports: use.files.compactMap { index.imports[$0]?[target.module] }
+                    imports: use.files.compactMap { index.imports[$0]?.whole[target.module] }
                 )
             }
         }
@@ -276,7 +276,7 @@ struct LexicalReach {
             return !isTestable && !declaration.isExported || !use.mayBe(of: declaration.signature)
         }
         let isTypeSeen = index.protocols.contains(name) && !group.named.isEmpty
-            || (index.declarations[name] ?? []).contains { isTestable || $0.isExported }
+            || index.declarations[name] != nil && index.isSeen(name, isTestable: isTestable)
         if !isTypeSeen { group.contents = [] }
         // Each overload apart, so that it is compared with the one of its signature.
         let overloads = Dictionary(grouping: group.named) { declarations[$0].signature?.spelled ?? "" }

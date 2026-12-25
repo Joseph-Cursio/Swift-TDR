@@ -21,7 +21,7 @@ extension SwiftTestInventory {
     /// as an XCTest class only because its superclass is outside the target, the snapshot
     /// carries a note with the count (D21, NFR-23).
     static func snapshot(of files: [SourceFile], testModule: (String) -> String?) -> InventorySnapshot {
-        snapshot(of: scans(parsed(files, testModule: testModule)).map { $0.inventory() })
+        snapshot(of: RevisionScan(files: parsed(files, testModule: testModule)).modules.map { $0.inventory() })
     }
 
     /// E106: both revisions' inventories with the assertion helpers they agree on folded into
@@ -31,16 +31,39 @@ extension SwiftTestInventory {
     /// in ``snapshot(of:testModule:)``. Each snapshot then notes how many helpers it folded.
     /// D6: each also lists what its unbuilt files declare, and head's what the classes that were
     /// XCTest classes at base still do (``UnbuiltTestScan``).
-    /// D9: `surroundings` reads what is around the targets that a test moved between, and is asked only when one did.
     static func snapshots(
+        base: RevisionFiles, head: RevisionFiles
+    ) -> (base: InventorySnapshot, head: InventorySnapshot) {
+        snapshots(
+            base: base, baseScan: RevisionScan(files: parsed(base.built, testModule: base.testModule)),
+            head: head, headScan: RevisionScan(files: parsed(head.built, testModule: head.testModule))
+        ) { _ in ([:], [:]) }
+    }
+
+    /// The same for classification, with what the package's other files say where a row depends on it: the superclasses
+    /// the test targets don't declare (D21, ``OutsideSuperclassScan``), and what is around the targets that a test
+    /// moved between (D9, ``SurroundingsReader``).
+    static func snapshots(
+        base: RevisionFiles, head: RevisionFiles, package: PackageSwiftFiles
+    ) throws -> (base: InventorySnapshot, head: InventorySnapshot) {
+        var baseScan = RevisionScan(files: parsed(base.built, testModule: base.testModule))
+        var headScan = RevisionScan(files: parsed(head.built, testModule: head.testModule))
+        try OutsideSuperclassScan.apply(base: &baseScan, head: &headScan, package: package)
+        return try snapshots(
+            base: base, baseScan: baseScan, head: head, headScan: headScan,
+            surroundings: SurroundingsReader(package: package).read
+        )
+    }
+
+    /// `surroundings` is asked only when a test moved to another target.
+    private static func snapshots(
         base: RevisionFiles,
+        baseScan: RevisionScan,
         head: RevisionFiles,
+        headScan: RevisionScan,
         surroundings: (Set<TargetMove>) throws -> (base: SurroundingsReader.ByTarget, head: SurroundingsReader.ByTarget)
     ) rethrows -> (base: InventorySnapshot, head: InventorySnapshot) {
-        let baseFiles = parsed(base.built, testModule: base.testModule)
-        let headFiles = parsed(head.built, testModule: head.testModule)
-        let baseScans = scans(baseFiles)
-        let headScans = scans(headFiles)
+        let (baseScans, headScans) = LookedUpClassItems.removed(base: (baseScan, base), head: (headScan, head))
         var baseCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         var headCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         for scan in baseScans {
@@ -75,19 +98,13 @@ extension SwiftTestInventory {
         var baseSnapshot = snapshot(of: inventories(baseScans, folding: baseFolded, in: around.base))
         var headSnapshot = snapshot(of: inventories(headScans, folding: headFolded, in: around.head))
         baseSnapshot.unbuilt = UnbuiltTestScan.functions(
-            built: baseFiles, scans: baseScans,
-            unbuilt: parsed(base.unbuilt, testModule: base.unbuiltModule), before: []
+            in: baseScan, unbuilt: parsed(base.unbuilt, testModule: base.unbuiltModule), before: []
         )
         headSnapshot.unbuilt = UnbuiltTestScan.functions(
-            built: headFiles, scans: headScans,
-            unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScans
+            in: headScan, unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScan.modules
         )
+        MovedFileCheck.apply(base: baseSnapshot, baseFiles: base, head: &headSnapshot, headFiles: head)
         return (baseSnapshot, headSnapshot)
-    }
-
-    /// One scan per test module, in module order.
-    private static func scans(_ filesByModule: UnbuiltTestScan.ParsedModules) -> [ModuleScan] {
-        filesByModule.keys.sorted().map { ModuleScan(module: $0, files: filesByModule[$0] ?? []) }
     }
 
     /// Each test module's files, each parsed once, in path order.

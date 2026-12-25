@@ -69,32 +69,18 @@ public enum SwiftClassification {
             head: LinkedFileSide(tree: headTree, layout: headLayout, packagePrefix: prefix)
         )
         (packages.base.linkedNames, packages.head.linkedNames) = (linked.baseNames, linked.headNames)
-        let blobs = linked.sourceBlobs()
 
         let undecodable = Set(baseTree.undecodablePaths + headTree.undecodablePaths)
         let paths = changedPaths(linked, undecodablePaths: undecodable, packagePrefix: prefix)
-        let sources = try SwiftTestSources.load(
-            from: repository,
-            base: blobs.base,
-            head: blobs.head,
-            packagePrefix: prefix,
-            baseLayout: baseLayout,
-            headLayout: headLayout,
-            undecodablePaths: undecodable
-        )
+        let files = PackageSwiftFiles(repository: repository, linked: linked, undecodablePaths: undecodable)
+        let sources = try SwiftTestSources.load(files)
 
         // E106: both inventories at once, so an assertion helper both revisions agree on is
         // folded into its callers at both; these are the snapshots every later step reads.
-        let (baseSnapshot, headSnapshot) = try SwiftTestInventory.snapshots(of: sources, around: SurroundingsReader(
-            repository: repository, packagePrefix: prefix, undecodablePaths: undecodable,
-            base: SurroundingsReader.Side(blobs: blobs.base, layout: baseLayout),
-            head: SurroundingsReader.Side(blobs: blobs.head, layout: headLayout)
-        ))
+        let (baseSnapshot, headSnapshot) = try sources.snapshots(package: files)
         var result = try rows(
             base: baseSnapshot, head: headSnapshot, changedPaths: paths, supportScope: supportScope,
-            declarations: packageDeclarations(
-                in: repository, base: (baseTree, baseLayout), head: (headTree, headLayout), packagePrefix: prefix
-            )
+            declarations: packageDeclarations(files)
         )
         result.disclosures += layoutDisclosures(base: packages.base.disclosures, head: packages.head.disclosures)
         result.warnings += treeWarnings(base: baseTree, head: headTree, packagePrefix: prefix)

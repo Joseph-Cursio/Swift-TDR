@@ -3,25 +3,26 @@ import RevidCore
 /// EX-2, EX-6: the tests a hybrid arm runs, and that its pure partner runs with the same
 /// patterns: anchored per-test patterns for each framework, and the selected keys.
 struct TestSelection: Hashable, Sendable {
-    /// One selected test: the pattern that selects it, its key, and the file its test is declared in
-    /// when the pattern selects only that file's test (a whole runner ID for a row with ID-3's
+    /// One selected test: the pattern that selects it, its key, and the file and first line its test is
+    /// declared at when the pattern selects only that test (a whole runner ID for a row with ID-3's
     /// tie-breaker, E104); `nil` when it selects every test with the key's module, suite path and name.
+    /// The line tells overloads in one file apart; without one the pattern stands for each of them.
     struct Pattern: Hashable, Sendable {
         var pattern: String
         var key: TestKey
         var file: String?
+        var line: Int?
 
-        init(_ pattern: String, key: TestKey, file: String? = nil) {
+        init(_ pattern: String, key: TestKey, file: String? = nil, line: Int? = nil) {
             self.pattern = pattern
             self.key = key
             self.file = file
+            self.line = file == nil ? nil : line
         }
 
-        /// The test as a batch holds it: the bare key, with `file` as its tie-breaker when there is one.
-        var member: TestKey {
-            var test = TestSelection.bare(key)
-            test.tieBreakerFile = file
-            return test
+        /// The test as a batch holds it: the bare key, with the file and line when there are any.
+        var member: PlacedTest {
+            PlacedTest(key: TestSelection.bare(key), file: file, line: line)
         }
     }
 
@@ -34,7 +35,7 @@ struct TestSelection: Hashable, Sendable {
     /// XCTest patterns, one per test, sorted.
     var xctest: [String]
     /// E104: the tests each pattern was built for (``Pattern/member``), so an EX-2 batch knows its own.
-    private var patternKeys: [String: Set<TestKey>]
+    private var patternTests: [String: Set<PlacedTest>]
 
     init(rowKeys: [TestKey], swiftTesting: [Pattern], xctest: [Pattern]) {
         let testing = Self.withoutCovered(swiftTesting)
@@ -42,11 +43,11 @@ struct TestSelection: Hashable, Sendable {
         self.keys = Set(rowKeys.map(Self.bare))
         self.swiftTesting = Array(Set(testing.map(\.pattern))).sorted()
         self.xctest = Array(Set(xctest.map(\.pattern))).sorted()
-        var owners: [String: Set<TestKey>] = [:]
+        var owners: [String: Set<PlacedTest>] = [:]
         for selected in testing + xctest {
             owners[selected.pattern, default: []].insert(selected.member)
         }
-        self.patternKeys = owners
+        self.patternTests = owners
     }
 
     /// E104 (#38): a whole runner ID is left out when a namesake's prefix pattern already selects its test
@@ -74,7 +75,7 @@ struct TestSelection: Hashable, Sendable {
         return SwiftTestFilter.groups(patterns, limit: limit).map { group in
             FilterBatch(
                 filter: group.joined(separator: "|"),
-                keys: group.reduce(into: Set<TestKey>()) { $0.formUnion(patternKeys[$1] ?? []) }
+                tests: group.reduce(into: Set<PlacedTest>()) { $0.formUnion(patternTests[$1] ?? []) }
             )
         }
     }

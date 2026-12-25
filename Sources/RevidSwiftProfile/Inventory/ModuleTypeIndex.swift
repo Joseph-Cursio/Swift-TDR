@@ -6,9 +6,10 @@
 /// - a class whose superclass chain inside the target reaches `XCTestCase` is one;
 /// - when the chain leaves the target (the top superclass is not declared in it), the class
 ///   is assumed to be one if it or an ancestor in the target declares a `test*` method
-///   (D21; counted in ``assumedClassCount`` for the snapshot note);
+///   (D21; listed in ``assumedClasses``, counted in the snapshot note);
 /// - a superclass text naming a protocol declared in the target, a well-known standard
-///   library protocol, `NSObject`, or a non-class type of the target means "no superclass".
+///   library protocol, `NSObject`, a non-class type of the target, or a type of another target of the package that
+///   is no test class (``setPlainSuperclasses(_:)``) means "no superclass".
 /// Typealiases declared in the target are followed (`typealias TC = XCTestCase`). A class or
 /// typealias that `#if` clauses declare several times is judged by a declaration that may make it a
 /// test class, if there is one.
@@ -24,8 +25,6 @@ struct ModuleTypeIndex {
         var scope: [String]
         /// D9 (#42): `private` or `fileprivate`, so that only its own file sees the type.
         var isFilePrivate = false
-        /// SW-10 (#48): another module of the package sees the type without `@testable`.
-        var isExported = false
     }
 
     /// D4: where a declaration sits: its file and the `#if` clauses around it, outermost first.
@@ -34,17 +33,24 @@ struct ModuleTypeIndex {
         var clauses: [EnclosingIfClause]
     }
 
-    /// A typealias target and the scope it was declared in.
+    /// A typealias target and the file and scope it was declared in.
     struct Alias {
         var text: String
+        var file: String
         var scope: [String]
+    }
+
+    /// D21: where every chain of superclasses above a type ends, each `#if` clause's included.
+    struct Ancestry {
+        var reachesXCTestCase = false
+        var outside: Set<OutsideSuperclass> = []
     }
 
     private enum Superclass: Equatable {
         case noSuperclass
         case xctestCase
         case inTarget(String)
-        case outside
+        case outside(OutsideSuperclass)
     }
 
     /// What a class may list first that never makes it an XCTest class: protocols, and `NSObject`.
@@ -72,21 +78,24 @@ struct ModuleTypeIndex {
     var protocols: Set<String> = []
     /// D9 (#48): what the declarations and extensions of each type, and each protocol, name as inherited.
     var inheritedNames: [String: [Alias]] = [:]
-    /// SW-10 (#48): file → each module it imports as a whole → whether `@testable`.
-    var imports: [String: [String: Bool]] = [:]
+    /// D21, SW-10 (#48): what each file imports.
+    var imports: [String: ImportedModules] = [:]
+    /// D21: the widest access any declaration gives each type, protocol and typealias.
+    private var access: [String: DeclarationAccess] = [:]
 
     /// D21: the XCTest classes, set by ``finish()``.
     private(set) var xctestClasses: Set<String> = []
     /// D21: XCTest classes accepted only by the superclass-outside-the-target assumption.
-    private(set) var assumedClassCount = 0
+    private(set) var assumedClasses: Set<String> = []
+    private var plainSuperclasses: Set<String> = []
     private var ancestorsByClass: [String: [String]] = [:]
     /// The types whose members each type has, itself first; none for a type that inherits nothing.
-    private var memberTypes: [String: [String]] = [:]
+    private(set) var memberTypes: [String: [String]] = [:]
 
     /// Decides XCTest classes and ancestor chains once every file is indexed.
     mutating func finish() {
         var classes: Set<String> = []
-        var assumed = 0
+        var assumed: Set<String> = []
         var chains: [String: [String]] = [:]
         for path in declarations.keys.sorted() where isClass(path) {
             let chain = ancestorChain(of: path)
@@ -99,7 +108,7 @@ struct ModuleTypeIndex {
             case .outside:
                 if ([path] + chain).contains(where: testMethodPaths.contains) {
                     classes.insert(path)
-                    assumed += 1
+                    assumed.insert(path)
                 }
 
             case .noSuperclass, .inTarget:
@@ -107,8 +116,9 @@ struct ModuleTypeIndex {
             }
         }
         xctestClasses = classes
-        assumedClassCount = assumed
+        assumedClasses = assumed
         ancestorsByClass = chains
+        memberTypes = [:]
         for path in Set(inheritedNames.keys).union(classes) {
             memberTypes[path] = typesWithMembers(of: path)
         }
@@ -117,6 +127,12 @@ struct ModuleTypeIndex {
     /// D6: reads the types at `paths` as XCTest classes, whatever they inherit from now.
     mutating func treatAsXCTestClasses(_ paths: Set<String>) {
         xctestClasses.formUnion(paths)
+    }
+
+    /// D21: reads the superclasses with these names, which the target doesn't declare, as no test classes.
+    mutating func setPlainSuperclasses(_ names: Set<String>) {
+        plainSuperclasses = names
+        finish()
     }
 
     /// The types that hold tests: Swift Testing suites and XCTest classes.
@@ -132,16 +148,54 @@ struct ModuleTypeIndex {
         ancestorsByClass[classPath] ?? []
     }
 
-    /// D9 (#48): the types whose members a type has, as far as the target's sources tell: itself, its superclasses,
-    /// nearest first, `XCTestCase` for an XCTest class, then the protocols they adopt. One the target doesn't declare
-    /// is spelled as written.
-    func lookupTypes(of path: String) -> [String] {
-        memberTypes[path] ?? [path]
+    /// D21: where the superclasses of the class at `path` end.
+    func ancestry(ofClass path: String) -> Ancestry {
+        ancestry(from: [.inTarget(path)])
     }
 
-    /// Whether the target declares the type or protocol at `path`.
-    func isDeclared(_ path: String) -> Bool {
-        declarations[path] != nil || protocols.contains(path)
+    /// D21: notes one declaration of the type, protocol or typealias at `path`.
+    mutating func widenAccess(_ declared: DeclarationAccess, of path: String) {
+        access[path] = max(access[path] ?? .file, declared)
+    }
+
+    /// D21: the same for the type another target calls `name`; `nil` when this one declares no such type that a plain
+    /// import, or a `@testable` one, sees. The types it is nested in must be seen too, and declared here.
+    func ancestry(ofType name: String, isTestable: Bool) -> Ancestry? {
+        let path = name.split(separator: ".").map(String.init)
+        guard prefixes(of: path).allSatisfy({ isSeen($0, isTestable: isTestable) }) else {
+            return nil
+        }
+        return ancestry(from: resolve(name, file: "", scope: [], depth: 0))
+    }
+
+    /// D21, SW-10: whether another target sees the type, protocol or typealias declared at `path`, by a plain import or
+    /// a `@testable` one.
+    func isSeen(_ path: String, isTestable: Bool) -> Bool {
+        (access[path] ?? .file) >= (isTestable ? .module : .package)
+    }
+
+    private func ancestry(from start: [Superclass]) -> Ancestry {
+        var ancestry = Ancestry()
+        var visited: Set<String> = []
+        var pending = start
+        while let superclass = pending.popLast() {
+            switch superclass {
+            case .noSuperclass:
+                break
+
+            case .xctestCase:
+                ancestry.reachesXCTestCase = true
+
+            case .outside(let outside):
+                ancestry.outside.insert(outside)
+
+            case .inTarget(let path):
+                if visited.insert(path).inserted {
+                    pending += superclasses(of: path)
+                }
+            }
+        }
+        return ancestry
     }
 
     /// D4: `@Suite` silencing traits of the type and every enclosing type, outermost first.
@@ -194,28 +248,6 @@ struct ModuleTypeIndex {
         path.joined(separator: ".")
     }
 
-    // MARK: Inherited members
-
-    private func typesWithMembers(of path: String) -> [String] {
-        var types = [path] + ancestors(of: path) + (xctestClasses.contains(path) ? ["XCTestCase"] : [])
-        var (next, seen) = (0, Set(types))
-        while next < types.count {
-            let inherited = (inheritedNames[types[next]] ?? []).flatMap(inheritedPaths)
-            types += inherited.filter { seen.insert($0).inserted }
-            next += 1
-        }
-        return types
-    }
-
-    /// The types one entry of an inheritance clause names: several for `P & Q`.
-    private func inheritedPaths(_ entry: Alias) -> [String] {
-        entry.text.split(separator: "&").map { part in
-            let name = Self.stripped(String(part))
-            let candidates = (0...entry.scope.count).reversed().map { Self.key(Array(entry.scope.prefix($0)) + [name]) }
-            return candidates.first(where: isDeclared) ?? name
-        }
-    }
-
     // MARK: Superclass resolution
 
     private func isClass(_ path: String) -> Bool {
@@ -251,7 +283,9 @@ struct ModuleTypeIndex {
     /// What each declaration of the class at `path` names.
     private func superclasses(of path: String) -> [Superclass] {
         (declarations[path] ?? []).filter(\.isClass).flatMap { declaration in
-            declaration.superclassText.map { resolve($0, scope: declaration.scope, depth: 0) } ?? []
+            declaration.superclassText.map { text in
+                resolve(text, file: declaration.placement.file, scope: declaration.scope, depth: 0)
+            } ?? []
         }
     }
 
@@ -276,7 +310,7 @@ struct ModuleTypeIndex {
     }
 
     /// What `rawText` names: one answer, or one for each declaration of a typealias, the last first.
-    private func resolve(_ rawText: String, scope: [String], depth: Int) -> [Superclass] {
+    private func resolve(_ rawText: String, file: String, scope: [String], depth: Int) -> [Superclass] {
         let text = Self.stripped(rawText)
         if Self.xctestCaseNames.contains(text) {
             return [.xctestCase]
@@ -290,14 +324,19 @@ struct ModuleTypeIndex {
                 return [.noSuperclass]
             }
             if let aliases = typealiases[candidate], depth < 8 {
-                return aliases.reversed().flatMap { resolve($0.text, scope: $0.scope, depth: depth + 1) }
+                return aliases.reversed().flatMap { alias in
+                    resolve(alias.text, file: alias.file, scope: alias.scope, depth: depth + 1)
+                }
             }
         }
-        return [Self.neverTestClasses.contains(text) ? .noSuperclass : .outside]
+        guard !Self.neverTestClasses.contains(text), !plainSuperclasses.contains(text) else {
+            return [.noSuperclass]
+        }
+        return [.outside(OutsideSuperclass(name: text, file: file))]
     }
 
     /// `@unchecked Sendable` → `Sendable`; `Base<Int>` → `Base`.
-    private static func stripped(_ text: String) -> String {
+    static func stripped(_ text: String) -> String {
         var result = text
         if result.hasPrefix("@unchecked ") {
             result = String(result.dropFirst("@unchecked ".count))

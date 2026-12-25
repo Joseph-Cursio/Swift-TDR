@@ -1388,12 +1388,15 @@ name; the test's declaring file is read the same way. Anything else keeps its sp
 absolute paths go through the package root as before, another module's file ID (a test-support target,
 production) is not the test's file. Swift compiles no module that holds two files of one name, so where
 revid sees two in a target (`Tests/T/A.swift`, `Tests/T/Nested/A.swift`), SwiftPM leaves one out, for
-instance by an `exclude:` in a manifest that is not static (D19). The name then means the file that
-declares the test, when exactly one file does: the test ran, so that file was compiled (#38). Otherwise
-(the test is in a third file, or both files declare it) the name stays as
-spelled and the failure reads `outside`. A file that the target reaches by several directory paths is one
-file with one name (D20), and a path or file ID that means it, in a runner's location or a compiler's
-diagnostic, reads as that name whichever path the build used. The resolution happens where the readers build a location (`XCTestResultReader`,
+instance by a computed `exclude:` in a manifest that is not static (D19; a literal one is read, D25). The name then
+means the file that is known to be compiled, since the test ran (#38, #48): the one that declares the test, when
+exactly one file does, or the one that declares an assertion helper that test folds (E106). Otherwise the name stays
+as spelled. When each file that declares the test has the name, it is the test's own file whichever was compiled, so
+the failure reads `assertion` or `setup` when its line is that in every one of them, and `outside` when they
+disagree. For a test in a third file the failure reads `outside`, which is right whichever file was compiled, except
+in its class's setup code there. A file that the target reaches by several directory paths is one file with one name
+(D20), and a path or file ID that means it, in a runner's location or a compiler's diagnostic, reads as that name
+whichever path the build used. The resolution happens where the readers build a location (`XCTestResultReader`,
 `SwiftTestingOutcomeMapper`), so the evidence location (NO-2), the setup check, the run result's file
 that EX-9 and ID-3 match on, and the stream reader's no-inventory warning all see the package path.
 WL-1's `[stack]` linkage (`StackLinker`) compares frame paths with production hunks; the Swift profile
@@ -1764,9 +1767,9 @@ every file under `Sources/`, `Source/`, `src/`, `srcs/` and `Plugins/` productio
 swift-system #367's `Sources/System/CMakeLists.txt`, which its manifest excludes through a variable
 (`exclude: filesToExclude`), read production and got a hunk with no symbols that no row could link (WL-4,
 E51), while the same file under a static `exclude:` reads `other` (D19). A fallback reads no `exclude:`,
-`resources:` or `plugins:`, so it cannot tell an excluded file from a declared resource or a plugin's
-input. It now classes such a path the way SwiftPM's own file rules would with no declaration
-(`SwiftPMFileRules`: `TargetSourcesBuilder.computeContents` and `FileRuleDescription` for swiftbuild on
+`resources:` or `plugins:` of the targets there (D25 reads literal lists of test targets only), so it cannot tell an
+excluded file from a declared resource or a plugin's input. It now classes such a path the way SwiftPM's own file rules
+would with no declaration (`SwiftPMFileRules`: `TargetSourcesBuilder.computeContents` and `FileRuleDescription` for swiftbuild on
 macOS, E26). A path is production when it is:
 - a source (`swift`, `c`, `m`, `mm`, `cc`, `cpp`, `cxx`, `s`, `S`);
 - a header (`h`, `hh`, `hpp`, `h++`, `hp`, `hxx`, `H`, `ipp`, `def`), a `modulemap` or an `apinotes` file;
@@ -2251,9 +2254,11 @@ amends E31).**
   keys. `run` filters each batch's candidates by its keys; a whole-tree run (no selection) still takes every
   entry. A key is held as the pattern selects: a prefix pattern holds the bare key (every test with that
   module, suite path and name), a whole runner ID for a row with ID-3's tie-breaker holds the key with
-  that file (`TestSelection.Pattern.member`, `FilterBatch.contains(_:file:)`), so two same-named tests in
-  different files selected by their runner IDs belong to their own batches even when the cut falls
-  between their adjacent patterns.
+  that file and the declaration's first line (`TestSelection.Pattern.member`,
+  `FilterBatch.contains(_:file:line:)`), so two same-named tests in different files, or two overloads in one
+  (#48), selected by their runner IDs belong to their own batches even when the cut falls
+  between their adjacent patterns. Before #48 the file alone was held, so each of two overloads cut apart was in both
+  batches.
 - *Ties with one runner ID (#38).* Two tied rows where one has a runner ID and the other only the prefix
   pattern (its partner's reading had no source location): the prefix pattern selects both tests, so
   `TestSelection` leaves the runner ID out. Before, a cut between the two patterns ran and held one test in
@@ -2263,8 +2268,8 @@ amends E31).**
   exists so tests can split a small selection.
 - *Tests.* `FilterBatchTests`: `TestSelection.batches` puts every selected key in exactly one batch of its
   framework with the same filters as before (a tie-broken key under a prefix pattern by its bare key); two
-  tied rows' runner-ID patterns cut into two batches each hold only their own file's test, and a runner
-  whose batches are all blind reruns each once (before: twice, two cells each); `SwiftTestFilter.groups`
+  tied rows' runner-ID patterns cut into two batches each hold only their own file's test, two overloads' only their
+  own line's, and a runner whose batches are all blind reruns each once (before: twice, two cells each); `SwiftTestFilter.groups`
   joins to `batches` at several limits; and a runner whose processes all fail (no package directory) with
   one batch per test reruns each selected test once and gives it one cell, gives a preassigned test none
   though its pattern runs, and never touches unselected tests (before the fix: 10 alone runs and two or three

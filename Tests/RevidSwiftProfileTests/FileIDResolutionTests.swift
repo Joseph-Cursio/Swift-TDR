@@ -123,21 +123,67 @@ struct FileIDResolutionTests {
         #expect(Self.shared.site(of: IssueLocation(path: "T/A.swift", line: 4), test: Self.key, file: nil) == .setup)
     }
 
-    @Test("E90: a shared name stays as spelled when no file of the name, or more than one, declares the test")
-    func undecidedFileID() throws {
-        let entry = { (file: String) in
-            InventoryEntry(
-                key: Self.key, file: file, span: LineSpan(start: 10, end: 14), framework: "xctest", bodyHash: "h"
-            )
+    private static let threeFiles = FileIDIndex(testFiles: [
+        "Tests/T/A.swift": "T", "Tests/T/Nested/A.swift": "T", "Tests/T/B.swift": "T",
+    ])
+
+    private static func entry(_ file: String, _ start: Int = 10, _ end: Int = 14) -> InventoryEntry {
+        InventoryEntry(
+            key: key, file: file, span: LineSpan(start: start, end: end), framework: "xctest", bodyHash: "h"
+        )
+    }
+
+    /// The test's one failure, at a line of the file that `T/A.swift` names.
+    private func sharedFailure(line: Int, locator: FailureSiteLocator) throws -> CellResult {
+        let cell = try #require(try reading(path: "T/A.swift", line: line, locator: locator))
+        #expect(cell.issues.first?.location == IssueLocation(path: "T/A.swift", line: line), "as spelled")
+        return cell
+    }
+
+    @Test("E90: a failure in a file that shares its name is outside a test that a third file declares")
+    func thirdFile() throws {
+        for entries in [
+            [Self.entry("Tests/T/B.swift")],
+            // One of the two declares the test too, so either may be the file that was left out.
+            [Self.entry("Tests/T/B.swift"), Self.entry("Tests/T/A.swift")],
+        ] {
+            let locator = FailureSiteLocator(entries: entries, setupSpans: [:], fileIDs: Self.threeFiles)
+            #expect(try sharedFailure(line: 12, locator: locator).outcome == .fail(site: .outside))
         }
-        let files = FileIDIndex(testFiles: [
-            "Tests/T/A.swift": "T", "Tests/T/Nested/A.swift": "T", "Tests/T/B.swift": "T",
-        ])
-        for entries in [[entry("Tests/T/B.swift")], [entry("Tests/T/A.swift"), entry("Tests/T/Nested/A.swift")]] {
-            let locator = FailureSiteLocator(entries: entries, setupSpans: [:], fileIDs: files)
-            let cell = try #require(try reading(path: "T/A.swift", line: 12, locator: locator))
-            #expect(cell.outcome == .fail(site: .outside))
-            #expect(cell.issues.first?.location == IssueLocation(path: "T/A.swift", line: 12))
+    }
+
+    @Test("E90: when both files of the name declare the test, the site is the one the line has in both")
+    func bothDeclare() throws {
+        let files = ["Tests/T/A.swift", "Tests/T/Nested/A.swift"]
+        let locator = FailureSiteLocator(
+            entries: [Self.entry(files[0]), Self.entry(files[1], 11, 20)],
+            setupSpans: [files[0]: [LineSpan(start: 3, end: 5)], files[1]: [LineSpan(start: 2, end: 4)]],
+            fileIDs: Self.threeFiles
+        )
+        let sites: [Int: FailureSite] = [
+            12: .assertion, 4: .setup, 10: .outside, 18: .outside, 5: .outside, 30: .outside,
+        ]
+        for (line, site) in sites {
+            #expect(try sharedFailure(line: line, locator: locator).outcome == .fail(site: site))
+        }
+    }
+
+    @Test("E90: of two files with the name, one that declares a helper the test folds is the one compiled (E106)")
+    func foldedHelperFile() throws {
+        var entry = Self.entry("Tests/T/B.swift")
+        entry.fold = AssertionFold(
+            helpers: [
+                FoldedHelper(
+                    name: "A.check", file: "Tests/T/Nested/A.swift", span: LineSpan(start: 6, end: 8), textHash: "t"
+                ),
+            ],
+            hash: "f", body: BodyFacts()
+        )
+        let locator = FailureSiteLocator(entries: [entry], setupSpans: [:], fileIDs: Self.threeFiles)
+        for (line, site) in [7: FailureSite.assertion, 12: .outside] {
+            let cell = try #require(try reading(path: "T/A.swift", line: line, locator: locator))
+            #expect(cell.outcome == .fail(site: site))
+            #expect(cell.issues.first?.location == IssueLocation(path: "Tests/T/Nested/A.swift", line: line))
         }
     }
 

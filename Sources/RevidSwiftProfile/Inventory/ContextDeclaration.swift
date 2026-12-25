@@ -106,11 +106,9 @@ struct ContextDeclaration {
         return modifiers == nil ? .file : .fileInExtension
     }
 
-    /// SW-10 (#48): the same for ``isExported``. An extension's `public` is its members' unless they say otherwise.
-    static func isExported(_ node: some SyntaxProtocol, inExtension modifiers: DeclModifierListSyntax?) -> Bool {
-        guard let own = Syntax(node).asProtocol(WithModifiersSyntax.self)?.modifiers else { return false }
-        let isNarrower = own.contains { $0.name.text == "internal" } || TestSyntax.isFilePrivate(own)
-        return TestSyntax.isExported(own) || !isNarrower && modifiers.map(TestSyntax.isExported) ?? false
+    /// SW-10 (#48): whether another module of the package sees the declaration at `node` without `@testable`.
+    static func isExported(_ node: some SyntaxProtocol) -> Bool {
+        Syntax(node).asProtocol(WithModifiersSyntax.self).map { DeclarationAccess($0) == .package } ?? false
     }
 
     private static func isIdentifier(_ token: TokenSyntax) -> Bool {

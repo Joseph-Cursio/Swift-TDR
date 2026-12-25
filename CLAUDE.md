@@ -117,6 +117,9 @@ suite's tests call directly (arguments that bind to its parameters, `CallLabelMa
 `bodyHash` stays raw (ID-5, D6 pair on it); `ChangeClassifier` reads `foldedBodyHash`, the comparator `comparedBody`;
 the folded helper is no support item or context declaration; callers carry `folded-helper`; failures and diagnostics
 inside a folded helper read `assertion` / DNC(unit). `revid inventory` (`snapshot(of:layout:)`) never folds.
+What a rule needs from the package's other files (moved tests' surroundings, renamed helpers, superclasses of other
+targets, `OutsideSuperclassScan`, files that left their target, `FilesOutsideTargets`) it asks `PackageSwiftFiles`, made
+once per `analyze`: linked files under their one name, each revision listed and each text read once (#48).
 `SwiftBodyComparator` pairs the two versions' locals (`LocalBindingPairing`, D12) and tells a renamed helper from
 another function by what the package declares (`PackageDeclarations`, #48), read only when some local's value names
 other functions than it did.

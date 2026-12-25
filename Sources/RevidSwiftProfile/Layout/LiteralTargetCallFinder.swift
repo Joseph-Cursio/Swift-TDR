@@ -10,6 +10,7 @@ import SwiftSyntax
 /// `path:` when they are string literals; ``isComplete`` is false once one is not, or once a factory
 /// name is used other than as a call's callee. ``writesNameOrPath`` notes a write to any `.name` or
 /// `.path` member (`t.path = "…"`, `t.name += "…"`, `&t.path`), after which no call can be trusted.
+/// ``leftOutPaths(of:)`` gives a target's literal `exclude:` and `resources:` paths.
 final class LiteralTargetCallFinder: SyntaxVisitor {
     /// One target call with a literal name.
     struct Call: Hashable, Sendable {
@@ -18,6 +19,12 @@ final class LiteralTargetCallFinder: SyntaxVisitor {
         /// `path:` as written; `nil` when the call has none.
         var path: String?
     }
+
+    /// Each literal target name's `exclude:` and `resources:` paths, one entry for each call; `nil` for a call where
+    /// one of the two is not a literal list.
+    private var leftOut: [String: [[String]?]] = [:]
+    /// Some `.exclude` or `.resources` member is used, so a call's lists may not be the target's.
+    private var usesLists = false
 
     /// The calls with a literal `name:` and a literal or absent `path:`, in source order.
     private(set) var calls: [Call] = []
@@ -28,6 +35,8 @@ final class LiteralTargetCallFinder: SyntaxVisitor {
 
     /// The labels whose arguments hold dependencies, plugin usages or products, not targets.
     private static let nonTargetLabels: Set<String> = ["dependencies", "plugins", "products"]
+    /// Target members that hold the lists of ``leftOutPaths(of:)``.
+    private static let listMembers: Set<String> = ["exclude", "resources"]
     /// Target members whose writes would move or rename a target after its call.
     private static let identityMembers: Set<String> = ["name", "path"]
     /// Assignment operators other than `=`.
@@ -43,6 +52,9 @@ final class LiteralTargetCallFinder: SyntaxVisitor {
 
     override func visit(_ node: MemberAccessExprSyntax) -> SyntaxVisitorContinueKind {
         let name = node.declName.baseName.text
+        if node.base != nil, Self.listMembers.contains(name) {
+            usesLists = true
+        }
         guard let declaration = DeclaredTarget.Declaration(rawValue: name),
               node.base == nil || node.base?.as(DeclReferenceExprSyntax.self)?.baseName.text == "Target" else {
             return .visitChildren
@@ -77,10 +89,23 @@ final class LiteralTargetCallFinder: SyntaxVisitor {
         return .visitChildren
     }
 
+    /// The paths, relative to its root, that the target `name` excludes or takes as resources; none when a call that
+    /// names it computes either list, when two of them differ, or when the manifest uses such a list elsewhere.
+    func leftOutPaths(of name: String) -> [String] {
+        guard !usesLists, let lists = leftOut[name], let first = lists.first, let first,
+              lists.allSatisfy({ $0 == first }) else {
+            return []
+        }
+        return first
+    }
+
     /// Records `call` when its name and path are literals; otherwise the read is incomplete.
     private func record(_ call: FunctionCallExprSyntax, declaration: DeclaredTarget.Declaration) {
         let nameArgument = call.arguments.first { $0.label?.text == "name" }
         let name = nameArgument.flatMap { ManifestReader.stringLiteral($0.expression) }
+        if let name {
+            leftOut[name, default: []].append(Self.leftOutPaths(call))
+        }
         let pathArgument = call.arguments.first { $0.label?.text == "path" }
         let path = pathArgument.flatMap { ManifestReader.stringLiteral($0.expression) }
         guard let name, !name.isEmpty, pathArgument == nil || path != nil else {
@@ -88,6 +113,18 @@ final class LiteralTargetCallFinder: SyntaxVisitor {
             return
         }
         calls.append(Call(declaration: declaration, name: name, path: path))
+    }
+
+    private static func leftOutPaths(_ call: FunctionCallExprSyntax) -> [String]? {
+        func paths(_ label: String, _ read: (ExprSyntax) -> [String]?) -> [String]? {
+            guard let argument = call.arguments.first(where: { $0.label?.text == label }) else { return [] }
+            return read(argument.expression)
+        }
+        guard let excluded = paths("exclude", ManifestReader.stringLiterals),
+              let resources = paths("resources", ManifestReader.resourcePaths) else {
+            return nil
+        }
+        return (excluded + resources).sorted()
     }
 
     /// Whether `expression` is a `.name` or `.path` member of some value.

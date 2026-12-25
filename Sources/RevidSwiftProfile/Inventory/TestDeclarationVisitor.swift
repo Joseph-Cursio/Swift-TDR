@@ -42,6 +42,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
     private(set) var entryReferences: [ContextReferences] = []
     /// SW-7: every XCTest method found, for one identity per subclass that inherits it.
     private(set) var xctestMethods: [XCTestMethodRecord] = []
+    /// D6: every method shaped like an XCTest method in a type of the target that holds no tests.
+    private(set) var plainTestMethods: [UndiscoveredFunction] = []
     /// E106: the syntax of each of ``entries``, in the same order.
     private(set) var declaredTests: [DeclaredTest] = []
     /// E106: the functions declared directly in a suite type, the assertion-helper candidates.
@@ -219,7 +221,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             role: ContextDeclaration.role(of: node, inType: !scopes.isEmpty),
             references: ContextReferenceVisitor.references(of: node),
             visibility: ContextDeclaration.visibility(of: node, inExtension: scopes.last?.extensionModifiers),
-            isExported: ContextDeclaration.isExported(node, inExtension: scopes.last?.extensionModifiers),
+            isExported: ContextDeclaration.isExported(node),
             signature: Syntax(node).as(FunctionDeclSyntax.self).map(MemberSignature.init)
         )
     }
@@ -289,16 +291,16 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         } else if scope.isTestContext {
             name = labelledName(node)
         } else {
+            if TestSyntax.hasXCTestMethodShape(node), index.declarations[ModuleTypeIndex.key(suitePath)] != nil {
+                plainTestMethods.append(UndiscoveredFunction(key: testKey(node.name.text), file: file, body: body))
+            }
             return false
         }
-        undiscovered.append(UndiscoveredFunction(
-            key: TestKey(module: module, suitePath: suitePath, name: name),
-            file: file,
-            bodyHash: BodyHasher.hash(body),
-            isEmptyBody: TestEntryFactory.isEmpty(body)
-        ))
+        undiscovered.append(UndiscoveredFunction(key: testKey(name), file: file, body: body))
         return scope.isXCTestCase
     }
+
+    private func testKey(_ name: String) -> TestKey { TestKey(module: module, suitePath: suitePath, name: name) }
 
     private func isXCTestMethod(_ node: FunctionDeclSyntax) -> Bool {
         scopes.last?.isXCTestCase == true && TestSyntax.hasXCTestMethodShape(node)
@@ -324,7 +326,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         attribute: AttributeSyntax?
     ) {
         let context = TestDeclarationContext(
-            key: TestKey(module: module, suitePath: suitePath, name: name),
+            key: testKey(name),
             file: file,
             span: span(of: node),
             framework: framework,

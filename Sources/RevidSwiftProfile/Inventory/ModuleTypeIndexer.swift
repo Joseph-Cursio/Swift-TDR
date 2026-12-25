@@ -24,6 +24,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             let indexer = ModuleTypeIndexer(index: built, file: source.path)
             indexer.walk(source.tree)
             built = indexer.index
+            built.imports[source.path] = ImportedModules(of: source.tree)
         }
         built.finish()
         return built
@@ -40,19 +41,6 @@ final class ModuleTypeIndexer: SyntaxVisitor {
 
     override func visitPost(_: IfConfigClauseSyntax) {
         ifConfigClauses.removeLast()
-    }
-
-    // MARK: Imports
-
-    override func visit(_ node: ImportDeclSyntax) -> SyntaxVisitorContinueKind {
-        if node.importKindSpecifier == nil, let module = node.path.first?.name.text {
-            let isTestable = node.attributes.contains { element in
-                element.as(AttributeSyntax.self)?.attributeName.trimmedDescription == "testable"
-            }
-            index.imports[file, default: [:]][module, default: false] = isTestable
-                || index.imports[file]?[module] == true
-        }
-        return .skipChildren
     }
 
     // MARK: Types
@@ -97,14 +85,16 @@ final class ModuleTypeIndexer: SyntaxVisitor {
     override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind {
         index.protocols.insert(key(path + [node.name.text]))
         inherit(node.inheritanceClause, to: path + [node.name.text], scope: path)
+        index.widenAccess(DeclarationAccess(node), of: key(path + [node.name.text]))
         return .skipChildren
     }
 
     override func visit(_ node: TypeAliasDeclSyntax) -> SyntaxVisitorContinueKind {
         let name = key(path + [node.name.text])
         index.typealiases[name, default: []].append(
-            ModuleTypeIndex.Alias(text: node.initializer.value.trimmedDescription, scope: path)
+            ModuleTypeIndex.Alias(text: node.initializer.value.trimmedDescription, file: file, scope: path)
         )
+        index.widenAccess(DeclarationAccess(node), of: name)
         return .skipChildren
     }
 
@@ -140,7 +130,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
     // MARK: Helpers
 
     private func declare(
-        _ node: some DeclGroupSyntax,
+        _ node: some DeclGroupSyntax & WithModifiersSyntax,
         names: [String],
         superclass: String?,
         isClass: Bool
@@ -153,10 +143,10 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             placement: ModuleTypeIndex.Placement(file: file, clauses: ifConfigClauses),
             superclassText: superclass,
             scope: scope,
-            isFilePrivate: TestSyntax.isFilePrivate(node.modifiers),
-            isExported: TestSyntax.isExported(node.modifiers)
+            isFilePrivate: TestSyntax.isFilePrivate(node.modifiers)
         ))
         inherit(node.inheritanceClause, to: path, scope: scope)
+        index.widenAccess(DeclarationAccess(node), of: typePath)
         let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
         let markers = TestAttributeReader.read(suiteAttribute).silenceMarkers
         if !markers.isEmpty {
@@ -183,7 +173,9 @@ final class ModuleTypeIndexer: SyntaxVisitor {
         for inherited in clause?.inheritedTypes ?? [] {
             let name = inherited.type.trimmedDescription
             guard !Self.rawTypes.contains(name) else { continue }
-            index.inheritedNames[key(type), default: []].append(ModuleTypeIndex.Alias(text: name, scope: scope))
+            index.inheritedNames[key(type), default: []].append(
+                ModuleTypeIndex.Alias(text: name, file: file, scope: scope)
+            )
         }
     }
 
