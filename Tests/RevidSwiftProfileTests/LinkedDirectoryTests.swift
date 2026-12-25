@@ -96,8 +96,8 @@ struct LinkedDirectoryTests {
         let head = try fixture.commit("head")
         let analysis = try Self.analyze(fixture, base, head)
         #expect(analysis.result.rows.map(\.file) == ["Tests/T/Link/A.swift"])
-        #expect(analysis.result.rows.first?.supportCauses.isEmpty == true)
-        #expect(analysis.result.changedPaths.map(\.path) == ["Tests/T/Link/A.swift"])
+        // The excluded path changed too, and a test can read it.
+        #expect(analysis.result.changedPaths.map(\.path) == ["Tests/T/Link/A.swift", "Tests/T/Sub/A.swift"])
     }
 
     @Test("Two targets that reach one directory each compile it, and a link to a file is a file of its own")

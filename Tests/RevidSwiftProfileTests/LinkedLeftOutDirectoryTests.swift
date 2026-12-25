@@ -3,8 +3,9 @@ import RevidCore
 @testable import RevidSwiftProfile
 import Testing
 
-/// D20: a directory the target excludes, or takes as a resource, is a source of it only through a link.
-@Suite("Links to a directory the target leaves out: an untouched file is never listed (D20)")
+/// D20: a directory the target excludes, or takes as a resource, is a source of it only by another path. A test can
+/// still read the files left out.
+@Suite("Links and directories the target leaves out: every changed path is listed, no untouched file is (D20)")
 struct LinkedLeftOutDirectoryTests {
     /// One revision: the target's `exclude:` or `resources:` argument, and its links with their targets.
     struct Side: Sendable {
@@ -27,6 +28,7 @@ struct LinkedLeftOutDirectoryTests {
     static let main = "Tests/T/Main.swift main()"
     static let linked = "Tests/T/Link/A.swift alpha()"
     static let real = "Tests/T/Sub/A.swift alpha()"
+    static let second = "Tests/T/Two/B.swift beta()"
 
     /// The manifest is the same at both revisions, so only the link can mark a test.
     static let linkCommits: [Case] = [
@@ -60,6 +62,45 @@ struct LinkedLeftOutDirectoryTests {
                 rows: ["\(linked) silenced", "\(main) support-affected"]
             ),
         ]
+    }
+
+    /// The link is left out and the directories behind it are compiled: only a test that reads through the link can
+    /// tell, so the change marks the target as any resource's does.
+    static let leftOutLinkCommits: [Case] = [
+        #"exclude: ["Data"]"#, #"resources: [.copy("Data")]"#,
+    ].flatMap { argument in
+        let plain = Side(argument: argument)
+        let link = Side(argument: argument, links: ["Data": "Sub"])
+        let marked = ["\(main) support-affected", "\(real) support-affected", "\(second) support-affected"]
+        return [
+            Case(
+                name: "left-out link added, \(argument)", base: plain, head: link,
+                paths: ["added Tests/T/Data/A.swift"], rows: marked
+            ),
+            Case(
+                name: "left-out link removed, \(argument)", base: link, head: plain,
+                paths: ["deleted Tests/T/Data/A.swift"], rows: marked
+            ),
+            Case(
+                name: "left-out link repointed, \(argument)", base: link,
+                head: Side(argument: argument, links: ["Data": "Two"]),
+                paths: ["deleted Tests/T/Data/A.swift", "added Tests/T/Data/B.swift"], rows: marked
+            ),
+            Case(
+                name: "left-out link kept, \(argument)", base: link, head: link, paths: [],
+                rows: ["\(main) unchanged", "\(real) unchanged", "\(second) unchanged"]
+            ),
+        ]
+    }
+
+    /// The link stays and the file behind it is edited: one path is compiled, the other is a resource.
+    static let editCommits: [Case] = [#"exclude: ["Sub"]"#, #"resources: [.copy("Sub")]"#].map { argument in
+        Case(
+            name: "link kept, file edited, \(argument)", base: Side(argument: argument, links: ["Link": "Sub"]),
+            head: Side(argument: argument, links: ["Link": "Sub"], limit: 4),
+            paths: ["modified Tests/T/Link/A.swift", "modified Tests/T/Sub/A.swift"],
+            rows: ["\(linked) modified-assertive", "\(main) support-affected"]
+        )
     }
 
     static let excluded = #"exclude: ["Sub"]"#
@@ -114,7 +155,7 @@ struct LinkedLeftOutDirectoryTests {
     }
 
     @Test("Only what the commit changed is listed, and only that marks a test", arguments:
-        linkCommits + manifestCommits)
+        linkCommits + leftOutLinkCommits + editCommits + manifestCommits)
     func untouchedFiles(example: Case) throws {
         let fixture = try PackageRepositoryFixture()
         defer { fixture.remove() }
@@ -122,6 +163,9 @@ struct LinkedLeftOutDirectoryTests {
         // The other cases do not leave `Other` out, so there it would be a second suite.
         if example.base.argument.contains("Other") {
             try fixture.write("Tests/T/Other/A.swift", LinkedDirectoryTests.suite("Alpha", limit: 3))
+        }
+        if example.base.argument.contains("Data") {
+            try fixture.write("Tests/T/Two/B.swift", LinkedDirectoryTests.suite("Beta"))
         }
         let base = try Self.commit(example.base, to: fixture)
         for link in example.base.links.keys.sorted() {

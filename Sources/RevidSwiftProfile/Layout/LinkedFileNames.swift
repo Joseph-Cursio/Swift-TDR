@@ -12,8 +12,8 @@ struct LinkedFileNames: Hashable, Sendable {
     static let empty = Self(names: [:])
 
     /// The header line of a revision with such a file.
-    static let disclosure = "a Swift file that a target reaches by several directory paths is listed once, "
-        + "under one of them (D20)"
+    static let disclosure = "the tests and helpers of a Swift file that a target reaches by several directory "
+        + "paths are listed once, under one of them (D20)"
 
     /// Every other path of such a file → its name, relative to the package root.
     let names: [String: String]

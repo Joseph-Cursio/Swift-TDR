@@ -17,10 +17,11 @@ struct LinkedFilePair {
         (baseNames, headNames) = LinkedFileNames.names(base: base, head: head)
     }
 
-    /// Whether the changed path `path`, relative to the package root, is listed: some revision has a file that goes by
-    /// it.
+    /// Whether the changed path `path`, relative to the package root, is listed: unless each revision that has it
+    /// compiles it under another name. An excluded or resource path always is, since a test can read the file by it.
     func lists(_ path: String) -> Bool {
-        (base.sha(of: path) != nil && baseNames.isName(path)) || (head.sha(of: path) != nil && headNames.isName(path))
+        (base.sha(of: path) != nil && (baseNames.isName(path) || !base.compiles(path)))
+            || (head.sha(of: path) != nil && (headNames.isName(path) || !head.compiles(path)))
     }
 
     /// Each side's blobs, keyed by repository-relative path, for reading the test sources: every file a target compiles

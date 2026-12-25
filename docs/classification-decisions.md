@@ -363,24 +363,24 @@ listing the file per path gave each test two rows and read its XCTest results IN
 the one the file system lists last, which the tree can't tell, so the file goes by a name that depends on the tree
 alone: its real path when the target compiles it there, else the smallest path at which it does. A path both revisions
 compile comes before either, so a commit that adds, removes or turns round such a link moves no file and changes no
-test, as long as the target compiles the files at both revisions. Two paths are one file when their real directory and
-file name are the same: a link to a *file* is compiled as a file of its own, and keeps its row. Two targets that reach
-one directory each compile it, and each has its tests.
+test, as long as the target compiles the files at both revisions and leaves none of their paths out. Two paths are one
+file when their real directory and file name are the same: a link to a *file* is compiled as a file of its own, and
+keeps its row. Two targets that reach one directory each compile it, and each has its tests.
 
-- The inventory, support items, changed paths and support causes use the name, so an edit to `Sub/H.swift` is one
-  changed path and one cause. A commit that only adds such a link to files the target already compiles therefore lists no
-  changed Swift path; the header says that a file is listed once, for the revision (`base:` / `head:`) that has one. The
-  partitions (IN-2) still hash every path, and the arms are written with the links themselves (E13, SW-8).
+- The inventory and support items use the name, and so do changed paths and support causes for the paths the target
+  compiles, so an edit to `Sub/H.swift` is one changed path and one cause. A commit that only adds a compiled link to
+  files the target already compiles therefore lists no changed Swift path; the header says that such a file's tests and
+  helpers are listed once, for the revision (`base:` / `head:`) that has one. The partitions (IN-2) still hash every
+  path, and the arms are written with the links themselves (E13, SW-8).
 - A path the target excludes or takes as a resource (`exclude: ["Sub"]`) never names a file that another path compiles. The
   link then brings the files into the target: a commit that adds `Link -> Sub` lists `Link/A.swift` as added and its tests
   as New, one that removes it lists it as deleted and they are Dropped (Silenced if it also edits the file, D6), and
   pointing it at another such directory edits it.
 - Changed paths come from comparing every path at both revisions. One is left out only when each revision that has it
-  reads it as another path of a named file, so an untouched file is never added or deleted because its name changed. Two
-  limits, for a directory left out of the target. When only one revision has the link, an edit in the same commit is
-  listed at both paths (`Sub/A.swift` modified, `Link/A.swift` added), and the first marks the target as any resource
-  does. When both have it, an edit is listed at the compiled path only, so it does not mark the target, even if a test
-  also reads the file as a resource.
+  compiles it under another name, so an untouched file is never added or deleted because its name changed. An excluded or
+  resource path that changed is always listed and marks the target as any resource does, since a test can read the file by
+  it. With `exclude: ["Data"]`, adding, removing or repointing the link `Data -> Sub` therefore lists the files under
+  `Data/`. An edit to a file that the target reaches both ways is listed at both paths, whichever of them it compiles.
 - `revid pr` reads any of the paths in a runner's or compiler's location as the name (`LinkedFileNames`, E90). A log's
   own text keeps the path the tool printed.
 - Files that are not Swift keep every path, since a test can read them by any, and so do production files: a change

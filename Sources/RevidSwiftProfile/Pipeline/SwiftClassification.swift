@@ -111,7 +111,7 @@ public enum SwiftClassification {
         )
     }
 
-    /// The changed paths between two revisions, a file that a target reaches by several paths listed once (D20).
+    /// The changed paths between two revisions, a file that a target compiles by several paths listed once (D20).
     /// `undecodablePaths` are repository-relative.
     private static func changedPaths(
         _ linked: LinkedFilePair, undecodablePaths: Set<String>, packagePrefix prefix: String
