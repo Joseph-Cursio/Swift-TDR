@@ -2382,7 +2382,7 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   of one name folds on both sides and differs, the folds stand and the row is compared as folded.
 - *Mechanics.* `revid inventory` does not fold: ID-1, SW-13 and `docs/conformance/inventory-fixture.json`
   are byte for byte unchanged. Classification reads both revisions at once
-  (`SwiftTestInventory.snapshots(base:baseLayout:head:headLayout:)`, from `SwiftClassification.analyze`,
+  (`SwiftTestInventory.snapshots(base:head:package:)`, from `SwiftClassification.analyze`,
   before `ChangeClassifier`); each target is scanned once (`ModuleScan`, which keeps the syntax), and the
   folded snapshots are the ones `SwiftRevisionAnalysis` stores, so failure sites, DNC assignment and every
   later step see the agreed fold. RevidCore gains `InventoryEntry.fold` (`AssertionFold`: the

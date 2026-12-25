@@ -1,3 +1,4 @@
+import Foundation
 import RevidCore
 @testable import RevidSwiftProfile
 import Testing
@@ -74,6 +75,24 @@ struct OtherFunctionTests {
             "let e = \(base)\nlog(\"\\(e)\")\n#expect(ok)", "let e = \(head)\nlog(\"\\(e)\")\n#expect(ok)",
             declared: declared
         ) == Self.structural)
+    }
+
+    @Test("A call moved into or out of a local that takes over a name is structural", arguments: [
+        (
+            "let r = validate(s)\n#expect(r.n == 1)\n#expect(lint(s).n == 2)",
+            "let e = validate(s)\n#expect(e.n == 1)\nlet r = lint(s)\n#expect(r.n == 2)"
+        ),
+        (
+            "let r = validate(s)\n#expect(r == 1)\n#expect(lint(s) == 4)",
+            "#expect(validate(s) == 1)\nlet r = lint(s)\n#expect(r == 4)"
+        ),
+    ])
+    func reusedName(written: String, extracted: String) throws {
+        #expect(try Self.compare(written, extracted, declared: Self.both) == Self.structural)
+        #expect(try Self.compare(extracted, written, declared: Self.both) == Self.structural)
+        // The name's assertion is on the other call's result now.
+        let moved = extracted.replacingOccurrences(of: "== 4", with: "== 1").replacingOccurrences(of: "2)", with: "1)")
+        #expect(try Self.compare(written, moved, declared: Self.both).kind == .assertive)
     }
 
     @Test("A suite's own helpers count, private or not")

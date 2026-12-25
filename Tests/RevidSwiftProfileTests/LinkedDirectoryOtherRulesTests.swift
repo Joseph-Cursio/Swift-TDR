@@ -9,7 +9,7 @@ struct LinkedDirectoryOtherRulesTests {
     typealias Tree = [String: String]
 
     /// `K` and `M` are test-support targets; `T` depends on `K`, and `U` on `uses`.
-    private static func manifest(uses support: String = "K", test: String = "") -> String {
+    static func manifest(uses support: String = "K", test: String = "") -> String {
         """
         // swift-tools-version: 6.0
         import PackageDescription
@@ -22,7 +22,7 @@ struct LinkedDirectoryOtherRulesTests {
     }
 
     /// Classifies the change from one tree to another; `links` are each side's links with their targets.
-    private static func analyze(
+    static func analyze(
         _ base: Tree, _ head: Tree, links: (base: Tree, head: Tree)
     ) throws -> ClassificationResult {
         let fixture = try PackageRepositoryFixture()
@@ -42,7 +42,7 @@ struct LinkedDirectoryOtherRulesTests {
         )
     }
 
-    private static func rows(_ result: ClassificationResult) -> [String] {
+    static func rows(_ result: ClassificationResult) -> [String] {
         result.rows.map { row in
             ([row.key.description, row.changeClass.rawValue] + row.supportCauses.map(\.path)).joined(separator: " ")
         }
@@ -72,6 +72,26 @@ struct LinkedDirectoryOtherRulesTests {
         let result = try Self.analyze(tree("validate"), tree("lint"), links: (base, head))
         #expect(result.rows.map(\.changeClass) == [.modifiedAssertive])
         #expect(result.rows.first?.direction == .changed)
+    }
+
+    @Test("A link beside production's helpers doesn't declare them again")
+    func productionHelpers() throws {
+        func tree(_ helper: String) -> Tree {
+            [
+                "Sources/L/Sub/H.swift":
+                    "public func validate(_ n: Int) -> [Int] { [] }\npublic func lint(_ n: Int) -> [Int] { [n] }\n",
+                "Tests/T/Main.swift": """
+                import L
+                import Testing
+                @Test func main() {
+                    let found = \(helper)(1)
+                    #expect(found.isEmpty)
+                }
+                """,
+            ]
+        }
+        let result = try Self.analyze(tree("validate"), tree("lint"), links: ([:], ["Sources/L/Link": "Sub"]))
+        #expect(result.rows.map(\.changeClass) == [.modifiedAssertive])
     }
 
     // MARK: - A moved test (D9)

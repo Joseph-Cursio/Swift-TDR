@@ -74,9 +74,9 @@ public struct SwiftBodyComparator: BodyComparator {
         return BodyComparison(kind: .structural, direction: nil, reasons: [])
     }
 
-    /// D12: assertions compared as multisets of signatures. Matching signatures cancel;
-    /// what is left is paired in source order, and the surplus is removed (looser) or
-    /// added (stricter).
+    /// D12: assertions compared as multisets of signatures. Matching signatures cancel, then
+    /// those that read alike (``AssertionSignature/readAlike(_:_:)``); what is left is paired in
+    /// source order, and the surplus is removed (looser) or added (stricter).
     static func assertionFindings(base: [ComparedAssertion], head: [ComparedAssertion]) -> [DirectionFinding] {
         var unmatchedHead = Array(head.indices)
         var removed: [ComparedAssertion] = []
@@ -87,6 +87,10 @@ public struct SwiftBodyComparator: BodyComparator {
             } else {
                 removed.append(fact)
             }
+        }
+        removed.removeAll { fact in
+            let position = unmatchedHead.firstIndex { AssertionSignature.readAlike(fact, head[$0]) }
+            return position.map { unmatchedHead.remove(at: $0) } != nil
         }
         let added = unmatchedHead.map { head[$0] }
         let pairCount = min(removed.count, added.count)

@@ -10,8 +10,10 @@ public extension SwiftTestInventory {
     }
 
     /// E106: both revisions' inventories, each with test-target membership from its own layout
-    /// (D19), with the assertion helpers both revisions agree on folded into their callers. This is
-    /// what classification reads; ``snapshot(of:layout:)`` (ID-1, `revid inventory`) never folds.
+    /// (D19), with the assertion helpers both revisions agree on folded into their callers. It knows
+    /// the test targets' files only; classification reads the rest of the package too, for superclasses
+    /// (D21) and moved tests (D9): ``SwiftTestSources/snapshots(package:)``. ``snapshot(of:layout:)``
+    /// (ID-1, `revid inventory`) never folds.
     /// `unbuiltBase` and `unbuiltHead` are ``SwiftTestSources``' files of those names, D6's evidence only.
     static func snapshots(
         base: [SourceFile],

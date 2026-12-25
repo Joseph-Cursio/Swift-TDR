@@ -2,7 +2,7 @@ import RevidCore
 
 /// D9 (#48): what a test of one target may use from outside the target's own Swift files: its resources, and the
 /// test-support targets it depends on (SW-10). Read only for a target that a test moved into or out of
-/// (``TargetMoves``), so it is empty for any other.
+/// (``TargetMove``), so it is empty for any other.
 struct TargetSurroundings {
     /// SW-10: a test-support target, by the name that files import it under.
     struct SupportTarget {

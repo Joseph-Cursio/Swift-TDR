@@ -108,7 +108,7 @@ by `--support-scope callgraph` (CL-2, E79), where `SupportAnalysis` narrows name
 resources to the rows that reach them and flags the rest `narrowed`; manifest, test-support-target and nameless
 causes stay target-wide.
 Assertion helpers (E106, #13): classification reads both revisions at once
-(`SwiftTestInventory.snapshots(base:baseLayout:head:headLayout:)`, from `SwiftClassification.analyze`; one `ModuleScan`
+(`SwiftTestInventory.snapshots(base:head:package:)`, from `SwiftClassification.analyze`; one `ModuleScan`
 per target keeps the syntax), and a function declared in a test suite type (or an extension of it) that only that
 suite's tests call directly (arguments that bind to its parameters, `CallLabelMatcher`), unique by base name in the module, qualifying at both revisions
 (`AssertionHelperQualifier`) with an assertion recognised by form at either, is folded into its callers

@@ -84,10 +84,11 @@ inventory of one does not list them (#38, #48):
   it must have the lost file's text, or a test of it with the same name and an identical body that holds an assertion
   or calls something (`MovedFileCheck`). An empty `measure` block, as in the templates' `testPerformanceExample`, is
   no such call (`WorkingBodies`). Two files that share such a test by chance still read as one that moved. A test that
-  the file already declared at base is none, whatever its body was. It is no evidence when it had the same text at
-  base, when it is where a lost file already was, when it is below another `Package.swift`, when the target still
-  builds the same text by a link to its directory (D20), or when a target may hold it: it lies under a target's root, excluded there or not, or head's manifest is not static and not every target call
-  was read (D25). So a test whose whole target is gone from the manifest reads Dropped when its file stays where it
+  the file already declared at base is none, whatever its body was. It is no evidence when a file in no target had the
+  same text at base, when it is where a lost file already was, when it is below another `Package.swift`, when a test
+  target builds the same text where it did not at base (by a link, D20), or when a target may hold it: it lies under a
+  target's root, excluded there or not, or head's manifest is not static and not every target call was read (D25). A
+  text that several paths lead to counts once. So a test whose whole target is gone from the manifest reads Dropped when its file stays where it
   was, and Silenced when the file moved out too.
 - *The class changed its name or target and stopped being an XCTestCase* (`RenamedClassScan`): a parameterless
   `test*` method with the same name and an identical non-empty body as a test that the class declared. The class has
@@ -290,7 +291,8 @@ class cause.
   rename chain `a, b` → `b, c` all are. The bindings with one value then pair, not those with one name. So an
   assertion on the re-pointed name is `changed`, and names that move together with their values are structural.
   A comparison with an expected literal, whose subject is otherwise no part of the signature, also carries what
-  the re-pointed locals of its subject stand for. It is decided from all the bindings at once, so declaration
+  the re-pointed locals of its subject stand for. Two whose rewritten subjects are equal still match when only one
+  has such a local: `lint(s) == e` and `result == e`, where a new local for `lint(s)` took over the name. It is decided from all the bindings at once, so declaration
   order does not matter. When the old values moved on too (back round to the name, or to a name the base lacks),
   that is enough. When they are gone, nothing is re-pointed if the two definitions differ only in literals
   (`make(1)`, `make(2)` → `make(2)`, `make(3)` is an input change), if the new value is a single literal, or if
@@ -484,7 +486,7 @@ keeps its row. Two targets that reach one directory each compile it, and each ha
 - Every rule that reads more of a revision than the test targets' own files reads the names too (`PackageSwiftFiles`):
   a moved test's test-support helpers (D9), renamed helpers (D12), superclasses (D21) and files that left their target
   (D6). So a link that appears beside a helper makes it neither new nor declared twice. A moved test's resources (D9)
-  are looked for by every path. D25's header line leaves out a file that its target compiles by another path.
+  are looked for by every path. For D12 production files with one text count once too. D25's header line leaves out a file that its target compiles by another path.
 - Files that are not Swift keep every path, since a test can read them by any, and so do production files: a change
   behind a link inside a production target is still listed, and gives hunks, once per path.
 
