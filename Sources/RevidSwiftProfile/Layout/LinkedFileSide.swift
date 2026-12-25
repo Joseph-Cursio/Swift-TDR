@@ -23,10 +23,21 @@ struct LinkedFileSide {
     /// Normalised (``ChangedPathDiff/normalisedPrefix(_:)``).
     let packagePrefix: String
 
+    /// The blob at `path`, relative to the package root.
+    func sha(of path: String) -> String? {
+        tree.blobs[packagePrefix.isEmpty ? path : "\(packagePrefix)/\(path)"]
+    }
+
+    /// The tree's blobs without the package's paths that `isIncluded` turns down.
+    func blobs(where isIncluded: (String) -> Bool) -> [String: String] {
+        tree.blobs.filter { path, _ in
+            ChangedPathDiff.packageRelativePath(path, prefix: packagePrefix).map(isIncluded) ?? true
+        }
+    }
+
     /// Whether a test or test-support target compiles the file at `path`, relative to the package root.
     func compiles(_ path: String) -> Bool {
-        let blob = packagePrefix.isEmpty ? path : "\(packagePrefix)/\(path)"
-        return tree.blobs[blob] != nil && [.test, .testSupport].contains(layout.classify(path).pathClass)
+        sha(of: path) != nil && [.test, .testSupport].contains(layout.classify(path).pathClass)
     }
 
     /// Every other path of the files a target reaches by several → the file's name, taken from the paths

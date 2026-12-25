@@ -38,14 +38,4 @@ struct LinkedFileNames: Hashable, Sendable {
     func isName(_ path: String) -> Bool {
         names[path] == nil
     }
-
-    /// `blobs`, keyed by repository-relative path, without the other paths of the files named here.
-    func named(_ blobs: [String: String], packagePrefix: String) -> [String: String] {
-        guard !isEmpty else {
-            return blobs
-        }
-        return blobs.filter { path, _ in
-            ChangedPathDiff.packageRelativePath(path, prefix: packagePrefix).map(isName) ?? true
-        }
-    }
 }

@@ -64,17 +64,15 @@ public enum SwiftClassification {
         let (baseLayout, headLayout) = (packages.base.layout, packages.head.layout)
 
         // D20: a Swift file a target reaches by several paths has one here; the partitions hash them all.
-        let blobs = namedBlobs(base: baseTree, head: headTree, packages: &packages, packagePrefix: prefix)
+        let linked = LinkedFilePair(
+            base: LinkedFileSide(tree: baseTree, layout: baseLayout, packagePrefix: prefix),
+            head: LinkedFileSide(tree: headTree, layout: headLayout, packagePrefix: prefix)
+        )
+        (packages.base.linkedNames, packages.head.linkedNames) = (linked.baseNames, linked.headNames)
+        let blobs = linked.sourceBlobs()
 
         let undecodable = Set(baseTree.undecodablePaths + headTree.undecodablePaths)
-        let paths = changedPaths(
-            base: blobs.base,
-            head: blobs.head,
-            packagePrefix: prefix,
-            baseLayout: baseLayout,
-            headLayout: headLayout,
-            undecodablePaths: Set(undecodable.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) })
-        )
+        let paths = changedPaths(linked, undecodablePaths: undecodable, packagePrefix: prefix)
         let sources = try SwiftTestSources.load(
             from: repository,
             base: blobs.base,
@@ -113,22 +111,22 @@ public enum SwiftClassification {
         )
     }
 
-    /// D20: names the files that a target reaches by several paths on each side of `packages`, and gives each
-    /// side's blobs without their other paths.
-    private static func namedBlobs(
-        base: TreeListing,
-        head: TreeListing,
-        packages: inout (base: SwiftPackageSide, head: SwiftPackageSide),
-        packagePrefix prefix: String
-    ) -> (base: [String: String], head: [String: String]) {
-        let names = LinkedFileNames.names(
-            base: LinkedFileSide(tree: base, layout: packages.base.layout, packagePrefix: prefix),
-            head: LinkedFileSide(tree: head, layout: packages.head.layout, packagePrefix: prefix)
+    /// The changed paths between two revisions, a file that a target reaches by several paths listed once (D20).
+    /// `undecodablePaths` are repository-relative.
+    private static func changedPaths(
+        _ linked: LinkedFilePair, undecodablePaths: Set<String>, packagePrefix prefix: String
+    ) -> [ChangedPath] {
+        changedPaths(
+            base: linked.base.tree.blobs,
+            head: linked.head.tree.blobs,
+            packagePrefix: prefix,
+            baseLayout: linked.base.layout,
+            headLayout: linked.head.layout,
+            undecodablePaths: Set(
+                undecodablePaths.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
+            )
         )
-        (packages.base.linkedNames, packages.head.linkedNames) = names
-        return (
-            names.base.named(base.blobs, packagePrefix: prefix), names.head.named(head.blobs, packagePrefix: prefix)
-        )
+        .filter { linked.lists($0.path) }
     }
 
     /// IN-2: a side's partition hashes over its package-relative `(path, blob SHA)` pairs, each
