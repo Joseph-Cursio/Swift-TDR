@@ -58,15 +58,18 @@ public enum SwiftClassification {
         let prefix = ChangedPathDiff.normalisedPrefix(packagePrefix)
         let baseTree = try repository.tree(at: base, under: prefix)
         let headTree = try repository.tree(at: head, under: prefix)
-        let packages = try packageSides(
+        var packages = try packageSides(
             repository: repository, base: baseTree, head: headTree, packagePrefix: prefix, declarations: declarations
         )
         let (baseLayout, headLayout) = (packages.base.layout, packages.head.layout)
 
+        // D20: a Swift file a target reaches by several paths has one here; the partitions hash them all.
+        let blobs = namedBlobs(base: baseTree, head: headTree, packages: &packages, packagePrefix: prefix)
+
         let undecodable = Set(baseTree.undecodablePaths + headTree.undecodablePaths)
         let paths = changedPaths(
-            base: baseTree.blobs,
-            head: headTree.blobs,
+            base: blobs.base,
+            head: blobs.head,
             packagePrefix: prefix,
             baseLayout: baseLayout,
             headLayout: headLayout,
@@ -74,8 +77,8 @@ public enum SwiftClassification {
         )
         let sources = try SwiftTestSources.load(
             from: repository,
-            base: baseTree.blobs,
-            head: headTree.blobs,
+            base: blobs.base,
+            head: blobs.head,
             packagePrefix: prefix,
             baseLayout: baseLayout,
             headLayout: headLayout,
@@ -94,7 +97,7 @@ public enum SwiftClassification {
             changedPaths: paths,
             supportScope: supportScope
         )
-        result.disclosures += layoutDisclosures(base: baseLayout.disclosures, head: headLayout.disclosures)
+        result.disclosures += layoutDisclosures(base: packages.base.disclosures, head: packages.head.disclosures)
         result.warnings += treeWarnings(base: baseTree, head: headTree, packagePrefix: prefix)
         result.warnings += sources.warnings
         return SwiftRevisionAnalysis(
@@ -107,6 +110,24 @@ public enum SwiftClassification {
                 snapshot: headSnapshot, sources: sources.head, package: packages.head,
                 partitions: partitions(headTree, layout: headLayout, packagePrefix: prefix)
             )
+        )
+    }
+
+    /// D20: names the files that a target reaches by several paths on each side of `packages`, and gives each
+    /// side's blobs without their other paths.
+    private static func namedBlobs(
+        base: TreeListing,
+        head: TreeListing,
+        packages: inout (base: SwiftPackageSide, head: SwiftPackageSide),
+        packagePrefix prefix: String
+    ) -> (base: [String: String], head: [String: String]) {
+        let names = LinkedFileNames.names(
+            base: LinkedFileSide(tree: base, layout: packages.base.layout, packagePrefix: prefix),
+            head: LinkedFileSide(tree: head, layout: packages.head.layout, packagePrefix: prefix)
+        )
+        (packages.base.linkedNames, packages.head.linkedNames) = names
+        return (
+            names.base.named(base.blobs, packagePrefix: prefix), names.head.named(head.blobs, packagePrefix: prefix)
         )
     }
 

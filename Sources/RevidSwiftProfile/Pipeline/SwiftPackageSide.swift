@@ -7,6 +7,14 @@ public struct SwiftPackageSide: Hashable, Sendable {
     public var manifestName: String
     /// Sorted.
     public var paths: [String]
+    /// D20: the names of the files a target reaches by several of ``paths``.
+    var linkedNames: LinkedFileNames = .empty
+
+    /// D20: ``paths`` with each Swift file of a test or test-support target once per target.
+    var namedPaths: [String] { linkedNames.isEmpty ? paths : paths.filter(linkedNames.isName) }
+
+    /// D19, D20: the side's header lines.
+    var disclosures: [String] { layout.disclosures + (linkedNames.isEmpty ? [] : [LinkedFileNames.disclosure]) }
 
     public init(layout: SwiftPackageLayout, manifest: String?, manifestName: String, paths: [String]) {
         self.layout = layout

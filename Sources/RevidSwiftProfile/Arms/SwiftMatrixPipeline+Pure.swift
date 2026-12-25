@@ -23,6 +23,9 @@ extension SwiftMatrixPipeline {
             logDirectory: FilePath.join(context.scratch, revision.rawValue), settings: request.settings,
             scrubber: context.scrubber, clock: context.clock
         )
+        for tests in [Revision.base, .head] {
+            workspace.linkedNames[tests] = context.analysis.side(tests).package.linkedNames
+        }
         let state = context.repair(arm, RepairScope(PackageTargets(side.package)), workspace: &workspace)
         workspace.states[revision] = state
         context.adoptPureWorkspace(workspace)

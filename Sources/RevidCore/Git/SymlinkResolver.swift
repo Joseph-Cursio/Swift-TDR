@@ -87,12 +87,16 @@ struct SymlinkResolver {
     /// its parent's links followed, so a link reached through a directory link is judged where
     /// it really is.
     private func encloses(_ directory: String, linkAt path: String) -> Bool {
-        if directory.isEmpty { return true }
+        directory.isEmpty || location(of: path)?.hasPrefix(directory + "/") ?? false
+    }
+
+    /// Where the entry at `path` is: its parent directory with every link followed, then its own name, not
+    /// followed. `nil` when the parent does not resolve.
+    func location(of path: String) -> String? {
         var components = path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
-        guard let name = components.popLast() else { return true }
-        guard let parent = canonicalPath(components.joined(separator: "/")) else { return false }
-        let location = parent.isEmpty ? name : parent + "/" + name
-        return location.hasPrefix(directory + "/")
+        guard let name = components.popLast(),
+              let parent = canonicalPath(components.joined(separator: "/")) else { return nil }
+        return parent.isEmpty ? name : parent + "/" + name
     }
 
     /// `path` with every link in it followed, as a path of the tree without links; `nil` when

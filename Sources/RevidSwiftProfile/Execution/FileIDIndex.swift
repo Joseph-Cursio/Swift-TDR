@@ -18,6 +18,8 @@ public struct FileIDIndex: Hashable, Sendable {
     private var paths: [String: Set<String>] = [:]
     /// Every test file's package path.
     private var files: Set<String> = []
+    /// D20: the names of the files a target reaches by several paths; a runner may report any of them.
+    private var linkedNames: LinkedFileNames = .empty
 
     /// `testFiles` maps each test-target Swift file's package-relative path to its module.
     public init(testFiles: [String: String]) {
@@ -40,11 +42,21 @@ public struct FileIDIndex: Hashable, Sendable {
         self.init(testFiles: testFiles)
     }
 
-    /// The package path `path` names for a test of `module`: `path` itself when it is a test
-    /// file's package path or not `<module>/<File>.swift`; the one file of `module` with that
-    /// name otherwise, or of several the `compiled` one, and `path` unchanged when there is none.
+    /// One revision's test files, each under its one name (D20).
+    init(package: SwiftPackageSide) {
+        self.init(paths: package.namedPaths, layout: package.layout)
+        linkedNames = package.linkedNames
+    }
+
+    /// The package path `path` names for a test of `module`: the file's name when it goes by another
+    /// (D20); `path` itself when it is a test file's package path or not `<module>/<File>.swift`; the one
+    /// file of `module` with that name otherwise, or of several the `compiled` one, and `path` unchanged
+    /// when there is none.
     /// `compiled` is a test file the runner's build holds: the only one that declares a test that ran.
     public func packagePath(_ path: String, module: String, compiled: String? = nil) -> String {
+        if !linkedNames.isName(path) {
+            return linkedNames.name(of: path)
+        }
         let prefix = TestModuleNames.module(ofTarget: module) + "/"
         guard !files.contains(path), path.hasPrefix(prefix) else {
             return path

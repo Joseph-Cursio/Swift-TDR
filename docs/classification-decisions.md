@@ -357,6 +357,25 @@ the link's directory, up to 8 hops. A resolved link reads as its target's conten
 link's path; a link to a directory contributes every file under that directory, under the
 link's path (cycles guarded). An unresolvable link is skipped with one warning listing such paths.
 
+A test or test-support target that reaches one directory by several paths (`Tests/T/Link -> Sub`, or two links to
+one directory outside it) has each of its Swift files once: SwiftPM takes each real directory of a target once, so
+listing the file per path gave each test two rows and read its XCTest results INFRA (#48). Which path SwiftPM uses is
+the one the file system lists last, which the tree can't tell, so the file goes by a name that depends on the tree
+alone: its real path when the target compiles it there, else the smallest path at which it does. A path both revisions
+compile comes before either, so a commit that adds, removes or turns round such a link moves no file and changes no
+test. Two paths are one file when their real directory and file name are the same: a link to a *file* is compiled as a
+file of its own, and keeps its row. Two targets that reach one directory each compile it, and each has its tests.
+
+- The inventory, support items, changed paths and support causes use the name, so an edit to `Sub/H.swift` is one
+  changed path and one cause. A commit that only adds such a link therefore lists no changed Swift path; the header says
+  that a file is listed once, for the revision (`base:` / `head:`) that has one. The partitions (IN-2) still hash every
+  path, and the arms are written with the links themselves (E13, SW-8).
+- A path the target excludes (`exclude: ["Sub"]`) names the file only when no other path of it is compiled.
+- `revid pr` reads any of the paths in a runner's or compiler's location as the name (`LinkedFileNames`, E90). A log's
+  own text keeps the path the tool printed.
+- Files that are not Swift keep every path, since a test can read them by any, and so do production files: a change
+  behind a link inside a production target is still listed, and gives hunks, once per path.
+
 **D21. XCTest classes across files.** A module-wide pass collects class declarations,
 superclasses and extensions in each test target. A class is an XCTest class when its superclass
 chain inside the target reaches `XCTestCase`, or when its superclass is not declared in the

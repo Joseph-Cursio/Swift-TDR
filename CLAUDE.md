@@ -97,7 +97,8 @@ SwiftPM would not build by its path is `other`, `SwiftPMFileRules`, E99; target 
 keep their roots and a `Tests/` file no read root holds is `other`, `LiteralTargetRoots`, D25), and
 `SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
-`GitRepository.tree(at:under:)` expands directory links (D20) and spells non-UTF-8 paths with
+`GitRepository.tree(at:under:)` expands directory links (D20; `LinkedFileNames` gives a Swift file that a test target
+reaches by several paths one name, which `FileIDIndex` and `PackagePaths` read reported paths as) and spells non-UTF-8 paths with
 octal escapes (`PathSpelling`, D22).
 Each `InventoryEntry` carries SW-14's `contextMembers` / `contextHash` (`TestContextBuilder`, by-name call
 graph over the target's support declarations; member spelling is RevidCore's `ContextMember`). They are read only
