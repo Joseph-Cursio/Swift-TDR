@@ -83,7 +83,9 @@ from `ClassificationDisclosures.selectionWarnings(_:)`, added by the CLI. D9's o
 support items (test suites the other revision lacks, private items of one-side files) are
 filtered in `SupportItemReach`; a suite whose tests were matched across a rename, nesting or move is compared with
 its old self (`SuiteCounterparts`, #41), and an unedited test nothing else marks is compared by the declarations its
-names resolve to (`LexicalReach`, `InventoryEntry.reachedSupport`, never encoded; `SupportReachChange`, #42). `Revid.main()` maps
+names resolve to (`LexicalReach` over `LexicalLookup`, `InventoryEntry.reachedSupport`, never encoded;
+`SupportReachChange`, #42), with the resources and test-support helpers of the targets it moved between
+(`SurroundingsReader`, asked only when a body moved between targets, #48). `Revid.main()` maps
 ArgumentParser's usage exit (64) to 2; `--help` / `--version` still exit 0.
 
 Each revision's targets come from `SwiftPackageLayout.parse(manifest:paths:manifestName:)`, a

@@ -26,6 +26,18 @@ final class ContextReferenceVisitor: SyntaxVisitor {
         return visitor.references
     }
 
+    /// What a type's attributes and inheritance clause refer to.
+    static func references(
+        of attributes: AttributeListSyntax, inheriting clause: InheritanceClauseSyntax?
+    ) -> ContextReferences {
+        var all = references(of: attributes)
+        if let clause {
+            all.formUnion(references(of: clause))
+            all.inheritedNames = references(of: clause).bareNames
+        }
+        return all
+    }
+
     override func visit(_ node: DeclReferenceExprSyntax) -> SyntaxVisitorContinueKind {
         let kind: WritableKeyPath<ContextReferences, Set<String>> = Self.isBare(node) ? \.bareNames : \.memberNames
         record(node.baseName, as: locals.uses[node.baseName.id] == nil ? kind : nil)

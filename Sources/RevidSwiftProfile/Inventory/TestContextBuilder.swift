@@ -46,11 +46,11 @@ struct TestContextBuilder {
     private let ranksByDeclaration: [[Int]]
     private var contexts: [Reached: (members: [String], hash: String)] = [:]
 
-    /// `suites`: see ``LexicalReach``.
-    init(declarations: [ContextDeclaration], index: ModuleTypeIndex, suites: Set<String>) {
+    /// `lexical` reads the same declarations.
+    init(declarations: [ContextDeclaration], index: ModuleTypeIndex, lexical: LexicalReach) {
         self.declarations = declarations
         self.index = index
-        lexical = LexicalReach(declarations: declarations, index: index, suites: suites)
+        self.lexical = lexical
         var byName: [String: Set<Int>] = [:]
         var byType: [String: [Int]] = [:]
         var typesByName: [String: Set<String>] = [:]

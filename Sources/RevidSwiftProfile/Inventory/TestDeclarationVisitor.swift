@@ -186,17 +186,13 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             extensionModifiers: node.as(ExtensionDeclSyntax.self)?.modifiers
         ))
         // D9: the suite's attribute list and inheritance clause, when it has either.
-        let nodes = [Syntax(node.attributes), node.inheritanceClause.map(Syntax.init)].compactMap(\.self)
         let inheritance = node.inheritanceClause.map { BodyHasher.normalisedText($0) } ?? ""
         let parts = [TestSyntax.attributesText(node.attributes), inheritance].filter { !$0.isEmpty }
         if !parts.isEmpty {
-            var references = ContextReferences()
-            for part in nodes {
-                references.formUnion(ContextReferenceVisitor.references(of: part))
-            }
             appendSupportItem(
                 kind: .suiteAttributes, text: parts.joined(separator: " "), names: [],
-                role: .attributes, references: references
+                role: .attributes,
+                references: ContextReferenceVisitor.references(of: node.attributes, inheriting: node.inheritanceClause)
             )
         }
         return .visitChildren
@@ -222,7 +218,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             names: ContextDeclaration.declaredNames(of: node),
             role: ContextDeclaration.role(of: node, inType: !scopes.isEmpty),
             references: ContextReferenceVisitor.references(of: node),
-            visibility: ContextDeclaration.visibility(of: node, inExtension: scopes.last?.extensionModifiers)
+            visibility: ContextDeclaration.visibility(of: node, inExtension: scopes.last?.extensionModifiers),
+            signature: Syntax(node).as(FunctionDeclSyntax.self).map(MemberSignature.init)
         )
     }
 
@@ -233,7 +230,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         names: [String],
         role: ContextDeclaration.Role,
         references: ContextReferences,
-        visibility: ContextDeclaration.Visibility = .target
+        visibility: ContextDeclaration.Visibility = .target,
+        signature: MemberSignature? = nil
     ) {
         let fullText = (ifConfigClauses.map(\.supportText) + [text]).joined(separator: " ")
         supportItems.append(SupportItem(
@@ -241,7 +239,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         ))
         contextDeclarations.append(ContextDeclaration(
             file: file, suitePath: suitePath, names: names, text: fullText, role: role, visibility: visibility,
-            references: references
+            signature: signature, references: references
         ))
     }
 

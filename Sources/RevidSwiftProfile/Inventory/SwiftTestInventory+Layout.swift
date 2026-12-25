@@ -21,15 +21,10 @@ public extension SwiftTestInventory {
         unbuiltBase: [SourceFile] = [],
         unbuiltHead: [SourceFile] = []
     ) -> (base: InventorySnapshot, head: InventorySnapshot) {
-        let baseFiles = RevisionFiles(
-            built: base, testModule: baseLayout.testModule(forSwiftFile:),
-            unbuilt: unbuiltBase, unbuiltModule: baseLayout.unbuiltTestModule(forSwiftFile:)
-        )
-        let headFiles = RevisionFiles(
-            built: head, testModule: headLayout.testModule(forSwiftFile:),
-            unbuilt: unbuiltHead, unbuiltModule: headLayout.unbuiltTestModule(forSwiftFile:)
-        )
-        return snapshots(base: baseFiles, head: headFiles)
+        snapshots(
+            base: RevisionFiles(base, unbuilt: unbuiltBase, layout: baseLayout),
+            head: RevisionFiles(head, unbuilt: unbuiltHead, layout: headLayout)
+        ) { _ in ([:], [:]) }
     }
 
     /// ``snapshots(base:baseLayout:head:headLayout:)`` under the `Tests/<Target>/` convention.
@@ -38,5 +33,15 @@ public extension SwiftTestInventory {
         head: [SourceFile]
     ) -> (base: InventorySnapshot, head: InventorySnapshot) {
         snapshots(base: base, baseLayout: .conventional, head: head, headLayout: .conventional)
+    }
+    /// The same for classification, with what is `around` the targets that a test moved between (D9, #48).
+    internal static func snapshots(
+        of sources: SwiftTestSources, around: SurroundingsReader
+    ) throws -> (base: InventorySnapshot, head: InventorySnapshot) {
+        try snapshots(
+            base: RevisionFiles(sources.base, unbuilt: sources.unbuiltBase, layout: around.base.layout),
+            head: RevisionFiles(sources.head, unbuilt: sources.unbuiltHead, layout: around.head.layout),
+            surroundings: around.read
+        )
     }
 }

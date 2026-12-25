@@ -8,7 +8,7 @@ struct ModuleScan {
     let module: String
     let index: ModuleTypeIndex
     private var declared: [InventoryEntry] = []
-    private var tests: [DeclaredTest] = []
+    private var declaredTests: [DeclaredTest] = []
     private var references: [ContextReferences] = []
     private var declarations: [ContextDeclaration] = []
     private var undiscovered: [UndiscoveredFunction] = []
@@ -16,6 +16,13 @@ struct ModuleScan {
     private var records: [XCTestMethodRecord] = []
     private var helpers: [HelperDeclaration] = []
     private var protocolMemberNames: [String] = []
+    private var inherited: [(entry: InventoryEntry, function: FunctionDeclSyntax)] = []
+
+    /// Every test, before ID-3's tie-breakers.
+    var tests: [InventoryEntry] { declared + inherited.map(\.entry) }
+
+    /// What a test-support target's own names reach (SW-10, ``TargetSurroundings``).
+    var reach: LexicalReach { LexicalReach(declarations: declarations, index: index, suites: index.suitePaths) }
 
     /// `files` are the target's parsed files, in path order. `formerXCTestClasses` are read as XCTest
     /// classes whatever they inherit from (D6, ``UnbuiltTestScan``).
@@ -32,7 +39,7 @@ struct ModuleScan {
             let visitor = TestDeclarationVisitor(module: module, file: file.path, tree: file.tree, index: index)
             visitor.walk(file.tree)
             declared += visitor.entries
-            tests += visitor.declaredTests
+            declaredTests += visitor.declaredTests
             references += visitor.entryReferences
             undiscovered += visitor.undiscovered
             supportItems += visitor.supportItems
@@ -41,6 +48,7 @@ struct ModuleScan {
             helpers += visitor.helperDeclarations
             protocolMemberNames += visitor.protocolMemberNames
         }
+        inherited = InheritedXCTestEntries.entries(module: module, index: index, records: records)
     }
 
     /// E106: the helpers that qualify structurally in this target at this revision.
@@ -48,7 +56,7 @@ struct ModuleScan {
         AssertionHelperQualifier.candidates(in: AssertionHelperQualifier.Module(
             name: module,
             helpers: helpers,
-            tests: tests,
+            tests: declaredTests,
             testKeys: declared.map(\.key),
             testReferences: references,
             declarations: declarations,
@@ -61,8 +69,12 @@ struct ModuleScan {
     /// callers' bodies: each caller's entry is folded (``AssertionHelperFolding``) and reaches what the
     /// helper refers to, and the helper is neither a support item (no D9 cause) nor a context
     /// declaration (SW-14). With no helpers it is ID-1's inventory. `suites` are the types that hold tests at the
-    /// other revision (``LexicalReach``).
-    func inventory(folding folded: [AssertionHelperCandidate] = [], suites: Set<String> = []) -> ModuleInventory {
+    /// other revision (``LexicalReach``), and `surroundings` what is around the target when a test moved.
+    func inventory(
+        folding folded: [AssertionHelperCandidate] = [],
+        suites: Set<String> = [],
+        surroundings: TargetSurroundings = TargetSurroundings()
+    ) -> ModuleInventory {
         var byName: [String: AssertionHelperCandidate] = [:]
         for candidate in folded where candidate.id.module == module {
             byName[candidate.id.name] = candidate
@@ -72,9 +84,11 @@ struct ModuleScan {
         }
         let kept = declarations.filter { !isFolded(names: $0.names, suitePath: $0.suitePath) }
         let allSuites = suites.union(index.suitePaths)
-        var context = TestContextBuilder(declarations: kept, index: index, suites: allSuites)
-        let lexical = byName.isEmpty ? nil
-            : LexicalReach(declarations: declarations, index: index, suites: allSuites)
+        func reach(_ declarations: [ContextDeclaration]) -> LexicalReach {
+            LexicalReach(declarations: declarations, index: index, suites: allSuites, surroundings: surroundings)
+        }
+        var context = TestContextBuilder(declarations: kept, index: index, lexical: reach(kept))
+        let lexical = byName.isEmpty ? nil : reach(declarations)
         func entry(_ original: InventoryEntry, function: FunctionDeclSyntax, references: ContextReferences)
             -> InventoryEntry {
             let called = references.names.sorted().compactMap { byName[$0] }
@@ -93,9 +107,8 @@ struct ModuleScan {
         }
         var inventory = ModuleInventory()
         inventory.entries = declared.indices.map { offset in
-            entry(declared[offset], function: tests[offset].function, references: references[offset])
+            entry(declared[offset], function: declaredTests[offset].function, references: references[offset])
         }
-        let inherited = InheritedXCTestEntries.entries(module: module, index: index, records: records)
         inventory.entries += inherited.map { inheritedEntry, function in
             entry(inheritedEntry, function: function, references: ContextReferenceVisitor.references(of: function))
         }

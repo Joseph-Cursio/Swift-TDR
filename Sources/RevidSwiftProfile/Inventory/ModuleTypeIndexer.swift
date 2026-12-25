@@ -72,6 +72,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
 
     override func visit(_ node: ExtensionDeclSyntax) -> SyntaxVisitorContinueKind {
         scopes.append(TestSyntax.extendedPath(node))
+        inherit(node.inheritanceClause, to: path, scope: Array(path.dropLast()))
         if TestSyntax.hasTestMembers(node.memberBlock) {
             index.testContextPaths.insert(key(path))
         }
@@ -82,6 +83,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
 
     override func visit(_ node: ProtocolDeclSyntax) -> SyntaxVisitorContinueKind {
         index.protocols.insert(key(path + [node.name.text]))
+        inherit(node.inheritanceClause, to: path + [node.name.text], scope: path)
         return .skipChildren
     }
 
@@ -140,6 +142,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             scope: scope,
             isFilePrivate: TestSyntax.isFilePrivate(node.modifiers)
         ))
+        inherit(node.inheritanceClause, to: path, scope: scope)
         let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
         let markers = TestAttributeReader.read(suiteAttribute).silenceMarkers
         if !markers.isEmpty {
@@ -152,6 +155,15 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             index.testContextPaths.insert(typePath)
         }
         return .visitChildren
+    }
+
+    /// D9 (#48): `type`'s declaration, written in `scope`, names what `clause` lists.
+    private func inherit(_ clause: InheritanceClauseSyntax?, to type: [String], scope: [String]) {
+        for inherited in clause?.inheritedTypes ?? [] {
+            index.inheritedNames[key(type), default: []].append(
+                ModuleTypeIndex.Alias(text: inherited.type.trimmedDescription, scope: scope)
+            )
+        }
     }
 
     private func key(_ components: [String]) -> String {

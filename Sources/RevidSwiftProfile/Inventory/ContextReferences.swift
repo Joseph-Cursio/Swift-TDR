@@ -7,6 +7,8 @@ struct ContextReferences: Hashable {
     var bareNames: Set<String> = []
     /// D9 (#42): those of ``names`` used as a member of anything else (`ledger.total`, `.total`, `Ledger.total`).
     var memberNames: Set<String> = []
+    /// D9 (#48): the names in a type's inheritance clause, which are in ``names`` and ``bareNames`` too.
+    var inheritedNames: Set<String> = []
     /// `name` or `name.ext`, from `forResource:` (and `withExtension:` / `ofType:`) string literals.
     /// ``anyResource`` when the declaration reads a resource whose name is not a literal.
     var resources: Set<String> = []
@@ -19,6 +21,7 @@ struct ContextReferences: Hashable {
         names.formUnion(other.names)
         bareNames.formUnion(other.bareNames)
         memberNames.formUnion(other.memberNames)
+        inheritedNames.formUnion(other.inheritedNames)
         resources.formUnion(other.resources)
     }
 }

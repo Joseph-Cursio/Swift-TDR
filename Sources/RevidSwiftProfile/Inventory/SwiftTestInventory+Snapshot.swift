@@ -31,9 +31,12 @@ extension SwiftTestInventory {
     /// in ``snapshot(of:testModule:)``. Each snapshot then notes how many helpers it folded.
     /// D6: each also lists what its unbuilt files declare, and head's what the classes that were
     /// XCTest classes at base still do (``UnbuiltTestScan``).
+    /// D9: `surroundings` reads what is around the targets that a test moved between, and is asked only when one did.
     static func snapshots(
-        base: RevisionFiles, head: RevisionFiles
-    ) -> (base: InventorySnapshot, head: InventorySnapshot) {
+        base: RevisionFiles,
+        head: RevisionFiles,
+        surroundings: (Set<TargetMove>) throws -> (base: SurroundingsReader.ByTarget, head: SurroundingsReader.ByTarget)
+    ) rethrows -> (base: InventorySnapshot, head: InventorySnapshot) {
         let baseFiles = parsed(base.built, testModule: base.testModule)
         let headFiles = parsed(head.built, testModule: head.testModule)
         let baseScans = scans(baseFiles)
@@ -55,11 +58,20 @@ extension SwiftTestInventory {
         let baseFolded = folded(baseCandidates)
         let headFolded = folded(headCandidates)
         let suites = Dictionary((baseScans + headScans).map { ($0.module, $0.index.suitePaths) }) { $0.union($1) }
-        func inventories(_ scans: [ModuleScan], folding folded: [AssertionHelperCandidate]) -> [ModuleInventory] {
-            scans.map { $0.inventory(folding: folded, suites: suites[$0.module] ?? []) }
+        let moves = TargetMove.all(base: baseScans.flatMap(\.tests), head: headScans.flatMap(\.tests))
+        let around = moves.isEmpty ? (base: [:], head: [:]) : try surroundings(moves)
+        func inventories(
+            _ scans: [ModuleScan], folding folded: [AssertionHelperCandidate], in around: SurroundingsReader.ByTarget
+        ) -> [ModuleInventory] {
+            scans.map { scan in
+                scan.inventory(
+                    folding: folded, suites: suites[scan.module] ?? [],
+                    surroundings: around[scan.module] ?? TargetSurroundings()
+                )
+            }
         }
-        var baseSnapshot = snapshot(of: inventories(baseScans, folding: baseFolded))
-        var headSnapshot = snapshot(of: inventories(headScans, folding: headFolded))
+        var baseSnapshot = snapshot(of: inventories(baseScans, folding: baseFolded, in: around.base))
+        var headSnapshot = snapshot(of: inventories(headScans, folding: headFolded, in: around.head))
         baseSnapshot.unbuilt = UnbuiltTestScan.functions(
             built: baseFiles, scans: baseScans,
             unbuilt: parsed(base.unbuilt, testModule: base.unbuiltModule), before: []

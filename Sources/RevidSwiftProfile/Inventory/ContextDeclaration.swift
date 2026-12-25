@@ -33,6 +33,8 @@ struct ContextDeclaration {
     var text: String
     var role: Role
     var visibility = Visibility.target
+    /// D9 (#48): a function's; `nil` for anything else.
+    var signature: MemberSignature?
     var references: ContextReferences
 
     /// The context members this declaration contributes (``ContextMember``).
