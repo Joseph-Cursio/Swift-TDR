@@ -18,6 +18,8 @@ struct DeclaredName: Hashable {
     var kind: Kind
     /// It, or a type around it, is `private` or `fileprivate`.
     var isPrivate: Bool
+    /// The types a function is declared to return: `User` for `-> User?`, both for `-> (User, Store)`.
+    var returned: [String] = []
 
     var isFunction: Bool {
         if case .function = kind {
@@ -50,18 +52,19 @@ struct DeclaredName: Hashable {
             return isBare
 
         case let (.memberCall(arguments, receiver), .function(labels)):
-            return isMember(of: receiver) && Self.isWithin(arguments, labels)
+            return isMember(of: receiver, isTestCode: isTestCode) && Self.isWithin(arguments, labels)
 
         case let (.memberCall(_, receiver), .type), let (.member(receiver), .value), let (.member(receiver), .function):
-            return isMember(of: receiver)
+            return isMember(of: receiver, isTestCode: isTestCode)
 
         default:
             return false
         }
     }
 
-    private func isMember(of receiver: String?) -> Bool {
-        container != nil && (receiver == nil || receiver == container)
+    /// `Self` is the test's own suite, so what it names is in test code.
+    private func isMember(of receiver: String?, isTestCode: Bool) -> Bool {
+        container != nil && (receiver == nil || receiver == container || (receiver == "Self" && isTestCode))
     }
 
     /// `arguments` are `labels` in order, with some left out (defaults, trailing closures).

@@ -89,6 +89,72 @@ struct OtherFunctionTests {
         BodyFixture.expectAssertive(comparison, .changed)
     }
 
+    @Test("A suite's static helpers count when called on Self")
+    func staticSuiteHelpers() throws {
+        let suite = "static func good(_ s: S) -> E { s.e }\nstatic func bad(_ s: S) -> E { s.f }"
+        func compare(_ base: String, _ head: String, declared: String) throws -> BodyComparison {
+            let files = [SourceFile(path: BodyFixture.file, contents: declared)]
+            return SwiftBodyComparator(base: files, head: files).compare(
+                base: try BodyFixture.swiftTesting("let e = \(base)(s)\n#expect(e.n == 0)"),
+                head: try BodyFixture.swiftTesting("let e = \(head)(s)\n#expect(e.n == 0)")
+            )
+        }
+        BodyFixture.expectAssertive(
+            try compare("Self.good", "Self.bad", declared: "@Suite struct T {\n\(suite)\n}"), .changed
+        )
+        // A function outside any type is no member of the suite, and nor is production's of another type.
+        #expect(try compare("Self.good", "Self.bad", declared: suite) == Self.structural)
+        #expect(try Self.compare(
+            "let e = Self.good(s)\n#expect(e.n == 0)", "let e = Self.bad(s)\n#expect(e.n == 0)",
+            declared: "struct Checker {\n\(suite)\n}"
+        ) == Self.structural)
+    }
+
+    private static let makers = """
+    struct User { static func sample() -> Self? { nil } }
+    struct Store<Item> { }
+    func makeUser(name: String = "ann") -> User { User(name: name) }
+    func findUser(name: String) -> User? { nil }
+    func makeStore() async throws -> Ledger.Store<Int> { Store(items: []) }
+    func makeBoth() -> (user: User, store: Store<Int>) { (User(), Store()) }
+    func makeUsers() -> [User] { [] }
+    """
+
+    @Test("A constructor and a helper that returns its type make the same thing, either way round", arguments: [
+        ("let u = User(name: \"ann\")", "let u = makeUser(name: \"ann\")"),
+        ("let u = User(name: \"ann\")", "let u = findUser(name: \"ann\")!"),
+        ("let u = Store(items: [\"a\"])", "let u = try await makeStore()"),
+        ("let u = Store<Int>(items: [\"a\"])", "let u = try await makeStore()"),
+        ("let u = Store(User(name: \"ann\"))", "let (_, u) = makeBoth()"),
+        // The asserted function is the same; only what it is given is made another way.
+        ("let v = User(name: \"ann\")\nlet u = lint(v.name)", "let v = makeUser(name: \"ann\")\nlet u = lint(v.name)"),
+    ])
+    func constructorOrHelper(one: String, other: String) throws {
+        let declared = "\(Self.makers)\n\(Self.both)"
+        for check in ["#expect(u.isEmpty)", "#expect(u.age == 30)"] {
+            for (base, head) in [(one, other), (other, one)] {
+                let comparison = try Self.compare("\(base)\n\(check)", "\(head)\n\(check)", declared: declared)
+                #expect(comparison.kind != .assertive, "\(base) → \(head)")
+            }
+        }
+    }
+
+    @Test("Another function is changed whatever it returns, and whatever else is made another way", arguments: [
+        ("let u = makeUser()", "let u = User.sample()"),
+        ("let u = User()", "let u = makeUsers()"),
+        ("let u = Store()", "let u = makeUser()"),
+        ("let u = validate(User())", "let u = lint(makeUser())"),
+        ("let u = Store.first(s)", "let u = makeStore()"),
+    ])
+    func stillAnotherFunction(one: String, other: String) throws {
+        let declared = "\(Self.makers)\n\(Self.both)\nextension Store { static func first(_ s: S) -> User? { nil } }"
+        for (base, head) in [(one, other), (other, one)] {
+            BodyFixture.expectAssertive(
+                try Self.compare("\(base)\n#expect(u.ok)", "\(head)\n#expect(u.ok)", declared: declared), .changed
+            )
+        }
+    }
+
     @Test("A renamed helper is structural", arguments: [
         ("validate(s)", "lint(s)", "func validate() { }", "func lint() { }"),
         // The old name is gone, or the new one is new, whatever else is there.

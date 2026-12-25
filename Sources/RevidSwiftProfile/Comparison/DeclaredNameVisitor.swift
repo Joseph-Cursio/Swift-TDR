@@ -34,7 +34,8 @@ final class DeclaredNameVisitor: SyntaxVisitor {
 
     override func visit(_ node: FunctionDeclSyntax) -> SyntaxVisitorContinueKind {
         let labels = node.signature.parameterClause.parameters.map { Self.plain($0.firstName) }
-        record(node.name, .function(labels: labels), node.modifiers)
+        let returned = node.signature.returnClause.map { returnedTypes($0.type) } ?? []
+        record(node.name, .function(labels: labels), node.modifiers, returned: returned)
         return .skipChildren
     }
 
@@ -68,10 +69,29 @@ final class DeclaredNameVisitor: SyntaxVisitor {
         return .visitChildren
     }
 
-    private func record(_ name: TokenSyntax, _ kind: DeclaredName.Kind, _ modifiers: DeclModifierListSyntax) {
+    private func record(
+        _ name: TokenSyntax, _ kind: DeclaredName.Kind, _ modifiers: DeclModifierListSyntax, returned: [String] = []
+    ) {
         names.append(DeclaredName(
-            name: Self.plain(name), container: containers.last?.name, kind: kind, isPrivate: isPrivate(modifiers)
+            name: Self.plain(name),
+            container: containers.last?.name,
+            kind: kind,
+            isPrivate: isPrivate(modifiers),
+            returned: returned
         ))
+    }
+
+    private func returnedTypes(_ type: TypeSyntax) -> [String] {
+        if let optional = type.as(OptionalTypeSyntax.self) {
+            return returnedTypes(optional.wrappedType)
+        }
+        if let tuple = type.as(TupleTypeSyntax.self) {
+            return tuple.elements.flatMap { returnedTypes($0.type) }
+        }
+        guard let name = type.as(IdentifierTypeSyntax.self)?.name ?? type.as(MemberTypeSyntax.self)?.name else {
+            return []
+        }
+        return name.tokenKind == .keyword(.Self) ? [containers.last?.name].compactMap(\.self) : [Self.plain(name)]
     }
 
     private func isPrivate(_ modifiers: DeclModifierListSyntax) -> Bool {

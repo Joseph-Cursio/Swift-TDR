@@ -23,6 +23,10 @@ final class PackageDeclarations: Sendable {
 
     /// The declarations of one name.
     private struct Standing {
+        /// The name, when it is called: of a type, that is its constructor.
+        var called: String?
+        /// The types its declarations return, at either revision.
+        var returned: Set<String> = []
         /// A file that is the same at both revisions declares it.
         var isInUnchangedFile = false
         /// How many each place has, in the files that differ.
@@ -42,6 +46,11 @@ final class PackageDeclarations: Sendable {
         /// The package declares it at `isBase`'s revision.
         func isDeclared(atBase isBase: Bool) -> Bool {
             isInUnchangedFile || !(isBase ? base : head).isEmpty
+        }
+
+        /// `User(…)` and a helper that returns a `User`: a value made another way, not another function.
+        func makesSame(as other: Self) -> Bool {
+            called.map(other.returned.contains) == true || other.called.map(returned.contains) == true
         }
     }
 
@@ -72,7 +81,8 @@ final class PackageDeclarations: Sendable {
 
     /// Whether a value that no longer names `removed` and now names `added` calls another function: of the names the
     /// package declares, each removed one is still declared at head and each added one already was at base. A name it
-    /// doesn't declare proves nothing, and with none on either side nothing was replaced.
+    /// doesn't declare proves nothing, nor does a constructor replaced by a helper that returns its type, or the
+    /// reverse; and with none on either side nothing was replaced.
     func haveBoth(_ removed: CalledNames, _ added: CalledNames) -> Bool {
         guard !removed.uses.isEmpty, !added.uses.isEmpty else {
             return false
@@ -88,7 +98,9 @@ final class PackageDeclarations: Sendable {
                 return false
             }
             let old = standings(removed, atBase: true)
-            return !old.isEmpty && old.allSatisfy(\.isKept)
+            return old.allSatisfy(\.isKept)
+                && old.contains { name in !new.contains(where: name.makesSame) }
+                && new.contains { name in !old.contains(where: name.makesSame) }
         }
     }
 
@@ -106,23 +118,27 @@ final class PackageDeclarations: Sendable {
             return known
         }
         let files = files(&state)
+        var returned: Set<String> = []
         func places(_ file: File) -> [Place] {
             guard DeclarationSearch.mayDeclare(question.name, in: file.source.contents) else {
                 return []
             }
             let names = state.names[file] ?? DeclaredName.all(in: file.source.contents)
             state.names[file] = names
-            return names.filter { declared in
+            let meant = names.filter { declared in
                 declared.name == question.name
                     && question.uses.contains { declared.canBe($0, isTestCode: file.isTestCode) }
             }
-            .map { Place(container: $0.container, isFunction: $0.isFunction) }
+            returned.formUnion(meant.flatMap(\.returned))
+            return meant.map { Place(container: $0.container, isFunction: $0.isFunction) }
         }
         func counted(_ files: [File]) -> [Place: Int] {
             Dictionary(files.flatMap(places).map { ($0, 1) }, uniquingKeysWith: +)
         }
         var standing = Standing(base: counted(files.base), head: counted(files.head))
-        standing.isInUnchangedFile = files.unchanged.contains { !places($0).isEmpty }
+        standing.isInUnchangedFile = !files.unchanged.flatMap(places).isEmpty
+        standing.returned = returned
+        standing.called = question.uses == [.type] ? nil : question.name
         state.standings[question] = standing
         return standing
     }

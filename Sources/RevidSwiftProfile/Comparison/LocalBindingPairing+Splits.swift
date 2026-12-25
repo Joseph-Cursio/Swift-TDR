@@ -5,12 +5,20 @@ extension LocalBindingPairing {
     /// The pairs of one name whose values call other functions of the package: `validate(s)` → `lint(s)`, with
     /// both declared at both revisions, so neither is the other renamed (``PackageDeclarations``).
     func otherFunctions(in pairs: [Int: Int], declarations: PackageDeclarations) -> [Int: Int] {
-        pairs.filter { baseID, headID in
+        func definitions(_ bindings: [Int: LocalBindingFact]) -> [Int: [String?]] {
+            bindings.mapValues { [$0.name, $0.definition] }
+        }
+        // Most edits leave every definition as it was.
+        guard definitions(base) != definitions(head) else {
+            return [:]
+        }
+        let (baseNames, headNames) = (CalledNames.all(in: base), CalledNames.all(in: head))
+        return pairs.filter { baseID, headID in
             guard let old = base[baseID], let new = head[headID], old.name == new.name,
-                  Self.isComputed(old), Self.isComputed(new) else {
+                  Self.isComputed(old), Self.isComputed(new),
+                  let oldNames = baseNames[baseID], let newNames = headNames[headID] else {
                 return false
             }
-            let (oldNames, newNames) = (CalledNames(of: baseID, in: base), CalledNames(of: headID, in: head))
             return declarations.haveBoth(oldNames.subtracting(newNames), newNames.subtracting(oldNames))
         }
     }

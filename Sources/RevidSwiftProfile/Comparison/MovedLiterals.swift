@@ -13,7 +13,9 @@ struct MovedLiterals {
     /// `baseReads` and `headReads` are ``BodyFacts/literalReads``.
     init(base: [PairingCandidate], head: [PairingCandidate], baseReads: [Int], headReads: [Int]) {
         let (old, new) = (Self.literals(base), Self.literals(head))
-        guard old.contains(where: { name, binding in new[name].map { $0.value != binding.value } ?? false }) else {
+        let kept = old.compactMap { name, binding in new[name].map { (old: binding, new: $0) } }
+            .filter { $0.old.value != $0.new.value }
+        guard !kept.isEmpty else {
             return
         }
         let (oldReads, newReads) = (Self.values(baseReads, of: base), Self.values(headReads, of: head))
@@ -27,6 +29,11 @@ struct MovedLiterals {
             if let position = gained.firstIndex(where: binding.hasMoved) {
                 pairs[binding.fact.id] = gained.remove(at: position).fact.id
             }
+        }
+        // A kept name whose old value is gone, or whose new one no local had, has another input: nothing moved.
+        let moved = Set(pairs.values)
+        if !kept.allSatisfy({ pairs[$0.old.fact.id] != nil && moved.contains($0.new.fact.id) }) {
+            pairs = [:]
         }
     }
 

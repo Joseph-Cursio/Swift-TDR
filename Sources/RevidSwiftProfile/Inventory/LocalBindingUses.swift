@@ -11,14 +11,15 @@ struct LocalBindingUses {
     private var wholeTruthSubjectUses: [Int: Int] = [:]
     /// How many uses of each binding id sit inside an assertion message (they do not count).
     private var messageUses: [Int: Int] = [:]
-    /// The tokens of those uses.
-    private var messageTokens: Set<SyntaxIdentifier> = []
+    /// The tokens of the uses that read no input: those, and the whole operands and tolerances.
+    private var otherTokens: Set<SyntaxIdentifier> = []
 
     /// Records the uses of locals in one recognised assertion.
     mutating func record(_ recognised: RecognisedAssertion, locals: LocalBindingTable) {
         for token in recognised.wholeOperandReferences + [recognised.wholeToleranceReference].compactMap(\.self) {
             if let (id, mutations) = locals.useState(of: token) {
                 wholeOperandUses[id, default: []].insert(mutations)
+                otherTokens.insert(token.id)
             }
         }
         if let token = recognised.wholeTruthSubjectReference, let id = locals.bindingID(forUse: token) {
@@ -28,7 +29,7 @@ struct LocalBindingUses {
             for token in root.tokens(viewMode: .sourceAccurate) {
                 if let id = locals.bindingID(forUse: token) {
                     messageUses[id, default: 0] += 1
-                    messageTokens.insert(token.id)
+                    otherTokens.insert(token.id)
                 }
             }
         }
@@ -38,7 +39,7 @@ struct LocalBindingUses {
     func literalReads(locals: LocalBindingTable) -> [Int] {
         locals.literalInitializers().keys
             .flatMap { id in locals.useTokens(ofID: id).map { (id: id, token: $0) } }
-            .filter { !messageTokens.contains($0.token.id) }
+            .filter { !otherTokens.contains($0.token.id) }
             .sorted { $0.token.position < $1.token.position }
             .map(\.id)
     }

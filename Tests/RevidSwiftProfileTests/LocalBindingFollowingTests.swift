@@ -104,6 +104,32 @@ struct LocalBindingFollowingTests {
         #expect(try BodyFixture.compare(base, head) == Self.structural)
     }
 
+    @Test("A new local that takes the old literal is no move: the kept name has another input")
+    func newLocalTakesTheLiteral() throws {
+        #expect(try BodyFixture.compare(
+            "let id = \"a\"\nlet s = Store([\"a\"])\n#expect(s.contains(id))",
+            "let other = \"a\"\nlet id = \"b\"\nlet s = Store([other, id])\n#expect(s.contains(id))"
+        ) == Self.input)
+        // Nor when the kept name's own literal is gone.
+        #expect(try BodyFixture.compare(
+            "let a = 1\nlet b = 2\nload(b)\n#expect(f(b).ok)", "let b = 1\nload(2)\nload(b)\n#expect(f(b).ok)"
+        ) == Self.input)
+    }
+
+    @Test("Expected values are no input, so assertions reordered with renumbered ones are structural", arguments: [
+        (
+            "let e1 = 1\n#expect(u.count == e1)\nlet e2 = \"ann\"\n#expect(u.name == e2)",
+            "let e1 = \"ann\"\n#expect(u.name == e1)\nlet e2 = 1\n#expect(u.count == e2)"
+        ),
+        (
+            "let t = 0.1\nXCTAssertEqual(u.x, 2, accuracy: t)\nlet s = 0.5\nXCTAssertEqual(u.y, 3, accuracy: s)",
+            "let t = 0.5\nXCTAssertEqual(u.y, 3, accuracy: t)\nlet s = 0.1\nXCTAssertEqual(u.x, 2, accuracy: s)"
+        ),
+    ])
+    func reorderedExpectedValues(base: String, head: String) throws {
+        #expect(try BodyFixture.compare(base, head) == Self.structural)
+    }
+
     @Test("Blocks that reuse one name read as before", arguments: [
         (
             "do { let n = 1\nf(n) }\ndo { let n = 2\nf(n) }\n#expect(ok)",
