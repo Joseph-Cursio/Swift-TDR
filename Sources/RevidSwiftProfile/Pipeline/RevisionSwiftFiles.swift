@@ -19,6 +19,7 @@ struct RevisionSwiftFiles: Sendable {
     /// UTF-8 (D22).
     let files: [File]
     private let repository: GitRepository
+    private let layout: SwiftPackageLayout
 
     /// `blobs` maps repository-relative paths to blob SHAs (``GitRepository/tree(at:under:)``), as `undecodablePaths`
     /// spells its own.
@@ -30,6 +31,7 @@ struct RevisionSwiftFiles: Sendable {
         undecodablePaths: Set<String> = []
     ) {
         self.repository = repository
+        self.layout = layout
         files = blobs.compactMap { repoPath, sha -> File? in
             guard repoPath.hasSuffix(".swift"), !undecodablePaths.contains(repoPath),
                   let path = ChangedPathDiff.packageRelativePath(repoPath, prefix: packagePrefix) else {
@@ -38,6 +40,11 @@ struct RevisionSwiftFiles: Sendable {
             return File(path: path, sha: sha, place: layout.classify(path))
         }
         .sorted { $0.path < $1.path }
+    }
+
+    /// The module of the target that builds `file` (E119); `nil` when none does.
+    func module(of file: File) -> String? {
+        layout.target(building: file.path).map(TestModuleNames.module(ofTarget:))
     }
 
     /// The contents of the files that `isIncluded` picks, in path order, read with one `git cat-file --batch` call. One

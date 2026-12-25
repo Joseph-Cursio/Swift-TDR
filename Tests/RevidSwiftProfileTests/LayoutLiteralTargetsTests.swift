@@ -70,7 +70,7 @@ struct LayoutLiteralTargetsTests {
         SwiftPathClassification(pathClass: pathClass, module: module)
     }
 
-    private static func layout(_ manifest: String = manifest()) -> SwiftPackageLayout {
+    private static func layout(_ manifest: String = manifest(), paths: [String] = paths) -> SwiftPackageLayout {
         SwiftPackageLayout.parse(manifest: manifest, paths: paths)
     }
 
@@ -166,6 +166,60 @@ struct LayoutLiteralTargetsTests {
             Self.fallbackLine,
             Self.keptLine,
         ])
+    }
+
+    /// Two literal test targets, one inside the other, `extra` after them.
+    private static func excluding(_ extra: String = "", trailer: String = "") -> SwiftPackageLayout {
+        layout("""
+            // swift-tools-version: 6.0
+            import PackageDescription
+            var targets: [Target] = [
+                .testTarget(
+                    name: "FlowsTests", exclude: ["BUILD.bazel", "Performance", "Old"], resources: [.copy("Cases")]
+                ),
+                .testTarget(name: "FlowsPerformanceTests", path: "Tests/FlowsTests/Performance"),
+                \(extra)
+            ]
+            \(trailer)
+            let package = Package(name: "Kit", targets: targets)
+            """, paths: paths + ["Tests/FlowsTests/Old/OldTests.swift", "Tests/FlowsTests/Cases/Case.swift"])
+    }
+
+    @Test("D25: a Swift file a literal exclude: or resources: names is its test target's resource, and no nested one's")
+    func literalExclusions() {
+        let layout = Self.excluding()
+        for path in ["Tests/FlowsTests/Old/OldTests.swift", "Tests/FlowsTests/Cases/Case.swift"] {
+            #expect(layout.classify(path) == Self.reads(.resourceOrSnapshot, "FlowsTests"))
+        }
+        #expect(layout.classify("Tests/FlowsTests/FlowsTests.swift") == Self.reads(.test, "FlowsTests"))
+        #expect(layout.classify("Tests/FlowsTests/Performance/FlowsPerformanceTests.swift")
+            == Self.reads(.test, "FlowsPerformanceTests"))
+        let line = "except: Swift files that a literal exclude: or resources: in Package.swift takes out of their "
+            + "test target are not inventoried: Tests/FlowsTests/Cases/Case.swift, "
+            + "Tests/FlowsTests/Old/OldTests.swift (D25)"
+        #expect(layout.disclosures.last == line)
+        #expect(DenyList.violations(in: line).isEmpty)
+        // E90: the name of an excluded file is the other one's.
+        let index = FileIDIndex(
+            paths: ["Tests/FlowsTests/OldTests.swift", "Tests/FlowsTests/Old/OldTests.swift"], layout: layout
+        )
+        #expect(index.packagePath("FlowsTests/OldTests.swift", module: "FlowsTests")
+            == "Tests/FlowsTests/OldTests.swift")
+    }
+
+    @Test(
+        "D25: no list is used when a call is not read, a second call has another one, or the manifest uses one",
+        arguments: [
+            (".testTarget(name: \"Gen\" + \"Tests\")", ""),
+            (".testTarget(name: \"FlowsTests\", exclude: [\"Performance\"])", ""),
+            (".testTarget(name: \"FlowsTests\", path: root, exclude: [])", ""),
+            ("", "for target in targets { target.exclude.removeAll() }"),
+        ]
+    )
+    func unusedExclusions(extra: String, trailer: String) {
+        let layout = Self.excluding(extra, trailer: trailer)
+        #expect(layout.classify("Tests/FlowsTests/Old/OldTests.swift") == Self.reads(.test, "FlowsTests"))
+        #expect(layout.disclosures.allSatisfy { !$0.contains("not inventoried") })
     }
 
     @Test("D25: a factory named other than as a call leaves the read incomplete")

@@ -88,7 +88,7 @@ final class ModuleTypeIndexer: SyntaxVisitor {
     override func visit(_ node: TypeAliasDeclSyntax) -> SyntaxVisitorContinueKind {
         let name = key(path + [node.name.text])
         index.typealiases[name, default: []].append(
-            ModuleTypeIndex.Alias(text: node.initializer.value.trimmedDescription, scope: path)
+            ModuleTypeIndex.Alias(text: node.initializer.value.trimmedDescription, file: file, scope: path)
         )
         return .skipChildren
     }

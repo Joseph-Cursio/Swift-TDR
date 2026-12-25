@@ -252,8 +252,8 @@ Feature: When a test counts as silenced
 
     revid knows the function by its body, or by its name: the same one, the old one without its `test` (testTotal, now
     total), or one that contains the old one, such as DISABLED_total(). One that was edited and given an unrelated name
-    is dropped (D6). A test whose file the manifest now excludes is silenced too, which no
-    scenario shows.
+    is dropped (D6). A test whose file the manifest now excludes, or that moved out of every target, is silenced too,
+    which no scenario shows.
 
     # Without @Test the function counts as a helper, and a helper added to a target makes the target's other tests
     # support-affected, in this suite or not (D9).
@@ -338,3 +338,48 @@ Feature: When a test counts as silenced
       Then the change classes are:
         | test                              | class    | marker                 |
         | LedgerTests.LedgerTests/testTotal | silenced | no-longer-discoverable |
+
+    # The class has another name now, so its function is found by name and body together.
+    Scenario Outline: A test class is renamed and is no longer an XCTestCase
+      Given the test file at base:
+        """swift
+        final class LedgerTests: XCTestCase {
+            func testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        """
+      And the test file at head:
+        """swift
+        final class LedgerChecks {
+            func testTotal() { <body> }
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                              | class   | marker   |
+        | LedgerTests.LedgerTests/testTotal | <class> | <marker> |
+
+      Examples:
+        | body                            | class    | marker                 |
+        | XCTAssertEqual(ledger.total, 3) | silenced | no-longer-discoverable |
+        | XCTAssertEqual(ledger.total, 4) | dropped  |                        |
+
+    # The function is a step of another test now, so its check still runs.
+    Scenario: A new test calls the function of a test whose class is gone
+      Given the test file at base:
+        """swift
+        final class LedgerTests: XCTestCase {
+            func testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        """
+      And the test file at head:
+        """swift
+        struct LedgerChecks {
+            func testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        @Test func ledgerHolds() { LedgerChecks().testTotal() }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                              | class   | marker |
+        | LedgerTests.LedgerTests/testTotal | dropped |        |
+        | LedgerTests/ledgerHolds()         | new     |        |

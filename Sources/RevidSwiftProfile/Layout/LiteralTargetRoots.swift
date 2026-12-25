@@ -8,7 +8,8 @@ import SwiftSyntax
 /// `name:` and a literal or absent `path:` has a root, computed as D19 does. A read `.testTarget`
 /// whose root is `Tests` or under it holds its files under the convention, the longest root
 /// winning; when every call was read and one of them is a `.testTarget` (``isComplete``), a path
-/// under `Tests/` that no read root holds belongs to no target. Nothing is read when the manifest
+/// under `Tests/` that no read root holds belongs to no target, and a read test target's literal
+/// `exclude:` and `resources:` paths are not its sources. Nothing is read when the manifest
 /// has a syntax error, no `Package(...)` call, declares a function or member named after a target
 /// factory, or writes a target's `name` or `path`.
 struct LiteralTargetRoots: Hashable, Sendable {
@@ -58,9 +59,12 @@ struct LiteralTargetRoots: Hashable, Sendable {
             guard call.declaration == .testTarget, isUnderTests(root), testNames.insert(call.name).inserted else {
                 continue
             }
-            tests.append(
-                SwiftPackageTarget(name: call.name, kind: .test, root: root, excluded: [], dependentTestModules: [])
-            )
+            // A list that names the root itself, `.process(".")`, would leave the target no source.
+            let leftOut = LayoutBuilder.packagePaths(finder.leftOutPaths(of: call.name), under: root)
+            tests.append(SwiftPackageTarget(
+                name: call.name, kind: .test, root: root, excluded: leftOut.filter { $0 != root },
+                dependentTestModules: []
+            ))
         }
         return Self(
             testTargets: tests.sorted { ($0.root, $0.name) < ($1.root, $1.name) },
@@ -74,6 +78,13 @@ struct LiteralTargetRoots: Hashable, Sendable {
         testTargets
             .filter { Self.isPath(path, under: $0.root) }
             .max { ($0.root.count, $1.name) < ($1.root.count, $0.name) }
+    }
+
+    /// Whether `owner`, the read test target that holds `path`, leaves it out. Only a complete read tells: a call that
+    /// was not read may build what another target excludes, as a read root below `owner`'s does.
+    func isLeftOut(_ path: String, of owner: SwiftPackageTarget) -> Bool {
+        isComplete && owner.excluded.contains { path == $0 || Self.isPath(path, under: $0) }
+            && !claimedRoots.contains { $0.count > owner.root.count && Self.isPath(path, under: $0) }
     }
 
     /// Whether every target call was read and none of their roots holds `path`.

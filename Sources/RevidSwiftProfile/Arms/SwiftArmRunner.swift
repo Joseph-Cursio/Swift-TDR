@@ -123,7 +123,7 @@ struct SwiftArmRunner {
             allEntries.filter { entry in
                 let test = PendingTest(entry)
                 return entry.framework == framework && !assigned.contains(test.placed)
-                    && (batch?.contains(test.key, file: entry.file) ?? true)
+                    && (batch?.contains(test.key, file: entry.file, line: entry.span.start) ?? true)
             }
         }
         for framework in [Self.swiftTesting, Self.xctest] where !entries(framework).isEmpty {

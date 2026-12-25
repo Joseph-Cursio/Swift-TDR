@@ -21,7 +21,7 @@ extension SwiftTestInventory {
     /// as an XCTest class only because its superclass is outside the target, the snapshot
     /// carries a note with the count (D21, NFR-23).
     static func snapshot(of files: [SourceFile], testModule: (String) -> String?) -> InventorySnapshot {
-        snapshot(of: scans(parsed(files, testModule: testModule)).map { $0.inventory() })
+        snapshot(of: RevisionScan(files: parsed(files, testModule: testModule)).modules.map { $0.inventory() })
     }
 
     /// E106: both revisions' inventories with the assertion helpers they agree on folded into
@@ -34,10 +34,27 @@ extension SwiftTestInventory {
     static func snapshots(
         base: RevisionFiles, head: RevisionFiles
     ) -> (base: InventorySnapshot, head: InventorySnapshot) {
-        let baseFiles = parsed(base.built, testModule: base.testModule)
-        let headFiles = parsed(head.built, testModule: head.testModule)
-        let baseScans = scans(baseFiles)
-        let headScans = scans(headFiles)
+        snapshots(
+            base: base, baseScan: RevisionScan(files: parsed(base.built, testModule: base.testModule)),
+            head: head, headScan: RevisionScan(files: parsed(head.built, testModule: head.testModule))
+        )
+    }
+
+    /// The same, with the superclasses the test targets don't declare looked up in the package's other targets where a
+    /// row depends on them (D21, ``OutsideSuperclassScan``).
+    static func snapshots(
+        base: RevisionFiles, head: RevisionFiles, package: (Revision) -> RevisionSwiftFiles
+    ) throws -> (base: InventorySnapshot, head: InventorySnapshot) {
+        var baseScan = RevisionScan(files: parsed(base.built, testModule: base.testModule))
+        var headScan = RevisionScan(files: parsed(head.built, testModule: head.testModule))
+        try OutsideSuperclassScan.apply(base: &baseScan, head: &headScan, package: package)
+        return snapshots(base: base, baseScan: baseScan, head: head, headScan: headScan)
+    }
+
+    private static func snapshots(
+        base: RevisionFiles, baseScan: RevisionScan, head: RevisionFiles, headScan: RevisionScan
+    ) -> (base: InventorySnapshot, head: InventorySnapshot) {
+        let (baseScans, headScans) = (baseScan.modules, headScan.modules)
         var baseCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         var headCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         for scan in baseScans {
@@ -61,19 +78,12 @@ extension SwiftTestInventory {
         var baseSnapshot = snapshot(of: inventories(baseScans, folding: baseFolded))
         var headSnapshot = snapshot(of: inventories(headScans, folding: headFolded))
         baseSnapshot.unbuilt = UnbuiltTestScan.functions(
-            built: baseFiles, scans: baseScans,
-            unbuilt: parsed(base.unbuilt, testModule: base.unbuiltModule), before: []
+            in: baseScan, unbuilt: parsed(base.unbuilt, testModule: base.unbuiltModule), before: []
         )
         headSnapshot.unbuilt = UnbuiltTestScan.functions(
-            built: headFiles, scans: headScans,
-            unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScans
+            in: headScan, unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScans
         )
         return (baseSnapshot, headSnapshot)
-    }
-
-    /// One scan per test module, in module order.
-    private static func scans(_ filesByModule: UnbuiltTestScan.ParsedModules) -> [ModuleScan] {
-        filesByModule.keys.sorted().map { ModuleScan(module: $0, files: filesByModule[$0] ?? []) }
     }
 
     /// Each test module's files, each parsed once, in path order.

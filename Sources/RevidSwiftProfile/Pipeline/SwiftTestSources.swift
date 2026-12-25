@@ -12,6 +12,8 @@ public struct SwiftTestSources: Hashable, Sendable {
     /// Never inventoried (D19). A file left out at both with the same text is not listed: it is no evidence.
     public var unbuiltBase: [SourceFile] = []
     public var unbuiltHead: [SourceFile] = []
+    /// D6: the test target each of those files that is in no target came from (``FilesOutsideTargets``).
+    var formerModules: [String: String] = [:]
     /// One line per file that is not valid UTF-8 and was left out: base first, then head, by path.
     public var warnings: [String]
 
@@ -48,6 +50,15 @@ public struct SwiftTestSources: Hashable, Sendable {
         let unchanged = Set(baseLeftOut.map { [$0.path, $0.sha] }).intersection(headLeftOut.map { [$0.path, $0.sha] })
         baseLeftOut.removeAll { unchanged.contains([$0.path, $0.sha]) }
         headLeftOut.removeAll { unchanged.contains([$0.path, $0.sha]) }
+        func side(_ blobs: [String: String], _ layout: SwiftPackageLayout) -> FilesOutsideTargets.Side {
+            let all = files(blobs) { $0 }
+            return .init(blobs: Dictionary(uniqueKeysWithValues: all.map { ($0.path, $0.sha) }), layout: layout)
+        }
+        let moved = FilesOutsideTargets(baseTests: baseFiles, headTests: headFiles) {
+            (side(base, baseLayout), side(head, headLayout))
+        }
+        baseLeftOut = (baseLeftOut + moved.base.map { ($0.path, $0.sha) }).sorted { $0.path < $1.path }
+        headLeftOut = (headLeftOut + moved.head.map { ($0.path, $0.sha) }).sorted { $0.path < $1.path }
         let contents = try repository.contents(
             ofBlobs: (baseFiles + headFiles + baseLeftOut + headLeftOut).map(\.sha)
         )
@@ -68,6 +79,7 @@ public struct SwiftTestSources: Hashable, Sendable {
         // One that is not UTF-8 gets no warning: it was not to be inventoried.
         sources.unbuiltBase = decode(baseLeftOut, side: "base")
         sources.unbuiltHead = decode(headLeftOut, side: "head")
+        sources.formerModules = Dictionary(uniqueKeysWithValues: moved.head.map { ($0.path, $0.module) })
         return sources
     }
 

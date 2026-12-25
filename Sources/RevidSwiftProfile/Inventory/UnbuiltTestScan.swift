@@ -8,19 +8,20 @@ import SwiftSyntax
 /// the class were still one and the file still built, and what those declare is returned: the tests and the
 /// undiscovered functions, so one that was undiscovered at base too cancels. Only both revisions together
 /// tell which class lost its superclass; any other type with a `test*` method says nothing. A target with
-/// no such class or file is not scanned again.
+/// no such class or file is not scanned again. A class that lost its name too is ``RenamedClassScan``'s.
 enum UnbuiltTestScan {
     /// Each test module's parsed files, in path order.
     typealias ParsedModules = [String: [(path: String, tree: SourceFileSyntax)]]
 
-    /// `built` and `scans` are one revision's targets, `unbuilt` the files each does not build, and
+    /// `revision` holds one revision's targets, `unbuilt` the files each does not build, and
     /// `before` the base's scans when the revision is head. Sorted (NFR-1).
     static func functions(
-        built: ParsedModules, scans: [ModuleScan], unbuilt: ParsedModules, before: [ModuleScan]
+        in revision: RevisionScan, unbuilt: ParsedModules, before: [ModuleScan]
     ) -> [UndiscoveredFunction] {
-        let indexes = Dictionary(uniqueKeysWithValues: scans.map { ($0.module, $0.index) })
+        let built = revision.files
+        let indexes = Dictionary(uniqueKeysWithValues: revision.modules.map { ($0.module, $0.index) })
         let formerClasses = Dictionary(uniqueKeysWithValues: before.map { ($0.module, $0.index.xctestClasses) })
-        var found: [UndiscoveredFunction] = []
+        var found = before.isEmpty ? [] : RenamedClassScan.functions(base: before, head: revision.modules)
         for module in Set(built.keys).union(unbuilt.keys).sorted() {
             let added = unbuilt[module] ?? []
             let index = indexes[module]
@@ -32,7 +33,9 @@ enum UnbuiltTestScan {
                 continue
             }
             let files = ((built[module] ?? []) + added).sorted { $0.path < $1.path }
-            let inventory = ModuleScan(module: module, files: files, formerXCTestClasses: lost).inventory()
+            // A test may have moved up into a class the lost one inherits from now.
+            let read = lost.union(lost.flatMap { index?.ancestors(of: $0) ?? [] })
+            let inventory = ModuleScan(module: module, files: files, formerXCTestClasses: read).inventory()
             let tests = inventory.entries.map { entry in
                 UndiscoveredFunction(
                     key: entry.key, file: entry.file, bodyHash: entry.bodyHash, isEmptyBody: entry.isEmptyBody

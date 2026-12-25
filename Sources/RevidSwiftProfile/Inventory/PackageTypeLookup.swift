@@ -1,0 +1,85 @@
+import RevidCore
+import SwiftParser
+import SwiftSyntax
+
+/// D21: looks a superclass up in the package's targets, at one revision. A target's files are read when it is asked
+/// about, and only those that contain a name on the way to `XCTestCase` are parsed.
+struct PackageTypeLookup {
+    let files: RevisionSwiftFiles
+    private lazy var filesByModule = Dictionary(grouping: files.files) { files.module(of: $0) ?? "" }
+    private var sources: [String: [SourceFile]] = [:]
+    private var trees: [String: SourceFileSyntax] = [:]
+
+    init(_ files: RevisionSwiftFiles) {
+        self.files = files
+    }
+
+    /// The last name of a dotted type name: `Fixture` for `Support.Fixture`.
+    static func typeName(_ name: String) -> String {
+        name.split(separator: ".").last.map(String.init) ?? name
+    }
+
+    /// Whether the type `name`, used in a file that imports `imported`, certainly does not inherit from `XCTestCase`:
+    /// an imported target of the package declares it, and every chain above each such declaration ends in the package.
+    mutating func isPlain(_ name: String, imported: Set<String>) throws -> Bool {
+        var visited: Set<String> = []
+        return try isPlain(name, imported: imported, visited: &visited)
+    }
+
+    private mutating func isPlain(_ name: String, imported: Set<String>, visited: inout Set<String>) throws -> Bool {
+        guard visited.insert(name).inserted else {
+            return false
+        }
+        var candidates = imported
+        var type = name
+        if let dot = name.firstIndex(of: "."), imported.contains(String(name[..<dot])) {
+            candidates = [String(name[..<dot])]
+            type = String(name[name.index(after: dot)...])
+        }
+        var isDeclared = false
+        for module in candidates.sorted() {
+            guard let ancestry = try ancestry(of: type, in: module) else { continue }
+            isDeclared = true
+            guard !ancestry.reachesXCTestCase else {
+                return false
+            }
+            for outside in ancestry.outside.sorted(by: { ($0.name, $0.file) < ($1.name, $1.file) }) {
+                let next = trees[outside.file].map(ImportedModules.names) ?? []
+                guard try isPlain(outside.name, imported: next, visited: &visited) else {
+                    return false
+                }
+            }
+        }
+        return isDeclared
+    }
+
+    /// Where the chains above `type` leave `module`; `nil` when it declares no such type.
+    private mutating func ancestry(of type: String, in module: String) throws -> ModuleTypeIndex.Ancestry? {
+        var names: Set<String> = [Self.typeName(type)]
+        while true {
+            let parsed = try parsedFiles(of: module, containing: names)
+            guard let ancestry = ModuleTypeIndexer.index(parsed).ancestry(ofType: type) else {
+                return nil
+            }
+            let more = names.union(ancestry.outside.map { Self.typeName($0.name) })
+            guard more != names else {
+                return ancestry
+            }
+            names = more
+        }
+    }
+
+    private mutating func parsedFiles(
+        of module: String, containing names: Set<String>
+    ) throws -> [(path: String, tree: SourceFileSyntax)] {
+        if sources[module] == nil {
+            let own = Set(filesByModule[module] ?? [])
+            sources[module] = try files.sources(where: own.contains)
+        }
+        return (sources[module] ?? []).filter { file in names.contains { file.contents.contains($0) } }.map { file in
+            let tree = trees[file.path] ?? Parser.parse(source: file.contents)
+            trees[file.path] = tree
+            return (file.path, tree)
+        }
+    }
+}

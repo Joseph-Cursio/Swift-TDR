@@ -21,15 +21,10 @@ public extension SwiftTestInventory {
         unbuiltBase: [SourceFile] = [],
         unbuiltHead: [SourceFile] = []
     ) -> (base: InventorySnapshot, head: InventorySnapshot) {
-        let baseFiles = RevisionFiles(
-            built: base, testModule: baseLayout.testModule(forSwiftFile:),
-            unbuilt: unbuiltBase, unbuiltModule: baseLayout.unbuiltTestModule(forSwiftFile:)
+        snapshots(
+            base: RevisionFiles(built: base, unbuilt: unbuiltBase, layout: baseLayout),
+            head: RevisionFiles(built: head, unbuilt: unbuiltHead, layout: headLayout)
         )
-        let headFiles = RevisionFiles(
-            built: head, testModule: headLayout.testModule(forSwiftFile:),
-            unbuilt: unbuiltHead, unbuiltModule: headLayout.unbuiltTestModule(forSwiftFile:)
-        )
-        return snapshots(base: baseFiles, head: headFiles)
     }
 
     /// ``snapshots(base:baseLayout:head:headLayout:)`` under the `Tests/<Target>/` convention.
