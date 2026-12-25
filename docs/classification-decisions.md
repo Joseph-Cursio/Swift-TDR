@@ -205,7 +205,8 @@ class cause.
   each other; for-in only with for-in; pattern only with pattern; nested function only with
   nested function) and, when either has mutations, their pairing definitions are equal; then
   by identical pairing definition. A paired binding compares as the same value whatever its
-  initializer became; an unpaired binding is inlined as its inline form (recursively, depth
+  initializer became, unless the pair is split (below); an unpaired binding is inlined as its
+  inline form (recursively, depth
   ≤ 3; without parentheses when it fills a whole operand or argument, or is a postfix chain),
   and an unpaired binding without one compares as a marked spelling (carrying its kind group)
   that never equals a non-local name or a binding it could not have paired with. A local whose
@@ -219,8 +220,9 @@ class cause.
   `false`, paired or not. Tolerances (`accuracy:`) go through the
   same placeholders, pairing and promotion. So renaming a local, inserting an unrelated local,
   extracting or inlining a local (including an expected literal), and renaming a helper inside
-  a local's initializer are structural, while asserting on a different variable, a different
-  tuple element, a reassigned value, a fabricated error, or a local stub of the called function
+  a local's initializer (told from calling another one, below) are structural, while asserting
+  on a different variable, a different tuple element, a reassigned value, a fabricated error,
+  or a local stub of the called function
   is `changed`, and `#expect(issues.isEmpty)` → `#expect(issues.contains { … })` is `changed`.
   The same placeholders apply inside string interpolations, in subjects, expected values and
   input literals alike.
@@ -236,13 +238,44 @@ class cause.
   that is enough. When they are gone, nothing is re-pointed if the two definitions differ only in literals
   (`make(1)`, `make(2)` → `make(2)`, `make(3)` is an input change), if the new value is a single literal, or if
   one value is computed from the other (`let raw = load()`, `let value = unwrap(raw)` → `let value = load()`
-  drops a step). Two single literals, pattern bindings, nested functions and closure parameters are never
-  re-pointed. Bindings of one name pair by equal definition before declaration order, so reordering blocks that
+  drops a step). Two single literals (D13 reads those), pattern bindings, nested functions and closure parameters are
+  never re-pointed. Bindings of one name pair by equal definition before declaration order, so reordering blocks that
   share a name is structural.
-- Known limit: these read structural. A binding that keeps its name while its initializer becomes one
-  no base local had (`validate(s)` → `lint(s)`), since a renamed helper looks no different; a local
-  computed from re-pointed ones (`merge(a, b)`), as `merge(b, a)` does; and a name re-pointed from
-  one single literal to another when the literals keep their order (`a = 1, b = 2` → `b = 1, c = 2`).
+- **A name is computed by another function** (#48) when its binding pairs by name, but its value, read through the
+  locals it is computed from, no longer names a function, member or type that it named, and now names another, and
+  each of them the package declares was there all along: the old ones are still declared at head, the new ones already
+  were at base. `validate(s)` → `lint(s)` is then another value, so the pair is split and an assertion on the local is
+  `changed`, as on a re-pointed name. Anything less reads as a renamed helper, which is structural: the old name is
+  gone, the new one is new, a call is only added or only dropped, or the package declares none of the old names or
+  none of the new ones (a dependency's or the standard library's proves nothing). No types are resolved, so "still
+  there" is strict: a name must keep every declaration it had in each type (or outside any) and of each kind, so that
+  `Checker.validate` → `Checker.lint` stays a rename when `Form` has a `validate` of its own. Only a declaration the
+  use can mean counts: a call is of a function, a case with values or a type, with the call's argument labels (any may
+  be left out); a name after a dot is a member's, of that type when a type is written before the dot, and of test code
+  after `Self.`; a name without one is declared at file scope or in test code; and nothing `private` in production is
+  meant. A constructor (`User(…)`, `User.init(…)`) or an enum case with values, and a function whose declared return
+  type is its type, make the same thing. The type counts too when it is optional, `Self`, in a tuple, an array's
+  element or a dictionary's value. So `User(name: "ann")` → `makeUser(name: "ann")`, `[User(name: "ann")]` →
+  `makeUsers()` and the reverse keep the pair: only what else was replaced counts (`validate(User())` →
+  `lint(makeUser())`). The package's production, test-support and test files are read only when some pair names other
+  things on both sides. Literals are masked, and nested functions, closure parameters and mutated locals are left as
+  they were.
+- **A local computed from re-pointed ones** (#48) is followed, through any number of locals: when its value mentions
+  re-pointed locals (or split pairs) at both revisions and, once those are paired by value, not the same ones in the
+  same order, its pair is split too. So with `a` and `b` swapped, `merge(a, b)` is `changed` and `merge(b, a)`
+  structural. Input literals (D13) read a split pair as one local.
+- Known limit: moving a test from one helper to another that does the same (`makeUser()` → `User.sample()`, both there
+  before) reads `changed`; so does moving between a constructor and a helper that is not declared to return that type
+  (a protocol or `some` one, a type alias, a `Set<User>` or a `Result` of it) or a property (`fixture.user`); and so
+  does a dependency's renamed member when types of the package happen to declare both names, unchanged and with those
+  labels. The reverse reads structural: a constructor or a case replaced by a function that returns the type but does
+  more than make one (`Report(s)` → `audit(s)`); another function called in the same pull request that adds it, or
+  that removes or renames any declaration of the old name, or its type; a static function called on a subclass or
+  declared in a protocol's extension (`Checker.lint(s)`); a function called through its module's name
+  (`Ledger.lint(s)`) or with several arguments for one variadic parameter; a function named without a call
+  (`map(validate)`), called with explicit generic arguments (`load<Int>()`), or of a type D13 reads as a literal
+  (`Config.old`, an input change); and, in a comparison with an expected literal, a call written in the subject itself
+  (`#expect(lint(s).count == 2)`) or a mutated local, since neither subject is part of the signature.
 - Expected literals are canonical: trailing commas dropped in array and dictionary literals,
   integer and float literals compared by value (`1_000` = `1000`, `0xFF` = `255`,
   `5` = `5.0`), string
@@ -294,9 +327,17 @@ expected-value operands and message arguments of assertions. Implicit-member (`.
 capitalised `Type.member` expressions count as input literals too, and literals are
 canonicalised as in D12. The callee of a call (`.make(…)`, `.forTesting(in:)`) is not an input
 literal; its literal arguments are. If assertions are
-equivalent and the input literal list differs, the row is Modified-input. In M1, a
-property test's `count:` is an input literal, so a trial-count change is Modified-input
-and never structural. That matches the PRD's recommendation until SW-16b exists.
+equivalent and the input literal list differs, the row is Modified-input. So it is when the list is the same but a
+kept name has another value (#48): `let a = 1, b = 2` → `let b = 1, c = 2` with `load(b)` left as it was. A name
+bound once at each revision, to a single literal that differs, asks the question; the literals that the uses of
+literal locals read as inputs, in source order (neither in assertion messages nor as expected values), answer it.
+When neither list is the other with some left out, the row is Modified-input. Otherwise revid takes the uses to have
+moved with their values, or one to have been added, dropped or written out: the locals pair by value (D12) if every
+such name's old value is now another name's and its new one was another's, and by name if not. So a use that stayed
+is missed when an added use reads the value it had: `load(b)` → `load(b); save(c)` in the example reads structural.
+A name that several blocks bind is not asked about. In M1, a property test's `count:` is an input literal, so a
+trial-count change is Modified-input and never structural. That matches the PRD's recommendation until SW-16b
+exists.
 
 **D14. Link and class spellings.** JSON class values are the existing kebab-case raw
 values (`modified-assertive`, matching CM-9's wording; `dropped` matches A.5). The split

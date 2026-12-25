@@ -32,8 +32,10 @@ struct ClassificationWorld {
         let base = files[.base] ?? [:]
         let head = files[.head] ?? [:]
         try expect(!base.isEmpty || !head.isEmpty, "The scenario gives no test file.")
-        let snapshots = SwiftTestInventory.snapshots(base: Self.sources(base), head: Self.sources(head))
-        rows = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
+        let (baseSources, headSources) = (Self.sources(base), Self.sources(head))
+        let snapshots = SwiftTestInventory.snapshots(base: baseSources, head: headSources)
+        let comparator = SwiftBodyComparator(base: baseSources, head: headSources)
+        rows = ChangeClassifier(comparator: comparator).classify(
             base: snapshots.base,
             head: snapshots.head,
             changedPaths: SwiftClassification.changedPaths(

@@ -89,11 +89,11 @@ public enum SwiftClassification {
             base: sources.base, baseLayout: baseLayout, head: sources.head, headLayout: headLayout,
             unbuiltBase: sources.unbuiltBase, unbuiltHead: sources.unbuiltHead
         )
-        var result = ChangeClassifier(comparator: SwiftBodyComparator()).classify(
-            base: baseSnapshot,
-            head: headSnapshot,
-            changedPaths: paths,
-            supportScope: supportScope
+        var result = try rows(
+            base: baseSnapshot, head: headSnapshot, changedPaths: paths, supportScope: supportScope,
+            declarations: packageDeclarations(
+                in: repository, base: (baseTree, baseLayout), head: (headTree, headLayout), packagePrefix: prefix
+            )
         )
         result.disclosures += layoutDisclosures(base: packages.base.disclosures, head: packages.head.disclosures)
         result.warnings += treeWarnings(base: baseTree, head: headTree, packagePrefix: prefix)
