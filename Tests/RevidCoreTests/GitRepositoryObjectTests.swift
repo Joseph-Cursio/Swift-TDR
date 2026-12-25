@@ -30,6 +30,8 @@ struct GitTreeListingTests {
         #expect(listing.blobs["Pkg/SharedDir"] == nil)
         #expect(listing.blobs["Pkg/SharedDir/SharedTests.swift"] == target)
         #expect(listing.blobs["Shared/SharedTests.swift"] == nil)
+        // A link to a file is an entry of its own, so only the directory link's file is listed as elsewhere.
+        #expect(listing.linkedPaths == ["Pkg/SharedDir/SharedTests.swift": "Shared/SharedTests.swift"])
         #expect(try fixture.repository.blobs(at: sha, under: "Pkg") == listing.blobs)
     }
 
@@ -115,6 +117,11 @@ struct GitTreeListingTests {
             "Pkg/Tests/FooTests/Dir/A.swift": try blob("Shared/A.swift"),
             "Pkg/Tests/FooTests/Dir/Deep/B.swift": try blob("Shared/Deep/B.swift"),
             "Pkg/Tests/FooTests/Dir/Deep/ToOther/C.swift": try blob("Other/C.swift"),
+        ])
+        #expect(listing.linkedPaths == [
+            "Pkg/Tests/FooTests/Dir/A.swift": "Shared/A.swift",
+            "Pkg/Tests/FooTests/Dir/Deep/B.swift": "Shared/Deep/B.swift",
+            "Pkg/Tests/FooTests/Dir/Deep/ToOther/C.swift": "Other/C.swift",
         ])
     }
 

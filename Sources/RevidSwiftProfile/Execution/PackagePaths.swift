@@ -11,9 +11,17 @@ struct PackagePaths: Sendable {
     var run: RunPathScrubber?
     /// E93, E114: the machine's roots scrubbed when ``run`` is `nil` (the run's own otherwise).
     var machineRoots: MachineRoots
+    /// D20: the names of the files a target reaches by several paths, given by ``relative(_:fallback:)``.
+    var linkedNames: LinkedFileNames
 
-    init(root: String?, run: RunPathScrubber? = nil, machineRoots: MachineRoots = .process) {
+    init(
+        root: String?,
+        run: RunPathScrubber? = nil,
+        machineRoots: MachineRoots = .process,
+        linkedNames: LinkedFileNames = .empty
+    ) {
         self.run = run
+        self.linkedNames = linkedNames
         self.machineRoots = run?.machineRoots ?? machineRoots
         var trimmed = root
         while let value = trimmed, value.count > 1, value.hasSuffix("/") {
@@ -27,7 +35,7 @@ struct PackagePaths: Sendable {
     func relative(_ path: String?, fallback: String? = nil) -> String? {
         if let path, let root {
             for spelling in Self.spellings(of: root) where path.hasPrefix(spelling + "/") {
-                return String(path.dropFirst(spelling.count + 1))
+                return linkedNames.name(of: String(path.dropFirst(spelling.count + 1)))
             }
         }
         return fallback ?? path

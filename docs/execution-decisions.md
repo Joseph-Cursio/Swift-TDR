@@ -1391,7 +1391,9 @@ revid sees two in a target (`Tests/T/A.swift`, `Tests/T/Nested/A.swift`), SwiftP
 instance by an `exclude:` in a manifest that is not static (D19). The name then means the file that
 declares the test, when exactly one file does: the test ran, so that file was compiled (#38). Otherwise
 (the test is in a third file, or both files declare it) the name stays as
-spelled and the failure reads `outside`. The resolution happens where the readers build a location (`XCTestResultReader`,
+spelled and the failure reads `outside`. A file that the target reaches by several directory paths is one
+file with one name (D20), and a path or file ID that means it, in a runner's location or a compiler's
+diagnostic, reads as that name whichever path the build used. The resolution happens where the readers build a location (`XCTestResultReader`,
 `SwiftTestingOutcomeMapper`), so the evidence location (NO-2), the setup check, the run result's file
 that EX-9 and ID-3 match on, and the stream reader's no-inventory warning all see the package path.
 WL-1's `[stack]` linkage (`StackLinker`) compares frame paths with production hunks; the Swift profile

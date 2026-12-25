@@ -4,6 +4,10 @@ public struct TreeListing: Hashable, Sendable {
     /// within the tree maps to its target's blob, under the link's own path; a link to a
     /// directory adds every file under that directory, under the link's path (D20).
     public var blobs: [String: String]
+    /// For each path of ``blobs`` that leads through a directory link: where the entry is, its path with
+    /// every link to a directory followed (a link to a file is an entry of its own). Two paths that name one
+    /// entry have the same value; an entry's own path is not a key (D20).
+    public var linkedPaths: [String: String]
     /// Symbolic links that could not be resolved within the tree (absolute, outside the tree,
     /// a submodule, missing, or more than 8 hops), relative to the repository root and
     /// sorted. They are left out of ``blobs`` (D20).
@@ -23,12 +27,14 @@ public struct TreeListing: Hashable, Sendable {
     /// A listing from its parts.
     public init(
         blobs: [String: String],
+        linkedPaths: [String: String] = [:],
         unresolvedSymlinks: [String] = [],
         enclosingSymlinks: [String] = [],
         undecodablePaths: [String] = [],
         gitlinks: [String: String] = [:]
     ) {
         self.blobs = blobs
+        self.linkedPaths = linkedPaths
         self.unresolvedSymlinks = unresolvedSymlinks
         self.enclosingSymlinks = enclosingSymlinks
         self.undecodablePaths = undecodablePaths

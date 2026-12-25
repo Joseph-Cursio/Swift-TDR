@@ -151,10 +151,14 @@ public struct GitRepository: Hashable, Sendable {
         let resolver = try symlinkResolver(for: whole)
         var unresolved: [String] = []
         var enclosing: [String] = []
+        var linkedPaths: [String: String] = [:]
         for path in links.sorted() {
             switch resolver.expand(path) {
             case let .files(files):
                 blobs.merge(files) { existing, _ in existing }
+                for file in files.keys where file != path {
+                    linkedPaths[file] = resolver.location(of: file)
+                }
 
             case .enclosingDirectory:
                 enclosing.append(path)
@@ -165,6 +169,7 @@ public struct GitRepository: Hashable, Sendable {
         }
         return TreeListing(
             blobs: blobs,
+            linkedPaths: linkedPaths,
             unresolvedSymlinks: unresolved,
             enclosingSymlinks: enclosing,
             undecodablePaths: undecodable.sorted(),
