@@ -26,13 +26,16 @@ struct MovedTestSurroundingsTests {
 
     /// The rows after `test` moves from a suite of one target to one of the other, beside `files`, which stay.
     private static func rows(
-        _ test: String, _ files: [String: String], manifest: String = manifest([], lib: "", other: "")
+        _ test: String,
+        _ files: [String: String],
+        manifest: String = manifest([], lib: "", other: ""),
+        imports: (lib: String, other: String) = ("", "")
     ) throws -> [ClassifiedRow] {
         let fixture = try PackageRepositoryFixture()
         defer { fixture.remove() }
         func write(_ first: String, _ second: String) throws {
-            try fixture.write(lib + "T.swift", MovedTestReachTests.suite("A", first))
-            try fixture.write(other + "O.swift", MovedTestReachTests.suite("Bee", second))
+            try fixture.write(lib + "T.swift", imports.lib + MovedTestReachTests.suite("A", first))
+            try fixture.write(other + "O.swift", imports.other + MovedTestReachTests.suite("Bee", second))
         }
         try fixture.write("Package.swift", manifest)
         try fixture.write("Sources/Lib/Lib.swift", "public func rate() -> Int { 10 }\n")
@@ -99,10 +102,19 @@ struct MovedTestSurroundingsTests {
     private static let strict = "public func ok(_ v: Int) -> Bool { v == 10 }\n"
     private static let loose = "public func ok(_ v: Int) -> Bool { true }\n"
 
-    private static func supported(_ test: String, _ first: String, _ second: String) throws -> [SupportCause] {
+    private static let seen = (lib: "import First\n", other: "import Second\n")
+
+    /// `beside` is in files of the two test targets.
+    private static func supported(
+        _ test: String,
+        _ first: String,
+        _ second: String,
+        imports: (lib: String, other: String) = seen,
+        beside: [String: String] = [:]
+    ) throws -> [SupportCause] {
         try causes(rows(
-            test, ["Sources/First/H.swift": first, "Sources/Second/H.swift": second],
-            manifest: manifest(["First", "Second"], lib: "\"First\"", other: "\"Second\"")
+            test, ["Sources/First/H.swift": first, "Sources/Second/H.swift": second].merging(beside) { $1 },
+            manifest: manifest(["First", "Second"], lib: "\"First\"", other: "\"Second\""), imports: imports
         ))
     }
 
@@ -119,13 +131,38 @@ struct MovedTestSurroundingsTests {
         #expect(try Self.supported("@Test func sum() { #expect(rate() == 10) }", Self.strict, Self.loose).isEmpty)
     }
 
+    @Test("A test-support target's declaration that the file can't see says nothing")
+    func unseenSupport() throws {
+        let one = (lib: "import struct First.A\n", other: "import struct Second.B\n")
+        for imports in [("", ""), ("import First\n", ""), one] {
+            #expect(try Self.supported(Self.call, Self.strict, Self.loose, imports: imports).isEmpty)
+        }
+        let internals = [Self.strict, Self.loose].map { $0.replacing("public ", with: "") }
+        #expect(try Self.supported(Self.call, internals[0], internals[1]).isEmpty)
+        #expect(try Self.supported(
+            Self.call, internals[0], internals[1],
+            imports: ("@testable import First\n", "@testable import Second\n")
+        ) == Self.second)
+        let packaged = Self.loose.replacing("public", with: "package")
+        #expect(try Self.supported(Self.call, Self.strict, packaged) == Self.second)
+    }
+
+    @Test("A name that one side's test-support target alone declares may be a library's")
+    func oneSidedSupport() throws {
+        #expect(try Self.supported(Self.call, "", Self.loose).isEmpty)
+        #expect(try Self.supported(Self.call, Self.strict, "").isEmpty)
+        let own = Self.lib + "Own.swift"
+        #expect(try Self.supported(Self.call, "", Self.loose, beside: [own: Self.strict])
+            == [SupportCause(kind: .helper, path: own)])
+    }
+
     @Test("What a test-support target adds to a type from elsewhere counts by the names the test uses")
     func supportExtension() throws {
         let test = "@Test func sum() { let v: Int = rate(); #expect(v == 10) }"
         let ten = "public extension Int { var isTen: Bool { self == 10 } }"
         #expect(try Self.supported(test, ten, ten.replacing("self == 10", with: "true")).isEmpty)
         let check = "public extension XCTestCase { func check(_ v: Int) { XCTAssertEqual(v, 10) } }"
-        let calls = "final class C: XCTestCase { func testC() { check(rate()) } }"
+        let calls = "import First\nimport Second\nfinal class C: XCTestCase { func testC() { check(rate()) } }"
         for (body, expected) in [("XCTAssertEqual(v, 10)", []), ("_ = v", Self.second)] {
             let changed = check.replacing("XCTAssertEqual(v, 10)", with: body)
                 + "\npublic extension XCTestCase { func more() {} }"
@@ -159,13 +196,19 @@ struct MovedTestSurroundingsTests {
         let stub = "public struct Stub { public init() {}\npublic var limit: Int { 10 } }"
         #expect(try Self.supported(test, stub, stub.replacing("{ 10 }", with: "{ rate() }")) == Self.second)
         #expect(try Self.supported(test, stub, stub).isEmpty)
+        let twice = "extension Stub { var twice: Int { limit * 2 } }"
+        #expect(try Self.supported(
+            test, stub, stub.replacing("{ 10 }", with: "{ rate() }"),
+            beside: [Self.lib + "Twice.swift": twice, Self.other + "Twice.swift": twice]
+        ) == Self.second)
     }
 
     @Test("One test-support target for both, or a helper of the test's own target, marks nothing")
     func sameSupport() throws {
         let manifest = Self.manifest(["First"], lib: "\"First\"", other: "\"First\"")
         #expect(try Self.causes(Self.rows(
-            Self.call, ["Sources/First/H.swift": Self.strict], manifest: manifest
+            Self.call, ["Sources/First/H.swift": Self.strict], manifest: manifest,
+            imports: ("import First\n", "import First\n")
         )).isEmpty)
         #expect(try Self.causes(Self.rows(
             Self.call,
@@ -173,7 +216,7 @@ struct MovedTestSurroundingsTests {
                 Self.lib + "Own.swift": Self.strict, Self.other + "Own.swift": Self.strict,
                 "Sources/First/H.swift": Self.strict, "Sources/Second/H.swift": Self.loose,
             ],
-            manifest: Self.manifest(["First", "Second"], lib: "\"First\"", other: "\"Second\"")
+            manifest: Self.manifest(["First", "Second"], lib: "\"First\"", other: "\"Second\""), imports: Self.seen
         )).isEmpty)
     }
 }

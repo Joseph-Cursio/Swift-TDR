@@ -144,36 +144,42 @@ two suites' `ok` are members of every test that says `ok`. Here a name is looked
 used in, in each type around it, then at file scope, a `private` declaration only in its own file. The first of these
 that declares the name hides the rest, whatever its overloads take: a call that fits only an outer one does not
 compile. A type and what it inherits from are one scope (its superclasses, the protocols it adopts and, for an XCTest
-class, `XCTestCase`, with the target's extensions of them), so an overload the suite inherits counts beside its own
-(#48). One the suite replaces does not: a function with the same labels and parameter types, or an `override` with
-the same labels. What a superclass, or an extension of a protocol of the target, calls is looked up from the test's
-own suite too, which may declare it. A type's
-name reaches what the type declares, without the test suites nested in it and without what extensions declare
-`private` (a `private extension`'s members too): those are reached where a declaration in their file uses their name
-as a member, for a test suite's own extension beside the suite's name (`Ledger.sample()`, `ledger.isBalanced`) or,
-in a suite, as a bare name no type around it declares (`check()` from a `private extension XCTestCase`; a global of
-that name counts too). A suite's inheritance clause does not reach everything the target adds to a type from elsewhere, so another
-target's unrelated extension of `XCTestCase` marks nothing. A type counts as a test suite when it holds tests at
-either revision. The suite's setUp,
-`init` and attributes always count, a stored property only when something reached names it. So a test that moves out
-of a suite with traits (`.tags` too) or a conformance the other lacks is marked, as is one whose helper has another
-access level there: texts are compared, as they are for items.
+class, `XCTestCase`, with the target's extensions of them; an enum's raw type is none of these), so an overload the
+suite inherits counts beside its own (#48). One the suite replaces does not: a function with the same labels and
+parameter types, or an `override` with the same labels. What a superclass, or an extension of a protocol of the target,
+calls is looked up from the test's own suite too, which may declare it. A type's name reaches what the type declares,
+without the test suites nested in it and without what extensions declare `private` (a `private extension`'s members
+too): those are reached where a declaration in their file uses their name as a member, for a test suite's own extension
+beside the suite's name (`Ledger.sample()`, `ledger.isBalanced`) or, in a suite, as a bare name no type around it
+declares (`check()` from a `private extension XCTestCase`; a global of that name counts too). An XCTest class's
+inheritance clause does not reach everything the target adds to `XCTestCase`, so an unrelated helper there marks
+nothing. It does reach what the target adds to any other type from elsewhere, since a library may call that (a
+protocol's default), even where the suite replaces it. A type counts as a test suite when it holds tests at either
+revision. The suite's setUp, `init` and attributes always count, a stored property only when something reached names it.
+So a test that moves out of a suite with traits (`.tags` too) or a conformance the other lacks is marked, as is one
+whose helper has another access level there: texts are compared, as they are for items.
 
-Three things count for a test that moved to another target (#48). *A value's member* (`rate().isTen`), when both
-targets give one of that name to the same type, in extensions of a type neither declares (`Int`), and the texts
-differ. The value may be of another type with such a member, which marks the row for nothing; a member that one target
-alone declares is too likely another type's, and says nothing. *A resource* that the test, or what it reaches, names
-by literal (`forResource:`, with or without an extension), when both targets have a file of that name and the contents
-differ; the cause is `resource`, with the head's file. *A name nothing in its target declares*, looked up at file scope
-in the test-support targets that the target depends on (SW-10), and among what they give the types its suite inherits
-from. The resources and test-support files (`SurroundingsReader`) are looked for only when a body is gone from one
-target and new in another, and test-support files are read only when the two targets' differ.
+Three things count for a test that moved to another target (#48). *A value's member* (`rate().isTen`), when both targets
+give the same type one of that name, in extensions of a type neither declares (`Int`), and the texts differ; for a
+function, one with the same labels and parameter types. Where the test writes the type (`Account.mock()`,
+`Account(1).total`), only that type's members count. Otherwise the value may be of another type with such a member, or
+the call of another overload, which marks the row for nothing; a member that one target alone declares is too likely
+another type's, and says nothing. *A resource* that the test, or what it reaches, names by literal (`forResource:`, with
+or without an extension), when both targets have a file of that name and the contents differ; the cause is `resource`,
+with the head's file. *A name nothing in its target declares* (an extension of a type does not declare it), looked up at
+file scope in the test-support targets that the target depends on (SW-10) and the file using the name imports, and among
+what they give the types its suite inherits from; an `internal` declaration only behind `@testable import`. When only
+one side finds such a declaration, and the other side's target has none of its own, the name may be a library's on both,
+and it says nothing. The resources and test-support files (`SurroundingsReader`) are looked for only when a body is gone
+from one target and new in another, and test-support files are read only when the two targets' differ.
 
-Not seen: what a value's member calls in turn; a member that one target alone declares, or that belongs to a type of
-the target nothing names; a member that a test-support target gives a type from elsewhere, unless the suite inherits
-from that type; what a test-support target's helper uses from another one; a resource one target alone has, one with
-several different files of its name in a target, or one read by path or by a computed name; a protocol adopted through
-a typealias; and a name that another production module declares differently.
+Not seen: what a value's member calls in turn; a member that one target alone declares, or that belongs to a type of the
+target nothing names; one that a type written at the call has from a protocol or a superclass; a member that a
+test-support target gives a type from elsewhere, unless the suite inherits from that type; a test-support declaration
+where the other side's name is declared by nothing revid reads, or whose module the file imports through another
+(`@_exported`) or in part (`import struct`); what a test-support target's helper uses from another one; a resource one
+target alone has, one with several different files of its name in a target, or one read by path or by a computed name; a
+protocol adopted through a typealias; and a name that another production module declares differently.
 
 **D10. Changed non-Swift files under `Tests/<Target>/`** are `resource/snapshot` and
 mark that target Support-affected (cause `resource`).

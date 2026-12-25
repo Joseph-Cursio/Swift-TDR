@@ -13,8 +13,9 @@ import RevidCore
 /// what the file's own extensions declare `private` under that name is reached: another file's may be different. What
 /// other extensions of a type outside the target declare under it is listed as ``ReachedSupport/Kind/member(_:)``.
 ///
-/// For a target a test moved into or out of, a name nothing in the target declares is looked up in its test-support
-/// targets, and the resources the reached code names are listed too (``TargetSurroundings``, #48).
+/// For a target a test moved into or out of, a name nothing in the target declares is looked up in the test-support
+/// targets that the file using it imports, and the resources the reached code names are listed too
+/// (``TargetSurroundings``, #48).
 struct LexicalReach {
     private typealias Site = LexicalLookup.Site
     private typealias Reference = LexicalLookup.Reference
@@ -33,6 +34,9 @@ struct LexicalReach {
     private var openByDeclaration: [[Int]] = []
     /// Declaration → its dotted type path (empty at file scope) when it is a function, not a lifecycle member.
     private var functionScopes: [String?] = []
+    /// Declaration → the functions it is sure to call by their names alone.
+    private var calleesByDeclaration: [[Int]] = []
+    private let outsideNames: Set<String>
     /// The distinct references of all declarations.
     private var references: [Reference] = []
     /// Declaration → its references, as indices in ``references``.
@@ -48,17 +52,20 @@ struct LexicalReach {
     private let itemByDeclaration: [Int]
 
     /// `suites` are the target's types that hold tests at either revision, so that a type that gains its first test,
-    /// or loses its last, reads the same at both.
+    /// or loses its last, reads the same at both. `outsideNames` are those that another module declares a function of,
+    /// as far as is known.
     init(
         declarations: [ContextDeclaration],
         index: ModuleTypeIndex,
         suites: Set<String>,
+        outsideNames: Set<String> = [],
         surroundings: TargetSurroundings = TargetSurroundings()
     ) {
         self.declarations = declarations
         self.index = index
         lookup = LexicalLookup(declarations: declarations, index: index, suites: suites)
         self.surroundings = surroundings
+        self.outsideNames = outsideNames
         let support = declarations.map { ReachedSupport(file: $0.file, text: $0.text) }
         let sorted = Set(support).sorted { ($0.file, $0.text) < ($1.file, $1.text) }
         let itemIndex = Dictionary(uniqueKeysWithValues: sorted.enumerated().map { ($1, $0) })
@@ -100,6 +107,21 @@ struct LexicalReach {
                 numbersByUse[use] = number
                 return number
             })
+            let calls = declaration.references.calls
+            calleesByDeclaration.append(zip(referencesByDeclaration[offset], groupsByDeclaration[offset]).flatMap {
+                callees(of: references[$0], in: groups[$1], by: calls)
+            })
+        }
+    }
+
+    /// E106: the functions that the `calls` of `reference`'s name are sure to be of. A call is when it can be of one
+    /// declaration in `group` only, and no other module is known to declare a function of the name.
+    private func callees(of reference: Reference, in group: Group, by calls: [String: Set<BareCall>]) -> [Int] {
+        guard case let .bare(name) = reference, !group.named.isEmpty, group.contents.isEmpty,
+              !outsideNames.contains(name) else { return [] }
+        return (calls[name] ?? []).compactMap { call in
+            let fitting = group.named.filter { declarations[$0].signature?.accepts(call) ?? true }
+            return fitting.count == 1 && functionScopes[fitting[0]] != nil ? fitting[0] : nil
         }
     }
 
@@ -118,8 +140,11 @@ struct LexicalReach {
         start.resources = references.resources
         for name in lookup.named(by: references) {
             let group = lookup.resolve(name, at: site)
-            if group.isEmpty { start.unresolved.insert(name) }
+            if group.isUndeclared, case let .bare(name) = name.unscoped {
+                start.unresolved[name, default: []].insert(site.file)
+            }
             start.groups.append(group)
+            start.callees += callees(of: name, in: group, by: references.calls)
         }
         return reached(from: start)
     }
@@ -128,11 +153,12 @@ struct LexicalReach {
     private struct Start {
         var site: Site
         var groups: [Group] = []
+        var callees: [Int] = []
         var pending: [Int] = []
         /// The types whose functions the test can call by their names alone.
         var scopes: Set<String> = []
-        /// The names that nothing in the target declares.
-        var unresolved: Set<Reference> = []
+        /// The names that nothing in the target declares → the files that use them.
+        var unresolved: [String: Set<String>] = [:]
         var open: [Int] = []
         var resources: Set<String> = []
         /// The types whose members may use what the suite declares.
@@ -144,17 +170,11 @@ struct LexicalReach {
     private func reached(from start: Start) -> [ReachedSupport] {
         var isVisited = [Bool](repeating: false, count: declarations.count)
         var isReached = [Bool](repeating: false, count: items.count)
-        var isHelper = [Bool](repeating: false, count: items.count)
         var isFollowed = [Bool](repeating: false, count: groups.count)
         var isInherited = [Bool](repeating: false, count: references.count)
         var openOffsets = Set(start.open)
         var (resources, unresolved, pending) = (start.resources, start.unresolved, start.pending)
         func follow(_ group: Group) {
-            for offset in group.named {
-                if let scope = functionScopes[offset], scope.isEmpty || start.scopes.contains(scope) {
-                    isHelper[itemByDeclaration[offset]] = true
-                }
-            }
             pending += group.named
             pending += group.contents
         }
@@ -168,7 +188,9 @@ struct LexicalReach {
                 resources.formUnion(declarations[offset].references.resources)
             }
             if !surroundings.support.isEmpty {
-                unresolved.formUnion(unresolvedNames(of: offset))
+                for name in unresolvedNames(of: offset) {
+                    unresolved[name, default: []].insert(declarations[offset].file)
+                }
             }
             for group in groupsByDeclaration[offset] where !isFollowed[group] {
                 isFollowed[group] = true
@@ -184,44 +206,77 @@ struct LexicalReach {
                 follow(lookup.resolve(references[reference], at: start.site))
             }
         }
+        let helpers = helperItems(from: start, visited: isVisited)
         let found = items.indices.filter { isReached[$0] }.map { offset in
             var item = items[offset]
-            if isHelper[offset] { item.kind = .helper }
+            if helpers.contains(offset) { item.kind = .helper }
             return item
         }
         let beyond = openOffsets.filter { !isVisited[$0] }.map(member) + surroundings.resources(named: resources)
-            + surroundings.support.flatMap { $0.reached(named: unresolved, outerTypes: start.outerTypes) }
+            + imported(unresolved, outerTypes: start.outerTypes)
         return beyond.isEmpty ? found : (found + beyond).sorted { ($0.file, $0.text) < ($1.file, $1.text) }
     }
 
-    private func unresolvedNames(of offset: Int) -> [Reference] {
-        zip(referencesByDeclaration[offset], groupsByDeclaration[offset])
-            .filter { groups[$0.1].isEmpty }
-            .map { references[$0.0] }
+    /// E106: the functions of the test's scopes that it, or a declaration it reaches, is sure to call, as items.
+    private func helperItems(from start: Start, visited: [Bool]) -> Set<Int> {
+        var found: Set<Int> = []
+        func add(_ callees: [Int]) {
+            for offset in callees {
+                if let scope = functionScopes[offset], scope.isEmpty || start.scopes.contains(scope) {
+                    found.insert(itemByDeclaration[offset])
+                }
+            }
+        }
+        add(start.callees)
+        for offset in calleesByDeclaration.indices where visited[offset] {
+            add(calleesByDeclaration[offset])
+        }
+        return found
     }
 
-    /// SW-10: what names that nothing in a test target declares reach in this test-support target of it. `outerTypes`
-    /// are those the test's suite inherits from. A type that this target only extends is reached by its members' names
-    /// there, not by its own.
-    private func reached(named names: Set<Reference>, outerTypes: [String]) -> [ReachedSupport] {
-        var start = Start(site: Site(suitePath: [], file: ""))
-        let types = outerTypes.flatMap(index.lookupTypes)
-        for reference in names {
-            guard case let .bare(name) = reference.unscoped else { continue }
-            var group = lookup.members(named: name, of: types, from: "")
-                ?? lookup.members(named: name, of: [""], from: "")
-            if !index.isDeclared(name) { group?.contents = [] }
-            start.groups += [group].compactMap(\.self)
+    private func unresolvedNames(of offset: Int) -> [String] {
+        zip(referencesByDeclaration[offset], groupsByDeclaration[offset]).compactMap { reference, group in
+            guard groups[group].isUndeclared, case let .bare(name) = references[reference].unscoped else { return nil }
+            return name
         }
-        // Where-to-look names helpers of the test's own target only (E106).
+    }
+
+    /// SW-10: what `names`, each with the files that use it, reach in the test-support targets that one of these files
+    /// imports.
+    private func imported(_ names: [String: Set<String>], outerTypes: [String]) -> [ReachedSupport] {
+        guard !surroundings.support.isEmpty else { return [] }
+        return names.sorted { $0.key < $1.key }.flatMap { name, files in
+            surroundings.support.flatMap { target in
+                let imports = files.compactMap { index.imports[$0]?[target.module] }
+                return imports.isEmpty ? [] : target.reach.reached(
+                    named: name, outerTypes: outerTypes, isTestable: imports.contains(true)
+                )
+            }
+        }
+    }
+
+    /// SW-10: what a name that nothing in a test target declares reaches in this test-support target of it.
+    /// `outerTypes` are those the test's suite inherits from. A type that this target only extends is reached by its
+    /// members' names there, not by its own.
+    private func reached(named name: String, outerTypes: [String], isTestable: Bool) -> [ReachedSupport] {
+        let types = outerTypes.flatMap(index.lookupTypes)
+        guard var group = lookup.members(named: name, of: types, from: "")
+            ?? lookup.members(named: name, of: [""], from: "") else { return [] }
+        group.named.removeAll { !isTestable && !declarations[$0].isExported }
+        let isTypeSeen = index.protocols.contains(name) && !group.named.isEmpty
+            || (index.declarations[name] ?? []).contains { isTestable || $0.isExported }
+        if !isTypeSeen { group.contents = [] }
+        var start = Start(site: Site(suitePath: [], file: ""))
+        start.groups = [group]
         return reached(from: start).filter { $0.kind == .helper || $0.kind == .declaration }
-            .map { ReachedSupport(file: $0.file, text: $0.text) }
+            .map { ReachedSupport(file: $0.file, text: $0.text, kind: .imported(name)) }
     }
 
     /// The declaration as a member that a value of its type may have.
     private func member(_ offset: Int) -> ReachedSupport {
         let declaration = declarations[offset]
         let name = (declaration.suitePath + declaration.names).joined(separator: ".")
-        return ReachedSupport(file: declaration.file, text: declaration.text, kind: .member(name))
+        let spelled = name + (declaration.signature?.spelled ?? "")
+        return ReachedSupport(file: declaration.file, text: declaration.text, kind: .member(spelled))
     }
 }

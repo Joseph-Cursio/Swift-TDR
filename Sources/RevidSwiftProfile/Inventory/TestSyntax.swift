@@ -47,6 +47,11 @@ enum TestSyntax {
         modifiers.contains { ["private", "fileprivate"].contains($0.name.text) && $0.detail == nil }
     }
 
+    /// SW-10: a module that imports the declaration's sees it, `package` being of the same package.
+    static func isExported(_ modifiers: DeclModifierListSyntax) -> Bool {
+        modifiers.contains { ["public", "open", "package"].contains($0.name.text) && $0.detail == nil }
+    }
+
     /// D15: an `@available` attribute in the list.
     static func hasAvailability(_ attributes: AttributeListSyntax) -> Bool {
         attributes.contains { element in

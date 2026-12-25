@@ -219,6 +219,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             role: ContextDeclaration.role(of: node, inType: !scopes.isEmpty),
             references: ContextReferenceVisitor.references(of: node),
             visibility: ContextDeclaration.visibility(of: node, inExtension: scopes.last?.extensionModifiers),
+            isExported: ContextDeclaration.isExported(node, inExtension: scopes.last?.extensionModifiers),
             signature: Syntax(node).as(FunctionDeclSyntax.self).map(MemberSignature.init)
         )
     }
@@ -231,6 +232,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         role: ContextDeclaration.Role,
         references: ContextReferences,
         visibility: ContextDeclaration.Visibility = .target,
+        isExported: Bool = false,
         signature: MemberSignature? = nil
     ) {
         let fullText = (ifConfigClauses.map(\.supportText) + [text]).joined(separator: " ")
@@ -239,7 +241,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         ))
         contextDeclarations.append(ContextDeclaration(
             file: file, suitePath: suitePath, names: names, text: fullText, role: role, visibility: visibility,
-            signature: signature, references: references
+            isExported: isExported, signature: signature, references: references
         ))
     }
 

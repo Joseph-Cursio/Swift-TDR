@@ -24,6 +24,8 @@ struct ModuleTypeIndex {
         var scope: [String]
         /// D9 (#42): `private` or `fileprivate`, so that only its own file sees the type.
         var isFilePrivate = false
+        /// SW-10 (#48): another module of the package sees the type without `@testable`.
+        var isExported = false
     }
 
     /// D4: where a declaration sits: its file and the `#if` clauses around it, outermost first.
@@ -70,6 +72,8 @@ struct ModuleTypeIndex {
     var protocols: Set<String> = []
     /// D9 (#48): what the declarations and extensions of each type, and each protocol, name as inherited.
     var inheritedNames: [String: [Alias]] = [:]
+    /// SW-10 (#48): file → each module it imports as a whole → whether `@testable`.
+    var imports: [String: [String: Bool]] = [:]
 
     /// D21: the XCTest classes, set by ``finish()``.
     private(set) var xctestClasses: Set<String> = []

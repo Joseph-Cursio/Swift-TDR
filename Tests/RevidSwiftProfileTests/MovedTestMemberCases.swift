@@ -39,7 +39,41 @@ enum MovedTestMemberCases {
             "past a member of the same name of a type the targets declare", sum,
             past: "struct Rate { var isTen: Bool { true } }\n", to: "struct Rate { var isTen: Bool { false } }\n"
         ),
+        across(
+            "a value's member that the new target also overloads", near,
+            past: nearly, to: nearly + "extension Int { func near(_ v: Int, by d: Int) -> Bool { true } }\n"
+        ),
+        across(
+            "a value's member that the new target also overloads for another type", near,
+            past: nearly, to: nearly + "extension Int { func near(_ v: Double) -> Bool { true } }\n"
+        ),
+        across("a function of a value that differs", near, past: nearly, to: anywhere, marked: true),
+        across("a type's member, past another type's", mock, past: mocks(1, 1), to: mocks(1, 2)),
+        across("a type's member that differs", mock, past: mocks(1, 1), to: mocks(2, 1), marked: true),
+        across(
+            "a member of a new value of a type, past another type's",
+            "@Test func sum() { #expect(Account(1).twice == rate()) }",
+            past: "extension User { var twice: Int { 1 } }\n", to: "extension User { var twice: Int { 2 } }\n"
+        ),
+        across(
+            "a global that an enum calls, past a member of its raw type",
+            "@Test func sum() { #expect(rate() > Kind.a.limit) }",
+            past: kind + "func cap(_ v: Int) -> Int { v }\n", to: kind + "func cap(_ v: Int) -> Int { v - 9 }\n",
+            marked: true
+        ),
     ]
+
+    private static let near = "@Test func sum() { #expect(rate().near(10)) }"
+    private static let nearly = "extension Int { func near(_ v: Int) -> Bool { self == v } }\n"
+    private static let anywhere = "extension Int { func near(_ v: Int) -> Bool { true } }\n"
+    private static let mock = "@Test func sum() { #expect(Account.mock().total == rate()) }"
+    private static let kind = "enum Kind: String { case a; var limit: Int { cap(3) } }\n"
+        + "extension String { func cap() -> String { uppercased() } }\n"
+
+    private static func mocks(_ account: Int, _ user: Int) -> String {
+        "extension Account { static func mock() -> Account { Account(\(account)) } }\n"
+            + "extension User { static func mock() -> User { User(\(user)) } }\n"
+    }
 
     /// `body` in a test that moves with its text between two targets' classes, which stay.
     private static func classes(
@@ -82,13 +116,18 @@ enum MovedTestMemberCases {
     /// `test` moves between two targets' suites, which both have `member` and inherit from `parent`, with `x` and `y`
     /// beside them.
     private static func inheriting(
-        _ name: String, _ parent: String, _ member: String, past x: String, to y: String, marked: Bool = false
+        _ name: String,
+        _ parent: String,
+        _ member: String,
+        past x: String,
+        to y: String,
+        marked: Bool = false,
+        test: String = "@Test func sum() { #expect(ok(rate())) }"
     ) -> MovedTestReachTests.Case {
         func file(_ beside: String, _ name: String, _ test: String) -> String {
             beside + "\n@Suite struct \(name): \(parent) {\n\(member)\n\(test)\n"
                 + "@Test func own\(name)() { #expect(rate() > \(name.count)) }\n}\n"
         }
-        let test = "@Test func sum() { #expect(ok(rate())) }"
         return MovedTestReachTests.Case(
             testDescription: name,
             base: [lib: file(x, "A", test), other: file(y, "Bee", "")],
@@ -110,9 +149,11 @@ enum MovedTestMemberCases {
             "a library protocol's overload that is the same", "Checking", text,
             past: ok("", "Checking", "v == 10"), to: ok("", "Checking", "v == 10")
         ),
+        // Whether the library calls the default can't be told, so it counts (as a superclass's members do).
         inheriting(
-            "a library protocol's default that the suite replaces", "Checking", "func ok(_ v: Int) -> Bool { v == 10 }",
-            past: ok("", "Checking", "false"), to: ok("", "Checking", "true")
+            "a library protocol's default that the library calls", "Checking", "",
+            past: ok("", "Checking", "v == 10"), to: ok("", "Checking", "true"), marked: true,
+            test: "@Test func sum() { run(self) }"
         ),
         inheriting(
             "a private overload of a protocol the target declares", "Checks", text,

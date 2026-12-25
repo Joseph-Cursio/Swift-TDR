@@ -66,20 +66,24 @@ struct SurroundingsReader {
     }
 
     /// Each target's test-support targets, scanned.
-    private func support(of targets: Set<String>, in files: RevisionSwiftFiles) throws -> [String: [LexicalReach]] {
+    private func support(
+        of targets: Set<String>, in files: RevisionSwiftFiles
+    ) throws -> [String: [TargetSurroundings.SupportTarget]] {
         let places = files.files.filter { !Self.dependents($0).isDisjoint(with: targets) }
         guard !places.isEmpty else { return [:] }
         let paths = Set(places.map(\.path))
         let texts = try files.sources { paths.contains($0.path) }
         let contents = Dictionary(uniqueKeysWithValues: texts.map { ($0.path, $0.contents) })
-        var support: [String: [LexicalReach]] = [:]
+        var support: [String: [TargetSurroundings.SupportTarget]] = [:]
         for (name, own) in Dictionary(grouping: places, by: { $0.place.module ?? "" }).sorted(by: { $0.key < $1.key }) {
             let trees = own.compactMap { file in
                 contents[file.path].map { (path: file.path, tree: Parser.parse(source: $0)) }
             }
-            let reach = ModuleScan(module: name, files: trees).reach
+            let scanned = TargetSurroundings.SupportTarget(
+                module: TestModuleNames.module(ofTarget: name), reach: ModuleScan(module: name, files: trees).reach
+            )
             for target in Set(own.flatMap(Self.dependents)).intersection(targets) {
-                support[target, default: []].append(reach)
+                support[target, default: []].append(scanned)
             }
         }
         return support

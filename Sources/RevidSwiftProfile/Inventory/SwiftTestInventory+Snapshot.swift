@@ -58,6 +58,7 @@ extension SwiftTestInventory {
         let baseFolded = folded(baseCandidates)
         let headFolded = folded(headCandidates)
         let suites = Dictionary((baseScans + headScans).map { ($0.module, $0.index.suitePaths) }) { $0.union($1) }
+        let outsideNames = Dictionary(uniqueKeysWithValues: baseScans.map { ($0.module, $0.outsideNames) })
         let moves = TargetMove.all(base: baseScans.flatMap(\.tests), head: headScans.flatMap(\.tests))
         let around = moves.isEmpty ? (base: [:], head: [:]) : try surroundings(moves)
         func inventories(
@@ -66,6 +67,7 @@ extension SwiftTestInventory {
             scans.map { scan in
                 scan.inventory(
                     folding: folded, suites: suites[scan.module] ?? [],
+                    outsideNames: outsideNames[scan.module] ?? AssertionRecognizer.xctestFunctions,
                     surroundings: around[scan.module] ?? TargetSurroundings()
                 )
             }

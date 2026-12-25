@@ -42,6 +42,19 @@ final class ModuleTypeIndexer: SyntaxVisitor {
         ifConfigClauses.removeLast()
     }
 
+    // MARK: Imports
+
+    override func visit(_ node: ImportDeclSyntax) -> SyntaxVisitorContinueKind {
+        if node.importKindSpecifier == nil, let module = node.path.first?.name.text {
+            let isTestable = node.attributes.contains { element in
+                element.as(AttributeSyntax.self)?.attributeName.trimmedDescription == "testable"
+            }
+            index.imports[file, default: [:]][module, default: false] = isTestable
+                || index.imports[file]?[module] == true
+        }
+        return .skipChildren
+    }
+
     // MARK: Types
 
     override func visit(_ node: StructDeclSyntax) -> SyntaxVisitorContinueKind {
@@ -140,7 +153,8 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             placement: ModuleTypeIndex.Placement(file: file, clauses: ifConfigClauses),
             superclassText: superclass,
             scope: scope,
-            isFilePrivate: TestSyntax.isFilePrivate(node.modifiers)
+            isFilePrivate: TestSyntax.isFilePrivate(node.modifiers),
+            isExported: TestSyntax.isExported(node.modifiers)
         ))
         inherit(node.inheritanceClause, to: path, scope: scope)
         let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
@@ -157,12 +171,19 @@ final class ModuleTypeIndexer: SyntaxVisitor {
         return .visitChildren
     }
 
-    /// D9 (#48): `type`'s declaration, written in `scope`, names what `clause` lists.
+    /// The types an enum may have raw values of, whose members it doesn't have.
+    private static let rawTypes: Set<String> = [
+        "String", "Character", "Int", "Int8", "Int16", "Int32", "Int64", "Int128", "UInt", "UInt8", "UInt16", "UInt32",
+        "UInt64", "UInt128", "Float", "Float16", "Double", "CGFloat",
+    ]
+
+    /// D9 (#48): `type`'s declaration, written in `scope`, names what `clause` lists. No type inherits from a
+    /// ``rawTypes`` one, so there it is an enum's.
     private func inherit(_ clause: InheritanceClauseSyntax?, to type: [String], scope: [String]) {
         for inherited in clause?.inheritedTypes ?? [] {
-            index.inheritedNames[key(type), default: []].append(
-                ModuleTypeIndex.Alias(text: inherited.type.trimmedDescription, scope: scope)
-            )
+            let name = inherited.type.trimmedDescription
+            guard !Self.rawTypes.contains(name) else { continue }
+            index.inheritedNames[key(type), default: []].append(ModuleTypeIndex.Alias(text: name, scope: scope))
         }
     }
 

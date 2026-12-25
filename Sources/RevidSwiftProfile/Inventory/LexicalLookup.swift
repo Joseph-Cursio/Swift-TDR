@@ -30,8 +30,10 @@ struct LexicalLookup {
         var named: [Int] = []
         /// What the type of that name declares.
         var contents: [Int] = []
+        /// The target declares that type, and doesn't only extend it.
+        var isTypeDeclared = false
 
-        var isEmpty: Bool { named.isEmpty && contents.isEmpty }
+        var isUndeclared: Bool { named.isEmpty && !isTypeDeclared }
     }
 
     private let declarations: [ContextDeclaration]
@@ -50,7 +52,8 @@ struct LexicalLookup {
     private var ownSuiteExtensions: [String: [String: [Int]]] = [:]
     /// A member's name → the names of the suites in ``ownSuiteExtensions`` that declare it.
     private var suitesByMember: [String: Set<String>] = [:]
-    /// A member's name → what extensions of types the target doesn't declare give it, unless `private`.
+    /// A member's name, alone and after its type's (``ContextReferences/typedMemberNames``) → what extensions of types
+    /// the target doesn't declare give it, unless `private`.
     private var openMembers: [String: [Int]] = [:]
 
     /// `suites`: see ``LexicalReach``.
@@ -77,9 +80,10 @@ struct LexicalLookup {
                 }
                 continue
             }
-            if !path.isEmpty, !index.isDeclared(path) {
+            if let type = declaration.suitePath.last, !index.isDeclared(path) {
                 for name in declaration.names {
                     openMembers[name, default: []].append(offset)
+                    openMembers[type + "." + name, default: []].append(offset)
                 }
             }
             var around = declaration.suitePath
@@ -91,9 +95,9 @@ struct LexicalLookup {
         }
     }
 
-    /// The declarations that the members' names in `references` may find, whatever the value.
+    /// The declarations that the members' names in `references` may find, whatever a value whose type isn't written.
     func open(by references: ContextReferences) -> [Int] {
-        openMembers.isEmpty ? [] : references.memberNames.flatMap { openMembers[$0] ?? [] }
+        openMembers.isEmpty ? [] : references.typedMemberNames.flatMap { openMembers[$0] ?? [] }
     }
 
     func named(by references: ContextReferences) -> [Reference] {
@@ -116,9 +120,12 @@ struct LexicalLookup {
             return resolve(name, at: site)
 
         case .inherited(let name):
-            // A suite's names find what it inherits from a type outside the target, so the rest of it is not used.
+            // A suite's names find the helpers it inherits from XCTestCase, and nothing else calls the rest of them. A
+            // library may call what an extension gives any other type.
             var group = resolve(name, at: site)
-            if suites.contains(ModuleTypeIndex.key(site.suitePath)), !index.isDeclared(name) { group.contents = [] }
+            if name == "XCTestCase", suites.contains(ModuleTypeIndex.key(site.suitePath)), !group.isTypeDeclared {
+                group.contents = []
+            }
             return group
 
         case .member(let name):
@@ -161,11 +168,17 @@ struct LexicalLookup {
     func members(named name: String, of types: [String], from file: String) -> Group? {
         var found: [Int] = []
         var ofType: [Int]?
+        var isTypeDeclared = false
         for type in types {
+            let path = type.isEmpty ? name : type + "." + name
             found += (byScope[type]?[name] ?? []).filter { isVisible($0, in: file) && !isReplaced($0, by: found) }
-            ofType = ofType ?? declared(in: type.isEmpty ? name : type + "." + name, from: file)
+            if ofType == nil, let members = declared(in: path, from: file) {
+                ofType = members
+                isTypeDeclared = index.isDeclared(path)
+            }
         }
-        return found.isEmpty && ofType == nil ? nil : Group(named: found, contents: ofType ?? [])
+        guard !found.isEmpty || ofType != nil else { return nil }
+        return Group(named: found, contents: ofType ?? [], isTypeDeclared: isTypeDeclared)
     }
 
     private func isReplaced(_ offset: Int, by nearer: [Int]) -> Bool {

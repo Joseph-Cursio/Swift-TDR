@@ -2465,16 +2465,21 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   another file names that file first in where-to-look (WL-1; `[helper]`, `helper-file` in the JSON, whose
   schema goes to 1.6), X3's included: the tables print such files (at most three, and in an NZ-1 group every
   member's), then the first other place, then `+n more`. No other column names a helper's file (#38).
-- *Helpers that aren't folded (#48).* A Modified or Silenced row names, in the same way, the other file of a helper
-  that isn't folded, when the head test calls it and the PR adds or edits it (#48): its text is nowhere in the base's
-  test targets, so a helper that only moved is not named. "Calls" is D9's lookup (`LexicalReach`): by its bare name,
-  from the test or from what the test reaches, at file scope or in the test's own suite, a type around it or one these
-  inherit from (`extension XCTestCase`). Any such function counts, with an assertion or without: a predicate
+- *Helpers that aren't folded (#48).* A Modified or Silenced row names, in the same way, the other file of a helper that
+  isn't folded, when the head test calls it and the PR adds or edits it (#48): its text is nowhere in the base's test
+  targets, so a helper that only moved is not named, unless it came from a test-support target. "Calls" is D9's lookup
+  (`LexicalReach`): by its bare name, from the test or from what the test reaches, at file scope or in the test's own
+  suite, a type around it or one these inherit from (`extension XCTestCase`). A wrong first place to look costs more
+  than none, so the call must fit that declaration and no other that is seen there, unchanged ones too: its arguments
+  bind (`CallLabelMatcher`), and an `async` function's call is awaited. And no other module is known to have one of the
+  name: it is none of XCTest's assertions, and the target called nothing of that name at base that it did not declare.
+  So a new overload of `XCTAssertThrowsError`, two that differ in types alone, and a function passed as a value
+  (`forEach(check)`) name no file. Any such function counts, with an assertion or without: a predicate
   (`#expect(accepts(total))`) decides a test as much, and can't be told from a builder by its form. Not named: the
   test's own file, which the row shows; constants and the members of fixture types, which a type's name reaches all at
   once and which would fill the three places; a member of a value (`rate().isTen`), whose type isn't known; a helper
-  called through a type's name (`Checks.total()`); and a helper in a test-support target. A Support-affected row
-  already lists its support files.
+  called through a type's name (`Checks.total()`); and a helper in a test-support target. A Support-affected row already
+  lists its support files.
 
 ### Departures and questions for the PRD
 

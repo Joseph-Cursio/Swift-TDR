@@ -41,6 +41,9 @@ final class ContextReferenceVisitor: SyntaxVisitor {
     override func visit(_ node: DeclReferenceExprSyntax) -> SyntaxVisitorContinueKind {
         let kind: WritableKeyPath<ContextReferences, Set<String>> = Self.isBare(node) ? \.bareNames : \.memberNames
         record(node.baseName, as: locals.uses[node.baseName.id] == nil ? kind : nil)
+        if kind == \.memberNames {
+            record(node.baseName, ofType: Self.writtenType(of: node.parent?.as(MemberAccessExprSyntax.self)?.base))
+        }
         return .visitChildren
     }
 
@@ -79,6 +82,10 @@ final class ContextReferenceVisitor: SyntaxVisitor {
 
     override func visit(_ node: MemberTypeSyntax) -> SyntaxVisitorContinueKind {
         record(node.name, as: \.memberNames)
+        record(
+            node.name,
+            ofType: node.baseType.as(IdentifierTypeSyntax.self)?.name ?? node.baseType.as(MemberTypeSyntax.self)?.name
+        )
         return .visitChildren
     }
 
@@ -92,6 +99,11 @@ final class ContextReferenceVisitor: SyntaxVisitor {
     override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
         if let resource = Self.resource(node.arguments) {
             references.resources.insert(resource)
+        }
+        let callee = node.calledExpression.as(DeclReferenceExprSyntax.self)
+            ?? node.calledExpression.as(MemberAccessExprSyntax.self)?.declName
+        if let callee, Self.isBare(callee), locals.uses[callee.baseName.id] == nil {
+            references.calls[SwiftDeclarationVisitor.plain(callee.baseName), default: []].insert(BareCall(node))
         }
         return .visitChildren
     }
@@ -107,6 +119,24 @@ final class ContextReferenceVisitor: SyntaxVisitor {
         guard let base = node.parent?.as(MemberAccessExprSyntax.self)?.base else { return false }
         let name = base.as(DeclReferenceExprSyntax.self)?.baseName.tokenKind
         return base.is(SuperExprSyntax.self) || name == .keyword(.self) || name == .keyword(.Self)
+    }
+
+    /// The name of the type that `base` spells, or makes a value of (`Ledger`, `Lib.Ledger`, `Ledger(1)`), going by its
+    /// capital letter.
+    private static func writtenType(of base: ExprSyntax?) -> TokenSyntax? {
+        let callee = base?.as(FunctionCallExprSyntax.self)?.calledExpression
+        let spelled = callee ?? base
+        let name = spelled?.as(DeclReferenceExprSyntax.self)?.baseName
+            ?? spelled?.as(MemberAccessExprSyntax.self)?.declName.baseName
+        guard let name, name.text.first?.isUppercase == true else { return nil }
+        // `XCTUnwrap(total).isTen`
+        return callee != nil && AssertionRecognizer.xctestFunctions.contains(name.text) ? nil : name
+    }
+
+    private func record(_ member: TokenSyntax, ofType type: TokenSyntax?) {
+        guard case .identifier = member.tokenKind else { return }
+        let prefix = type.map { SwiftDeclarationVisitor.plain($0) + "." } ?? ""
+        references.typedMemberNames.insert(prefix + SwiftDeclarationVisitor.plain(member))
     }
 
     /// `kind` is how the name is used, `nil` for a local's.

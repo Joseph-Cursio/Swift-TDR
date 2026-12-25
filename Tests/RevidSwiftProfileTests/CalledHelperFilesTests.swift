@@ -48,10 +48,12 @@ struct CalledHelperFilesTests {
             "check(rate())", "check(rate() + 1)", base: [Self.checks: Self.strict], head: [Self.checks: Self.loose]
         ) == [Self.checks], "one it called before too")
         let deep = "func check(_ v: Int) { same(v) }\n"
-        let same = ["Tests/LibTests/Same.swift": "func same(_ v: Int) { #expect(v > 0) }"]
+        let same = Self.lib + "Same.swift"
         #expect(try Self.files(
-            Self.inline, "check(rate())", base: [Self.checks: deep], head: same.merging([Self.checks: deep]) { $1 }
-        ) == Array(same.keys))
+            Self.inline, "check(rate())",
+            base: [Self.checks: deep, same: "func same(_ v: Int) { #expect(v == 10) }"],
+            head: [Self.checks: deep, same: "func same(_ v: Int) { #expect(v > 0) }"]
+        ) == [same])
     }
 
     @Test("A Silenced row's too, and a Support-affected row's not: its causes name the file")
@@ -106,5 +108,62 @@ struct CalledHelperFilesTests {
             ]
         )
         #expect(try RevisionPairFixture.row("LibTests.C/testC", in: result).changedHelperFiles == [Self.checks])
+    }
+
+    private static let near = "func check(_ v: Double, within d: Double) { #expect(abs(v) < d) }\n"
+    private static let text = "func check(_ v: String) { #expect(v.isEmpty) }\n"
+    private static let later = "func check(_ v: Int) async { #expect(v == 10) }\n"
+
+    /// A test's edit beside a file that stays, and one that the change adds.
+    struct Edit: CustomTestStringConvertible, Sendable {
+        var before = CalledHelperFilesTests.inline
+        var after: String
+        var stays = ""
+        var adds: String
+        /// The added file is where to look.
+        var isNamed = false
+
+        var testDescription: String { "\(after) beside \(stays), with \(adds)" }
+    }
+
+    private static let edits: [Edit] = [
+        Edit(before: "check(1)", after: "check(2)", stays: strict, adds: near),
+        Edit(before: "check(1)", after: "check(2, within: 1)", stays: strict, adds: near, isNamed: true),
+        Edit(before: "check(1)", after: "check(2)", stays: strict, adds: text),
+        Edit(before: "check(1)", after: "check(2)", adds: strict),
+        Edit(after: "check(2)", adds: text + strict),
+        Edit(after: "check(2)", adds: "let check: (Int) -> Void = { _ in }\n"),
+        Edit(after: "check(2)", adds: later),
+        Edit(after: "await check(2)", adds: later, isNamed: true),
+        Edit(after: "#expect(await rate() == check(2))", adds: later, isNamed: true),
+        Edit(after: "async let done = check(2); await done", adds: later, isNamed: true),
+        Edit(after: "[2].forEach { check($0) }", adds: strict, isNamed: true),
+        Edit(after: "[2].forEach(check)", adds: strict),
+    ]
+
+    @Test("Not a function that the call can't be of, nor one of several that it may be", arguments: edits)
+    func binding(edit: Edit) throws {
+        let added = Self.lib + "New.swift"
+        let named = try Self.files(
+            edit.before, edit.after,
+            base: [Self.checks: edit.stays], head: [Self.checks: edit.stays, added: edit.adds]
+        )
+        #expect(named == (edit.isNamed ? [added] : []))
+    }
+
+    @Test("Not an overload of XCTest's function")
+    func assertions() throws {
+        func xctest(_ code: Int) -> String {
+            "final class C: XCTestCase { func testC() { XCTAssertThrowsError(try boom()) { check($0, \(code)) } } }"
+        }
+        let overload = "func XCTAssertThrowsError<T>(_ e: @autoclosure () throws -> T, _ then: (Error) -> Void) {}"
+        for added in [overload, overload.replacing(") {}", with: ") async {}")] {
+            let result = RevisionPairFixture.classify(
+                base: [Self.test: xctest(2)], head: [Self.test: xctest(3), Self.lib + "Async.swift": added]
+            )
+            let row = try RevisionPairFixture.row("LibTests.C/testC", in: result)
+            #expect(![.unchanged, .supportAffected].contains(row.changeClass))
+            #expect(row.changedHelperFiles.isEmpty)
+        }
     }
 }

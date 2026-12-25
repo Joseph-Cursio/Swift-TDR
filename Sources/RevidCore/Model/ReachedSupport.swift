@@ -4,13 +4,17 @@
 public struct ReachedSupport: Hashable, Sendable, Codable {
     /// How sure it is that the test uses it, and as what (#48).
     public enum Kind: Hashable, Sendable, Codable {
-        /// A function of the test's own scopes, called by its name alone, by the test or by what it reaches (E106).
+        /// A function of the test's own scopes, called by its name alone, by the test or by what it reaches, in a call
+        /// that no other declaration fits (E106).
         case helper
         /// Any other declaration the test's names resolve to.
         case declaration
         /// A member of a type the target doesn't declare (`Int.isTen`), reached by the member's name: the value may be
         /// of another type.
         case member(String)
+        /// What a name that the target doesn't declare reaches in a test-support target it imports (SW-10). Where only
+        /// one side has it, a library's declaration of that name may be the one used.
+        case imported(String)
         /// A resource of the target, by its file name.
         case resource(String)
     }
@@ -26,12 +30,12 @@ public struct ReachedSupport: Hashable, Sendable, Codable {
         self.text = text
     }
 
-    /// Whether the test's names say for certain that it uses this. A member or a resource counts only beside one of the
-    /// same name on the other side.
+    /// Whether the test's names say for certain that it uses this. Anything else counts only beside one of the same
+    /// name on the other side.
     var isCertain: Bool {
         switch kind {
         case .helper, .declaration: true
-        case .member, .resource: false
+        case .imported, .member, .resource: false
         }
     }
 }

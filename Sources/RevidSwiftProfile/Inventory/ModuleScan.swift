@@ -21,6 +21,13 @@ struct ModuleScan {
     /// Every test, before ID-3's tie-breakers.
     var tests: [InventoryEntry] { declared + inherited.map(\.entry) }
 
+    /// E106 (#48): the functions that the target calls by a name nothing in it declares, so another module does, and
+    /// XCTest's assertions.
+    var outsideNames: Set<String> {
+        let called = Set((references + declarations.map(\.references)).flatMap(\.calls.keys))
+        return called.subtracting(declarations.flatMap(\.names)).union(AssertionRecognizer.xctestFunctions)
+    }
+
     /// What a test-support target's own names reach (SW-10, ``TargetSurroundings``).
     var reach: LexicalReach { LexicalReach(declarations: declarations, index: index, suites: index.suitePaths) }
 
@@ -69,10 +76,12 @@ struct ModuleScan {
     /// callers' bodies: each caller's entry is folded (``AssertionHelperFolding``) and reaches what the
     /// helper refers to, and the helper is neither a support item (no D9 cause) nor a context
     /// declaration (SW-14). With no helpers it is ID-1's inventory. `suites` are the types that hold tests at the
-    /// other revision (``LexicalReach``), and `surroundings` what is around the target when a test moved.
+    /// other revision (``LexicalReach``), `outsideNames` base's, and `surroundings` what is around the target when a
+    /// test moved.
     func inventory(
         folding folded: [AssertionHelperCandidate] = [],
         suites: Set<String> = [],
+        outsideNames: Set<String> = [],
         surroundings: TargetSurroundings = TargetSurroundings()
     ) -> ModuleInventory {
         var byName: [String: AssertionHelperCandidate] = [:]
@@ -85,7 +94,10 @@ struct ModuleScan {
         let kept = declarations.filter { !isFolded(names: $0.names, suitePath: $0.suitePath) }
         let allSuites = suites.union(index.suitePaths)
         func reach(_ declarations: [ContextDeclaration]) -> LexicalReach {
-            LexicalReach(declarations: declarations, index: index, suites: allSuites, surroundings: surroundings)
+            LexicalReach(
+                declarations: declarations, index: index, suites: allSuites, outsideNames: outsideNames,
+                surroundings: surroundings
+            )
         }
         var context = TestContextBuilder(declarations: kept, index: index, lexical: reach(kept))
         let lexical = byName.isEmpty ? nil : reach(declarations)

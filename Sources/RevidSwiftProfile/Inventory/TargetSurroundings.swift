@@ -4,17 +4,23 @@ import RevidCore
 /// test-support targets it depends on (SW-10). Read only for a target that a test moved into or out of
 /// (``TargetMoves``), so it is empty for any other.
 struct TargetSurroundings {
+    /// SW-10: a test-support target, by the name that files import it under.
+    struct SupportTarget {
+        var module: String
+        var reach: LexicalReach
+    }
+
     /// The resources a literal can name, by file name and by the name without its extension
     /// (``ContextMember/resourceMember(_:names:)``).
     private var resources: [String: [ReachedSupport]] = [:]
-    var support: [LexicalReach] = []
+    var support: [SupportTarget] = []
 
     init() {
         // Nothing to read.
     }
 
     /// `resources` are the target's, one for each file name.
-    init(resources: [ReachedSupport], support: [LexicalReach]) {
+    init(resources: [ReachedSupport], support: [SupportTarget]) {
         for resource in resources {
             let name = Self.fileName(resource.file)
             self.resources[name, default: []].append(resource)
