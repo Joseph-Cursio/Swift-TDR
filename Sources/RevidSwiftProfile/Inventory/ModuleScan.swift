@@ -51,6 +51,22 @@ struct ModuleScan {
         }
     }
 
+    /// D9, D21: without the support declarations that `files` give the types at `paths` and that the target doesn't
+    /// have at the `other` revision (``LookedUpClassItems``).
+    func removingSupport(of paths: Set<String>, in files: Set<String>, unlessIn other: Self?) -> Self {
+        let there = Set(other?.supportItems ?? [])
+        // The visitor lists a support item and its context declaration together.
+        let kept = supportItems.indices.filter { offset in
+            let item = supportItems[offset]
+            return !paths.contains(ModuleTypeIndex.key(item.suitePath)) || !files.contains(item.file)
+                || there.contains(item)
+        }
+        var scan = self
+        scan.supportItems = kept.map { supportItems[$0] }
+        scan.declarations = kept.map { declarations[$0] }
+        return scan
+    }
+
     /// D6: the XCTest methods declared in the class at `path`, not those it inherits.
     func xctestMethods(ofClass path: String) -> [InventoryEntry] {
         declared.filter { $0.framework == "xctest" && ModuleTypeIndex.key($0.key.suitePath) == path }

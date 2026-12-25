@@ -22,7 +22,7 @@ struct OutsideSuperclassScan {
     }
 
     /// The modules each file imports (``ImportedModules``).
-    private typealias Imports = [String: [String: Bool]]
+    private typealias Imports = [String: ImportedModules]
 
     private var asked: Set<Name> = []
 
@@ -58,7 +58,7 @@ struct OutsideSuperclassScan {
     private static func imports(for uses: [Use], in scan: RevisionScan) -> Imports {
         let naming = Set(uses.flatMap(\.superclasses).map(\.file))
         let files = scan.files.values.joined().filter { naming.contains($0.path) }
-        return Dictionary(uniqueKeysWithValues: files.map { ($0.path, ImportedModules.names(in: $0.tree)) })
+        return Dictionary(uniqueKeysWithValues: files.map { ($0.path, ImportedModules(of: $0.tree)) })
     }
 
     /// The classes whose superclass is another one at the other revision, and new ones where an XCTest class is gone.
@@ -85,13 +85,14 @@ struct OutsideSuperclassScan {
         }
     }
 
-    /// The superclasses whose name, or `XCTestCase`, is in a changed file of a target that a file naming them imports.
+    /// The superclasses whose name, or `XCTestCase`, is in a changed file of another target that a file naming them
+    /// imports.
     /// Only those targets' changed files are read, both revisions' at once.
     private mutating func askAboutChanges(
         _ sides: [(uses: [Use], scan: RevisionScan)], package: PackageSwiftFiles
     ) throws {
         let changed = [package.changedFiles(.base), package.changedFiles(.head)]
-        let files = Self.nonTestFiles(of: changed)
+        let files = Self.files(of: changed)
         guard !files.isEmpty else {
             return
         }
@@ -100,7 +101,7 @@ struct OutsideSuperclassScan {
             let imports = Self.imports(for: uses, in: scan)
             for use in uses {
                 for superclass in use.superclasses {
-                    let imported = Set((imports[superclass.file] ?? [:]).keys)
+                    let imported = Set(imports[superclass.file]?.isTestable.keys.filter { $0 != use.module } ?? [])
                     targets[Name(module: use.module, name: superclass.name), default: []].formUnion(imported)
                 }
             }
@@ -122,11 +123,11 @@ struct OutsideSuperclassScan {
         }
     }
 
-    /// The files of the targets that are no test target, by module.
-    private static func nonTestFiles(of revisions: [RevisionSwiftFiles]) -> [String: [RevisionSwiftFiles.File]] {
+    /// The files of every target, by module.
+    private static func files(of revisions: [RevisionSwiftFiles]) -> [String: [RevisionSwiftFiles.File]] {
         var files: [String: [RevisionSwiftFiles.File]] = [:]
         for revision in revisions {
-            for file in revision.files where file.place.pathClass != .test {
+            for file in revision.files {
                 if let module = revision.module(of: file) { files[module, default: []].append(file) }
             }
         }
@@ -144,7 +145,7 @@ struct OutsideSuperclassScan {
             for superclass in use.superclasses {
                 let name = Name(module: use.module, name: superclass.name)
                 guard asked.contains(name), answers[name] != false else { continue }
-                answers[name] = try types.isPlain(superclass.name, imported: imports[superclass.file] ?? [:])
+                answers[name] = try types.isPlain(superclass.name, imported: imports[superclass.file] ?? .init())
             }
         }
         return answers.reduce(into: [:]) { plain, answer in

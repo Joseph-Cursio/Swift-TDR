@@ -1,23 +1,32 @@
 import SwiftSyntax
 
-/// D21: the modules a file imports, `#if` clauses included, and whether every import of each is `@testable`.
-enum ImportedModules {
-    static func names(in tree: SourceFileSyntax) -> [String: Bool] {
-        names(in: tree.statements)
+/// D21: the modules a file imports, `#if` clauses included.
+struct ImportedModules {
+    /// Each module, and whether every import of it is `@testable`.
+    private(set) var isTestable: [String: Bool] = [:]
+    /// The modules and the declarations of the scoped imports: `import class Support.Fixture`.
+    private(set) var scopedModules: Set<String> = []
+    private(set) var scopedNames: Set<String> = []
+
+    /// Without a file, none.
+    init(of tree: SourceFileSyntax? = nil) {
+        if let tree { read(tree.statements) }
     }
 
-    private static func names(in statements: CodeBlockItemListSyntax) -> [String: Bool] {
-        var found: [String: Bool] = [:]
+    private mutating func read(_ statements: CodeBlockItemListSyntax) {
         for statement in statements {
-            if let node = statement.item.as(ImportDeclSyntax.self), let module = node.path.first {
-                let isTestable = TestSyntax.attribute(named: ["testable"], in: node.attributes) != nil
-                found[module.name.text] = isTestable && found[module.name.text] != false
+            if let node = statement.item.as(ImportDeclSyntax.self), let module = node.path.first?.name.text {
+                let attribute = TestSyntax.attribute(named: ["testable"], in: node.attributes)
+                isTestable[module] = attribute != nil && isTestable[module] != false
+                if node.importKindSpecifier != nil, let name = node.path.last?.name.text {
+                    scopedModules.insert(module)
+                    scopedNames.insert(name)
+                }
             } else if let block = statement.item.as(IfConfigDeclSyntax.self) {
                 for case .statements(let inner) in block.clauses.compactMap(\.elements) {
-                    found.merge(names(in: inner)) { $0 && $1 }
+                    read(inner)
                 }
             }
         }
-        return found
     }
 }

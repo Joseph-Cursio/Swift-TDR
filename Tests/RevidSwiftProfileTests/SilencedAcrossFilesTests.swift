@@ -139,6 +139,21 @@ struct SilencedAcrossFilesTests {
         #expect(classes == [Self.test: .silenced])
     }
 
+    @Test("So does one in another test target, and not one in a test target that the file doesn't import")
+    func superclassEditedInTestTarget() throws {
+        let file = "Tests/BaseTests/Fixture.swift"
+        let manifest = Self.manifest(targets: ".testTarget(name: \"BaseTests\")")
+        for (imports, expected) in [("BaseTests", ChangeClass.silenced), ("Snapshots", .unchanged)] {
+            let tests = [
+                "Package.swift": manifest, Self.path: Self.suite("final class ATests: Fixture", imports: imports),
+            ]
+            #expect(try Self.classes(
+                base: tests.merging([file: "import XCTest\nopen class Fixture: XCTestCase {}"]) { $1 },
+                head: tests.merging([file: "open class Fixture {}"]) { $1 }
+            ) == [Self.test: expected])
+        }
+    }
+
     @Test("A class whose superclass was never an XCTestCase is no test class at either revision")
     func neverATestClass() throws {
         let other = "final class BTests: Fixture { func testB() { XCTAssertEqual(total(), 4) } }"

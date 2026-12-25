@@ -21,33 +21,40 @@ struct PackageTypeLookup {
 
     /// Whether the type `name`, used in a file that imports `imported`, certainly does not inherit from `XCTestCase`:
     /// an imported target of the package declares it where the file can see it (``TypeAccess``), and every chain above
-    /// each such declaration ends in the package.
-    mutating func isPlain(_ name: String, imported: [String: Bool]) throws -> Bool {
+    /// each such declaration ends in the package. A scoped import (`import class Support.Fixture`) of that name, or
+    /// from such a target, may choose another declaration, so nothing is certain.
+    mutating func isPlain(_ name: String, imported: ImportedModules) throws -> Bool {
         var visited: Set<String> = []
         return try isPlain(name, imported: imported, visited: &visited)
     }
 
-    private mutating func isPlain(_ name: String, imported: [String: Bool], visited: inout Set<String>) throws -> Bool {
+    private mutating func isPlain(
+        _ name: String, imported: ImportedModules, visited: inout Set<String>
+    ) throws -> Bool {
         guard visited.insert(name).inserted else {
             return false
         }
-        var candidates = Set(imported.keys)
+        var candidates = Set(imported.isTestable.keys)
         var type = name
         if let dot = name.firstIndex(of: "."), candidates.contains(String(name[..<dot])) {
             candidates = [String(name[..<dot])]
             type = String(name[name.index(after: dot)...])
         }
+        guard !imported.scopedNames.contains(type.split(separator: ".").first.map(String.init) ?? type) else {
+            return false
+        }
         var isDeclared = false
         for module in candidates.sorted() {
-            guard let ancestry = try ancestry(of: type, in: module, isTestable: imported[module] == true) else {
+            let isTestable = imported.isTestable[module] == true
+            guard let ancestry = try ancestry(of: type, in: module, isTestable: isTestable) else {
                 continue
             }
             isDeclared = true
-            guard !ancestry.reachesXCTestCase else {
+            guard !ancestry.reachesXCTestCase, !imported.scopedModules.contains(module) else {
                 return false
             }
             for outside in ancestry.outside.sorted(by: { ($0.name, $0.file) < ($1.name, $1.file) }) {
-                let next = trees[outside.file].map(ImportedModules.names) ?? [:]
+                let next = ImportedModules(of: trees[outside.file])
                 guard try isPlain(outside.name, imported: next, visited: &visited) else {
                     return false
                 }

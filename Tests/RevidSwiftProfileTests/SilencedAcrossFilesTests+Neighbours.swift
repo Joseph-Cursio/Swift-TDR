@@ -110,6 +110,23 @@ extension SilencedAcrossFilesTests {
         #expect(classes.keys.contains(Self.test))
     }
 
+    @Test("A scoped import that may be what names the superclass, or hide a target's type, settles nothing")
+    func scopedImport() throws {
+        let support = ["Sources/Support/Fixture.swift": "public class Fixture {}\npublic func total() {}"]
+        for (imports, expected) in [
+            ("Support\nimport class ExtTesting.Fixture", ChangeClass.supportAffected),
+            ("func Support.total\nimport ExtTesting", .supportAffected),
+            // One of another name, from a module that declares no such type.
+            ("Support\nimport struct Foundation.URL\nimport func Lib.total", .silenced),
+        ] {
+            #expect(try Self.superclassChange(support, imports: imports) == expected)
+        }
+        let nested = ["Sources/Support/Fixture.swift": "public enum Cases { public class Fixture {} }"]
+        #expect(try Self.superclassChange(
+            nested, imports: "Support\nimport enum ExtTesting.Cases", name: "Cases.Fixture"
+        ) == .supportAffected)
+    }
+
     // MARK: - A class whose superclass changed elsewhere (D9, D21)
 
     @Test("A superclass edited in its own target makes no unchanged test file a cause for the other tests")
@@ -137,6 +154,29 @@ extension SilencedAcrossFilesTests {
         }
     }
 
+    @Test("Nor is it one for a test that names the class, or what the class's tests call")
+    func unchangedClassIsReachedAlike() throws {
+        let file = "Sources/Support/Fixture.swift"
+        let names = Self.testClass("CTests").replacingOccurrences(of: "total(), 3", with: "ATests.limit, 3")
+        let tests = [
+            "Package.swift": Self.manifest(products: "\"Lib\", \"Support\""),
+            Self.path: Self.suite("final class ATests: Fixture", more: "extension ATests { static let limit = 3 }")
+                .replacingOccurrences(of: "total()", with: "helped()"),
+            "Tests/LibTests/Helper.swift": "func helped() -> Int { 3 }",
+            "Tests/LibTests/CTests.swift": names,
+        ]
+        let before = tests.merging([file: "import XCTest\nopen class Fixture: XCTestCase {}"]) { $1 }
+        let after = tests.merging([file: "open class Fixture {}"]) { $1 }
+        let other = "LibTests.CTests/testIt"
+        #expect(try Self.classes(base: before, head: after) == [Self.test: .silenced, other: .unchanged])
+        #expect(try Self.classes(base: after, head: before) == [Self.test: .new, other: .unchanged])
+        // An edit to what it names still counts.
+        let edited = after.merging([
+            Self.path: (after[Self.path] ?? "").replacingOccurrences(of: "limit = 3", with: "limit = 4"),
+        ]) { $1 }
+        #expect(try Self.classes(base: before, head: edited)[other] == .supportAffected)
+    }
+
     // MARK: - Another file with a deleted one's name (D6)
 
     @Test("A deleted test is dropped when a file with its file's name elsewhere is another one")
@@ -155,6 +195,22 @@ extension SilencedAcrossFilesTests {
             .replacingOccurrences(of: "XCTAssertEqual(total(), 3)", with: "")
         #expect(try Self.classes(base: [Self.path: empty], head: [example: empty + "\n// Another.\n"])
             == [Self.removed: .dropped])
+    }
+
+    @Test(
+        "A test that calls nothing but an empty measure is no sign that its file moved",
+        arguments: [
+            ("self.measure { }", ChangeClass.dropped),
+            ("measure(metrics: [XCTClockMetric()]) {\n// Code.\n}", .dropped),
+            ("let count = 3", .dropped), ("measure { _ = total() }", .silenced), ("run()", .silenced),
+        ]
+    )
+    func templateTest(body: String, expected: ChangeClass) throws {
+        let performance = "extension ATests { func testPerformanceExample() throws { \(body) } }"
+        let old = Self.suite("final class ATests: XCTestCase", more: performance)
+        let template = old.replacingOccurrences(of: "XCTAssertEqual(total(), 3)", with: "")
+        #expect(try Self.classes(base: [Self.path: old], head: ["Example/ExampleTests/ATests.swift": template])
+            == [Self.removed: expected, "LibTests.ATests/testPerformanceExample": expected])
     }
 
     @Test("A file moved to where a target may hold it is no evidence")

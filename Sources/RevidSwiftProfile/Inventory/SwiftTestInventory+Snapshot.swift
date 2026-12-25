@@ -54,7 +54,7 @@ extension SwiftTestInventory {
     private static func snapshots(
         base: RevisionFiles, baseScan: RevisionScan, head: RevisionFiles, headScan: RevisionScan
     ) -> (base: InventorySnapshot, head: InventorySnapshot) {
-        let (baseScans, headScans) = (baseScan.modules, headScan.modules)
+        let (baseScans, headScans) = LookedUpClassItems.removed(base: (baseScan, base), head: (headScan, head))
         var baseCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         var headCandidates: [AssertionHelperID: AssertionHelperCandidate] = [:]
         for scan in baseScans {
@@ -81,13 +81,9 @@ extension SwiftTestInventory {
             in: baseScan, unbuilt: parsed(base.unbuilt, testModule: base.unbuiltModule), before: []
         )
         headSnapshot.unbuilt = UnbuiltTestScan.functions(
-            in: headScan, unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScans
+            in: headScan, unbuilt: parsed(head.unbuilt, testModule: head.unbuiltModule), before: baseScan.modules
         )
         MovedFileCheck.apply(base: baseSnapshot, baseFiles: base, head: &headSnapshot, headFiles: head)
-        (baseSnapshot.supportItems, headSnapshot.supportItems) = LookedUpClassItems.removed(
-            base: .init(items: baseSnapshot.supportItems, scan: baseScan, files: base),
-            head: .init(items: headSnapshot.supportItems, scan: headScan, files: head)
-        )
         return (baseSnapshot, headSnapshot)
     }
 

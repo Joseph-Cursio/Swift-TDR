@@ -80,13 +80,15 @@ inventory of one does not list them (#38, #48):
 - *The file left every target* (`Tests/T/A.swift` → `Disabled/A.swift`, `FilesOutsideTargets`): the same, for a
   head Swift file of class `other` with the file name of a test file that is no test file at head, read as part of
   the target that file was in. Several targets that each lost a file of the name are told apart by the file's text.
-  The file must be the lost one, not another with its name (Xcode's templates give an example app's `LibTests.swift`
-  the package's names): it has the lost file's text, or a test of it with the same name and an identical non-empty
-  body (`MovedFileCheck`). A test that the file already declared at base is none, whatever its body was. It is no
-  evidence when it had the same text at base, when it is where a lost file already was, when it is below another
-  `Package.swift`, or when a target may hold it: it lies under a target's root, excluded there or not, or head's
-  manifest is not static and not every target call was read (D25). So a test whose whole target is gone from the
-  manifest reads Dropped when its file stays where it was, and Silenced when the file moved out too.
+  Another file can have the name (Xcode's templates give an example app's `LibTests.swift` the package's names), so
+  it must have the lost file's text, or a test of it with the same name and an identical body that holds an assertion
+  or calls something (`MovedFileCheck`). An empty `measure` block, as in the templates' `testPerformanceExample`, is
+  no such call (`WorkingBodies`). Two files that share such a test by chance still read as one that moved. A test that
+  the file already declared at base is none, whatever its body was. It is no evidence when it had the same text at
+  base, when it is where a lost file already was, when it is below another `Package.swift`, or when a target may hold
+  it: it lies under a target's root, excluded there or not, or head's manifest is not static and not every target call
+  was read (D25). So a test whose whole target is gone from the manifest reads Dropped when its file stays where it
+  was, and Silenced when the file moved out too.
 - *The class changed its name or target and stopped being an XCTestCase* (`RenamedClassScan`): a parameterless
   `test*` method with the same name and an identical non-empty body as a test that the class declared. The class has
   no declaration left in its target; the method's type is declared in a test target and is no test class or suite,
@@ -97,10 +99,10 @@ inventory of one does not list them (#38, #48):
 Those files are read for this only: they are not inventoried and give no support items, and one left out at both
 revisions with the same text is not read.
 Not seen, so Dropped: a file moved out of the package's directory, or renamed as it moved (`A.swift.off`), or whose
-every test was edited or renamed as it moved; one moved to an excluded directory of a target that is no test target, or
-anywhere in a package with a target at its root (`path: "."`); a renamed class's tests whose bodies changed too, and
-those it inherited; and a class moved to a production or test-support target. A file that an Xcode project in the
-package's directory builds now still reads Silenced: the package no longer runs it.
+every test that calls something was edited or renamed as it moved; one moved to an excluded directory of a target that
+is no test target, or anywhere in a package with a target at its root (`path: "."`); a renamed class's tests whose
+bodies changed too, and those it inherited; and a class moved to a production or test-support target. A file that an
+Xcode project in the package's directory builds now still reads Silenced: the package no longer runs it.
 
 **D7. Trait changes that don't add a silence marker make that test Support-affected.**
 `traits` holds every trait as display text, silencing ones included, so a changed
@@ -387,21 +389,23 @@ target and the class declares at least one `test*` method (an assumption, report
 snapshot note with a count). Classification checks that assumption in the package's other targets where a row depends
 on it (#48, `OutsideSuperclassScan`): when the class was an XCTest class at the other revision for another reason or
 through another superclass; when it is new and an XCTest class is gone; and when a changed file of a target its file
-imports contains the superclass's name or `XCTestCase`. The superclass is looked up in the package's targets that the
-file naming it imports (`PackageTypeLookup`), and so is each class above it. Only a declaration that the file can see
-counts (`TypeAccess`): a `package`, `public` or `open` one, or an `internal` one when the file imports the target with
-`@testable` only; without a modifier it has that of the extension it is a member of, and the types around it must be
-seen too. An `internal` type may share its name with the class of another module that the file does mean. When the
-superclass is declared there and every chain ends in a class with no superclass, a protocol or `NSObject`, the class is
-no test class, so a test it had reads Silenced (D6). The assumption stands when nothing imported declares the name, when
-two such targets disagree, when an `#if` clause may make it a test class, and when a chain leaves the package or a
-module on it is imported only through another (`@_exported`). A superclass is looked up at both revisions, so another
-class that names it reads the same at both. When a class is found to be no test class at one revision only and its own
-file is the same at both, the tests it had are no support items (D9) there (`LookedUpClassItems`): the target's other
-tests get no cause from an unchanged file. The note counts the classes that are still assumed, one whose superclass
-turned out to be an XCTestCase included. Elsewhere, and in `revid inventory`, which reads the test targets only, the
-assumption is not checked. `NSObject` and the common standard library protocols are known not
-to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
+imports, another test target included, contains the superclass's name or `XCTestCase`. The superclass is looked up in
+the package's targets that the file naming it imports (`PackageTypeLookup`), and so is each class above it. Only a
+declaration that the file can see counts (`TypeAccess`): a `package`, `public` or `open` one, or an `internal` one
+when the file imports the target with `@testable` only; without a modifier it has that of the extension it is a member
+of, and the types around it must be seen too. An `internal` type may share its name with the class of another module
+that the file does mean. So may one that a scoped import hides, so the assumption stands too when the file has a
+scoped import of the superclass's name (even `import class Support.Fixture` for that very class), or any from the
+target that declares it (`import func Support.total`). When the superclass is declared there and every chain ends in a
+class with no superclass, a protocol or `NSObject`, the class is no test class, so a test it had reads Silenced (D6). The assumption stands when nothing imported declares the name,
+when two such targets disagree, when an `#if` clause may make it a test class, and when a chain leaves the package or
+a module on it is imported only through another (`@_exported`). A superclass is looked up at both revisions, so
+another class that names it reads the same at both. When a class is found to be no test class at one revision only and
+its own file is the same at both, the tests it had are no support declarations there (`LookedUpClassItems`): the
+target's other tests get no cause from the unchanged file, neither as support items nor as something they reach (D9).
+The note counts the classes that are still assumed, one whose superclass turned out to be an XCTestCase included.
+Elsewhere, and in `revid inventory`, which reads the test targets only, the assumption is not checked. `NSObject` and
+the common standard library protocols are known not to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
 declaration that may make it a test class, if there is one. `test*` methods in extensions of an XCTest
 class are tests.
 Inherited `test*` methods give one identity per concrete subclass (SW-7), with the

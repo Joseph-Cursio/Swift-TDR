@@ -1,8 +1,10 @@
 import RevidCore
+import SwiftParser
 
 /// D6: which functions of head's files in no target (``FilesOutsideTargets``) are evidence that a lost test file
 /// moved there. A file name and a test's name are often shared, as Xcode's templates share them, so the file has to
-/// hold the lost file's text, or a test of it with the same name and an identical non-empty body.
+/// hold the lost file's text, or a test of it with the same name and an identical body that calls something
+/// (``WorkingBodies``).
 enum MovedFileCheck {
     /// A test as its file declares it: `file` is the file's name alone.
     private struct Test: Hashable {
@@ -35,7 +37,11 @@ enum MovedFileCheck {
         let tests = Set(base.entries.map { entry in
             Test(module: entry.key.module, file: name(entry.file), name: entry.key.name, bodyHash: entry.bodyHash)
         })
-        for function in head.unbuilt where modules[function.file] != nil && !function.isEmptyBody {
+        let candidates = headFiles.unbuilt.filter { modules[$0.path] != nil }
+        let working = Dictionary(uniqueKeysWithValues: candidates.map { file in
+            (file.path, WorkingBodies.hashes(in: Parser.parse(source: file.contents)))
+        })
+        for function in head.unbuilt where working[function.file]?.contains(function.bodyHash) == true {
             let key = function.key
             let test = Test(
                 module: key.module, file: name(function.file), name: key.name, bodyHash: function.bodyHash
