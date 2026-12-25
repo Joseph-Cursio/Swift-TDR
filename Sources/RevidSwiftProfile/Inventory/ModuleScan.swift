@@ -72,7 +72,7 @@ struct ModuleScan {
         }
         let kept = declarations.filter { !isFolded(names: $0.names, suitePath: $0.suitePath) }
         let allSuites = suites.union(index.suitePaths)
-        let context = TestContextBuilder(declarations: kept, index: index, suites: allSuites)
+        var context = TestContextBuilder(declarations: kept, index: index, suites: allSuites)
         let lexical = byName.isEmpty ? nil
             : LexicalReach(declarations: declarations, index: index, suites: allSuites)
         func entry(_ original: InventoryEntry, function: FunctionDeclSyntax, references: ContextReferences)

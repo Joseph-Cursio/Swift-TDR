@@ -19,57 +19,85 @@ import RevidCore
 ///
 /// The hash is SHA-256 over the sorted `member<TAB>text` lines, the text being the
 /// trivia-stripped declaration (``SupportItem/text``), so formatting is not a change.
+///
+/// A test of a large target reaches most of it, so everything that doesn't depend on the test is worked out once
+/// (``ContextLines``, the names each declaration refers to), and tests that reach the same lines share one result.
 struct TestContextBuilder {
+    /// What a test's context is made of: its lines' ranks, ascending, and the bytes of the lines that have none.
+    private struct Reached: Hashable {
+        var ranks: [Int]
+        var own: [[UInt8]]
+    }
+
     private let declarations: [ContextDeclaration]
     private let index: ModuleTypeIndex
     private let lexical: LexicalReach
-    /// Name → indices of the declarations that declare it.
-    private var byName: [String: [Int]] = [:]
+    private let lines: ContextLines
     /// Dotted type path → indices of its lifecycle, stored-property and attribute declarations.
-    private var contextByType: [String: [Int]] = [:]
-    /// A type's own name → its dotted paths.
-    private var typesByName: [String: Set<String>] = [:]
+    private let contextByType: [String: [Int]]
+    /// A name that reaches a declaration → its number.
+    private let names: [String: Int]
+    /// A name's number → indices of the declarations it reaches: those that declare it, and the lifecycle,
+    /// stored-property and attribute declarations of the types it names.
+    private let declarationsByName: [[Int]]
+    /// Declaration → the numbers of the names it refers to.
+    private let namesByDeclaration: [[Int]]
+    /// Declaration → the ranks of the lines it contributes, the resources it names among them.
+    private let ranksByDeclaration: [[Int]]
+    private var contexts: [Reached: (members: [String], hash: String)] = [:]
 
     /// `suites`: see ``LexicalReach``.
     init(declarations: [ContextDeclaration], index: ModuleTypeIndex, suites: Set<String>) {
         self.declarations = declarations
         self.index = index
         lexical = LexicalReach(declarations: declarations, index: index, suites: suites)
+        var byName: [String: Set<Int>] = [:]
+        var byType: [String: [Int]] = [:]
+        var typesByName: [String: Set<String>] = [:]
         for (offset, declaration) in declarations.enumerated() {
             for name in declaration.names {
-                byName[name, default: []].append(offset)
+                byName[name, default: []].insert(offset)
             }
             let path = ModuleTypeIndex.key(declaration.suitePath)
             if let last = declaration.suitePath.last {
                 typesByName[last, default: []].insert(path)
             }
             if declaration.role != .other {
-                contextByType[path, default: []].append(offset)
+                byType[path, default: []].append(offset)
             }
         }
+        for (name, types) in typesByName {
+            byName[name, default: []].formUnion(types.flatMap { byType[$0] ?? [] })
+        }
+        contextByType = byType
+        let sortedNames = byName.keys.sorted()
+        let numbers = Dictionary(uniqueKeysWithValues: sortedNames.enumerated().map { ($1, $0) })
+        names = numbers
+        declarationsByName = sortedNames.map { (byName[$0] ?? []).sorted() }
+        namesByDeclaration = declarations.map { $0.references.names.compactMap { numbers[$0] } }
+        let spelled = declarations.map { declaration in
+            declaration.members.map { $0 + "\t" + declaration.text }
+                + declaration.references.resources.map(ContextMember.resource)
+        }
+        let table = ContextLines(spelled.joined())
+        lines = table
+        ranksByDeclaration = spelled.map { $0.compactMap(table.rank) }
     }
 
     /// `entry` with ``InventoryEntry/contextMembers``, ``InventoryEntry/contextHash`` and
     /// ``InventoryEntry/reachedSupport`` set.
-    func applying(to entry: InventoryEntry, references: ContextReferences) -> InventoryEntry {
-        let (reached, resources) = reach(from: suiteContext(of: entry.key.suitePath), references: references)
-        var lines: Set<String> = []
-        for offset in reached {
-            let declaration = declarations[offset]
-            for member in declaration.members {
-                lines.insert(member + "\t" + declaration.text)
-            }
-        }
-        for trait in entry.traits {
-            lines.insert(ContextMember.trait(trait) + "\t" + trait)
-        }
-        for resource in resources {
-            lines.insert(ContextMember.resource(resource))
-        }
+    mutating func applying(to entry: InventoryEntry, references: ContextReferences) -> InventoryEntry {
+        var isReached = reach(from: suiteContext(of: entry.key.suitePath), references: references)
+        let testLines = entry.traits.map { ContextMember.trait($0) + "\t" + $0 }
+            + references.resources.map(ContextMember.resource)
+        let own = Set(RankedSpellings(testLines).strings.compactMap { lines.adding($0, to: &isReached) }).sorted()
+        let reached = Reached(ranks: isReached.indices.filter { isReached[$0] }, own: own.map { Array($0.utf8) })
+        let context = contexts[reached] ?? lines.context(reached: reached.ranks, own: own)
+        contexts[reached] = context
         var updated = entry
-        updated.contextMembers = Set(lines.map { String($0.prefix { $0 != "\t" }) }).sorted()
+        updated.contextMembers = context.members
+        updated.contextHash = context.hash
         updated.reachedSupport = lexical.reached(by: entry, references: references)
-        updated.contextHash = ContentHash.sha256(lines.sorted().joined(separator: "\n"))
         return updated
     }
 
@@ -88,28 +116,29 @@ struct TestContextBuilder {
         return offsets
     }
 
-    /// The declarations reached from `seeds` and the names in `references`, transitively by
-    /// name, with every resource literal on the way.
-    private func reach(
-        from seeds: [Int], references: ContextReferences
-    ) -> (declarations: Set<Int>, resources: Set<String>) {
-        var reached: Set<Int> = []
-        var pending = references.names.sorted()
-        var resources = references.resources
+    /// For each rank of ``lines``, whether a declaration reached from `seeds` and the names in `references`,
+    /// transitively by name, contributes the line.
+    private func reach(from seeds: [Int], references: ContextReferences) -> [Bool] {
+        var isReached = [Bool](repeating: false, count: lines.count)
+        var isVisited = [Bool](repeating: false, count: declarations.count)
+        var isUsed = [Bool](repeating: false, count: declarationsByName.count)
+        var pending = references.names.compactMap { names[$0] }
         func visit(_ offset: Int) {
-            guard reached.insert(offset).inserted else { return }
-            pending += declarations[offset].references.names.sorted()
-            resources.formUnion(declarations[offset].references.resources)
-        }
-        seeds.forEach(visit)
-        var visitedNames: Set<String> = []
-        while let name = pending.popLast() {
-            guard visitedNames.insert(name).inserted else { continue }
-            (byName[name] ?? []).forEach(visit)
-            for type in (typesByName[name] ?? []).sorted() {
-                (contextByType[type] ?? []).forEach(visit)
+            guard !isVisited[offset] else { return }
+            isVisited[offset] = true
+            for rank in ranksByDeclaration[offset] {
+                isReached[rank] = true
+            }
+            for name in namesByDeclaration[offset] where !isUsed[name] {
+                pending.append(name)
             }
         }
-        return (reached, resources)
+        seeds.forEach(visit)
+        while let name = pending.popLast() {
+            guard !isUsed[name] else { continue }
+            isUsed[name] = true
+            declarationsByName[name].forEach(visit)
+        }
+        return isReached
     }
 }

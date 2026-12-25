@@ -217,4 +217,58 @@ struct ContextHashTests {
         let value = try #require(snapshot.supportItems.first { $0.names == ["value"] })
         #expect(ContextMember.members(of: value) == ["decl:LedgerCase.value"])
     }
+
+    @Test("Tests that reach the same declarations differ by their own traits and resources only")
+    func ownLines() throws {
+        let entries = Self.entries("""
+        import Testing
+        import Foundation
+        func shared() -> Int { 1 }
+        func ledger() -> URL? { Bundle.module.url(forResource: "a", withExtension: "txt") }
+        @Test func plain() { #expect(shared() == 1) }
+        @Test func again() { #expect(shared() == 1) }
+        @Test(.tags(.slow)) func tagged() { #expect(shared() == 1) }
+        @Test func zipped() { #expect(shared() == 1 && Bundle.module.url(forResource: "z", withExtension: nil) != nil) }
+        @Test func same() { #expect(shared() == 1 && Bundle.module.url(forResource: "a", withExtension: "txt") != nil) }
+        """)
+        let shared = "decl:shared\tfunc shared ( ) -> Int { 1 }"
+        let expected = [
+            "plain()": [shared], "again()": [shared],
+            "tagged()": [shared, "trait:.tags(.slow)\t.tags(.slow)"],
+            "zipped()": [shared, "resource:z"],
+            // `ledger()` names the resource too, but this test doesn't reach it.
+            "same()": [shared, "resource:a.txt"],
+        ]
+        for (name, lines) in expected {
+            let entry = try #require(entries[name])
+            #expect(entry.contextMembers == lines.map { String($0.prefix { $0 != "\t" }) }, "\(name)")
+            #expect(entry.contextHash == ContentHash.sha256(lines.joined(separator: "\n")), "\(name)")
+        }
+    }
+
+    @Test("A trait or resource keeps its own bytes beside an equal one spelled differently")
+    func spellings() throws {
+        let (composed, decomposed) = ("\u{E9}", "e\u{301}")
+        func resource(_ name: String) -> String {
+            "Bundle.module.url(forResource: \"\(name)\", withExtension: nil)"
+        }
+        let entries = Self.entries("""
+        import Testing
+        import Foundation
+        func unused() -> URL? { \(resource(composed)) }
+        @Test func reads() { #expect(\(resource(decomposed)) != nil) }
+        @Test(.bug("\(composed)")) func first() { #expect(true) }
+        @Test(.bug("\(decomposed)")) func second() { #expect(true) }
+        """)
+        func bug(_ name: String) -> String { "trait:.bug(\"\(name)\")\t.bug(\"\(name)\")" }
+        let expected = [
+            "reads()": "resource:" + decomposed, "first()": bug(composed), "second()": bug(decomposed),
+        ]
+        for (name, line) in expected {
+            let entry = try #require(entries[name])
+            #expect(entry.contextHash == ContentHash.sha256(line), "\(name)")
+            let member = try #require(entry.contextMembers.first)
+            #expect(Array(member.utf8) == Array(line.utf8.prefix { $0 != UInt8(ascii: "\t") }), "\(name)")
+        }
+    }
 }

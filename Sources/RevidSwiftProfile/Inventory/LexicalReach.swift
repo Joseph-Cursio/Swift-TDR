@@ -18,8 +18,17 @@ struct LexicalReach {
         var file: String
     }
 
+    /// How a declaration uses a name.
+    private enum Reference: Hashable {
+        case bare(String)
+        /// A member of anything else, looked up in ``ownExtensions``.
+        case member(String)
+        /// A member beside the name of a suite whose extension declares it, looked up in ``ownSuiteExtensions``.
+        case suiteMember(String, suite: String)
+    }
+
     private struct Use: Hashable {
-        var name: String
+        var reference: Int
         var site: Site
     }
 
@@ -36,12 +45,32 @@ struct LexicalReach {
     private var ownExtensions: [String: [String: [Int]]] = [:]
     /// The same for its extensions of test suites, reached only beside the suite's name (`Ledger.fits`).
     private var ownSuiteExtensions: [String: [String: [Int]]] = [:]
+    /// A member's name → the names of the suites in ``ownSuiteExtensions`` that declare it.
+    private var suitesByMember: [String: Set<String>] = [:]
+    /// The distinct references of all declarations.
+    private var references: [Reference] = []
+    /// Declaration → its references, as indices in ``references``.
+    private var referencesByDeclaration: [[Int]] = []
+    /// The distinct groups of declarations that a reference reaches from where a declaration makes it. Many reach one
+    /// group, so a test follows each once.
+    private var groups: [[Int]] = []
+    /// Declaration → the groups it reaches, as indices in ``groups``, whichever test reaches it.
+    private var groupsByDeclaration: [[Int]] = []
+    /// What a test can reach, distinct and sorted (NFR-1).
+    private let items: [ReachedSupport]
+    /// Declaration → its index in ``items``.
+    private let itemByDeclaration: [Int]
 
     /// `suites` are the target's types that hold tests at either revision, so that a type that gains its first test,
     /// or loses its last, reads the same at both.
     init(declarations: [ContextDeclaration], index: ModuleTypeIndex, suites: Set<String>) {
         self.declarations = declarations
         self.index = index
+        let support = declarations.map { ReachedSupport(file: $0.file, text: $0.text) }
+        let sorted = Set(support).sorted { ($0.file, $0.text) < ($1.file, $1.text) }
+        let itemIndex = Dictionary(uniqueKeysWithValues: sorted.enumerated().map { ($1, $0) })
+        items = sorted
+        itemByDeclaration = support.map { itemIndex[$0, default: 0] }
         for (offset, declaration) in declarations.enumerated() {
             let path = ModuleTypeIndex.key(declaration.suitePath)
             for name in declaration.names {
@@ -54,6 +83,7 @@ struct LexicalReach {
                 for name in declaration.names {
                     if suites.contains(path) {
                         ownSuiteExtensions[declaration.file, default: [:]][name, default: []].append(offset)
+                        suitesByMember[name, default: []].insert(declaration.suitePath.last ?? "")
                     } else {
                         ownExtensions[declaration.file, default: [:]][name, default: []].append(offset)
                     }
@@ -67,41 +97,93 @@ struct LexicalReach {
                 around.removeLast()
             }
         }
+        numberReferences()
+        numberGroups()
+    }
+
+    private mutating func numberReferences() {
+        var numbers: [Reference: Int] = [:]
+        for declaration in declarations {
+            referencesByDeclaration.append(named(by: declaration.references).map { reference in
+                if let number = numbers[reference] { return number }
+                numbers[reference] = references.count
+                references.append(reference)
+                return references.count - 1
+            })
+        }
+    }
+
+    private mutating func numberGroups() {
+        var numbers: [[Int]: Int] = [:]
+        var numbersByUse: [Use: Int] = [:]
+        for (offset, declaration) in declarations.enumerated() {
+            let site = Site(suitePath: declaration.suitePath, file: declaration.file)
+            groupsByDeclaration.append(referencesByDeclaration[offset].map { reference in
+                let use = Use(reference: reference, site: site)
+                if let number = numbersByUse[use] { return number }
+                let group = resolve(references[reference], at: site)
+                let number = numbers[group] ?? groups.count
+                if number == groups.count { groups.append(group) }
+                numbers[group] = number
+                numbersByUse[use] = number
+                return number
+            })
+        }
     }
 
     /// What the test at `entry` reaches, sorted (NFR-1).
     func reached(by entry: InventoryEntry, references: ContextReferences) -> [ReachedSupport] {
-        var reached: Set<Int> = []
-        var seen: Set<Use> = []
-        var pending: [Use] = []
         let test = Site(suitePath: entry.key.suitePath, file: entry.file)
         let inherited = Set(index.ancestors(of: ModuleTypeIndex.key(test.suitePath)))
-        func use(_ references: ContextReferences, at site: Site) {
-            pending += references.bareNames.map { Use(name: $0, site: site) }
-            for name in references.memberNames {
-                (ownExtensions[site.file]?[name] ?? []).forEach(visit)
-                (ownSuiteExtensions[site.file]?[name] ?? [])
-                    .filter { references.names.contains(declarations[$0].suitePath.last ?? "") }
-                    .forEach(visit)
+        var isVisited = [Bool](repeating: false, count: declarations.count)
+        var isReached = [Bool](repeating: false, count: items.count)
+        var isFollowed = [Bool](repeating: false, count: groups.count)
+        var isInherited = [Bool](repeating: false, count: self.references.count)
+        var pending = suiteContext(of: entry.key.suitePath)
+        pending += named(by: references).flatMap { resolve($0, at: test) }
+        while let offset = pending.popLast() {
+            guard !isVisited[offset] else { continue }
+            isVisited[offset] = true
+            isReached[itemByDeclaration[offset]] = true
+            for group in groupsByDeclaration[offset] where !isFollowed[group] {
+                isFollowed[group] = true
+                pending += groups[group]
             }
-        }
-        func visit(_ offset: Int) {
-            guard reached.insert(offset).inserted else { return }
-            let declaration = declarations[offset]
-            use(declaration.references, at: Site(suitePath: declaration.suitePath, file: declaration.file))
             // What a superclass calls may be overridden in the test's own class.
-            if inherited.contains(ModuleTypeIndex.key(declaration.suitePath)) {
-                use(declaration.references, at: test)
+            guard !inherited.isEmpty, inherited.contains(ModuleTypeIndex.key(declarations[offset].suitePath)) else {
+                continue
+            }
+            for reference in referencesByDeclaration[offset] where !isInherited[reference] {
+                isInherited[reference] = true
+                pending += resolve(self.references[reference], at: test)
             }
         }
-        suiteContext(of: entry.key.suitePath).forEach(visit)
-        use(references, at: test)
-        while let next = pending.popLast() {
-            guard seen.insert(next).inserted else { continue }
-            resolve(next).forEach(visit)
+        return items.indices.filter { isReached[$0] }.map { items[$0] }
+    }
+
+    private func named(by references: ContextReferences) -> [Reference] {
+        var named = references.bareNames.map(Reference.bare)
+        for name in references.memberNames {
+            named.append(.member(name))
+            for suite in suitesByMember[name] ?? [] where references.names.contains(suite) {
+                named.append(.suiteMember(name, suite: suite))
+            }
         }
-        return Set(reached.map { ReachedSupport(file: declarations[$0].file, text: declarations[$0].text) })
-            .sorted { ($0.file, $0.text) < ($1.file, $1.text) }
+        return named
+    }
+
+    /// The declarations that `reference`, written at `site`, reaches.
+    private func resolve(_ reference: Reference, at site: Site) -> [Int] {
+        switch reference {
+        case .bare(let name):
+            resolve(name, at: site)
+
+        case .member(let name):
+            ownExtensions[site.file]?[name] ?? []
+
+        case let .suiteMember(name, suite):
+            (ownSuiteExtensions[site.file]?[name] ?? []).filter { declarations[$0].suitePath.last ?? "" == suite }
+        }
     }
 
     /// The suite's lifecycle members, with an XCTest class's ancestors', and the attributes of the suites around the
@@ -116,16 +198,17 @@ struct LexicalReach {
         return lifecycle + attributes
     }
 
-    /// The declarations `use` finds in the innermost scope that has any. In a type, the `private` members its file
-    /// gives a type or protocol the suite may inherit them from (`private extension XCTestCase`) count at file scope:
-    /// Swift finds an inherited member before a global, but whether the suite inherits it isn't known.
-    private func resolve(_ use: Use) -> [Int] {
-        let inherited = use.site.suitePath.isEmpty ? [] : ownExtensions[use.site.file]?[use.name] ?? []
-        for depth in (0...use.site.suitePath.count).reversed() {
-            let scope = ModuleTypeIndex.key(Array(use.site.suitePath.prefix(depth)))
+    /// The declarations `name`, used alone at `site`, finds in the innermost scope that has any. In a type, the
+    /// `private` members its file gives a type or protocol the suite may inherit them from (`private extension
+    /// XCTestCase`) count at file scope: Swift finds an inherited member before a global, but whether the suite
+    /// inherits it isn't known.
+    private func resolve(_ name: String, at site: Site) -> [Int] {
+        let inherited = site.suitePath.isEmpty ? [] : ownExtensions[site.file]?[name] ?? []
+        for depth in (0...site.suitePath.count).reversed() {
+            let scope = ModuleTypeIndex.key(Array(site.suitePath.prefix(depth)))
             for owner in [scope] + (depth == 0 ? [] : index.ancestors(of: scope)) {
-                let named = (byScope[owner]?[use.name] ?? []).filter { isVisible($0, in: use.site.file) }
-                let type = declared(in: owner.isEmpty ? use.name : owner + "." + use.name, from: use.site.file)
+                let named = (byScope[owner]?[name] ?? []).filter { isVisible($0, in: site.file) }
+                let type = declared(in: owner.isEmpty ? name : owner + "." + name, from: site.file)
                 if !named.isEmpty || type != nil { return named + (type ?? []) + (depth == 0 ? inherited : []) }
             }
         }
