@@ -15,44 +15,84 @@ import SwiftSyntax
 /// alone, so ``AssertionHelperQualifier`` also keeps out helpers named like an inherited XCTest
 /// method. Whatever this reads as no match leaves the helper D9 support, as before E106.
 enum CallLabelMatcher {
+    /// A call's arguments, as matching reads them.
+    struct Arguments: Hashable {
+        var parenthesised: [Argument]
+        var hasTrailingClosure: Bool
+        /// Those of the trailing closures after the first.
+        var closureLabels: [String]
+
+        init(_ call: FunctionCallExprSyntax) {
+            parenthesised = call.arguments.map { argument in
+                Argument(label: argument.label.map(plain), isClosure: isClosure(argument.expression))
+            }
+            hasTrailingClosure = call.trailingClosure != nil
+            closureLabels = call.additionalTrailingClosures.map { plain($0.label) }
+        }
+    }
+
+    /// A function's parameters, as matching reads them.
+    struct Parameters: Hashable {
+        var all: [Parameter]
+
+        init(_ signature: FunctionSignatureSyntax) {
+            all = signature.parameterClause.parameters.map { parameter in
+                Parameter(
+                    label: parameter.firstName.tokenKind == .wildcard ? nil : plain(parameter.firstName),
+                    hasDefault: parameter.defaultValue != nil,
+                    isVariadic: parameter.ellipsis != nil,
+                    isFunctionType: isFunctionType(parameter.type),
+                    mayBeFunctionType: isFunctionType(parameter.type, orNamed: true)
+                )
+            }
+        }
+
+        /// The same, with each type that may be a function type read as one.
+        var widened: Self {
+            var copy = self
+            for offset in all.indices {
+                copy.all[offset].isFunctionType = all[offset].mayBeFunctionType
+            }
+            return copy
+        }
+    }
+
     /// One parenthesised argument, as matching reads it.
-    private struct Argument {
+    struct Argument: Hashable {
         var label: String?
         var isClosure: Bool
     }
 
     /// One parameter, as matching reads it.
-    private struct Parameter {
+    struct Parameter: Hashable {
         /// The argument label, `nil` for `_`.
         var label: String?
         var hasDefault: Bool
         var isVariadic: Bool
         var isFunctionType: Bool
+        /// Its type is a function type, or a name, which may stand for one.
+        var mayBeFunctionType: Bool
     }
 
     /// Whether `call`'s arguments can bind to `signature`'s parameters.
     static func matches(_ call: FunctionCallExprSyntax, signature: FunctionSignatureSyntax) -> Bool {
-        let parameters = signature.parameterClause.parameters.map { parameter in
-            Parameter(
-                label: parameter.firstName.tokenKind == .wildcard ? nil : plain(parameter.firstName),
-                hasDefault: parameter.defaultValue != nil,
-                isVariadic: parameter.ellipsis != nil,
-                isFunctionType: isFunctionType(parameter.type)
-            )
-        }
-        let arguments = call.arguments.map { Argument(label: $0.label.map(plain), isClosure: isClosure($0.expression)) }
-        guard var next = bindLabelled(arguments, to: parameters) else {
+        matches(Arguments(call), Parameters(signature))
+    }
+
+    /// The same for what was read of a call and a function before.
+    static func matches(_ arguments: Arguments, _ declared: Parameters) -> Bool {
+        let parameters = declared.all
+        guard var next = bindLabelled(arguments.parenthesised, to: parameters) else {
             return false
         }
-        if call.trailingClosure != nil {
+        if arguments.hasTrailingClosure {
             guard let index = trailingClosureTarget(in: parameters, from: next),
                   parameters[next..<index].allSatisfy({ $0.hasDefault || $0.isVariadic }) else {
                 return false
             }
             next = index + 1
         }
-        for closure in call.additionalTrailingClosures {
-            let label = plain(closure.label)
+        for label in arguments.closureLabels {
             guard let index = parameters[next...].firstIndex(where: { $0.label == label && $0.isFunctionType }),
                   parameters[next..<index].allSatisfy({ $0.hasDefault || $0.isVariadic }) else {
                 return false
@@ -112,22 +152,22 @@ enum CallLabelMatcher {
         return false
     }
 
-    /// `() -> Void`, `@escaping (Int) -> Bool`, `(() -> Void)?` and the like.
-    private static func isFunctionType(_ type: TypeSyntax) -> Bool {
-        if type.is(FunctionTypeSyntax.self) {
+    /// `() -> Void`, `@escaping (Int) -> Bool`, `(() -> Void)?` and the like; with `orNamed`, a name (`Body`) too.
+    private static func isFunctionType(_ type: TypeSyntax, orNamed: Bool = false) -> Bool {
+        if type.is(FunctionTypeSyntax.self) || orNamed && type.is(IdentifierTypeSyntax.self) {
             return true
         }
         if let attributed = type.as(AttributedTypeSyntax.self) {
-            return isFunctionType(attributed.baseType)
+            return isFunctionType(attributed.baseType, orNamed: orNamed)
         }
         if let optional = type.as(OptionalTypeSyntax.self) {
-            return isFunctionType(optional.wrappedType)
+            return isFunctionType(optional.wrappedType, orNamed: orNamed)
         }
         if let optional = type.as(ImplicitlyUnwrappedOptionalTypeSyntax.self) {
-            return isFunctionType(optional.wrappedType)
+            return isFunctionType(optional.wrappedType, orNamed: orNamed)
         }
         if let tuple = type.as(TupleTypeSyntax.self), tuple.elements.count == 1, let only = tuple.elements.first {
-            return isFunctionType(only.type)
+            return isFunctionType(only.type, orNamed: orNamed)
         }
         return false
     }

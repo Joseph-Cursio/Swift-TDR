@@ -27,8 +27,8 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
     /// ID-3's tie-breaker. Set by classification and never encoded.
     public var baseSpan: LineSpan?
     public var headSpan: LineSpan?
-    /// E106: the other files that declare an assertion helper the test folds and this change edits, sorted.
-    /// Set by classification and never encoded: the reasons name the helpers.
+    /// E106: for a Modified or Silenced row, the other files that declare a helper this change edits or adds and the
+    /// test folds or calls, sorted. Set by classification and never encoded.
     public var changedHelperFiles: [String] = []
 
     public init(

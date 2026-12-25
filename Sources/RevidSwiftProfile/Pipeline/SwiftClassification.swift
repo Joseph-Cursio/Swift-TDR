@@ -85,10 +85,11 @@ public enum SwiftClassification {
 
         // E106: both inventories at once, so an assertion helper both revisions agree on is
         // folded into its callers at both; these are the snapshots every later step reads.
-        let (baseSnapshot, headSnapshot) = SwiftTestInventory.snapshots(
-            base: sources.base, baseLayout: baseLayout, head: sources.head, headLayout: headLayout,
-            unbuiltBase: sources.unbuiltBase, unbuiltHead: sources.unbuiltHead
-        )
+        let (baseSnapshot, headSnapshot) = try SwiftTestInventory.snapshots(of: sources, around: SurroundingsReader(
+            repository: repository, packagePrefix: prefix, undecodablePaths: undecodable,
+            base: SurroundingsReader.Side(blobs: blobs.base, layout: baseLayout),
+            head: SurroundingsReader.Side(blobs: blobs.head, layout: headLayout)
+        ))
         var result = try rows(
             base: baseSnapshot, head: headSnapshot, changedPaths: paths, supportScope: supportScope,
             declarations: packageDeclarations(

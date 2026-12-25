@@ -24,6 +24,8 @@ struct ModuleTypeIndex {
         var scope: [String]
         /// D9 (#42): `private` or `fileprivate`, so that only its own file sees the type.
         var isFilePrivate = false
+        /// SW-10 (#48): another module of the package sees the type without `@testable`.
+        var isExported = false
     }
 
     /// D4: where a declaration sits: its file and the `#if` clauses around it, outermost first.
@@ -68,12 +70,18 @@ struct ModuleTypeIndex {
     /// Every declaration of each alias: `#if` clauses may declare one several times.
     var typealiases: [String: [Alias]] = [:]
     var protocols: Set<String> = []
+    /// D9 (#48): what the declarations and extensions of each type, and each protocol, name as inherited.
+    var inheritedNames: [String: [Alias]] = [:]
+    /// SW-10 (#48): file → each module it imports as a whole → whether `@testable`.
+    var imports: [String: [String: Bool]] = [:]
 
     /// D21: the XCTest classes, set by ``finish()``.
     private(set) var xctestClasses: Set<String> = []
     /// D21: XCTest classes accepted only by the superclass-outside-the-target assumption.
     private(set) var assumedClassCount = 0
     private var ancestorsByClass: [String: [String]] = [:]
+    /// The types whose members each type has, itself first; none for a type that inherits nothing.
+    private var memberTypes: [String: [String]] = [:]
 
     /// Decides XCTest classes and ancestor chains once every file is indexed.
     mutating func finish() {
@@ -101,6 +109,9 @@ struct ModuleTypeIndex {
         xctestClasses = classes
         assumedClassCount = assumed
         ancestorsByClass = chains
+        for path in Set(inheritedNames.keys).union(classes) {
+            memberTypes[path] = typesWithMembers(of: path)
+        }
     }
 
     /// D6: reads the types at `paths` as XCTest classes, whatever they inherit from now.
@@ -119,6 +130,18 @@ struct ModuleTypeIndex {
     /// SW-7: superclasses of an XCTest class inside the target, nearest first.
     func ancestors(of classPath: String) -> [String] {
         ancestorsByClass[classPath] ?? []
+    }
+
+    /// D9 (#48): the types whose members a type has, as far as the target's sources tell: itself, its superclasses,
+    /// nearest first, `XCTestCase` for an XCTest class, then the protocols they adopt. One the target doesn't declare
+    /// is spelled as written.
+    func lookupTypes(of path: String) -> [String] {
+        memberTypes[path] ?? [path]
+    }
+
+    /// Whether the target declares the type or protocol at `path`.
+    func isDeclared(_ path: String) -> Bool {
+        declarations[path] != nil || protocols.contains(path)
     }
 
     /// D4: `@Suite` silencing traits of the type and every enclosing type, outermost first.
@@ -169,6 +192,28 @@ struct ModuleTypeIndex {
 
     static func key(_ path: [String]) -> String {
         path.joined(separator: ".")
+    }
+
+    // MARK: Inherited members
+
+    private func typesWithMembers(of path: String) -> [String] {
+        var types = [path] + ancestors(of: path) + (xctestClasses.contains(path) ? ["XCTestCase"] : [])
+        var (next, seen) = (0, Set(types))
+        while next < types.count {
+            let inherited = (inheritedNames[types[next]] ?? []).flatMap(inheritedPaths)
+            types += inherited.filter { seen.insert($0).inserted }
+            next += 1
+        }
+        return types
+    }
+
+    /// The types one entry of an inheritance clause names: several for `P & Q`.
+    private func inheritedPaths(_ entry: Alias) -> [String] {
+        entry.text.split(separator: "&").map { part in
+            let name = Self.stripped(String(part))
+            let candidates = (0...entry.scope.count).reversed().map { Self.key(Array(entry.scope.prefix($0)) + [name]) }
+            return candidates.first(where: isDeclared) ?? name
+        }
     }
 
     // MARK: Superclass resolution

@@ -8,4 +8,12 @@ struct RevisionFiles {
     /// D6: files a test target leaves out, and the target each belongs to by its place.
     var unbuilt: [SourceFile]
     var unbuiltModule: (String) -> String?
+
+    /// The files `layout` places (D19).
+    init(_ built: [SourceFile], unbuilt: [SourceFile], layout: SwiftPackageLayout) {
+        self.built = built
+        testModule = layout.testModule(forSwiftFile:)
+        self.unbuilt = unbuilt
+        unbuiltModule = layout.unbuiltTestModule(forSwiftFile:)
+    }
 }

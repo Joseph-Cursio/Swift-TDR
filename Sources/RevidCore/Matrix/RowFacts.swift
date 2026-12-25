@@ -13,7 +13,7 @@ public struct RowFacts: Hashable, Sendable, Codable {
     public var trialBudgets: [Int?]
     /// Newly added silence markers, for Silenced rows (SW-15).
     public var silenceMarkers: [String]
-    /// E106: the other files whose assertion helpers the test folds and this change edits, sorted. Never
+    /// E106: the other files with a changed helper the test folds or calls, sorted. Never
     /// encoded: the findings' where-to-look entries carry them (WL-1).
     public var changedHelperFiles: [String] = []
 

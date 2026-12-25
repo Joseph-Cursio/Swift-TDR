@@ -58,6 +58,9 @@ enum AssertionRecognizer {
         "XCTUnwrap": XCTForm(relation: "not-nil", operandCount: 1, strength: .require),
     ]
 
+    /// XCTest's functions of those names.
+    static let xctestFunctions: Set<String> = Set(xctForms.keys.map(\.self))
+
     /// D12: names of unrecognised assertion-like calls start with one of these.
     private static let opaquePrefixes = ["assert", "expect", "verify", "check"]
 

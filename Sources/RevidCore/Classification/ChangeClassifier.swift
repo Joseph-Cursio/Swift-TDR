@@ -52,7 +52,8 @@ public struct ChangeClassifier: Sendable {
         let support = SupportAnalysis(
             base: base, head: head, pairs: matching.pairs, changedPaths: changedPaths, scope: supportScope
         )
-        var rows = matching.pairs.map { row(for: $0, support: support) }
+        let baseTexts = DeclaredTexts(base)
+        var rows = matching.pairs.map { row(for: $0, support: support, baseTexts: baseTexts) }
         rows += matching.noLongerDiscoverable.map { Self.noLongerDiscoverableRow($0, support: support) }
         rows += matching.dropped.map { Self.unmatchedRow($0, changeClass: .dropped) }
         rows += matching.added.map { Self.unmatchedRow($0, changeClass: .new) }
@@ -99,7 +100,7 @@ public struct ChangeClassifier: Sendable {
             return pair
         }
         // A known issue in a helper the test did not reach before silences it (D4).
-        let reachesSame = SupportReachChange.differences(base: base, head: head).isEmpty
+        let reachesSame = !SupportReachChange.differences(base: base, head: head).contains(where: \.isCertain)
         var unfolded = pair
         unfolded.base = base.unfolded(keepingMarkers: !reachesSame)
         unfolded.head = head.unfolded(keepingMarkers: !reachesSame)
@@ -108,7 +109,9 @@ public struct ChangeClassifier: Sendable {
     }
 
     /// A test present at both revisions (D3, D4, D7, D8, CL-3).
-    private func row(for matched: TestMatcher.Pair, support: SupportAnalysis) -> ClassifiedRow {
+    private func row(
+        for matched: TestMatcher.Pair, support: SupportAnalysis, baseTexts: DeclaredTexts
+    ) -> ClassifiedRow {
         let pair = Self.comparable(matched)
         let (base, head) = (pair.base, pair.head)
         let rowSupport = support.causes(
@@ -130,8 +133,7 @@ public struct ChangeClassifier: Sendable {
             flags: base.flags.union(head.flags).union(rowSupport.narrowed ? [.narrowed] : []),
             trialBudgets: head.body.trialBudgets,
             baseSpan: base.span,
-            headSpan: head.span,
-            changedHelperFiles: Self.changedHelperFiles(base: base, head: head)
+            headSpan: head.span
         )
         // D4: only markers added at head count, as a multiset; a removed marker is not Silenced.
         let addedMarkers = head.silenceMarkers.removingOccurrences(of: base.silenceMarkers).sorted()
@@ -143,9 +145,11 @@ public struct ChangeClassifier: Sendable {
             // E106: a folded assertion helper's edit is an edit of its callers' bodies.
             apply(comparator.compare(base: base, head: head), to: &row)
             row.reasons += Self.foldReasons(base: base, head: head)
-        } else if !row.supportCauses.isEmpty {
-            row.changeClass = .supportAffected
+        } else {
+            row.changeClass = row.supportCauses.isEmpty ? .unchanged : .supportAffected
+            return row
         }
+        row.changedHelperFiles = Self.changedHelperFiles(base: base, head: head, baseTexts: baseTexts)
         return row
     }
 
@@ -172,9 +176,17 @@ public struct ChangeClassifier: Sendable {
         changedHelpers(base: base, head: head).map { foldReason(helper: $0.name) }.sorted()
     }
 
-    /// E106, WL-1: the files other than the test's own that declare those helpers at head, sorted.
-    static func changedHelperFiles(base: InventoryEntry, head: InventoryEntry) -> [String] {
-        Set(changedHelpers(base: base, head: head).map(\.file)).subtracting([head.file]).sorted()
+    /// E106, WL-1: the files other than the test's own that declare those helpers at head, or a function the head
+    /// test calls that is new or edited: its text is nowhere in the base's test targets (#48). Sorted.
+    static func changedHelperFiles(
+        base: InventoryEntry, head: InventoryEntry, baseTexts: DeclaredTexts
+    ) -> [String] {
+        let new = head.reachedSupport.filter { item in
+            item.kind == .helper && item.file != head.file && !baseTexts.contains(item.text)
+        }
+        let called = new.isEmpty ? [] : SupportReachChange.gained(new, base: base, head: head)
+        return Set((changedHelpers(base: base, head: head).map(\.file)) + called.map(\.file))
+            .subtracting([head.file]).sorted()
     }
 
     /// The assertion helpers both versions fold whose declaration changed, as head declares them.

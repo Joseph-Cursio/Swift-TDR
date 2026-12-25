@@ -6,7 +6,7 @@ public enum WhereToLook: Hashable, Sendable, Codable {
     case diagnosticHunk(HunkID)
     /// A support file that made the row Support-affected (CL-2).
     case supportFile(String)
-    /// E106: another file whose assertion helper, part of the test's body, the change edits.
+    /// E106: another file with a helper the change edits or adds, and that the test folds or calls.
     case helperFile(String)
     /// The row references no changed symbol (WL-1).
     case noChangedSymbolReferenced
