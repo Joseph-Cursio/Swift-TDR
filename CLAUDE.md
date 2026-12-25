@@ -114,6 +114,9 @@ suite's tests call directly (arguments that bind to its parameters, `CallLabelMa
 `bodyHash` stays raw (ID-5, D6 pair on it); `ChangeClassifier` reads `foldedBodyHash`, the comparator `comparedBody`;
 the folded helper is no support item or context declaration; callers carry `folded-helper`; failures and diagnostics
 inside a folded helper read `assertion` / DNC(unit). `revid inventory` (`snapshot(of:layout:)`) never folds.
+`SwiftBodyComparator` pairs the two versions' locals (`LocalBindingPairing`, D12) and tells a renamed helper from
+another function by what the package declares (`PackageDeclarations`, #48), read only when some local's value names
+other functions than it did.
 `docs/classification-decisions.md` (D1–D25) is binding for classification behaviour.
 
 Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)

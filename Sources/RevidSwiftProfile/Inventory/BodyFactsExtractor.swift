@@ -67,7 +67,7 @@ final class BodyFactsExtractor: SyntaxVisitor {
         let lastAssertion = assertions.last?.position
         let earlyExits = (lastAssertion.map { last in returnPositions.count { $0 < last } } ?? 0)
             + foldedHelpers.earlyExits(assertions: assertions.map(\.position))
-        let facts = BodyFacts(
+        var facts = BodyFacts(
             assertions: assertions.map(\.fact),
             tryOptionalCount: tryOptionalCount,
             earlyExitCount: earlyExits,
@@ -76,6 +76,7 @@ final class BodyFactsExtractor: SyntaxVisitor {
             hasSyntaxErrors: hasSyntaxErrors,
             bindings: bindingFacts()
         )
+        facts.literalReads = bindingUses.literalReads(locals: locals)
         return ExtractedBody(
             facts: facts,
             silenceMarkers: markers,

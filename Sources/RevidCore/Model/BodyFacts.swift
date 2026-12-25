@@ -17,6 +17,13 @@ public struct BodyFacts: Hashable, Sendable, Codable {
     /// Local bindings that subjects, expected values and input literals refer to by
     /// `⟨id⟩` placeholder (D12).
     public var bindings: [LocalBindingFact]
+    /// D13: the ids of the ``bindings`` that stand for a single literal, once for each use outside an assertion
+    /// message, in source order. Read only by the comparator, and never encoded.
+    public var literalReads: [Int] = []
+
+    private enum CodingKeys: String, CodingKey {
+        case assertions, tryOptionalCount, earlyExitCount, inputLiterals, trialBudgets, hasSyntaxErrors, bindings
+    }
 
     public init(
         assertions: [AssertionFact] = [],

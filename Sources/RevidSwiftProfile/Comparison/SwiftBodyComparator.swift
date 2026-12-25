@@ -14,9 +14,30 @@ import RevidCore
 /// Reasons come in a fixed order: paired assertions in source order, unpaired removed,
 /// unpaired added, `try?`, early returns; then input reasons.
 public struct SwiftBodyComparator: BodyComparator {
-    /// Creates the comparator; it holds no state.
+    /// D12: what the package declares, read only when a comparison depends on it.
+    let declarations: PackageDeclarations?
+
+    /// Compares by the two entries alone: a local whose initializer calls another function may be one whose
+    /// helper was renamed, so it reads structural (D12).
     public init() {
-        // Stateless: every comparison reads only the two entries it is given.
+        declarations = nil
+    }
+
+    /// Also tells a renamed helper from another function, by what the package declares (D12): `base` and `head` are
+    /// its Swift files at each revision, placed by SwiftPM's convention.
+    public init(base: [SourceFile], head: [SourceFile]) {
+        func placed(_ files: [SourceFile]) -> [PackageDeclarations.File] {
+            files.map { file in
+                let place = SwiftPackageLayout.conventional.classify(file.path).pathClass
+                return PackageDeclarations.File(source: file, isTestCode: place != .production)
+            }
+        }
+        let files = (base: placed(base), head: placed(head))
+        declarations = PackageDeclarations { files }
+    }
+
+    init(declarations: PackageDeclarations) {
+        self.declarations = declarations
     }
 
     /// CL-3, D12, D13: structural, assertive (with direction) or input. E106: a test that folds
@@ -26,7 +47,12 @@ public struct SwiftBodyComparator: BodyComparator {
             return BodyComparison(kind: .assertive, direction: .unknown, reasons: ["syntax errors"])
         }
         let (baseBody, headBody) = (base.comparedBody, head.comparedBody)
-        let pairing = LocalBindingPairing(base: baseBody.bindings, head: headBody.bindings)
+        let pairing = LocalBindingPairing(
+            base: baseBody.bindings,
+            head: headBody.bindings,
+            literalReads: (baseBody.literalReads, headBody.literalReads),
+            declarations: declarations
+        )
         let findings = Self.assertionFindings(
             base: baseBody.assertions.map { pairing.compared($0, side: .base) },
             head: headBody.assertions.map { pairing.compared($0, side: .head) }
@@ -35,7 +61,7 @@ public struct SwiftBodyComparator: BodyComparator {
             return BodyComparison(kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason)))
         }
         var inputReasons: [String] = []
-        if pairing.rewriteInputs(baseBody.inputLiterals, side: .base)
+        if pairing.changesLiteralReads || pairing.rewriteInputs(baseBody.inputLiterals, side: .base)
             != pairing.rewriteInputs(headBody.inputLiterals, side: .head) {
             inputReasons.append("literal input changed")
         }

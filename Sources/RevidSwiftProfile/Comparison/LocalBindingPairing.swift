@@ -24,13 +24,11 @@ import RevidCore
 /// binding with none (a pattern binding of unknown source) reads as the marked spelling
 /// `⟨=name#group⟩` (`r` appended when mutated), which never equals a non-local name or a binding
 /// it could not have paired with. So a paired binding is the same value whatever its initializer
-/// became, and extracting or inlining a local reads the same. A whole comparison operand or
-/// tolerance that is a local whose inline form is a single literal reads as that literal, an
-/// expected value, paired or not, decided per use; so does a mutated local whose value at that use
+/// became, unless the two are split (``SplitPairs``), and extracting or inlining a local reads the same. A
+/// whole comparison operand or tolerance that is a local whose inline form is a single literal reads as that
+/// literal, an expected value, paired or not, decided per use; so does a mutated local whose value at that use
 /// is a literal assignment. A truth or `false` assertion whose whole subject is a comparison local
-/// reads as that comparison (negated for `false`), paired or not. Known limit: a binding without
-/// mutations that keeps its name while its initializer becomes one no base local had reads the
-/// same: a renamed helper looks no different.
+/// reads as that comparison (negated for `false`), paired or not.
 struct LocalBindingPairing {
     /// Which version a text comes from.
     enum Side {
@@ -42,8 +40,10 @@ struct LocalBindingPairing {
     private enum Form {
         /// Literals masked: the key definition pairing compares.
         case definition
-        /// Literal values kept: what subjects, expected values and input literals read.
+        /// Literal values kept: what subjects and expected values read.
         case inline
+        /// As ``inline``, for input literals: a pair that was split still reads as one local.
+        case input
     }
 
     /// Where a placeholder sits in the text being rewritten.
@@ -72,52 +72,41 @@ struct LocalBindingPairing {
     /// Base id → pair index; head id → pair index.
     private var baseLabels: [Int: Int] = [:]
     private var headLabels: [Int: Int] = [:]
-    /// D12: the bindings of each side that a re-pointed name touches (``NamePairs/repointed``).
-    private var baseRepointed: Set<Int> = []
-    private var headRepointed: Set<Int> = []
+    /// D12: the bindings of each side that a re-pointed name touches (``NamePairs/repointed``) or whose pair was
+    /// split.
+    private(set) var baseRepointed: Set<Int> = []
+    private(set) var headRepointed: Set<Int> = []
+    /// D12: the pairs by name that don't stand for the same thing.
+    private var split = SplitPairs()
+    /// D13: a use of a literal local reads another literal than it did.
+    private(set) var changesLiteralReads = false
 
-    init(base: [LocalBindingFact], head: [LocalBindingFact]) {
+    /// `declarations` are the package's, for names that call another function (D12); `nil` when they aren't known.
+    /// `literalReads` are each side's ``BodyFacts/literalReads``.
+    init(
+        base: [LocalBindingFact],
+        head: [LocalBindingFact],
+        literalReads: (base: [Int], head: [Int]) = ([], []),
+        declarations: PackageDeclarations? = nil
+    ) {
         self.base = Dictionary(base.map { ($0.id, $0) }) { first, _ in first }
         self.head = Dictionary(head.map { ($0.id, $0) }) { first, _ in first }
         let baseCandidates = base.sorted { $0.id < $1.id }
         let headCandidates = head.sorted { $0.id < $1.id }
-        let named = pairingByName(base: baseCandidates, head: headCandidates)
-        var pairs = named.pairs
-        var pairedHead = Set(pairs.values)
-        setLabels(pairs)
-        // Each pass compares definitions rewritten under the pairs of the passes before it.
-        var foundPair = true
-        while foundPair {
-            foundPair = false
-            var headKeys: [(id: Int, key: String)] = headCandidates.compactMap { candidate in
-                guard !pairedHead.contains(candidate.id), let definition = candidate.definition else {
-                    return nil
-                }
-                return (candidate.id, rewrite(definition, side: .head, depth: 1, form: .definition))
-            }
-            for binding in baseCandidates where pairs[binding.id] == nil {
-                guard let definition = binding.definition else {
-                    continue
-                }
-                let key = rewrite(definition, side: .base, depth: 1, form: .definition)
-                if let position = headKeys.firstIndex(where: { $0.key == key }) {
-                    pairs[binding.id] = headKeys[position].id
-                    pairedHead.insert(headKeys[position].id)
-                    headKeys.remove(at: position)
-                    foundPair = true
-                }
-            }
-            setLabels(pairs)
+        let named = pairingByName(base: baseCandidates, head: headCandidates, literalReads: literalReads)
+        changesLiteralReads = named.changesLiteralReads
+        if let declarations {
+            split.formUnion(otherFunctions(in: named.pairs, declarations: declarations))
         }
-        guard !named.repointed.isEmpty else {
-            return
-        }
-        baseRepointed = Set(base.filter { named.repointed.contains($0.name) && $0.kind != .closureParameter }.map(\.id))
-        headRepointed = Set(head.filter { named.repointed.contains($0.name) && $0.kind != .closureParameter }.map(\.id))
-        for (baseID, headID) in pairs where baseRepointed.contains(baseID) || headRepointed.contains(headID) {
-            baseRepointed.insert(baseID)
-            headRepointed.insert(headID)
-        }
+        // A pair is split when one it is computed from is, so again until none is.
+        var followed: [Int: Int] = [:]
+        repeat {
+            split.formUnion(followed)
+            var pairs = named.pairs.filter { !split.contains(base: $0.key) }
+            pairByDefinition(&pairs, base: baseCandidates, head: headCandidates)
+            markRepointed(pairs, names: named.repointed)
+            followed = otherValues(in: named.pairs.filter { !split.contains(base: $0.key) })
+        } while !followed.isEmpty
     }
 
     /// `fact` with the placeholders in its subject, expected values and tolerance rewritten, a
@@ -152,7 +141,8 @@ struct LocalBindingPairing {
     func rewriteInputs(_ inputs: [String], side: Side) -> [String] {
         let bindings = side == .base ? base : head
         let dropped = Set(bindings.values.flatMap(\.expectedLiteralInputs))
-        return inputs.indices.filter { !dropped.contains($0) }.map { rewrite(inputs[$0], side: side) }
+        return inputs.indices.filter { !dropped.contains($0) }
+            .map { rewrite(inputs[$0], side: side, depth: 1, form: .input) }
     }
 
     /// D12: what each re-pointed local in `text` stands for, in order: the locals of a
@@ -183,6 +173,53 @@ struct LocalBindingPairing {
 
     // MARK: Private
 
+    /// Adds to `pairs` those of the rest that have one pairing definition, and labels them all.
+    private mutating func pairByDefinition(
+        _ pairs: inout [Int: Int], base: [LocalBindingFact], head: [LocalBindingFact]
+    ) {
+        var pairedHead = Set(pairs.values)
+        setLabels(pairs)
+        // Each pass compares definitions rewritten under the pairs of the passes before it.
+        var foundPair = true
+        while foundPair {
+            foundPair = false
+            var headKeys: [(id: Int, key: String)] = head.compactMap { candidate in
+                guard !pairedHead.contains(candidate.id), let definition = candidate.definition else {
+                    return nil
+                }
+                return (candidate.id, rewrite(definition, side: .head, depth: 1, form: .definition))
+            }
+            for binding in base where pairs[binding.id] == nil {
+                guard let definition = binding.definition else {
+                    continue
+                }
+                let key = rewrite(definition, side: .base, depth: 1, form: .definition)
+                if let position = headKeys.firstIndex(where: { $0.key == key }) {
+                    pairs[binding.id] = headKeys[position].id
+                    pairedHead.insert(headKeys[position].id)
+                    headKeys.remove(at: position)
+                    foundPair = true
+                }
+            }
+            setLabels(pairs)
+        }
+    }
+
+    private mutating func markRepointed(_ pairs: [Int: Int], names: Set<String>) {
+        guard !names.isEmpty || !split.isEmpty else {
+            return
+        }
+        func isRepointed(_ binding: LocalBindingFact) -> Bool {
+            names.contains(binding.name) && binding.kind != .closureParameter
+        }
+        baseRepointed = Set(base.values.filter(isRepointed).map(\.id)).union(split.baseIDs)
+        headRepointed = Set(head.values.filter(isRepointed).map(\.id)).union(split.headIDs)
+        for (baseID, headID) in pairs where baseRepointed.contains(baseID) || headRepointed.contains(headID) {
+            baseRepointed.insert(baseID)
+            headRepointed.insert(headID)
+        }
+    }
+
     private mutating func setLabels(_ pairs: [Int: Int]) {
         baseLabels = [:]
         headLabels = [:]
@@ -192,81 +229,6 @@ struct LocalBindingPairing {
                 headLabels[headID] = index
             }
         }
-    }
-
-    /// D12: a truth or `false` assertion whose whole subject is a local standing for a comparison
-    /// reads as that comparison, negated for `false`, paired or not: `let ok = a == b;
-    /// #expect(ok)` is `#expect(a == b)`, and `#expect(!ok)` is `#expect(!(a == b))`, a `false`
-    /// assertion whose subject is the comparison with its literals kept.
-    private func readingComparisonLocal(_ fact: AssertionFact, side: Side) -> AssertionFact {
-        guard fact.relation == "truth" || fact.relation == "false", fact.expected.isEmpty,
-              let id = PlaceholderSpelling.loneID(fact.subject),
-              let binding = (side == .base ? base : head)[id],
-              let comparison = binding.comparison else {
-            return fact
-        }
-        var read = fact
-        if fact.relation == "false" {
-            read.subject = binding.inlineForm ?? fact.subject
-            return read
-        }
-        read.relation = comparison.relation
-        read.subject = comparison.subject
-        read.expected = comparison.expected
-        return read
-    }
-
-    /// D12: in a comparison with no expected literal, an operand that is exactly a local whose
-    /// inline form is a single literal becomes that expected value, paired or not. A literal
-    /// first operand of an ordering relation mirrors it, as at extraction (`5 < x` reads `x > 5`).
-    private func promotingLiteralOperands(_ fact: AssertionFact, side: Side) -> AssertionFact {
-        guard ConditionAnalyzer.comparisonOperators.contains(fact.relation), fact.expected.isEmpty else {
-            return fact
-        }
-        let separator = " , "
-        guard let range = fact.subject.firstRange(of: separator) else {
-            return fact
-        }
-        let left = String(fact.subject[..<range.lowerBound])
-        let right = String(fact.subject[range.upperBound...])
-        let leftLiteral = literalForm(ofOperand: left, side: side)
-        // The first top-level ` , ` separates the operands only when the first operand is a lone
-        // placeholder; otherwise find the last one for a lone placeholder second operand.
-        if let leftLiteral {
-            var promoted = fact
-            if let rightLiteral = literalForm(ofOperand: right, side: side) {
-                promoted.expected = [leftLiteral, rightLiteral]
-                promoted.subject = ""
-            } else {
-                promoted.expected = [leftLiteral]
-                promoted.subject = right
-                promoted.relation = ConditionAnalyzer.mirroredRelations[fact.relation] ?? fact.relation
-            }
-            return promoted
-        }
-        guard let last = fact.subject.ranges(of: separator).last,
-              let rightLiteral = literalForm(ofOperand: String(fact.subject[last.upperBound...]), side: side) else {
-            return fact
-        }
-        var promoted = fact
-        promoted.expected = [rightLiteral]
-        promoted.subject = String(fact.subject[..<last.lowerBound])
-        return promoted
-    }
-
-    /// The literal value of `operand` when it is exactly the placeholder of a local of `side`
-    /// whose value there is a single literal: a literal local's inline form, or a mutated local's
-    /// value after the mutations before that use (``LocalBindingFact/valueLiterals``).
-    private func literalForm(ofOperand operand: String, side: Side) -> String? {
-        guard let placeholder = PlaceholderSpelling(whole: operand), placeholder.closures == 0,
-              let binding = (side == .base ? base : head)[placeholder.id] else {
-            return nil
-        }
-        if binding.mutations.isEmpty {
-            return binding.isLiteral ? binding.inlineForm : nil
-        }
-        let index = placeholder.mutations ?? binding.mutations.count
-        return index < binding.valueLiterals.count ? binding.valueLiterals[index] : nil
     }
 
     private func rewrite(_ text: String, side: Side, depth: Int, form: Form) -> String {
@@ -307,6 +269,10 @@ struct LocalBindingPairing {
         guard let binding = bindings[id] else {
             return nil
         }
+        let splitLabel = split.label(of: id, side: side)
+        if use.form == .input, let splitLabel {
+            return splitLabel
+        }
         if let label = labels[id] {
             return "⟨P\(label)\(use.mutations.map { "~\($0)" } ?? "")⟩"
         }
@@ -315,7 +281,7 @@ struct LocalBindingPairing {
             return "⟨=\(binding.name)#\(binding.kind.pairingGroup)\(binding.isReassigned ? "r" : "")⟩"
         }
         guard use.depth <= Self.maximumDepth else {
-            return "⟨?\(binding.name)⟩"
+            return splitLabel == nil ? "⟨?\(binding.name)⟩" : "⟨?\(binding.name)#\(side)⟩"
         }
         // D12: a use after only some of the mutations reads the value they leave.
         let separators = whole.ranges(of: LocalBindingFact.mutationSeparator)

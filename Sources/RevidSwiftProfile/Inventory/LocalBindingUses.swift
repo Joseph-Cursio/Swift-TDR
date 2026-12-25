@@ -11,6 +11,8 @@ struct LocalBindingUses {
     private var wholeTruthSubjectUses: [Int: Int] = [:]
     /// How many uses of each binding id sit inside an assertion message (they do not count).
     private var messageUses: [Int: Int] = [:]
+    /// The tokens of those uses.
+    private var messageTokens: Set<SyntaxIdentifier> = []
 
     /// Records the uses of locals in one recognised assertion.
     mutating func record(_ recognised: RecognisedAssertion, locals: LocalBindingTable) {
@@ -26,9 +28,19 @@ struct LocalBindingUses {
             for token in root.tokens(viewMode: .sourceAccurate) {
                 if let id = locals.bindingID(forUse: token) {
                     messageUses[id, default: 0] += 1
+                    messageTokens.insert(token.id)
                 }
             }
         }
+    }
+
+    /// D13: ``BodyFacts/literalReads``.
+    func literalReads(locals: LocalBindingTable) -> [Int] {
+        locals.literalInitializers().keys
+            .flatMap { id in locals.useTokens(ofID: id).map { (id: id, token: $0) } }
+            .filter { !messageTokens.contains($0.token.id) }
+            .sorted { $0.token.position < $1.token.position }
+            .map(\.id)
     }
 
     /// The bindings of `locals`. D12: a literal binding read as an expected value at some use (a

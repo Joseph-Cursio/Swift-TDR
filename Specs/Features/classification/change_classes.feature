@@ -59,6 +59,34 @@ Feature: The change class of a test
         | test                | class               | direction |
         | LedgerTests/total() | modified-structural |           |
 
+    Scenario: The helper a local comes from is renamed
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            let entries = openEntries()
+            #expect(entries.isEmpty)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            let entries = pendingEntries()
+            #expect(entries.isEmpty)
+        }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at base:
+        """swift
+        func openEntries() -> [Entry] { ledger.entries.filter(\.isOpen) }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at head:
+        """swift
+        func pendingEntries() -> [Entry] { ledger.entries.filter(\.isOpen) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class               | direction |
+        | LedgerTests/total() | modified-structural |           |
+
   Rule: An edit to an assertion is assertive, and says which way it went
 
     Scenario: Two locals swap their values and the assertion stays
@@ -77,6 +105,60 @@ Feature: The change class of a test
             let closing = ledger.opening
             #expect(opening == 3)
         }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | direction |
+        | LedgerTests/total() | modified-assertive | changed   |
+
+    Scenario: The local two others are combined in has them the other way round
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            let opening = ledger.opening
+            let closing = ledger.closing
+            let change = difference(opening, closing)
+            #expect(change == 3)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            let opening = ledger.closing
+            let closing = ledger.opening
+            let change = difference(opening, closing)
+            #expect(change == 3)
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | direction |
+        | LedgerTests/total() | modified-assertive | changed   |
+
+    Scenario: A local comes from another helper, and both helpers were there before
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            let entries = openEntries()
+            #expect(entries.isEmpty)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            let entries = allEntries()
+            #expect(entries.isEmpty)
+        }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at base:
+        """swift
+        func openEntries() -> [Entry] { ledger.entries.filter(\.isOpen) }
+        func allEntries() -> [Entry] { ledger.entries }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at head:
+        """swift
+        func openEntries() -> [Entry] { ledger.entries.filter(\.isOpen) }
+        func allEntries() -> [Entry] { ledger.entries }
         """
       When the tests are classified
       Then the change classes are:
@@ -140,6 +222,30 @@ Feature: The change class of a test
       And the test file at head:
         """swift
         @Test func total() { #expect(ledger.total(after: 5) == 3) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class          | direction |
+        | LedgerTests/total() | modified-input |           |
+
+    Scenario: A name takes over another local's literal
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            let first = 1
+            let second = 2
+            ledger.close(second)
+            #expect(ledger.isClosed)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            let second = 1
+            let third = 2
+            ledger.close(second)
+            #expect(ledger.isClosed)
+        }
         """
       When the tests are classified
       Then the change classes are:
