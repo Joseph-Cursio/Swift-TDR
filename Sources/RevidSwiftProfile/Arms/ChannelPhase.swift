@@ -8,6 +8,9 @@ struct ChannelPhase {
     var reruns = 0
     /// E101: rerun processes of any kind (alone, half, together), against the run's budget.
     var rerunProcesses = 0
+    /// E121: how many of them the overtime paid for, not the budget, and how many reruns the watchdog stopped
+    /// at its expense.
+    var overtime = RerunOvertime.zero
     /// CR1 (E101): the run's crashed processes whose running tests were all examined, none
     /// crashing alone; `nil` when there are none.
     var unreproducedCrash: UnreproducedCrash?
@@ -18,6 +21,8 @@ struct ChannelPhase {
         warnings += other.warnings
         reruns += other.reruns
         rerunProcesses += other.rerunProcesses
+        overtime.processes += other.overtime.processes
+        overtime.stops += other.overtime.stops
         unreproducedCrash = UnreproducedCrash.merged([unreproducedCrash, other.unreproducedCrash].compactMap(\.self))
             .first
     }

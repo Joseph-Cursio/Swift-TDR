@@ -3,8 +3,9 @@ import RevidCore
 
 /// E101: a package of Swift Testing tests without processes, for ``CrashAttribution`` tests. Traps crash
 /// whenever they run; a pair crashes when both run in one process; a hang is TIMEOUT alone and stops a
-/// group; a shrink (#18) finishes alone and stops a group. Which tests had started when a run died
-/// follows ``Model``. Every call is recorded.
+/// group; a shrink (#18) finishes alone and stops a group; the tests of a joint hang stop a process that
+/// runs them all, and a mute test makes its group write no results (E121). Which tests had started when a
+/// run died follows ``Model``. Every call is recorded.
 struct AttributionSimulator {
     /// Which tests were running when a group run died or was stopped.
     enum Model {
@@ -28,6 +29,12 @@ struct AttributionSimulator {
     var pairs: [Set<String>] = []
     var hangs: Set<String> = []
     var shrinks: Set<String> = []
+    var jointHangs: [Set<String>] = []
+    var mutes: Set<String> = []
+    /// Tests that end, passing, before their process is stopped.
+    var early: Set<String> = []
+    /// Tests that fail when they end.
+    var failures: Set<String> = []
     var model = Model.async
     private(set) var calls: [Call] = []
 
@@ -60,7 +67,11 @@ struct AttributionSimulator {
         for pair in pairs where pair.isSubset(of: names) {
             crash.formUnion(pair)
         }
-        return (crash, hangs.union(shrinks).intersection(names))
+        var stop = hangs.union(shrinks).intersection(names)
+        for joint in jointHangs where joint.isSubset(of: names) {
+            stop.formUnion(joint)
+        }
+        return (crash, stop)
     }
 
     private func running(_ names: Set<String>, culprits: Set<String>) -> Set<String> {
@@ -109,19 +120,24 @@ struct AttributionSimulator {
         }
         let names = Set(tests.map(Self.name))
         let (crash, stop) = culprits(in: names)
+        if !mutes.isDisjoint(with: names) {
+            return (tests.map { $0.asRunning() }, TogetherRun(tests: nil, crashed: false, stopped: !stop.isEmpty))
+        }
         guard !crash.isEmpty || !stop.isEmpty else {
-            let passed = tests.map { $0.result(CellResult(outcome: .pass)) }
-            return ([], TogetherRun(tests: passed, crashed: false, stopped: false))
+            let ended = tests.map { test in
+                test.result(CellResult(outcome: failures.contains(Self.name(test)) ? .fail(site: .assertion) : .pass))
+            }
+            return ([], TogetherRun(tests: ended, crashed: false, stopped: false))
         }
         let started = running(names, culprits: crash.isEmpty ? stop : crash)
         let results = tests.map { test in
-            TestRunResult(
+            crash.isEmpty && early.contains(Self.name(test)) ? test.result(CellResult(outcome: .pass)) : TestRunResult(
                 key: test.key, runnerID: test.runnerID, file: test.file,
                 unresolved: started.contains(Self.name(test)) ? .startedWhenProcessDied : .notStartedWhenProcessDied
             )
         }
         return (
-            results.map { PendingTest($0) },
+            results.filter { $0.cell == nil }.map { PendingTest($0) },
             TogetherRun(tests: results, crashed: !crash.isEmpty, stopped: crash.isEmpty)
         )
     }
@@ -150,18 +166,22 @@ struct AttributionSimulator {
         first: TogetherRun,
         limit: Int,
         left: Int? = nil,
+        overtime: RerunOvertime = .zero,
         split: ([PendingTest]) -> [[PendingTest]] = { [$0] }
     ) -> ChannelPhase {
-        CrashAttribution.attribute(
-            AttributionState(pending, first: first, processLimit: limit, splitAbove: 8, left: left),
-            split: split, alone: { alone($0) }, together: { together($0) }
+        var start = AttributionState(pending, first: first, processLimit: limit, splitAbove: 8, left: left)
+        start.overtime = overtime
+        return CrashAttribution.attribute(
+            start, split: split, alone: { alone($0) }, together: { together($0) }
         )
     }
 
     /// Starts with one run of `tests` together, then attributes what it left.
-    mutating func run(_ tests: [PendingTest], limit: Int = 100, left: Int? = nil) -> ChannelPhase {
+    mutating func run(
+        _ tests: [PendingTest], limit: Int = 100, left: Int? = nil, overtime: RerunOvertime = .zero
+    ) -> ChannelPhase {
         let first = outcome(tests)
-        return attribute(first.pending, first: first.run, limit: limit, left: left)
+        return attribute(first.pending, first: first.run, limit: limit, left: left, overtime: overtime)
     }
 
     var aloneCalls: Int { calls.filter { if case .alone = $0 { true } else { false } }.count }

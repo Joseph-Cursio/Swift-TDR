@@ -1,3 +1,4 @@
+import Foundation
 import RevidCore
 
 /// EX-9: each channel's full run, then reruns of what it left unresolved (E101 for Swift Testing).
@@ -38,10 +39,11 @@ extension SwiftArmRunner {
         }
         let previous = activity
         activity = .rerun
-        let start = AttributionState(
+        var start = AttributionState(
             pending, first: TogetherRun(run), processLimit: max(2, settings.rerunProcessLimit),
             splitAbove: settings.rerunSplitAbove, left: rerunProcessesLeft
         )
+        start.overtime = overtimeLeft
         let attributed = CrashAttribution.attribute(
             start,
             split: { SwiftTestFilter.chunks($0) },
@@ -51,7 +53,10 @@ extension SwiftArmRunner {
             }
         )
         activity = previous
-        rerunProcessesLeft -= attributed.rerunProcesses
+        rerunProcessesLeft = max(
+            0, rerunProcessesLeft - (attributed.rerunProcesses - attributed.overtime.processes)
+        )
+        spendOvertime(attributed.overtime)
         phase.absorb(attributed)
         return phase
     }
@@ -78,7 +83,8 @@ extension SwiftArmRunner {
         + "reruns, and CR1 is not evaluated for that run"
 
     /// XCTest: one `--parallel` run (each test in its own process, so a trap is attributed
-    /// already), then EX-9 for what the watchdog stopped or what has no xUnit result.
+    /// already), then EX-9 for what the watchdog stopped or what has no xUnit result: alone up to the limit, the
+    /// rest in `--parallel` runs and what those leave alone, in overtime (E121, ``XCTestOverflow``).
     mutating func runXCTest(filter: String?, candidates: [InventoryEntry]) -> ChannelPhase {
         let run = xctestRun(filters: filter.map { [$0] } ?? [])
         var phase = ChannelPhase(warnings: run.warnings)
@@ -86,7 +92,7 @@ extension SwiftArmRunner {
         if let reading = run.reading {
             (phase.tests, pending) = run.settled(reading.tests)
         } else {
-            phase.warnings.append("no XCTest results: every XCTest test is rerun alone")
+            phase.warnings.append(Self.noXCTestResults)
             pending = Self.unplaced(candidates)
         }
         let previous = activity
@@ -95,14 +101,38 @@ extension SwiftArmRunner {
             phase.reruns += 1
             phase.tests.append(test.result(runAlone(test, framework: Self.xctest).cell))
         }
+        var overflow = XCTestOverflow(Array(pending.dropFirst(settings.rerunProcessLimit)), overtime: overtimeLeft)
+        overflow.rerun(
+            width: ProcessInfo.processInfo.activeProcessorCount,
+            split: { tests in SwiftTestFilter.chunks(tests) { SwiftTestFilter.xctest($0.key) } },
+            together: { chunk in
+                xctestRun(filters: SwiftTestFilter.batches(chunk.map { SwiftTestFilter.xctest($0.key) }))
+            },
+            alone: { runAlone($0, framework: Self.xctest) }
+        )
         activity = previous
-        let overflow = pending.dropFirst(settings.rerunProcessLimit)
-        if !overflow.isEmpty {
-            phase.warnings.append("\(overflow.count) XCTest tests left without an outcome were not rerun "
-                + "(limit \(settings.rerunProcessLimit)): UNATTRIBUTED")
+        phase.absorb(overflow.phase)
+        spendOvertime(overflow.phase.overtime)
+        if !overflow.pending.isEmpty {
+            let budget = RerunBudget(limit: settings.rerunProcessLimit, overtime: overflow.phase.overtime.processes)
+            phase.warnings.append(Self.xctestNotRerunWarning(overflow.pending.count, budget))
         }
-        phase.tests += overflow.map { $0.result(CellResult(outcome: .unattributed)) }
+        phase.tests += overflow.pending.map { $0.result(CellResult(outcome: .unattributed)) }
         return phase
+    }
+
+    /// The warning for an XCTest run that wrote no readable xUnit file.
+    static let noXCTestResults = "no XCTest results: every XCTest test is rerun"
+
+    /// XCTest tests past the rerun limit and the overtime.
+    static func xctestNotRerunWarning(_ count: Int, _ budget: RerunBudget) -> String {
+        "\(count) XCTest tests left without an outcome got none from EX-9's reruns (\(budget.phrase)): UNATTRIBUTED"
+    }
+
+    /// E121: overtime is shared by the channels and batches of one ``run(selection:preassigned:)`` call.
+    private mutating func spendOvertime(_ spent: RerunOvertime) {
+        overtimeLeft.processes = max(0, overtimeLeft.processes - spent.processes)
+        overtimeLeft.stops = max(0, overtimeLeft.stops - spent.stops)
     }
 
     /// The tests XCTest can name among `candidates`: declarations that share a class and method are one to

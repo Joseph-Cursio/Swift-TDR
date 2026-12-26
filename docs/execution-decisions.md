@@ -1913,7 +1913,8 @@ package"): pending tests rerun in key order up to a limit, and CR1 judged from t
 rest together, within 100 rerun processes per run; CR1 needs every running test examined (EX-9, SW-19,
 SW-20, CR1, NFR-1, RP-5; amends E17, E47, E75; amended by E111: after a stop, the tests of a test process that
 started later are not running, and a module no process listed waits in the pool; amended by E120: a stopped run's
-suspects past the budget are halved).**
+suspects past the budget are halved; amended by E121: overtime after a hang, and a blind run's suspects are
+halved past the budget).**
 - *The problem.* In #19 a Swift Testing trap at the start of a parallel run left 151–245 tests pending.
   E17 reran the first 100 by `TestKey` order, and a free function's key sorts after every suite test's
   (`.` < `/`), so a free trap was never reached: its cell read UNATTRIBUTED, the row was Indeterminate
@@ -3015,7 +3016,7 @@ watchdog fires read as running (E111).
   E110).
 
 **E111. After the watchdog fires, a test process that started later was not running: its tests wait in the
-pool (SW-20, EX-9, SW-19, NFR-1; amends E101).**
+pool (SW-20, EX-9, SW-19, NFR-1; amends E101; amended by E121).**
 - *The problem.* E16's watchdog kills the command's descendants, not `swift test`, so SwiftPM can still merge
   the event streams at its exit. Under swiftbuild SwiftPM runs each test target in a helper of its own, one after
   another, so once the hung helper is killed it starts the next, and the watchdog kills each new one at its next
@@ -3056,7 +3057,7 @@ pool (SW-20, EX-9, SW-19, NFR-1; amends E101).**
   it was running when it came, whatever its order.
 - *What it does not change.* XCTest: under `--parallel` a test process started after the stop and killed reads
   "ended without a test result" and is rerun alone (`runXCTest`), within the rerun limit; past it, UNATTRIBUTED as
-  before.
+  before (rerun in overtime since E121).
 - *Tests.* `SwiftTestingOutcomeMappingTests` reads three dead segments, started before, after and with no time,
   against a stop: only the second's started test reads not started. `UnlistedAfterStopTests`: of a stopped reading
   with one module listed in full, one listed by a process that died while listing and one not listed, the second's
@@ -3126,7 +3127,7 @@ crash read FAIL(outside) "failure".
   next, and one whose summary is dropped as well still reads CRASH. On macOS it can take XCTest's lines too (E113).
 - *A stopped run (E111).* A failure the console says nothing about may be a process the watchdog stopped before it printed, so
   `SwiftTestRun.settled` has it rerun alone, on both platforms. It used to read FAIL(outside). The tests that ended without a result are rerun
-  first, so that the one that hung is within the rerun limit; what is past the limit reads UNATTRIBUTED, since it may be a healthy test.
+  first, so that the one that hung is within the rerun limit; what is past the limit reads UNATTRIBUTED (since E121, past the overtime), since it may be a healthy test.
 - *Thrown errors.* A message starting `threw error "` is the thrown error (ERROR), whatever XCTest's unexpected count
   says: `XCTAssertEqual threw error …` is an assertion's, FAIL@A. `<EXPR>:0` is no location, so the issue gets the
   test's declaration with E9's detail line, where macOS names the line that threw.
@@ -3363,14 +3364,14 @@ labellers and an adjudicated value (VA-7, VA-8, §13.1; amends E107).**
 ### Decisions
 
 **E120. A stopped run's running tests are halved when the budget cannot run each alone, until two parts hang (EX-9,
-SW-20, NFR-1, FI-9; amends E101).**
+SW-20, NFR-1, FI-9; amends E101; amended by E121).**
 - *The problem.* E101 ran a stopped run's suspects alone and never halved them. Of N suspects past 99, N - 99 read
   UNATTRIBUTED wherever the culprit sorted, and the culprit too when it sorted last. It takes more than 99 tests that
   have started and cannot end: a test that blocks the main actor holds every `@MainActor` test of its process.
 - *Measured.* A probe package of 150 `@MainActor` tests and a free test that blocks the main thread at head only (tier 1,
   a 5 s watchdog, a busy machine): 52 tests read UNATTRIBUTED, the hang among them (Indeterminate), after 100 rerun
   processes in 352 s. With E120 the hang reads TIMEOUT (U2), the other 150 pass, and 78 processes take 230 s.
-- *The rule.* A stopped run with a reading leaves a halvable group (`AttributionGroup.stopped`), halved only when it
+- *The rule.* A stopped run with a reading leaves a halvable group (`AttributionGroup.hung`, E121), halved only when it
   has more tests than the budget left can run alone, never for having more than 8: a half that hangs costs the
   watchdog's time again (about 150 s at the default). With the whole budget, up to 99 suspects run as before, and one
   hang among 100 to 194 costs one more stop. When both halves hang, halving narrows nothing, and their tests run alone
@@ -3385,7 +3386,83 @@ SW-20, NFR-1, FI-9; amends E101).**
 - *A hang no half shows.* The halves' outcomes stand, as a crashed group's do. CR1 is for crashes, so a warning
   says it: `<n> tests were running when the watchdog stopped a test process, and none was left running when they were
   rerun in two groups: what stopped it is not attributed`.
-- *What it does not change.* A blind run is never halved. XCTest runs one process per test. A test that finishes alone
+- *What it does not change.* A blind run is never halved (amended by E121). XCTest runs one process per test. A test that finishes alone
   and stops every group (#18) still leaves the tests that share its last group UNATTRIBUTED.
 - *Tests.* `CrashAttributionStopTests`: one hang at three positions among 150, one among 400, 99 suspects never
   halved, budgets too small and just large enough to narrow, a hang in each half, and a hang no half shows.
+
+**E121. After a stopped run, or one with no results, reruns go on past the budget while few of them are stopped; a
+run with no results is halved like a stopped one; tests that hang only together are looked for and read UNATTRIBUTED
+(EX-9, SW-20, NFR-1, FI-9; amends E101, E111, E112 and E120).**
+- *The problem.* E120 left three hangs unattributed (#48). With hangs in both halves of more than 99 running tests, the
+  budget ends before the last tests run alone. A run with no results was never halved, so past 99 tests it read
+  UNATTRIBUTED wherever the hang sorted, and XCTest's tests past its 100 reruns were not rerun at all. When no half
+  hung, every row passed and only a warning said that the arm had been stopped.
+- *What a rerun costs.* A test that finishes alone costs a second or two; one that hangs costs the watchdog's time, 120
+  s by default. A limit on processes alone treats them the same. So the budget of 100 stays, and what it leaves gets
+  overtime with two limits.
+- *Overtime* (`RerunOvertime`): at most 300 more processes (`ArmSettings.overtimeProcessLimit`), ending once the
+  watchdog has stopped 10 of them (`overtimeStopLimit`). One more stop is possible, of the last together run, so at
+  most about 22 minutes of stops at the default. It opens only when the budget is spent and a run was stopped or wrote
+  no results. An alone rerun that hangs counts as stopped. A run that only crashes keeps E101's limit. One allowance
+  serves all batches and both channels of a `run(selection:preassigned:)` call. EX-5 repeats a TIMEOUT that differs
+  from the other arm's cell as any other cell, outside this limit: two more alone runs each by default.
+- *Swift Testing in overtime.* The suspects left run together first: the hangs found so far are not among them, so one
+  process often settles them all. What still hangs is narrowed by E101's and E120's rules. Tests of a together run
+  that got no process (`AttributionState.notRun`) go back to the pool. After the last stop one process is kept, so
+  tests that finished alone still get their outcome (E17). A later batch that begins with fewer than 2 processes left
+  starts in overtime.
+- *A run with no results* is halved under E120's rule: only past the budget, only when that can reach a part that can
+  run alone, and no further once both halves write none. When tests that all finished alone write no results together,
+  they are halved again, in overtime when the budget is spent, so that mostly only the test that keeps the results
+  from being written is left without an outcome. Its warning when both halves write results and the watchdog had not
+  stopped it is `<n> tests of a run that wrote no results were rerun in two groups, and both wrote results: why the
+  first run wrote none is not known`. CR1 is still not evaluated for it.
+- *XCTest* (`XCTestOverflow`): the first 100 tests run alone as before. The rest run in `--parallel` runs, where each
+  test has its own process, so an outcome is as good as one from an alone rerun; a failure the console does not
+  explain, which on Linux a namesake's output can cause (E112), is rerun alone. A hung test keeps one of SwiftPM's
+  workers, so when as many hang as there are workers, the tests behind them never start: what is left is then cut in
+  eighths, of no fewer tests than there are workers, until the tests of each part can all start. Then what is left
+  runs alone while overtime lasts. A test that a run which ended normally did not list (one compiled out, say) is not
+  rerun, and the warning counts it.
+- *Tests that hang only together.* When both halves of a stopped group end, and every test has its outcome, the group is
+  rerun whole, with the tests of its modules that had ended in the stopped process: a test can leave behind what stops
+  the others, and end long before the watchdog fires. If that ends, the warning says the hang did not come back. If it
+  hangs, revid looks for the shortest prefix that still hangs: its last test belongs to the set. It keeps that test,
+  looks again, and stops when the tests it kept hang by themselves. A prefix grows by an eighth of what is left, from
+  the side that ends, so each round costs one stop: a pair takes at most 9 stops up to 1,000 running tests, the
+  group's own included, and 10 beside ended ones. The overtime pays for these reruns, those of all groups together, so
+  the budget a later batch shares is untouched. A probe that ends costs the time its tests take, so those may rerun at
+  most 30 times the tests searched; a pair needs about 7 times on average among 400 tests.
+- *What the tests found read.* UNATTRIBUTED where only a rerun had passed, as EX-9 says of a hang no test shows alone:
+  passing beside other tests does not say what they do together. A test that had ended before the stop keeps its
+  outcome. So their rows are Indeterminate rather than passing. A failure stands. The warning names them. The other
+  tests keep their outcomes. When the search ends without such a set, as it can for three or more tests of a large
+  group, or for a pair beside about 1,000 tests that had ended, every outcome stands and the warning says they were
+  not found.
+- *Refused: halving on after both halves hang.* Each level costs two stops; 53 quick tests alone cost less than one.
+- *What it does not change.* Two tests that hang only together among at most 99 running tests, or in one part small
+  enough to run each of its tests alone, still leave that part UNATTRIBUTED (#18's shape), or, when one of them had
+  ended before the stop, let every test pass with no warning: looking for them there would add stops to every run with
+  a slow test near the watchdog's limit. More suspects than budget and overtime can run alone, or more than about 10
+  hangs past the budget, are still left UNATTRIBUTED in part, with a warning.
+- *A test that keeps results from being written, beside a hang,* can still take others with it. When a run holds both
+  and is stopped, nothing shows which of its tests were running, so those that had finished alone are set aside: 120
+  tests with two hangs and one such test left 67 UNATTRIBUTED in the simulator, against 21 before this decision.
+  Returning them to the pool instead was tried there: it helped 58 random cases and hurt 88. And when overtime goes on
+  running nearly as many tests alone as it has processes, none is left to halve them (394 tests: 297 UNATTRIBUTED,
+  against 295 before).
+- *Warnings.* The limit reads `limit 100 rerun processes, and <n> more after a run that was stopped or wrote no results`
+  when overtime ran. XCTest's reads `<n> XCTest tests left without an outcome got none from EX-9's reruns (<limit>):
+  UNATTRIBUTED`. Warnings of XCTest's reruns together are kept, as `rerun: <warning>`.
+- *Measured.* Three packages through `revid pr --tier 1` with an 8 s watchdog, R11 before and after this decision. 150
+  quick main-actor tests and a hang sorting before and after them: 54 of the quick tests UNATTRIBUTED before, none
+  after, and both hangs TIMEOUT in each. 152 tests, of which one hangs only once another has begun: all PASS and an
+  unspecific warning before; after, the one that hangs UNATTRIBUTED and the warning naming both. 20 hanging XCTest
+  tests and 400 quick ones on 18 cores: 98 of the quick tests UNATTRIBUTED before, none after. Three quick tests over
+  the first and third package read FLAKY(1/3) after: other work loaded the machine, and the short watchdog stopped
+  each once while it ran alone. For the same reason the runs' times, 672, 172 and 2,678 s before and 1,959, 495 and
+  3,139 s after, do not measure what the reruns cost.
+- *Tests.* `CrashAttributionOvertimeTests`, `CrashAttributionJointHangTests` and `XCTestOverflowTests` in the simulator;
+  `HungGroupEndToEndTests` (`REVID_E2E=1`) through the pipeline.
+- *Question for the PRD.* CR1 is for crashes. Should a hang that needs several tests have a run-level finding too?

@@ -49,6 +49,8 @@ struct SwiftArmRunner {
     /// E101: Swift Testing rerun processes left in the current ``run(selection:preassigned:)`` call,
     /// shared by its EX-2 batches.
     var rerunProcessesLeft = 0
+    /// E121: the call's overtime left, shared by its channels and batches.
+    var overtimeLeft = RerunOvertime.zero
     /// EX-2: the most bytes one selection `--filter` may have (``SwiftTestFilter/batchLimit``;
     /// tests set less to split a small selection, E104).
     var filterBatchLimit = SwiftTestFilter.batchLimit
@@ -117,6 +119,7 @@ struct SwiftArmRunner {
     mutating func run(selection: TestSelection?, preassigned: [TestRunResult]) -> ChannelPhase {
         var total = ChannelPhase()
         rerunProcessesLeft = max(2, settings.rerunProcessLimit)
+        overtimeLeft = settings.overtime
         let allEntries = side.snapshot.entries
         let assigned = Set(preassigned.map(\.placed))
         let candidates = { (framework: String, batch: FilterBatch?) in

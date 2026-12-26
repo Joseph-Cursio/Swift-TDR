@@ -149,19 +149,19 @@ struct CrashAttributionTests {
         #expect(phase.unreproducedCrash == nil)
     }
 
-    @Test("A blind first run: 99 alone in key order, then 1 together; W1b for 51; no record, no halving")
+    @Test("A blind first run within the budget: each test alone in key order, then all together; no record, no halving")
     func blind() {
         var sim = Sim()
-        let crowd = Sim.crowd(150).map { $0.asRunning() }
+        let crowd = Sim.crowd(99).map { $0.asRunning() }
         let phase = sim.attribute(
             Array(crowd.reversed()), first: TogetherRun(tests: nil, crashed: false, stopped: false), limit: 100
         )
-        #expect(Array(sim.calls.prefix(99)) == crowd.prefix(99).map { .alone(Sim.name($0)) })
+        #expect(Array(sim.calls.prefix(99)) == crowd.map { .alone(Sim.name($0)) })
         #expect(sim.calls.count == 100)
-        #expect(sim.calls.last == .together(crowd.prefix(99).map(Sim.name)))
-        #expect(phase.warnings == [CrashAttribution.blindNotRerunWarning(51, RerunBudget(limit: 100))])
+        #expect(sim.calls.last == .together(crowd.map(Sim.name)))
+        #expect(phase.warnings.isEmpty)
         #expect(phase.unreproducedCrash == nil)
-        #expect(Self.count(phase, .unattributed) == 51)
+        #expect(Self.count(phase, .pass) == 99)
     }
 
     @Test("A test the watchdog stops alone is TIMEOUT, with the timed-out message")

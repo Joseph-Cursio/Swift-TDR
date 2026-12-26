@@ -70,15 +70,19 @@ enum SwiftTestFilter {
         return groups
     }
 
-    /// E101: `tests` cut, in order, into runs of consecutive tests whose `swiftTesting(_:)` patterns,
+    /// E101: `tests` cut, in order, into runs of consecutive tests whose `pattern`s (`swiftTesting(_:)`),
     /// joined with `|`, fit `limit` bytes, so each chunk's filter is one `--filter` (a
     /// pool of thousands would otherwise pass ARG_MAX). Never returns an empty chunk.
-    static func chunks(_ tests: [PendingTest], limit: Int = batchLimit) -> [[PendingTest]] {
+    static func chunks(
+        _ tests: [PendingTest],
+        limit: Int = batchLimit,
+        pattern: (PendingTest) -> String = swiftTesting
+    ) -> [[PendingTest]] {
         var chunks: [[PendingTest]] = []
         var current: [PendingTest] = []
         var bytes = 0
         for test in tests {
-            let size = swiftTesting(test).utf8.count
+            let size = pattern(test).utf8.count
             if !current.isEmpty, bytes + 1 + size > limit {
                 chunks.append(current)
                 current = []

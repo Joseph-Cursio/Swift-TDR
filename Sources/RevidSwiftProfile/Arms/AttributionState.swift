@@ -38,6 +38,21 @@ struct AttributionState {
     /// Suspects never run alone: the budget had one process left, kept for a together run; they run
     /// together in it when the pool is empty (``runNotRerun(split:together:)``).
     var outOfBudget: [PendingTest] = []
+    /// Chunks of a together run that got no process.
+    var notRun: [PendingTest] = []
+    /// A run, alone or together, was stopped, or one wrote no results: overtime may open (E121).
+    var sawHang = false
+    /// E121: what may run beyond ``left`` once it is spent (``openOvertime(split:together:)``).
+    var overtime = RerunOvertime.zero
+    var overtimeOpen = false
+    /// The reruns the watchdog stopped in overtime and in the search for joint hangs.
+    var overtimeStops = 0
+    /// The processes of that search, which the overtime pays for.
+    var searchProcesses = 0
+    /// The tests that search may still rerun in processes that end.
+    var searchWork = 0
+    /// Stopped groups no half of which hung (``searchJointHangs(split:together:)``).
+    var jointHangs: [JointHang] = []
     /// Tests that still have no outcome: set aside, missing from a finished run, or out of budget.
     var leftOver: [PendingTest] = []
     var phase = ChannelPhase()
@@ -57,10 +72,8 @@ struct AttributionState {
         if !suspects.isEmpty {
             groups.append(AttributionGroup(suspects, of: first))
         }
-        if first.tests == nil {
-            blind.formUnion(suspects.map(\.id))
-        }
         pool = sorted.filter { !$0.running }
+        recordHang(of: first, suspects: suspects)
     }
 
     /// One queued group: halved when ``shouldHalve(_:)`` says so and the budget holds both halves' chunks
@@ -80,8 +93,8 @@ struct AttributionState {
                 for chunks in halves {
                     runChunks(chunks, together: together)
                 }
-                if group.stopped {
-                    settleStop(of: count, from: queued)
+                if group.hung {
+                    settleHalves(of: group, cut: cut, from: queued)
                 }
                 return
             }
@@ -112,6 +125,8 @@ struct AttributionState {
         case .timedOut(let cell):
             phase.tests.append(test.result(cell))
             resolved.insert(test.id)
+            sawHang = true
+            recordStop()
 
         case .compiledOut:
             phase.tests.append(test.result(AloneRun.compiledOut.cell))
@@ -133,17 +148,47 @@ struct AttributionState {
         runChunks(split(tests), together: together)
     }
 
-    /// ``runGroup(_:split:together:)`` for chunks already cut; a chunk with no process left has no outcome.
+    /// ``runGroup(_:split:together:)`` for chunks already cut; a chunk with no process left waits for the overtime.
+    /// When tests that finished alone write no results together, one of them keeps the others' from being
+    /// written (E121, ``rerunMuted(_:together:)``).
     private mutating func runChunks(_ chunks: [[PendingTest]], together: ([PendingTest]) -> TogetherRun) {
         for chunk in chunks {
             guard left > 0 else {
-                leftOver += chunk
+                notRun += chunk
                 continue
             }
             left -= 1
             phase.rerunProcesses += 1
-            absorb(chunk, run: together(chunk))
+            let run = together(chunk)
+            let absorbed = run.tests == nil && !run.stopped ? rerunMuted(chunk, together: together) : chunk
+            if !absorbed.isEmpty {
+                absorb(absorbed, run: run)
+            }
         }
+    }
+
+    /// A chunk that wrote no results without being stopped: the tests of it left to absorb. When all finished alone,
+    /// they are halved, a process that ends being cheap; without processes for it they wait for the overtime. Beside
+    /// tests that have not run alone, which become suspects, they go back to the pool.
+    private mutating func rerunMuted(
+        _ chunk: [PendingTest], together: ([PendingTest]) -> TogetherRun
+    ) -> [PendingTest] {
+        let finished = chunk.filter { ranAlone.contains($0.id) }
+        guard finished.count == chunk.count else {
+            pool += finished
+            return chunk.filter { !ranAlone.contains($0.id) }
+        }
+        if chunk.count > 1, left > 1 {
+            let cut = (chunk.count + 1) / 2
+            runChunks([Array(chunk[..<cut]), Array(chunk[cut...])], together: together)
+            return []
+        }
+        if chunk.count > 1, !overtimeOpen, overtime.isAvailable {
+            sawHang = true
+            notRun += chunk
+            return []
+        }
+        return chunk
     }
 
     /// Sorts one chunk's tests by what its together run showed.
@@ -168,9 +213,6 @@ struct AttributionState {
                     again.append(test)
                 } else {
                     suspects.append(test)
-                    if run.tests == nil {
-                        blind.insert(test.id)
-                    }
                 }
             } else if run.completedNormally {
                 leftOver.append(test)
@@ -181,6 +223,7 @@ struct AttributionState {
         if run.crashed {
             crashes.append(CrashedProcess(running: running, waiting: rest))
         }
+        recordHang(of: run, suspects: suspects)
         if !suspects.isEmpty {
             groups.append(AttributionGroup(suspects.sorted(by: PendingTest.precedes), of: run))
         }
@@ -221,48 +264,6 @@ struct AttributionState {
         holds = kept
     }
 
-    /// With no group queued and the pool empty: the suspects the budget never ran alone run together,
-    /// in key order, one process per chunk while any is left (the process kept for the pool, which
-    /// needs none). A cell is final; every other test stays not rerun alone, and a crash of that run
-    /// is one more crashed process.
-    mutating func runNotRerun(split: ([PendingTest]) -> [[PendingTest]], together: ([PendingTest]) -> TogetherRun) {
-        let tests = outOfBudget.sorted(by: PendingTest.precedes)
-        guard !tests.isEmpty else {
-            return
-        }
-        outOfBudget = []
-        for chunk in split(tests) {
-            guard left > 0 else {
-                outOfBudget += chunk
-                continue
-            }
-            left -= 1
-            phase.rerunProcesses += 1
-            let run = together(chunk)
-            let match = run.matcher()
-            var running: [PendingTest] = []
-            var rest: [PendingTest] = []
-            for test in chunk {
-                let result = match?(test)
-                if let cell = result?.cell {
-                    phase.tests.append(test.result(cell))
-                    cleared.insert(test.id)
-                    resolved.insert(test.id)
-                    continue
-                }
-                outOfBudget.append(test)
-                if run.tests == nil || result?.unresolved == .startedWhenProcessDied {
-                    running.append(test)
-                } else {
-                    rest.append(test)
-                }
-            }
-            if run.crashed {
-                crashes.append(CrashedProcess(running: running, waiting: rest))
-            }
-        }
-    }
-
     /// A crashed process is examined when every running test ran alone or got a cell from a smaller
     /// group; one with no running test, when every test it left without an outcome got a cell later
     /// (a test that finished alone and then had no outcome does not count).
@@ -275,13 +276,14 @@ struct AttributionState {
 
     /// The end: UNATTRIBUTED for what has no outcome, the warnings, and CR1's record.
     mutating func finish() -> ChannelPhase {
-        leftOver += holds.flatMap(\.tests)
+        leftOver += holds.flatMap(\.tests) + notRun
         holds = []
         let unattributed = CellResult(outcome: .unattributed)
         phase.tests += (outOfBudget + leftOver).map { $0.result(unattributed) }
         let seen = outOfBudget.filter { !blind.contains($0.id) }.count
         let blindOnly = outOfBudget.count - seen
-        let budget = RerunBudget(limit: limit, leftAtStart: leftAtStart)
+        phase.overtime = overtimeSpent
+        let budget = RerunBudget(limit: limit, leftAtStart: leftAtStart, overtime: phase.overtime.processes)
         if seen > 0 {
             phase.warnings.append(CrashAttribution.notRerunWarning(seen, budget))
         }
