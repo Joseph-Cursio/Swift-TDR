@@ -157,8 +157,11 @@ selection, which the pure partner reruns, EX-2/EX-6; each `--filter` batch is a 
 are the tests its patterns select, E104; a skipped hybrid runs and swaps nothing and
 `HybridSelectionDisclosure` says so, E92), with EX-9 reruns by whole runner ID (E101:
 `CrashAttribution.attribute` reruns the tests that were running alone, halves a crashed group of more than 8
-(a stopped one only when the budget cannot run each alone, E120), runs the rest together, at most 100 rerun
-processes per run; CR1 needs every running test examined, recorded per run as `UnreproducedCrash`); `MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
+(a stopped one, or one with no results, only when the budget cannot run each alone, E120, E121), runs the rest
+together, at most 100 rerun processes per run, and after a stopped run or one with no results 300 more until
+10 are stopped (`RerunOvertime`, `XCTestOverflow`); tests that hang only together are searched for
+(`JointHang`, E121); CR1 needs every running test examined, recorded per run as `UnreproducedCrash`);
+`MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
 requests; `MatrixRenderer` prints it, headline first. Every command runs under `SupervisedProcess`: its own
 session (`ProcessSession` kills descendants in
 other process groups and orphans), SIGINT/SIGTERM at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`; a Swift Testing run's activity includes its targets' live streams under the

@@ -32,21 +32,18 @@ enum CrashAttribution {
         together: ([PendingTest]) -> TogetherRun
     ) -> ChannelPhase {
         var state = start
-        while true {
+        state.openOvertimeWithoutBudget()
+        while state.hasWork(split: split, together: together) {
             if !state.groups.isEmpty {
                 let group = state.groups.removeFirst()
                 state.step(group, split: split, alone: alone, together: together)
-            } else {
-                state.settleHolds()
-                guard !state.pool.isEmpty else {
-                    break
-                }
+            } else if !state.pool.isEmpty {
                 let taken = state.pool.sorted(by: PendingTest.precedes)
                 state.pool = []
                 state.runGroup(taken, split: split, together: together)
             }
         }
-        state.runNotRerun(split: split, together: together)
+        state.searchJointHangs(split: split, together: together)
         return state.finish()
     }
 
@@ -69,9 +66,41 @@ enum CrashAttribution {
     }
 
     /// W4 (E120): a stopped group whose halves left no test running.
-    static func stopNotReproducedWarning(_ count: Int) -> String {
-        "\(count) tests were running when the watchdog stopped a test process, and none was left running when "
-            + "they were rerun in two groups: what stopped it is not attributed"
+    static func stopNotReproducedWarning(_ count: Int, blind: Bool = false) -> String {
+        stoppedAndRerun(count, blind) + ": what stopped it is not attributed"
+    }
+
+    /// W4b (E121): nor did all of them together.
+    static func stopNotRepeatedWarning(_ count: Int, blind: Bool = false) -> String {
+        stoppedAndRerun(count, blind) + ", nor when they were rerun together with the tests that had ended before the "
+            + "stop: what stopped it is not attributed"
+    }
+
+    /// W4c (E121): all of them together hung again, and so did `keys` by themselves.
+    static func jointHangWarning(_ count: Int, _ keys: [TestKey], blind: Bool = false) -> String {
+        rerunTogether(count, blind) + ", and so were these \(keys.count) by themselves (UNATTRIBUTED where only a "
+            + "rerun had passed): " + keys.map(\.description).joined(separator: ", ")
+    }
+
+    /// W4d (E121): all of them together hung again, and the reruns named none.
+    static func jointHangNotNarrowedWarning(_ count: Int, blind: Bool = false) -> String {
+        rerunTogether(count, blind) + "; which tests hang together was not found"
+    }
+
+    private static func rerunTogether(_ count: Int, _ blind: Bool) -> String {
+        stoppedAndRerun(count, blind) + ". Rerun together with the tests that had ended before the stop, they were "
+            + "stopped again"
+    }
+
+    private static func stoppedAndRerun(_ count: Int, _ blind: Bool) -> String {
+        "\(count) tests were \(blind ? "left without results" : "running") when the watchdog stopped a test process, "
+            + "and none was left running when they were rerun in two groups"
+    }
+
+    /// W4e (E121): a run that wrote no results, whose tests' halves both did.
+    static func blindNotReproducedWarning(_ count: Int) -> String {
+        "\(count) tests of a run that wrote no results were rerun in two groups, and both wrote results: why the "
+            + "first run wrote none is not known"
     }
 
     /// W3 (E101): crashed processes CR1 cannot judge, because tests they left without an outcome were

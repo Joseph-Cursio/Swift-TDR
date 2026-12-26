@@ -37,7 +37,11 @@ struct WatchdogActivityEndToEndTests {
 
     /// Tier 0 of `files` (base), with `headNote` added at head, under a 5 s watchdog.
     private func report(
-        _ files: [String: String], manifest: String, headNote: String, rerunProcessLimit: Int = 100
+        _ files: [String: String],
+        manifest: String,
+        headNote: String,
+        rerunProcessLimit: Int = 100,
+        overtimeProcessLimit: Int = 300
     ) throws -> MatrixReport {
         let fixture = try PackageRepositoryFixture()
         defer { fixture.remove() }
@@ -58,7 +62,8 @@ struct WatchdogActivityEndToEndTests {
             selection: RevisionSelection(base: base, baseSelection: "given", head: head, headSelection: "given"),
             packagePrefix: "", tier: .zero,
             settings: ArmSettings(
-                scratchRoot: scratch.path, watchdog: 5, rerunProcessLimit: rerunProcessLimit
+                scratchRoot: scratch.path, watchdog: 5, rerunProcessLimit: rerunProcessLimit,
+                overtimeProcessLimit: overtimeProcessLimit
             ),
             toolVersion: "test"
         )
@@ -154,7 +159,7 @@ struct WatchdogActivityEndToEndTests {
             + "final class ZHang: XCTestCase {\n    func testHang() { sleep(600) }\n}\n"
         let report = try report(
             ["Tests/LibTests/Tests.swift": source], manifest: Self.manifest(["LibTests"]),
-            headNote: "Tests/LibTests/Note.swift", rerunProcessLimit: 1
+            headNote: "Tests/LibTests/Note.swift", rerunProcessLimit: 1, overtimeProcessLimit: 0
         )
         for arm in [Arm.r00, .r11] {
             let outcomes = Dictionary(uniqueKeysWithValues: report.rows.map { ($0.key.name, $0.outcome(arm)) })
