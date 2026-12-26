@@ -10,8 +10,10 @@ public extension SwiftTestInventory {
     }
 
     /// E106: both revisions' inventories, each with test-target membership from its own layout
-    /// (D19), with the assertion helpers both revisions agree on folded into their callers. This is
-    /// what classification reads; ``snapshot(of:layout:)`` (ID-1, `revid inventory`) never folds.
+    /// (D19), with the assertion helpers both revisions agree on folded into their callers. It knows
+    /// the test targets' files only; classification reads the rest of the package too, for superclasses
+    /// (D21) and moved tests (D9): ``SwiftTestSources/snapshots(package:)``. ``snapshot(of:layout:)``
+    /// (ID-1, `revid inventory`) never folds.
     /// `unbuiltBase` and `unbuiltHead` are ``SwiftTestSources``' files of those names, D6's evidence only.
     static func snapshots(
         base: [SourceFile],
@@ -21,15 +23,10 @@ public extension SwiftTestInventory {
         unbuiltBase: [SourceFile] = [],
         unbuiltHead: [SourceFile] = []
     ) -> (base: InventorySnapshot, head: InventorySnapshot) {
-        let baseFiles = RevisionFiles(
-            built: base, testModule: baseLayout.testModule(forSwiftFile:),
-            unbuilt: unbuiltBase, unbuiltModule: baseLayout.unbuiltTestModule(forSwiftFile:)
+        snapshots(
+            base: RevisionFiles(built: base, unbuilt: unbuiltBase, layout: baseLayout),
+            head: RevisionFiles(built: head, unbuilt: unbuiltHead, layout: headLayout)
         )
-        let headFiles = RevisionFiles(
-            built: head, testModule: headLayout.testModule(forSwiftFile:),
-            unbuilt: unbuiltHead, unbuiltModule: headLayout.unbuiltTestModule(forSwiftFile:)
-        )
-        return snapshots(base: baseFiles, head: headFiles)
     }
 
     /// ``snapshots(base:baseLayout:head:headLayout:)`` under the `Tests/<Target>/` convention.

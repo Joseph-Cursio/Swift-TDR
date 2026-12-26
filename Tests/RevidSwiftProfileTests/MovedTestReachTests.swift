@@ -189,7 +189,8 @@ struct MovedTestReachTests {
 
     @Test("The row that reaches another declaration is marked, and no other", arguments: [
         moves, context, privates, elsewhere, MovedTestReachCases.extensions, MovedTestReachCases.overrides,
-        MovedTestReachCases.inherited,
+        MovedTestReachCases.inherited, MovedTestMemberCases.members, MovedTestMemberCases.testCases,
+        MovedTestMemberCases.overloads,
     ].flatMap(\.self))
     func marksOnlyTheRow(_ example: Case) {
         for scope in SupportScope.allCases {

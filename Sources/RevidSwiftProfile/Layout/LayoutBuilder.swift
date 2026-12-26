@@ -88,7 +88,7 @@ enum LayoutBuilder {
 
     /// Target-relative paths as normalised package-relative paths, without the root itself,
     /// deduplicated and sorted.
-    private static func packagePaths(_ relative: [String], under root: String) -> [String] {
+    static func packagePaths(_ relative: [String], under root: String) -> [String] {
         let paths = relative
             .map { normalisedPath(root.isEmpty ? $0 : "\(root)/\($0)") }
             .filter { !$0.isEmpty }

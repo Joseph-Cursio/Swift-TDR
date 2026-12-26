@@ -11,24 +11,38 @@ enum SupportReachChange {
         guard base.bodyHash == head.bodyHash, base.foldedBodyHash == head.foldedBodyHash,
               isUnfolded || base.arguments?.text == head.arguments?.text, base.traits.sorted() == head.traits.sorted()
         else { return [] }
-        return Set(differences(base: base, head: head).map { SupportCause(kind: .helper, path: $0.file) })
+        return Set(differences(base: base, head: head).map { item in
+            if case .resource = item.kind { return SupportCause(kind: .resource, path: item.file) }
+            return SupportCause(kind: .helper, path: item.file)
+        })
     }
 
-    /// The declarations that only the head test reaches or, when there are none, that only the base test did; empty
-    /// when both reach the same texts. The names of the base test's suites count as the head's
-    /// (``SuiteCounterparts``).
+    /// What only the head test reaches or, when there is nothing, what only the base test did; empty when both reach
+    /// the same texts. The names of the base test's suites count as the head's (``SuiteCounterparts``).
     static func differences(base: InventoryEntry, head: InventoryEntry) -> [ReachedSupport] {
         guard base.reachedSupport != head.reachedSupport else {
             return []
         }
-        let (from, to) = (Array(base.key.suitePath.reversed()), Array(head.key.suitePath.reversed()))
-        func renamed(_ item: ReachedSupport) -> String {
-            SuiteCounterparts.renaming(item.text, from: from, to: to)
-        }
+        let gained = gained(head.reachedSupport, base: base, head: head)
+        guard gained.isEmpty else { return gained }
         let headTexts = Set(head.reachedSupport.map(\.text))
-        let baseTexts = Set(base.reachedSupport.flatMap { [$0.text, renamed($0)] })
-        let gained = head.reachedSupport.filter { !baseTexts.contains($0.text) }
-        let lost = base.reachedSupport.filter { !headTexts.contains($0.text) && !headTexts.contains(renamed($0)) }
-        return gained.isEmpty ? lost : gained
+        let headKinds = Set(head.reachedSupport.map(\.kind))
+        return base.reachedSupport.filter { item in
+            !headTexts.contains(item.text) && !headTexts.contains(renamed(item, base: base, head: head))
+                && (item.isCertain || headKinds.contains(item.kind))
+        }
+    }
+
+    /// Those of `items`, which the head test reaches, that the base test did not.
+    static func gained(
+        _ items: [ReachedSupport], base: InventoryEntry, head: InventoryEntry
+    ) -> [ReachedSupport] {
+        let baseTexts = Set(base.reachedSupport.flatMap { [$0.text, renamed($0, base: base, head: head)] })
+        let baseKinds = Set(base.reachedSupport.map(\.kind))
+        return items.filter { !baseTexts.contains($0.text) && ($0.isCertain || baseKinds.contains($0.kind)) }
+    }
+
+    private static func renamed(_ item: ReachedSupport, base: InventoryEntry, head: InventoryEntry) -> String {
+        SuiteCounterparts.renaming(item.text, from: base.key.suitePath.reversed(), to: head.key.suitePath.reversed())
     }
 }

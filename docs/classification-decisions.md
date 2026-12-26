@@ -71,13 +71,39 @@ unchanged (same key and body hash) among the base revision's undiscovered candid
 `test` prefix, ignoring case; or a name containing the base name, ignoring case (e.g.
 `DISABLED_testFoo`, `xtestFoo`). Matching order: same key, then identical body among
 discovered tests (ID-5), then this D6 pass, so a pure rename is never read as Silenced.
-Two more kinds of candidate need both revisions, so the
-inventory of one does not list them (#38): every method of a class that was an XCTest class (D21) at base and at
-head is neither one nor a Swift Testing suite, with the methods it inherits in the target; and every test and
-candidate in a Swift file that a test target excludes or takes as a resource (D19). A test whose whole target is
-gone from the manifest reads Dropped, though its file may still be there. Those files are read for this only: they are not
-inventoried and give no support items, and one left out at both revisions with the same text is not read. A test
-whose new superclass is outside the target is still a test (D21).
+Four more kinds of candidate need both revisions, so the
+inventory of one does not list them (#38, #48):
+- *The class stopped being an XCTestCase*: every method of a class that was an XCTest class (D21) at base and at
+  head is neither one nor a Swift Testing suite, with the methods it inherits in the target.
+- *The file is left out of its target*: every test and candidate in a Swift file that a test target excludes or
+  takes as a resource (D19, and D25 for a manifest that is not static).
+- *The file left every target* (`Tests/T/A.swift` → `Disabled/A.swift`, `FilesOutsideTargets`): the same, for a
+  head Swift file of class `other` with the file name of a test file that is no test file at head, read as part of
+  the target that file was in. Several targets that each lost a file of the name are told apart by the file's text.
+  Another file can have the name (Xcode's templates give an example app's `LibTests.swift` the package's names), so
+  it must have the lost file's text, or a test of it with the same name and an identical body that holds an assertion
+  or calls something (`MovedFileCheck`). An empty `measure` block, as in the templates' `testPerformanceExample`, is
+  no such call (`WorkingBodies`). Two files that share such a test by chance still read as one that moved. A test that
+  the file already declared at base is none, whatever its body was. It is no evidence when a file in no target had the
+  same text at base, when it is where a lost file already was, when it is below another `Package.swift`, when a test
+  target builds the same text where it did not at base (by a link, D20), or when a target may hold it: it lies under a
+  target's root, excluded there or not, or head's manifest is not static and not every target call was read (D25). A
+  text that several paths lead to counts once. So a test whose whole target is gone from the manifest reads Dropped when its file stays where it
+  was, and Silenced when the file moved out too.
+- *The class changed its name or target and stopped being an XCTestCase* (`RenamedClassScan`): a parameterless
+  `test*` method with the same name and an identical non-empty body as a test that the class declared. The class has
+  no declaration left in its target; the method's type is declared in a test target and is no test class or suite,
+  and stands for one class, the one it shares the most such methods with. No such type had the method at base, and
+  nothing in the test targets names it at head (a list called `allTests` aside), since a test that became a step of
+  another one still runs.
+
+Those files are read for this only: they are not inventoried and give no support items, and one left out at both
+revisions with the same text is not read.
+Not seen, so Dropped: a file moved out of the package's directory, or renamed as it moved (`A.swift.off`), or whose
+every test that calls something was edited or renamed as it moved; one moved to an excluded directory of a target that
+is no test target, or anywhere in a package with a target at its root (`path: "."`); a renamed class's tests whose
+bodies changed too, and those it inherited; and a class moved to a production or test-support target. A file that an
+Xcode project in the package's directory builds now still reads Silenced: the package no longer runs it.
 
 **D7. Trait changes that don't add a silence marker make that test Support-affected.**
 `traits` holds every trait as display text, silencing ones included, so a changed
@@ -141,18 +167,50 @@ are the same, and which nothing else marks, is also compared by what it reaches 
 the file of each declaration only the head test reaches or, when there is none, that only the base test did; that
 file may be unchanged. Both support scopes do this. `contextMembers` (SW-14) can't tell: it goes by name alone, so
 two suites' `ok` are members of every test that says `ok`. Here a name is looked up as Swift does: in the type it is
-used in (a class's ancestors included), in each type around it, then at file scope, a `private` declaration only in
-its own file. What a superclass calls is looked up from the test's own class too, which may override it. A type's
-name reaches what the type declares, without the test suites nested in it and without what extensions declare
-`private` (a `private extension`'s members too): those are reached where a declaration in their file uses their name
-as a member, for a test suite's own extension beside the suite's name (`Ledger.sample()`, `ledger.isBalanced`) or,
-in a suite, as a bare name no type around it declares (`check()` from a `private extension XCTestCase`; a global of
-that name counts too). A type counts as a test suite when it holds tests at either revision. The suite's setUp,
-`init` and attributes always count, a stored property only when something reached names it. So a test that moves out
-of a suite with traits (`.tags` too) or a conformance the other lacks is marked, as is one whose helper has another
-access level there: texts are compared, as they are for items. Not seen: any other member of a value, an outer
-overload behind an inner declaration of the name, a resource of the same name in another target, and helpers in
-test-support targets (SW-10).
+used in, in each type around it, then at file scope, a `private` declaration only in its own file. The first of these
+that declares the name hides the rest, whatever its overloads take: a call that fits only an outer one does not
+compile. A type and what it inherits from are one scope (its superclasses, the protocols it adopts and, for an XCTest
+class, `XCTestCase`, with the target's extensions of them; an enum's raw type is none of these), so an overload the
+suite inherits counts beside its own (#48). One the suite replaces does not: a function with the same labels and
+parameter types, or an `override` with the same labels. What a superclass, or an extension of a protocol of the target,
+calls is looked up from the test's own suite too, which may declare it. A type's name reaches what the type declares,
+without the test suites nested in it and without what extensions declare `private` (a `private extension`'s members
+too): those are reached where a declaration in their file uses their name as a member, for a test suite's own extension
+beside the suite's name (`Ledger.sample()`, `ledger.isBalanced`) or, in a suite, as a bare name no type around it
+declares (`check()` from a `private extension XCTestCase`; a global of that name counts too). An XCTest class's
+inheritance clause does not reach everything the target adds to `XCTestCase`, so an unrelated helper there marks
+nothing. It does reach what the target adds to any other type from elsewhere, since a library may call that (a
+protocol's default), even where the suite replaces it. A type counts as a test suite when it holds tests at either
+revision. The suite's setUp, `init` and attributes always count, a stored property only when something reached names it.
+So a test that moves out of a suite with traits (`.tags` too) or a conformance the other lacks is marked, as is one
+whose helper has another access level there: texts are compared, as they are for items.
+
+Three things count for a test that moved to another target (#48). *A value's member* (`rate().isTen`), when both targets
+give the same type one of that name, in extensions of a type neither declares (`Int`), and the texts differ; for a
+function, one with the same labels and parameter types. Where the test writes the type (`Account.mock()`,
+`Account(1).total`), only that type's members count. Otherwise the value may be of another type with such a member, or
+the call of another overload, which marks the row for nothing; a member that one target alone declares is too likely
+another type's, and says nothing. *A resource* that the test, or what it reaches, names by literal (`forResource:`, with
+or without an extension), when both targets have a file of that name and the contents differ; the cause is `resource`,
+with the head's file. *A name nothing in its target declares* (an extension of a type does not declare it), looked up in
+the test-support targets that the target depends on (SW-10): among what they give the types its suite inherits from,
+which Swift finds when any file of the target imports the module, then at file scope, when the file using the name does;
+an `internal` declaration only behind that file's own `@testable import`. A name used only in calls finds the functions
+that one of those calls may be of, going by its labels, closures and `await`. When only one side finds a declaration of
+the name (for a function, one with the same labels and parameter types), and the other side's target has none of its
+own, the one used may be another on both, and it says nothing. A call may still be of another overload that both sides
+find, which marks the row for nothing when that one's texts differ. The resources and test-support files
+(`SurroundingsReader`) are looked for only when a body is gone from one target and new in another, and test-support
+files are read only when the two targets' differ.
+
+Not seen: what a value's member calls in turn; a member that one target alone declares, or that belongs to a type of the
+target nothing names; one that a type written at the call has from a protocol or a superclass, or under another name
+(`TimeInterval(rate()).isTen` with an `extension Double`: a library's typealias can't be told from a type of its own); a
+member that a test-support target gives a type from elsewhere, unless the suite inherits from that type; a test-support
+declaration where the other side's name is declared by nothing revid reads, or whose module is imported through another
+(`@_exported`) or in part (`import struct`); what a test-support target's helper uses from another one; a resource one
+target alone has, one with several different files of its name in a target, or one read by path or by a computed name; a
+protocol adopted through a typealias; and a name that another production module declares differently.
 
 **D10. Changed non-Swift files under `Tests/<Target>/`** are `resource/snapshot` and
 mark that target Support-affected (cause `resource`).
@@ -205,7 +263,8 @@ class cause.
   each other; for-in only with for-in; pattern only with pattern; nested function only with
   nested function) and, when either has mutations, their pairing definitions are equal; then
   by identical pairing definition. A paired binding compares as the same value whatever its
-  initializer became; an unpaired binding is inlined as its inline form (recursively, depth
+  initializer became, unless the pair is split (below); an unpaired binding is inlined as its
+  inline form (recursively, depth
   ≤ 3; without parentheses when it fills a whole operand or argument, or is a postfix chain),
   and an unpaired binding without one compares as a marked spelling (carrying its kind group)
   that never equals a non-local name or a binding it could not have paired with. A local whose
@@ -219,8 +278,9 @@ class cause.
   `false`, paired or not. Tolerances (`accuracy:`) go through the
   same placeholders, pairing and promotion. So renaming a local, inserting an unrelated local,
   extracting or inlining a local (including an expected literal), and renaming a helper inside
-  a local's initializer are structural, while asserting on a different variable, a different
-  tuple element, a reassigned value, a fabricated error, or a local stub of the called function
+  a local's initializer (told from calling another one, below) are structural, while asserting
+  on a different variable, a different tuple element, a reassigned value, a fabricated error,
+  or a local stub of the called function
   is `changed`, and `#expect(issues.isEmpty)` → `#expect(issues.contains { … })` is `changed`.
   The same placeholders apply inside string interpolations, in subjects, expected values and
   input literals alike.
@@ -231,18 +291,50 @@ class cause.
   rename chain `a, b` → `b, c` all are. The bindings with one value then pair, not those with one name. So an
   assertion on the re-pointed name is `changed`, and names that move together with their values are structural.
   A comparison with an expected literal, whose subject is otherwise no part of the signature, also carries what
-  the re-pointed locals of its subject stand for. It is decided from all the bindings at once, so declaration
+  the re-pointed locals of its subject stand for. Two whose rewritten subjects are equal still match when only one
+  has such a local: `lint(s) == e` and `result == e`, where a new local for `lint(s)` took over the name. It is decided from all the bindings at once, so declaration
   order does not matter. When the old values moved on too (back round to the name, or to a name the base lacks),
   that is enough. When they are gone, nothing is re-pointed if the two definitions differ only in literals
   (`make(1)`, `make(2)` → `make(2)`, `make(3)` is an input change), if the new value is a single literal, or if
   one value is computed from the other (`let raw = load()`, `let value = unwrap(raw)` → `let value = load()`
-  drops a step). Two single literals, pattern bindings, nested functions and closure parameters are never
-  re-pointed. Bindings of one name pair by equal definition before declaration order, so reordering blocks that
+  drops a step). Two single literals (D13 reads those), pattern bindings, nested functions and closure parameters are
+  never re-pointed. Bindings of one name pair by equal definition before declaration order, so reordering blocks that
   share a name is structural.
-- Known limit: these read structural. A binding that keeps its name while its initializer becomes one
-  no base local had (`validate(s)` → `lint(s)`), since a renamed helper looks no different; a local
-  computed from re-pointed ones (`merge(a, b)`), as `merge(b, a)` does; and a name re-pointed from
-  one single literal to another when the literals keep their order (`a = 1, b = 2` → `b = 1, c = 2`).
+- **A name is computed by another function** (#48) when its binding pairs by name, but its value, read through the
+  locals it is computed from, no longer names a function, member or type that it named, and now names another, and
+  each of them the package declares was there all along: the old ones are still declared at head, the new ones already
+  were at base. `validate(s)` → `lint(s)` is then another value, so the pair is split and an assertion on the local is
+  `changed`, as on a re-pointed name. Anything less reads as a renamed helper, which is structural: the old name is
+  gone, the new one is new, a call is only added or only dropped, or the package declares none of the old names or
+  none of the new ones (a dependency's or the standard library's proves nothing). No types are resolved, so "still
+  there" is strict: a name must keep every declaration it had in each type (or outside any) and of each kind, so that
+  `Checker.validate` → `Checker.lint` stays a rename when `Form` has a `validate` of its own. Only a declaration the
+  use can mean counts: a call is of a function, a case with values or a type, with the call's argument labels (any may
+  be left out); a name after a dot is a member's, of that type when a type is written before the dot, and of test code
+  after `Self.`; a name without one is declared at file scope or in test code; and nothing `private` in production is
+  meant. A constructor (`User(…)`, `User.init(…)`) or an enum case with values, and a function whose declared return
+  type is its type, make the same thing. The type counts too when it is optional, `Self`, in a tuple, an array's
+  element or a dictionary's value. So `User(name: "ann")` → `makeUser(name: "ann")`, `[User(name: "ann")]` →
+  `makeUsers()` and the reverse keep the pair: only what else was replaced counts (`validate(User())` →
+  `lint(makeUser())`). The package's production, test-support and test files are read only when some pair names other
+  things on both sides. Literals are masked, and nested functions, closure parameters and mutated locals are left as
+  they were.
+- **A local computed from re-pointed ones** (#48) is followed, through any number of locals: when its value mentions
+  re-pointed locals (or split pairs) at both revisions and, once those are paired by value, not the same ones in the
+  same order, its pair is split too. So with `a` and `b` swapped, `merge(a, b)` is `changed` and `merge(b, a)`
+  structural. Input literals (D13) read a split pair as one local.
+- Known limit: moving a test from one helper to another that does the same (`makeUser()` → `User.sample()`, both there
+  before) reads `changed`; so does moving between a constructor and a helper that is not declared to return that type
+  (a protocol or `some` one, a type alias, a `Set<User>` or a `Result` of it) or a property (`fixture.user`); and so
+  does a dependency's renamed member when types of the package happen to declare both names, unchanged and with those
+  labels. The reverse reads structural: a constructor or a case replaced by a function that returns the type but does
+  more than make one (`Report(s)` → `audit(s)`); another function called in the same pull request that adds it, or
+  that removes or renames any declaration of the old name, or its type; a static function called on a subclass or
+  declared in a protocol's extension (`Checker.lint(s)`); a function called through its module's name
+  (`Ledger.lint(s)`) or with several arguments for one variadic parameter; a function named without a call
+  (`map(validate)`), called with explicit generic arguments (`load<Int>()`), or of a type D13 reads as a literal
+  (`Config.old`, an input change); and, in a comparison with an expected literal, a call written in the subject itself
+  (`#expect(lint(s).count == 2)`) or a mutated local, since neither subject is part of the signature.
 - Expected literals are canonical: trailing commas dropped in array and dictionary literals,
   integer and float literals compared by value (`1_000` = `1000`, `0xFF` = `255`,
   `5` = `5.0`), string
@@ -294,9 +386,17 @@ expected-value operands and message arguments of assertions. Implicit-member (`.
 capitalised `Type.member` expressions count as input literals too, and literals are
 canonicalised as in D12. The callee of a call (`.make(…)`, `.forTesting(in:)`) is not an input
 literal; its literal arguments are. If assertions are
-equivalent and the input literal list differs, the row is Modified-input. In M1, a
-property test's `count:` is an input literal, so a trial-count change is Modified-input
-and never structural. That matches the PRD's recommendation until SW-16b exists.
+equivalent and the input literal list differs, the row is Modified-input. So it is when the list is the same but a
+kept name has another value (#48): `let a = 1, b = 2` → `let b = 1, c = 2` with `load(b)` left as it was. A name
+bound once at each revision, to a single literal that differs, asks the question; the literals that the uses of
+literal locals read as inputs, in source order (neither in assertion messages nor as expected values), answer it.
+When neither list is the other with some left out, the row is Modified-input. Otherwise revid takes the uses to have
+moved with their values, or one to have been added, dropped or written out: the locals pair by value (D12) if every
+such name's old value is now another name's and its new one was another's, and by name if not. So a use that stayed
+is missed when an added use reads the value it had: `load(b)` → `load(b); save(c)` in the example reads structural.
+A name that several blocks bind is not asked about. In M1, a property test's `count:` is an input literal, so a
+trial-count change is Modified-input and never structural. That matches the PRD's recommendation until SW-16b
+exists.
 
 **D14. Link and class spellings.** JSON class values are the existing kebab-case raw
 values (`modified-assertive`, matching CM-9's wording; `dropped` matches A.5). The split
@@ -357,12 +457,63 @@ the link's directory, up to 8 hops. A resolved link reads as its target's conten
 link's path; a link to a directory contributes every file under that directory, under the
 link's path (cycles guarded). An unresolvable link is skipped with one warning listing such paths.
 
+A test or test-support target that reaches one directory by several paths (`Tests/T/Link -> Sub`, or two links to
+one directory outside it) has each of its Swift files once: SwiftPM takes each real directory of a target once, so
+listing the file per path gave each test two rows and read its XCTest results INFRA (#48). Which path SwiftPM uses is
+the one the file system lists last, which the tree can't tell, so the file goes by a name that depends on the tree
+alone: its real path when the target compiles it there, else the smallest path at which it does. A path both revisions
+compile comes before either, so a commit that adds, removes or turns round such a link moves no file and changes no
+test, as long as the target compiles the files at both revisions and leaves none of their paths out. Two paths are one
+file when their real directory and file name are the same: a link to a *file* is compiled as a file of its own, and
+keeps its row. Two targets that reach one directory each compile it, and each has its tests.
+
+- The inventory and support items use the name, and so do changed paths and support causes for the paths the target
+  compiles, so an edit to `Sub/H.swift` is one changed path and one cause. A commit that only adds a compiled link to
+  files the target already compiles therefore lists no changed Swift path; the header says that such a file's tests and
+  helpers are listed once, for the revision (`base:` / `head:`) that has one. The partitions (IN-2) still hash every
+  path, and the arms are written with the links themselves (E13, SW-8).
+- A path the target excludes or takes as a resource (`exclude: ["Sub"]`) never names a file that another path compiles. The
+  link then brings the files into the target: a commit that adds `Link -> Sub` lists `Link/A.swift` as added and its tests
+  as New, one that removes it lists it as deleted and they are Dropped (Silenced if it also edits the file, D6), and
+  pointing it at another such directory edits it.
+- Changed paths come from comparing every path at both revisions. One is left out only when each revision that has it
+  compiles it under another name, so an untouched file is never added or deleted because its name changed. An excluded or
+  resource path that changed is always listed and marks the target as any resource does, since a test can read the file by
+  it. With `exclude: ["Data"]`, adding, removing or repointing the link `Data -> Sub` therefore lists the files under
+  `Data/`. An edit to a file that the target reaches both ways is listed at both paths, whichever of them it compiles.
+- `revid pr` reads any of the paths in a runner's or compiler's location as the name (`LinkedFileNames`, E90). A log's
+  own text keeps the path the tool printed.
+- Every rule that reads more of a revision than the test targets' own files reads the names too (`PackageSwiftFiles`):
+  a moved test's test-support helpers (D9), renamed helpers (D12), superclasses (D21) and files that left their target
+  (D6). So a link that appears beside a helper makes it neither new nor declared twice. A moved test's resources (D9)
+  are looked for by every path. For D12 production files with one text count once too. D25's header line leaves out a file that its target compiles by another path.
+- Files that are not Swift keep every path, since a test can read them by any, and so do production files: a change
+  behind a link inside a production target is still listed, and gives hunks, once per path.
+
 **D21. XCTest classes across files.** A module-wide pass collects class declarations,
 superclasses and extensions in each test target. A class is an XCTest class when its superclass
 chain inside the target reaches `XCTestCase`, or when its superclass is not declared in the
 target and the class declares at least one `test*` method (an assumption, reported as a
-snapshot note with a count). `NSObject` and the common standard library protocols are known not
-to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
+snapshot note with a count). Classification checks that assumption in the package's other targets where a row depends
+on it (#48, `OutsideSuperclassScan`): when the class was an XCTest class at the other revision for another reason or
+through another superclass; when it is new and an XCTest class is gone; and when a changed file of a target its file
+imports, another test target included, contains the superclass's name or `XCTestCase`. The superclass is looked up in
+the package's targets that the file naming it imports (`PackageTypeLookup`), and so is each class above it. Only a
+declaration that the file can see counts (`DeclarationAccess`): a `package`, `public` or `open` one, or an `internal` one
+when the file imports the target with `@testable` only; without a modifier it has that of the extension it is a member
+of, and the types around it must be seen too. An `internal` type may share its name with the class of another module
+that the file does mean. So may one that a scoped import hides, so the assumption stands too when the file has a
+scoped import of the superclass's name (even `import class Support.Fixture` for that very class), or any from the
+target that declares it (`import func Support.total`). When the superclass is declared there and every chain ends in a
+class with no superclass, a protocol or `NSObject`, the class is no test class, so a test it had reads Silenced (D6). The assumption stands when nothing imported declares the name,
+when two such targets disagree, when an `#if` clause may make it a test class, and when a chain leaves the package or
+a module on it is imported only through another (`@_exported`). A superclass is looked up at both revisions, so
+another class that names it reads the same at both. When a class is found to be no test class at one revision only and
+its own file is the same at both, the tests it had are no support declarations there (`LookedUpClassItems`): the
+target's other tests get no cause from the unchanged file, neither as support items nor as something they reach (D9).
+The note counts the classes that are still assumed, one whose superclass turned out to be an XCTestCase included.
+Elsewhere, and in `revid inventory`, which reads the test targets only, the assumption is not checked. `NSObject` and
+the common standard library protocols are known not to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
 declaration that may make it a test class, if there is one. `test*` methods in extensions of an XCTest
 class are tests.
 Inherited `test*` methods give one identity per concrete subclass (SW-7), with the
@@ -412,15 +563,26 @@ literals, and reading them is still a syntactic read (NFR-8).
   other file `resource/snapshot` (D10). SwiftPM refuses overlapping target sources, so in a package that
   builds, a nested root is excluded from the outer one. When the read is complete, a path under `Tests/`
   that no read root of any kind holds belongs to no target: `other`, never inventoried. Everything else
-  keeps the convention: `Tests/<Dir>/` is test target `<Dir>`; `exclude:`, `resources:`, non-literal paths
-  and SW-10 stay unread, so a literal non-test root under `Tests/` (Grafluent's `GrafluentTestSupport`
+  keeps the convention: `Tests/<Dir>/` is test target `<Dir>`; computed paths and lists, other targets'
+  `exclude:` and SW-10 stay unread, so a literal non-test root under `Tests/` (Grafluent's `GrafluentTestSupport`
   `.target`) still reads as D19's convention reads it, and a literal test root outside `Tests/` is left to
   the convention's production rules (E99), which this decision does not touch.
 - *The header.* Beside D19's fallback line, `except: test targets whose path: is a string literal in
   <manifest> keep it: A, B, C and N more (D25)` when a read test root other than `Tests/<Name>` holds a
   file, and `files under Tests/ that no target in <manifest> can hold read other: Tests/Catalogs, … (D25)`
   naming the first-level directories with a file read `other` that the convention would have made a test
-  target's. Both lists are sorted and give the first three, then the count.
+  target's. Both lists are sorted and give the first three, then the count. So does a third line,
+  `except: Swift files that a literal exclude: or resources: in <manifest> takes out of their test target are not
+  inventoried: … (D25)`, when there is such a file that the target does not compile by another path (D20).
+- *What a target leaves out* (#48). In a complete read, a Swift file that a read test target's `exclude:` or
+  `resources:` names is `resource/snapshot` of that target, as D19 has it: not inventoried, and a test whose file is
+  newly excluded reads Silenced (D6). Only a literal list counts (for `resources:`, D19's forms), and an entry for
+  the target's root itself is ignored. No list of a target is used when one of the two is computed, even in part,
+  when two calls with its name have different lists, or when the manifest uses an `.exclude` or `.resources`
+  member. Nor is one used for a file that another read target's root holds too, the same directory or one above or
+  below: `AT` and `BT` can share `Tests/`, each excluding the other's file, and so can the two branches of an `#if`.
+  Such a file stays a test file of the target it is read in, even when all of them exclude it. An incomplete read uses
+  no list, since the call it could not read may build the file.
 - *One layout.* `PackageTargets` (the overlay, E86's per-target gates, repair rounds) takes the fallback's
   test targets from the classification, each at its read root or `Tests/<Name>`, so a repair round builds
   `--target` of a target the package declares. E86's `target-missing` for a `Tests/<T>` at one revision
@@ -431,7 +593,8 @@ literals, and reading them is still a syntactic read (NFR-8).
 - *Limits.* A call in an untaken `#if` or `if` branch, or one the manifest filters out at run time
   (Grafluent's `targets.filter`, which removes nothing with the variable unset), is still read, so its
   files take its module and its rows read NOT-RUN, as every nested target's did before. A file an outer
-  test target excludes that no nested call holds stays the outer module's. A manifest that builds can
+  test target excludes with a computed list, and that no nested call holds, stays the outer module's. So does one
+  that a literal list excludes when another target's root holds it as well. A manifest that builds can
   import only `PackageDescription` and `Foundation`, so every target it declares is spelled by a factory
   call in its own text; a complete read that still misses one would read its directory `other`, and the
   second header line names it.

@@ -103,7 +103,7 @@ public struct RowJudge: Sendable {
         return made
     }
 
-    /// WL-1: the other files of the assertion helpers the test folds and the change edits (E106), first
+    /// WL-1: the other files of the changed helpers the test folds or calls (E106), first
     /// because no other column names them; the row's hunks; without any, why not; then a Support-affected
     /// row's support files.
     func whereToLook(_ row: MatrixRow, links: [HunkLink]) -> [WhereToLook] {

@@ -83,7 +83,9 @@ from `ClassificationDisclosures.selectionWarnings(_:)`, added by the CLI. D9's o
 support items (test suites the other revision lacks, private items of one-side files) are
 filtered in `SupportItemReach`; a suite whose tests were matched across a rename, nesting or move is compared with
 its old self (`SuiteCounterparts`, #41), and an unedited test nothing else marks is compared by the declarations its
-names resolve to (`LexicalReach`, `InventoryEntry.reachedSupport`, never encoded; `SupportReachChange`, #42). `Revid.main()` maps
+names resolve to (`LexicalReach` over `LexicalLookup`, `InventoryEntry.reachedSupport`, never encoded;
+`SupportReachChange`, #42), with the resources and test-support helpers of the targets it moved between
+(`SurroundingsReader`, asked only when a body moved between targets, #48). `Revid.main()` maps
 ArgumentParser's usage exit (64) to 2; `--help` / `--version` still exit 0.
 
 Each revision's targets come from `SwiftPackageLayout.parse(manifest:paths:manifestName:)`, a
@@ -97,7 +99,8 @@ SwiftPM would not build by its path is `other`, `SwiftPMFileRules`, E99; target 
 keep their roots and a `Tests/` file no read root holds is `other`, `LiteralTargetRoots`, D25), and
 `SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
-`GitRepository.tree(at:under:)` expands directory links (D20) and spells non-UTF-8 paths with
+`GitRepository.tree(at:under:)` expands directory links (D20; `LinkedFileNames` gives a Swift file that a test target
+reaches by several paths one name, which `FileIDIndex` and `PackagePaths` read reported paths as) and spells non-UTF-8 paths with
 octal escapes (`PathSpelling`, D22).
 Each `InventoryEntry` carries SW-14's `contextMembers` / `contextHash` (`TestContextBuilder`, by-name call
 graph over the target's support declarations; member spelling is RevidCore's `ContextMember`). They are read only
@@ -105,7 +108,7 @@ by `--support-scope callgraph` (CL-2, E79), where `SupportAnalysis` narrows name
 resources to the rows that reach them and flags the rest `narrowed`; manifest, test-support-target and nameless
 causes stay target-wide.
 Assertion helpers (E106, #13): classification reads both revisions at once
-(`SwiftTestInventory.snapshots(base:baseLayout:head:headLayout:)`, from `SwiftClassification.analyze`; one `ModuleScan`
+(`SwiftTestInventory.snapshots(base:head:package:)`, from `SwiftClassification.analyze`; one `ModuleScan`
 per target keeps the syntax), and a function declared in a test suite type (or an extension of it) that only that
 suite's tests call directly (arguments that bind to its parameters, `CallLabelMatcher`), unique by base name in the module, qualifying at both revisions
 (`AssertionHelperQualifier`) with an assertion recognised by form at either, is folded into its callers
@@ -114,6 +117,12 @@ suite's tests call directly (arguments that bind to its parameters, `CallLabelMa
 `bodyHash` stays raw (ID-5, D6 pair on it); `ChangeClassifier` reads `foldedBodyHash`, the comparator `comparedBody`;
 the folded helper is no support item or context declaration; callers carry `folded-helper`; failures and diagnostics
 inside a folded helper read `assertion` / DNC(unit). `revid inventory` (`snapshot(of:layout:)`) never folds.
+What a rule needs from the package's other files (moved tests' surroundings, renamed helpers, superclasses of other
+targets, `OutsideSuperclassScan`, files that left their target, `FilesOutsideTargets`) it asks `PackageSwiftFiles`, made
+once per `analyze`: linked files under their one name, each revision listed and each text read once (#48).
+`SwiftBodyComparator` pairs the two versions' locals (`LocalBindingPairing`, D12) and tells a renamed helper from
+another function by what the package declares (`PackageDeclarations`, #48), read only when some local's value names
+other functions than it did.
 `docs/classification-decisions.md` (D1–D25) is binding for classification behaviour.
 
 Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)

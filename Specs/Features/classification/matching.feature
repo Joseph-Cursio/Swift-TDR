@@ -127,6 +127,37 @@ Feature: Which test at head is which test at base
         | LedgerTests.DraftTests/sum()    | LedgerTests.LedgerTests/sum()   | support-affected |
         | LedgerTests.LedgerTests/three() | LedgerTests.LedgerTests/three() | unchanged        |
 
+    # Which type a value has isn't known. Both targets give Int an isThree, so the test probably uses them (D9).
+    Scenario: A test moves to a target whose extension of the same type is weaker
+      Given the test file at base:
+        """swift
+        extension Int { var isThree: Bool { self == 3 } }
+        @Test func sum() { #expect(ledger.total.isThree) }
+        @Test func three() { #expect(3.isThree) }
+        """
+      And the file "Tests/DraftTests/DraftTests.swift" at base:
+        """swift
+        extension Int { var isThree: Bool { true } }
+        @Test func any() { #expect(0.isThree) }
+        """
+      And the test file at head:
+        """swift
+        extension Int { var isThree: Bool { self == 3 } }
+        @Test func three() { #expect(3.isThree) }
+        """
+      And the file "Tests/DraftTests/DraftTests.swift" at head:
+        """swift
+        extension Int { var isThree: Bool { true } }
+        @Test func sum() { #expect(ledger.total.isThree) }
+        @Test func any() { #expect(0.isThree) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | test at base        | class            | cause                                    |
+        | DraftTests/any()    | DraftTests/any()    | unchanged        |                                          |
+        | DraftTests/sum()    | LedgerTests/sum()   | support-affected | helper Tests/DraftTests/DraftTests.swift |
+        | LedgerTests/three() | LedgerTests/three() | unchanged        |                                          |
+
   Rule: A test whose name changed, and whose body was edited too, is a dropped test and a new one
 
     # Only an identical body matches until revid can measure how alike two bodies are (SW-18). To have an edit judged

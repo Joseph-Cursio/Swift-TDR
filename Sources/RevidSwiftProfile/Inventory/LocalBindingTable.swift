@@ -211,6 +211,11 @@ struct LocalBindingTable {
         declarations[token.id] == nil ? nil : "local"
     }
 
+    /// The token of each use of the binding with `id`.
+    func useTokens(ofID id: Int) -> [TokenSyntax] {
+        ids.firstIndex(of: id).flatMap { useTokens[$0] } ?? []
+    }
+
     /// How many uses each binding id has.
     func useCounts() -> [Int: Int] {
         var counts: [Int: Int] = [:]

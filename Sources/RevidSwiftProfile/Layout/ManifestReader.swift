@@ -153,7 +153,7 @@ enum ManifestReader {
     /// D19: the paths of a `resources:` array whose entries are all `.copy("…")` or
     /// `.process("…")` (optionally `Resource.`-qualified; `.process` may add labelled
     /// arguments such as `localization:`); `nil` for any other form.
-    private static func resourcePaths(_ expression: ExprSyntax) -> [String]? {
+    static func resourcePaths(_ expression: ExprSyntax) -> [String]? {
         guard let array = expression.as(ArrayExprSyntax.self) else { return nil }
         var paths: [String] = []
         for element in array.elements {
@@ -188,7 +188,7 @@ enum ManifestReader {
     }
 
     /// The elements of an array literal of plain string literals.
-    private static func stringLiterals(_ expression: ExprSyntax) -> [String]? {
+    static func stringLiterals(_ expression: ExprSyntax) -> [String]? {
         guard let array = expression.as(ArrayExprSyntax.self) else { return nil }
         var literals: [String] = []
         for element in array.elements {

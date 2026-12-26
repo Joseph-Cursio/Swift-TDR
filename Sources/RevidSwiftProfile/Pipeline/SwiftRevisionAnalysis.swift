@@ -32,8 +32,7 @@ public struct SwiftRevisionAnalysis: Sendable {
         /// file through the side's own layout and paths (NO-2, E90).
         public var locator: FailureSiteLocator {
             FailureSiteLocator(
-                entries: snapshot.entries, sources: sources,
-                fileIDs: FileIDIndex(paths: package.paths, layout: package.layout)
+                entries: snapshot.entries, sources: sources, fileIDs: FileIDIndex(package: package)
             )
         }
     }

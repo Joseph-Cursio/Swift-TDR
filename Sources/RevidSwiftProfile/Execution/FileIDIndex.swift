@@ -18,6 +18,8 @@ public struct FileIDIndex: Hashable, Sendable {
     private var paths: [String: Set<String>] = [:]
     /// Every test file's package path.
     private var files: Set<String> = []
+    /// D20: the names of the files a target reaches by several paths; a runner may report any of them.
+    private var linkedNames: LinkedFileNames = .empty
 
     /// `testFiles` maps each test-target Swift file's package-relative path to its module.
     public init(testFiles: [String: String]) {
@@ -40,28 +42,37 @@ public struct FileIDIndex: Hashable, Sendable {
         self.init(testFiles: testFiles)
     }
 
-    /// The package path `path` names for a test of `module`: `path` itself when it is a test
-    /// file's package path or not `<module>/<File>.swift`; the one file of `module` with that
-    /// name otherwise, or of several the `compiled` one, and `path` unchanged when there is none.
-    /// `compiled` is a test file the runner's build holds: the only one that declares a test that ran.
-    public func packagePath(_ path: String, module: String, compiled: String? = nil) -> String {
+    /// One revision's test files, each under its one name (D20).
+    init(package: SwiftPackageSide) {
+        self.init(paths: package.namedPaths, layout: package.layout)
+        linkedNames = package.linkedNames
+    }
+
+    /// The package path `path` names for a test of `module`: the file's name when it goes by another
+    /// (D20); `path` itself when it is a test file's package path or not `<module>/<File>.swift`; the one
+    /// file of `module` with that name otherwise, or of several the one in `compiled`, and `path` unchanged
+    /// when there is none. `compiled` are test files the runner's build is known to hold.
+    public func packagePath(_ path: String, module: String, compiled: Set<String> = []) -> String {
+        if !linkedNames.isName(path) {
+            return linkedNames.name(of: path)
+        }
+        let named = files(named: path, module: module)
+        let known = named.count > 1 ? named.intersection(compiled) : named
+        return known.count == 1 ? known.first ?? path : path
+    }
+
+    /// The test files of `module` that `path` can name: those with its name when it is `<module>/<File>.swift`; none
+    /// when it is a test file's package path, or anything else.
+    func files(named path: String, module: String) -> Set<String> {
         let prefix = TestModuleNames.module(ofTarget: module) + "/"
-        guard !files.contains(path), path.hasPrefix(prefix) else {
-            return path
+        guard !files.contains(path), path.hasPrefix(prefix), !path.dropFirst(prefix.count).contains("/") else {
+            return []
         }
-        let name = path.dropFirst(prefix.count)
-        guard !name.isEmpty, !name.contains("/") else {
-            return path
-        }
-        let named = paths[path] ?? []
-        if let compiled, named.contains(compiled) {
-            return compiled
-        }
-        return named.count == 1 ? named.first ?? path : path
+        return paths[path] ?? []
     }
 
     /// `location` with its path resolved by ``packagePath(_:module:compiled:)``.
-    public func resolved(_ location: IssueLocation, module: String, compiled: String? = nil) -> IssueLocation {
+    public func resolved(_ location: IssueLocation, module: String, compiled: Set<String> = []) -> IssueLocation {
         var resolved = location
         resolved.path = packagePath(location.path, module: module, compiled: compiled)
         return resolved

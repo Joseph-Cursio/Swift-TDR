@@ -24,7 +24,8 @@ extension SwiftMatrixPipeline {
             } else if let reading = MatrixBuilder.reading(for: test, in: partnerTests),
                       SwiftTestFilter.hasSourceLocation(reading.runnerID) {
                 swiftTesting.append(TestSelection.Pattern(
-                    SwiftTestFilter.swiftTesting(PendingTest(reading)), key: key, file: key.tieBreakerFile
+                    SwiftTestFilter.swiftTesting(PendingTest(reading)), key: key, file: key.tieBreakerFile,
+                    line: test.span?.start
                 ))
             } else {
                 swiftTesting.append(TestSelection.Pattern(SwiftTestFilter.swiftTesting(key), key: key))

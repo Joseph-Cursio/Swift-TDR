@@ -36,6 +36,19 @@ struct AssertionSignature: Hashable {
         subject = Self.subjectIsOracle(fact) ? fact.subject : nil
     }
 
+    /// D12: whether two comparisons with an expected literal are one although a re-pointed local is in the subject of
+    /// only one: a call written out, and a local that took over a name for it. Then the rewritten subjects are equal.
+    /// One inlined too deep to be read (`⟨?name⟩`) proves nothing.
+    static func readAlike(_ base: ComparedAssertion, _ head: ComparedAssertion) -> Bool {
+        guard base.repointed != head.repointed, base.fact.subject == head.fact.subject,
+              !base.fact.subject.contains("⟨?") else {
+            return false
+        }
+        var (old, new) = (Self(base), Self(head))
+        (old.repointed, new.repointed) = ([], [])
+        return old == new
+    }
+
     /// D12: the subject joins the signature when there is no expected literal, and is the
     /// identity of an opaque assertion.
     static func subjectIsOracle(_ fact: AssertionFact) -> Bool {

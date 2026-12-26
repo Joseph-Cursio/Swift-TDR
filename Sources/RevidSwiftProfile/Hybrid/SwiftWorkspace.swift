@@ -23,6 +23,8 @@ struct SwiftWorkspace {
     var testsOnDisk: Revision
     /// Repair state per test tree, once entered.
     var states: [Revision: WorkspaceState] = [:]
+    /// D20: per test tree, the names of the files a target reaches by several paths.
+    var linkedNames: [Revision: LinkedFileNames] = [:]
     private(set) var builds = 0
     /// E94: every `swift build` process's wall seconds since the pipeline last took them
     /// (``takeBuildTime()``), the `--show-bin-path` query included.
@@ -54,7 +56,9 @@ struct SwiftWorkspace {
         return buildTime
     }
 
-    var paths: PackagePaths { PackagePaths(root: packageRoot, run: scrubber) }
+    var paths: PackagePaths {
+        PackagePaths(root: packageRoot, run: scrubber, linkedNames: linkedNames[testsOnDisk] ?? .empty)
+    }
 
     // MARK: - Builds
 

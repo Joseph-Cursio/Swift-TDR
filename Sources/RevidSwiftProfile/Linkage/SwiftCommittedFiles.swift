@@ -32,7 +32,7 @@ struct SwiftCommittedFiles: Hashable, Sendable {
         func wanted(_ revision: Revision, commit: String) throws -> [String: String] {
             let blobs = try input.repository.blobs(at: commit, under: prefix)
             let package = input.analysis.side(revision).package
-            let support = package.paths.filter { isSupportSource($0, layout: package.layout) }
+            let support = package.namedPaths.filter { isSupportSource($0, layout: package.layout) }
             var shas: [String: String] = [:]
             for path in production + support {
                 shas[path] = blobs[prefix.isEmpty ? path : "\(prefix)/\(path)"]

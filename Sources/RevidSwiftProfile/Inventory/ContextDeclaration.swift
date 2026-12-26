@@ -33,6 +33,10 @@ struct ContextDeclaration {
     var text: String
     var role: Role
     var visibility = Visibility.target
+    /// SW-10 (#48): another module of the package sees it without `@testable`.
+    var isExported = false
+    /// D9 (#48): a function's; `nil` for anything else.
+    var signature: MemberSignature?
     var references: ContextReferences
 
     /// The context members this declaration contributes (``ContextMember``).
@@ -100,6 +104,11 @@ struct ContextDeclaration {
         let own = Syntax(node).asProtocol(WithModifiersSyntax.self)?.modifiers
         guard [own, modifiers].compactMap(\.self).contains(where: TestSyntax.isFilePrivate) else { return .target }
         return modifiers == nil ? .file : .fileInExtension
+    }
+
+    /// SW-10 (#48): whether another module of the package sees the declaration at `node` without `@testable`.
+    static func isExported(_ node: some SyntaxProtocol) -> Bool {
+        Syntax(node).asProtocol(WithModifiersSyntax.self).map { DeclarationAccess($0) == .package } ?? false
     }
 
     private static func isIdentifier(_ token: TokenSyntax) -> Bool {
