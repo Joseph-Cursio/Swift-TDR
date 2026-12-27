@@ -43,7 +43,9 @@ enum ManifestReader {
         let products = finder.touchesProductsMember
             ? nil
             : productsArgument.map { productTargets($0.expression) } ?? []
-        return DeclaredManifest(targets: targets, productTargets: products)
+        return DeclaredManifest(
+            targets: targets, productTargets: products, toolsVersion: ManifestToolsVersion(manifest: manifest)
+        )
     }
 
     /// Every target named by a product in a `products:` array; `nil` when an entry is not a

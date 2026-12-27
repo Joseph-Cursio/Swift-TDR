@@ -189,19 +189,33 @@ public enum SwiftClassification {
         let headName = ManifestSelection.manifestName(among: headPaths) { manifestText(manifestSHA($0, tree: head)) }
         let baseSHA = manifestSHA(baseName, tree: base)
         let headSHA = manifestSHA(headName, tree: head)
-        func side(_ sha: String?, name: String?, paths: [String]) -> SwiftPackageSide {
+        func side(_ sha: String?, name: String?, paths: [String], tree: TreeListing) -> SwiftPackageSide {
             let text = manifestText(sha)
             let manifestName = name ?? "Package.swift"
             return SwiftPackageSide(
                 layout: SwiftPackageLayout.parse(
-                    manifest: text, paths: paths, manifestName: manifestName, declarations: declarations
+                    manifest: text,
+                    paths: paths,
+                    unlisted: unlistedPaths(tree, packagePrefix: prefix),
+                    manifestName: manifestName,
+                    declarations: declarations
                 ),
                 manifest: text,
                 manifestName: manifestName,
                 paths: paths
             )
         }
-        return (side(baseSHA, name: baseName, paths: basePaths), side(headSHA, name: headName, paths: headPaths))
+        return (
+            side(baseSHA, name: baseName, paths: basePaths, tree: base),
+            side(headSHA, name: headName, paths: headPaths, tree: head)
+        )
+    }
+
+    /// D26: the package-relative entries of `tree` that are in no path revid lists: submodules and the symbolic links
+    /// it does not follow (D20).
+    static func unlistedPaths(_ tree: TreeListing, packagePrefix prefix: String) -> [String] {
+        (tree.gitlinks.keys.sorted() + tree.unresolvedSymlinks + tree.enclosingSymlinks)
+            .compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
     }
 
     /// IN-6: every path that differs between the two blob maps, with its class, module and

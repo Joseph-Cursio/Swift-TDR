@@ -114,13 +114,17 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     /// `paths` are the revision's package-relative file paths. A target without `path:` is
     /// rooted in the first of SwiftPM's predefined directories that exists among them
     /// (`Sources`, `Source`, `src`, `srcs`; `Tests` first for test targets; `Plugins` for
-    /// plugins), else the first of the list. `manifestName` is the file the text came from
+    /// plugins), else the first of the list: in the folder with its name, or in the whole directory when it is the
+    /// only target of its group and has no such folder (D26). `manifestName` is the file the text came from
     /// (``ManifestSelection``), named in the disclosure.
+    ///
+    /// `unlisted` are the entries of the tree that are in no path (D26): submodules and links that are not followed.
     ///
     /// `declarations` (CF-1, E59) adds `.revid.yml`'s test-support targets and snapshot globs.
     public static func parse(
         manifest: String?,
         paths: [String] = [],
+        unlisted: [String] = [],
         manifestName: String = "Package.swift",
         declarations: ClassificationDeclarations = .empty
     ) -> Self {
@@ -133,9 +137,12 @@ public struct SwiftPackageLayout: Hashable, Sendable {
             )
         }
         guard let declared = ManifestReader.read(manifest) else {
-            return fallback(manifest: manifest, paths: paths, manifestName: manifestName, declarations: declarations)
+            let literal = LiteralTargetRoots.read(manifest, paths: paths, unlisted: unlisted)
+            return fallback(literal, paths: paths, manifestName: manifestName, declarations: declarations)
         }
-        let mapped = LayoutBuilder.targets(from: declared, paths: paths, declaredSupport: declarations.testSupport)
+        let mapped = LayoutBuilder.targets(
+            from: declared, paths: paths, unlisted: unlisted, declaredSupport: declarations.testSupport
+        )
         let lines = [staticManifestDisclosure(for: manifestName)] + mapped.disclosures
         return Self(targets: mapped.targets, disclosures: lines, declarations: declarations)
     }
@@ -144,10 +151,10 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     /// it spells with literals (``LiteralTargetRoots``), with a header line for each refinement that
     /// changes where a file goes.
     private static func fallback(
-        manifest: String, paths: [String], manifestName: String, declarations: ClassificationDeclarations
+        _ literal: LiteralTargetRoots, paths: [String], manifestName: String, declarations: ClassificationDeclarations
     ) -> Self {
         var layout = Self(targets: nil, disclosures: [], declarations: declarations)
-        layout.literalTargets = LiteralTargetRoots.read(manifest, paths: paths)
+        layout.literalTargets = literal
         var modules: Set<String> = []
         var moved: Set<String> = []
         var unclaimed: Set<String> = []
@@ -163,7 +170,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
                 leftOut.insert(joined)
             }
             guard components.count > 2, components[0] == "Tests" else { continue }
-            if let owner = layout.literalTargets.testTarget(holding: joined), owner.root != "Tests/\(owner.name)" {
+            if let owner = layout.literalTargets.testTarget(holding: joined), layout.literalTargets.isMoved(owner) {
                 moved.insert(owner.name)
             } else if classified.pathClass == .other {
                 unclaimed.insert("Tests/\(components[1])")
@@ -174,8 +181,10 @@ public struct SwiftPackageLayout: Hashable, Sendable {
         if !moved.isEmpty {
             lines.append(literalTestRootsDisclosure(moved.sorted(), manifestName: manifestName))
         }
+        lines += wholeTestsDisclosures(layout.literalTargets, manifestName: manifestName)
         if !unclaimed.isEmpty {
-            lines.append(unclaimedTestsDisclosure(unclaimed.sorted(), manifestName: manifestName))
+            let line = layout.literalTargets.isTestsOwnerUnclear ? unclearTestsDisclosure : unclaimedTestsDisclosure
+            lines.append(line(unclaimed.sorted(), manifestName))
         }
         layout.literalExclusions = leftOut.sorted()
         if !leftOut.isEmpty {
@@ -186,7 +195,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     }
 
     /// The first three of `names`, then how many more.
-    private static func listed(_ names: [String]) -> String {
+    static func listed(_ names: [String]) -> String {
         let shown = names.prefix(3).joined(separator: ", ")
         return names.count > 3 ? "\(shown) and \(names.count - 3) more" : shown
     }
@@ -243,7 +252,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     ///   with literals (at `Tests` or below, the longest) takes that module instead, and when every
     ///   target call was read, a file under `Tests/` that no read root holds is `other`, and one that a
     ///   literal `exclude:` or `resources:` of its test target names, and no other read root holds, is
-    ///   `resource/snapshot` of it.
+    ///   `resource/snapshot` of it. D26: a lone test target there may take all of `Tests/`.
     /// - Manifest layout (the target with the longest root containing the path): under a test
     ///   target, an excluded path or one under a `resources:` rule is `resource/snapshot` of
     ///   that target (never inventoried), any other `.swift` file is `test` and anything else
@@ -287,9 +296,9 @@ public struct SwiftPackageLayout: Hashable, Sendable {
         // E99: a fallback reads no exclude:, resources: or plugins: of these targets (D25 reads test targets'), so a
         // file SwiftPM would not build by its path alone belongs to no target.
         if components.count > 1, Self.conventionalProductionRoots.contains(first) {
-            return SwiftPathClassification(
-                pathClass: SwiftPMFileRules.isBuilt(components.dropFirst()) ? .production : .other
-            )
+            // D26: where one target takes the whole directory, the directory is its root, as `<Target>` is elsewhere.
+            let below = (literalTargets.wholeSourceDirectories[first].map { [$0] } ?? []) + components.dropFirst()
+            return SwiftPathClassification(pathClass: SwiftPMFileRules.isBuilt(below[...]) ? .production : .other)
         }
         let pathClass: PathClass = last.hasSuffix(".swift") ? .test : .resourceOrSnapshot
         // D25: a read test target's root holds its files; a path no read root can hold is no target's.

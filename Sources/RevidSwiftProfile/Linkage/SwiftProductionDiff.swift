@@ -48,12 +48,10 @@ enum SwiftProductionDiff {
     /// The production target `path` belongs to: under a static manifest, the target with the
     /// longest root holding it, when that target is not a test or test-support target (D19); by
     /// SwiftPM convention, `<Target>` in `Sources/<Target>/…` (or `Source`, `src`, `srcs`,
-    /// `Plugins`). `nil` when neither applies.
+    /// `Plugins`), or the target that takes the whole directory (D26). `nil` when neither applies.
     static func module(of path: String, layout: SwiftPackageLayout) -> String? {
         guard let targets = layout.targets else {
-            let components = path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
-            let roots = LayoutBuilder.sourceDirectories + LayoutBuilder.pluginDirectories
-            return components.count > 2 && roots.contains(components[0]) ? components[1] : nil
+            return layout.conventionalSourceTarget(holding: path)?.name
         }
         let owner = targets
             .filter { $0.root.isEmpty || path.hasPrefix($0.root + "/") }

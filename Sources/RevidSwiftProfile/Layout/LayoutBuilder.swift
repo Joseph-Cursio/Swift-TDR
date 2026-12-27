@@ -10,11 +10,13 @@ enum LayoutBuilder {
 
     /// Layout targets for `manifest`, sorted by name, and the SW-10 disclosure when test-support
     /// targets could not be inferred (D19). `paths` (package-relative) pick the predefined
-    /// directory the way SwiftPM does: the first one that exists, else the first in the list.
+    /// directory the way SwiftPM does: the first one that exists, else the first in the list; a lone
+    /// target without its own folder there takes all of it (``PredefinedRoots``, D26).
     /// Binary targets have no sources and are left out.
     static func targets(
         from manifest: DeclaredManifest,
         paths: [String],
+        unlisted: [String] = [],
         declaredSupport: [String] = []
     ) -> (targets: [SwiftPackageLayout.Target], disclosures: [String]) {
         let sourceTargets = manifest.targets.filter { $0.declaration != .binaryTarget }
@@ -22,13 +24,11 @@ enum LayoutBuilder {
         var support = testSupport(sourceTargets, testNames: testNames, productTargets: manifest.productTargets)
         let declared = declaredTestSupport(declaredSupport, targets: sourceTargets, inferred: support.dependents)
         support.dependents.merge(declared.dependents) { _, declared in declared }
-        let topLevel = Set(paths.compactMap { $0.split(separator: "/", omittingEmptySubsequences: true).first })
+        let roots = roots(of: manifest, paths: paths, unlisted: unlisted)
 
         let targets = sourceTargets.map { target in
             let isTestSupport = support.dependents[target.name] != nil
-            let directories = predefinedDirectories(for: target.declaration)
-            let defaultParent = directories.first { topLevel.contains(Substring($0)) } ?? directories[0]
-            let root = target.path.map(normalisedPath) ?? "\(defaultParent)/\(target.name)"
+            let root = roots[target.name] ?? ""
             return SwiftPackageLayout.Target(
                 name: target.name,
                 kind: kind(of: target.declaration, isTestSupport: isTestSupport),
@@ -40,6 +40,54 @@ enum LayoutBuilder {
         }
         .sorted { $0.name < $1.name }
         return (targets, (support.disclosure.map { [$0] } ?? []) + declared.disclosures)
+    }
+
+    /// Every target's root by name: its `path:`, else the place SwiftPM looks for it (``PredefinedRoots``).
+    ///
+    /// D26: without a `Tests/` directory SwiftPM looks for a test target in the source directories. A lone one that
+    /// would take such a directory whole keeps its own folder's place instead when it would share source files with
+    /// another target (SwiftPM refuses that) or the root itself, so sources never read as tests. A system library
+    /// compiles nothing: where both would take the directory, the test target has it.
+    private static func roots(of manifest: DeclaredManifest, paths: [String], unlisted: [String]) -> [String: String] {
+        let predefined = PredefinedRoots(
+            targets: manifest.targets.map { ($0.name, $0.declaration) },
+            toolsVersion: manifest.toolsVersion,
+            paths: paths,
+            unlisted: unlisted
+        )
+        var roots: [String: String] = [:]
+        for target in manifest.targets {
+            roots[target.name] = target.path.map(normalisedPath)
+                ?? predefined.root(of: target.name, declaration: target.declaration)
+        }
+        for target in manifest.targets where target.declaration == .testTarget && target.path == nil {
+            guard let root = roots[target.name], sourceDirectories.contains(root) else { continue }
+            for library in manifest.targets where library.declaration == .systemLibrary && library.path == nil
+                && roots[library.name] == root {
+                roots[library.name] = predefined.folder(of: library.name, declaration: library.declaration)
+            }
+            let own = sources(of: target, root: root, paths: paths)
+            let isShared = manifest.targets.contains { other in
+                guard other.name != target.name, other.declaration != .binaryTarget,
+                      let otherRoot = roots[other.name] else { return false }
+                return otherRoot == root || !own.isDisjoint(with: sources(of: other, root: otherRoot, paths: paths))
+            }
+            if isShared {
+                roots[target.name] = predefined.folder(of: target.name, declaration: target.declaration)
+            }
+        }
+        return roots
+    }
+
+    /// The files with a source extension that `target`, rooted at `root`, does not exclude; none for a system library.
+    private static func sources(of target: DeclaredTarget, root: String, paths: [String]) -> Set<String> {
+        guard target.declaration != .systemLibrary else { return [] }
+        let excluded = packagePaths(target.exclude, under: root)
+        return Set(paths.filter { path in
+            SwiftPackageLayout.isPath(path, under: root)
+                && SwiftPMFileRules.sourceExtensions.contains(SwiftPMFileRules.pathExtension(of: path))
+                && !excluded.contains { path == $0 || SwiftPackageLayout.isPath(path, under: $0) }
+        })
     }
 
     /// CF-1, SW-10, OQ-2 (E59): the targets `.revid.yml` declares test support, each with the

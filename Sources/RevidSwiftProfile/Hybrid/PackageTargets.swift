@@ -10,6 +10,8 @@ struct PackageTargets: Hashable, Sendable {
     var support: [String: SwiftPackageTarget]
     /// Roots of every other target, sorted.
     var productionRoots: [String]
+    /// The paths those targets exclude, sorted; none by convention.
+    var productionExclusions: [String] = []
 
     init(_ side: SwiftPackageSide) {
         guard let targets = side.layout.targets else {
@@ -43,19 +45,15 @@ struct PackageTargets: Hashable, Sendable {
             // E86: each convention target `<source dir>/<Name>` other than a declared support
             // target, so a declared support root does not read as overlapping production.
             let supportRoots = Set(declared.values.map(\.root))
-            let directories = Set(LayoutBuilder.sourceDirectories + LayoutBuilder.pluginDirectories)
-            let roots = side.paths.compactMap { path -> String? in
-                let parts = path.split(separator: "/", omittingEmptySubsequences: true)
-                guard parts.count > 2, directories.contains(String(parts[0])) else { return nil }
-                let root = "\(parts[0])/\(parts[1])"
-                return supportRoots.contains(root) ? nil : root
-            }
-            self.productionRoots = Set(roots).sorted()
+            let roots = side.paths.compactMap { side.layout.conventionalSourceTarget(holding: $0)?.root }
+            self.productionRoots = Set(roots).subtracting(supportRoots).sorted()
             return
         }
         tests = Dictionary(targets.filter { $0.kind == .test }.map { ($0.name, $0) }) { first, _ in first }
         support = Dictionary(targets.filter { $0.kind == .testSupport }.map { ($0.name, $0) }) { first, _ in first }
-        productionRoots = targets.filter { ![.test, .testSupport].contains($0.kind) }.map(\.root).sorted()
+        let production = targets.filter { ![.test, .testSupport].contains($0.kind) }
+        productionRoots = production.map(\.root).sorted()
+        productionExclusions = Set(production.flatMap(\.excluded)).sorted()
     }
 
     /// Test and test-support targets by name.
@@ -70,10 +68,26 @@ struct PackageTargets: Hashable, Sendable {
             .max { $0.root.count < $1.root.count }
     }
 
-    /// Whether `root` is inside a production root or holds one (EX-3's overlay check).
+    /// Whether `root` is inside a production root or holds one (EX-3's overlay check). A root that the target around
+    /// it excludes is not inside it (D26: tests kept in `Sources/KitTests` beside a `Kit` that takes `Sources/`).
     func overlapsProduction(_ root: String) -> Bool {
         productionRoots.contains { other in
-            root == other || root.hasPrefix(other + "/") || other.hasPrefix(root + "/")
+            guard root.hasPrefix(other + "/") else { return root == other || other.hasPrefix(root + "/") }
+            return !productionExclusions.contains { excluded in
+                excluded.hasPrefix(other + "/") && (root == excluded || root.hasPrefix(excluded + "/"))
+            }
         }
+    }
+
+    /// SW-8: the directory to swap for a target that both revisions declare alike, `made` in the production revision
+    /// and `from` in the test revision: their one root. D26: a lone test target can move between `Tests/` and
+    /// `Tests/<Name>/` with no change to the manifest, since SwiftPM finds its root in the tree; then all of `Tests/`.
+    /// `nil` for any other two roots.
+    static func swapRoot(_ made: SwiftPackageTarget, _ from: SwiftPackageTarget) -> String? {
+        guard made.root != from.root else { return made.root }
+        let places = ["Tests", "Tests/\(made.name)"]
+        let isMove = made.kind == .test && from.kind == .test && made.name == from.name
+            && places.contains(made.root) && places.contains(from.root)
+        return isMove ? places[0] : nil
     }
 }

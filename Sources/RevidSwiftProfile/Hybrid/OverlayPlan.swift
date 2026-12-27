@@ -3,8 +3,8 @@ import RevidCore
 /// EX-3, SW-8: how a hybrid workspace is made from the production revision's workspace and the
 /// other revision's test tree. All paths are relative to the package root.
 struct OverlayPlan: Hashable, Sendable {
-    /// Roots of the non-gated test and test-support targets both revisions declare alike:
-    /// deleted, then written from the test revision.
+    /// Roots of the non-gated test and test-support targets both revisions declare alike
+    /// (``PackageTargets/swapRoot(_:_:)``): deleted, then written from the test revision.
     var swapRoots: [String]
     /// Files under `Tests/` that belong to no target at either revision, and declared snapshots
     /// outside every test and test-support target (CF-1, E59): deleted, then the test revision's
@@ -28,12 +28,17 @@ struct OverlayPlan: Hashable, Sendable {
         var roots: [String] = []
         var swapped: [String] = []
         var emptied: [String] = []
+        // The targets as the hybrid holds them: a swapped one is where the test revision has it (D26).
+        var held: [SwiftPackageTarget] = []
         for (name, target) in made.testSide.sorted(by: { $0.key < $1.key }) {
-            if gated[name] == nil, let other = from.testSide[name], other.root == target.root {
-                roots.append(target.root)
+            if gated[name] == nil, let other = from.testSide[name],
+               let root = PackageTargets.swapRoot(target, other) {
+                roots.append(root)
                 swapped.append(name)
+                held.append(other.root == target.root ? target : other)
             } else {
                 emptied.append(target.root)
+                held.append(target)
             }
         }
         swapRoots = roots
@@ -51,7 +56,7 @@ struct OverlayPlan: Hashable, Sendable {
                 return loose || (declarations.isSnapshot(path) && !inTestSide(path))
             }
             .sorted()
-        requiredDirectories = made.testSide.values.flatMap { [$0.root] + $0.resources }.sorted()
+        requiredDirectories = held.flatMap { [$0.root] + $0.resources }.sorted()
         let ownerRoots = made.testSide.values.map(\.root) + made.productionRoots
         emptiedFiles = production.paths.filter { path in
             guard path.hasSuffix(".swift") else { return false }

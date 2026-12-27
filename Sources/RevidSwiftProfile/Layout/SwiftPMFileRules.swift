@@ -76,7 +76,7 @@ enum SwiftPMFileRules {
     }
 
     /// The text after the last `.` of `name`; `""` when it has none.
-    private static func pathExtension(of name: String) -> String {
+    static func pathExtension(of name: String) -> String {
         guard let dot = name.lastIndex(of: ".") else {
             return ""
         }

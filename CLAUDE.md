@@ -96,7 +96,9 @@ never runs it (D19, NFR-8); a settings-only `for target in package.targets` loop
 top-level `package.targets.append` stay static (`SettingsLoop`, E85); any other
 non-static manifest falls back to the SwiftPM convention with a header disclosure (where a file
 SwiftPM would not build by its path is `other`, `SwiftPMFileRules`, E99; target calls it spells with literals
-keep their roots and a `Tests/` file no read root holds is `other`, `LiteralTargetRoots`, D25), and
+keep their roots and a `Tests/` file no read root holds is `other`, `LiteralTargetRoots`, D25). A target without `path:`
+is rooted by `PredefinedRoots`: its own folder, or all of `Sources/` / `Tests/` when it is the only one of its group
+and the tools version is 5.9 or later (D26).
 `SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
 `GitRepository.tree(at:under:)` expands directory links (D20; `LinkedFileNames` gives a Swift file that a test target
@@ -123,7 +125,7 @@ once per `analyze`: linked files under their one name, each revision listed and 
 `SwiftBodyComparator` pairs the two versions' locals (`LocalBindingPairing`, D12) and tells a renamed helper from
 another function by what the package declares (`PackageDeclarations`, #48), read only when some local's value names
 other functions than it did.
-`docs/classification-decisions.md` (D1–D25) is binding for classification behaviour.
+`docs/classification-decisions.md` (D1–D26) is binding for classification behaviour.
 
 Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)
 follow `docs/execution-decisions.md` (E1–E12): `SwiftTestingStreamReader` reads the event stream at

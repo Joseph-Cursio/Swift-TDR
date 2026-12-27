@@ -95,10 +95,12 @@ struct ManifestDrift: Hashable, Sendable {
             }
             if was.kind != now.kind || old.targets[name] != new.targets[name] {
                 gates[name] = "target-declaration"
-            } else if was.root != now.root {
+            } else if let root = PackageTargets.swapRoot(was, now) {
+                if base.overlapsProduction(root) || head.overlapsProduction(root) {
+                    gates[name] = "overlay"
+                }
+            } else {
                 gates[name] = "root"
-            } else if base.overlapsProduction(was.root) || head.overlapsProduction(now.root) {
-                gates[name] = "overlay"
             }
         }
         // Dependents are transitive (D19), so one pass reaches every test target behind a gated

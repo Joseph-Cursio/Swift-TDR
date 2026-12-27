@@ -9,7 +9,7 @@
 /// space after `//` and none after the label. When the first line is not a specification,
 /// later lines are tried: the first well-formed one counts if it declares 6.0 or later, and
 /// one below 6.0 is an error.
-enum ManifestToolsVersion: Equatable {
+enum ManifestToolsVersion: Hashable, Sendable {
     /// A well-formed specification's version, padded to three parts.
     case version([Int])
     /// No comment marker where the specification belongs and none further down: SwiftPM takes
@@ -39,6 +39,12 @@ enum ManifestToolsVersion: Equatable {
             }
         }
         self = first
+    }
+
+    /// Whether SwiftPM reads this version as `version` (three parts) or a later one.
+    func isAtLeast(_ version: [Int]) -> Bool {
+        guard case .version(let declared) = self else { return false }
+        return !declared.lexicographicallyPrecedes(version)
     }
 
     /// SwiftPM's `_parse`: the specification on the first non-whitespace line of `text`.

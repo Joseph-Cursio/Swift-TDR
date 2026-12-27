@@ -7,4 +7,6 @@ struct DeclaredManifest: Hashable, Sendable {
     /// package's `.products` member. A product makes its targets available outside the
     /// package, which counts as a non-test dependent for SW-10.
     var productTargets: Set<String>?
+    /// Its `swift-tools-version` (E84), which decides whether a lone target takes a whole directory (D26).
+    var toolsVersion: ManifestToolsVersion
 }

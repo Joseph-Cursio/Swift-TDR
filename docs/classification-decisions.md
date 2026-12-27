@@ -12,7 +12,7 @@ made and why. Requirement IDs refer to `docs/TDR PRD v1.0.md`.
 | Body comparison | Structural / assertive / input with direction (CL-3, SW-16, SW-16a) | Harness-literal directions (SW-16b, gated on VA-9) |
 | Silenced | SW-15 markers except property-test ones; "no longer discoverable" (CL-5) | `propertyCheck(count: 0)`, SwiftPropertyLaws `suppressions:` (P1) |
 | Support-affected | Target-level over-approximation (CL-2) from changed paths, non-test code in test files, manifest changes, and SW-10 test-support targets (D19); opt-in `--support-scope callgraph` over the context hash's members (SW-14, `narrowed`; E78, E79 in execution-decisions.md) | The manifest declaration diff (SW-9); IndexStoreDB call graph (P2) |
-| Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19); under the convention, a file SwiftPM would not build is other (E99 in execution-decisions.md), and a non-static manifest's literal target calls keep their roots (D25) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
+| Paths | Every changed path gets an IN-6 class from a syntactic read of `Package.swift`, else by SwiftPM convention (D19); under the convention, a file SwiftPM would not build is other (E99 in execution-decisions.md), a non-static manifest's literal target calls keep their roots (D25), and a lone target may take all of `Sources/` or `Tests/` (D26) | `swift package describe` (runs the manifest, so untrusted, NFR-8) |
 | Flags | `location-dependent`, `config-dependent` (syntactic), `randomised-inputs` + parsed `count:`, static case delta (ID-4) | Per-arm evaluated conditions (CL-6, SW-17) |
 | Expectation-rerecorded | — | CL-4 (M3). Snapshot changes read as Support-affected meanwhile |
 | Classifier contradiction | — | CL-8 needs outcomes; lands with execution |
@@ -425,7 +425,8 @@ warning per path.
 SwiftSyntax, never run (NFR-8). When every `.target` / `.testTarget` / `.executableTarget` /
 `.macro` / `.plugin` call uses string literals for `name:`, `path:`, `exclude:` and
 `dependencies:` entries, the layout comes from the manifest: each target's root is its `path:`
-or the conventional `Sources/<name>` / `Tests/<name>` (also `Source`, `src`, `srcs`); files
+or the conventional `Sources/<name>` / `Tests/<name>` (also `Source`, `src`, `srcs`), or all of
+`Sources/` or `Tests/` for a lone target without such a folder (D26); files
 under an `exclude:` path belong to no target (class `other`, never inventoried); a test
 target's Swift files are inventoried with the target's name as module. **SW-10:** a regular
 target that one or more test targets depend on, and no non-test target does, is test-support;
@@ -609,3 +610,50 @@ literals, and reading them is still a syntactic read (NFR-8).
   `Tests/SPM` (a separate package), `Tests/Carthage` and `Tests/Tuist`: 1 test target at each side, not 2
   or 3. #1377 loses one `support-affected` row (500 to 499), the Tuist project's `SQLiteTestTests.swift`,
   which SwiftPM never builds. No other PR's screen changes.
+
+**D26. A lone target takes the whole of `Sources/` or `Tests/` (IN-6, D19, SW-8; amends D19, D25).** A package
+can keep its files directly in `Sources/` and `Tests/`, with no `<Target>` folder and no `path:`. SwiftPM builds
+and tests it; D19 rooted the targets at `Sources/<Target>` and `Tests/<Target>`, so every file read `other` and no
+test was found, with only the IN-6 warning to show it. revid now follows SwiftPM's rule.
+- *The rule* is `findPath(for:)` in SwiftPM's `PackageBuilder.swift` (release/6.4.x), for a target without `path:`:
+  1. The predefined directory is the first that exists: `Sources`, `Source`, `src`, `srcs`; for test targets `Tests`,
+     then those four; `Plugins` for plugins.
+  2. If the directory has an entry with the target's name (compared by case), the root is that entry.
+  3. Otherwise, from tools version 5.9, the root is the whole directory when the target is the only one of its group
+     in the manifest. The groups are test targets, plugins, and all the others together. Targets with a `path:` and
+     binary targets count.
+  4. Otherwise, on a file system that ignores case, a folder whose name differs from the target's only by case is the
+     root, with a warning. In any other package SwiftPM stops. The target keeps D19's root, which holds no file, so
+     its files read `other` as before.
+  `swift package describe` (Swift 6.4.4) gave these roots, or refused, on twelve small packages;
+  `LayoutWholeDirectoryTests` has their layouts.
+- *Entries revid lists no file of.* A submodule, or a symbolic link revid does not follow (D20), counts in step 2, as
+  SwiftPM sees it in the directory.
+- *What follows.* A subfolder with any other name is inside the target: `Tests/Unit/T.swift` is a test of `KitTests`.
+  The hybrid swaps the whole of `Tests/` (SW-8).
+- *Tests that move.* The root comes from the tree, so a PR that moves the tests between `Tests/` and `Tests/KitTests/`
+  changes it with the same manifest. The hybrid then swaps all of `Tests/`, and SwiftPM finds the root the test
+  revision has. Any other change of root is still gated (SW-9, `root`).
+- *Targets inside one another.* A test root inside a production root is no overlap (EX-3) when that target excludes
+  it: `Sources/KitTests` beside a `Kit` that takes `Sources/` is swapped alone. A production target inside `Tests/`
+  still gates the hybrid cells (`overlay`), and repair (EX-4) does not empty its files, so a head that breaks it reads
+  as a failed head build (E100).
+- *Test targets in a source directory.* With no `Tests/`, SwiftPM looks for a test target in `Sources/`, and a lone
+  one takes all of it. It keeps D19's root instead when it would share source files with another target, which SwiftPM
+  refuses, so sources never read as tests; and when another target has the same root. A system library compiles
+  nothing, so beside one the test target takes the directory.
+- *Manifests that are not static.* The rule needs the number of targets, so it applies only to a complete read
+  (D25). One name in both branches of an `#if` is one target; two names are two, and the convention stays. It stays
+  too when a call gives the same name a literal `path:`, or when a literal `path:` puts another target in the
+  directory; the header then says `files under Tests/ whose target revid cannot tell from Package.swift read other: …
+  (D26)` in place of D25's line. The lone test target takes `Tests/`, which the header says (`except: KitTests, the only test target in
+  Package.swift, has no directory of its own in Tests/, so every file there is its (D26)`). The lone source target
+  gives its name to the files of the directory, which already read `production`; before, a file directly in it had no
+  module, and one in `Sources/Models/` had the module `Models`.
+- *Limits.* `revid inventory` reads a checkout by the plain convention (`Tests/<Target>/`), not the manifest, so it
+  still lists nothing for files directly in `Tests/`. Two targets that both take `Sources/`, each excluding the
+  other's files, build in SwiftPM; revid reads the test files there as `other`. Names are
+  compared by case, as on Linux, so a folder `Tests/kitTests` that SwiftPM accepts on macOS (step 4), or `tests/` for
+  `Tests/`, reads `other`, as before this decision.
+- *tuning-1* keeps its records, made before this decision. A new screen would change Ramiz69/CameraButton #1 and #2,
+  whose `Sources/*.swift` files now read `production` (`revid classify` on both).

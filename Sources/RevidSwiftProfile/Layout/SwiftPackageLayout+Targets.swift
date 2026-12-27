@@ -1,8 +1,24 @@
 import RevidCore
 
 extension SwiftPackageLayout {
+    /// D26: the header line when the fallback's one test target takes all of `Tests/`; none otherwise.
+    static func wholeTestsDisclosures(_ targets: LiteralTargetRoots, manifestName: String) -> [String] {
+        targets.wholeTestsOwner.map { name in
+            [
+                "except: \(name), the only test target in \(manifestName), has no directory of its own in Tests/, "
+                    + "so every file there is its (D26)",
+            ]
+        } ?? []
+    }
+
+    /// D26: the header line in place of D25's when the lone test target may hold the files in `directories`.
+    static func unclearTestsDisclosure(_ directories: [String], manifestName: String) -> String {
+        "files under Tests/ whose target revid cannot tell from \(manifestName) read other: "
+            + "\(listed(directories)) (D26)"
+    }
+
     /// D21: the name of the target that builds the Swift file at `path`; by convention, of its `<source dir>/<Name>/`
-    /// or `Tests/<Name>/` directory. `nil` when no target does.
+    /// or `Tests/<Name>/` directory (``conventionalSourceTarget(holding:)``). `nil` when no target does.
     func target(building path: String) -> String? {
         let classified = classify(path)
         guard [.test, .testSupport, .production].contains(classified.pathClass) else {
@@ -11,11 +27,24 @@ extension SwiftPackageLayout {
         if let module = classified.module {
             return module
         }
-        let components = Self.normalisedComponents(of: path)
         guard let targets else {
-            return components.count > 2 ? components[1] : nil
+            return conventionalSourceTarget(holding: path)?.name
         }
-        return Self.owner(of: components.joined(separator: "/"), among: targets)?.name
+        return Self.owner(of: Self.normalisedComponents(of: path).joined(separator: "/"), among: targets)?.name
+    }
+
+    /// The convention layout's target for a file under a source or plugin directory: the one that takes the whole
+    /// directory (D26), else `<Name>` at `<directory>/<Name>/`. `nil` for any other file.
+    func conventionalSourceTarget(holding path: String) -> (name: String, root: String)? {
+        let components = Self.normalisedComponents(of: path)
+        guard components.count > 1,
+              (LayoutBuilder.sourceDirectories + LayoutBuilder.pluginDirectories).contains(components[0]) else {
+            return nil
+        }
+        if let whole = literalTargets.wholeSourceDirectories[components[0]] {
+            return (whole, components[0])
+        }
+        return components.count > 2 ? (components[1], "\(components[0])/\(components[1])") : nil
     }
 
     /// D6: whether no target can hold the Swift file at `path`: it is `other`, below no target's root, and, for a
