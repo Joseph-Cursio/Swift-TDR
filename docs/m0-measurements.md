@@ -61,7 +61,7 @@ captures are scrubbed of personal paths.
 | EX-10 date-bounded resolution | Measured (tuning-1) | Worked on 24 of the 36 sides where it rewrote pins (67 %); on 12 SwiftPM refused the cutoff pins and the build resolved unbounded | tuning-1 |
 | SW-9 gated hybrids (VA-1, SM-5) | Measured (tuning-1) | Every hybrid cell gated in 22 of 134 drawn PRs (16.4 %; Wilson 11.1–23.6 %): 14 inherited-field diffs, 8 manifests that cannot be compared; some cell gated in 23. They hold 36 % of non-unchanged rows | tuning-1 |
 | VA-3 firing-rate upper bounds | Estimated (tuning-1, static) | Per-PR bounds: X family 6.0 % (≤ 11.3 %; at least 180–340 drawn PRs for 20 firing PRs), X5 0.7 % (one PR; at least 500–2,700), M 11–13 %, S 20.1 %, N 23.9 %, U 61.2 % | tuning-1 |
-| VA-7 test-change share | Measured (tuning-1, static half) | 92 of 134 drawn PRs (68.7 %; Wilson 60.4–75.9 %) have no test change, above the illustrative 50 %; among PRs with a test target 56.3 % (46.3–65.7 %). The discrimination share and the SM-13 strata are not measured | tuning-1 |
+| VA-7 test-change share | Measured (tuning-1, static half) | 92 of 134 drawn PRs (68.7 %; Wilson 60.4–75.9 %) have no test change; among PRs with a test target 56.3 % (46.3–65.7 %); among those that also change package source 26 of 64, 40.6 % (29.5–52.9 %). Reported only: the 50 % threshold it exceeded was dropped on 2026-12-26, after this result. The discrimination share and the SM-13 strata are not measured | tuning-1 |
 | Corpus items still open (enriched arm, SM-13 strata, discrimination share, mutation on the tuning subsample) | Still open | The random-sample arm's tuning draw is built (tuning-1); its judgement keys are not filled in, and the enriched arm is not started | Still not measured |
 
 ## #15: the committed probe package (SW-1a, WL-1, EX-9, §12.6)
@@ -997,28 +997,41 @@ it only if the rule fired on every such PR.
 
 ### VA-7's static share: PRs with any test change
 
-A test change is a new, modified (including expectation-rerecorded), dropped or silenced row. The
-threshold reads the drawn-PR share.
+A test change is a new, modified (including expectation-rerecorded), dropped or silenced row. The share is
+reported with no threshold. VA-7 had one, > 50 % of PRs with no test change, and this draw exceeded it at 68.7 %.
+The owner dropped it on 2026-12-26, **after** seeing the result; the reasons are in the PRD's revision notes.
 
 | Population | With a test change | No test change |
 |---|---|---|
 | Drawn PRs | 42 / 134, 31.3 % (Wilson 24.1–39.6 %, cluster 22.2–40.5 %) | 92 / 134, 68.7 % (Wilson 60.4–75.9 %, cluster 59.5–77.8 %) |
 | Drawn PRs with a test target | 42 / 96, 43.8 % (Wilson 34.3–53.7 %) | 54 / 96, 56.3 % (Wilson 46.3–65.7 %) |
 | Buildable per §16 M0 | 36 / 98, 36.7 % (Wilson 27.9–46.6 %) | 62 / 98, 63.3 % |
+| Drawn PRs that change package source, with a test target | 38 / 64, 59.4 % (Wilson 47.1–70.5 %) | 26 / 64, 40.6 % (Wilson 29.5–52.9 %) |
+| Drawn PRs that change package source, any package | 38 / 79, 48.1 % (Wilson 37.4–58.9 %) | 41 / 79, 51.9 % (Wilson 41.1–62.6 %) |
 
 - **Kinds of test change:** new 33, modified 17, dropped 7, silenced 1 (a PR can have several). 29 of
   the 56 repositories have at least one drawn PR that changes a test.
-- **Answer (VA-7, first half).** The drawn-PR share with no test change is 68.7 %. VA-7's illustrative
-  threshold is "> 50 % of PRs in the corpus have no test change, **or** …" (a discrimination share below
-  25 %) "→ reposition". Both the Wilson interval
-  (60.4–75.9 %) and the cluster interval lie wholly above 50 %.
-- **The 38 PRs without a test target account for the clear exceedance.** Among PRs that have a test
-  target, the share is 56.3 % (Wilson 46.3–65.7 %), consistent with 50 %. The threshold reads the drawn
-  share, which includes them (VA-7, E107).
-- **What follows.** §16 M0: "If VA-7 fails, the reposition is decided before M1 starts; if VA-7 fails or
-  M0 finds changed-line mutation cheap enough, so is the TK-13 pull-forward". The threshold is
-  illustrative and is fixed at M0 exit.
-- **Not measured here: the discrimination share** (VA-7's second half). It needs a throwaway classifier
+- **Answer (VA-7's reported share).** 68.7 % of drawn PRs have no test change. The dropped threshold was "> 50 % of
+  PRs in the corpus have no test change", and both the Wilson interval (60.4–75.9 %) and the cluster interval lie
+  wholly above it. Among PRs with a test target the share is 56.3 % (Wilson 46.3–65.7 %), consistent with 50 %.
+- **Source-changing PRs.** A PR changes package source when `changed_paths` in `screen.json` counts a
+  `production` path. This split was made on 2026-12-26, after the first figures were known. Of the 92 PRs with no
+  test change, 51 change no package source as revid reads it: 28 with a test target and 23 without.
+- **Three of those 51 do change package source**, by their landed diffs on GitHub; revid reads the files as `other`.
+  - Ramiz69/CameraButton #1 and #2: the package's only target keeps its files directly in `Sources/`. SwiftPM builds
+    that. revid did not read it, nor tests kept directly in `Tests/`, when tuning-1 was screened; it does since D26.
+    The records and the figures here keep the old reading.
+  - prebid/prebid-mobile-ios #1224: its manifest is not read statically, so the convention fallback applies, and its
+    source is not under `Sources/`.
+
+  Neither package has a test target, so 26 / 64 stands. Corrected by hand, the figure for any package is
+  44 / 82, 53.7 % (Wilson 42.9–64.0 %), and 18 of the 82 source-changing PRs (22.0 %) are in packages with no test
+  target. The PRs that do change a test were not checked this way.
+- **No test target does not mean no tests.** optimizely/swift-sdk has tests that its `Package.swift` does not
+  declare, and #604 and #669 change them. revid cannot run such tests, so these PRs count as no test change.
+- **What follows.** VA-7 can now fail only on the discrimination share (< 25 %, illustrative, fixed at M0 exit), so
+  the reposition, and VA-7's part in the TK-13 pull-forward (§16 M0), wait for it.
+- **Not measured here: the discrimination share**, the threshold VA-7 keeps. It needs a throwaway classifier
   on a hand-adjudicated subsample.
 - **Not measured here: the SM-13 strata.** They need changed-hunk coverage per side, which tier 0 does
   not collect.
