@@ -1,7 +1,8 @@
 import Foundation
 
 /// The M0 doc-lint (PRD reading guide): every requirement, decision and section reference in the
-/// repository resolves to a definition, and no ID is defined twice.
+/// repository resolves to a definition, and no ID is defined twice. Linting a repository also runs
+/// `GoldenQuoteLinter` over the PRD.
 ///
 /// Bare rule IDs (`U1`, `X1r`) and arm IDs (`R00`) are not read: `M1` is also a milestone, and
 /// `RuleTableValidator` already checks the rule table against itself.
@@ -96,10 +97,14 @@ public struct DocLinter: Sendable {
             ]
         )
         let report = Self(definitions: parsed, allowlist: allowlist).lint(sources)
+        let goldenFile = root.appendingPathComponent(RepositoryLayout.m1Golden)
+        let goldenText = try? String(contentsOf: goldenFile, encoding: .utf8)
+        let quotes = try GoldenQuoteLinter(specification: source(RepositoryLayout.specification), m1Golden: goldenText)
         return DocLintReport(
-            violations: (report.violations + unreadable).sorted(),
+            violations: (report.violations + unreadable + quotes.violations()).sorted(),
             fileCount: files.count,
-            referenceCount: report.referenceCount
+            referenceCount: report.referenceCount,
+            quoteCount: quotes.quotes().count
         )
     }
 }

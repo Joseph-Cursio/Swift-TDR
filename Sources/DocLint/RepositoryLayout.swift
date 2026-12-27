@@ -16,6 +16,8 @@ public enum RepositoryLayout {
     public static let classificationDecisions = "docs/classification-decisions.md"
     /// The execution decisions (`E<n>`).
     public static let executionDecisions = "docs/execution-decisions.md"
+    /// Appendix A's M1-variant terminal report, which `GoldenQuoteLinter` reads quoted acceptance strings against.
+    public static let m1Golden = "docs/conformance/ledger-pr42-m1.txt"
 
     /// Every linted file under `root`, sorted by path (NFR-1).
     public static func files(under root: URL) -> [LintedFile] {

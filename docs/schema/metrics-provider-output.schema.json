@@ -1,0 +1,176 @@
+{
+  "$defs": {
+    "File": {
+      "additionalProperties": false,
+      "description": "One entry for each requested file.",
+      "properties": {
+        "message": {
+          "description": "Why the file failed.",
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "read",
+            "failed"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "status"
+      ],
+      "type": "object"
+    },
+    "Function": {
+      "additionalProperties": false,
+      "description": "One scored body.",
+      "properties": {
+        "cognitive": {
+          "description": "SonarSource cognitive complexity.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "cyclomatic": {
+          "description": "McCabe: decisions + 1.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "file": {
+          "type": "string"
+        },
+        "has_syntax_errors": {
+          "description": "True when the parser recovered from an error inside: no delta is shown.",
+          "type": "boolean"
+        },
+        "key": {
+          "description": "The tool's own identity, overloads told apart. revid only tests it for equality.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "A computed_getter is a property's implicit getter; an accessor is written out (get, set, didSet, ...).",
+          "enum": [
+            "accessor",
+            "computed_getter",
+            "deinitializer",
+            "function",
+            "initializer",
+            "subscript_getter"
+          ],
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "positional_key": {
+          "description": "True when the key tells this function from another of the same signature by its position only.",
+          "type": "boolean"
+        },
+        "range": {
+          "$ref": "#/$defs/Range"
+        },
+        "symbol": {
+          "description": "The qualified name with argument labels, for display and SW-5's match.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cognitive",
+        "cyclomatic",
+        "file",
+        "has_syntax_errors",
+        "key",
+        "kind",
+        "module",
+        "positional_key",
+        "range",
+        "symbol"
+      ],
+      "type": "object"
+    },
+    "Range": {
+      "additionalProperties": false,
+      "description": "The declaration without surrounding comments; for a computed_getter, only its braces. 1-based, columns in UTF-8 bytes, the end being the last character itself.",
+      "properties": {
+        "end_column": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "end_line": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "start_column": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "start_line": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "end_column",
+        "end_line",
+        "start_column",
+        "start_line"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One side's scores (SW-30).",
+  "properties": {
+    "definition_version": {
+      "description": "Names the counting rules. Changes whenever a score of unchanged code can change.",
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/File"
+      },
+      "type": "array"
+    },
+    "format": {
+      "enum": [
+        1
+      ],
+      "type": "integer"
+    },
+    "functions": {
+      "items": {
+        "$ref": "#/$defs/Function"
+      },
+      "type": "array"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "provider_version": {
+      "description": "Must be equal on both sides, or the delta is refused (§8.2).",
+      "type": "string"
+    },
+    "side": {
+      "enum": [
+        "base",
+        "head"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "definition_version",
+    "files",
+    "format",
+    "functions",
+    "provider",
+    "provider_version",
+    "side"
+  ],
+  "title": "revid metrics-provider output",
+  "type": "object"
+}

@@ -60,6 +60,7 @@ captures are scrubbed of personal paths.
 | §16 M0 buildability by cause | Measured (tuning-1, 134 PRs, 56 repositories) | 98 of 134 buildable per EX-10 (73.1 %; Wilson 65.1–79.9 %); 104 build on both sides, 6 of them only with unbounded pins. Of the 36 excluded: platform 22, other 7, cutoff failed 6 (all built unbounded), compiler or language 3, dependency resolution 1 (by either side; build.json, built before the classifier fix, records 3 of the other, a failed first resolve, as cutoff failed) | tuning-1 |
 | EX-10 date-bounded resolution | Measured (tuning-1) | Worked on 24 of the 36 sides where it rewrote pins (67 %); on 12 SwiftPM refused the cutoff pins and the build resolved unbounded | tuning-1 |
 | SW-9 gated hybrids (VA-1, SM-5) | Measured (tuning-1) | Every hybrid cell gated in 22 of 134 drawn PRs (16.4 %; Wilson 11.1–23.6 %): 14 inherited-field diffs, 8 manifests that cannot be compared; some cell gated in 23. They hold 36 % of non-unchanged rows | tuning-1 |
+| SW-28 SwiftLint SARIF reporter (§16 M0) | Measured (SwiftLint 0.65.1) | It has one, with the same violations as JSON but no `partialFingerprints`, no end of range, and a path that is wrong in macOS's temporary folders. Read JSON. Neither reporter keeps one order across runs, so the adapter must sort | SwiftLint's SARIF reporter |
 | VA-1 kill criterion (SM-5) | Measured (tuning-1; 28 PRs run on Linux, the rest from macOS records, 7 still open) | Not triggered on the sample: with every open PR at its worst, the median Indeterminate share is 26.0 % over the 46 buildable PRs with a non-unchanged row, 29.5 % over the 50 that build on both sides and 48.4 % over all 55 drawn, against 50 %. At least 13 of the 46 are above 50 %, 11 at 100 %. The population's median is not settled | tuning-1 |
 | VA-3 firing-rate upper bounds | Estimated (tuning-1, static) | Per-PR bounds: X family 6.0 % (≤ 11.3 %; at least 180–340 drawn PRs for 20 firing PRs), X5 0.7 % (one PR; at least 500–2,700), M 11–13 %, S 20.1 %, N 23.9 %, U 61.2 % | tuning-1 |
 | VA-7 test-change share | Measured (tuning-1, static half) | 92 of 134 drawn PRs (68.7 %; Wilson 60.4–75.9 %) have no test change; among PRs with a test target 56.3 % (46.3–65.7 %); among those that also change package source 26 of 64, 40.6 % (29.5–52.9 %). Reported only: the 50 % threshold it exceeded was dropped on 2026-12-26, after this result. The discrimination share and the SM-13 strata are not measured | tuning-1 |
@@ -1995,6 +1996,43 @@ dependency on Linux (csqlite, CryptoSwift or OpenCombine); the pins they share a
 | The header says cells whose old- and new-code outcomes differ are repeated, but FAIL against ERROR is not: only pass against red is. So U4 and U5 on Unchanged rows, which have no hybrid, rest on single runs, and the report does not say it | EX-5, E32, E42, `MatrixRenderer.repetitionLine` (found by the Linux corpus run, swift-mustache) | Open (whether such rows should be repeated is a PRD question) |
 | SwiftPM's `swiftpm-test-output-.XXXXXX` directory is not scrubbed from a crash log, so the JSON can differ between runs. Seen once in 178 reports | NFR-1, E89, `RunPathScrubber` (found by the Linux corpus run, PureSQL 13 on macOS) | Open |
 | When two modules fail to build at the same time, which errors SwiftPM prints before it stops varies, so the file an arm's status and the head line name, and `build_diagnostics`, can differ between runs of one commit. The outcomes did not. Seen in IOS-BLE-Library 25 on Linux, where two dependencies import CoreBluetooth: the base named `IdentifiableWithUUID.swift` in one run and `CBMAttributes.swift` in the next | NFR-1, E93, `SwiftBuildLogParser` (found when the four PRs were run again with E119) | Open |
+
+## SwiftLint's SARIF reporter (SW-28, TK-8)
+
+**SwiftLint has a SARIF reporter, and revid should read JSON all the same.** On 0.65.1 the two list the same violations,
+and SARIF lacks what would have made it the better input: fingerprints and the end of each range. An SW-28 adapter must do
+four things, whichever reporter it reads:
+
+- **Sort the violations.** Over the same files, 40 runs of either reporter were not byte-identical; the set was the same.
+  NFR-1 needs a fixed order.
+- **Make every `.swiftlint.yml` in the head tree match the base, nested ones included** (TK-3). A nested file still applies
+  when only the root one is replaced, so a PR could silence its own lint with it. Naming the replaced root file with
+  `--config` also works, but ignores nested files on both sides.
+- **Never point `--config` at a file outside the tree being linted.** `included:` is resolved from that file's folder. With
+  the base tree's own file, SwiftLint lints the base again and exits normally; if the folder has no such directory, it
+  exits 1 with no output.
+- **Read the output, not only the exit status.** Error-level violations exit 2, which is a finding, not a failure.
+
+| | SARIF | JSON |
+|---|---|---|
+| Rule, level, message, line | yes | yes |
+| Column | yes, but 1 when the rule gives none | yes, null when the rule gives none |
+| Stable fingerprint (`partialFingerprints`, §8.2) | no | no |
+| End of the range | no | no |
+| Path | relative to the working directory; not percent-encoded, so a space makes it an invalid URI | absolute |
+| Path of a folder in macOS's `/private` (`/tmp`, `/var`, `$TMPDIR`) | absolute, without `/private` and without its first slash | absolute, without `/private` |
+| Rule descriptions | all 256 built-in rules in every log (about 110 kB) | the rule's name only |
+
+The `/private` case matters because revid's workspaces are in the temporary folder. Running SwiftLint from the resolved
+`/private/...` path does not avoid it, so the adapter must resolve both paths before it makes one relative to the other. An
+ordinary link gives correct paths.
+
+Without a fingerprint, TK-4 falls back to its second key (rule, renamed file, enclosing symbol, normalised snippet hash).
+A whole-file rule (`file_length`) is reported on the file's last line, so its hunk means nothing (TK-6).
+
+**Method.** `Probes/SwiftLintReporters/probe.py` lints a small tree with both reporters. The reporter dates from
+SwiftLint 0.55.0, its relative paths from 0.56.0 and its rule list from 0.63.3 (SwiftLint's change log); only 0.65.1 was
+run. The log was not validated against the SARIF schema. Output: `Probes/SwiftLintReporters/results/0.65.1.txt`.
 
 ## Still not measured
 

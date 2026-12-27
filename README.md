@@ -23,12 +23,12 @@ that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
 swift build
 swift test
 swiftlint lint
-swift run doc-lint    # every requirement, decision and § reference resolves
+swift run doc-lint    # every requirement, decision and § reference resolves, and quoted goldens match
 ```
 
 `doc-lint` (the PRD's M0 doc-lint) checks that every requirement ID, decision and § or Appendix
 reference in the PRD, the docs, the guides, the specs and the Swift sources names something defined; what it
-reads and its change-log allowlist are E82 and E83 in
+reads, its change-log allowlist and its check of quoted golden strings are E82, E83 and E122 in
 [docs/execution-decisions.md](docs/execution-decisions.md).
 
 [Specs](Specs/README.md) is the place to start reading about what revid concludes from a test's results: each

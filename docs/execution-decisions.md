@@ -1255,6 +1255,16 @@ reference is fixed where it is written. An entry that matches nothing is itself 
 fixed reference takes its entry with it; the entry's own declaration names its ID without using it.
 `FR`, v0.1's prefix, is a retired family: any FR reference is unknown unless allowlisted.
 
+**E122. Quoted acceptance strings are read by sentence (§16 M0).** The doc-lint also checks the PRD's acceptance cells
+against Appendix A (`GoldenQuoteLinter`). A sentence that names `Appendix A`, `Appendix A.4` or `A.1's` binds every
+double-quoted string in it to the fenced blocks of that part of the PRD; "(M1 variant)" binds it to
+`docs/conformance/ledger-pr42-m1.txt`. The appendix's prose does not count: it also quotes retired and M1-only wording. A.4's
+tables are not read either, so a quote from one is reported until the check learns to read them.
+Whitespace is collapsed on both sides, because the goldens wrap. No other spelling binds, and a quote whose sentence
+names no golden is skipped without a message, so a string meant for the golden must name it in its own sentence. Seven
+strings are bound (CM-3, CM-12, CM-15, TK-7, TQ-1, TQ-3, UC-5a) and all match; CM-12's and UC-5a's cells were reworded
+to name A.4.
+
 ## Real-repository run (M0)
 
 `revid pr` was run on 20 merged PRs of ten public SwiftPM packages (apple/swift-algorithms,

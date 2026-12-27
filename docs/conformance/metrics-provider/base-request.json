@@ -1,0 +1,9 @@
+{
+  "files": [
+    {"module": "Ledger", "path": "Sources/Ledger/Basket.swift"},
+    {"module": "Ledger", "path": "Sources/Ledger/Formatter.swift"},
+    {"module": "Ledger", "path": "Sources/Ledger/Money.swift"}
+  ],
+  "format": 1,
+  "side": "base"
+}

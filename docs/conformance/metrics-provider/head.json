@@ -1,0 +1,367 @@
+{
+  "definition_version" : "complexity-1",
+  "files" : [
+    {
+      "path" : "Sources/Ledger/Basket.swift",
+      "status" : "read"
+    },
+    {
+      "path" : "Sources/Ledger/Formatter.swift",
+      "status" : "read"
+    },
+    {
+      "path" : "Sources/Ledger/Money.swift",
+      "status" : "read"
+    },
+    {
+      "path" : "Sources/Ledger/Rate.swift",
+      "status" : "read"
+    }
+  ],
+  "format" : 1,
+  "functions" : [
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::init(prices: [Int])",
+      "kind" : "initializer",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 6,
+        "start_column" : 5,
+        "start_line" : 4
+      },
+      "symbol" : "Basket.init(prices:)"
+    },
+    {
+      "cognitive" : 1,
+      "cyclomatic" : 2,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::var total: Int { get }",
+      "kind" : "computed_getter",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 12,
+        "start_column" : 20,
+        "start_line" : 10
+      },
+      "symbol" : "Basket.total.get"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 2,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::var first: Int { get }",
+      "kind" : "accessor",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 9,
+        "end_line" : 17,
+        "start_column" : 9,
+        "start_line" : 15
+      },
+      "symbol" : "Basket.first.get"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::var first: Int { set }",
+      "kind" : "accessor",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 9,
+        "end_line" : 20,
+        "start_column" : 9,
+        "start_line" : 18
+      },
+      "symbol" : "Basket.first.set"
+    },
+    {
+      "cognitive" : 2,
+      "cyclomatic" : 3,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::func labelled(_: Int) -> String",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 29,
+        "start_column" : 5,
+        "start_line" : 24
+      },
+      "symbol" : "Basket.labelled(_:)"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::func label(_: String) -> String",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 34,
+        "start_column" : 5,
+        "start_line" : 32
+      },
+      "symbol" : "Basket.label(_:)"
+    },
+    {
+      "cognitive" : 2,
+      "cyclomatic" : 2,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::func steps(_: Bool) -> Int",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 52,
+        "start_column" : 5,
+        "start_line" : 37
+      },
+      "symbol" : "Basket.steps(_:)"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::func steps(_: Bool) -> Int / func step(_: Int) -> Int",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : true,
+      "range" : {
+        "end_column" : 13,
+        "end_line" : 41,
+        "start_column" : 13,
+        "start_line" : 39
+      },
+      "symbol" : "Basket.steps(_:).step(_:)"
+    },
+    {
+      "cognitive" : 2,
+      "cyclomatic" : 3,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::func steps(_: Bool) -> Int / func step(_: Int) -> Int #2",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : true,
+      "range" : {
+        "end_column" : 13,
+        "end_line" : 49,
+        "start_column" : 13,
+        "start_line" : 44
+      },
+      "symbol" : "Basket.steps(_:).step(_:)"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::func adds(_: Int8) -> Bool",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 57,
+        "start_column" : 5,
+        "start_line" : 55
+      },
+      "symbol" : "Basket.adds(_:)"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Basket.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Basket::func adds(_: Float) -> Bool",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 61,
+        "start_column" : 5,
+        "start_line" : 59
+      },
+      "symbol" : "Basket.adds(_:)"
+    },
+    {
+      "cognitive" : 14,
+      "cyclomatic" : 11,
+      "file" : "Sources/Ledger/Formatter.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Formatter::func formatAmount(_: Int) -> String",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 25,
+        "start_column" : 5,
+        "start_line" : 5
+      },
+      "symbol" : "Formatter.formatAmount(_:)"
+    },
+    {
+      "cognitive" : 1,
+      "cyclomatic" : 2,
+      "file" : "Sources/Ledger/Formatter.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Formatter::func padded(_: String) -> String",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 30,
+        "start_column" : 5,
+        "start_line" : 28
+      },
+      "symbol" : "Formatter.padded(_:)"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Formatter.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Formatter::func render(_: Int) -> String",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 35,
+        "start_column" : 5,
+        "start_line" : 33
+      },
+      "symbol" : "Formatter.render(_:)"
+    },
+    {
+      "cognitive" : 2,
+      "cyclomatic" : 3,
+      "file" : "Sources/Ledger/Formatter.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Formatter::func render(_: Double) -> String",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 42,
+        "start_column" : 5,
+        "start_line" : 37
+      },
+      "symbol" : "Formatter.render(_:)"
+    },
+    {
+      "cognitive" : 3,
+      "cyclomatic" : 4,
+      "file" : "Sources/Ledger/Money.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Money::func formatted(locale: String?) -> String",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 11,
+        "start_column" : 5,
+        "start_line" : 5
+      },
+      "symbol" : "Money.formatted(locale:)"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Money.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Money::func scaled(by: Double) -> Money",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 16,
+        "start_column" : 5,
+        "start_line" : 14
+      },
+      "symbol" : "Money.scaled(by:)"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Money.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Money::func isZero() -> Bool @ Sources/Ledger/Money.swift",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 20,
+        "start_column" : 5,
+        "start_line" : 18
+      },
+      "symbol" : "Money.isZero()"
+    },
+    {
+      "cognitive" : 0,
+      "cyclomatic" : 1,
+      "file" : "Sources/Ledger/Money.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::Money::static func zero() -> Money",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 5,
+        "end_line" : 24,
+        "start_column" : 5,
+        "start_line" : 22
+      },
+      "symbol" : "Money.zero()"
+    },
+    {
+      "cognitive" : 1,
+      "cyclomatic" : 2,
+      "file" : "Sources/Ledger/Rate.swift",
+      "has_syntax_errors" : false,
+      "key" : "Ledger::func rate(of: Int) -> Int",
+      "kind" : "function",
+      "module" : "Ledger",
+      "positional_key" : false,
+      "range" : {
+        "end_column" : 1,
+        "end_line" : 4,
+        "start_column" : 1,
+        "start_line" : 2
+      },
+      "symbol" : "rate(of:)"
+    }
+  ],
+  "provider" : "swift-code-metrics",
+  "provider_version" : "0.3.2",
+  "side" : "head"
+}

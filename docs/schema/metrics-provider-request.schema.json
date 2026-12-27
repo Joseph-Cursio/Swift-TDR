@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What revid asks for, one file per side (SW-30, TK-1).",
+  "properties": {
+    "files": {
+      "description": "Only files that exist on this side.",
+      "items": {
+        "additionalProperties": false,
+        "description": "A Swift file to score.",
+        "properties": {
+          "module": {
+            "description": "The module of the file's target.",
+            "type": "string"
+          },
+          "path": {
+            "description": "Relative to --tree, with / separators.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module",
+          "path"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "format": {
+      "enum": [
+        1
+      ],
+      "type": "integer"
+    },
+    "side": {
+      "enum": [
+        "base",
+        "head"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "files",
+    "format",
+    "side"
+  ],
+  "title": "revid metrics-provider request",
+  "type": "object"
+}

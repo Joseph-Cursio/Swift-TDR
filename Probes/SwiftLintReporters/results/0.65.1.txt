@@ -1,0 +1,25 @@
+SwiftLint 0.65.1
+sarif reporter: yes
+exit status with an error-level violation: sarif 2 json 2
+sarif version: 2.1.0 | runs: 1 | run keys: results, tool
+results: sarif 7 json 7
+sarif result keys: level, locations, message, ruleId
+sarif region keys: startColumn, startLine
+json keys: character, file, line, reason, rule_id, severity, type
+same violations in both, a missing column being SARIF's 1: True
+a rule with no column: (1, 1, 'leading_whitespace') in sarif, (1, None, 'leading_whitespace') in json
+partialFingerprints: False | baselineState: False
+a violation in a folder with a space: Sources/Some dir/Accentué.swift
+a whole-file rule's place: ('Sources/Long.swift', 15, 1)
+rule descriptions in the sarif log: 256
+40 runs of sarif over the same files: byte-identical False, the same once sorted True
+40 runs of json over the same files: byte-identical False, the same once sorted True
+uri when run from the parent folder: package/Sources/Cast.swift
+config outside the tree, `included: [Sources]`: exit 1 | output bytes 0 | Error: No lintable files found at paths: '<dir>/package'
+config of another tree that has its own Sources: exit 0 | results 0
+a nested config disables force_cast: 0 force_cast
+a nested config disables force_cast, root config named by --config: 2 force_cast
+run from /tmp: sarif tmp/<dir>/A.swift | json /tmp/<dir>/A.swift
+run from its resolved path in /private: sarif tmp/<dir>/A.swift | json /tmp/<dir>/A.swift
+run through an ordinary link: sarif uri is relative: True
+no violations: exit 0 | results 0

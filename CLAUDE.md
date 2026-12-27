@@ -9,7 +9,8 @@ Section map: §6 concepts, §7 behavior-matrix requirements and rule table (§7.
 
 - Cite the requirement ID in doc comments where code implements one (e.g. `/// SW-13: ...`).
   `swift run doc-lint` (the M0 doc-lint, E82, E83) checks that every requirement, decision and §
-  reference resolves; `RepositoryDocLintTests` runs it in `swift test`.
+  reference resolves, and that an acceptance string whose sentence names an Appendix A golden occurs in it
+  (`GoldenQuoteLinter`, E122); `RepositoryDocLintTests` runs it in `swift test`.
 - `RevidCore` stays language-neutral: nothing Swift-specific (SwiftSyntax, SwiftPM, XCTest)
   goes there. Swift mechanisms live in `RevidSwiftProfile`.
 - Outputs must be byte-identical across runs (NFR-1): sort anything that comes from a
@@ -245,6 +246,13 @@ notes, planned entries, the unreachable and expected-disabled rules, the README'
 lines it excuses (`PlantedCheck.triage`); everything else in that key is still checked. A new fixture needs its
 directory, an entry in `catalogue-source.json`, a regeneration, and a run; property fixtures pin
 swift-property-based 2.0.1 with a committed `Package.resolved` and carry the `network` gate.
+
+The conformance spec (§11.4) is `docs/conformance-spec.md`: its tables are the source, one scenario per rule (firing and
+quiet), class, outcome and capability flag, each naming a planted variant or why there is none. `ConformanceSpecTests`
+reads them, so a new rule, class, outcome or flag needs a row, and a changed fixture key may need its row changed. The
+draft contract with the metrics tool (SW-30, OQ-15) is `docs/metrics-provider-contract.md`; its schemas are
+`docs/schema/metrics-provider-*.schema.json`, its example `docs/conformance/metrics-provider/`, held to both by
+`MetricsProviderContractTests`.
 
 The corpus tool (§13.3's random-sample arm, §16 M0, E107) is `RevidCorpus` plus the `corpus` executable, one file
 per subcommand; its files and workflow are in `docs/corpus/README.md`. The frame is SwiftPackageIndex/PackageList
