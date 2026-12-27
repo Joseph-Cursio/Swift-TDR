@@ -90,8 +90,8 @@ Unbuilt PRs by cause pair (base, head; `—` = that side built):
 - A test-declaration or inherited-field diff the screen could compare (§16 M0's diff share; a floor, since 8 PRs could not be compared): drawn 15 / 134 (11.2 %; Wilson 6.9–17.6 %, cluster 5.8–16.6 %).
 - Reasons where an inherited field differs: code outside Package(...) (2), platforms (11), swiftLanguageModes (1), swiftLanguageVersions (1), tools version (7).
 - Reasons where not comparable: a revision has no manifest (2), the manifest is not static (D19) and changed, so its declarations cannot be compared (5), the manifest reads files, so its declarations may follow the swapped tree (D19) (1).
-- VA-1's view (drawn): of the PRs with a non-unchanged row (every non-unchanged class reads a hybrid cell), 16 of 55 have every hybrid cell gated, holding 1328 of 3702 non-unchanged rows (35.9 %).
-- VA-1's view (buildable per §16 M0): of the PRs with a non-unchanged row (every non-unchanged class reads a hybrid cell), 11 of 46 have every hybrid cell gated, holding 1247 of 2907 non-unchanged rows (42.9 %).
+- VA-1's view (drawn): of the PRs with a non-unchanged row (every non-unchanged class reads a hybrid cell), 16 of 55 have every hybrid cell gated, holding 1327 of 3701 non-unchanged rows (35.9 %).
+- VA-1's view (buildable per §16 M0): of the PRs with a non-unchanged row (every non-unchanged class reads a hybrid cell), 11 of 46 have every hybrid cell gated, holding 1246 of 2906 non-unchanged rows (42.9 %).
 - Targets gated one by one: target-missing (1).
 - PRs with a non-static (or missing) manifest on a side: 23; of these 16 compare as `same` (E86).
 
@@ -102,7 +102,7 @@ Rows per class from `corpus screen` (`classify` on the landed pair). PRs with �
 | Class | PRs (drawn) | PRs (both sides build) | Rows (drawn) | Rows per drawn PR | Median, max rows where present |
 |---|---|---|---|---|---|
 | unchanged | 66 | 59 | 6051 | 45.16 | 71.0, 480 |
-| support-affected | 30 | 27 | 3205 | 23.92 | 39.0, 500 |
+| support-affected | 30 | 27 | 3204 | 23.91 | 39.0, 499 |
 | modified-structural | 9 | 8 | 20 | 0.15 | 2, 6 |
 | modified-assertive | 10 | 9 | 26 | 0.19 | 1.5, 9 |
 | modified-input | 4 | 3 | 10 | 0.07 | 1.5, 6 |
@@ -130,11 +130,11 @@ A rule fires only on a row of the classes it reads, in a PR whose arms it reads 
 | N3 | note; suspicious if links-unclaimed-hunk | new | both build | 32 / 134 (23.9 %; Wilson ≤ 31.8 %) | 2.74 | 84 | 63 |
 | N4 | suspicious (pending in commit review) | new | head builds | 32 / 134 (23.9 %; Wilson ≤ 31.8 %) | 2.74 | 84 | 63 |
 | N5 | suspicious | new | head builds | 32 / 134 (23.9 %; Wilson ≤ 31.8 %) | 2.74 | 84 | 63 |
-| S1 | suspicious | support-affected | both build | 27 / 134 (20.1 %; Wilson ≤ 27.7 %) | 23.79 | 100 | 73 |
-| S3 | most-suspicious | support-affected | both build | 27 / 134 (20.1 %; Wilson ≤ 27.7 %) | 23.79 | 100 | 73 |
-| U2 | suspicious | unchanged, support-affected | both build | 82 / 134 (61.2 %; Wilson ≤ 69.0 %) | 67.07 | 33 | 29 |
-| U6 | suspicious | unchanged, support-affected | both build | 82 / 134 (61.2 %; Wilson ≤ 69.0 %) | 67.07 | 33 | 29 |
-| U8 | suspicious | unchanged, support-affected | both build | 82 / 134 (61.2 %; Wilson ≤ 69.0 %) | 67.07 | 33 | 29 |
+| S1 | suspicious | support-affected | both build | 27 / 134 (20.1 %; Wilson ≤ 27.7 %) | 23.78 | 100 | 73 |
+| S3 | most-suspicious | support-affected | both build | 27 / 134 (20.1 %; Wilson ≤ 27.7 %) | 23.78 | 100 | 73 |
+| U2 | suspicious | unchanged, support-affected | both build | 82 / 134 (61.2 %; Wilson ≤ 69.0 %) | 67.06 | 33 | 29 |
+| U6 | suspicious | unchanged, support-affected | both build | 82 / 134 (61.2 %; Wilson ≤ 69.0 %) | 67.06 | 33 | 29 |
+| U8 | suspicious | unchanged, support-affected | both build | 82 / 134 (61.2 %; Wilson ≤ 69.0 %) | 67.06 | 33 | 29 |
 | X1 | most-suspicious | dropped, silenced | both build | 8 / 134 (6.0 %; Wilson ≤ 11.3 %) | 0.35 | 335 | 177 |
 | X1r | suspicious | dropped, silenced | both build | 8 / 134 (6.0 %; Wilson ≤ 11.3 %) | 0.35 | 335 | 177 |
 | X2 | note; suspicious if test-only-pr | dropped, silenced | both build | 8 / 134 (6.0 %; Wilson ≤ 11.3 %) | 0.35 | 335 | 177 |

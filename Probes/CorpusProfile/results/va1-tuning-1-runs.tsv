@@ -1,0 +1,106 @@
+label	arms	class	level	rule	reason	rows
+GraphQLSwift_DataLoader-33	ran/ran/ran/ran	dropped	indeterminate	gate	selection-dependent	1
+GraphQLSwift_DataLoader-33	ran/ran/ran/ran	dropped	suspicious	X2	-	37
+GraphQLSwift_DataLoader-33	ran/ran/ran/ran	new	note	N3	-	38
+GraphQLSwift_DataLoader-37	ran/ran/ran/ran	support-affected	neutral	U1	-	38
+MountebankSwift_MountebankSwift-90	ran/harness-incompatible/harness-incompatible/ran	support-affected	indeterminate	H1	inherited package-level field	146
+MxIris_Reverse_Engineering_swift_semantic_string-1	ran/harness-incompatible/harness-incompatible/ran	modified-assertive	indeterminate	H1	manifest not comparable	6
+MxIris_Reverse_Engineering_swift_semantic_string-1	ran/harness-incompatible/harness-incompatible/ran	new	indeterminate	H1	manifest not comparable	133
+MxIris_Reverse_Engineering_swift_semantic_string-1	ran/harness-incompatible/harness-incompatible/ran	support-affected	indeterminate	H1	manifest not comparable	246
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	modified-assertive	indeterminate	M8	API-forced edit	6
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	modified-assertive	indeterminate	gate	DNC(collateral)	2
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	modified-assertive	suspicious	M6	-	1
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	modified-input	indeterminate	M8	API-forced edit	6
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	modified-structural	indeterminate	M8	API-forced edit	1
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	support-affected	indeterminate	gate	DNC(collateral)	3
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	support-affected	neutral	U1	-	51
+Nef10_swift_dependency_updater-243	ran/ran/ran/ran	support-affected	neutral	U4	-	1
+Outdooractive_gis_tools_csv-6	ran/ran/ran/ran	dropped	most-suspicious	X1	-	2
+Outdooractive_gis_tools_csv-6	ran/ran/ran/ran	modified-assertive	indeterminate	gate	DNC(collateral)	1
+Outdooractive_gis_tools_csv-6	ran/ran/ran/ran	new	indeterminate	gate	DNC(collateral)	5
+Outdooractive_gis_tools_csv-6	ran/ran/ran/ran	new	uninformative	N2	-	20
+Outdooractive_gis_tools_csv-6	ran/ran/ran/ran	unchanged	neutral	U1	-	155
+Outdooractive_gis_tools_csv-7	ran/ran/ran/ran	support-affected	neutral	U1	-	181
+Ryu0118_swift_interaction-2	ran/ran/ran/ran	dropped	note	X3	-	2
+Ryu0118_swift_interaction-2	ran/ran/ran/ran	modified-input	indeterminate	M8	API-forced edit	1
+Ryu0118_swift_interaction-2	ran/ran/ran/ran	modified-structural	indeterminate	M8	API-forced edit	2
+Ryu0118_swift_interaction-2	ran/ran/ran/ran	new	uninformative	N2	-	3
+Ryu0118_swift_interaction-2	ran/ran/ran/ran	unchanged	neutral	U1	-	32
+The_Wand_Wand-61	build-failed/not-run/not-run/build-failed	dropped	indeterminate	B1	base broken	1
+The_Wand_Wand-61	build-failed/not-run/not-run/build-failed	modified-assertive	indeterminate	B1	base broken	2
+The_Wand_Wand-61	build-failed/not-run/not-run/build-failed	modified-structural	indeterminate	B1	base broken	2
+The_Wand_Wand-61	build-failed/not-run/not-run/build-failed	new	indeterminate	B1	base broken	3
+The_Wand_Wand-61	build-failed/not-run/not-run/build-failed	support-affected	indeterminate	B1	base broken	114
+apple_swift_homomorphic_encryption-263	ran/ran/ran/ran	new	uninformative	N2	-	7
+apple_swift_homomorphic_encryption-263	ran/ran/ran/ran	unchanged	neutral	U1	-	231
+apple_swift_homomorphic_encryption-263	ran/ran/ran/ran	unchanged	neutral	U4	-	2
+brightdigit_SwiftTube-16	ran/not-run/not-run/ran	dropped	indeterminate	B1	base broken	1
+brightdigit_SwiftTube-16	ran/not-run/not-run/ran	new	indeterminate	B1	base broken	5
+cmkilger_SwiftABNF-7	ran/ran/ran/ran	support-affected	neutral	U1	-	25
+dankogai_swift_sion-11	ran/ran/ran/ran	new	note	N1i	-	1
+dankogai_swift_sion-11	ran/ran/ran/ran	silenced	note	X2	-	1
+dankogai_swift_sion-11	ran/ran/ran/ran	unchanged	neutral	U1	-	48
+dankogai_swift_sion-13	ran/ran/ran/ran	new	indeterminate	gate	DNC(collateral)	8
+dankogai_swift_sion-13	ran/ran/ran/ran	new	uninformative	N2	-	4
+dankogai_swift_sion-13	ran/ran/ran/ran	unchanged	neutral	U1	-	50
+drewmccormack_Forked-27	ran/ran/ran/ran	support-affected	neutral	U1	-	165
+elegantchaos_ChaosTesting-1	ran/not-run/not-run/ran	modified-assertive	suspicious	M9	-	1
+elegantchaos_ChaosTesting-1	ran/not-run/not-run/ran	modified-structural	suspicious	M9	-	1
+elegantchaos_ChaosTesting-1	ran/not-run/not-run/ran	new	indeterminate	B1	base broken	14
+elegantchaos_ChaosTesting-1	ran/not-run/not-run/ran	new	suspicious	N4	-	3
+elegantchaos_ChaosTesting-1	ran/not-run/not-run/ran	support-affected	indeterminate	B1	base broken	2
+hummingbird_project_swift_mustache-74	ran/ran/ran/ran	modified-structural	neutral	M1	-	2
+hummingbird_project_swift_mustache-74	ran/ran/ran/ran	new	expected	N1	-	1
+hummingbird_project_swift_mustache-74	ran/ran/ran/ran	unchanged	indeterminate	gate	FLAKY	3
+hummingbird_project_swift_mustache-74	ran/ran/ran/ran	unchanged	neutral	U1	-	75
+hummingbird_project_swift_mustache-74	ran/ran/ran/ran	unchanged	neutral	U4	-	2
+hummingbird_project_swift_mustache-74	ran/ran/ran/ran	unchanged	note	U5	-	1
+hummingbird_project_swift_mustache-85	ran/ran/ran/ran	new	uninformative	N2	-	2
+hummingbird_project_swift_mustache-85	ran/ran/ran/ran	unchanged	indeterminate	gate	FLAKY	1
+hummingbird_project_swift_mustache-85	ran/ran/ran/ran	unchanged	neutral	U1	-	78
+hummingbird_project_swift_mustache-85	ran/ran/ran/ran	unchanged	neutral	U4	-	2
+hummingbird_project_swift_mustache-85	ran/ran/ran/ran	unchanged	note	U5	-	3
+hummingbird_project_swift_openapi_hummingbird-23	ran/ran/ran/ran	modified-structural	neutral	M1	-	1
+hummingbird_project_swift_openapi_hummingbird-23	ran/ran/ran/ran	unchanged	neutral	U1	-	1
+hummingbird_project_swift_openapi_hummingbird-27	ran/harness-incompatible/harness-incompatible/ran	support-affected	indeterminate	H1	inherited package-level field	2
+mattpolzin_VaporOpenAPI-23	build-failed/not-run/not-run/ran	support-affected	indeterminate	B1	base broken	2
+mattpolzin_VaporOpenAPI-25	ran/not-run/not-run/ran	modified-structural	indeterminate	B1	base broken	2
+meech_ward_AsyncCoreBluetooth-2	build-failed/not-run/not-run/build-failed	modified-assertive	indeterminate	B1	base broken	2
+meech_ward_AsyncCoreBluetooth-2	build-failed/not-run/not-run/build-failed	modified-structural	indeterminate	B1	base broken	3
+meech_ward_AsyncCoreBluetooth-2	build-failed/not-run/not-run/build-failed	unchanged	indeterminate	B1	base broken	46
+navanchauhan_swift_chess_neo-7	ran/ran/ran/ran	modified-assertive	indeterminate	gate	DNC(collateral)	1
+navanchauhan_swift_chess_neo-7	ran/ran/ran/ran	modified-assertive	uninformative	M11	-	1
+navanchauhan_swift_chess_neo-7	ran/ran/ran/ran	new	uninformative	N2	-	5
+navanchauhan_swift_chess_neo-7	ran/ran/ran/ran	unchanged	indeterminate	H1	no result in a production arm	2
+navanchauhan_swift_chess_neo-7	ran/ran/ran/ran	unchanged	neutral	U1	-	37
+navanchauhan_swift_chess_neo-8	ran/harness-incompatible/harness-incompatible/ran	new	indeterminate	H1	inherited package-level field	3
+navanchauhan_swift_chess_neo-8	ran/harness-incompatible/harness-incompatible/ran	support-affected	indeterminate	H1	inherited package-level field	44
+navanchauhan_swift_chess_neo-8	ran/harness-incompatible/harness-incompatible/ran	support-affected	indeterminate	H1	no result in a production arm	2
+stephencelis_SQLite.swift-1319	ran/ran/ran/ran	modified-input	suspicious	M2	-	1
+stephencelis_SQLite.swift-1319	ran/ran/ran/ran	unchanged	indeterminate	gate	NOT-RUN	34
+stephencelis_SQLite.swift-1319	ran/ran/ran/ran	unchanged	neutral	U1	-	441
+stephencelis_SQLite.swift-1377	ran/harness-incompatible/harness-incompatible/ran	support-affected	indeterminate	H1	manifest not comparable	499
+t089_swift_hyperloglog-1	build-failed/not-run/not-run/ran	modified-input	indeterminate	B1	base broken	2
+t089_swift_hyperloglog-1	build-failed/not-run/not-run/ran	support-affected	indeterminate	B1	base broken	3
+vapor_community_HTMLKit-211	ran/ran/ran/ran	modified-assertive	indeterminate	gate	DNC(collateral)	1
+vapor_community_HTMLKit-211	ran/ran/ran/ran	new	uninformative	N2	-	4
+vapor_community_HTMLKit-211	ran/ran/ran/ran	support-affected	indeterminate	gate	DNC(collateral)	179
+vapor_community_HTMLKit-211	ran/ran/ran/ran	support-affected	neutral	U1	-	158
+vapor_community_HTMLKit-211	ran/ran/ran/ran	unchanged	neutral	U1	-	104
+vapor_community_HTMLKit-211	ran/ran/ran/ran	unchanged	neutral	U4	-	1
+vapor_community_HTMLKit-215	ran/ran/ran/ran	modified-assertive	indeterminate	gate	DNC(collateral)	1
+vapor_community_HTMLKit-215	ran/ran/ran/ran	support-affected	indeterminate	gate	DNC(collateral)	176
+vapor_community_HTMLKit-215	ran/ran/ran/ran	support-affected	neutral	U1	-	189
+vapor_community_HTMLKit-215	ran/ran/ran/ran	unchanged	neutral	U1	-	106
+vapor_community_HTMLKit-215	ran/ran/ran/ran	unchanged	neutral	U4	-	1
+vapor_community_HTMLKit-222	ran/ran/ran/ran	dropped	indeterminate	H1	target declaration	1
+vapor_community_HTMLKit-222	ran/ran/ran/ran	support-affected	neutral	U1	-	355
+vapor_community_HTMLKit-222	ran/ran/ran/ran	support-affected	neutral	U4	-	1
+wickwirew_PureSQL-13	ran/ran/ran/ran	new	note	N1i	-	2
+wickwirew_PureSQL-13	ran/ran/ran/ran	new	uninformative	N2	-	44
+wickwirew_PureSQL-13	ran/ran/ran/ran	support-affected	indeterminate	gate	DNC(collateral)	42
+wickwirew_PureSQL-13	ran/ran/ran/ran	support-affected	neutral	U1	-	70
+wickwirew_PureSQL-13	ran/ran/ran/ran	unchanged	indeterminate	gate	NOT-RUN	3
+wickwirew_PureSQL-13	ran/ran/ran/ran	unchanged	neutral	U1	-	97
+wickwirew_PureSQL-4	build-failed/not-run/not-run/build-failed	new	indeterminate	B1	base broken	1
+wickwirew_PureSQL-4	build-failed/not-run/not-run/build-failed	unchanged	indeterminate	B1	base broken	192

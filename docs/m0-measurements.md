@@ -60,6 +60,7 @@ captures are scrubbed of personal paths.
 | §16 M0 buildability by cause | Measured (tuning-1, 134 PRs, 56 repositories) | 98 of 134 buildable per EX-10 (73.1 %; Wilson 65.1–79.9 %); 104 build on both sides, 6 of them only with unbounded pins. Of the 36 excluded: platform 22, other 7, cutoff failed 6 (all built unbounded), compiler or language 3, dependency resolution 1 (by either side; build.json, built before the classifier fix, records 3 of the other, a failed first resolve, as cutoff failed) | tuning-1 |
 | EX-10 date-bounded resolution | Measured (tuning-1) | Worked on 24 of the 36 sides where it rewrote pins (67 %); on 12 SwiftPM refused the cutoff pins and the build resolved unbounded | tuning-1 |
 | SW-9 gated hybrids (VA-1, SM-5) | Measured (tuning-1) | Every hybrid cell gated in 22 of 134 drawn PRs (16.4 %; Wilson 11.1–23.6 %): 14 inherited-field diffs, 8 manifests that cannot be compared; some cell gated in 23. They hold 36 % of non-unchanged rows | tuning-1 |
+| VA-1 kill criterion (SM-5) | Measured (tuning-1; 28 PRs run on Linux, the rest from macOS records, 7 still open) | Not triggered on the sample: with every open PR at its worst, the median Indeterminate share is 26.0 % over the 46 buildable PRs with a non-unchanged row, 29.5 % over the 50 that build on both sides and 48.4 % over all 55 drawn, against 50 %. At least 13 of the 46 are above 50 %, 11 at 100 %. The population's median is not settled | tuning-1 |
 | VA-3 firing-rate upper bounds | Estimated (tuning-1, static) | Per-PR bounds: X family 6.0 % (≤ 11.3 %; at least 180–340 drawn PRs for 20 firing PRs), X5 0.7 % (one PR; at least 500–2,700), M 11–13 %, S 20.1 %, N 23.9 %, U 61.2 % | tuning-1 |
 | VA-7 test-change share | Measured (tuning-1, static half) | 92 of 134 drawn PRs (68.7 %; Wilson 60.4–75.9 %) have no test change; among PRs with a test target 56.3 % (46.3–65.7 %); among those that also change package source 26 of 64, 40.6 % (29.5–52.9 %). Reported only: the 50 % threshold it exceeded was dropped on 2026-12-26, after this result. The discrimination share and the SM-13 strata are not measured | tuning-1 |
 | Corpus items still open (enriched arm, SM-13 strata, discrimination share, mutation on the tuning subsample) | Still open | The random-sample arm's tuning draw is built (tuning-1); its judgement keys are not filled in, and the enriched arm is not started | Still not measured |
@@ -942,16 +943,78 @@ An unchanged non-static manifest that reads no files is compared on the conventi
 - **Answer (VA-1's input).** About one drawn PR in six has every hybrid cell HARNESS-INCOMPATIBLE before
   any test runs. VA-1 and SM-5 read non-unchanged rows, and the drawn-PR share dilutes that.
   - **PRs with a non-unchanged row** (every such class reads a hybrid cell): 16 of 55 are gated, and they
-    hold 1,328 of the 3,702 non-unchanged rows (36 %).
-  - **Buildable PRs with such a row:** 11 of 46, holding 1,247 of 2,907 rows (43 %).
-  - **How it reaches SM-5:** those rows arrive as H1, an Indeterminate reason of its own.
+    hold 1,327 of the 3,701 non-unchanged rows (36 %).
+  - **Buildable PRs with such a row:** 11 of 46, holding 1,246 of 2,906 rows (43 %).
+  - **How it reaches SM-5:** those rows arrive as H1, an Indeterminate reason of its own, or as B1 when the base is
+    broken as well.
+
+### Indeterminate share (VA-1, SM-5)
+
+**VA-1's kill criterion is not triggered on tuning-1.** It asks whether the median Indeterminate share of non-unchanged
+rows is above 50 %. With every PR still open counted at its worst, the median is 26.0 % over the 46 buildable PRs that
+have such a row, 29.5 % over the 50 that build on both sides, and 48.4 % over all 55 drawn. Four limits on that answer:
+
+- **The margin is thin.** The first two medians survive 2 more PRs above 50 %, the last none.
+- **It is a sample median.** PRs sit mostly near 0 % or at 100 %, so for the 46 the 95 % limits on the population's median
+  run up to 100 % with the 7 open PRs at their worst, and only to 26.6 % with them at 0. Running those 7 on macOS would
+  narrow this.
+- **At least 13 of the 46 PRs (28 %) are above 50 %,** 11 of them at 100 %; up to 20 if every open PR lands there.
+- **Determinate is not informative.** N2 and M11 (the new test does not compile, or not run, against the old code) are
+  their own level, uninformative (§6.7), so they do not count. If they did, the median over the 25 buildable PRs with a
+  run would be 76.2 % instead of 21.4 %.
+
+| Population | PRs (repositories) | Median, between | 95 % limits, open PRs at 0 | 95 % limits, open PRs at worst | Median of repository means, worst | At or below 50 % | Above 50 % | Open |
+|---|---|---|---|---|---|---|---|---|
+| Buildable per §16 M0 | 46 (29) | 0–26.0 % | 0–26.6 % | 2.6–100 % | 43.2 % | 26 | 13 | 7 |
+| Both sides build | 50 (30) | 0–29.5 % | 0–32.4 % | 9.1–100 % | 46.6 % | 28 | 15 | 7 |
+| Every drawn PR with such a row | 55 (35) | 0–48.4 % | 0–52.6 % | 14.3–100 % | 51.4 % | 28 | 20 | 7 |
+
+VA-1 says "the M0 corpus" and names no population, so all three are given. Its 50 % line is illustrative until M0 exit
+(§5). The other 79 drawn PRs have no non-unchanged row, so they have no share. In the last line, the 5 PRs whose base
+does not build count as 100 % (B1).
+
+**Method.** A row is Indeterminate when its primary finding has that level (FI-1, §6.7).
+
+- **Runs:** `revid pr --tier 2` at 7e63622 on 33 of the 55 PRs, each at its cutoff, in a Linux container (Swift 6.4.2,
+  Ubuntu 24.04 arm64, 6 CPUs, 8 GB) with no host folder mounted. In 28 both production arms built, which gives an exact
+  share. Linux stands in for macOS here. In the 40 PRs that built on both in the earlier comparison (Swift 6.4.4),
+  97.9 % of all rows had the same four cells.
+- **macOS records:** the other 22 of the 50 building PRs use the screen's classes, the 78-PR macOS run (8c91a71) and
+  VA-8's whole-PR runs (387be53). 5 count as 100 % (every hybrid gated, or a repaired base), 10 have an upper bound
+  between 0 and 32.4 %, and 7 are open. The 0–100 % bounds that decide nothing are the open ones: LiveAudioServer #5,
+  STTextView #107 and #113, FloconSwift #2, splint #33 and #55, and KMPObservableBridge #5 (at most 93.8 %).
+- **Older revid builds:** `revid classify` at 7e63622 gives the screen's classes on 54 of the 55. The exception,
+  swift-interaction #2 (32 support-affected rows now unchanged), has a run.
+- **Cross-check:** where a PR with a run also has a macOS upper bound below 100 %, the run is inside it. ChaosTesting #1
+  is the one run outside its bound, 76.2 % against 100 %: five of its tests expect macOS and fail on Linux only, so they
+  read N4 or M9 there and B1 on macOS.
+
+**By reason (SM-5),** over the 25 buildable PRs with a run: 1,185 of 2,251 non-unchanged rows are Indeterminate.
+
+| Reason | Rows | Of the Indeterminate rows | PRs |
+|---|---|---|---|
+| H1, manifest that cannot be compared (SW-9) | 884 | 74.6 % | 2 |
+| H1, inherited package-level field change (SW-9) | 195 | 16.5 % | 3 |
+| DNC(collateral) in a cell the rules read | 62 | 5.2 % | 5 |
+| B1, broken base (EX-13) | 24 | 2.0 % | 3 |
+| M8, API-forced edit | 16 | 1.4 % | 2 |
+| Other (no result in a production arm 2, selection-dependent 1, target declaration 1) | 4 | 0.3 % | 3 |
+
+Rows are not independent. SQLite.swift #1377 (499) and swift-semantic-string #1 (385) hold every row of the first line.
+Over all 28 PRs with a run, DNC(collateral) is 419 of 1,542 rows (27.2 %), 357 of them in HTMLKit #211 and #215, whose
+cutoff was not applied on macOS.
+
+**Caveats.** One run per PR, on one machine. The SM-13 strata are not defined yet, so SM-5 is not reported per stratum.
+
+**Reproduce:** the commands are in `Probes/CorpusProfile/README.md` (`va1/`). The runs need Docker and the network, and
+execute third-party code in the container. Every PR's figure is in `Probes/CorpusProfile/results/va1-tuning-1.md`.
 
 ### Static class frequencies and firing-rate upper bounds (VA-3, §13.3)
 
 | Class | Drawn PRs with the class | With it, sides both build | Rows | Rows per drawn PR |
 |---|---|---|---|---|
 | unchanged | 66 | 59 | 6,051 | 45.16 |
-| support-affected | 30 | 27 | 3,205 | 23.92 |
+| support-affected | 30 | 27 | 3,204 | 23.91 |
 | modified (structural 9, assertive 10, input 4, expectation-rerecorded 0 PRs) | 17 | 15 | 56 | 0.42 |
 | new | 33 | 32 | 394 | 2.94 |
 | dropped | 7 | 7 | 46 | 0.34 |
@@ -969,7 +1032,7 @@ upper bound on the rule's per-PR firing rate.
 
 **What N counts.** SM-1's minimum n (illustrative 20) counts findings. The table counts firing PRs
 instead, since findings within one PR are not independent: one PR drops 38 of the 46 dropped rows, and
-another has 500 support-affected rows. N is the number of drawn PRs needed for 20 firing PRs. `N (point)`
+another has 499 support-affected rows. N is the number of drawn PRs needed for 20 firing PRs. `N (point)`
 uses the estimate itself and `N (Wilson)` its Wilson upper limit. Each is a lower bound on N, and equals
 it only if the rule fired on every such PR.
 
@@ -1949,6 +2012,6 @@ dependency on Linux (csqlite, CryptoSwift or OpenCombine); the pins they share a
   and the answer key, filled in by people: the guide is `docs/corpus/labelling-guide.md`, the procedure, the
   pilot's 10 PRs and the scripts are in `docs/corpus/labelling-coordinator.md`, E118; no PR is labelled yet);
   VA-7's discrimination share and the SM-13 strata on the tuning split (they need changed-hunk coverage and the hand-adjudicated subsample); mutation cost on that split's
-  subsample. Buildability by cause, the gated-hybrid share, the firing-rate bounds, VA-7's test-change
+  subsample. Buildability by cause, the gated-hybrid share, VA-1's Indeterminate share, the firing-rate bounds, VA-7's test-change
   share and NFR-15's ratio are measured on tuning-1, and SM-8's coverage figures on 12 of its PRs (#16's corpus
   section); NFR-15's ratio with coverage, against its cold reference, is not.
