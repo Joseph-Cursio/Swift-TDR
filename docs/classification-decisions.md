@@ -628,7 +628,7 @@ test was found, with only the IN-6 warning to show it. revid now follows SwiftPM
   `swift package describe` (Swift 6.4.4) gave these roots, or refused, on twelve small packages;
   `LayoutWholeDirectoryTests` has their layouts.
 - *Entries revid lists no file of.* A submodule, or a symbolic link revid does not follow (D20), counts in step 2, as
-  SwiftPM sees it in the directory.
+  SwiftPM sees it in the directory. A `Tests` that is a submodule counts in step 1.
 - *What follows.* A subfolder with any other name is inside the target: `Tests/Unit/T.swift` is a test of `KitTests`.
   The hybrid swaps the whole of `Tests/` (SW-8).
 - *Tests that move.* The root comes from the tree, so a PR that moves the tests between `Tests/` and `Tests/KitTests/`
@@ -650,10 +650,19 @@ test was found, with only the IN-6 warning to show it. revid now follows SwiftPM
   Package.swift, has no directory of its own in Tests/, so every file there is its (D26)`). The lone source target
   gives its name to the files of the directory, which already read `production`; before, a file directly in it had no
   module, and one in `Sources/Models/` had the module `Models`.
-- *Limits.* `revid inventory` reads a checkout by the plain convention (`Tests/<Target>/`), not the manifest, so it
-  still lists nothing for files directly in `Tests/`. Two targets that both take `Sources/`, each excluding the
-  other's files, build in SwiftPM; revid reads the test files there as `other`. Names are
-  compared by case, as on Linux, so a folder `Tests/kitTests` that SwiftPM accepts on macOS (step 4), or `tests/` for
-  `Tests/`, reads `other`, as before this decision.
+- *`revid inventory`* (ID-1) read each folder of `Tests/` as a target and never the manifest. It now finds the test
+  targets as classification does (`PackageCheckout`): D19's manifest and `path:` / `exclude:` / `resources:`, D25's
+  fallback, this rule, and D20's links. It reads the files on disk, committed or not, so it differs in three ways:
+  - an empty folder counts in steps 1 and 2, as SwiftPM has it; no commit can hold one;
+  - hidden files and folders are left out, as SwiftPM leaves them out (a `path:` below a hidden folder is read);
+  - a link may lead out of the package.
+
+  The layout's lines (`note:`) and what was left out (`warning:`: links not followed, files that are not UTF-8) go to
+  standard error, so the JSON stays the entries alone. A directory without `Package.swift` is still read by folder; one
+  without `Tests/` either is an error (exit 2), and so is a folder a test target may use that can't be read.
+- *Limits.* Two targets that both take `Sources/`, each excluding the other's files, build in SwiftPM; revid reads
+  the test files there as `other`. Names are compared by case, as on Linux, so a folder `Tests/kitTests` that SwiftPM
+  accepts on macOS (step 4), or `tests/` for `Tests/`, reads `other`, as before this decision. Folders that link to
+  one another are read by every path of up to eight links (D20), so seven that all link to each other take minutes.
 - *tuning-1* keeps its records, made before this decision. A new screen would change Ramiz69/CameraButton #1 and #2,
   whose `Sources/*.swift` files now read `production` (`revid classify` on both).

@@ -93,6 +93,18 @@ struct LayoutWholeDirectoryEdgeTests {
         #expect(ManifestDrift(base: side, head: side).gated.isEmpty)
     }
 
+    @Test("A Tests/ that holds no listed file is the test directory still; a link there that leads nowhere is not")
+    func testsWithoutFiles() {
+        let paths = ["Lib/A.swift", "Sources/T.swift"]
+        let manifest = Layouts.manifest(".target(name: \"Kit\", path: \"Lib\"), \(Layouts.kitTests)")
+        func root(_ tree: TreeListing) -> String? {
+            let unlisted = SwiftClassification.unlistedPaths(tree, packagePrefix: "")
+            return Self.layout(manifest, paths, unlisted: unlisted).targets?.first { $0.name == "KitTests" }?.root
+        }
+        #expect(root(TreeListing(blobs: [:], gitlinks: ["Tests": "c"])) == "Tests")
+        #expect(root(TreeListing(blobs: [:], unresolvedSymlinks: ["Tests"])) == "Sources")
+    }
+
     // MARK: - The convention fallback (D25)
 
     @Test("The fallback counts a submodule or an unfollowed link as an entry too")

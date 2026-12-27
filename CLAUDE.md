@@ -98,7 +98,8 @@ non-static manifest falls back to the SwiftPM convention with a header disclosur
 SwiftPM would not build by its path is `other`, `SwiftPMFileRules`, E99; target calls it spells with literals
 keep their roots and a `Tests/` file no read root holds is `other`, `LiteralTargetRoots`, D25). A target without `path:`
 is rooted by `PredefinedRoots`: its own folder, or all of `Sources/` / `Tests/` when it is the only one of its group
-and the tools version is 5.9 or later (D26).
+and the tools version is 5.9 or later (D26). `revid inventory` reads the same layout from the files on disk
+(`PackageCheckout`, listed by `CheckoutWalk` as a `TreeListing`).
 `SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
 `GitRepository.tree(at:under:)` expands directory links (D20; `LinkedFileNames` gives a Swift file that a test target

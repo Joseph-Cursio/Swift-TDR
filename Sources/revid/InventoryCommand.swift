@@ -6,7 +6,8 @@ import RevidSwiftProfile
 /// `revid inventory`: the static test inventory of one package revision (ID-1).
 ///
 /// A development command: it shows what the Swift profile's `inventory`
-/// operation sees, before any arm is built or run.
+/// operation sees, before any arm is built or run. It reads the files on disk, and the
+/// targets from `Package.swift` as `classify` does, without running it (D19, D26).
 struct InventoryCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "inventory",
@@ -25,12 +26,13 @@ struct InventoryCommand: ParsableCommand {
 
     func run() throws {
         let root = URL(fileURLWithPath: packagePath, isDirectory: true)
-        let entries: [InventoryEntry]
+        let checkout: PackageCheckout
         do {
-            entries = try SwiftTestInventory.entries(inPackageAt: root)
+            checkout = try PackageCheckout(at: root)
         } catch {
-            throw ValidationError("Could not read tests under \(root.path)/Tests: \(error.localizedDescription)")
+            throw ValidationError("Could not read the tests of \(root.path): \(error.localizedDescription)")
         }
+        let entries = checkout.snapshot().entries
 
         switch format {
         case .json:
@@ -40,10 +42,20 @@ struct InventoryCommand: ParsableCommand {
             printTable(entries)
         }
 
-        for key in IdentityResolver.unresolvedCollisions(in: entries) {
-            let warning = "warning: key still collides after tie-breaking: \(key.description)\n"
-            FileHandle.standardError.write(Data(warning.utf8))
+        // D19: how the targets were found. On standard error, so that the JSON stays the entries alone.
+        for line in checkout.disclosures {
+            Self.writeError("note: \(line)")
         }
+        for line in checkout.warnings {
+            Self.writeError("warning: \(line)")
+        }
+        for key in IdentityResolver.unresolvedCollisions(in: entries) {
+            Self.writeError("warning: key still collides after tie-breaking: \(key.description)")
+        }
+    }
+
+    private static func writeError(_ line: String) {
+        FileHandle.standardError.write(Data((line + "\n").utf8))
     }
 
     private func printTable(_ entries: [InventoryEntry]) {

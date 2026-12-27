@@ -212,10 +212,14 @@ public enum SwiftClassification {
     }
 
     /// D26: the package-relative entries of `tree` that are in no path revid lists: submodules and the symbolic links
-    /// it does not follow (D20).
+    /// it does not follow (D20). A link at the package's root that leads nowhere is no directory to SwiftPM, so it is
+    /// left out.
     static func unlistedPaths(_ tree: TreeListing, packagePrefix prefix: String) -> [String] {
-        (tree.gitlinks.keys.sorted() + tree.unresolvedSymlinks + tree.enclosingSymlinks)
-            .compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
+        func relative(_ paths: [String]) -> [String] {
+            paths.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }
+        }
+        return relative(tree.gitlinks.keys.sorted()) + relative(tree.unresolvedSymlinks).filter { $0.contains("/") }
+            + relative(tree.enclosingSymlinks)
     }
 
     /// IN-6: every path that differs between the two blob maps, with its class, module and
@@ -258,6 +262,24 @@ public enum SwiftClassification {
         return (shared + baseOnly + headOnly).filter { seen.insert($0).inserted }
     }
 
+    /// D20: one warning each for the links that could not be resolved and those to an enclosing directory.
+    static func linkWarnings(unresolved: [String], within place: String, enclosing: [String]) -> [String] {
+        var warnings: [String] = []
+        if !unresolved.isEmpty {
+            warnings.append(
+                "\(unresolved.count) symbolic link(s) could not be resolved\(place) and were skipped (D20): "
+                    + unresolved.joined(separator: ", ")
+            )
+        }
+        if !enclosing.isEmpty {
+            warnings.append(
+                "\(enclosing.count) symbolic link(s) to an enclosing directory were not followed (D20): "
+                    + enclosing.joined(separator: ", ")
+            )
+        }
+        return warnings
+    }
+
     /// D20 and D22: one warning each for symbolic links that could not be resolved, links to an
     /// enclosing directory (never followed), and paths that are not UTF-8, on either side,
     /// package-relative and sorted.
@@ -265,21 +287,10 @@ public enum SwiftClassification {
         func relative(_ paths: [String]) -> [String] {
             Set(paths.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: packagePrefix) }).sorted()
         }
-        var warnings: [String] = []
-        let links = relative(base.unresolvedSymlinks + head.unresolvedSymlinks)
-        if !links.isEmpty {
-            warnings.append(
-                "\(links.count) symbolic link(s) could not be resolved within the commit and were skipped (D20): "
-                    + links.joined(separator: ", ")
-            )
-        }
-        let enclosing = relative(base.enclosingSymlinks + head.enclosingSymlinks)
-        if !enclosing.isEmpty {
-            warnings.append(
-                "\(enclosing.count) symbolic link(s) to an enclosing directory were not followed (D20): "
-                    + enclosing.joined(separator: ", ")
-            )
-        }
+        var warnings = linkWarnings(
+            unresolved: relative(base.unresolvedSymlinks + head.unresolvedSymlinks), within: " within the commit",
+            enclosing: relative(base.enclosingSymlinks + head.enclosingSymlinks)
+        )
         let undecodable = relative(base.undecodablePaths + head.undecodablePaths)
         if !undecodable.isEmpty {
             warnings.append(

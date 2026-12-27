@@ -150,7 +150,9 @@ swift run revid inventory --format json
 ```
 
 `inventory` lists the tests a SwiftPM package declares, with their location-free keys
-(ID-2), body hashes (SW-13), traits, and collision flags (ID-3). No arm is built or run yet.
+(ID-2), body hashes (SW-13), traits, and collision flags (ID-3). It reads the files on disk, committed or
+not, and finds the test targets in `Package.swift` without running it, as `classify` does (D19, D26). How it
+found them goes to standard error. No arm is built or run.
 
 ```bash
 swift run revid classify --package-path ../SomePackage

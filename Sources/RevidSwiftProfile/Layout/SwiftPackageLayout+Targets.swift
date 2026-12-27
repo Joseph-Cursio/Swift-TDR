@@ -47,6 +47,18 @@ extension SwiftPackageLayout {
         return components.count > 2 ? (components[1], "\(components[0])/\(components[1])") : nil
     }
 
+    /// Whether the directory at `path` can hold a test target's Swift file: in a target's root and not excluded there,
+    /// or around one.
+    func canHoldTests(_ path: String) -> Bool {
+        guard testModule(forSwiftFile: "\(path)/A.swift") == nil else {
+            return true
+        }
+        guard let targets else {
+            return path == "Tests"
+        }
+        return targets.contains { $0.kind == .test && Self.isPath($0.root, under: path) }
+    }
+
     /// D6: whether no target can hold the Swift file at `path`: it is `other`, below no target's root, and, for a
     /// manifest that is not static, every target call was read (D25).
     func isOutsideEveryTarget(_ path: String) -> Bool {

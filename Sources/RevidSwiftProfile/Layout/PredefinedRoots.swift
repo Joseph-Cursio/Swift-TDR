@@ -20,7 +20,7 @@ struct PredefinedRoots {
         }
     }
 
-    /// The first path components of the revision's files.
+    /// The first path components of the revision's files and of the entries it holds as no file.
     private let topLevel: Set<String>
     /// The first two path components of its files and of the entries it holds as no file, joined.
     private let entries: Set<String>
@@ -39,7 +39,7 @@ struct PredefinedRoots {
         func components(_ paths: [String]) -> [[Substring]] {
             paths.map { $0.split(separator: "/", omittingEmptySubsequences: true) }
         }
-        topLevel = Set(components(paths).compactMap { $0.first.map(String.init) })
+        topLevel = Set(components(paths + unlisted).compactMap { $0.first.map(String.init) })
         entries = Set(components(paths + unlisted).filter { $0.count > 1 }.map { $0.prefix(2).joined(separator: "/") })
         guard toolsVersion.isAtLeast([5, 9, 0]) else {
             loneGroups = []
