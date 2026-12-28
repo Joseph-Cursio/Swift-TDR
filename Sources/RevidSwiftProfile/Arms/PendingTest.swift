@@ -13,6 +13,8 @@ struct PendingTest {
     var hasNamesake = false
     /// E101: running when its process died or was stopped (SW-19); a suspect.
     var running: Bool
+    /// E124: a run gave the test in the version asked for, so its target has no library that cannot write that.
+    var wasRead: Bool
 
     init(_ result: TestRunResult) {
         key = result.key
@@ -20,6 +22,8 @@ struct PendingTest {
         file = result.file
         line = result.line
         running = result.unresolved == .startedWhenProcessDied
+        // The watchdog gives a TIMEOUT without a stream.
+        wasRead = result.cell?.outcome != .timeout
     }
 
     init(_ entry: InventoryEntry) {
@@ -32,6 +36,7 @@ struct PendingTest {
         span = entry.span
         hasNamesake = entry.key.tieBreakerFile != nil
         running = false
+        wasRead = false
     }
 
     /// E101: identity for membership: runner ID and file, and the line for what twins share (E119).

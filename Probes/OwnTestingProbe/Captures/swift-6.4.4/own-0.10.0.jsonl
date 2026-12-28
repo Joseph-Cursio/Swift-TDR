@@ -1,0 +1,2 @@
+{"kind":"event","payload":{"instant":{"absolute":367883.387628875,"since1970":1798473845.657164},"kind":"runStarted","messages":[{"symbol":"default","text":"Test run started."},{"symbol":"details","text":"Testing Library Version: 2503"},{"symbol":"details","text":"Target Platform: arm64e-apple-macos14.0"}]},"version":"6.4.0"}
+{"kind":"event","payload":{"instant":{"absolute":367883.38799229095,"since1970":1798473845.6575248},"kind":"runEnded","messages":[{"symbol":"pass","text":"Test run with 0 tests in 0 suites passed after 0.001 seconds."}]},"version":"6.4.0"}

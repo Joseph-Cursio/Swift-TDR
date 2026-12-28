@@ -1,0 +1,16 @@
+◇ Test run started.
+↳ Testing Library Version: 0.99.0
+◇ Test passes() started.
+◇ Suite Own started.
+◇ Test fails() started.
+✔ Test passes() passed after 0.001 seconds.
+✘ Test fails() recorded an issue at OwnTests.swift:7:26: Expectation failed: (alpha() → 1) == 2
+✘ Test fails() failed after 0.001 seconds with 1 issue.
+✘ Suite Own failed after 0.001 seconds with 1 issue.
+✘ Test run with 2 tests failed after 0.001 seconds with 1 issue.
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+Note: Some test targets reported failures:
+  - OwnTests (Swift Testing)

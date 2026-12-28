@@ -31,7 +31,7 @@ extension AttributionState {
     /// E120: after a hung `group` was halved at `cut`, the groups its halves queued from `queued` on. When more
     /// than one part hung, halving narrows nothing at the watchdog's price: their tests run alone. When none did,
     /// no smaller group shows the hang: ``searchJointHangs(split:together:)`` looks for tests that hang only
-    /// together, once every test has its outcome (E121).
+    /// together, once every test has its outcome (E121). It cannot see tests end whose results are unreadable (E124).
     mutating func settleHalves(of group: AttributionGroup, cut: Int, from queued: Int) {
         let hung = groups.indices.suffix(from: queued).filter { groups[$0].hung }
         if hung.count > 1 {
@@ -41,7 +41,8 @@ extension AttributionState {
         } else if groups.count == queued {
             if group.blind, !group.stopped {
                 phase.warnings.append(CrashAttribution.blindNotReproducedWarning(group.tests.count))
-            } else if group.tests.allSatisfy({ resolved.contains($0.id) }) {
+            } else if group.tests.allSatisfy({ resolved.contains($0.id) }),
+                      !group.tests.allSatisfy({ unreadable.contains($0.id) }) {
                 jointHangs.append(JointHang(tests: group.tests, cut: cut, blind: group.blind, ended: group.ended))
             } else {
                 phase.warnings.append(CrashAttribution.stopNotReproducedWarning(group.tests.count, blind: group.blind))

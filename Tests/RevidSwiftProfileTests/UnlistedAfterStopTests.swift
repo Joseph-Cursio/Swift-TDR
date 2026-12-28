@@ -36,7 +36,7 @@ struct UnlistedAfterStopTests {
             Self.entry("BTests", "q2()"), Self.entry("ATests", "a()"), Self.entry("ATests", "linuxOnly()"),
             Self.entry("CTests", "c2()"), Self.entry("CTests", "c1()"), Self.entry("BTests", "q1()"),
         ]
-        let pending = SwiftArmRunner.unlistedAfterStop(candidates, reading: reading)
+        let pending = SwiftArmRunner.unlisted(candidates, reading: reading)
         #expect(pending.map(\PendingTest.key.description) == ["BTests.S/q1()", "BTests.S/q2()", "CTests.S/c2()"])
         #expect(pending.allSatisfy { !$0.running })
     }
@@ -61,7 +61,7 @@ struct UnlistedAfterStopTests {
             capabilities: SwiftChannelCapabilities.swiftTesting(assertionSite: false), tests: [listed],
             processes: [process], warnings: []
         )
-        let pending = SwiftArmRunner.unlistedAfterStop(candidates, reading: reading)
+        let pending = SwiftArmRunner.unlisted(candidates, reading: reading)
         #expect(pending.map(\.placed) == candidates.dropFirst().map { PendingTest($0).placed })
     }
 

@@ -132,7 +132,7 @@ other functions than it did.
 Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)
 follow `docs/execution-decisions.md` (E1–E12): `SwiftTestingStreamReader` reads the event stream at
 the pinned versions 6.3 / 6.4 only (SW-2; no underscored field is decoded), one segment per test
-process (SW-19); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3),
+process (SW-19); a test target built with a swift-testing of its own, whose version is not read, reads INFRA with no rerun (`UnreadStream`, E124); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3),
 in the platform's `XCTestConsoleDialect` (E112: Linux's lines name no module, so `CorelibsAttribution` / `CorelibsOwners` match outputs to xUnit's failures in
 order, reading them twice where namesakes ended differently; `CorelibsCrashLines` takes SwiftPM's crash lines out, `CorelibsProcesses` / `CorelibsOutputEnd` tell one
 process's text from the next, `CorelibsDumpScan` whose backtrace it is; `SwiftBacktraceTrimmer` cuts a crash log's backtrace to the crashed thread;
@@ -146,7 +146,7 @@ file (`#if` twins, overloads) are told apart by the runner's line, and XCTest tw
 Two rows can share a `key`, so key per-row data by `MatrixRow.identity` (E119).
 Their tests read the committed captures in `Probes/StreamProbe/Captures/swift-6.4/`; after changing
 a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures (Linux's, `swift-6.4.4-linux/`, with `run-linux.sh`, Docker;
-`Probes/XCTestConsoleProbe` likewise on both platforms). The other M0 probes
+`Probes/XCTestConsoleProbe` likewise on both platforms; `Probes/OwnTestingProbe`, E124, macOS and network). The other M0 probes
 (`Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe`, `CostStudy`, `WidthProbe`) are not read by tests; their
 results are in `docs/m0-measurements.md` (`WidthProbe`'s, E101's in-flight count, in its README).
 

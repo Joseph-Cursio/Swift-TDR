@@ -43,7 +43,7 @@ public struct SwiftTestingStreamReader: Sendable {
     ///   turn at the watchdog's next scan, so its tests that had started were not running when the run was stopped:
     ///   they read ``UnresolvedReason/notStartedWhenProcessDied``.
     public func read(_ data: Data, stoppedAt: Double? = nil) throws -> RunReading {
-        let segments = try segments(of: data)
+        let (segments, unread) = try segments(of: data)
         let mapper = SwiftTestingOutcomeMapper(locator: locator, paths: paths, modules: modules)
         var tests: [TestRunResult] = []
         var processes: [ProcessSegment] = []
@@ -81,28 +81,32 @@ public struct SwiftTestingStreamReader: Sendable {
             capabilities: SwiftChannelCapabilities.swiftTesting(assertionSite: locator != nil),
             tests: tests,
             processes: processes,
-            warnings: warnings
+            warnings: warnings,
+            unread: unread
         )
     }
 
-    /// E5: splits the file into one segment per test process.
-    private func segments(of data: Data) throws -> [StreamSegment] {
+    /// E5: splits the file into one segment per test process. A record of another version is a process of a test
+    /// target with its own swift-testing (E124): it gives no outcome, and the others' records stand.
+    private func segments(of data: Data) throws -> (read: [StreamSegment], unread: UnreadRecords?) {
         let lines = data.split(separator: UInt8(ascii: "\n"), omittingEmptySubsequences: false)
         let decoder = JSONDecoder()
         var segments: [StreamSegment] = []
         var current = StreamSegment()
         var touched = false
+        var others = UnreadRecordScan()
         for (offset, line) in lines.enumerated() where !line.allSatisfy({ $0 == UInt8(ascii: " ") || $0 == 13 }) {
-            let record: StreamRecord
-            do {
-                record = try decoder.decode(StreamRecord.self, from: Data(line))
-            } catch {
+            let decoded = try? decoder.decode(StreamRecord.self, from: Data(line))
+            // Another version's record may have another shape, so its version is looked for by itself too.
+            let written = decoded.map(\.version) ?? (try? decoder.decode(StreamRecordVersion.self, from: Data(line)))
+            if let found = written?.text, SwiftTestingStreamVersion.majorMinor(found) != version {
+                others.add(version: found, record: decoded, line: offset + 1)
+                continue
+            }
+            guard let record = decoded else {
                 // A process killed mid-write leaves a partial last line; anything else is corrupt.
                 if offset == lines.count - 1 { break }
                 throw StreamFormatError.malformedRecord(line: offset + 1)
-            }
-            if let found = record.version, SwiftTestingStreamVersion.majorMinor(found) != version {
-                throw StreamFormatError.versionMismatch(expected: version, found: found, line: offset + 1)
             }
             let startsProcess = record.kind == "test" || record.payload.kind == "runStarted"
             if startsProcess, current.runStarted {
@@ -112,11 +116,16 @@ public struct SwiftTestingStreamReader: Sendable {
             apply(record, to: &current)
             touched = true
         }
-        if touched { segments.append(current) }
+        let unread = others.records(names: modules)
+        if touched {
+            segments.append(current)
+        } else if let unread {
+            throw StreamFormatError.versionMismatch(expected: version, found: unread, line: others.firstLine)
+        }
         for index in segments.indices {
             segments[index].propagateSuiteEvents()
         }
-        return segments
+        return (segments, unread)
     }
 
     private func apply(_ record: StreamRecord, to segment: inout StreamSegment) {

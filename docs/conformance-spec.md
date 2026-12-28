@@ -197,7 +197,7 @@ A profile is **supported** when every scenario that its capability flags leave e
 | NOT-RUN | The test was filtered out, or this arm's build has no such test | no fixture: `TwinDeclarationTests` |
 | UNATTRIBUTED | The process died, and no test does so alone | `cr1-unreproduced-crash/planted` |
 | CANCELLED | The framework cancelled the test | no fixture: `SwiftTestingOutcomeMappingTests` |
-| INFRA | The runner reported something the profile does not know | no fixture: `SwiftTestingOutcomeMappingTests` |
+| INFRA | The runner reported something the profile does not know, or cannot read (E124) | no fixture: `SwiftTestingOutcomeMappingTests`, `OwnTestingLibraryTests` |
 | FLAKY | Repetitions disagree, by script | `pbt-q-below-one/planted` |
 | UNCONFIRMED | An outcome changed once and was not confirmed | not yet: EX-7 is M3 |
 | — | The test does not exist in this arm | no fixture: `LedgerGoldenTests` |

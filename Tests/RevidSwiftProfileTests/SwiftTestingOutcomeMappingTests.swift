@@ -267,7 +267,8 @@ struct SwiftTestingOutcomeMappingTests {
     func versionMismatch() throws {
         let lines = [Stream.event("runStarted", version: "6.3.0")]
         let reader = try SwiftTestingStreamReader(version: "6.4", packageRoot: nil, locator: nil)
-        #expect(throws: StreamFormatError.versionMismatch(expected: "6.4", found: "6.3.0", line: 1)) {
+        let found = UnreadRecords(versions: ["6.3.0"], modules: [], endedEarly: true)
+        #expect(throws: StreamFormatError.versionMismatch(expected: "6.4", found: found, line: 1)) {
             try reader.read(Stream.data(lines))
         }
     }

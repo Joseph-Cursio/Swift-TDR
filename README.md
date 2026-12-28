@@ -16,6 +16,7 @@ that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
 | `corpus` | Its CLI: `frame`, `draw`, `fetch`, `screen`, `build`, `sheet`, `ledger` (`docs/corpus/README.md`) | §13.3 |
 | [`Specs`](Specs/README.md) | What revid does, as Gherkin scenarios that `swift test` runs: the rule table, `.revid.yml`, the change classes | §6, §7.7, §9 |
 | `Probes/StreamProbe` | The M0 probe package (not built by the root package) and what Swift 6.4 reported for it | §16 M0 |
+| `Probes/OwnTestingProbe` | What `swift test` writes for a package with a swift-testing release of its own, whose tests read INFRA (E124) | §12.1 |
 
 ## Build and test
 

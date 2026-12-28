@@ -10,6 +10,8 @@ public struct RunReading: Hashable, Sendable, Codable {
     public var processes: [ProcessSegment]
     /// Things the reader could not map cleanly, sorted.
     public var warnings: [String]
+    /// E124: what the channel's file held in other versions, if anything.
+    public var unread: UnreadRecords?
 
     public init(
         channel: String,
@@ -17,7 +19,8 @@ public struct RunReading: Hashable, Sendable, Codable {
         capabilities: CapabilityFlags,
         tests: [TestRunResult],
         processes: [ProcessSegment],
-        warnings: [String]
+        warnings: [String],
+        unread: UnreadRecords? = nil
     ) {
         self.channel = channel
         self.channelVersion = channelVersion
@@ -25,6 +28,7 @@ public struct RunReading: Hashable, Sendable, Codable {
         self.tests = tests.sorted(by: TestRunResult.precedes)
         self.processes = processes
         self.warnings = warnings.sorted()
+        self.unread = unread
     }
 
     /// Tests the run gave no outcome, for isolated reruns (EX-9).

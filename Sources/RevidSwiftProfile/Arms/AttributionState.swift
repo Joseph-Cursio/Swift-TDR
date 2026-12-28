@@ -56,6 +56,8 @@ struct AttributionState {
     /// Tests that still have no outcome: set aside, missing from a finished run, or out of budget.
     var leftOver: [PendingTest] = []
     var phase = ChannelPhase()
+    /// Tests that read INFRA because a run showed that their results cannot be read (E124).
+    var unreadable: Set<String> = []
 
     /// The start: `first`'s running tests are the suspects (halvable when it crashed or was stopped), the rest
     /// the pool; at most `left` rerun processes (default `processLimit`, the configured limit).
@@ -128,6 +130,10 @@ struct AttributionState {
             sawHang = true
             recordStop()
 
+        case .unread(let cell):
+            phase.tests.append(test.result(cell))
+            resolved.insert(test.id)
+
         case .compiledOut:
             phase.tests.append(test.result(AloneRun.compiledOut.cell))
             resolved.insert(test.id)
@@ -139,7 +145,8 @@ struct AttributionState {
 
     /// A half or the pool, one process per chunk `split` gives: a cell is final; a running test is a
     /// new suspect, or, when it already ran alone, held while a crashed run has fresh suspects and set
-    /// aside otherwise; the rest return to the pool when the run made progress.
+    /// aside otherwise; the rest return to the pool when the run made progress, as one does that read nothing and
+    /// says why for some tests (E124).
     mutating func runGroup(
         _ tests: [PendingTest],
         split: ([PendingTest]) -> [[PendingTest]],
@@ -194,19 +201,22 @@ struct AttributionState {
     /// Sorts one chunk's tests by what its together run showed.
     private mutating func absorb(_ chunk: [PendingTest], run: TogetherRun) {
         let match = run.matcher()
+        let isBlind = run.tests == nil && !run.settlesSome(of: chunk)
         var running: [PendingTest] = []
         var suspects: [PendingTest] = []
         var again: [PendingTest] = []
         var rest: [PendingTest] = []
         var progress = false
-        for test in chunk {
+        for var test in chunk {
             let result = match?(test)
+            test.wasRead = test.wasRead || run.read.contains(test.key.module)
             if let cell = result?.cell {
                 phase.tests.append(test.result(cell))
                 cleared.insert(test.id)
                 resolved.insert(test.id)
+                if run.unreadCell(for: test) != nil { unreadable.insert(test.id) }
                 progress = true
-            } else if run.tests == nil || result?.unresolved == .startedWhenProcessDied {
+            } else if isBlind || result?.unresolved == .startedWhenProcessDied {
                 running.append(test)
                 progress = true
                 if ranAlone.contains(test.id) {

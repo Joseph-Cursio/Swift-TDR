@@ -106,13 +106,13 @@ reds, because N1 rests on it and a parameterised test can fail at an assertion i
 and throw in another. The order is fixed so that the parallel order in which issues were
 recorded never matters (NFR-1); evidence issues are sorted by location, then message.
 
-**E4. Pinned versions, no unstable fields (SW-2).** The reader reads 6.3 and 6.4 only, and
-refuses a record of any other version. A toolchain is asked for its own version, and a later
+**E4. Pinned versions, no unstable fields (SW-2) (amended by E124).** The reader reads 6.3 and 6.4 only, and
+reads no outcome from a record of any other version. A toolchain is asked for its own version, and a later
 toolchain for 6.4 (`SwiftTestingStreamVersion.pinned(forToolchain:)`). No underscored field is
 decoded: `_backtrace` is unsymbolicated, `_expression` is SW-4 (M3). So `stack_frames` is false
 for Swift Testing at 6.4, and WL-1 links `[static]` only (§11.2's **[U]**, now measured).
 
-**E5. One segment per process (SW-19).** The file is split at each test record or
+**E5. One segment per process (SW-19) (amended by E124).** The file is split at each test record or
 `runStarted` that follows a started run. A segment with `runEnded` finished: a test in it with
 no `testEnded` or `testSkipped` is INFRA (`testStarted without testEnded`, or `listed but never
 run`), unless it never started and has issues, a suite skip or a suite cancellation of its own
@@ -120,7 +120,7 @@ to read (E2, E7). A segment without `runEnded` died: its tests that ended keep t
 are left unresolved (`started-when-process-died` / `not-started-when-process-died`) for EX-9's
 isolated reruns, which turn them into CRASH, a behavioural outcome or UNATTRIBUTED. A partial
 last line (a process killed mid-write) is ignored; a malformed line anywhere else fails the
-read, and the caller reports the run as INFRA.
+read, and the run's tests are rerun (E101), since a killed process can leave such a line too.
 
 **E6. Unknown means INFRA (NO-1).** An event kind outside the 6.4 set recorded against a test,
 or an issue without `isFailure` / `isKnown`, makes that test INFRA with the raw value. Event
@@ -242,7 +242,7 @@ spawned, every registered session is killed, the directories and lock files are 
 revid exits 128 + the signal. The main thread is parked from then on, so it cannot read a
 refused spawn as a result and finish first.
 
-**E17. EX-9 reruns (amended by E101).** Swift Testing tests a dead or stopped process left
+**E17. EX-9 reruns (amended by E101 and E124).** Swift Testing tests a dead or stopped process left
 unresolved are rerun one per process, selected by their whole runner ID (`^Module.Suite/name()/File.swift:l:c$`), so a
 same-named test in another file (ID-3) or an overload in the same file is not run with it. The
 process dies → CRASH; the watchdog stops it → TIMEOUT. The others are then run together once
@@ -254,7 +254,7 @@ XCTest test when the run produced no xUnit file, is rerun alone the same way; a 
 fails before reporting the test (a constructor that aborts, say) is CRASH for both frameworks.
 E101 replaces the order and the limit.
 
-**E18. Cells per class (§6.6).** A row has an R00 cell when its class is not New and an R11
+**E18. Cells per class (§6.6) (amended by E124).** A row has an R00 cell when its class is not New and an R11
 cell when it is neither Dropped nor Silenced (R01 and R10 per §6.6, E30); a missing test reads `—` (ABSENT), a cell
 the class does not use and R01 / R10 read `·`. A test the inventory has and the run does not
 report reads NOT-RUN. A run result is joined to its row by module, suite path and name, and by
@@ -1924,7 +1924,7 @@ rest together, within 100 rerun processes per run; CR1 needs every running test 
 SW-20, CR1, NFR-1, RP-5; amends E17, E47, E75; amended by E111: after a stop, the tests of a test process that
 started later are not running, and a module no process listed waits in the pool; amended by E120: a stopped run's
 suspects past the budget are halved; amended by E121: overtime after a hang, and a blind run's suspects are
-halved past the budget).**
+halved past the budget; amended by E124: tests that another swift-testing leaves without results are no suspects).**
 - *The problem.* In #19 a Swift Testing trap at the start of a parallel run left 151–245 tests pending.
   E17 reran the first 100 by `TestKey` order, and a free function's key sorts after every suite test's
   (`.` < `/`), so a free trap was never reached: its cell read UNATTRIBUTED, the row was Indeterminate
@@ -3051,7 +3051,7 @@ pool (SW-20, EX-9, SW-19, NFR-1; amends E101; amended by E121).**
   event's `instant.since1970`, `StreamInstant`), and in a segment that started after the stop a started test reads
   `notStartedWhenProcessDied`, so E101 puts it in the pool and the next together run gives it an outcome. In the first
   run of a stopped `swift test` (`SwiftArmRunner.runSwiftTesting`), the candidates the reading does not hold of a
-  module no segment listed in full (`SwiftArmRunner.unlistedAfterStop`) are pending and not started too, as E101
+  module no segment listed in full (`SwiftArmRunner.unlisted`) are pending and not started too, as E101
   already treats tests missing from a stopped together run. A segment that reached `runStarted` had listed all its
   tests (a Swift Testing process lists them first, E5; `ProcessSegment.listedAll`), so its modules keep their unlisted
   entries out: the inventory holds tests of every `#if` clause (D15), and one compiled out of the binary still reads
@@ -3285,6 +3285,47 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
 - *Where.* `SwiftCalledTests`, over the calls, functions and other members `SwiftFileReferences` lists; `SwiftLexicalScope` keeps the types a call is written in. A target's types are read only when one of its calls has
   a test's name. The report's linkage line names the tests a test calls.
 - *Tests.* `CalledTestLinkageTests`, `CalledTestLookupTests`.
+
+## Packages with a swift-testing of their own (SW-2)
+
+**E124. A test target built with another swift-testing than the toolchain's reads INFRA and is not rerun (SW-2, NO-1, EX-9; amends E4, E5, E17, E18 and
+E101).**
+- *The problem.* A package can depend on a swift-testing release, and its test targets are then built with that one. Asked for version 6.4, an old release
+  writes version 0, which revid does not read (E4). The read failed, the run counted as one without results, and every test was rerun alone (E101, E121). On
+  LiveAudioServer #5 (swift-testing 0.99.0) that was 672 rerun processes and about 32 minutes for 112 tests, all UNATTRIBUTED. Nothing had crashed, and a rerun
+  writes the same version again.
+- *What the releases do,* on Swift 6.4.4 (`Probes/OwnTestingProbe`):
+
+  | swift-testing | asked for 6.4 |
+  |---|---|
+  | 0.10.0 | writes no stream; the tests run |
+  | 0.12.0, 0.99.0, 6.2.4 | writes version 0; the tests run |
+  | 6.3.2 | prints `Event stream version 6.4 is experimental.`, writes nothing and runs no test |
+
+- *The rule.* Three things show such a target: records of another version in the stream, that refusal on the console of a run that failed, and a run that succeeded and wrote no
+  stream file. Its tests read INFRA. The raw outcome says why, and the arm warns of the count and the reason. They get no rerun (EX-9), no
+  repeat (EX-5: INFRA is not behavioural) and no search for joint hangs (E121) when all the tests of the stopped group read so, and they give no CR1.
+- *Reruns too.* A first run may not have named the target: after a stop its process may not have started (E111). Its tests then wait in the pool, and the rerun that shows another version, or the refusal, settles them as
+  INFRA. A test that a run already gave in version 6.4 is never put down to a refusal. A test that runs alone and only fails would otherwise read CRASH, since its process ends with an error and no result. One that hangs alone reads TIMEOUT, which needs no stream.
+- *Whose tests.* A version 0 record that lists a test starts its ID with the module, which is not an underscored field, so only the tests of modules listed there read INFRA. A refusal and a missing
+  stream name no module: then it is every test of a module that no readable process listed, but after a stop none, since such a module may not have started.
+- *A crash or a hang in such a target* is not looked for, since a rerun's result could not be read either. When a process of another version did not end its run, the reason adds that it died, or that the watchdog
+  stopped the run. A process that died while it listed its tests, before another such process, is not seen.
+- *Why INFRA.* Either the test ran and revid cannot read what the library wrote, or the library refused to run it (6.3.2). Both are §6.5's environment or tool failure. UNATTRIBUTED says that
+  a crash could not be placed and CRASH that one happened, and NOT-RUN gives no reason.
+- *Other targets are read as ever.* SwiftPM appends every test process's stream to one file, so records of version 6.4 can stand beside others. A
+  test that was running when its process died is still rerun, and so are the tests of a target that wrote nothing when no process wrote version 6.4 and the run failed. Such a
+  target died, had not started or was compiled out, and an empty run beside it does not say which. So its tests are no suspects yet: they are rerun together, and in a rerun that succeeds beside records of another version, a target nothing lists reads NOT-RUN. A
+  rerun that reads nothing but settles some of its tests leaves the others waiting too. An XCTest target alone adds an empty run at 6.4: beside 6.3.2 the tests then read NOT-RUN before, with no reason. The XCTest
+  channel is not touched.
+- *Still rerun.* A run that failed without a stream or the refusal, and one with a malformed line, since a crash can cause both (E101).
+- *No log on the cells.* NO-2 asks for a bounded log on INFRA. The console belongs to the whole run and would repeat in every row, so the reason stands instead, as for E18's and E119's INFRA.
+- *Refused: reading version 0's outcomes.* It is unstable (SW-2), and its issues have neither `isFailure` nor `severity`.
+- *Limits.* A target with 0.10 or older beside any target that writes a stream still reads NOT-RUN with no reason: nothing in the run tells it from tests that were compiled out. After a stopped run it is rerun once and reads UNATTRIBUTED. So does, as in any package, a readable target that dies before it lists when a rerun also holds an empty run at 6.4. Alone, such a
+  target is still rerun when its run fails, and a test that fails then reads CRASH, since its process ends with an error and no result. After a stop, a run in which nothing was read and only the refusal shows names no target, so each such test may be rerun alone, within E101's budget. With 6.3, revid could ask for version 6.3, which it reads; it does not try. A readable process that dies while it lists its tests, before another readable one, is read as one run with it (E5): the tests it listed read INFRA as never run. Beside a refusal, a
+  readable target that listed no test, because its process died first or its tests were compiled out, reads INFRA too. When only some test targets declare the package's swift-testing, SwiftPM 6.4.4 cannot rebuild
+  the others once it is built (`unable to resolve module dependency: '_TestingInternals'`, with plain `swift build` too), so both hybrid arms read HARNESS-INCOMPATIBLE. LiveAudioServer #5's ran.
+- *Tests.* `OwnTestingLibraryTests`, `OwnTestingEvidenceTests`, `OwnTestingRerunTests` and `UnreadRecordScanTests`, on the probe's captures. Three packages (0.99.0, 6.3.2 and 0.10.0) through `revid pr` on macOS: one Swift Testing process per arm and none for reruns.
 
 ## What the code under test can reach (NFR-9, NFR-13)
 

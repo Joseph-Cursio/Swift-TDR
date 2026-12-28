@@ -102,11 +102,11 @@ struct StreamProbeOutcomeTests {
         #expect(throws: StreamFormatError.unsupportedVersion("0")) {
             try SwiftTestingStreamReader(version: "0", packageRoot: nil, locator: nil)
         }
-        #expect(throws: StreamFormatError.versionMismatch(expected: "6.4", found: "6.3.0", line: 1)) {
-            try StreamProbeCaptures.readStream("stream-6.3", version: "6.4")
-        }
-        #expect(throws: StreamFormatError.versionMismatch(expected: "6.4", found: "0", line: 1)) {
-            try StreamProbeCaptures.readStream("stream-0", version: "6.4")
+        for (capture, found) in [("stream-6.3", "6.3.0"), ("stream-0", "0")] {
+            let error = #expect(throws: StreamFormatError.self) {
+                try StreamProbeCaptures.readStream(capture, version: "6.4")
+            }
+            #expect(error?.errorDescription == "event stream line 1 has version \(found), expected 6.4")
         }
         #expect(SwiftTestingStreamVersion.pinned(forToolchain: "6.4") == "6.4")
         #expect(SwiftTestingStreamVersion.pinned(forToolchain: "6.3.1") == "6.3")

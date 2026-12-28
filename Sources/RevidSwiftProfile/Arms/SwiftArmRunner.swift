@@ -117,7 +117,7 @@ struct SwiftArmRunner {
     /// batch's candidates are the tests its own patterns select (E104), so a batch with no readable
     /// results leaves only those pending.
     mutating func run(selection: TestSelection?, preassigned: [TestRunResult]) -> ChannelPhase {
-        var total = ChannelPhase()
+        var phases: [ChannelPhase] = []
         rerunProcessesLeft = max(2, settings.rerunProcessLimit)
         overtimeLeft = settings.overtime
         let allEntries = side.snapshot.entries
@@ -133,13 +133,24 @@ struct SwiftArmRunner {
             let batches: [FilterBatch?] = selection.map { $0.batches(framework, limit: filterBatchLimit) } ?? [nil]
             for batch in batches {
                 let own = candidates(framework, batch)
-                total.absorb(
+                phases.append(
                     framework == Self.xctest
                         ? runXCTest(filter: batch?.filter, candidates: own)
                         : runSwiftTesting(filter: batch?.filter, candidates: own)
                 )
             }
         }
+        return Self.combined(phases)
+    }
+
+    /// The channels' and batches' phases as one, with one warning per reason for the tests of all of them that read
+    /// INFRA for another swift-testing (E124).
+    static func combined(_ phases: [ChannelPhase]) -> ChannelPhase {
+        var total = ChannelPhase()
+        for phase in phases {
+            total.absorb(phase)
+        }
+        total.warnings += UnreadStream.warnings(for: total.tests)
         return total
     }
 
@@ -217,11 +228,20 @@ struct SwiftArmRunner {
             "--disable-xctest", "--event-stream-output-path", Self.channelPlaceholder,
             "--event-stream-version", streamVersion,
         ] + filters.flatMap { ["--filter", $0] }
-        let invocation = swiftTest(arguments, channelFile: "events.jsonl", framework: Self.swiftTesting)
+        return swiftTestingRun(
+            of: swiftTest(arguments, channelFile: "events.jsonl", framework: Self.swiftTesting)
+        )
+    }
+
+    /// What a Swift Testing process left in its channel file and on its console.
+    func swiftTestingRun(of invocation: Invocation) -> SwiftTestRun {
         let (outcome, channel, log) = (invocation.outcome, invocation.channelFile, invocation.logPath)
+        let (data, console) = (FileManager.default.contents(atPath: channel), read(log))
         var warnings: [String] = []
         var reading: RunReading?
-        if let data = FileManager.default.contents(atPath: channel) {
+        var others: UnreadRecords?
+        var isBroken = false
+        if let data {
             do {
                 let reader = try SwiftTestingStreamReader(
                     version: streamVersion, packageRoot: packageRoot, locator: side.locator,
@@ -229,15 +249,24 @@ struct SwiftArmRunner {
                 )
                 reading = try reader.read(data, stoppedAt: outcome?.stoppedAt)
                 warnings += reading?.warnings ?? []
+                others = reading?.unread
+            } catch let StreamFormatError.versionMismatch(_, found, _) {
+                others = found
             } catch {
+                isBroken = true
                 warnings.append("the event stream could not be read: \(error.localizedDescription)")
             }
         }
         return SwiftTestRun(
             outcome: outcome ?? ProcessOutcome(termination: .exited(-1), timedOut: false, logPath: log),
             reading: reading,
-            console: paths.scrub(read(log)),
-            warnings: warnings
+            console: paths.scrub(console),
+            warnings: warnings,
+            // A process killed while it wrote can break a line, so its tests are rerun whatever else shows (E101).
+            unread: isBroken ? nil : UnreadStream(
+                run: outcome, wroteStream: data != nil, found: others, console: console,
+                requested: streamVersion
+            )
         )
     }
 
