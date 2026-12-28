@@ -17,8 +17,8 @@ public enum SwiftLinkage {
     /// - Production hunks come from the classification's `production` changed paths, diffed in
     ///   process (``LineDiff``); each records its changed symbols per side (``SwiftChangedSymbols``)
     ///   and its production module from the layout (head layout, base for a deleted file).
-    /// - A test version links a hunk when a name it references (body, DNC context, helpers;
-    ///   ``SwiftReferenceCollector``) equals a changed symbol's name on the same side, in a
+    /// - A test version links a hunk when a name it references (body, DNC context, helpers,
+    ///   the tests it calls, E123; ``SwiftReferenceCollector``) equals a changed symbol's name on the same side, in a
     ///   module its test target reaches (``SwiftStaticLinker``). A row unions its versions
     ///   (``SwiftStaticLinker/sides(of:)``); only rows with a link are listed.
     /// - `moduleReach` is the head side's (``SwiftModuleReach``); `nil` when the head manifest is

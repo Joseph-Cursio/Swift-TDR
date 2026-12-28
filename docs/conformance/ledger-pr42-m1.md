@@ -132,7 +132,7 @@ config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > prof
 · coverage: none
 · disabled: C1a, C1b, C5: coverage not collected (M1)
 · disabled (coverage arm): C4: coverage not collected (M1)
-· linkage: [static] by name through the test body, its context and test-support helpers; no index, may over-link (WL-1); [stack] unavailable (stack_frames false); 5 production hunk(s)
+· linkage: [static] by name through the test body, its context, its helpers and the tests it calls; no index, may over-link (WL-1); [stack] unavailable (stack_frames false); 5 production hunk(s)
 · known-flaky list (CF-2): none configured; no transition is demoted
 · NO-6 not built: CR1 and FLAKY labels do not separate redrawn inputs
 · failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an assertion helper reads N1i, not N1

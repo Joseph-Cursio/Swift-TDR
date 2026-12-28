@@ -6,7 +6,7 @@ import RevidCore
 /// 2. its DNC context (``DNCContextFinder``: the enclosing type's header and attributes, its
 ///    stored properties, initializers and `setUp` methods);
 /// 3. the helpers those names reach in the test target and its SW-10 test-support targets
-///    (``SwiftHelperIndex``), transitively.
+///    (``SwiftHelperIndex``), transitively, and the tests that any of these calls (``SwiftCalledTests``, E123).
 ///
 /// Names are base names of references, member names, type names and operators, without the
 /// version's own locals and closure parameters (``SwiftFileReferences``). The method has no
@@ -17,16 +17,10 @@ enum SwiftReferenceCollector {
         guard let source = side.sources[entry.file], let references = side.references[entry.file] else {
             return []
         }
-        let direct = directNames(of: entry, source: source, references: references)
+        let spans = [entry.span] + DNCContextFinder.context(ofTestAt: entry.span.start, in: source)
         guard let helpers = side.helpers[entry.key.module] else {
-            return direct
+            return references.names(in: spans)
         }
-        return helpers.closure(of: direct, references: side.references)
-    }
-
-    /// The names on the lines of the test body and its DNC context.
-    static func directNames(of entry: InventoryEntry, source: String, references: SwiftFileReferences) -> Set<String> {
-        let context = DNCContextFinder.context(ofTestAt: entry.span.start, in: source)
-        return references.names(in: [entry.span] + context)
+        return helpers.names(in: spans, of: entry.file, references: side.references)
     }
 }

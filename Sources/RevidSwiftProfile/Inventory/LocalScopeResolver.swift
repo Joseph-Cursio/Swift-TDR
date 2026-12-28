@@ -95,7 +95,8 @@ final class LocalScopeResolver: SyntaxVisitor {
         scopes.leaveOwnInitializer(count: 1)
         // D12: it reads as a self-reference, so renaming a recursive function is no change.
         for token in body.tokens(viewMode: .sourceAccurate) where token.text == node.name.text {
-            if table.uses[token.id] == nil,
+            // A nested function of the same name has recorded its own first.
+            if table.uses[token.id] == nil, table.selfReferences[token.id] == nil,
                let reference = token.parent?.as(DeclReferenceExprSyntax.self),
                !LocalBindingSyntax.isMemberName(reference) {
                 table.recordSelfReference(token, of: node.id)

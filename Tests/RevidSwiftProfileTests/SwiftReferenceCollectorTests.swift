@@ -100,14 +100,18 @@ struct SwiftReferenceCollectorTests {
         #expect(!names.contains("count"))
     }
 
-    @Test("Another test is not a helper")
-    func testsAreNotHelpers() throws {
+    @Test("Another test is not a helper: a call reaches what it names, its name alone does not (E123)", arguments: [
+        ("second() == ()", true), ("Pair().second == 2", false),
+    ])
+    func testsAreNotHelpers(condition: String, reaches: Bool) throws {
         let source = """
             import Testing
 
+            struct Pair { var second = 2 }
+
             @Suite struct PairTests {
                 @Test func first() {
-                    #expect(second() == ())
+                    #expect(\(condition))
                 }
 
                 @Test func second() {
@@ -120,7 +124,7 @@ struct SwiftReferenceCollectorTests {
             files: [SourceFile(path: "Tests/LedgerTests/PairTests.swift", contents: source)]
         )
         #expect(names.contains("second"))
-        #expect(!names.contains("Exchange"))
+        #expect(names.contains("Exchange") == reaches)
     }
 
     @Test("The XCTest context: stored properties and setUp are read, other methods are not")

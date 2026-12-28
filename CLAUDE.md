@@ -194,8 +194,8 @@ beats stop; a matched rule's named D/declared cell clears the others), and `Prim
 applies FI-1 with E37's ceiling (a stopped rule that could outrank the matches makes the row
 Indeterminate). FI-5's `RuleEnumeration` checks every combination and feeds `docs/rules.md`,
 which a test compares byte for byte. WL-1 linkage is `SwiftLinkage` (RevidSwiftProfile/Linkage:
-in-process Myers diff, SwiftSyntax changed symbols and referenced names, helper index, module
-reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks after the repeats and
+in-process Myers diff, SwiftSyntax changed symbols and referenced names, helper index, the tests a test
+calls by Swift's lookup, `SwiftCalledTests` (E123), module reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks after the repeats and
 runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
 `FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and
 `HunkViewRenderer` (E51); TQ-6's `LeadOrder` (E52) lives in `FindingsReport.lead` and decides whether

@@ -28,12 +28,14 @@ struct SwiftLinkageSide {
             texts[file.path] = file.contents
         }
         sources = texts
-        references = texts.mapValues(SwiftFileReferences.init(source:))
+        let read = texts.mapValues(SwiftFileReferences.init(source:))
+        references = read
         reach = SwiftModuleReach.reach(of: analysis.package)
 
         let layout = analysis.package.layout
         let indexes = texts.mapValues(SwiftDeclarationIndex.init(source:))
         let tests = Set(all.map { SwiftHelperDeclaration(file: $0.file, span: $0.span) })
+        let testFiles = Set(analysis.sources.map(\.path))
         var files: [String: [String]] = [:]
         for file in analysis.sources {
             if let module = layout.testModule(forSwiftFile: file.path) {
@@ -48,7 +50,13 @@ struct SwiftLinkageSide {
         for entry in all where files[entry.key.module] == nil {
             files[entry.key.module] = []
         }
-        helpers = files.mapValues { SwiftHelperIndex(files: $0, indexes: indexes, tests: tests) }
+        helpers = files.mapValues { paths in
+            let called = SwiftCalledTests(
+                files: SwiftCalledTests.Files(tests: paths.filter(testFiles.contains), all: paths),
+                references: read, sources: texts, tests: tests
+            )
+            return SwiftHelperIndex(files: paths, indexes: indexes, tests: tests, calledTests: called)
+        }
     }
 
     /// The production modules `testModule` reaches on this side; `nil` when not filtered (the

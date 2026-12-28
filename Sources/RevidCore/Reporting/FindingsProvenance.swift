@@ -47,8 +47,9 @@ public enum FindingsProvenance {
         switch linkage?.state {
         case .built:
             let hunks = linkage?.hunks.count ?? 0
-            return "linkage: [static] by name through the test body, its context and test-support helpers; no index, "
-                + "may over-link (WL-1); [stack] unavailable (stack_frames false); \(hunks) production hunk(s)"
+            return "linkage: [static] by name through the test body, its context, its helpers and "
+                + "the tests it calls; no index, may over-link (WL-1); "
+                + "[stack] unavailable (stack_frames false); \(hunks) production hunk(s)"
 
         case .notBuilt(let reason):
             return "linkage: not built (\(reason))"

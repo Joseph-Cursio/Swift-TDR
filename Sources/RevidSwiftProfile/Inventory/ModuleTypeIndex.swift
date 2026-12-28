@@ -60,7 +60,7 @@ struct ModuleTypeIndex {
         "NSObject", "Foundation.NSObject", "ObjectiveC.NSObject",
     ]
 
-    private static let xctestCaseNames: Set<String> = ["XCTestCase", "XCTest.XCTestCase"]
+    static let xctestCaseNames: Set<String> = ["XCTestCase", "XCTest.XCTestCase"]
 
     var declarations: [String: [Declaration]] = [:]
     /// D4: `@Suite` silencing traits of each type's primary declaration.

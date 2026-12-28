@@ -551,7 +551,7 @@ code at one revision only (E87).
 
 **E45. `[static]` linkage (WL-1).** A test version's referenced names come from its body, its
 DNC context and the helpers it reaches by name, transitively, in its test target and SW-10
-support targets, less local bindings. A version links a hunk when a name equals a changed
+support targets, less local bindings. A test it calls counts too (E123). A version links a hunk when a name equals a changed
 symbol's name on the same side, in a production module its test target reaches (no filter for a
 side read by convention, disclosed). Operators and subscripts (a subscript call references
 `subscript`) link only when the version also names their container. Rows union their versions'
@@ -3262,11 +3262,29 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
   first declaration in the file, so a regression could read `no-changed-symbol-referenced`, and a row that held took the group of a failing row with its key. A split partner is a New row on
   the lines of the test D2 linked (`RowLink.targetSpans`, not encoded): another overload with the partner's key is none, matched or New. A row's tie-breaker is decided over both revisions (ID-3) and an inventory's over its own, so links are looked up
   without it, by file and lines. Before, a test that gained a namesake at head lost its base version's links, and one edited with its production change read X1 instead of X1r.
-  No test is a helper, a second overload included, so what a test reaches only by calling another test is not linked (#40).
+  No test is a helper, a second overload included; a test that another calls is reached by the call (E123).
 - *Reruns (#39).* A test waits for EX-9's reruns unless it has a cell itself, by key, file and line (`PlacedTest`): by key alone, a test whose namesake in another file was DNC was left out and read NOT-RUN. CR1's suspects are
   placed in the same way, so two that share a key count as two, and its members are their rows' keys. A run-level finding lists one key per row, so rows that share a key repeat it.
 - *Found by* the Linux corpus run (SW-26): IOS-BLE-Library 25, swift-chess-neo 2, 7 and 8; the findings' part by a probe package (#34).
 - *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`REVID_E2E=1`) runs both kinds through `revid pr`, and `TestModuleNamesTests` then compares every character with the installed SwiftPM's.
+
+**E123. A test links what the tests it calls reach (WL-1; amends E45 and E119, #40).**
+- *The problem.* E45 follows names to helpers, and no test is a helper. So a test that reaches changed code only by calling another test linked nothing, and when it failed the report said
+  `no-changed-symbol-referenced`, which points away from the cause.
+- *The rule.* A call of a test is followed as a use of a helper is, transitively, from tests and helpers alike. A test stays no helper: a name it shares with something else (`Cart().total`) reaches nothing.
+  What counts is a call in the target's own files (a test-support target doesn't see the tests) that Swift's lookup leads to a test: by the name alone, on `self`, `Self` or `super`, or on a type or a value made of it
+  on the spot (`Suite().rounds()`). A bare name is looked up in the type the call is written in, with what it inherits, then in the types written around it, then at file scope. The first that declares the name
+  decides, a property, an enum case or a type included, but not what another file keeps private. The arguments must fit (`CallLabelMatcher`), an `async` test needs its `await`, and one that is private, or in a private type or extension, is seen in its own file only.
+  The called test's attributes are left out, since a call doesn't evaluate them.
+- *Where the target doesn't show a type's members*, the lookup ends without a test: in an extension of a type of another module, and in a class whose first inherited type is of another module, which may be its superclass
+  (`XCTestCase`, `NSObject` and the standard protocols aside). A production `Cart.total()` called in `extension Cart` is far likelier than a test called there. In a type declared in a function's body only a call on a
+  named type is read, and such a type comes before a suite of its name.
+- *Limits.* Not linked: a test called on a variable (`let suite = Suite(); suite.rounds()`) or passed as a value, and a suite named through a typealias, its module or a cast. Nor is a file-scope test that a superclass's `private` member of the same file, or an internal member of a test-support type, seems to hide. Linked though not called: the other branch of an
+  `#if`, an overload that labels don't tell apart (a static function and an instance test of one name too), a test that a subclass's override replaces for the value at hand, and a file-scope test whose name an outside
+  protocol's extension gives the type.
+- *Where.* `SwiftCalledTests`, over the calls, functions and other members `SwiftFileReferences` lists; `SwiftLexicalScope` keeps the types a call is written in. A target's types are read only when one of its calls has
+  a test's name. The report's linkage line names the tests a test calls.
+- *Tests.* `CalledTestLinkageTests`, `CalledTestLookupTests`.
 
 ## What the code under test can reach (NFR-9, NFR-13)
 
