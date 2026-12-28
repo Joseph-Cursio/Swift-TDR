@@ -3,8 +3,9 @@
 
 usage: summarize.py <draw>      (from the repository root; reads va1/sample-<draw>.tsv and results/va1-<draw>-*.tsv)
 
-Exact: a run whose two production arms built (`run.sh`'s Linux runs, condensed by condense.py). Indeterminate is the row's primary level.
-Bounded: the PR builds on macOS only (or its Linux run failed), so the share comes from committed macOS records:
+Exact: a run whose two production arms built, condensed by condense.py: VA-7's macOS run where there is one, else `run.sh`'s Linux run.
+Indeterminate is the row's primary level.
+Bounded: no such run, so the share comes from committed macOS records:
 - the static screen's classes: N non-unchanged and U unchanged rows;
 - a base that does not build, needed compile repair or is red (EX-13), or hybrids gated for the whole package: taken as 1,
   every such row being B1 or H1. As an upper bound that cannot be wrong; the true share can be lower, since N4, N5, M9
@@ -41,15 +42,19 @@ for line in pathlib.Path("Probes/CostStudy/sweep/results/reports.jsonl").read_te
         sweep[record["id"]] = record
 
 
-runs = collections.defaultdict(list)
-for row in csv.DictReader((results / f"va1-{sys.argv[1]}-runs.tsv").open(), delimiter="\t"):
-    runs[row["label"]].append(row)
+linux, runs = collections.defaultdict(list), collections.defaultdict(list)
+for name, into in (("runs", linux), ("runs-macos", runs)):
+    for row in csv.DictReader((results / f"va1-{sys.argv[1]}-{name}.tsv").open(), delimiter="\t"):
+        into[row["label"]].append(row)
+on_macos = set(runs)
+for label, rows in linux.items():
+    runs.setdefault(label, rows)
 classes_now = collections.defaultdict(dict)
 for row in csv.DictReader((results / f"va1-{sys.argv[1]}-classes.tsv").open(), delimiter="\t"):
     classes_now[row["label"]][row["class"]] = int(row["rows"])
 
 
-def exact(label):
+def exact(label, runs=runs):
     rows = [row for row in runs[label] if row["class"] != "unchanged"]
     if not rows:
         return None
@@ -99,7 +104,7 @@ for row in csv.DictReader(sample.open(), delimiter="\t"):
     if found and built:
         count, total, reasons = found
         entry.update(low=count / total, high=count / total, count=f"{count}/{total}",
-                     source="run: " + (", ".join(f"{k} {v}" for k, v in sorted(reasons.items())) or "none"))
+                     source=("run: " if label in on_macos else "Linux run: ") + (", ".join(f"{k} {v}" for k, v in sorted(reasons.items())) or "none"))
     else:
         n = sum(c for name, c in screen[identifier]["classes"].items() if name != "unchanged")
         entry.update(low=low, high=high, count=f"?/{n}" if low != high else f"{round(high * n)}/{n}", source=source)
@@ -150,7 +155,7 @@ for name, chosen in (("Buildable per §16 M0", [e for e in table if e["strict"]]
 
 # SM-5's breakdown, over the PRs with an exact figure from a run, and the medians with N2 and M11 counted as well.
 for name, key in (("buildable per §16 M0", "strict"), ("both sides build", "built")):
-    measured = [e for e in table if e[key] and e["source"].startswith("run")]
+    measured = [e for e in table if e[key] and "run: " in e["source"]]
     totals, prs, every, shares, wider = collections.Counter(), collections.defaultdict(list), 0, [], []
     for e in measured:
         count, total, reasons = exact(e["label"])
@@ -171,7 +176,12 @@ for name, key in (("buildable per §16 M0", "strict"), ("both sides build", "bui
 print()
 for e in table:
     low, high = e["macos"]
-    if e["source"].startswith("run") and not low - 1e-9 <= e["low"] <= high + 1e-9:
+    if "run: " in e["source"] and not low - 1e-9 <= e["low"] <= high + 1e-9:
         print(f"- outside its macOS bound: {e['id']}, {percent(e['low'], e['high'])} against {percent(low, high)}")
     if classes_now[e["label"]] != screen[e["id"]]["classes"]:
         print(f"- classes differ from the screen's: {e['id']}, {'run' if e['source'].startswith('run') else 'bounded'}")
+
+both = [(e, exact(e["label"], linux)) for e in table if e["label"] in on_macos and exact(e["label"], linux)]
+same = [e for e, (count, total, _) in both if e["count"] == f"{count}/{total}"]
+print(f"- run on macOS and on Linux: {len(both)} PRs, the same counts in {len(same)}" + "".join(
+    f"; {e['id']} {e['count']} against {count}/{total}" for e, (count, total, _) in both if e not in same))

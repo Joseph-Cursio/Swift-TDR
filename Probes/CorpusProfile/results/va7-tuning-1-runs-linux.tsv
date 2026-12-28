@@ -1,0 +1,52 @@
+label	status	head_run	head_lines	base_run	base_lines	raw_run	raw_lines	hunks_run	hunks	files	files_unmapped	bundle_run	bundle_lines	note
+CombineCommunity_CombineExt-168	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+GraphQLSwift_DataLoader-37	measured	1	1	0	0	1	1	1	1	1	0	1	1	
+MountebankSwift_MountebankSwift-44	no-executable-line	0	0	0	0	0	0	0	0	32	32	0	0	head xctest failed
+MxIris_Reverse_Engineering_swift_semantic_string-1	measured	888	918	9	9	1066	1100	66	67	18	1	897	927	
+Nef10_swift_dependency_updater-243	incomplete	81	99	62	63	145	164	14	21	8	0	143	162	base crashed, base xctest failed, head crashed, head xctest failed
+Outdooractive_gis_tools_csv-6	measured	223	236	12	12	261	274	33	33	10	5	235	248	
+Outdooractive_gis_tools_csv-9	no-executable-line	0	0	0	0	0	0	0	0	1	1	0	0	
+Ryu0118_swift_interaction-2	measured	25	41	3	3	28	45	10	15	11	3	28	44	
+apple_swift_homomorphic_encryption-196	incomplete	0	0	0	0	0	0	0	0	2	0	0	0	head crashed, head swift-testing stopped
+apple_swift_homomorphic_encryption-263	incomplete	0	39	0	0	0	54	0	1	1	0	0	39	head crashed, head swift-testing stopped
+brightdigit_SwiftTube-16	incomplete	616	1028	0	12655	619	14047	5	264	266	2	616	13683	base crashed, base xctest failed
+cmkilger_SwiftABNF-2	not-measured	0	0	0	0	0	0	0	0	3	3			head not measured
+cmkilger_SwiftABNF-6	measured	27	27	0	0	27	27	13	13	1	0	27	27	
+cmkilger_SwiftABNF-7	no-executable-line	0	0	0	0	0	0	0	0	1	0	0	0	
+dankogai_swift_sion-11	measured	32	36	0	0	33	37	14	14	1	0	32	36	
+dankogai_swift_sion-13	measured	221	391	0	0	223	394	1	1	1	0	221	391	
+dankogai_swift_sion-8	measured	80	140	0	0	91	151	15	16	1	0	80	140	
+drewmccormack_Forked-20	not-measured	0	0	0	0	0	0	0	0	3	3			base not measured, head not measured
+drewmccormack_Forked-21	no-executable-line	0	0	0	0	0	0	0	0	3	3	0	0	
+dsward2_LiveAudioServer-2	not-measured	0	0	0	0	0	0	0	0	3	3			head not measured
+dsward2_LiveAudioServer-5	not-measured	0	0	0	0	0	0	0	0	4	4			head not measured
+elegantchaos_ChaosTesting-1	incomplete	0	76	0	0	0	77	0	7	4	0	0	76	head crashed, head swift-testing failed
+gaelic_ghost_MaxVol-2	not-measured	0	0	0	0	0	0	0	0	5	5			base not measured, head not measured
+gaelic_ghost_MaxVol-4	not-measured	0	0	0	0	0	0	0	0	4	4			base not measured, head not measured
+hummingbird_project_swift_mustache-74	measured	9	9	0	0	9	9	6	6	2	0	9	9	head xctest failed
+hummingbird_project_swift_mustache-85	measured	15	16	0	0	17	18	7	7	2	0	15	16	base xctest failed, head xctest failed
+hummingbird_project_swift_openapi_hummingbird-27	no-executable-line	0	0	0	0	0	0	0	0	1	0	0	0	
+ikhvorost_M3U8Decoder-5	not-measured	0	0	0	0	0	0	0	0	2	2			head not measured
+krzyzanowskim_STTextView-107	not-measured	0	0	0	0	0	0	0	0	2	2			head not measured
+krzyzanowskim_STTextView-113	not-measured	0	0	0	0	0	0	0	0	2	2			head not measured
+navanchauhan_swift_chess_neo-2	measured	42	88	2	2	44	90	10	16	12	0	44	90	
+navanchauhan_swift_chess_neo-7	measured	665	774	30	39	733	851	31	32	4	0	695	789	base xctest failed
+navanchauhan_swift_chess_neo-8	no-executable-line	0	0	0	0	0	0	0	0	3	3	0	0	
+nordicsemi_IOS_BLE_Library-25	not-measured	0	0	0	0	0	0	0	0	3	3			head not measured
+openflocon_FloconSwift-2	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+openflocon_FloconSwift-30	not-measured	0	0	0	0	0	0	0	0	9	9			base not measured, head not measured
+openflocon_FloconSwift-7	not-measured	0	0	0	0	0	0	0	0	16	16			base not measured, head not measured
+rryam_MusadoraKit-107	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+rryam_MusadoraKit-70	not-measured	0	0	0	0	0	0	0	0	12	12			base not measured, head not measured
+rryam_MusadoraKit-97	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+searlsco_splint-32	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+searlsco_splint-33	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+searlsco_splint-55	not-measured	0	0	0	0	0	0	0	0	2	2			head not measured
+simonbs_TextDiffing-2	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+sonmbol_KMPObservableBridge-5	not-measured	0	0	0	0	0	0	0	0	1	1			head not measured
+vapor_community_HTMLKit-211	measured	200	2795	0	0	244	3222	54	900	22	2	200	2795	head xctest failed
+vapor_community_HTMLKit-215	measured	6	9	6	208	12	242	4	6	18	1	12	217	base xctest failed, head xctest failed
+vapor_community_HTMLKit-222	measured	0	0	0	1257	0	1811	0	4	5	1	0	1217	base xctest failed
+wickwirew_PureSQL-13	measured	492	547	0	0	546	601	41	48	20	2	492	544	
+wickwirew_PureSQL-4	not-measured	0	0	0	0	0	0	0	0	6	6			head not measured
+wickwirew_PureSQL-9	not-measured	0	0	0	0	0	0	0	0	4	4			head not measured

@@ -1,0 +1,53 @@
+label	status	head_run	head_lines	base_run	base_lines	raw_run	raw_lines	hunks_run	hunks	files	files_unmapped	bundle_run	bundle_lines	note
+CombineCommunity_CombineExt-168	measured	2	2	0	0	2	2	2	2	1	0	2	2	
+GraphQLSwift_DataLoader-37	measured	1	1	0	0	1	1	1	1	1	0	1	1	
+MountebankSwift_MountebankSwift-44	no-executable-line	0	0	0	0	0	0	0	0	32	32	0	0	head xctest failed
+MxIris_Reverse_Engineering_swift_semantic_string-1	measured	885	914	9	9	1063	1096	66	67	18	1	894	923	head swift-testing failed
+Nef10_swift_dependency_updater-243	incomplete	81	96	62	63	145	161	14	20	8	0	143	159	base crashed, base xctest failed, head crashed, head xctest failed
+Outdooractive_gis_tools_csv-6	measured	223	236	12	12	261	274	33	33	10	5	235	248	
+Outdooractive_gis_tools_csv-9	no-executable-line	0	0	0	0	0	0	0	0	1	1	0	0	
+Ryu0118_swift_interaction-2	measured	25	41	3	3	28	45	10	15	11	3	28	44	
+apple_swift_homomorphic_encryption-196	incomplete	0	0	0	0	0	0	0	0	2	0	0	0	head swift-testing stopped
+apple_swift_homomorphic_encryption-263	incomplete	0	39	0	0	0	54	0	1	1	0	0	39	revid run failed, head swift-testing stopped
+apple_swift_homomorphic_encryption-291	incomplete	1	1	0	0	3	3	1	1	1	0	1	1	revid run failed, head swift-testing stopped
+brightdigit_SwiftTube-16	incomplete	616	1028	0	12655	619	14047	5	264	266	2	616	13683	base crashed, base xctest failed
+cmkilger_SwiftABNF-2	measured	20	22	0	0	21	23	12	14	3	0	20	22	
+cmkilger_SwiftABNF-6	measured	27	27	0	0	27	27	13	13	1	0	27	27	
+cmkilger_SwiftABNF-7	no-executable-line	0	0	0	0	0	0	0	0	1	0	0	0	
+dankogai_swift_sion-11	measured	32	36	0	0	33	37	14	14	1	0	32	36	
+dankogai_swift_sion-13	measured	221	391	0	0	223	394	1	1	1	0	221	391	
+dankogai_swift_sion-8	measured	80	140	0	0	91	151	15	16	1	0	80	140	
+drewmccormack_Forked-20	measured	6	13	0	2	6	15	4	8	3	0	6	15	
+drewmccormack_Forked-21	no-executable-line	0	0	0	0	0	0	0	0	3	0	0	0	
+dsward2_LiveAudioServer-2	measured	2	21	0	0	2	26	2	4	3	0	2	3	
+dsward2_LiveAudioServer-5	measured	44	48	0	0	46	50	7	8	4	0	44	44	
+elegantchaos_ChaosTesting-1	measured	74	76	0	0	75	77	7	7	4	0	74	76	
+gaelic_ghost_MaxVol-2	measured	150	162	0	0	165	177	4	4	5	0	150	162	
+gaelic_ghost_MaxVol-4	measured	178	187	11	17	191	206	31	31	4	0	189	204	
+hummingbird_project_swift_mustache-74	measured	9	9	0	0	9	9	6	6	2	0	9	9	head xctest failed
+hummingbird_project_swift_mustache-85	measured	15	16	0	0	17	18	7	7	2	0	15	16	base xctest failed, head xctest failed
+hummingbird_project_swift_openapi_hummingbird-27	no-executable-line	0	0	0	0	0	0	0	0	1	0	0	0	
+ikhvorost_M3U8Decoder-5	no-executable-line	0	0	0	0	0	0	0	0	2	2	0	0	
+krzyzanowskim_STTextView-107	measured	10	13	0	0	11	14	3	3	2	0	10	13	
+krzyzanowskim_STTextView-113	measured	24	24	0	0	24	24	1	1	2	0	24	24	head xctest failed
+navanchauhan_swift_chess_neo-2	measured	42	88	2	2	44	90	10	16	12	0	44	90	
+navanchauhan_swift_chess_neo-7	measured	665	774	30	39	733	851	31	32	4	0	695	789	
+navanchauhan_swift_chess_neo-8	measured	92	423	0	0	92	434	1	3	3	0	92	423	
+nordicsemi_IOS_BLE_Library-25	measured	0	11	0	0	0	14	0	1	3	0	0	11	
+openflocon_FloconSwift-2	measured	18	39	0	0	18	39	1	1	1	0	18	39	
+openflocon_FloconSwift-30	measured	17	37	0	37	18	76	2	9	9	1	17	74	
+openflocon_FloconSwift-7	measured	35	150	0	0	36	159	8	51	16	0	35	150	
+rryam_MusadoraKit-107	no-executable-line	0	0	0	0	0	0	0	0	1	1	0	0	
+rryam_MusadoraKit-70	measured	4	13	1	7	6	22	2	8	12	0	5	20	
+rryam_MusadoraKit-97	measured	11	33	0	0	13	38	3	6	1	0	11	33	
+searlsco_splint-32	measured	18	18	0	0	18	18	3	3	1	0	18	18	
+searlsco_splint-33	measured	21	21	0	0	21	21	6	6	1	0	21	21	
+searlsco_splint-55	measured	4	4	0	0	4	4	2	2	2	0	4	4	
+simonbs_TextDiffing-2	measured	6	6	0	0	6	6	1	1	1	0	6	6	
+sonmbol_KMPObservableBridge-5	measured	46	108	0	0	48	111	5	19	1	0	46	108	
+vapor_community_HTMLKit-211	measured	200	2795	0	0	244	3222	54	900	22	2	200	2795	head xctest failed
+vapor_community_HTMLKit-215	measured	6	9	6	208	12	242	4	6	18	1	12	217	base xctest failed, head xctest failed
+vapor_community_HTMLKit-222	measured	0	0	707	1257	1178	1811	3	4	5	1	707	1217	base xctest failed
+wickwirew_PureSQL-13	measured	492	547	0	0	546	601	41	48	20	2	492	544	
+wickwirew_PureSQL-4	measured	24	45	0	0	29	50	13	17	6	0	24	45	
+wickwirew_PureSQL-9	measured	0	19	0	0	0	19	0	7	4	0	0	16	

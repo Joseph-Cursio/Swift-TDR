@@ -32,7 +32,7 @@ def reason(row, primary):
     if "selection-dependent" in primary.get("reason", ""):
         return "selection-dependent"
     named = {outcome.split("(")[0] if outcome.startswith("FLAKY") else outcome for outcome in outcomes}
-    return "+".join(sorted(o for o in named if o.startswith("DNC(") or o in ("NOT-RUN", "INFRA", "FLAKY"))) or "other"
+    return "+".join(sorted(o for o in named if o.startswith("DNC(") or o in ("NOT-RUN", "INFRA", "FLAKY", "UNATTRIBUTED"))) or "other"
 
 
 if mode == "runs":
