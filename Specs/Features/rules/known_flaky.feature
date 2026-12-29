@@ -170,6 +170,7 @@ Feature: Tests on the known-flaky list
     # One listed test is enough here to call the base broken, as more than 20% of the tests that ran on it fail
     # (EX-13). So total() is not compared, and its regression is not reported. EX-13 doesn't say whether the share
     # should leave listed tests out.
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: A listed test's failure on the base counts towards a broken base
       Given the .revid.yml:

@@ -194,6 +194,7 @@ Feature: Assertion helpers
 
     # Helpers like this one are common with Swift Testing, and only these tests may call it. Whether it should count
     # is a question for the PRD (after E106).
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: It is outside the suite
       Given the test file at base:
@@ -217,6 +218,7 @@ Feature: Assertion helpers
 
     # revid can't tell what a function it doesn't know checks, so it doesn't take one for an assertion by its name.
     # Whether it should is a question for the PRD (after E106).
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: Its only assertion is a function revid doesn't know
       Given the test file at base:

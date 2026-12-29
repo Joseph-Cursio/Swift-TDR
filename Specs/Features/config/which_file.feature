@@ -92,6 +92,7 @@ Feature: Which .revid.yml is read
 
     # 9d04e6b is main's last commit. The pull request didn't change the file, and revid says it did: it compares the
     # file at base with the file at head. Should it warn only of the pull request's own change?
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: Main changed it, and --base names main
       Given the .revid.yml:
@@ -160,6 +161,7 @@ Feature: Which .revid.yml is read
 
     # Once this is merged, revid refuses the file on every later pull request. Should it say so here, while the
     # mistake can still be corrected? Today it warns only that the file changes.
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: The pull request makes a mistake
       Given the .revid.yml:

@@ -173,6 +173,7 @@ Feature: A test the pull request removed or silenced
 
     # When the whole test target is deleted, its old tests can't be built with the new code (SW-9), so a wholesale
     # deletion never reaches an X rule. It is an open question for the PRD whether one should judge it (after E50).
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: The whole test target was deleted
       Given a dropped test

@@ -106,6 +106,7 @@ Feature: When a test counts as silenced
         | a loop with neither    | for _ in 1...3 { #expect(ledger.total == 3) }                             | modified-assertive | looser    |            |
 
     # This loop retries nothing: it checks every ledger but the closed ones. D5 says going by the shape may need tuning.
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: A loop over several cases skips one
       Given the test file at base:
@@ -301,6 +302,7 @@ Feature: When a test counts as silenced
 
     # The function is still there, as in the first scenario, but revid looks for it only in a type that has another
     # @Test or is a @Suite (D6). D6 doesn't say whether these should be silenced too.
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario Outline: A test <where> loses its @Test
       Given the test file at base:
