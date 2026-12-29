@@ -193,7 +193,7 @@ for the pure partner. Dependencies were resolved beforehand; one sample each, bu
 - In argument-parser 961 most of the 9.7 s was not object compilation (2 objects rebuilt); linking
   or module re-emission is likely, not broken down.
 
-**NFR-15 (Tier 2 ≤ 3× a cold head build + test).** Not measurable from this run: no cold head
+**NFR-15 (Tier 2 ≤ 3× a cold head build + test when this ran; since 2026-12-29 a median ≤ 4× and a p90 ≤ 6×).** Not measurable from this run: no cold head
 build + test was timed under revid's conditions. As a bound only, revid's Tier 2 wall time over the
 probe's cold build-only time was 5.7× (algorithms 224), 7.4× (swift-log 522), 7.6× (argument-parser
 961), 10.4× (numerics 352) and 14.1× (custom-dump 170). These ratios overstate the NFR-15 ratio,
@@ -408,7 +408,7 @@ Single observations from these runs, not corpus figures:
   selection and EX-5 repeated rows; 2.21× (367) and 1.91× (933), where E92 skipped both hybrids and
   the run is R00 plus R11. "Head build+test" is R11's resolution, first build and own test run in a
   fresh build directory with SwiftPM's shared caches warm from R00 (E94), so it is not a cold-cache
-  figure. On this reading 451 and 522 are above NFR-15's 3× and 933 and 367 below it.
+  figure. On this reading 451 and 522 are above the 3× NFR-15 then set and 933 and 367 below it.
 - **Where the time goes in 451.** The two first builds are 36.3 s of 162.7 s; each hybrid build cost
   about 0.25× of a first build (4.6 and 4.7 s against 18.2 s), in line with the swap probe's
   0.19–0.41; the three rebuilds after a swap back (EX-6 selection runs and EX-5 repeats) 13.1 s; the

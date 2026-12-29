@@ -2804,8 +2804,8 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   exits 1, and a fetch that could not get everything fetches the rest and exits 3. Every
   fixed output string passes the deny list (FI-9).
 - *Safety.* `corpus build` runs third-party manifests, build plugins, macros and tests as the current user
-  (§10.3, NFR-8, NFR-9; NFR-10's macOS isolation is unresolved), so `docs/corpus/README.md` says to run it
-  under a separate macOS user or VM without credentials. Frame, draw, fetch and screen run nothing from a
+  (§10.3, NFR-8, NFR-9; NFR-10's mechanism, a throwaway VM, is not built into revid), so `docs/corpus/README.md` says to run it
+  in a VM without credentials, clipboard sharing off (a separate macOS account is weaker). Frame, draw, fetch and screen run nothing from a
   corpus repository.
 - *Tests.* `SplitAssignerTests` (determinism, the share, contamination forced to tuning),
   `DrawSelectorTests` (purity and byte-identical `draw.json`, an unrelated candidate not reordering the

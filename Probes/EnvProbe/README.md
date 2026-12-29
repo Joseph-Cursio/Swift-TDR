@@ -66,8 +66,8 @@ This package is not part of the root package and is not linted.
   normal test process, with interaction allowed, gets from `SecItemAdd` (possibly a dialog). The
   §12.6 Keychain question therefore stayed open here; both cases were measured later in `Keychain/`
   (a login item reads -25300 under the redirect; with interaction allowed `SecItemAdd` blocks), and E109
-  gives each home a keychain of its own. This is not NFR-10's macOS isolation mechanism,
-  which is unmeasured. The process never turns interaction back on; that is a process-wide setting
+  gives each home a keychain of its own. This is not NFR-10's macOS isolation mechanism
+  (measured since: `docs/m0-measurements.md`, "macOS isolation"). The process never turns interaction back on; that is a process-wide setting
   and ends with the process.
 - **Fingerprint (at 227c27c; fixed by E102).** revid's header said "AppleLocale not set" because
   its `defaults read -g` ran with a home directory that did not exist; the test processes, whose

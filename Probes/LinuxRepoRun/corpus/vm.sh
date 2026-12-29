@@ -27,7 +27,7 @@ here=$(cd "$(dirname "$0")" && pwd)
     echo "tart $(tart --version)"
 } >> "$stage/out/host-$platform-$round.txt"
 tart set "$VM" --cpu 6 --memory 10240
-tart run --no-graphics --dir=in:"$stage/in":ro --dir=out:"$stage/out" --dir=clones:"$clones":ro "$VM" \
+tart run --no-graphics --no-clipboard --dir=in:"$stage/in":ro --dir=out:"$stage/out" --dir=clones:"$clones":ro "$VM" \
     > "$stage/tart-$platform.log" 2>&1 &
 vm=$!
 trap 'tart stop "$VM" >/dev/null 2>&1; wait $vm 2>/dev/null' EXIT

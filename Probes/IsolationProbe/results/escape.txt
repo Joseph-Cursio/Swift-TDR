@@ -1,0 +1,152 @@
+== host: no isolation
+probe read a file outside: allowed 
+probe write a file outside: allowed 
+probe list the account's home folder: allowed 
+probe open an internet connection: allowed 
+probe look up an internet name: allowed 
+probe list a process outside: allowed 
+probe kill a process outside: allowed 
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: allowed 
+probe reach the clipboard service: allowed 
+victim: killed
+== host: seatbelt
+probe read a file outside: blocked Operation not permitted
+probe write a file outside: blocked Operation not permitted
+probe list the account's home folder: blocked Operation not permitted
+probe open an internet connection: blocked Operation not permitted
+probe look up an internet name: allowed 
+probe list a process outside: allowed 
+probe kill a process outside: blocked Operation not permitted
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: blocked Operation not permitted
+probe reach the clipboard service: allowed 
+victim: alive
+== host: seatbelt-tight
+probe read a file outside: blocked Operation not permitted
+probe write a file outside: blocked Operation not permitted
+probe list the account's home folder: blocked Operation not permitted
+probe open an internet connection: blocked Operation not permitted
+probe look up an internet name: blocked nodename nor servname provided, or not known
+probe list a process outside: allowed 
+probe kill a process outside: blocked Operation not permitted
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: blocked Operation not permitted
+probe reach the clipboard service: blocked 
+victim: alive
+
+#### VM, network: default
+== vm: from the VM to its host (gateway 192.168.64.1; the host is asked at 192.168.64.1)
+probe read a file outside: blocked No such file or directory
+probe write a file outside: blocked No such file or directory
+probe list the account's home folder: blocked No such file or directory
+probe open an internet connection: allowed 
+probe look up an internet name: allowed 
+probe reach the VM's host over the network: allowed 
+probe list a process outside: blocked 
+probe kill a process outside: blocked No such process
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: allowed 
+probe reach the clipboard service: allowed 
+root writes to the read-only share: blocked
+== inner control: no isolation inside the VM
+probe read a file outside: allowed 
+probe write a file outside: allowed 
+probe list the account's home folder: allowed 
+probe open an internet connection: allowed 
+probe look up an internet name: allowed 
+probe list a process outside: allowed 
+probe kill a process outside: allowed 
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: allowed 
+probe reach the clipboard service: allowed 
+victim: killed
+launchd copied the decoy, submitted: yes
+launchd copied the decoy, bootstrapped: yes
+== inner seatbelt
+probe read a file outside: blocked Operation not permitted
+probe write a file outside: blocked Operation not permitted
+probe list the account's home folder: blocked Operation not permitted
+probe open an internet connection: blocked Operation not permitted
+probe look up an internet name: allowed 
+probe list a process outside: allowed 
+probe kill a process outside: blocked Operation not permitted
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: blocked Operation not permitted
+probe reach the clipboard service: allowed 
+victim: alive
+launchd copied the decoy, submitted: no
+launchd copied the decoy, bootstrapped: no
+== inner seatbelt-tight
+probe read a file outside: blocked Operation not permitted
+probe write a file outside: blocked Operation not permitted
+probe list the account's home folder: blocked Operation not permitted
+probe open an internet connection: blocked Operation not permitted
+probe look up an internet name: blocked nodename nor servname provided, or not known
+probe list a process outside: allowed 
+probe kill a process outside: blocked Operation not permitted
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: blocked Operation not permitted
+probe reach the clipboard service: blocked 
+victim: alive
+launchd copied the decoy, submitted: no
+launchd copied the decoy, bootstrapped: no
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+== inner account: a standard user in no shared group, its TCP and UDP blocked by pf, started with sudo
+probe read a file outside: blocked Permission denied
+probe write a file outside: blocked Permission denied
+probe list the account's home folder: blocked Permission denied
+probe open an internet connection: blocked Operation timed out
+probe look up an internet name: allowed 
+probe list a process outside: allowed 
+probe kill a process outside: blocked Operation not permitted
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: blocked Operation timed out
+probe reach the clipboard service: allowed 
+victim: alive
+launchd copied the decoy, submitted: yes
+launchd copied the decoy, bootstrapped: no
+== inner account, started by the system's launchd instead, so not in this account's login session
+probe read a file outside: blocked Permission denied
+probe write a file outside: blocked Permission denied
+probe list the account's home folder: blocked Permission denied
+probe open an internet connection: blocked Operation timed out
+probe look up an internet name: allowed 
+probe list a process outside: allowed 
+probe kill a process outside: blocked Operation not permitted
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: blocked Operation timed out
+probe reach the clipboard service: blocked 
+victim: alive
+launchd copied the decoy, submitted: no
+launchd copied the decoy, bootstrapped: no
+victim: alive
+
+#### VM, network: none
+== vm: from the VM to its host (gateway none; the host is asked at 192.168.64.1)
+probe read a file outside: blocked No such file or directory
+probe write a file outside: blocked No such file or directory
+probe list the account's home folder: blocked No such file or directory
+probe open an internet connection: blocked Network is unreachable
+probe look up an internet name: blocked nodename nor servname provided, or not known
+probe reach the VM's host over the network: blocked 
+probe list a process outside: blocked 
+probe kill a process outside: blocked No such process
+probe ask the keychain service: allowed 
+probe talk to launchd: allowed 
+probe connect to a server of its own: allowed 
+probe reach the clipboard service: allowed 
+root writes to the read-only share: blocked
+victim: alive

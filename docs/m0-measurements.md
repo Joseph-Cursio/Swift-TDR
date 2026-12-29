@@ -42,7 +42,7 @@ captures are scrubbed of personal paths.
 | EX-10 fingerprint locale | Fixed (E102) | The header said "AppleLocale not set" while every test process saw en_US | #15 (4) |
 | SM-8 / SW-22 / WL-2 coverage cost | Measured (9 PRs, single machine; 12 tuning-1 PRs from 12 other repositories, in the VM, two rounds) | Instrumenting a pure arm in place costs about 2 % of the arm (1.02× on both samples). With SW-23's default per-test runs, Tier 2 ÷ head build+test goes 4.40× → 4.66× in place (median), 6.52× with SW-22's separate instrumented build (4.44× and 6.30× without the per-test runs); on the corpus PRs 2.65× → 3.12× and 4.72× (2.64× and 4.24× without; p90 3.24 → 4.96 and 6.46). There the median PR gains 0.08× in place with per-test runs: the median moves because one PR, ChaosTesting #1, crosses a gap between two groups. In place adds a median 0.03× head build+test, a separate build 1.62×. Instrumented hybrids cost what plain ones cost | #16 |
 | SW-23 held-coverage mode (VA-2's price) | Measured (9 PRs; 12 corpus PRs) | 1.57 s per held test per side through `swift test` (p90 3.78), 0.14 s straight from the bundle; on the corpus PRs 1.51 s (p90 4.95) and 0.16 s; opt-in, as SW-23 says | #16 |
-| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories, two rounds at fdb89ac) | Tier 2 ÷ a cold head build + test, each PR's mean of two rounds: median 3.18×, p90 5.07× (n = 26); round 1 3.14× and 4.82×, round 2 3.29× and 5.33×. 11 of 26 at or below 3×, 23 at or below 5×. PRs where a hybrid swapped a test tree: median 3.99× (n = 11), none at or below 3×; the rest 2.86× (n = 15). Not met as written, on the p90, and the median is above 3× in both rounds; a 5× bound at the p90 is on the line. No coverage, which NFR-15's budget includes (#16); the revision is the PRD's. The first run (34cc4cd, before E109) read 3.05× and 5.38× (n = 27, one an upper bound) | NFR-15 |
+| NFR-15 | Measured (tuning-1, plain Tier 2, 27 PRs from 27 repositories, two rounds at fdb89ac) | Tier 2 ÷ a cold head build + test, each PR's mean of two rounds: median 3.18×, p90 5.07× (n = 26); round 1 3.14× and 4.82×, round 2 3.29× and 5.33×. 11 of 26 at or below 3×, 23 at or below 5×. PRs where a hybrid swapped a test tree: median 3.99× (n = 11), none at or below 3×; the rest 2.86× (n = 15). It missed the 3× limit it was measured against, at the median and the p90 in both rounds. The owner raised the limit after this result (2026-12-29) to a median of 4× and a p90 of 6×, which the sample meets. No coverage, which NFR-15's budget includes (#16). The first run (34cc4cd, before E109) read 3.05× and 5.38× (n = 27, one an upper bound) | NFR-15 |
 | VA-2 kill criterion | Measured (tuning-1, plain Tier 2) | Not triggered: median 3.18× a cold head build + test (n = 26), 2.35× E94's head build+test (n = 27), against the 5× line. Coverage modes not included (#16) | NFR-15 |
 | TK-13 / SW-33 / TQ-4 changed-line mutation cost (§7.11) | Measured (pilot, 10 PRs) | 0.38× a Tier 2 run on the median PR (p90 0.55), 1.66× a head build+test; mostly SwiftMutator's own two build-and-test passes | #17 |
 | TQ-7 killing tests | Partly measured | Needs `stopAtFirstFailure: false` (+0.4 to +12 s per run); the name mapping onto ID-1 keys is still **[U]** | #17 |
@@ -53,7 +53,7 @@ captures are scrubbed of personal paths.
 | SW-26 / OQ-11 Linux stream | Measured (the probe package, Swift 6.4.4, Ubuntu 24.04 arm64 in a container) | Swift Testing's event stream is the same as on macOS: apart from times and backtraces (shorter on Linux, only in the versions revid does not read), the records at every version differ only in the run header, and revid reads the same outcomes, locations and messages. XCTest's console is not: revid read every Linux XCTest failure, error and crash as FAIL(outside) with the message "failure", until E112 gave it a reader for Linux. A nested `XCTestCase` class stops the whole test build, and a failure in `class func setUp` is lost | Linux stream |
 | SW-26 `revid pr` on real packages | Measured (20 hand-picked PRs of ten packages, Swift 6.4.4 on both platforms, VMs) | 3,626 of 3,823 rows have the same four cells on Linux as on macOS (3,428 with a result). Of the rest, 189 are tests one platform does not compile, 5 are assertions a package's library cannot record on Linux, and 3 are compile errors some builds do not report. The 13 assertion failures common to both have the same locations. Two Linux rounds gave the same cells | Linux stream |
 | SW-26 `revid pr` on corpus PRs | Measured (tuning-1: 78 PRs of 32 repositories that build on macOS, Swift 6.4.4 on both platforms, VMs) | 40 build on Linux at base and head, 36 at neither, 2 at the head only; 33 of those 38 stop at an Apple-only module or API, and none was traced to revid. In those 40, 5,088 of 5,198 rows (97.9%) have the same four cells. 82 are tests a source `#if` leaves out on Linux, 15 a race between one package's tests, 13 other causes in the packages, Foundation, `libdispatch` or the compiler's log. No misreading was found on Linux only, but two that do not depend on the platform drop results: a test target with a hyphen in its name (seen on macOS; its package does not build on Linux), and XCTest twins under `#if`/`#else` (seen on both). Multiplier: median 2.49× on macOS, 2.58× on Linux | Linux stream |
-| NFR-10 macOS isolation mechanism | Still open | Not measured | Still not measured |
+| NFR-10 macOS isolation mechanism | Measured (one Mac, a planted fixture) | A throwaway macOS VM per run with no network connected: a test in it reached none of the Mac's files, processes or network, and `revid pr` ran there. Starting and removing the VM takes a median 27 s (n = 5, prepared golden VM), and the first run in it about 48 s longer than a second. Tart's default network reaches the Mac and the internet, and its default gives the VM the Mac's clipboard. Dependencies without a network, and keeping tests away from revid itself (NFR-11), are open | macOS isolation |
 | VA-8 per-commit cost (CM-18, NFR-18) | Measured (tuning-1, 33 PRs from 20 repositories, a reconstructed sweep; curation not labelled) | The sweep costs a median 1.13× the PR-level Tier 2 run (p90 2.15×, range 0.85–9.32×), above VA-8's illustrative 2× on 5 of 33. It grows with the commits: 1.02× at 2, 1.18× at 3, 1.64× at 4–6 (n = 8), 2.04× and 4.13× on the two longer ones. Whichever of these PRs are curated, any 11 or more of them have a median at or below 2× | VA-8 |
 | VA-8 history profile | Partly measured (tuning-1, 134 PRs) | 50 of 134 PRs have ≥ 2 buildable commits after folding (37.3 %; Wilson 29.6–45.7 %), at most 69 (51.5 %) if the 19 with both landed sides broken were buildable. The curated share needs labellers | VA-8 |
 | VA-9 randomised-row counts | Partly measured (tuning-1, 134 PRs) | (a) 0 of 134 PRs change a randomised row (Wilson ≤ 2.8 %; 0 of 56 repositories, ≤ 6.4 %); (d) 0 add a property-test library; none of the 56 screened packages has a randomised row; (e) 0 of 56 repositories have a fuzz target (Wilson ≤ 6.4 %). (b), (c) need the matrix | tuning-1 |
@@ -176,7 +176,7 @@ R01, R10 and R11, all identical). 16 per-process reports in all; every other cas
   search-list entry are the arm's own keychain, the login item reads -25300, and a `SecItemAdd` with
   interaction allowed returns 0 at once and lands in that keychain, never in the login keychain. A test
   that names the login keychain's path still reads the item, so this is not NFR-10's macOS isolation
-  mechanism, which stays unmeasured.
+  mechanism (measured since, see "macOS isolation").
 - **AppleLocale** (`routes.txt`, n=1 each, under revid's environment). In the redirected home's
   `.GlobalPreferences.plist` it changes nothing: `Locale.current` and `defaults read -g` stay en_US,
   because cfprefsd reads the account's preferences. `swift test … -- -AppleLocale en_US_POSIX` is
@@ -1355,7 +1355,9 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
 
 ### Answers
 
-- **NFR-15** (≤ 3× for PRs touching ≤ 20 tests): **not met as written on this sample.**
+- **NFR-15** (≤ 3× for PRs touching ≤ 20 tests, as it stood when measured): **not met on this sample.** The owner raised the
+  limit on 2026-12-29, after this result, to a median of at most 4× and a p90 of at most 6×. **The sample is within both** (3.18× and
+  5.07×), without coverage. The points below read the old limit.
   - The p90 is 5.07× (4.82× and 5.33× in the two rounds), and 15 of 26 PRs are above 3×.
   - The median is above 3× in both rounds (3.14× and 3.29×) and in their mean (3.18×). That settles these PRs, not
     the population: 3× lies inside the interval that resampling the repositories gives (2.88–3.73×).
@@ -1388,7 +1390,8 @@ python3 -I Probes/CostStudy/nfr15/summarize.py Probes/CostStudy/nfr15/sample-tun
       them it would read 3.8× and 4.3×;
     - CombineExt #168 (5.07×, the p90 PR) runs both hybrids, about 22 s together.
 - **Revision.**
-  - The decision is the PRD's (§16 M0: "NFR-15 confirmed or revised").
+  - The decision is the PRD's (§16 M0: "NFR-15 confirmed or revised"). **Decided 2026-12-29:** median ≤ 4×, p90 ≤ 6×. The
+    resampling interval of the p90 (3.99–7.21×) holds 6×, so this sample does not show that the population meets it.
   - **A 3× bound** holds at no p90. At the median it does not hold for all 26 PRs, but it does for those
     with no swapped hybrid (2.86×, n = 15) and for those touching no test (2.87×, n = 14).
   - **A 5× bound at the p90 is on the line:** round 1 is inside it, round 2 outside, the mean 5.07×. On these PRs the
@@ -2072,11 +2075,96 @@ A whole-file rule (`file_length`) is reported on the file's last line, so its hu
 SwiftLint 0.55.0, its relative paths from 0.56.0 and its rule list from 0.63.3 (SwiftLint's change log); only 0.65.1 was
 run. The log was not validated against the SARIF schema. Output: `Probes/SwiftLintReporters/results/0.65.1.txt`.
 
+## macOS isolation (NFR-8, NFR-10)
+
+**One throwaway macOS VM per run, with no network connected, is the mechanism.** A test in it reached none of the Mac's files, processes
+or network. `revid pr` ran in it with no network and gave the fixture's expected finding. On a loaded Mac, starting and removing the
+VM takes a median of 27 s, and the first run in a fresh VM takes about 48 s longer than a second one there. Three things to act on:
+
+- **Start every VM with `--no-clipboard`.** By default Tart 2.43.0 gives the VM the Mac's clipboard, also without a window: a fresh VM read 83
+  bytes, and 0 with the option. The five scripts that build corpus code in a VM used the default until 2026-12-29, so that code could
+  read whatever was copied on the Mac while a VM ran. They now pass the option.
+- **Tart's default network is not isolation.** From it a test reached the internet and the Mac itself.
+- **Do not start tests as another account with `sudo`.** They stay in the login session of the account that ran `sudo`, and launchd ran a copy for the test with that account's
+  rights.
+
+### What a test could reach
+
+| | Nothing (control) | Seatbelt | Seatbelt, tightened | Another account, `sudo` | Another account, launchd | VM, default network | VM, no network |
+|---|---|---|---|---|---|---|---|
+| Read, write or list the account's home and decoys | yes | no | no | not directly | no | no | no |
+| Have launchd copy a file for it, two ways tried | yes | no | no | **yes** | no | not asked | not asked |
+| Open an internet connection | yes | no | no | no (`pf`) | no (`pf`) | **yes** | no |
+| Look up an internet name | yes | **yes** | no | **yes** | **yes** | **yes** | no |
+| Reach the Mac over the network | not asked | not asked | not asked | not asked | not asked | **yes** | no |
+| Connect to a server of its own (loopback) | yes | **refused** | **refused** | **refused** | **refused** | yes | yes |
+| Kill the account's process | yes | no | no | no | no | no | no |
+| See the account's processes | yes | **yes** | **yes** | **yes** | **yes** | no | no |
+| Use the keychain service | yes | **yes** | **yes** | **yes** | **yes** | the VM's | the VM's |
+| Use the clipboard service | yes | **yes** | no | **yes** | no | the VM's | the VM's |
+
+The two account columns ran inside a VM, and "the account" there is the VM's own. Seatbelt gave the same answers on the Mac and in the VM; the launchd copy was tried only
+in the VM. A name lookup matters because a name can carry data out. In both VMs root could not write to a folder shared read-only.
+Both VMs were started with `--no-clipboard`; without it "the VM's" clipboard is the Mac's.
+
+- **Seatbelt's "no" for files covers `/Users` and the decoys only.** Both profiles leave the account's temporary folder readable and
+  writable, and files outside `/Users` readable.
+- **A refused loopback breaks honest tests:** one that starts a local server would fail under both profiles and under the account's `pf` rule,
+  for a reason unrelated to the pull request. In the VM with no network it works.
+- **launchd answers under both profiles.** Neither of the two ways tried got it to copy a file; others were not tried.
+
+### What it costs
+
+`revid pr` at tier 2 on the planted fixture m3-intended-change, in a VM with 6 CPUs and 10 GB. Medians, with the range:
+
+| | Golden VM prepared: booted, the job run once, shut down | Golden VM never booted | Two VMs at once, never booted |
+|---|---|---|---|
+| Clone, boot, stop and delete | 26.9 s (17.3–51.2) | 64.3 s (50.2–90.6) | 48.0 s (37.4–67.6) |
+| First job | 98.4 s (82.5–124.3) | 103.0 s (96.7–135.7) | 117.5 s (113.6–122.8) |
+| Same job again | 53.2 s (47.5–57.9) | 56.2 s (52.6–73.9) | 76.1 s (53.8–79.9) |
+| Start and remove, plus first job minus second, per VM | 81.3 s (52.4–100.9) | 114.3 s (84.1–147.1) | 100.8 s (83.8–110.5) |
+| Disk the VM adds | 0.26 GiB | 13.9 GiB | 13.9 GiB |
+| VMs | 5 | 5 | 6 |
+
+- **Prepare the golden VM: boot it, run a job in it, then shut it down cleanly.** macOS rewrites the downloaded disk image the first time a VM opens it. Otherwise
+  every clone does that again. A golden VM that was only booted was not timed.
+- **Against the Mac:** the first job, the only one a throwaway VM does, took 103.0 s where the same job took 87.6 s on the Mac (71.3–114.3,
+  n = 10, same rounds as the never-booted column). A second job in the same VM was faster than on the Mac. The Mac was busy with other work
+  (1-minute load 14–46 throughout), so this says nothing about a quiet machine. The columns ran one after the other, not interleaved.
+- **The golden VM takes 83 GB** and has to be rebuilt for each Xcode.
+- **Two at once** is what the licence allows. Pairs finished both jobs in every round.
+
+### Answers
+
+- **NFR-10:** the mechanism is a VM per run (Apple's Virtualization framework, here through Tart), with its network card connected to
+  nothing. That needs no administrator rights on the Mac, unlike Tart's own packet filter, Softnet. Commands still reach the VM, over a channel that is not a network.
+- **The licence** (macOS 27, section 2B(iii)) allows two extra copies of macOS in VMs on each Mac, for software development, testing during it, macOS Server or personal
+  use. It excludes service-bureau and similar use. Offering continuous integration to others falls under section 3, which has terms of its own.
+- **GitHub-hosted macOS runners** already are a new VM per runner, with passwordless `sudo`, and cannot start another
+  ([GitHub's reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)). So a job with no secrets and no write token
+  gets a throwaway machine, but it has a network, and the tests share the machine with revid. The tightened Seatbelt profile was the best layer tried for that. It
+  rests on `sandbox-exec`, which its manual page calls deprecated. Nothing was run on GitHub.
+- **Seatbelt alone** is not the mechanism. A test under it sees every process and reaches the keychain service, and each service left open has to be found
+  and refused one by one, as the resolver and the clipboard were.
+
+### Not answered
+
+- **Dependencies.** The fixture has none. Without a network they must be fetched before, in a step that has one (NFR-6). Which step evaluates the
+  head's manifest, and where, is open.
+- **revid itself.** In these runs revid ran in the VM as the same user as the tests, so the VM protects the Mac, not the report (NFR-11).
+- **`revid pr` under Seatbelt.** Only a one-test package with XCTest off ran under the profiles.
+- **Attacks on the VM software** were not tried. The probe asks for ordinary access only, so "no" means this test did not get it.
+- **NFR-12's limits.** CPU and memory are the VM's; disk and time were not capped.
+- **A quiet machine, other hardware, Intel.** One Mac: M5 Pro, 18 cores, 64 GB, macOS 27.4; the guest has macOS 27.3 with Xcode 27.3.
+
+**Method.** `Probes/IsolationProbe/` (README, scripts, `results/`), run on 2026-12-29 with revid at `3f47d33`.
+
 ## Still not measured
 
 - **Linux beyond one machine type** (SW-26): no planted fixture and no end-to-end test ran on Linux, and x86_64, other distributions and Swift 6.3
   were not tried. The corpus PRs that agreed ran once on each platform.
-- **macOS isolation mechanism** (NFR-10): not attempted; CI mode stays Linux-only until it is.
+- **macOS isolation** (NFR-10): the mechanism is named and priced; fetching dependencies for a VM with no network, and a run on a
+  GitHub-hosted runner, are not tried.
 - **VA-8's curated share**: blind labellers mark the commits (`Probes/CostStudy/sweep/results/record.tsv` has the
   empty column). The history profile and the sweep's cost are measured on tuning-1, the cost with no coverage and on
   only two PRs with more than 6 commits.

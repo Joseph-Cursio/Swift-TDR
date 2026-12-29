@@ -106,9 +106,10 @@ need no `--open` and may rebuild PRs named in `--only`.
 ## Safety
 
 `corpus build` builds and tests third-party packages: their manifests, build plugins, macros and tests run as
-the current user, with network access for dependency resolution (§10.3, NFR-8, NFR-9). Run it under a
-separate macOS user account or in a VM that holds no credentials (no SSH keys, no `gh` login, no keychain
-items, no cloud tokens) and no files you care about. `docs/corpus/vm-build.sh <draw> <clones> [build options]`
+the current user, with network access for dependency resolution (§10.3, NFR-8, NFR-9). Run it in a
+VM that holds no credentials (no SSH keys, no `gh` login, no keychain items, no cloud tokens) and no files you care
+about, and start the VM with clipboard sharing off (`docs/m0-measurements.md`, "macOS isolation"). A separate macOS account
+is weaker: log in to it, since tests started in it with `sudo` can still act as your own account. `docs/corpus/vm-build.sh <draw> <clones> [build options]`
 does this in a Tart macOS VM (default image `ghcr.io/cirruslabs/macos-golden-gate-xcode:27`): it builds
 this repository's committed `HEAD` in the guest from a git bundle, shares the clones read-only, hands the host's
 build records in (a record the host lacks is removed in the guest, so deleting a tuning draw's `build.json` and

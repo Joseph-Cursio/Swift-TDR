@@ -1,6 +1,6 @@
 # NFR-15: tier 2 against a cold head build + test
 
-NFR-15 bounds the PR-level Tier 2 wall-clock at 3× a cold head `build + test`, for PRs touching ≤ 20 tests,
+NFR-15 bounded the PR-level Tier 2 wall-clock at 3× a cold head `build + test` when this ran (since 2026-12-29: median 4×, p90 6×), for PRs touching ≤ 20 tests,
 and asks for an M0 study on ≥ 10 repositories with a median and p90. This probe takes its sample from a
 corpus draw and runs every build in the Tart VM that builds the corpus, because building a drawn PR runs
 third-party code.

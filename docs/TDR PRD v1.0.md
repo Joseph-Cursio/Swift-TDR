@@ -738,7 +738,7 @@ Any arm containing a head-side tree runs **untrusted code**. These steps all cou
 |---|---|
 | NFR-8 | CI mode runs every untrusted step in an ephemeral sandbox with **no secrets, no write tokens and no network by default**. A separate trusted step posts comments and reads only the artifacts |
 | NFR-9 | Head code never runs in a context holding write credentials. The docs warn against CI triggers that check out PR code with elevated permissions. **Local mode** warns that head code runs with the user's privileges |
-| NFR-10 | **macOS isolation:** GitHub-hosted macOS runners have no containers, and `sandbox-exec` is deprecated. M0 names the mechanism (VM per run, within Apple's two-VMs-per-host licence term, or another) and its cost. **Until then, CI mode is Linux-only** |
+| NFR-10 | **macOS isolation: one throwaway macOS VM per run, with no network connected,** within Apple's two-VMs-per-host licence term. M0 named it and measured, on one loaded Mac, a median of 27 s to start and remove the VM, plus about 48 s for a slower first run (`docs/m0-measurements.md`, "macOS isolation"). `sandbox-exec` is deprecated and leaves services open, so it is at most a second layer. A GitHub-hosted macOS runner is itself a new VM and cannot start another: it needs a job with no secrets, and that second layer to refuse the network, which as tried also refuses tests their own local servers. **CI mode on macOS stays unbuilt until M5,** which is Linux first and must first settle how dependencies are fetched and how revid is kept apart from the tests (NFR-11) |
 | NFR-11 | **Integrity limit.** The evidence is trustworthy against honest authors and against authors reward-hacking the *suite*, **not** against code that attacks the *harness*:<br>• the orchestrator runs outside the arm sandbox;<br>• event streams are read through a channel the parent owns, with the writer's process identity checked against the child;<br>• artifact directories are not writable by the arm after it exits.<br>Every report states this limit |
 | NFR-12 | Per-arm CPU, memory, disk and wall-clock limits. A breach gives `INFRA: resource limit` |
 | NFR-13 | The tool's own processes never pass secrets into an arm's environment |
@@ -748,7 +748,7 @@ Any arm containing a head-side tree runs **untrusted code**. These steps all cou
 
 | ID | Target (illustrative) | Measured how |
 |---|---|---|
-| NFR-15 | PR-level Tier 2 wall-clock ≤ **3×** a cold head `build + test` for PRs touching ≤ 20 tests. **The plausible range is 2–5×**: two worktrees cannot share build directories, so dependencies (including macro dependencies such as swift-syntax) build twice, and overlay swaps may defeat incremental builds. SW-23's held-coverage mode is outside this budget and is priced separately | M0 study, ≥ 10 repositories, median and p90 |
+| NFR-15 | PR-level Tier 2 wall-clock against a cold head `build + test`, for PRs touching ≤ 20 tests: **median ≤ 4× and p90 ≤ 6×**. The limit was 3× until 2026-12-29, when the owner raised it **after** M0 had measured a median of 3.18× and a p90 of 5.07× without coverage (revision notes). **The plausible range is 2–5×**: two worktrees cannot share build directories, so dependencies (including macro dependencies such as swift-syntax) build twice, and overlay swaps may defeat incremental builds. SW-23's held-coverage mode is outside this budget and is priced separately | M0 study, ≥ 10 repositories, median and p90 |
 | NFR-16 | Hybrid arms reuse their revision's production build | Build log |
 | NFR-17 | Repetitions apply only to the cells named by EX-5 | Header reports reruns |
 | NFR-18 | Bisect cost scales with the number of PR-level flips. The commit-review sweep (CM-18) scales with the number of commits: N+1 incremental pure-arm build + test runs, plus hybrids for the test-touching commits only. Per-commit incremental cost is **[U]** | Header; M0 study (VA-8) |
@@ -1089,7 +1089,7 @@ Known flake sources: shared globals, `@MainActor` hops, `Date()`, `UUID()`, time
 | RK-8 | A PR silences its own lint (config edit or inline suppression) | Medium | Medium | Base config by default; `config-change` and `suppression-added` items (TK-3) |
 | RK-9 | A false identity merge hides a drop | Medium | High | ID-3/ID-5 resolve toward a split; SM-3 ≈ 0 |
 | RK-10 | Gaming the table | Medium | Medium | No score or default gate; a catching rule per move (N3, X1, S3, M4, M6, N1i, Silenced, Expectation-rerecorded, TK-3); a property test's trial-count cut or generator narrowing is assertive, so M2 reads it (SW-16b) |
-| RK-11 | Untrusted code in CI (manifests, plugins, macros, tests) | Medium | Critical | NFR-8 to NFR-10; Linux-only CI until macOS isolation is named |
+| RK-11 | Untrusted code in CI (manifests, plugins, macros, tests) | Medium | Critical | NFR-8 to NFR-10; on macOS a throwaway VM per run (NFR-10), Linux first (M5) |
 | RK-12 | Harness forgery by hostile test code | Low | High | NFR-11 parent-owned channel; the limit is stated in every report |
 | RK-13 | Unstable Swift APIs break across toolchains | High | Medium | SW-2 pins; toolchain matrix; conformance per toolchain |
 | RK-14 | Experimental SwiftProjectLint rules inject noise | Medium | Medium | A declared rule subset by default (SW-29, OQ-14); SM-11 per provider |
@@ -1520,6 +1520,14 @@ c0 is the structure step: no outcome moved, and its support line shows how far t
 | OSS-Fuzz CIFuzz ([docs](https://google.github.io/oss-fuzz/getting-started/continuous-integration/)); ClusterFuzzLite ([site](https://google.github.io/clusterfuzzlite/), [GitHub Actions](https://google.github.io/clusterfuzzlite/running-clusterfuzzlite/github-actions/)) | Short fuzz campaigns on a pull request (CIFuzz: 600 s by default; ClusterFuzzLite: `mode: 'code-change'`). A crash is reported only if it reproduces on the PR build and not on base builds. The crashing input is uploaded, and both can emit SARIF. ClusterFuzzLite lists Swift as supported; whether CIFuzz accepts Swift is not stated **[U]** | Fuzzing, which stays outside TDR's v1 matrix (NG-3). The output is a crash with a reproducer file, not a per-test verdict | Precedent for base-versus-head novelty, the same old-versus-new idea as R00/R11 (§15.2). Committed reproducers enter TDR as ordinary tests |
 
 ---
+
+## Revision notes (v1.0, amended 2026-12-29)
+
+- **NFR-15's limit goes from 3× to a median of at most 4× and a p90 of at most 6× (owner decision).** It was raised **after the result was known:** on tuning-1, plain Tier 2 took a median 3.18× and a p90 of 5.07× a cold head build + test (n = 26), so the 3× limit was missed (`docs/m0-measurements.md`). The owner gave no number, only that 3× does not matter to them; these two figures were proposed and are what M0's exit reads as "NFR-15 revised".
+  - **Coverage, which is inside NFR-15's budget, fits only if it is instrumented in place.** No revid build collects it yet. Estimated from `docs/m0-measurements.md` (#16), not measured: in place it adds about 0.1× on the median PR. SW-22's separate instrumented build, as written, adds about 1.9×, which would put the median near 5× and the p90 near 7×, past both limits. So either SW-22 changes or this limit is reopened when coverage ships.
+  - **The p90 is not settled for the population:** resampling the 26 repositories gives 3.99–7.21×, which holds 6×.
+  - **VA-2's kill criterion is unchanged:** a median above 5×.
+- **NFR-10 names the macOS isolation mechanism:** one throwaway macOS VM per run, with no network connected. M0 tried it beside Seatbelt profiles and a separate account, and priced it. "CI mode is Linux-only until then" is replaced by M5's own order, Linux first, and by the two questions M5 must settle: fetching dependencies, and keeping revid apart from the tests. RK-11 follows.
 
 ## Revision notes (v1.0, amended 2026-12-26)
 

@@ -16,7 +16,7 @@ set -uo pipefail
 stage=$1 script=$2; shift 2
 VM=${VM:-revid-corpus}
 tart set "$VM" --cpu 6 --memory 10240
-tart run --no-graphics --dir=in:"$stage/in":ro --dir=out:"$stage/out" "$VM" > "$stage/tart.log" 2>&1 &
+tart run --no-graphics --no-clipboard --dir=in:"$stage/in":ro --dir=out:"$stage/out" "$VM" > "$stage/tart.log" 2>&1 &
 vm=$!
 trap 'tart stop "$VM" >/dev/null 2>&1; wait $vm 2>/dev/null' EXIT
 for _ in $(seq 1 120); do

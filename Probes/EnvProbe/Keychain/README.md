@@ -99,5 +99,5 @@ account's default keychain and search list were still `login.keychain-db` alone,
 left. So under E109 a write with interaction allowed neither blocks nor reaches the developer's keychain,
 and an existing login item is out of reach by name. Naming the login keychain's path still reaches it (it was
 unlocked, as the account left it): E109 changes defaults and the search list, it is no
-sandbox, and NFR-10's isolation mechanism stays unmeasured.
+sandbox, and not NFR-10's isolation mechanism (measured since: `docs/m0-measurements.md`, "macOS isolation").
 

@@ -5,7 +5,7 @@ import RevidCorpus
 /// `corpus build` (E107): `revid pr --tier 0` on each screened pull request's landed pair, one at
 /// a time, recording buildability by cause in `build.json`, measurements in `build-timing.json`,
 /// and `sheet.tsv`, after each pull request (resumable). Runs third-party manifests, plugins and
-/// macros as the current user: run it under a separate account or VM without credentials. An
+/// macros as the current user: run it in a VM without credentials (docs/corpus/README.md, Safety). An
 /// evaluation draw is built only with `--open`, from a committed draw directory, and is then opened.
 struct BuildCommand: ParsableCommand {
     static let configuration = CommandConfiguration(

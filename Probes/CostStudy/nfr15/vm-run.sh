@@ -87,7 +87,7 @@ exit $status
 GUEST
 
 tart set "$VM" --cpu "$CPUS" --memory "$MEMORY_MB"
-tart run --no-graphics --dir=in:"$stage/in":ro --dir=out:"$stage/out" --dir=clones:"$clones":ro "$VM" &
+tart run --no-graphics --no-clipboard --dir=in:"$stage/in":ro --dir=out:"$stage/out" --dir=clones:"$clones":ro "$VM" &
 vm_pid=$!
 started=1
 echo "waiting for $VM to boot"
