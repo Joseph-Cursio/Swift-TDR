@@ -74,6 +74,8 @@ at least one example row, and a line that looks like a step or keyword written w
   says what the question is. It runs like any other.
 - `@wip` marks a scenario that isn't expected to pass yet. Its failure is recorded as a known issue, and once it
   passes the test fails at the scenario's line, saying to take the tag off.
+- Both need a full link to their issue in a comment just above the tag. `OpenScenarioTests` fails for one that has
+  none.
 
 The specification is [docs/TDR PRD v1.0.md](../docs/TDR%20PRD%20v1.0.md), which says why each rule exists. These
 features say what revid does, and where the two differ, one of them is wrong. `swift run doc-lint` checks that the
