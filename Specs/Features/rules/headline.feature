@@ -83,6 +83,7 @@ Feature: What the report opens with
 
     # The new support makes the test tell the old code from the new. That may be a stronger test, or a fixture written
     # to fit the change, so it stays out until it is known which is more common (OQ-20).
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: Only the new support tells the old code from the new
       Given the pull request changes Sources/Ledger/Ledger.swift

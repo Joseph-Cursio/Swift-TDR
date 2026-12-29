@@ -56,6 +56,7 @@ Feature: A test the pull request did not edit
 
     # Nothing changed here, so it is an open question whether U7 should say anything (the questions for the PRD
     # after E50). U7's pattern is XPASS at head, whatever happened at base (§7.7).
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: The issue happened at neither revision
       Given an unchanged test

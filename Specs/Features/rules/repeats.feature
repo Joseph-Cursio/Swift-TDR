@@ -161,6 +161,7 @@ Feature: Which results are run again
 
     # The first result stands, though no later run gave one to compare it with, and the report doesn't say so. E20
     # leaves such runs out and doesn't say what follows when none is left.
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: No run after the first gives a result
       Given the pull request changes Sources/Ledger/Ledger.swift

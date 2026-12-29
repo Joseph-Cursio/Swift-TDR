@@ -153,6 +153,7 @@ Feature: A test the pull request added or edited
 
       # §6.6 says tier 1 shows whether an edited test discriminates, but every M rule except M9 reads R10, which only
       # tier 2 runs. It is an open question for the PRD (after E50).
+      # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
       @undecided
       Examples: It passes
         | R11  | rule | level         |
