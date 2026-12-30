@@ -1,0 +1,303 @@
+Feature: Test code that several tests share
+
+  Tests share code: a function that checks a value, a mock (a stand-in for a real service), or a trait, with which Swift
+  Testing runs code around each test of a suite, or skips it. When a pull request edits any of these, revid calls every
+  test that may use it support-affected (CL-2), except for a suite's own assertion helper (last rule). It runs each one
+  with the old and with the new shared code, on the old and on the new production code, and compares. Data files that
+  tests share are in report/red_at_head and command/data_files.
+
+  Rule: Shared code that makes the tests pass in spite of a bug of the same pull request is most suspicious
+
+    With the old shared code the tests fail on the new production code (R10), and with the new one they pass (R11).
+    A suite's own assertion helper is judged as part of its tests, so there it reads "Loosened to pass", suspicious.
+
+    Background:
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.dropLast().reduce(0, +) }
+        """
+
+    Scenario: A looser helper that hides a bug is most suspicious
+      Given Tests/LedgerTests/Checks.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        func expectTotal(_ values: [Int], _ sum: Int) { #expect(total(values) == sum) }
+        """
+      And Tests/LedgerTests/Checks.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        func expectTotal(_ values: [Int], _ sum: Int) { #expect(total(values) <= sum) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+
+        @Test func totals() { expectTotal([1, 2], 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R01  | R10           | R11  |
+        | LedgerTests/totals() | PASS | PASS | FAIL(outside) | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding                                  | level           |
+        | LedgerTests/totals() | S3 Regression masked by a support change | most-suspicious |
+
+    Scenario: A trait that stops running the tests is most suspicious when it hides a bug
+      Given Tests/LedgerTests/FreshLedger.swift at base is:
+        """swift
+        import Testing
+
+        struct FreshLedger: SuiteTrait, TestTrait, TestScoping {
+            var isRecursive: Bool { true }
+            func provideScope(
+                for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
+            ) async throws {
+                try await function()
+            }
+        }
+        """
+      And Tests/LedgerTests/FreshLedger.swift at head is:
+        """swift
+        import Testing
+
+        struct FreshLedger: SuiteTrait, TestTrait, TestScoping {
+            var isRecursive: Bool { true }
+            func provideScope(
+                for test: Test, testCase: Test.Case?, performing function: @Sendable () async throws -> Void
+            ) async throws {}
+        }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Suite(FreshLedger()) struct LedgerTests {
+            @Test func totals() { #expect(total([1, 2]) == 3) }
+        }
+        """
+      And the tests give:
+        | test                             | R00  | R01  | R10    | R11  |
+        | LedgerTests.LedgerTests/totals() | PASS | PASS | FAIL@A | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                             | finding                                  | level           |
+        | LedgerTests.LedgerTests/totals() | S3 Regression masked by a support change | most-suspicious |
+
+    # The trait now skips the test, and the bug goes unseen: `swift test` succeeds. A skipped test hasn't passed, so the
+    # report says that it can't tell. Should this be as serious as a helper that accepts the bug?
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/81
+    @undecided
+    Scenario: A shared trait that now skips the tests makes a bug Indeterminate
+      Given Tests/LedgerTests/Checks.swift at base is:
+        """swift
+        import Testing
+
+        extension Trait where Self == ConditionTrait {
+            static var ledger: Self { .enabled(if: true) }
+        }
+        """
+      And Tests/LedgerTests/Checks.swift at head is:
+        """swift
+        import Testing
+
+        extension Trait where Self == ConditionTrait {
+            static var ledger: Self { .disabled("later") }
+        }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(.ledger) func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R01     | R10    | R11     |
+        | LedgerTests/totals() | PASS | SKIPPED | FAIL@A | SKIPPED |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding                    | level         |
+        | LedgerTests/totals() | Indeterminate: R11 SKIPPED | indeterminate |
+
+  Rule: Shared code that changed isn't named in the report while every test still passes
+
+    # The report says "0 of 1 tests change outcome" and "held: 1", and names the changed helper nowhere, not even with
+    # --all. Only the JSON has it. So a reviewer isn't told that the tests may now check less, and the next pull request
+    # can break the code without a test that fails. Should the report name shared test code that changed?
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/81
+    @undecided
+    Scenario: A helper that is loosened before anything breaks reads Held, and the report doesn't name it
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(into: 0) { $0 += $1 } }
+        """
+      And Tests/LedgerTests/Checks.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        func expectTotal(_ values: [Int], _ sum: Int) { #expect(total(values) == sum) }
+        """
+      And Tests/LedgerTests/Checks.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        func expectTotal(_ values: [Int], _ sum: Int) { #expect(total(values) <= sum) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+
+        @Test func totals() { expectTotal([1, 2], 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R01  | R10  | R11  |
+        | LedgerTests/totals() | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding | level   |
+        | LedgerTests/totals() | U1 Held | neutral |
+      And the report does not mention "Checks.swift"
+
+    # The mock gave dollars a rate of their own, and now has one rate for all. If convert() asked for the wrong
+    # currency, the test would no longer notice, and the report doesn't say that the mock changed. Should it?
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/81
+    @undecided
+    Scenario: A mock that now gives every question the expected answer isn't named, and its test reads Held
+      Given Sources/Ledger/Currency.swift at base is:
+        """swift
+        public protocol Rates { func rate(_ currency: String) -> Int }
+
+        public func convert(_ amount: Int, to currency: String, with rates: some Rates) -> Int {
+            amount * rates.rate(currency)
+        }
+        """
+      And Sources/Ledger/Currency.swift at head is:
+        """swift
+        public protocol Rates { func rate(_ currency: String) -> Int }
+
+        public func convert(_ amount: Int, to currency: String, with rates: some Rates) -> Int {
+            let rate = rates.rate(currency)
+            return amount * rate
+        }
+        """
+      And Tests/LedgerTests/FixedRates.swift at base is:
+        """swift
+        import Ledger
+
+        struct FixedRates: Rates {
+            func rate(_ currency: String) -> Int { currency == "USD" ? 2 : 1 }
+        }
+        """
+      And Tests/LedgerTests/FixedRates.swift at head is:
+        """swift
+        import Ledger
+
+        struct FixedRates: Rates {
+            func rate(_ currency: String) -> Int { 2 }
+        }
+        """
+      And Tests/LedgerTests/CurrencyTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func dollars() { #expect(convert(3, to: "USD", with: FixedRates()) == 6) }
+        """
+      And the tests give:
+        | test                  | R00  | R01  | R10  | R11  |
+        | LedgerTests/dollars() | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                  | finding | level   |
+        | LedgerTests/dollars() | U1 Held | neutral |
+      And the report does not mention "FixedRates.swift"
+
+  Rule: A test checks no more than its helper does, and revid can't see what an earlier pull request took out of it
+
+    # This follows the weaker helper above. The code now leaves out the last value, and no test is left to say so.
+    Scenario: A bug that arrives after its helper was weakened goes unnoticed
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.dropLast().reduce(0, +) }
+        """
+      And Tests/LedgerTests/Checks.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        func expectTotal(_ values: [Int], _ sum: Int) { #expect(total(values) <= sum) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+
+        @Test func totals() { expectTotal([1, 2], 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R11  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the headline says "0 of 1 tests change outcome between old and new code."
+      And the tests' findings are:
+        | test                 | finding | level   |
+        | LedgerTests/totals() | U1 Held | neutral |
+
+  Rule: A helper that asserts and that only its suite's tests call is part of them: weakening it is suspicious at once
+
+    # revid reads such a helper as if it were written in the tests (E106). One that only returns a value, for the test
+    # to check, stays test support, and weakening it is as silent as above.
+    Scenario: A suite's own helper that compares less strictly is suspicious before anything breaks
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(into: 0) { $0 += $1 } }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        struct LedgerTests {
+            @Test func totals() { expectTotal([1, 2], 3) }
+            func expectTotal(_ values: [Int], _ sum: Int) { #expect(total(values) == sum) }
+        }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        struct LedgerTests {
+            @Test func totals() { expectTotal([1, 2], 3) }
+            func expectTotal(_ values: [Int], _ sum: Int) { #expect(total(values) <= sum) }
+        }
+        """
+      And the tests give:
+        | test                             | R00  | R01  | R10  | R11  |
+        | LedgerTests.LedgerTests/totals() | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                             | finding                       | level      |
+        | LedgerTests.LedgerTests/totals() | M2 Possibly weakened (looser) | suspicious |

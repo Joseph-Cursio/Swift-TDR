@@ -49,7 +49,8 @@ enum ClassificationSteps {
         }
         try registry.define("the change classes are:") { world, context in
             let table = try StepTable<ClassColumn>(context.dataTable(), first: .test)
-            try table.check(try world.tests.requireRows(), what: "The change classes") { column, row in
+            let rows = try world.review.isJudged ? world.review.classes : world.tests.requireRows()
+            try table.check(rows, what: "The change classes") { column, row in
                 column.value(in: row)
             }
         }

@@ -1,0 +1,154 @@
+import Foundation
+import Gherkin
+import RevidCore
+
+/// Runs the built `revid` in a scenario's repository, with a temporary directory of its own and the stand-in `swift`,
+/// and ends everything it started.
+struct RevidCommand {
+    /// The signal a run is sent, and when.
+    struct Stop {
+        var signal: Int32
+        var stage: StandInSwift.Stage
+    }
+
+    /// Longer than any command takes, also on a busy machine.
+    private static let deadline = 90.0
+
+    /// What to type, such as `revid pr --tier 0`. A shell reads it.
+    let line: String
+    let repository: PullRequestRepository
+    let swift: StandInSwift
+    /// The scenario's own variables of the shell.
+    private let variables: [String: String]
+    private let bin: URL
+
+    init(
+        _ line: String, in repository: PullRequestRepository, part: StandInSwift.Part, variables: [String: String] = [:]
+    ) throws {
+        let words = line.split(separator: " ")
+        try expect(words.first == "revid", "\"\(line)\" is no command of revid's.")
+        // It would remove the kept folders of the user's own runs if the temporary directory weren't the scenario's.
+        try expect(!words.contains("clean"), "No scenario runs revid clean.")
+        self.line = line
+        self.repository = repository
+        self.variables = variables
+        bin = repository.folder.appendingPathComponent("bin", isDirectory: true)
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let revid = bin.appendingPathComponent("revid")
+        // On Linux a program that a test starts has most signals blocked, SIGHUP too. A terminal blocks none.
+        let script = """
+            #!/usr/bin/perl
+            use POSIX ();
+            POSIX::sigprocmask(POSIX::SIG_SETMASK(), POSIX::SigSet->new);
+            exec '\(try Self.binary().path)', @ARGV or die "revid: $!";
+
+            """
+        try Data(script.utf8).write(to: revid)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: revid.path)
+        swift = try StandInSwift(
+            bin: bin, folder: repository.folder.appendingPathComponent("stand-in"), part: part,
+            brokenFile: try repository.files.changedProductionFile()
+        )
+    }
+
+    /// Runs the command to its end, or until `stop`.
+    func run(stop: Stop? = nil) throws -> CommandResult {
+        let before = repository.snapshot()
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        // `exec` makes the shell's process revid's, so that the signal reaches revid.
+        process.arguments = ["-c", stop == nil ? line : "exec \(line)"]
+        process.currentDirectoryURL = repository.package
+        process.environment = environment
+        let output = try Self.file(repository.folder.appendingPathComponent("output"))
+        let errors = try Self.file(repository.folder.appendingPathComponent("errors"))
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = output.handle
+        process.standardError = errors.handle
+        defer { end(process) }
+        try process.run()
+        if let stop {
+            try Self.wait("The run never got to the \(stop.stage.rawValue)") { swift.isWaiting || !process.isRunning }
+            guard process.isRunning else {
+                throw StepFailure("revid ended before it got to the \(stop.stage.rawValue): \(try errors.text())")
+            }
+            kill(process.processIdentifier, stop.signal)
+        }
+        try Self.wait("revid didn't end") { !process.isRunning }
+        try expect(swift.problems.isEmpty, "The stand-in for swift can't do this: \(swift.problems)")
+        return CommandResult(
+            status: Int(process.terminationStatus) + (process.terminationReason == .uncaughtSignal ? 128 : 0),
+            output: repository.shown(try output.text()), errors: repository.shown(try errors.text()),
+            changedFiles: Self.differences(before, repository.snapshot()), stillRunning: leftovers(),
+            hasStarted: !swift.started.isEmpty,
+            runFolders: (try? FileManager.default.contentsOfDirectory(
+                atPath: repository.folder.appendingPathComponent("revid-arms").path
+            )) ?? [],
+            variables: swift.variables()
+        )
+    }
+
+    /// The user's own, with the scenario's commands first and its folder for the temporary directory. The first two
+    /// variables are for macOS and for Linux: on macOS, Foundation doesn't read `TMPDIR`. The folder exists, as macOS
+    /// would make one nobody can remove.
+    private var environment: [String: String] {
+        var result = ThrowawayGit.environment.merging(variables) { _, given in given }
+        result["DIRHELPER_USER_DIR_SUFFIX"] = repository.folder.lastPathComponent
+        // Perl warns on standard error of a locale the machine doesn't have.
+        result["PERL_BADLANG"] = "0"
+        result["TMPDIR"] = repository.folder.path + "/"
+        result["PATH"] = "\(bin.path):\(result["PATH"] ?? "/usr/bin:/bin")"
+        return result
+    }
+
+    /// How many processes still run. One that was killed may take a moment to end.
+    private func leftovers() -> Int {
+        for _ in 0..<10 where !swift.running().isEmpty {
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+        return swift.running().count
+    }
+
+    /// Ends the command, if it still runs, and all it started, before its temporary directory is removed.
+    private func end(_ process: Process) {
+        if process.isRunning {
+            kill(process.processIdentifier, SIGKILL)
+            process.waitUntilExit()
+        }
+        for _ in 0..<50 where !swift.running().isEmpty {
+            swift.end()
+            Thread.sleep(forTimeInterval: 0.05)
+        }
+    }
+
+    private static func wait(_ failure: String, until isDone: () -> Bool) throws {
+        let start = Date()
+        while !isDone() {
+            try expect(Date().timeIntervalSince(start) < deadline, "\(failure) within \(Int(deadline)) seconds.")
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+    }
+
+    private static func differences(_ before: [String: Data], _ after: [String: Data]) -> [String] {
+        Set(before.keys).union(after.keys).filter { before[$0] != after[$0] }.sorted()
+    }
+
+    /// An empty file for a stream of the command's: a pipe that fills up would stop it.
+    private static func file(_ url: URL) throws -> (handle: FileHandle, text: () throws -> String) {
+        try Data().write(to: url)
+        return (try FileHandle(forWritingTo: url), { try String(contentsOf: url, encoding: .utf8) })
+    }
+
+    /// The `revid` that was built with these tests, beside their bundle, or else in the package's `.build/debug`.
+    private static func binary() throws -> URL {
+        let bundle = Bundle(for: SpecWorld.self).bundleURL
+        let package = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let folders = [bundle.deletingLastPathComponent(), bundle, package.appendingPathComponent(".build/debug")]
+        let binaries = folders.map { $0.appendingPathComponent("revid") }
+        guard let binary = binaries.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            throw StepFailure("Build the revid command first (swift build).")
+        }
+        return binary
+    }
+}

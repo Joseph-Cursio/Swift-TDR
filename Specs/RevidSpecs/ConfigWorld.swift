@@ -5,6 +5,15 @@ import RevidSwiftProfile
 /// A `.revid.yml`, in whichever commits the scenario puts it, and a command line, and what they resolve to
 /// (CF-1, CF-3, E57).
 struct ConfigWorld {
+    /// What the steps put on the command line.
+    struct Options: Equatable {
+        /// The commit `--base` names.
+        var base: String?
+        /// The file `--config` names.
+        var file: String?
+        var values = ResolvedConfig.CommandLine()
+    }
+
     /// What reading the file gave: the values, or why revid cannot use it.
     private var outcome: Result<ResolvedConfig, ConfigError>?
     private var warnings: [String] = []
@@ -96,6 +105,15 @@ struct ConfigWorld {
             "Judging a run reads only known_flaky, and the scenario sets \(others.map(\.key).joined(separator: ", "))."
         )
         return try requireConfig().knownFlaky
+    }
+
+    /// `When the pull request is judged`: the options the scenario gives. Its files are the pull request's, so a
+    /// `.revid.yml` given by the steps of config/ would be ignored, and fails instead.
+    func requireOptionsAlone() throws -> Options {
+        try expect(
+            files == ConfigFiles(), "Give the .revid.yml as a file of the pull request: \".revid.yml at base is:\"."
+        )
+        return Options(base: baseOption, file: configOption, values: commandLine)
     }
 
     /// Every setting with its value and source, as `revid config --explain` lists them. The values a run uses are

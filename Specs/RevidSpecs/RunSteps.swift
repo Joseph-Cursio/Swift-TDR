@@ -103,29 +103,30 @@ enum RunSteps {
     private static func defineThen(in registry: inout StepRegistry<SpecWorld>) throws {
         try registry.define("the tests' findings are:") { world, context in
             let table = try StepTable<TestColumn>(context.dataTable(), first: .test)
-            try table.check(try world.run.requireVerdicts(), what: "The tests' findings") { column, item in
+            try table.check(try world.judged.requireVerdicts(), what: "The tests' findings") { column, item in
                 column.value(of: item.test, item.verdict)
             }
         }
         try registry.define(findings) { world, context in
             let table = try StepTable<FindingColumn>(context.dataTable(), first: .rule)
             try expect(!table.rows.isEmpty, "The table has no row. Write \"the run has no findings\".")
-            try table.check(try world.run.requireReport().runFindings, what: "The run's findings") { column, finding in
+            let runFindings = try world.judged.requireReport().runFindings
+            try table.check(runFindings, what: "The run's findings") { column, finding in
                 column.value(in: finding)
             }
         }
         try registry.define("the run has no findings") { world, _ in
-            let lines = try world.run.requireReport().runFindings.map(\.line)
+            let lines = try world.judged.requireReport().runFindings.map(\.line)
             try expect(lines.isEmpty, "The run has findings: \(lines.joined(separator: " · "))")
         }
     }
 
     private static func defineReportLines(in registry: inout StepRegistry<SpecWorld>) throws {
         try registry.define("the headline says {string}") { world, context in
-            try expectLine(context.arguments[0].text, in: try world.run.requireHeadline(), of: "headline")
+            try expectLine(context.arguments[0].text, in: try world.judged.requireHeadline(), of: "headline")
         }
         try registry.define("the provenance says {string}") { world, context in
-            let lines = FindingsProvenance.lines(try world.run.requireReport(), linkage: nil)
+            let lines = FindingsProvenance.lines(try world.judged.requireReport(), linkage: world.judged.linkage)
             try expectLine(context.arguments[0].text, in: lines, of: "provenance")
         }
     }

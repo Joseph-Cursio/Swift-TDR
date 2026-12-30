@@ -27,6 +27,8 @@ struct VocabularyTests {
         let wrong = RowStepsTests.wrongResults + RunStepsTests.wrongResults + RepeatStepsTests.wrongResults
             + KnownFlakyStepsTests.wrongResults + ReportedTestStepsTests.wrongResults + ConfigStepsTests.wrongResults
             + ConfigSourceStepsTests.wrongResults + ClassificationStepsTests.wrongResults
+            + ReportStepsTests.wrongResults + CommandStepsTests.wrongResults
+            + EnvironmentStepsTests.wrongResults
         for phrase in thens {
             let expression = try CucumberExpression(phrase)
             let isCovered = wrong.contains { expression.match($0.failingStep) != nil }

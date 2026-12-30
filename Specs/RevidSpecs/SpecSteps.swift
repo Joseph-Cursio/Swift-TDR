@@ -9,6 +9,10 @@ enum SpecSteps {
         try RunSteps.define(in: &registry)
         try ConfigSteps.define(in: &registry)
         try ClassificationSteps.define(in: &registry)
+        try PullRequestSteps.define(in: &registry)
+        try ReportSteps.define(in: &registry)
+        try CommandSteps.define(in: &registry)
+        try EnvironmentSteps.define(in: &registry)
         return registry
     }
 }

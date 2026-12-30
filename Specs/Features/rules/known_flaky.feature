@@ -251,3 +251,44 @@ Feature: Tests on the known-flaky list
         | LedgerTests/total() | unchanged | PASS | PASS |
       When the run is judged
       Then the provenance says "known-flaky list (CF-2): none configured; no transition is demoted"
+
+  Rule: Unless `--config` names a file, a pull request that edits the list is judged with the old one and gets a warning
+
+    # A new entry counts once it is merged (E57), and from then on a real failure of that test is only a note. So the
+    # moment to object is now. But the report doesn't say which tests the pull request lists, nor that totals() passed
+    # on both codes and doesn't look flaky. Should the warning name the tests that are added?
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/75
+    @undecided
+    Scenario: Putting a passing test on the known-flaky list gives a warning that doesn't name the test
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(into: 0) { $0 += $1 } }
+        """
+      And .revid.yml at head is:
+        """yaml
+        known_flaky:
+          - LedgerTests/totals()
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R11  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the report has the lines:
+        """
+        warning: the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config
+        """
+      And the tests' findings are:
+        | test                 | finding | level   |
+        | LedgerTests/totals() | U1 Held | neutral |
+      And the provenance says "known-flaky list (CF-2): none configured; no transition is demoted"
