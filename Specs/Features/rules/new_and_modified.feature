@@ -30,9 +30,16 @@ Feature: A test the pull request added or edited
         | HARNESS-INCOMPATIBLE(overlay) | FAIL@A | N4   | suspicious | Red new test |
 
       Examples: It checks nothing at head
-        | R01    | R11     | rule | level      | finding       |
-        | PASS   | SKIPPED | N5   | suspicious | Born silenced |
-        | FAIL@A | XFAIL   | N5   | suspicious | Born silenced |
+        | R01  | R11     | rule | level      | finding       |
+        | PASS | SKIPPED | N5   | suspicious | Born silenced |
+
+      # The test fails on the old code and reaches its known issue on the new. Is it evidence for the change? See
+      # rules/known_issues.
+      # https://github.com/Joseph-Cursio/Swift-TDR/issues/72
+      @undecided
+      Examples: It expects a failure at head
+        | R01    | R11   | rule | level      | finding       |
+        | FAIL@A | XFAIL | N5   | suspicious | Born silenced |
 
   Rule: A new test that passes without the change is suspicious when nothing else demonstrates the code it names
 

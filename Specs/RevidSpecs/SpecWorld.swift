@@ -9,4 +9,16 @@ final class SpecWorld {
     var config = ConfigWorld()
     /// Features/classification: test files at base and at head, and each test's change class.
     var tests = ClassificationWorld()
+    /// Features/report and Features/command: the files of a pull request, and the results its tests give.
+    var pullRequest = PullRequestFiles()
+    var results = GivenResults()
+    /// Features/report: the pull request judged, and what revid writes about it.
+    var review = ReviewWorld()
+    /// Features/report/timing: how long a run took.
+    var timing = TimingWorld()
+    /// Features/command: the built command, and what it left.
+    var command = CommandWorld()
+
+    /// The run the scenario judged: the one of its pull request's files if it has them.
+    var judged: any JudgedRun { review.isJudged ? review : run }
 }

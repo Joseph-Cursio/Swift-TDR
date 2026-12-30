@@ -117,6 +117,8 @@ let package = Package(
         .testTarget(
             name: "RevidSpecs",
             dependencies: [
+                // Specs/Features/command runs it.
+                "revid",
                 "RevidCore",
                 "RevidSwiftProfile",
                 .product(name: "Gherkin", package: "SwiftGherkin"),

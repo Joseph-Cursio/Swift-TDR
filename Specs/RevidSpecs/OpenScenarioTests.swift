@@ -26,7 +26,7 @@ struct OpenScenarioTests {
                 above.append(line)
                 let tags = line.hasPrefix("@") ? line.components(separatedBy: " ") : []
                 guard tags.contains("@wip") || tags.contains("@undecided") else { continue }
-                let hasLink = above.contains { $0.contains("/issues/") }
+                let hasLink = above.contains { $0.contains(/\/issues\/[0-9]/) }
                 #expect(hasLink, "\(file):\(index + 1) has no issue link above its tag")
             }
         }

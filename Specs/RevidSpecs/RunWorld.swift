@@ -4,7 +4,7 @@ import RevidSwiftProfile
 
 /// A whole run as a scenario describes it: the changed files, every test's cells and the crashes no rerun
 /// reproduced. The rules about a run judge it (E47).
-struct RunWorld {
+struct RunWorld: JudgedRun {
     /// The columns `Given the tests are:` can have.
     enum TestColumn: String, CaseIterable {
         case test
@@ -23,6 +23,8 @@ struct RunWorld {
         case modules
     }
 
+    /// What each test names isn't given, so the provenance says nothing of it.
+    let linkage: LinkageReport? = nil
     private var tier = Tier.two
     /// The revisions whose own code does not build: the base (EX-13) or the head (E100).
     var buildFailed: Set<Revision> = []
@@ -171,6 +173,17 @@ struct RunWorld {
             "A FLAKY cell was run again already: give its first result, and the later ones in their own table."
         )
         return repeats
+    }
+
+    /// `When the pull request is judged`: the tier. What else these steps say of a run comes from the pull request's
+    /// own files then, so it fails instead of being ignored.
+    func requireTierAlone() throws -> Tier {
+        try expect(
+            changedPaths.isEmpty && rows.isEmpty && crashes.isEmpty && laterRuns == nil && moduleReach == nil
+                && !hasUnreadableTargets,
+            "A pull request with files of its own is judged by them, so leave out the steps that describe a run."
+        )
+        return tier
     }
 
     func requireReport() throws -> FindingsReport {

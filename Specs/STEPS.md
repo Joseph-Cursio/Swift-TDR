@@ -6,9 +6,12 @@ describe what a user sees (the cells, the finding, the settings, the code of a t
 built.
 
 The step definitions are in `RevidSpecs/`, one file for each kind of feature: `RowSteps.swift` (`rules/`),
-`RunSteps.swift` (`rules/whole_run`, `known_flaky`, `headline` and `repeats`), `ConfigSteps.swift` (`config/`) and
-`ClassificationSteps.swift` (`classification/`). What a scenario builds up is in the `…World.swift` beside each. They use the public API of `RevidCore`
-and `RevidSwiftProfile` only. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
+`RunSteps.swift` (`rules/whole_run`, `known_flaky`, `headline` and `repeats`), `ConfigSteps.swift` (`config/`),
+`ClassificationSteps.swift` (`classification/`), `PullRequestSteps.swift` (a pull request's own files, for `report/` and
+`command/`), `ReportSteps.swift` (`report/`), `CommandSteps.swift` (`command/`) and `EnvironmentSteps.swift`
+(`command/what_the_code_can_see`). What a scenario builds up is in the
+`…World.swift` beside each. They use the public API of `RevidCore` and `RevidSwiftProfile` only, and those of
+`command/` run the built `revid`. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
 used by a feature, and each Then has a wrong result it fails on in the `…StepsTests.swift` beside it. It also fails on a
 scenario with no Then, and on a table or doc string under a phrase that takes none (one that doesn't end in `:`).
 
@@ -95,10 +98,58 @@ below, and empty without one. Judging reads no other setting, so a file that has
 | `Given the file {string} at base:` and a doc string | Another file of a test target, by its path under Tests/<target>: tests, a helper or a resource. There is no Package.swift in these scenarios, and every target counts as declared in both commits. Adding one would change it, and mark every test (D11). | As above. |
 | `Given the file {string} at head:` and a doc string | The same at head. | As above. |
 
+#### A pull request's own files (`report/`, `command/`, and the features of `rules/` and `classification/` that judge one)
+
+The files are commits of a real git repository, made for the scenario and removed after it. Every path is from the
+repository's root and has no space: `Sources/Ledger/Ledger.swift`. Swift that doesn't parse fails the step. A package
+the scenario gives no `Package.swift` has a usual one, with the library `Ledger` and its tests `LedgerTests`, so a
+scenario with other targets gives its own. Any file will do: a resource, a script, `.revid.yml`, or Swift that belongs
+to no target.
+
+In all revid prints, the base commit is called 3f1c2ab, the pull request's last commit 7a44e10 and a later commit on
+main 9d04e6b, as their real names depend on what is in them. The repository is `/work/Ledger` and the temporary
+directory `/tmp`. The pull request's branch is `pull-request`, and it is checked out. If its files are the base's, it
+has no commit of its own.
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given {word} at base is:` and a doc string | A file in the commit where the branch left main. | `git fast-import` when a When step needs the repository. |
+| `Given {word} at head is:` and a doc string | A file in the pull request's last commit. A file given at base only is one the pull request deletes. | As above. |
+| `Given {word}, the same at base and head, is:` and a doc string | Both at once: a file the pull request doesn't change. | As above. |
+| `Given {word} on main is now:` and a doc string | Main has moved on: a colleague's later commit there adds the file, or changes it. The branch doesn't have it. | As above. |
+| `Given the package is in {word}` | The package's folder, such as `Packages/Ledger`, for a repository with several. The command is run there. Paths stay the repository's: `Packages/Ledger/Sources/Ledger/Ledger.swift`. | As above. |
+| `Given the main branch is called {word}` | Another name than `main`. | As above. |
+| `Given the checkout is a clone with one commit only` | The clone an automatic check on a server often starts with: the pull request's last commit, no other, and no main. For a command, as there is nothing to judge. | `git clone --depth 1`. |
+| `Given origin is a fork that is behind, and the branch was made from upstream's main` | `origin` is the author's fork, whose main is still the base commit. `upstream` is the project, whose main has what a step above gives `on main`. The branch starts there and follows it, so its files at head have main's changes too. | Remote branches in the repository. Nothing is fetched. |
+| `Given the checkout has an edited {word}:` and a doc string | A file of the last commit, with another text on disk. For a command: only commits are judged. | Written to the checkout. |
+| `Given the checkout has a staged {word}:` and a doc string | The same, or a new file, after `git add`. | And `git add`. |
+| `Given the checkout has an untracked {word}:` and a doc string | A new file nobody has added to git. | Written to the checkout. |
+| `Given the tests give:` and a table with `test`, then `R00`, `R01`, `R10` or `R11` | What each test gives in each cell. To judge a pull request, every test of both commits has a row, by the name the report prints, and exactly the cells its change class is read by. A cell left out is empty. For a command only `PASS` and `FAIL@A` will do, and a test without a row passes. A test whose results differ is run again and gives the same each time, so it reads `(repeated)`. A `FLAKY(2/3)` cell is given as such. | Kept for the When. |
+| `Given the failures are:` and a table with `test`, `cell` and `message`, then `detail` or `place` | What the test framework says of a cell that isn't a `PASS`, given before: `Expectation failed: total([1, 2]) == 3`, and as `detail` the line below it, such as the values. `place` is `Tests/LedgerTests/LedgerTests.swift:7:9`. Two rows for a cell are two failures. A command's tests fail once, at their first `#expect`, so `place` is left out. | `IssueEvidence`. |
+
+#### How long a run took (`report/timing`)
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given the arms took, in seconds:` and a table with `arm`, then `build`, `tests` or `repeats` | How long each arm took to build once, to run its tests once, and to run some again. An empty cell didn't happen. | `ArmTiming`. |
+| `Given the whole run took {int} seconds` | From start to end. What the arms don't explain, the report calls `other`. | `RunTiming`. |
+| `Given the whole run took {int} seconds, {int} of them asleep` | The same, and the computer slept for part of it. | `RunTiming.suspendedSeconds`. |
+
+#### The command (`command/`)
+
+| Phrase | Means | Step definition |
+|---|---|---|
+| `Given the shell has the variable {word} with the value {string}` | An environment variable of the shell the command is typed in, by its name: `GITHUB_TOKEN`. | `RevidCommand`'s environment. |
+| `Given the tests start a process that detaches itself` | Each run of the tests starts a server that puts itself in the background, in a session of its own (`setsid`). It ends by itself after two minutes, or with the scenario. | The stand-in `swift` starts it, see below. |
+
 ### When
 
 | Phrase | Means | Step definition |
 |---|---|---|
+| `When the pull request is judged` | What `revid pr` does with these commits, but the cells are given and nothing is built or run. The report above `Provenance:` is the one the command would print. The provenance leaves out what only a run knows, such as the machine. Of the steps before, the tier, the two builds and the command line's options (`--tier`, `--repeat`, `--base main`, `--config`) apply. A build that fails names the first production file the pull request changes. | `PullRequestJudge`: `SwiftClassification.analyze`, `SwiftLinkage.build`, `MatrixBuilder` and `FindingsEngine`. |
+| `When the time is written down` | The last lines of the report, for the times given. | `TimingRenderer.lines`. |
+| `When the command is {string}` | The built `revid`, typed in the package's folder. A shell reads the line, so `$(git stash create)` works. The first word is `revid`, and `revid clean` is refused. For `revid pr`, a stand-in for `swift` is first on the `PATH`. It builds nothing: it says that a build worked (or not, after `the head revision does not build`), and writes the results of the tests it finds in the files, for tests in no suite, written `@Test func total()`. All that revid does itself is real. Such a run takes 5 to 15 seconds, so use few. | `RevidCommand` and `StandInSwift`. |
+| `When the command {string} is sent {word} while it {word}` | The same, but the stand-in stops and waits when it `builds` or `tests`. The command then gets the signal: `SIGINT` (Control-C), `SIGTERM` or `SIGHUP` (the terminal's window is closed). The step ends when revid has ended, and then ends all that was started, also when it fails. | As above. |
 | `When the row is judged` | The rule table decides the row's findings, as at the end of `revid pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
 | `When a row matches both {word} and {word}` | Two rules matched the same row, and one finding is picked (FI-1). For the pairs no real row can match. | `PrimarySelector.select(_:stoppedLevels:)`. |
 | `When the run is judged` | The rule table decides the findings about the whole run, as at the end of `revid pr`. The base counts as broken when more than 20% of the tests that ran on it fail (EX-13). The cells revid runs again are first joined with their later runs (EX-5). No test runs. | As above, with every test of the scenario. |
@@ -116,7 +167,7 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then it reads {string}` | The primary finding in words: its ID and title, or `Indeterminate:` and the cell that settles nothing (FI-2). The report's table leaves `Indeterminate:` out, as its LEVEL column says it. | `Finding.longLabel`. |
 | `Then the test is reported as:` and a table with `class`, then `direction`, `flags` or `changed code`, and one row | What the report says the test is after it is judged: its change class, which way its assertions went, the flags the JSON report gives it, and the changed code it names (WL-1), by file and lines. | The judged `MatrixRow`. |
 | `Then the recorded findings are:` and a table with `rule`, then `level` or `note` | Every finding recorded for the row, the most severe first, and at one level by rule ID. | `RowVerdict.findings`; `note` is `Finding.annotations`. |
-| `Then the tests' findings are:` and a table with `test`, then `finding`, `level`, `note` or `recorded` | Every test of the run, in the scenario's order, with its primary finding in words and that finding's level. `note` is what the report adds about the test, and `recorded` the rule of every finding recorded for it, in the order of the recorded findings above. | `RowVerdict`. |
+| `Then the tests' findings are:` and a table with `test`, then `finding`, `level`, `note` or `recorded` | Every test of the run, in the scenario's order (of a judged pull request, sorted by name), with its primary finding in words and that finding's level. `note` is what the report adds about the test, and `recorded` the rule of every finding recorded for it, in the order of the recorded findings above. | `RowVerdict`. |
 | `Then the tests run again are:` and a table with `test` and `cells` | Every test revid runs again, in the scenario's order, and which of its cells (EX-5). | `MatrixBuilder.repeatRequests(_:)`. |
 | `Then no test is run again` | It runs none again to check a difference. The reruns that find which test crashed (EX-9) aren't meant. | As above, empty. |
 | `Then the run's findings are:` and a table with `rule`, then `level`, `title`, `evidence` or `tests` | Every finding about the run, in the order of the report's `Run:` line. `evidence` is what the report says the run showed, and `tests` the tests it rests on. | `FindingsReport.runFindings`. |
@@ -130,7 +181,25 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then revid warns {string}` | The one warning revid gives on reading the configuration, word for word. | `ConfigLoader.Loaded.warnings`. |
 | `Then revid gives no warning` | It gives none on reading the configuration. | As above, empty. |
 | `Then revid stops with {string}` | revid stops with this error, word for word: the file, the line if it is known, and what is wrong. For a scenario about which file is at fault. | `ConfigError.description`. |
-| `Then the change classes are:` and a table with `test`, then `class`, `test at base`, `direction`, `reason`, `marker`, `cause`, `flags` or `possible split` | Every test, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `test at base` is the name of the test it was matched with, its own if it was dropped, and empty if it is new, `reason` is why an assertion edit has its direction, `marker` what silences the test, `cause` the support file that changed, or the file of a declaration the test now reaches or no longer reaches, and its kind, and `flags` what else the report notes about it, such as `folded-helper`. `possible split` lists the tests it might be in the other commit, when several have its body (D2), or several in its file have its name (ID-3). | `ClassifiedRow`. |
+| `Then the change classes are:` and a table with `test`, then `class`, `test at base`, `direction`, `reason`, `marker`, `cause`, `flags` or `possible split` | Every test of the files given, or of a judged pull request, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `test at base` is the name of the test it was matched with, its own if it was dropped, and empty if it is new, `reason` is why an assertion edit has its direction, `marker` what silences the test, `cause` the support file that changed, or the file of a declaration the test now reaches or no longer reaches, and its kind, and `flags` what else the report notes about it, such as `folded-helper`. `possible split` lists the tests it might be in the other commit, when several have its body (D2), or several in its file have its name (ID-3). | `ClassifiedRow`. |
+| `Then the report shows where to look:` and a doc string | All lines below the report's `WHERE TO LOOK`, with their indentation (WL-4). | `HunkViewRenderer.lines`. |
+| `Then the {word} has the lines:` and a doc string | These whole lines, one after another, are in the `headline`, the `report` in the terminal, the `comment` for GitHub, the `JSON` or the `timing`, whose lines lose their two spaces here. The report, the comment and the JSON are without the timing. | `HeadlineRenderer`, `MatrixRenderer`, `MarkdownComment` or `TimingRenderer`. |
+| `Then the {word} mentions {string}` | The text is somewhere in that part, also inside a line. | As above. |
+| `Then the {word} does not mention {string}` | It is nowhere in it. For the `report`, not with `--all` either, which lists every test. | As above. |
+| `Then in the {word}, {string} comes before {string}` | Both are in that part, and the first one first. | As above. |
+| `Then the comment has no {string} outside code` | GitHub shows code as it is, so there a name can't notify anybody or bring HTML. | `MarkdownComment.render`, without its fences, backticks and `<code>`. |
+| `Then it exits with {int}` | The command's exit code, or 128 and the signal's number if a signal ended it. | `RevidCommand`. |
+| `Then it prints the lines:` and a doc string | These whole lines, one after another, are on standard output. | As above. |
+| `Then it prints nothing but errors` | Nothing is on standard output. | As above. |
+| `Then its errors have the lines:` and a doc string | These whole lines, one after another, are on standard error, where the warnings are too. | As above. |
+| `Then it mentions {string}` | The text is somewhere in what it prints, on either. | As above. |
+| `Then it does not mention {string}` | It is in neither. | As above. |
+| `Then the checkout is as it was` | Every file of the repository has the text it had, in `.git` too, and there is no new one. | The files before and after. |
+| `Then the builds and the tests get {word}` | Every build and every run of the tests that the command started had this variable, so the package's code can read it. Fails if there was no build or no run of the tests. | The names of the variables the stand-in `swift` was given. |
+| `Then neither the builds nor the tests get {word}` | None of them had it. It is a variable the scenario's shell has. This says nothing of code that looks for it elsewhere, such as in revid's own process. | As above. |
+| `Then nothing it started is still running` | A second after the command ended, neither the stand-in nor what its tests started runs. | Their process ids, with their commands. |
+| `Then its folder in the temporary directory is gone` | The folder below `revid-arms` where the run kept its copies of the code and its logs. Each scenario has a temporary directory of its own, so other runs' folders aren't touched. | The names in that folder. |
+| `Then its folder in the temporary directory is still there` | It has one. | As above. |
 
 ### Tags
 

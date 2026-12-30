@@ -77,14 +77,14 @@ struct ConfigRepository {
     /// The commits, and a checkout of the pull request's last one with the uncommitted files in it.
     private func create() throws {
         try FileManager.default.createDirectory(at: package, withIntermediateDirectories: true)
-        try git(["init", "--quiet", "-b", "main"])
+        try ThrowawayGit.run(["init", "--quiet", "-b", "main"], in: root)
         let head = files.head ?? files.base
         var history = commit(files.base, on: "main", mark: 1) + commit(head, on: Self.branch, mark: 2, parent: 1)
-        history += "reset refs/tags/\(Self.branchPoint)\nfrom :1\n\n"
+        history += ThrowawayGit.reset("refs/tags/\(Self.branchPoint)", to: 1)
         if let main = files.main {
             history += commit(main, on: "main", mark: 3, parent: 1)
         }
-        try git(["fast-import", "--quiet"], input: history)
+        try ThrowawayGit.run(["fast-import", "--quiet"], in: root, input: history)
         var checkout = files.uncommitted
         checkout[ConfigLoader.fileName] = checkout[ConfigLoader.fileName] ?? head?.text
         for (name, text) in checkout {
@@ -92,46 +92,12 @@ struct ConfigRepository {
         }
     }
 
-    /// One commit in `git fast-import`'s format, whose only files are its copies of `.revid.yml`.
+    /// One commit whose only files are its copies of `.revid.yml`.
     private func commit(_ copy: ConfigFiles.Copy?, on branch: String, mark: Int, parent: Int? = nil) -> String {
-        var lines = [
-            "commit refs/heads/\(branch)", "mark :\(mark)",
-            "committer Revid Specs <revid-specs@example.invalid> \(mark) +0000", "data 0",
-        ]
-        if let parent {
-            lines.append("from :\(parent)")
-        }
-        lines.append("deleteall")
         let packageFile = files.package.isEmpty ? ConfigLoader.fileName : "\(files.package)/\(ConfigLoader.fileName)"
-        for (path, text) in [(packageFile, copy?.text), (ConfigLoader.fileName, files.atRoot)] {
-            if let text {
-                lines += ["M 100644 inline \(path)", "data \(text.utf8.count)", text]
-            }
-        }
-        return lines.joined(separator: "\n") + "\n\n"
-    }
-
-    /// Runs git in the repository, without the user's configuration or any variable that points git elsewhere.
-    private func git(_ arguments: [String], input: String = "") throws {
-        let inputFile = root.appendingPathComponent(".git-input")
-        try Data(input.utf8).write(to: inputFile)
-        defer { try? FileManager.default.removeItem(at: inputFile) }
-        let standardInput = try FileHandle(forReadingFrom: inputFile)
-        defer { try? standardInput.close() }
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-        process.arguments = ["git", "-C", root.path] + arguments
-        process.environment = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("GIT_") }
-            .merging(["GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"]) { _, new in new }
-        process.standardInput = standardInput
-        process.standardOutput = FileHandle.nullDevice
-        process.standardError = FileHandle.nullDevice
-        try process.run()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 else {
-            throw GitError(
-                command: arguments, exitStatus: process.terminationStatus, stderr: "the scenario's repository failed"
-            )
-        }
+        var texts: [String: String] = [:]
+        texts[ConfigLoader.fileName] = files.atRoot
+        texts[packageFile] = copy?.text
+        return ThrowawayGit.commit(texts, on: "refs/heads/\(branch)", mark: mark, parent: parent)
     }
 }

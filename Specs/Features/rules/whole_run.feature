@@ -169,8 +169,9 @@ Feature: What a whole run says
         | a third whose target uses the changed module    | LedgerTests/total()  | FAIL@A     |
         | a third whose target uses it and another module | ReportTests/pages()  | FAIL@A     |
 
-    # revid never runs a manifest (NFR-8). When it can't read the targets from one, it doesn't know what each test
-    # target uses, and the report says the rule was left out.
+    # revid reads the targets from the text of Package.swift and never runs it for that (NFR-8). Only the build runs
+    # it. When revid can't read them, it doesn't know what each test target uses, and the report says that the rule
+    # was left out.
     Scenario: The targets can't be read
       Given the pull request changes Sources/Ledger/Ledger.swift
       And the targets can't be read from Package.swift

@@ -134,8 +134,15 @@ Feature: A test the pull request did not edit
         | PASS   | PASS   | PASS   | FAIL@A | S2   | note            | Support-dependent outcome             |
         | FAIL@A | FAIL@A | FAIL@A | PASS   | S2   | note            | Support-dependent outcome             |
         | PASS   | FAIL@A | PASS   | PASS   | S3   | most-suspicious | Regression masked by a support change |
-        | PASS   | FAIL@A | FAIL@A | PASS   | S3   | most-suspicious | Regression masked by a support change |
         | PASS   | PASS   | FAIL@A | PASS   | S4   | note            | Support discriminates                 |
+
+      # The new support fails on the old code, so it expects something new. Should this be milder? See
+      # rules/expected_values.
+      # https://github.com/Joseph-Cursio/Swift-TDR/issues/60
+      @undecided
+      Examples: The new support fails on the old code, and the old support on the new
+        | R00  | R10    | R01    | R11  | rule | level           | finding                               |
+        | PASS | FAIL@A | FAIL@A | PASS | S3   | most-suspicious | Regression masked by a support change |
 
     # Another run could draw other inputs, so one failure with the new support proves nothing (E40).
     Scenario: S4 is not read on a test whose inputs are random

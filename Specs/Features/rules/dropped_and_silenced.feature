@@ -88,6 +88,45 @@ Feature: A test the pull request removed or silenced
         | dropped  |
         | silenced |
 
+    # One changed comment in the sources, and the pull request no longer counts as one that changes only tests. So the
+    # same disabled test is a note, though the code does what it did. Most pull requests change some code, so most tests
+    # switched off without a reason read as this one. Should a changed comment count? Should a test that is switched off
+    # while it passes be suspicious in any pull request?
+    # https://github.com/Joseph-Cursio/Swift-TDR/issues/86
+    @undecided
+    Scenario: Disabling a passing test is only a note when a comment in the sources changes too
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        /// The sum.
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        /// The sum of the values.
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(.disabled()) func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R10  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding              | level |
+        | LedgerTests/totals() | X2 Redundant removal | note  |
+
   Rule: Removing a test with its API is suspicious when no new or edited test names the code that replaced it
 
     The compiler's errors say which changed code stopped the old test from compiling (E46).
