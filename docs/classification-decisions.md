@@ -63,13 +63,13 @@ exit is not a retry loop. This is syntactic and may need tuning.
 
 **D6. No longer discoverable means Silenced.** The inventory also lists *undiscovered
 candidates*: no-parameter instance methods in an `XCTestCase` subclass whose names don't
-start with `test`, and functions without `@Test` inside a type that has `@Test` members
+start with `test`, or that XCTest doesn't run although they do (E130), and functions without `@Test` inside a type that has `@Test` members
 or an `@Suite` attribute. An unmatched base test becomes Silenced (marker
 `no-longer-discoverable`) when a candidate in the same module and suite path either has
 an identical non-empty body or a related name, and the candidate is not already present
 unchanged (same key and body hash) among the base revision's undiscovered candidates: the same name; the base name without its
 `test` prefix, ignoring case; or a name containing the base name, ignoring case (e.g.
-`DISABLED_testFoo`, `xtestFoo`). Matching order: same key, then identical body among
+`DISABLED_testFoo`, `xtestFoo`), but not one that only continues it (`testFooData`, E130). Matching order: same key, then identical body among
 discovered tests (ID-5), then this D6 pass, so a pure rename is never read as Silenced.
 Four more kinds of candidate need both revisions, so the
 inventory of one does not list them (#38, #48):
@@ -518,7 +518,7 @@ The note counts the classes that are still assumed, one whose superclass turned 
 Elsewhere, and in `revid inventory`, which reads the test targets only, the assumption is not checked. `NSObject` and
 the common standard library protocols are known not to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
 declaration that may make it a test class, if there is one. `test*` methods in extensions of an XCTest
-class are tests.
+class are tests, if XCTest runs them (E130).
 Inherited `test*` methods give one identity per concrete subclass (SW-7), with the
 subclass's suite path and the ancestor's body.
 

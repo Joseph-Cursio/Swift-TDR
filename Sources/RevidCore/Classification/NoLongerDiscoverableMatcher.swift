@@ -103,7 +103,7 @@ enum NoLongerDiscoverableMatcher {
 
     /// D6: identical non-empty body, or a related name: the same name; the base name
     /// without its leading `test`, ignoring case; or a candidate name containing the base
-    /// name, ignoring case (`DISABLED_testFoo`, `xtestFoo`).
+    /// name, ignoring case (`DISABLED_testFoo`, `xtestFoo`), unless it only continues a `test` name (`testFooData`).
     private static func relation(of entry: InventoryEntry, to candidate: UndiscoveredFunction) -> Relation? {
         guard candidate.key.module == entry.key.module, candidate.key.suitePath == entry.key.suitePath else {
             return nil
@@ -119,7 +119,9 @@ enum NoLongerDiscoverableMatcher {
         if lowerBase.hasPrefix("test"), lowerBase.count > 4, String(lowerBase.dropFirst(4)) == lowerCandidate {
             return .nameWithoutTestPrefix
         }
-        if lowerCandidate.contains(lowerBase) { return .nameContained }
-        return nil
+        // Test names share their start: a helper `testLoadFixture` says nothing about a deleted `testLoad` (E130).
+        let isLongerTestName = baseName.hasPrefix("test") && lowerCandidate.hasPrefix(lowerBase)
+            && lowerCandidate != lowerBase
+        return lowerCandidate.contains(lowerBase) && !isLongerTestName ? .nameContained : nil
     }
 }

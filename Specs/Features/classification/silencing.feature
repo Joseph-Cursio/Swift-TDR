@@ -347,6 +347,54 @@ Feature: When a test counts as silenced
         | outside any suite         | @Test func total() { #expect(ledger.total == 3) }                        | func total() { #expect(ledger.total == 3) }                        | LedgerTests/total()             |
         | that is alone in its type | struct LedgerTests { @Test func total() { #expect(ledger.total == 3) } } | struct LedgerTests { func total() { #expect(ledger.total == 3) } } | LedgerTests.LedgerTests/total() |
 
+    # XCTest finds a method through the Objective-C runtime, which doesn't have a private one, and it runs only those that
+    # return nothing (E130). So the function keeps its name and its check, but nothing calls it. As above, it counts as
+    # a helper now.
+    Scenario Outline: An XCTest method is <changed>
+      Given the test file at base:
+        """swift
+        final class LedgerTests: XCTestCase {
+            func testCount() { XCTAssertEqual(ledger.count, 1) }
+            func testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        """
+      And the test file at head:
+        """swift
+        final class LedgerTests: XCTestCase {
+            func testCount() { XCTAssertEqual(ledger.count, 1) }
+            <head>
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                              | class            | marker                 |
+        | LedgerTests.LedgerTests/testCount | support-affected |                        |
+        | LedgerTests.LedgerTests/testTotal | silenced         | no-longer-discoverable |
+
+      Examples:
+        | changed                  | head                                                                       |
+        | made private             | private func testTotal() { XCTAssertEqual(ledger.total, 3) }               |
+        | given a value to return  | func testTotal() -> Bool { XCTAssertEqual(ledger.total, 3); return true }  |
+        | hidden from Objective-C  | @nonobjc func testTotal() { XCTAssertEqual(ledger.total, 3) }              |
+
+    Scenario: An XCTest method is made private and marked @objc, so XCTest still runs it
+      Given the test file at base:
+        """swift
+        final class LedgerTests: XCTestCase {
+            func testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        """
+      And the test file at head:
+        """swift
+        final class LedgerTests: XCTestCase {
+            @objc private func testTotal() { XCTAssertEqual(ledger.total, 3) }
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                              | class     | marker |
+        | LedgerTests.LedgerTests/testTotal | unchanged |        |
+
     Scenario: A test class is no longer an XCTestCase
       Given the test file at base:
         """swift

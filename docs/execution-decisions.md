@@ -3727,7 +3727,6 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *What it misses.* A source file that is also reached through a linked directory has a second changed path, which revid
   can't place, so the pull request isn't test-only. And where the manifest isn't static, revid doesn't know the
   resources, so a changed comment in a Swift file among them doesn't count as a change.
-- *Not named.* An XCTest method made `private` no longer runs, but revid doesn't class it as silenced (#95).
 - *The hunks stay.* A changed comment is still in the hunk view, linked to no test (E87, #74).
 - *The line.* After E128's: `1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)`, in the
   terminal and, outside every folded part, in the comment. It has every dropped or silenced test, at any level, and
@@ -3740,3 +3739,33 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`REVID_E2E=1`);
   `Specs/Features/rules/dropped_and_silenced.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E128's and E125's.
+
+**E130. A `test*` method that XCTest doesn't run is no test (SW-12, D6, CL-5; amends D6 and D21, #95).**
+- *The problem.* revid took every instance method of a test class that is named `test*` and has no parameters for a
+  test. XCTest finds methods through the Objective-C runtime, and a `private` one isn't there. So a pull request that
+  made a test `private` switched it off, and its row said `unchanged`, Indeterminate, `R11 NOT-RUN`, with no X1 or X2.
+- *What XCTest runs*, measured on Swift 6.4.4 and macOS (`XCTestDiscovery`). Not a method that is
+  - `private` or `fileprivate`, by its own modifier or by that of its extension, unless it or the extension is
+    `@objc`, or it overrides another;
+  - `@nonobjc`, by itself or by its extension, or `@objc(name)` with a name that doesn't start with `test`;
+  - one that returns something, even with `@objc`, or that throws one type of error.
+
+  `Void` in any spelling and `throws(any Error)` do run, also through typealiases of the target, and so does `Never`
+  without `throws` or `async`. A test in a `private` class runs too.
+- *Then.* Such a method is an undiscovered candidate (D6), like one renamed to `xtestTotal`. A test that becomes one is
+  Silenced (`no-longer-discoverable`), so X1 and X2 judge it and E129's line names it. One that XCTest starts to run is
+  New, and one it runs at neither commit has no row any more. It is a helper, so a change in it makes the target's
+  tests Support-affected (D9). A subclass that inherited the test has it as Dropped, as when it is renamed.
+- *A name is less.* Such a helper's name is no evidence for a deleted test whose name it only continues:
+  `testLoadFixture` beside a deleted `testLoad`.
+- *Kept.* What makes a class with a superclass from elsewhere an XCTest class (D21) is still the method's name and
+  parameters alone.
+- *What it can get wrong.* A `private` method that meets an `@objc` protocol's requirement runs, and one that returns
+  another module's alias of `Void` does too; both read as no test. A `fileprivate` override of a `fileprivate` method,
+  and a method in an extension of a generic class, don't run and still read as tests. On Linux, where XCTest finds its
+  tests in another way, nothing was measured. A test that became a private step of another test still runs, but reads
+  Silenced, like one whose step has another name (#87). An assertion helper that such a method calls is no longer
+  folded (E106), so a weakened check in it is a line under "Test support changed" and no M2 for the tests that call it
+  too.
+- *Tests.* `XCTestDiscoveryTests`, which with `REVID_E2E=1` compares the rule with the installed XCTest's own list;
+  `Specs/Features/classification/silencing.feature`.
