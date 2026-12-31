@@ -37,7 +37,7 @@ The most serious first, as judged from this page on 30 December 2026. The order 
   - the README promises [the same report for the same commits](../README.md#running-the-matrix). It held in four of the six pull requests that were run twice. In the other two a test saves settings, and the second run [gave another answer](https://github.com/Joseph-Cursio/Swift-TDR/issues/82) and no longer reported a real regression. There are [rarer exceptions](https://github.com/Joseph-Cursio/Swift-TDR/issues/33) too.
 - **Not met:**
   - a change that no test notices reads like a pure clean-up: "0 of 8 tests change outcome". Both add "whether they execute the change: unknown". Coverage, which would show whether a test runs the changed code, is planned.
-  - a regression in a test [on the flaky list](https://github.com/Joseph-Cursio/Swift-TDR/issues/75) is only a note, and isn't in the first line, even if the test fails every time. A line below the first does count such a test as failing.
+  - a regression in a test [on the flaky list](Features/rules/known_flaky.feature) is only a note, and isn't in the first line, even if the test fails every time. A line below the first names the test and says that the list is why.
   - when revid runs old tests on new code, or new on old, tables and documents [outside the test target](https://github.com/Joseph-Cursio/Swift-TDR/issues/79) stay with the code, not with the tests. That hid the proof in one of the 16 pull requests, and raised a false alarm in another.
   - on the default branch, where there is [nothing to compare](https://github.com/Joseph-Cursio/Swift-TDR/issues/76), the report opens as it does for a harmless change.
   - if more than a fifth of the tests [failed before](https://github.com/Joseph-Cursio/Swift-TDR/issues/59), nothing is judged, and the failing tests aren't named.
@@ -67,7 +67,7 @@ The most serious first, as judged from this page on 30 December 2026. The order 
   - a working test that is [switched off or deleted](https://github.com/Joseph-Cursio/Swift-TDR/issues/86) is suspicious only if the pull request changes nothing but tests. Otherwise it is a note, and one comment or a line in the README is enough for that.
   - a test that now calls [a weaker function](https://github.com/Joseph-Cursio/Swift-TDR/issues/52) can read as only restructured.
   - when a report says "Possibly weakened", it [doesn't show the edit](https://github.com/Joseph-Cursio/Swift-TDR/issues/83).
-- **Open questions:** should [removing a whole test target](https://github.com/Joseph-Cursio/Swift-TDR/issues/54), or leaving a test's file out in `Package.swift`, be suspicious? Does [a helper outside the suite](https://github.com/Joseph-Cursio/Swift-TDR/issues/54) belong to the tests that call it? Should revid point out [a mistake in the settings](https://github.com/Joseph-Cursio/Swift-TDR/issues/54) in the pull request that makes it?
+- **Open questions:** should [removing a whole test target](https://github.com/Joseph-Cursio/Swift-TDR/issues/54), or leaving a test's file out in `Package.swift`, be suspicious? Does [a helper outside the suite](https://github.com/Joseph-Cursio/Swift-TDR/issues/54) belong to the tests that call it?
 - **Met when:** nobody can get a weakened test past a reviewer who reads the report. The figures above are for cheats that were chosen for the trial, so they don't say how often real ones are caught.
 
 ## 4. I know which changed code to read closely first

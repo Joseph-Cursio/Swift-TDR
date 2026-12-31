@@ -81,6 +81,14 @@ public struct GitRepository: Hashable, Sendable {
         return try git(["merge-base", firstSHA, secondSHA])
     }
 
+    /// Every best common ancestor (`git merge-base --all`). There are several when each of two branches was merged into
+    /// the other, and ``mergeBase(_:_:)`` is any one of them.
+    public func mergeBases(_ first: String, _ second: String) throws -> [String] {
+        let firstSHA = try resolveCommit(first)
+        let secondSHA = try resolveCommit(second)
+        return try git(["merge-base", "--all", firstSHA, secondSHA]).split(separator: "\n").map(String.init)
+    }
+
     /// IN-3: tracked paths with uncommitted changes, staged or not, relative to ``root``, sorted.
     /// Untracked files are not reported (`status --porcelain=v1 -z --untracked-files=no`).
     /// Both sides of a rename are listed. Submodules are ignored (`--ignore-submodules=all`):

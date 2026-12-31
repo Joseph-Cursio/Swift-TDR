@@ -108,13 +108,16 @@ public enum FindingTableRenderer {
                 group, verdict: verdict, supportPaths: row.facts.supportPaths, shortPath: shortPath
             )
         }
-        let arms = Arm.allCases.map { arm -> String in
-            let armCell = row.cells.first { $0.arm == arm }
-            let label = (armCell?.cell.outcome).map(tableLabel) ?? "·"
-            return armCell?.fullRunCell.map { "\(label) (full run: \(tableLabel($0.outcome)))" } ?? label
-        }
+        let arms = Arm.allCases.map { cellLabel(row, $0) }
         return [verdict?.level.rawValue ?? "", test, row.changeClass.rawValue] + arms
             + [finding, whereText(entry, shortPath: shortPath)]
+    }
+
+    /// What `row` did in `arm`, and in that arm's full run when it did something else there (EX-6); `·` for no cell.
+    static func cellLabel(_ row: MatrixRow, _ arm: Arm) -> String {
+        let armCell = row.cells.first { $0.arm == arm }
+        let label = (armCell?.cell.outcome).map(tableLabel) ?? "·"
+        return armCell?.fullRunCell.map { "\(label) (full run: \(tableLabel($0.outcome)))" } ?? label
     }
 
     /// NZ-1: an Indeterminate group reads `×n <reason>`; any other `<ID> ×n <title> · <key>`, then

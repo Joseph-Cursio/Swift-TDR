@@ -78,7 +78,8 @@ pass, unless the test also passes without it on one side, or it wasn't seen on t
 the pull request's own bug (E127). Production hunks are linked to the tests whose bodies
 reference their changed symbols (`[static]`), which decides a dropped test's X1 versus X1r.
 The report prints "k of n tests change outcome between old and new code (by level)", the level
-counts, the tests that fail on the new code, whatever made them fail (E126), the shared test code
+counts, the tests that fail on the new code, whatever made them fail (E126), the tests whose finding
+the known-flaky list turned into a note and would be suspicious or above (E128), the shared test code
 and test data that changed, with how many tests may use each file (E125: a fact, since a weaker
 helper can leave every test passing), a test-quality block over new and modified tests (counts
 only, never a score) and a `lead:` line. Then come the table, with its finding and where-to-look columns (neutral rows
@@ -114,7 +115,7 @@ repeat: 3                    # runs of each cell that flips (EX-5)
 watchdog: 120                # seconds a test run may print nothing (SW-20)
 test_support: [TestHelpers]  # targets that are test helpers whatever revid infers (SW-10)
 snapshots: ["**/__Snapshots__/**"]   # data the tests read; a change marks the tests support-affected
-known_flaky:                 # a flip in these tests reads as a note, not a finding (CF-2)
+known_flaky:                 # a flip in these tests reads as a note; the headline still names a break (CF-2)
   - AppTests.ClockTests/expiresAfterTimeout()
 pinned:                      # extra variables set in every test process (EX-11)
   FEATURE_FLAGS: "off"

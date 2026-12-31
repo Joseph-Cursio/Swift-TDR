@@ -54,10 +54,11 @@ public enum MatrixRenderer {
     }
 
     /// D24, E99: the report's warnings as the text and the Markdown comment print them: the IN-6
-    /// warning names its first three paths and counts the rest, which the JSON lists
+    /// warning names its first three paths, and those about the known-flaky list their first ten tests (E128); each
+    /// counts the rest, which the JSON lists
     /// (``MatrixReport/warnings`` keeps every warning whole).
     static func shownWarnings(_ report: MatrixReport) -> [String] {
-        report.warnings.map {
+        KnownFlakyChangeRenderer.shown(report.warnings, of: report).map {
             ClassificationDisclosures.shownWarning(
                 $0, changedPaths: report.changedPaths, whereListed: ClassificationDisclosures.listedInJSON
             )

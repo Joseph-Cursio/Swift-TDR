@@ -19,6 +19,7 @@ struct KnownFlaky {
             return KnownFlakyOutcome()
         }
         var demoted = 0
+        var quieted: [(finding: Finding, test: KnownFlakyOutcome.QuietedTest)] = []
         var matched: Set<String> = []
         for index in rows.indices {
             let names = listedNames(rows[index])
@@ -29,7 +30,11 @@ struct KnownFlaky {
             if verdict.countsInK {
                 verdict.countsInK = false
                 demoted += 1
-                let note = Self.note(replacing: verdict.primaryFinding)
+                let replaced = verdict.primaryFinding
+                if replaced.level <= .suspicious {
+                    quieted.append((replaced, Self.quieted(rows[index], finding: replaced)))
+                }
+                let note = Self.note(replacing: replaced)
                 verdict.findings = (verdict.findings + [note]).sorted(by: Finding.precedes)
                 verdict.primary = .knownFlaky
             }
@@ -38,8 +43,24 @@ struct KnownFlaky {
             }
             rows[index].verdict = verdict
         }
-        return KnownFlakyOutcome(
+        var outcome = KnownFlakyOutcome(
             listed: listed.count, demoted: demoted, unmatched: listed.subtracting(matched).sorted()
+        )
+        quieted.sort { lhs, rhs in
+            lhs.finding.level != rhs.finding.level
+                ? lhs.finding.level < rhs.finding.level : lhs.test.key < rhs.test.key
+        }
+        outcome.quieted = quieted.map(\.test)
+        return outcome
+    }
+
+    private static func quieted(_ row: MatrixRow, finding: Finding) -> KnownFlakyOutcome.QuietedTest {
+        let arms = Set(finding.evidence.map(\.arm))
+        // A cell the finding doesn't read can be FLAKY, and then the test isn't steady, whatever the others say.
+        let isFlaky = row.cells.contains { if case .flaky = $0.cell.outcome { true } else { false } }
+        let runs = isFlaky ? [1] : row.cells.filter { arms.contains($0.arm) }.map(\.runs)
+        return KnownFlakyOutcome.QuietedTest(
+            key: row.key, finding: finding.label, fewestRuns: runs.min() ?? 1, mostRuns: runs.max() ?? 1
         )
     }
 

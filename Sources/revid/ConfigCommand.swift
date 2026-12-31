@@ -55,11 +55,12 @@ struct ConfigCommand: ParsableCommand {
             let repository = try GitRepository.discover(containing: packagePath)
             let prefix = ChangedPathDiff.normalisedPrefix(try repository.relativePrefix(of: packagePath))
             let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
-            let (resolved, warnings) = try RunConfiguration.resolve(
+            let (resolved, loaded) = try RunConfiguration.resolve(
                 repository: repository, selection: selection, packagePrefix: prefix, explicitPath: config,
                 commandLine: ResolvedConfig.CommandLine(tier: tier, repetitions: `repeat`, watchdog: watchdog)
             )
             report = resolved.report
+            let warnings = loaded.warnings + KnownFlakyChangeRenderer.warnings(loaded.knownFlakyChange)
             warnings.forEach { Self.writeError("warning: \($0)") }
         } catch let error as GitError {
             throw Self.failure(error.description)

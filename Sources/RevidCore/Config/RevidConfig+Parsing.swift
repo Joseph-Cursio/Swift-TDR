@@ -9,12 +9,18 @@ public extension RevidConfig {
     /// - Parameter origin: How errors and the header name the file.
     /// - Throws: ``ConfigError``.
     static func parse(_ text: String, origin: String) throws -> Self {
+        try parse(text, origin: origin, repeatSearches: RepeatedKey.renameLimit)
+    }
+
+    /// `repeatSearches`: how often the text is parsed again to find the line of a repeated key. If that isn't enough,
+    /// the error names the line of the key's first use.
+    internal static func parse(_ text: String, origin: String, repeatSearches: Int) throws -> Self {
         let root: Node?
         do {
             root = try Yams.compose(yaml: text)
         } catch let YamlError.duplicatedKeysInMapping(duplicates, context) {
             // Yams marks the key's first use; the mistake is the repeat.
-            let repeated = RepeatedKey.find(in: text)
+            let repeated = RepeatedKey.find(in: text, searches: repeatSearches)
             let keys = repeated.map { [$0.name] } ?? duplicates
             throw ConfigError(
                 origin: origin,

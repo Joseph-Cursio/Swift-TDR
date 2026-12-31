@@ -13,6 +13,10 @@ public enum ConfigLoader {
         public var config: RevidConfig
         public var file: ConfigFile
         public var warnings: [String]
+        /// What the pull request does to the known-flaky list (E128); nothing under `--config`.
+        public var knownFlakyChange = KnownFlakyChange()
+        /// Those of ``warnings`` in which every text from the repository is quoted already (D22).
+        public var quotedWarnings: Set<String> = []
     }
 
     /// The configuration for a run between `base` and `head` (full SHAs).
@@ -31,25 +35,48 @@ public enum ConfigLoader {
             guard let data = try? Data(contentsOf: URL(fileURLWithPath: explicitPath)) else {
                 throw ConfigError(origin: file.label, message: "cannot read the file")
             }
-            return Loaded(config: try parse(data, file: file), file: file, warnings: [])
+            return Loaded(config: try parse(data, origin: file.label), file: file, warnings: [])
         }
         var warnings: [String] = []
         if baseBlob != headBlob {
             warnings.append("the PR changes \(path); revid reads the base commit's (E57), so the change applies "
                 + "once it is merged, or now with --config")
         }
-        guard let baseBlob else {
-            return Loaded(config: RevidConfig(), file: .none(path: path, commit: base), warnings: warnings)
+        let file = baseBlob.map { _ in ConfigFile.base(path: path, commit: base) } ?? .none(path: path, commit: base)
+        var loaded = Loaded(
+            config: try config(baseBlob, in: repository, origin: file.label), file: file, warnings: warnings
+        )
+        if baseBlob != headBlob {
+            let forks = (try? repository.mergeBases(base, head)) ?? []
+            let blobs = Set(try forks.map { try repository.tree(at: $0, under: prefix).blobs[path] })
+            let versions = ListVersions(
+                path: path, hasFork: blobs.count == 1, fork: blobs.first.flatMap(\.self), base: baseBlob, head: headBlob
+            )
+            try compareLists(versions, in: repository, into: &loaded)
         }
-        let file = ConfigFile.base(path: path, commit: base)
-        let data = try repository.contents(ofBlobs: [baseBlob])[baseBlob] ?? Data()
-        return Loaded(config: try parse(data, file: file), file: file, warnings: warnings)
+        return loaded
     }
 
-    static func parse(_ data: Data, file: ConfigFile) throws -> RevidConfig {
-        guard let text = String(bytes: data, encoding: .utf8) else {
-            throw ConfigError(origin: file.label, message: "the file is not UTF-8")
+    /// The configuration in `blob`; the defaults when there is no such file.
+    static func config(
+        _ blob: String?, in repository: GitRepository, origin: String
+    ) throws -> RevidConfig {
+        guard let blob else {
+            return RevidConfig()
         }
-        return try RevidConfig.parse(text, origin: file.label)
+        return try parse(try contents(blob, in: repository), origin: origin)
+    }
+
+    static func contents(_ blob: String, in repository: GitRepository) throws -> Data {
+        try repository.contents(ofBlobs: [blob])[blob] ?? Data()
+    }
+
+    static func parse(
+        _ data: Data, origin: String, repeatSearches: Int = RepeatedKey.renameLimit
+    ) throws -> RevidConfig {
+        guard let text = String(bytes: data, encoding: .utf8) else {
+            throw ConfigError(origin: origin, message: "the file is not UTF-8")
+        }
+        return try RevidConfig.parse(text, origin: origin, repeatSearches: repeatSearches)
     }
 }

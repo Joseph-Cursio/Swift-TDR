@@ -8,7 +8,8 @@ enum RunConfiguration {
     /// `--config`'s help, shared by every command that reads the file.
     static let configHelp = "A .revid.yml to use instead of the base commit's (E57)."
 
-    /// The resolved configuration and the warnings the loader raised.
+    /// The resolved configuration, and the file as loaded: its warnings, and what the pull request does to its
+    /// known-flaky list (E128).
     ///
     /// - Throws: ``ConfigError`` for a file revid cannot use (exit 2); ``GitError``.
     static func resolve(
@@ -17,13 +18,13 @@ enum RunConfiguration {
         packagePrefix: String,
         explicitPath: String?,
         commandLine: ResolvedConfig.CommandLine
-    ) throws -> (config: ResolvedConfig, warnings: [String]) {
+    ) throws -> (config: ResolvedConfig, loaded: ConfigLoader.Loaded) {
         let loaded = try ConfigLoader.load(
             repository: repository, base: selection.base, head: selection.head, packagePrefix: packagePrefix,
             explicitPath: explicitPath
         )
         try SwiftDeterminismControls.checkConfigured(loaded.config, origin: loaded.file.label)
         let resolved = ResolvedConfig(commandLine: commandLine, config: loaded.config, file: loaded.file)
-        return (resolved, loaded.warnings)
+        return (resolved, loaded)
     }
 }

@@ -171,7 +171,7 @@ struct PRCommand: ParsableCommand {
             }
         }
         let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
-        let (resolved, configWarnings) = try RunConfiguration.resolve(
+        let (resolved, loaded) = try RunConfiguration.resolve(
             repository: repository, selection: selection, packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
             explicitPath: config, commandLine: ResolvedConfig.CommandLine(
                 tier: tier, repetitions: `repeat`, watchdog: watchdog
@@ -205,7 +205,7 @@ struct PRCommand: ParsableCommand {
         request.supportScope = supportScope
         FileHandle.standardError.write(Data((LocalRunWarning.text(selection) + "\n").utf8))
         var report = try SwiftMatrixPipeline.run(request)
-        report.warnings = configWarnings + report.warnings
+        report.add(loaded)
         return report
     }
 

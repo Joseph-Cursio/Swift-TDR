@@ -85,7 +85,7 @@ struct ConfigWorld {
             let loaded = try ConfigRepository.load(files, base: baseOption, config: configOption)
             try SwiftDeterminismControls.checkConfigured(loaded.config, origin: loaded.file.label)
             outcome = .success(ResolvedConfig(commandLine: commandLine, config: loaded.config, file: loaded.file))
-            warnings = loaded.warnings
+            warnings = loaded.warnings + KnownFlakyChangeRenderer.warnings(loaded.knownFlakyChange)
         } catch let error as ConfigError {
             outcome = .failure(error)
         }

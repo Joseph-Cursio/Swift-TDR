@@ -27,6 +27,7 @@ Feature: Tests on the known-flaky list
         | LedgerTests/total() | U2 Regression                             | suspicious |
       And the headline says "1 of 2 tests change outcome between old and new code (1 suspicious)."
       And the headline says "2 tests fail on the new code: LedgerTests/total(), LedgerTests/add()"
+      And the headline says "1 test on the known-flaky list would otherwise be suspicious or above: LedgerTests/add() (U2 Regression) · passing or failing alike in all 3 runs"
       And the provenance says "known-flaky list (CF-2): 1 test(s) listed; 1 change(s) of outcome read as notes and are not counted in k"
 
     Scenario: A listed test is fixed
@@ -256,11 +257,9 @@ Feature: Tests on the known-flaky list
   Rule: Unless `--config` names a file, a pull request that edits the list is judged with the old one and gets a warning
 
     # A new entry counts once it is merged (E57), and from then on a real failure of that test is only a note. So the
-    # moment to object is now. But the report doesn't say which tests the pull request lists, nor that totals() passed
-    # on both codes and doesn't look flaky. Should the warning name the tests that are added?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/75
-    @undecided
-    Scenario: Putting a passing test on the known-flaky list gives a warning that doesn't name the test
+    # moment to object is now, and the report names the test and what it did (E128): totals() passed on both codes and
+    # doesn't look flaky.
+    Scenario: Putting a passing test on the known-flaky list gives a warning that names the test
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
@@ -288,8 +287,48 @@ Feature: Tests on the known-flaky list
       Then the report has the lines:
         """
         warning: the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config
+        warning: the PR puts 1 test on the known-flaky list, so once it is merged a regression there is only a note (CF-2); here, old code → new code: LedgerTests/totals() (PASS → PASS)
         """
       And the tests' findings are:
         | test                 | finding | level   |
         | LedgerTests/totals() | U1 Held | neutral |
       And the provenance says "known-flaky list (CF-2): none configured; no transition is demoted"
+
+    Scenario: The pull request takes a test off the list
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(1, +) }
+        """
+      And .revid.yml at base is:
+        """yaml
+        known_flaky:
+          - LedgerTests/totals()
+        """
+      And .revid.yml at head is:
+        """yaml
+        known_flaky: []
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R11    |
+        | LedgerTests/totals() | PASS | FAIL@A |
+      When the pull request is judged
+      Then the report has the lines:
+        """
+        1 test fails on the new code: LedgerTests/totals()
+        1 test on the known-flaky list would otherwise be suspicious or above: LedgerTests/totals() (U2 Regression) · passing or failing alike in all 3 runs
+        """
+      And the report has the lines:
+        """
+        warning: the PR takes 1 test off the known-flaky list, so once it is merged a change there is a finding again (CF-2); here, old code → new code: LedgerTests/totals() (PASS → FAIL@A)
+        """

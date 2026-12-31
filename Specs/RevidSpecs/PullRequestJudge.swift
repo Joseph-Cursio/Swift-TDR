@@ -31,7 +31,7 @@ struct PullRequestJudge {
             declarations: config.declarations
         )
         var report = try matrix(of: analysis, selection: selection, config: config)
-        report.warnings = loaded.warnings + report.warnings
+        report.add(loaded)
         report.config = config.report
         var linkage = try SwiftLinkage.build(SwiftLinkageInput(
             repository: git, base: selection.base, head: selection.head, packagePrefix: package, analysis: analysis
@@ -73,7 +73,8 @@ struct PullRequestJudge {
             rows[index].changesOutcome = MatrixBuilder.changesOutcome(rows[index], tier: runTier)
         }
         if config.repetitions > 1 {
-            rows = try LaterRuns().joined(to: rows, requests: builder.repeatRequests(rows), tier: runTier)
+            let requests = builder.repeatRequests(rows)
+            rows = try LaterRuns().joined(to: rows, requests: requests, tier: runTier, runs: config.repetitions)
         }
         return MatrixReport(
             header: ClassificationHeader(

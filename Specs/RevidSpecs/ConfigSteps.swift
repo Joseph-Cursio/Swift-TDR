@@ -94,6 +94,10 @@ enum ConfigSteps {
             let warnings = try world.config.requireWarnings()
             try expectEqual(warnings, [context.arguments[0].text], what: "The warnings")
         }
+        try registry.define("revid gives the warnings:") { world, context in
+            let expected = try context.docString().content.split(separator: "\n").map(String.init)
+            try expectEqual(try world.config.requireWarnings(), expected, what: "The warnings")
+        }
         try registry.define("revid gives no warning") { world, _ in
             try expectEqual(try world.config.requireWarnings(), [], what: "The warnings")
         }

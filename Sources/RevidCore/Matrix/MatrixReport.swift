@@ -20,6 +20,9 @@ public struct MatrixReport: Hashable, Sendable, Codable {
     /// CF-3: the resolved configuration and where each value came from (E58); `nil` when the
     /// caller resolved none (tests).
     public var config: ConfigReport?
+    /// CF-2, E128: what the pull request does to the known-flaky list, which ``warnings`` name; `nil` when the
+    /// caller loaded no configuration (tests).
+    public var knownFlakyChange: KnownFlakyChange?
     /// NFR-1, NFR-15, SM-8 (E94): the run's timing, a separate block the renderers print last;
     /// `nil` when nothing was measured (a report built outside the pipeline). It is the only
     /// part of a report that differs between two runs of the same commits.
@@ -50,6 +53,7 @@ public struct MatrixReport: Hashable, Sendable, Codable {
         findings = nil
         linkage = nil
         config = nil
+        knownFlakyChange = nil
         timing = nil
     }
 }

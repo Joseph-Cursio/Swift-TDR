@@ -43,6 +43,11 @@ public struct RepetitionProtocol: Hashable, Sendable, Codable {
         )
     }
 
+    /// Whether every run says that the test passed, or every run that it failed, in whatever way.
+    static func agree(_ first: CellResult, repeats: [CellResult]) -> Bool {
+        ([first] + repeats).allSatisfy(comparable) && combine(first, repeats: repeats) == first
+    }
+
     /// Whether a run says that the test passed or that it failed.
     private static func comparable(_ cell: CellResult) -> Bool {
         cell.outcome.isBehavioural || cell.outcome == .xfail
