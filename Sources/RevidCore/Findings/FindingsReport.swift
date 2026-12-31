@@ -37,6 +37,8 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var tableFingerprint: String
     /// CF-2 (E60): what the known-flaky list did.
     public var knownFlaky: KnownFlakyOutcome
+    /// E125: the shared test code and test data the pull request changes, as the headline names it.
+    public var supportFiles: [SupportFileChange]
 
     public init(
         headline: FindingsHeadline,
@@ -65,5 +67,6 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         removedTargetRows = 0
         tableFingerprint = ""
         knownFlaky = KnownFlakyOutcome()
+        supportFiles = []
     }
 }

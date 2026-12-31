@@ -35,6 +35,8 @@ struct SupportAnalysis {
     struct RowCauses {
         var causes: [SupportCause]
         var narrowed: Bool
+        /// E125: `causes` are only what the test reaches now and didn't (``SupportReachChange``).
+        var isReachOnly = false
     }
 
     /// A support item without its file: moving a helper between files of one target is
@@ -94,10 +96,16 @@ struct SupportAnalysis {
         let narrowable = narrowableByModule[module] ?? []
         let all = causes.union(narrowable.map(\.cause))
         guard scope == .callgraph else {
-            return RowCauses(causes: (all.isEmpty ? reach : all).sorted(), narrowed: false)
+            return RowCauses(
+                causes: (all.isEmpty ? reach : all).sorted(), narrowed: false,
+                isReachOnly: all.isEmpty && !reach.isEmpty
+            )
         }
         let kept = causes.union(narrowable.filter { $0.reach.isReached(by: members) }.map(\.cause))
-        return RowCauses(causes: (kept.isEmpty ? reach : kept).sorted(), narrowed: kept.count < all.count)
+        return RowCauses(
+            causes: (kept.isEmpty ? reach : kept).sorted(), narrowed: kept.count < all.count,
+            isReachOnly: kept.isEmpty && !reach.isEmpty
+        )
     }
 
     /// D7: traits that differ between base and head make that one test Support-affected,

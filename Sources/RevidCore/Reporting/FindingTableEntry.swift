@@ -4,7 +4,7 @@ enum FindingTableEntry {
     /// `helperFiles` are the changed helpers' files of every member (E106), sorted.
     case group(FindingGroup, first: MatrixRow, helperFiles: [String])
 
-    /// At most this many changed helpers' files are named in one cell.
+    /// At most this many changed helpers' or support files are named in one cell.
     static let helperFileCap = 3
 
     var lead: MatrixRow {
@@ -22,14 +22,20 @@ enum FindingTableEntry {
     }
 
     /// WL-1: the places the table names, in order, and how many more there are: the changed helpers' files
-    /// (of every member of a group, since each may have its own), then the first other place.
+    /// (of every member of a group, since each may have its own) or, for an S-rule, whose finding is about them, the
+    /// support files (E125; NZ-1 groups S rows by those files, so the lead's are the group's), then the first other
+    /// place.
     var places: (shown: [WhereToLook], more: Int) {
         let all = lead.verdict?.primaryFinding.whereToLook ?? []
         var files = all.filter(\.isHelperFile)
         if case .group(_, _, let helperFiles) = self {
             files = helperFiles.map { .helperFile($0) }
         }
-        let others = all.filter { !$0.isHelperFile }
+        let isAboutSupport = SupportRules.specs.contains { $0.id == lead.verdict?.primary }
+        if isAboutSupport {
+            files += all.filter(\.isSupportFile)
+        }
+        let others = all.filter { !$0.isHelperFile && !(isAboutSupport && $0.isSupportFile) }
         let shown = Array(files.prefix(Self.helperFileCap) + others.prefix(1))
         return (shown, files.count + others.count - shown.count)
     }

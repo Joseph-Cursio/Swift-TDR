@@ -28,7 +28,12 @@ public enum WhereToLook: Hashable, Sendable, Codable {
 
     var isHelperFile: Bool { helperFile != nil }
 
-    /// The entry as the report prints it; `shortPath` shortens a hunk's path.
+    var isSupportFile: Bool {
+        if case .supportFile = self { true } else { false }
+    }
+
+    /// The entry as the report prints it; `shortPath` shortens a path. A support file can have any name, so it is
+    /// quoted as D22 says (E125).
     public func text(shortPath: (String) -> String) -> String {
         switch self {
         case let .hunk(id, method):
@@ -38,7 +43,7 @@ public enum WhereToLook: Hashable, Sendable, Codable {
             "\(shortPath(id.path)):\(id.lines) [diagnostic]"
 
         case .supportFile(let path):
-            "\(shortPath(path)) [support]"
+            "\(ClassificationTextQuoting.quoted(shortPath(path))) [support]"
 
         case .helperFile(let path):
             "\(shortPath(path)) [helper]"

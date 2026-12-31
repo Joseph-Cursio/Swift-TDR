@@ -16,6 +16,8 @@ public struct RowFacts: Hashable, Sendable, Codable {
     /// E106: the other files with a changed helper the test folds or calls, sorted. Never
     /// encoded: the findings' where-to-look entries carry them (WL-1).
     public var changedHelperFiles: [String] = []
+    /// E125: the support causes are only what a moved test reaches now (#42), and no support changed. Never encoded.
+    public var isSupportReachedByMove = false
 
     private enum CodingKeys: String, CodingKey {
         case direction, flags, links, supportCauses, trialBudgets, silenceMarkers
@@ -50,6 +52,12 @@ public struct RowFacts: Hashable, Sendable, Codable {
             silenceMarkers: row.silenceMarkers,
             changedHelperFiles: row.changedHelperFiles
         )
+        isSupportReachedByMove = row.isSupportReachedByMove
+    }
+
+    /// The files of ``supportCauses``, once each and sorted, as NZ-1's support key lists them.
+    var supportPaths: [String] {
+        Set(supportCauses.map(\.path)).sorted()
     }
 
     /// §11.2: the test body reaches a property check that draws inputs at random.

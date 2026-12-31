@@ -207,6 +207,28 @@ struct MovedTestReachTests {
         }
     }
 
+    @Test("E125: only a test that moved merely reaches its support; a renamed or edited helper is a change of its own")
+    func reachedByMove() throws {
+        func isReached(_ key: String, _ base: [String: String], _ head: [String: String]) throws -> Bool {
+            let row = try RevisionPairFixture.row(key, in: RevisionPairFixture.classify(base: base, head: head))
+            #expect(row.changeClass == .supportAffected)
+            #expect(RowFacts(row).isSupportReachedByMove == row.isSupportReachedByMove)
+            return row.isSupportReachedByMove
+        }
+        #expect(try isReached(
+            "LibTests/sum()", Self.files(Self.strict, Self.sum, Self.loose, ""),
+            Self.files(Self.strict, "", Self.loose, Self.sum)
+        ))
+        let renamed = Self.gauge.replacing("struct Gauge", with: "struct Meter")
+        #expect(try !isReached(
+            "LibTests.User/use()", [Self.file: Self.gauge + Self.user], [Self.file: renamed + Self.user]
+        ))
+        #expect(try !isReached(
+            "LibTests/sum()", Self.files(Self.strict, Self.sum, Self.loose, ""),
+            Self.files(Self.loose, Self.sum, Self.loose, "")
+        ))
+    }
+
     @Test("A helper that changed is the only cause, though it now reaches another file's")
     func changedHelper() throws {
         let shared = "func limit() -> Int { 10 }"

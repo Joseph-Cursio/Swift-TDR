@@ -42,8 +42,8 @@ Feature: Tests that fail on the new code
   Rule: A test that fails because a data file in its target's folder was edited is a note
 
     # The same mistake, but the prices are in a file. The old test with the old file passes on the new code (R10), so
-    # the code isn't to blame. The report calls it a note, sends the reader to total(), which still adds up, and doesn't
-    # name the file. Should it say at the top that a test fails, and name the file?
+    # the code isn't to blame. The report calls it a note and names the file, at the top and beside the finding. Should
+    # it also say at the top that a test fails?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/66
     @undecided
     Scenario: If the code and a data file changed, nothing at the top says that a test fails
@@ -83,9 +83,9 @@ Feature: Tests that fail on the new code
         """
         0 of 1 tests change outcome between old and new code.
         1 note · held: 0; whether they execute the change: unknown
+        Test support changed: prices.csv (1 test may use it)
         """
-      And the report mentions "S2 Support-dependent outcome  Ledger.swift:1-1 [static] +1 more"
-      And the report does not mention "prices.csv"
+      And the report mentions "S2 Support-dependent outcome  prices.csv [support], Ledger.swift:1-1 [static]"
       And the JSON mentions "prices.csv"
 
     # Nothing but the file changed, so any other result is odd, and a finding about the whole run says so (C2). It

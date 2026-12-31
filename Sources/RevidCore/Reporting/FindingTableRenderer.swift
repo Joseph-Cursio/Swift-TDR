@@ -24,9 +24,9 @@ public enum FindingTableRenderer {
         return lines
     }
 
-    /// RP-3: the paths a table's places are shortened against: the hunks' and the changed helpers' files (E106).
+    /// RP-3: the paths the report's places are shortened against.
     static func placePaths(_ report: MatrixReport) -> [String] {
-        (report.linkage?.hunks ?? []).map(\.path) + report.rows.flatMap(\.facts.changedHelperFiles)
+        ShortPath.all(rows: report.rows, changedPaths: report.changedPaths, hunks: report.linkage?.hunks ?? [])
     }
 
     /// The entries the table shows, in order, and how many rows the NZ-2 cap hid. `all` shows every
@@ -104,7 +104,9 @@ public enum FindingTableRenderer {
         var finding = ([verdict.map(findingText)].compactMap(\.self) + rowNotes(row)).joined(separator: " · ")
         if case .group(let group, _, _) = entry, let verdict {
             test = "\(test) +\(group.count - 1) more"
-            finding = groupText(group, verdict: verdict, shortPath: shortPath)
+            finding = groupText(
+                group, verdict: verdict, supportPaths: row.facts.supportPaths, shortPath: shortPath
+            )
         }
         let arms = Arm.allCases.map { arm -> String in
             let armCell = row.cells.first { $0.arm == arm }
@@ -116,15 +118,25 @@ public enum FindingTableRenderer {
     }
 
     /// NZ-1: an Indeterminate group reads `×n <reason>`; any other `<ID> ×n <title> · <key>`, then
-    /// the escalation and the annotations, as a single row would.
-    static func groupText(_ group: FindingGroup, verdict: RowVerdict, shortPath: (String) -> String) -> String {
+    /// the escalation and the annotations, as a single row would. `supportPaths` are the lead's, which every member of
+    /// a support group shares; each is quoted, as any file can be one (E125).
+    static func groupText(
+        _ group: FindingGroup, verdict: RowVerdict, supportPaths: [String], shortPath: (String) -> String
+    ) -> String {
         let primary = verdict.primaryFinding
         guard !primary.rule.isGateType else {
             return "×\(group.count) " + findingText(verdict)
         }
-        let key = group.keyKind == "hunks"
-            ? verdict.links.map { "\(shortPath($0.hunk.path)):\($0.hunk.lines)" }.joined(separator: ", ")
-            : group.keyText
+        let key = switch group.keyKind {
+        case "hunks":
+            verdict.links.map { "\(shortPath($0.hunk.path)):\($0.hunk.lines)" }.joined(separator: ", ")
+
+        case "support":
+            supportPaths.map { ClassificationTextQuoting.quoted(shortPath($0)) }.joined(separator: ", ")
+
+        default:
+            group.keyText
+        }
         let raised = primary.escalation.map { " (\($0))" } ?? ""
         let head = "\(primary.rule.rawValue) ×\(group.count) \(primary.title)\(raised) · \(key)"
         return ([head] + verdict.annotations + primary.annotations).joined(separator: " · ")

@@ -49,6 +49,7 @@ Feature: Test code that several tests share
       Then the tests' findings are:
         | test                 | finding                                  | level           |
         | LedgerTests/totals() | S3 Regression masked by a support change | most-suspicious |
+      And the report mentions "Checks.swift [support], Ledger.swift:1-1 [static]"
 
     Scenario: A trait that stops running the tests is most suspicious when it hides a bug
       Given Tests/LedgerTests/FreshLedger.swift at base is:
@@ -127,15 +128,13 @@ Feature: Test code that several tests share
       Then the tests' findings are:
         | test                 | finding                    | level         |
         | LedgerTests/totals() | Indeterminate: R11 SKIPPED | indeterminate |
+      And the headline says "Test support changed: Checks.swift (1 test may use it)"
 
-  Rule: Shared code that changed isn't named in the report while every test still passes
+  Rule: The first lines name shared code that changed, even while every test still passes
 
-    # The report says "0 of 1 tests change outcome" and "held: 1", and names the changed helper nowhere, not even with
-    # --all. Only the JSON has it. So a reviewer isn't told that the tests may now check less, and the next pull request
-    # can break the code without a test that fails. Should the report name shared test code that changed?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/81
-    @undecided
-    Scenario: A helper that is loosened before anything breaks reads Held, and the report doesn't name it
+    # Each test reads "Held", since its result is the same. But it may now check less, and then the next pull request
+    # can break the code without a test that fails. The line says that the file changed, and not whether that is bad.
+    Scenario: A helper that is loosened before anything breaks is named, and its test reads Held
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
@@ -171,13 +170,17 @@ Feature: Test code that several tests share
       Then the tests' findings are:
         | test                 | finding | level   |
         | LedgerTests/totals() | U1 Held | neutral |
-      And the report does not mention "Checks.swift"
+      And the headline has the lines:
+        """
+        0 of 1 tests change outcome between old and new code.
+        held: 1; whether they execute the change: unknown
+        Test support changed: Checks.swift (1 test may use it)
+        """
+      And the comment mentions "Test support changed: `Checks.swift` (1 test may use it)"
 
     # The mock gave dollars a rate of their own, and now has one rate for all. If convert() asked for the wrong
-    # currency, the test would no longer notice, and the report doesn't say that the mock changed. Should it?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/81
-    @undecided
-    Scenario: A mock that now gives every question the expected answer isn't named, and its test reads Held
+    # currency, the test would no longer notice.
+    Scenario: A mock that now gives every question the expected answer is named, and its test reads Held
       Given Sources/Ledger/Currency.swift at base is:
         """swift
         public protocol Rates { func rate(_ currency: String) -> Int }
@@ -225,7 +228,31 @@ Feature: Test code that several tests share
       Then the tests' findings are:
         | test                  | finding | level   |
         | LedgerTests/dollars() | U1 Held | neutral |
-      And the report does not mention "FixedRates.swift"
+      And the headline says "Test support changed: FixedRates.swift (1 test may use it)"
+
+    # New files are common and more often add to the tests than weaken them, so they are told apart. A helper that
+    # moved to a new file and changed on the way is in one file added and in another changed or removed.
+    Scenario: A new file of helpers is named as added
+      Given Sources/Ledger/Ledger.swift, the same at base and head, is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Tests/LedgerTests/Samples.swift at head is:
+        """swift
+        let samples = [1, 2]
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R01  | R10  | R11  |
+        | LedgerTests/totals() | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the headline says "Test support added: Samples.swift (1 test may use it)"
 
   Rule: A test checks no more than its helper does, and revid can't see what an earlier pull request took out of it
 
@@ -264,7 +291,7 @@ Feature: Test code that several tests share
   Rule: A helper that asserts and that only its suite's tests call is part of them: weakening it is suspicious at once
 
     # revid reads such a helper as if it were written in the tests (E106). One that only returns a value, for the test
-    # to check, stays test support, and weakening it is as silent as above.
+    # to check, stays test support: weakening it reads Held, and only the first lines name its file, as above.
     Scenario: A suite's own helper that compares less strictly is suspicious before anything breaks
       Given Sources/Ledger/Ledger.swift at base is:
         """swift

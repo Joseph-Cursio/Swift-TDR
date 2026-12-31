@@ -88,7 +88,10 @@ enum MarkdownFindingTable {
         if let verdict = row.verdict {
             if case .group(let group, _, _) = entry {
                 test += " +\(group.count - 1) more"
-                finding = groupText(group, verdict: verdict, emphasis: emphasis, shortPath: shortPath)
+                finding = groupText(
+                    group, verdict: verdict, supportPaths: row.facts.supportPaths, emphasis: emphasis,
+                    shortPath: shortPath
+                )
             } else {
                 finding = findingText(verdict, emphasis: emphasis)
             }
@@ -159,16 +162,23 @@ enum MarkdownFindingTable {
     /// NZ-1, as the terminal's group text: `U2 ×5 Regression · <hunks> · <annotations>`, or `×n`
     /// and the reason for an Indeterminate group. A message or reason key is a code span.
     static func groupText(
-        _ group: FindingGroup, verdict: RowVerdict, emphasis: Bool, shortPath: ShortPather
+        _ group: FindingGroup, verdict: RowVerdict, supportPaths: [String], emphasis: Bool, shortPath: ShortPather
     ) -> String {
         let primary = verdict.primaryFinding
         guard !primary.rule.isGateType else {
             return "×\(group.count) " + findingText(verdict, emphasis: emphasis)
         }
-        let key = group.keyKind == "hunks"
-            ? verdict.links.map { MarkdownText.code("\(shortPath($0.hunk.path)):\($0.hunk.lines)") }
+        let key = switch group.keyKind {
+        case "hunks":
+            verdict.links.map { MarkdownText.code("\(shortPath($0.hunk.path)):\($0.hunk.lines)") }
                 .joined(separator: ", ")
-            : MarkdownText.code(group.keyText)
+
+        case "support":
+            supportPaths.map { MarkdownText.code(shortPath($0)) }.joined(separator: ", ")
+
+        default:
+            MarkdownText.code(group.keyText)
+        }
         let raised = primary.escalation.map { " (\(MarkdownText.code($0)))" } ?? ""
         let title = MarkdownText.prose("\(primary.rule.rawValue) ×\(group.count) \(primary.title)")
         let head = (emphasis ? "**\(title)**" : title) + raised + " · " + key

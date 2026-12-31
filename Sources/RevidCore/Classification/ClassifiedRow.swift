@@ -30,6 +30,9 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
     /// E106: for a Modified or Silenced row, the other files that declare a helper this change edits or adds and the
     /// test folds or calls, sorted. Set by classification and never encoded.
     public var changedHelperFiles: [String] = []
+    /// E125: the row's support causes are only what the moved test reaches now (#42), and no support changed. Set by
+    /// classification and never encoded.
+    public var isSupportReachedByMove = false
 
     public init(
         key: TestKey,

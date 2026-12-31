@@ -196,7 +196,9 @@ Indeterminate). FI-5's `RuleEnumeration` checks every combination and feeds `doc
 which a test compares byte for byte. WL-1 linkage is `SwiftLinkage` (RevidSwiftProfile/Linkage:
 in-process Myers diff, SwiftSyntax changed symbols and referenced names, helper index, the tests a test
 calls by Swift's lookup, `SwiftCalledTests` (E123), module reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks after the repeats and
-runs the engine. `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
+runs the engine. `FindingsReport.supportFiles` (`SupportFileChange`, E125, #81) is the headline's
+"Test support changed: …" line (`SupportFilesRenderer`), a fact and no finding; an S finding names its
+support files as places (`FindingTableEntry.places`). `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
 `FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and
 `HunkViewRenderer` (E51); TQ-6's `LeadOrder` (E52) lives in `FindingsReport.lead` and decides whether
 the table or the hunk view prints first. A head whose own build failed (R11 build-failed) is `HeadBuildFailure`
