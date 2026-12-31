@@ -1,7 +1,8 @@
 import Foundation
 
 /// RP-2 items 1–5 in the comment (A.2, E56): B1, E100's failed head build, k in bold, the level counts
-/// in capitals, the test-quality block on one line, the run-level findings and TQ-6's lead line.
+/// in capitals, E125's changed test support, the test-quality block on one line, the run-level findings
+/// and TQ-6's lead line.
 enum MarkdownHeadline {
     /// The headline paragraph's lines, joined by hard breaks.
     static func lines(_ findings: FindingsReport, baseBroken: String?) -> [String] {
@@ -14,6 +15,9 @@ enum MarkdownHeadline {
             lines.append("**\(MarkdownText.prose(changed))**")
         }
         lines.append(MarkdownText.prose(levelLine(findings)))
+        if let support = SupportFilesRenderer.line(findings.supportFiles, name: MarkdownText.code) {
+            lines.append(support)
+        }
         let quality = TestQualityRenderer.lines(findings.testQuality).map { $0.trimmingCharacters(in: .whitespaces) }
         lines.append(MarkdownText.prose(quality.joined(separator: " · ")))
         if !findings.runFindings.isEmpty {

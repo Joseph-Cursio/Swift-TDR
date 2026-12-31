@@ -76,8 +76,9 @@ that is not determinate (FLAKY, a DNC no rule names, an arm outside the tier) ma
 Indeterminate with the cell named. Production hunks are linked to the tests whose bodies
 reference their changed symbols (`[static]`), which decides a dropped test's X1 versus X1r.
 The report prints "k of n tests change outcome between old and new code (by level)", the level
-counts, a test-quality block over new and modified tests (counts only, never a score) and a
-`lead:` line. Then come the table, with its finding and where-to-look columns (neutral rows
+counts, the shared test code and test data that changed, with how many tests may use each file
+(E125: a fact, since a weaker helper can leave every test passing), a test-quality block over
+new and modified tests (counts only, never a score) and a `lead:` line. Then come the table, with its finding and where-to-look columns (neutral rows
 collapsed, groups by cause, at most 50 entries), and the hunk view (`WHERE TO LOOK`: each
 production hunk with the tests linked to it, their levels and their old → new cells). The table
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise

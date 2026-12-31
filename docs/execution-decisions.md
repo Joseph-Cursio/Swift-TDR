@@ -3536,10 +3536,31 @@ run with no results is halved like a stopped one; tests that hang only together 
   `HungGroupEndToEndTests` (`REVID_E2E=1`) through the pipeline.
 - *Question for the PRD.* CR1 is for crashes. Should a hang that needs several tests have a run-level finding too?
 
-**E125. A finding about changed test support names the files (RP-3, RP-4, WL-1, NZ-1; amends E48 and E56, #81).**
+**E125. The headline names the shared test code and test data that changed (RP-2, RP-3, RP-4, CL-2, WL-1; amends E48, E49 and E56, #81).**
+- *The problem.* A pull request can weaken a helper, a mock or a trait that many tests share while every test still
+  passes. Each test then reads U1 Held, neutral, and neutral rows are folded away. So the report named the changed file
+  nowhere, not even with `--all`; only the JSON had it, per test. RK-10's list has no rule for this move: S3 catches it
+  only when the bug comes in the same pull request and the tests still pass.
+- *The line.* After the level counts, `Test support changed: Helpers.swift (6 tests may use it)`, in the terminal and,
+  outside every folded part, in the comment. Files the pull request adds or deletes follow as `added:` and `removed:`,
+  since a new file more often adds to the tests than weakens them. A helper that moved and changed on the way is in one
+  file added and in another changed or removed. Each kind names three files and counts the rest: code before data, so
+  that a few fixtures never hide a helper, then most tests first. Every row's `support_causes` in the JSON has them all,
+  so the schema doesn't change.
+- *What it is.* A fact, not a finding: no rule, level or count changes, and it doesn't say that the file is weaker.
+- *Which files.* Those behind the `helper` and `resource` causes (CL-2) of the tests present at both revisions. "May
+  use" is CL-2's over-approximation: a changed file marks every test of its target, also when what changed in it is
+  `private`, and `--support-scope callgraph` narrows the count as it narrows the rows. Not named: `Package.swift`, which
+  is no test code and would mark every test in each pull request that updates a dependency; a test's own traits, which
+  nothing shares; and what a moved test merely reaches now, where no support changed (#42; `isSupportReachedByMove`, never
+  encoded). A suite's folded assertion helper (E106) is no support, and M2 judges it.
 - *Places.* A finding by an S-rule is about the support change, so its place to look names the support files, at most
   three and before the hunk, where it read `+1 more`. `Package.swift` is named there when it is the cause.
-- *Names.* The table and the hunk view shorten paths against one list (`ShortPath.all`), so a file has one name in a
-  report. A data file can have any name. In the terminal a support file is quoted as D22 says, so a line break in its
-  name can't forge a line of the report; in the comment it is a code span (NFR-14).
-- *Tests.* `SupportFileChangeTests`; `Specs/Features/rules/shared_test_code.feature`, `Specs/Features/report/red_at_head.feature`.
+- *Names.* The headline, the table and the hunk view shorten paths against one list (`ShortPath.all`), so a file has one
+  name in a report. A data file can have any name. In the terminal a support file is quoted as D22 says, so a line break
+  in its name can't forge a line of the headline; in the comment it is a code span (NFR-14).
+- *Refused, for now.* Judging whether a helper outside a suite got looser (#54 has that question), and raising a bug that
+  the new shared code turns into a skip or a known issue to S3's level: that changes §6.7's rule on declared outcomes.
+- *Tests.* `SupportFileChangeTests`, `MovedTestReachTests`; `Specs/Features/rules/shared_test_code.feature`,
+  `Specs/Features/report/red_at_head.feature`.
+- *Question for the PRD.* RP-2 has no headline item for this line; it sits between items 4 and 5.

@@ -4,7 +4,7 @@ Feature: The cases of a test with arguments
   one row. An edit to a list that is written out in `arguments:` is an edit to the test's input, and the report says how
   many cases came or went (ID-4). It counts them by reading the list, so it can't say how a single case fared. A list
   that the test only names, such as a `static let`, counts as test support instead (rules/expected_values). While every
-  test still passes, the report says nothing of an edit to that (rules/shared_test_code).
+  test still passes, the report names the file of such a list, but not that cases came or went (rules/shared_test_code).
 
   Rule: When both lists pass on both codes, an edit that takes a case away, or that revid can't count, is suspicious
 

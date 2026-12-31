@@ -135,6 +135,8 @@ public struct ChangeClassifier: Sendable {
             baseSpan: base.span,
             headSpan: head.span
         )
+        // E125: a test that stayed reaches something else only because a support declaration was renamed or moved.
+        row.isSupportReachedByMove = rowSupport.isReachOnly && (base.key != head.key || base.file != head.file)
         // D4: only markers added at head count, as a multiset; a removed marker is not Silenced.
         let addedMarkers = head.silenceMarkers.removingOccurrences(of: base.silenceMarkers).sorted()
         if !addedMarkers.isEmpty {
