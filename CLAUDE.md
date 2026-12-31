@@ -201,7 +201,8 @@ calls by Swift's lookup, `SwiftCalledTests` (E123), module reach); `SwiftMatrixP
 runs the engine. `FindingsReport.headFailures` (`HeadFailures`, E126, #66) is the headline's "n tests fail on the
 new code: …" line (`HeadFailuresRenderer`), read from R11's cells and no finding. `FindingsReport.removedTests`
 (`RemovedTest`, `RemovedTestsRenderer`, E129, #86) names the deleted and silenced ones. A Swift production file whose
-tokens stay the same (`SwiftCode`, `LinkageReport.sameCodeFiles`) doesn't stop a PR from being test-only (`ProductionDiff`). `FindingsReport.supportFiles` (`SupportFileChange`, E125, #81) is the headline's
+tokens stay the same (`SwiftCode`, `LinkageReport.sameCodeFiles`) doesn't stop a PR from being test-only
+(`ProductionDiff`), nor does a README, CHANGELOG or LICENSE at the package root (E131). `FindingsReport.supportFiles` (`SupportFileChange`, E125, #81) is the headline's
 "Test support changed: …" line (`SupportFilesRenderer`), a fact and no finding; an S finding names its
 support files as places (`FindingTableEntry.places`). `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
 `FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and

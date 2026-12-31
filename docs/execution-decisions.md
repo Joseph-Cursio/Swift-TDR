@@ -3733,9 +3733,8 @@ run with no results is halved like a stopped one; tests that hang only together 
   names three, in the table's order. "guarantees removed" still counts them by rule. An Indeterminate one is named
   without the reason, which the table has.
 - *What it is.* A fact, as E126's line is: no rule changes, and the JSON's schema stays, as every row has its class.
-- *Left open.* Whether a changed README should count (#86, with #79): this repository's own tests read theirs.
-  And whether switching off a test that passes should always be suspicious: a test merged into another reads the same
-  (#87).
+- *Left open.* Whether switching off a test that passes should always be suspicious: a test merged into another reads
+  the same (#87).
 - *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`REVID_E2E=1`);
   `Specs/Features/rules/dropped_and_silenced.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E128's and E125's.
@@ -3769,3 +3768,20 @@ run with no results is halved like a stopped one; tests that hang only together 
   too.
 - *Tests.* `XCTestDiscoveryTests`, which with `REVID_E2E=1` compares the rule with the installed XCTest's own list;
   `Specs/Features/classification/silencing.feature`.
+
+**E131. A changed README, CHANGELOG or LICENSE is no production change (X2, C2, C3; amends E47, #86).**
+- *The problem.* E47 counts a path that revid can't place as a possible production change. So one line in the README
+  made a test that was switched off a note instead of suspicious, like the changed comment of E129.
+- *Which files.* `README`, `CHANGELOG` and `LICENSE` at the package root, in any letter case and with any extension
+  but `.swift`, if no target holds them. Such a file describes the package. How often tests read one wasn't measured.
+  Whether it is added, edited or deleted makes no difference. Such files alone, or beside production files that keep
+  their code, are not test-only.
+- *What still counts.* Every other path revid can't place, such as `docs/rules.md` or a `.feature` file: tests do read
+  those (#79).
+- *It says so.* C3 and X2 carry `a change to README isn't counted`, in revid's words and not the file's own name,
+  which could mention someone in the comment (NFR-14), since a test can read it, as this repository's own do. If the
+  edit moves such a test, C2 blames the tests for it. A finding on a removed test only ever rises.
+- *Refused.* Asking first whether a Swift file names it. A manifest's `exclude: ["README.md"]` would match, and a test
+  that reads every `.md` file would not.
+- *Tests.* `ProductionDiffTests`; `Specs/Features/rules/whole_run.feature`,
+  `Specs/Features/rules/dropped_and_silenced.feature`.

@@ -40,7 +40,7 @@ public enum CrossRowAnalysis {
             )
             if diff.testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
-                    + (diff.sameCodeNote.map { ": \($0)" } ?? "")
+                    + (diff.uncountedNote.map { ": \($0)" } ?? "")
             }
             facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
             if let named = facts.diagnosticHunks, let first = named.first,
