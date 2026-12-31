@@ -196,7 +196,7 @@ system, and the header names them. A submodule is written from its own repositor
 checkout when that repository has the recorded commit; otherwise it is left empty, the header
 says so, and a failed build of that arm reads INFRA, not build-failed, since the failure says
 nothing of the revision. Workspaces live under `$TMPDIR/revid-arms/<run>/<arm>/`; the run
-directory holds an `owner.pid`. They are removed after the run and on SIGINT / SIGTERM
+directory holds an `owner.pid`. They are removed after the run and on SIGINT, SIGTERM and SIGHUP (E132)
 (`CleanupRegistry`), together with the lock files SwiftPM writes for them in the system
 temporary directory; `revid clean` removes what a killed run left and skips runs whose owner is
 a running revid (NFR-7). `--keep-workspaces` keeps them for inspection.
@@ -224,7 +224,7 @@ that it is not set, beside `LC_ALL`, since `Locale.current` follows it, not `LC_
 **E16. Supervision: a session per command, and an activity watchdog (SW-20, EX-9, NFR-7) (amended by
 E103: every command starts with SIGINT and SIGTERM at their defaults and no blocked signals; and by E110:
 under swiftbuild the event-stream file is written only at the end, so each test target's live stream is
-watched instead).**
+watched instead; and by E132: a closed terminal ends a run like Control-C).**
 Every command revid runs is spawned as the leader of a new session (`POSIX_SPAWN_SETSID`).
 SwiftPM gives each test process a process group of its own, and a test's background child is
 reparented to launchd when its parent exits, but both stay in the session, so the session is
@@ -237,7 +237,7 @@ timeout the watchdog kills the command's descendants, not the command, so SwiftP
 write the results of what ran. Descendants that start after that are killed as they appear, and
 the whole session is killed after a 30 s grace period. Members whose parent left the session (a
 test's `sleep &`) are killed as they are found, since they hold SwiftPM's output pipe open. When
-the command exits, whatever is left in its session is killed. On SIGINT / SIGTERM nothing new is
+the command exits, whatever is left in its session is killed. On SIGINT / SIGTERM / SIGHUP (E132) nothing new is
 spawned, every registered session is killed, the directories and lock files are removed, and
 revid exits 128 + the signal. The main thread is parked from then on, so it cannot read a
 refused spawn as a result and finish first.
@@ -2214,13 +2214,13 @@ Two defects in the arms' process handling: #24, found by E102's tests (`docs/m0-
 ### Decisions
 
 **E103. Every supervised command starts with SIGINT and SIGTERM at their defaults and no blocked signals
-(EX-11, E15, NFR-7; amends E16).**
+(EX-11, E15, NFR-7; amends E16; E132 adds SIGHUP to the two, unless revid was started with it ignored).**
 - *The problem.* `CleanupRegistry.installSignalHandlers` sets SIGINT and SIGTERM to `SIG_IGN` (its
   dispatch sources read them), and `SupervisedProcess.spawn` set only `POSIX_SPAWN_SETSID`. An ignored
   disposition survives `posix_spawn` and `exec`, so once a pipeline had installed the handlers every
   child, test processes included, started with both signals ignored: a test or tool that sends itself or
   its children SIGTERM or SIGINT kept running, which a direct `swift test` does not do (#24, E102's note).
-- *The fix.* `spawn` resets `CleanupRegistry.handledSignals` (SIGINT, SIGTERM: the one list both use) to
+- *The fix.* `spawn` resets `CleanupRegistry.handledSignals` (SIGINT, SIGTERM and, since E132, SIGHUP: the one list both use) to
   `SIG_DFL` with `posix_spawnattr_setsigdefault` and `POSIX_SPAWN_SETSIGDEF`, and sets an empty signal mask
   with `posix_spawnattr_setsigmask` and `POSIX_SPAWN_SETSIGMASK`. Only the signals revid itself changes
   are reset: a disposition revid inherited (a `nohup`'s SIGHUP, say) passes through, as it would to a
@@ -2238,7 +2238,7 @@ Two defects in the arms' process handling: #24, found by E102's tests (`docs/m0-
   itself starts with signals blocked, its children now differ from a direct `swift test` started from the
   same place. revid cannot tell an inherited mask from one its own pool threads added on another caller's
   thread, and a test process that cannot receive SIGINT or SIGTERM is the defect, so every child starts
-  with nothing blocked. Dispositions are different: revid knows which two it changed, so only those are
+  with nothing blocked. Dispositions are different: revid knows which ones it changed, so only those are
   reset.
 - *Foundation's `Process`* (git, `ps`, the toolchain query, `clean`) already resets them: its child of a
   parent ignoring both ends by SIGTERM and by SIGINT. Only `SupervisedProcess` spawns with `posix_spawn`.
@@ -3785,3 +3785,25 @@ run with no results is halved like a stopped one; tests that hang only together 
   that reads every `.md` file would not.
 - *Tests.* `ProductionDiffTests`; `Specs/Features/rules/whole_run.feature`,
   `Specs/Features/rules/dropped_and_silenced.feature`.
+
+**E132. A closed terminal ends a run like Control-C (NFR-7; amends E13, E16 and E103, #67).**
+- *The problem.* Closing the terminal's window sends SIGHUP, which revid didn't handle. It ended at once; the pull
+  request's tests went on without the watchdog, and the run's folder stayed.
+- *Now.* SIGHUP is one of `CleanupRegistry.handledSignals`: revid ends every session it started, removes its folder
+  and exits 129. A second signal during that, such as a window closed after Control-C, waits for the first one's exit.
+- *`nohup`.* A run that was started with SIGHUP ignored goes on, as `nohup` promises. revid reads this once, before
+  it changes any signal, and then leaves SIGHUP as it was for the builds and tests it starts too (E103). On macOS,
+  Foundation's `Process` gives git and `ps` the default all the same.
+- *`ps` is asked again.* The system signals revid's process group when the window closes, and then the shell does so
+  again. A command that `Process` starts gets a group of its own, but is still in revid's for a moment. In zsh the
+  second signal ended the `ps` that finds what to kill, every time in four runs; the empty answer read as "nothing
+  runs", so the folder went and the tests stayed. bash didn't show it. `ProcessSession.processTable` now asks up to 10
+  times, 50 ms apart, unless `ps` ended well or there is none.
+- *Not handled.* SIGQUIT (Control-\) still ends revid at once, by the code, and leaves what a `kill -9` leaves (#62).
+  A `git` that revid starts under `nohup` in the moment the window closes can be ended by the second signal, and the
+  run then stops with an error; not seen.
+- *How it was checked.* `revid pr` on a small package, in an interactive zsh and bash of its own on a pseudo-terminal
+  that was closed during a test, five times each on macOS: no process and no folder left. Under `nohup` the run went
+  on to its report. On Linux nothing was measured.
+- *Tests.* `Specs/Features/command/interruption.feature`, whose step sends SIGHUP to the process group again and again
+  for some 20 ms, and fails without the second `ps`; `SupervisedProcessTests`.

@@ -47,8 +47,20 @@ struct StandInSwift {
         (try? String(contentsOf: folder.appendingPathComponent("problems"), encoding: .utf8)) ?? ""
     }
 
+    /// Whether each run of the tests ignored SIGHUP.
+    var testsIgnoreHangup: Bool {
+        let text = (try? String(contentsOf: folder.appendingPathComponent("hangup"), encoding: .utf8)) ?? ""
+        let found = text.split(separator: "\n")
+        return !found.isEmpty && found.allSatisfy { $0 == "IGNORE" }
+    }
+
     /// Whether the run has reached the stage it waits in.
     var isWaiting: Bool { FileManager.default.fileExists(atPath: waitingFile.path) }
+
+    /// Lets the run go on from the stage it waits in, for a signal that doesn't stop it.
+    func release() throws {
+        try Data().write(to: folder.appendingPathComponent("released"))
+    }
 
     /// Puts the stand-in at `bin/swift`.
     ///

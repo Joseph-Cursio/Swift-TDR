@@ -61,16 +61,17 @@ extension StandInSwift {
         my $root = Cwd::getcwd();
         my $stage = $ARGV[0] eq 'test' ? 'tests' : $line =~ /--build-tests/ ? 'builds' : 'other';
         note('variables', join "\t", $stage, sort keys %ENV);
+        note('hangup', $SIG{HUP} // 'DEFAULT') if $stage eq 'tests';
         start(0) if $stage eq 'tests' || $stage eq ($wait // '');
         start(1) if $stage eq 'tests' && $detach;
-        if ($stage eq ($wait // '')) {
+        if ($stage eq ($wait // '') && !-e "$folder/released") {
             note('waiting', $stage);
             # No longer than the tests that started it, which may have been stopped.
-            for (1 .. 120) {
-                last unless kill 0, TESTS;
-                sleep 1;
+            for (1 .. 1200) {
+                last if -e "$folder/released" || !kill 0, TESTS;
+                select undef, undef, undef, 0.1;
             }
-            exit 1;
+            exit 1 unless -e "$folder/released";
         }
         if ($line =~ /--show-bin-path/) {
             print "$root/.build/debug\n";

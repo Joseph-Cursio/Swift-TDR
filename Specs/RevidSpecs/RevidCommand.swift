@@ -14,7 +14,7 @@ struct RevidCommand {
     /// Longer than any command takes, also on a busy machine.
     private static let deadline = 90.0
 
-    /// What to type, such as `revid pr --tier 0`. A shell reads it.
+    /// What to type, such as `revid pr --tier 0`, or that after `nohup`. A shell reads it.
     let line: String
     let repository: PullRequestRepository
     let swift: StandInSwift
@@ -26,7 +26,8 @@ struct RevidCommand {
         _ line: String, in repository: PullRequestRepository, part: StandInSwift.Part, variables: [String: String] = [:]
     ) throws {
         let words = line.split(separator: " ")
-        try expect(words.first == "revid", "\"\(line)\" is no command of revid's.")
+        let command = words.first == "nohup" ? words.dropFirst() : words[...]
+        try expect(command.first == "revid", "\"\(line)\" is no command of revid's.")
         // It would remove the kept folders of the user's own runs if the temporary directory weren't the scenario's.
         try expect(!words.contains("clean"), "No scenario runs revid clean.")
         self.line = line
@@ -72,10 +73,19 @@ struct RevidCommand {
             guard process.isRunning else {
                 throw StepFailure("revid ended before it got to the \(stop.stage.rawValue): \(try errors.text())")
             }
-            kill(process.processIdentifier, stop.signal)
+            Self.send(stop.signal, to: process.processIdentifier)
+            if line.hasPrefix("nohup ") {
+                // A command that the signal ends has a moment to do so before the tests go on.
+                Thread.sleep(forTimeInterval: 0.5)
+                try swift.release()
+            }
         }
         try Self.wait("revid didn't end") { !process.isRunning }
         try expect(swift.problems.isEmpty, "The stand-in for swift can't do this: \(swift.problems)")
+        if line.hasPrefix("nohup ") {
+            // As `nohup swift test` would give them (E132).
+            try expect(swift.testsIgnoreHangup, "The tests don't ignore SIGHUP, though the run was started with nohup.")
+        }
         return CommandResult(
             status: Int(process.terminationStatus) + (process.terminationReason == .uncaughtSignal ? 128 : 0),
             output: repository.shown(try output.text()), errors: repository.shown(try errors.text()),
@@ -86,6 +96,19 @@ struct RevidCommand {
             )) ?? [],
             variables: swift.variables()
         )
+    }
+
+    /// SIGHUP as a closed window sends it: the system signals the whole process group, and then the shell does so
+    /// too, while revid already ends what it started (E132). Any other signal goes to revid once.
+    private static func send(_ signal: Int32, to pid: Int32) {
+        guard signal == SIGHUP else {
+            kill(pid, signal)
+            return
+        }
+        for _ in 0..<200 {
+            kill(-pid, signal)
+            usleep(100)
+        }
     }
 
     /// The user's own, with the scenario's commands first and its folder for the temporary directory. The first two

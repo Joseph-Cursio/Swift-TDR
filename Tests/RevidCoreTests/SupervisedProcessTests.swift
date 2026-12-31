@@ -1,5 +1,5 @@
 import Foundation
-import RevidCore
+@testable import RevidCore
 import Testing
 
 /// EX-9, SW-20, NFR-7: running a command with its output in a file and an inactivity watchdog.
@@ -41,16 +41,19 @@ struct SupervisedProcessTests {
     }
 
     #if canImport(Darwin)
-    @Test("E103: a command gets SIGINT and SIGTERM at their defaults, nothing blocked, though revid ignores both")
+    /// SIGHUP is not among them when the tests themselves run under `nohup` (E132).
+    @Test("E103: a command gets the signals revid handles at their defaults, nothing blocked, though revid ignores all")
     func signalDefaults() throws {
         CleanupRegistry.shared.installSignalHandlers()
-        for signalNumber in [SIGINT, SIGTERM] {
+        let handled = CleanupRegistry.handledSignals
+        #expect(Set(handled).isSuperset(of: [SIGINT, SIGTERM]))
+        for signalNumber in handled {
             var current = sigaction()
             sigaction(signalNumber, nil, &current)
             let handler = unsafeBitCast(current.__sigaction_u.__sa_handler, to: Int.self)
             #expect(handler == unsafeBitCast(SIG_IGN, to: Int.self), "revid ignores signal \(signalNumber)")
         }
-        for (name, number) in [("TERM", SIGTERM), ("INT", SIGINT)] {
+        for (name, number) in [("TERM", SIGTERM), ("INT", SIGINT), ("HUP", SIGHUP)] where handled.contains(number) {
             let outcome = try SupervisedProcess.run(Self.request("kill -\(name) $$; echo survived"))
             #expect(outcome.termination == .signalled(number), "\(name)")
             #expect(Self.log(outcome).isEmpty)
@@ -74,6 +77,33 @@ struct SupervisedProcessTests {
         #expect(Self.log(outcome) == "0")
     }
     #endif
+
+    @Test("E132: only the first of two signals cleans up, and so decides the exit code")
+    func secondSignalWaits() throws {
+        let registry = CleanupRegistry()
+        registry.register(directory: "/scratch")
+        let remains = try #require(registry.beginInterrupt())
+        #expect(remains.directories == ["/scratch"])
+        #expect(registry.beginInterrupt() == nil)
+    }
+
+    @Test("E132: the processes are listed again when ps was cut off, but not for ever")
+    func processTableIsReadAgain() {
+        let table = [ProcessSession.Member(pid: 7, parent: 1)]
+        var answers: [[ProcessSession.Member]?] = [nil, nil, table]
+        #expect(ProcessSession.processTable(pause: 0) { answers.removeFirst() } == table)
+        #expect(answers.isEmpty)
+        var count = 0
+        #expect(ProcessSession.processTable(attempts: 3, pause: 0) { count += 1; return nil }.isEmpty)
+        #expect(count == 3)
+    }
+
+    @Test("E132: only a ps that was cut off is asked again, not a missing one")
+    func processTableCutOff() throws {
+        #expect(ProcessSession.readProcessTable(command: "/usr/bin/false") == nil)
+        #expect(try #require(ProcessSession.readProcessTable(command: "/no/such/ps")).isEmpty)
+        #expect(try #require(ProcessSession.readProcessTable()).contains { $0.pid == getpid() })
+    }
 
     @Test("The watchdog kills the silent descendant, and the command itself lives on to finish")
     func watchdogKillsDescendants() throws {
