@@ -7,9 +7,9 @@ import Glibc
 #endif
 
 /// NFR-7, E13: what an interrupted run must remove: the sessions of running commands, scratch
-/// directories and whatever registered actions remove. On SIGINT or SIGTERM nothing new is
-/// spawned, every process of every registered session is killed, the directories are removed
-/// and the actions run before revid exits.
+/// directories and whatever registered actions remove. On SIGINT, SIGTERM or SIGHUP (E132) nothing
+/// new is spawned, every process of every registered session is killed, the directories are
+/// removed and the actions run before revid exits.
 public final class CleanupRegistry: Sendable {
     public static let shared = CleanupRegistry()
 
@@ -19,6 +19,13 @@ public final class CleanupRegistry: Sendable {
         var sources: [any DispatchSourceSignal] = []
         var actions: [@Sendable () -> Void] = []
         var cancelled = false
+    }
+
+    /// What an interrupt has to end and remove.
+    struct Remains {
+        var sessions: Set<pid_t>
+        var directories: Set<String>
+        var actions: [@Sendable () -> Void]
     }
 
     private let state = Mutex(State())
@@ -75,9 +82,24 @@ public final class CleanupRegistry: Sendable {
 
     /// The signals revid handles itself. Their handlers set them to `SIG_IGN`, which a spawned
     /// command would inherit; `SupervisedProcess` resets them to the default in every child (E103).
-    static let handledSignals = [SIGINT, SIGTERM]
+    ///
+    /// E132: SIGHUP, which a closed terminal sends, is one of them unless revid was started with it
+    /// ignored. That is how `nohup` asks a command to go on, and its children then inherit it as it was.
+    /// Read once, before revid changes any of them: both readers come here first.
+    static let handledSignals = isIgnored(SIGHUP) ? [SIGINT, SIGTERM] : [SIGINT, SIGTERM, SIGHUP]
 
-    /// Installs the SIGINT / SIGTERM handlers once.
+    private static func isIgnored(_ signalNumber: Int32) -> Bool {
+        var current = sigaction()
+        sigaction(signalNumber, nil, &current)
+        #if canImport(Darwin)
+        let handler = current.__sigaction_u.__sa_handler
+        #else
+        let handler = current.__sigaction_handler.sa_handler
+        #endif
+        return unsafeBitCast(handler, to: Int.self) == unsafeBitCast(SIG_IGN, to: Int.self)
+    }
+
+    /// Installs the handlers of ``handledSignals`` once.
     public func installSignalHandlers() {
         state.withLock { state in
             guard state.sources.isEmpty else { return }
@@ -95,24 +117,35 @@ public final class CleanupRegistry: Sendable {
 
     /// Refuses new commands, kills every registered session, removes every registered
     /// directory and exits with 128 + the signal number. The directories are removed a second
-    /// time after a pause, for files the main thread wrote while the first pass ran.
+    /// time after a pause, for files the main thread wrote while the first pass ran. A second
+    /// signal, such as a window closed after Control-C, waits for the first one's exit.
     private func interrupt(signal signalNumber: Int32) -> Never {
-        let (sessions, directories, actions) = state.withLock { state in
-            state.cancelled = true
-            return (state.sessions, state.directories, state.actions)
+        guard let remains = beginInterrupt() else {
+            Self.park()
         }
-        for leader in sessions {
+        for leader in remains.sessions {
             ProcessSession(leader: leader).killMembers(sparingLeader: false)
         }
         for pass in 0..<2 {
             if pass > 0 {
                 Thread.sleep(forTimeInterval: 0.5)
             }
-            for directory in directories {
+            for directory in remains.directories {
                 try? FileManager.default.removeItem(atPath: directory)
             }
         }
-        actions.forEach { $0() }
+        remains.actions.forEach { $0() }
         exit(128 + signalNumber)
+    }
+
+    /// Refuses new commands from now on. The first interrupt gets what it has to clean up, any later one `nil`.
+    func beginInterrupt() -> Remains? {
+        state.withLock { state in
+            guard !state.cancelled else {
+                return nil
+            }
+            state.cancelled = true
+            return Remains(sessions: state.sessions, directories: state.directories, actions: state.actions)
+        }
     }
 }

@@ -50,18 +50,43 @@ struct ProcessSession: Hashable, Sendable {
     }
 
     /// Every process on the machine with its parent, from `ps -A`.
-    static func processTable() -> [Member] {
+    ///
+    /// E132: asked again when `ps` was cut off, since an empty answer reads as "nothing runs". When a terminal
+    /// closes, the shell signals revid's process group too, and a `ps` that is just starting is still in it.
+    static func processTable(
+        attempts: Int = 10, pause: Double = 0.05, read: () -> [Member]? = { readProcessTable() }
+    ) -> [Member] {
+        for attempt in 0..<attempts {
+            if attempt > 0 {
+                Thread.sleep(forTimeInterval: pause)
+            }
+            if let table = read() {
+                return table
+            }
+        }
+        return []
+    }
+
+    /// One `ps -A`; `nil` when it didn't start or didn't finish. Empty where there is no `ps`: asking again
+    /// wouldn't help.
+    static func readProcessTable(command: String = "/bin/ps") -> [Member]? {
+        guard FileManager.default.isExecutableFile(atPath: command) else {
+            return []
+        }
         let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/bin/ps")
+        process.executableURL = URL(fileURLWithPath: command)
         process.arguments = ["-A", "-o", "pid=", "-o", "ppid="]
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
         guard (try? process.run()) != nil else {
-            return []
+            return nil
         }
         let data = pipe.readToEndAndClose()
         process.waitUntilExit()
+        guard process.terminationReason == .exit, process.terminationStatus == 0 else {
+            return nil
+        }
         return (String(bytes: data, encoding: .utf8) ?? "").split(separator: "\n").compactMap { line in
             let fields = line.split(separator: " ").compactMap { pid_t($0) }
             return fields.count == 2 ? Member(pid: fields[0], parent: fields[1]) : nil

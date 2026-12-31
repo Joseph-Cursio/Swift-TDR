@@ -6,8 +6,8 @@ import Glibc
 #endif
 
 /// Runs a command as the leader of a session of its own, with its output in a file and an
-/// inactivity watchdog (EX-9, SW-20, E16). The command starts with SIGINT and SIGTERM at their
-/// default dispositions and no blocked signals, whatever revid's own handlers set (E103).
+/// inactivity watchdog (EX-9, SW-20, E16). The command starts with the signals revid handles at their
+/// default dispositions and no blocked signals, whatever revid's own handlers set (E103, E132).
 ///
 /// Activity is any growth of the log or of the request's activity files, any change in the
 /// entries under its activity directories (E110), or any change in the session's set of processes.
@@ -130,9 +130,9 @@ public enum SupervisedProcess {
 
         posix_spawnattr_init(&attributes)
         defer { posix_spawnattr_destroy(&attributes) }
-        // E103 (EX-11, E15): `CleanupRegistry` ignores SIGINT and SIGTERM in revid, and an ignored
+        // E103 (EX-11, E15): `CleanupRegistry` ignores the signals it handles in revid, and an ignored
         // disposition survives `posix_spawn` and `exec`, so reset them to the default. A child also
-        // inherits the spawning thread's mask, and libdispatch and Swift concurrency threads block both,
+        // inherits the spawning thread's mask, and libdispatch and Swift concurrency threads block them,
         // so it starts with nothing blocked.
         var defaults = sigset_t()
         sigemptyset(&defaults)
