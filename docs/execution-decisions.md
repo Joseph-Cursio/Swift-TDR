@@ -3535,3 +3535,11 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *Tests.* `CrashAttributionOvertimeTests`, `CrashAttributionJointHangTests` and `XCTestOverflowTests` in the simulator;
   `HungGroupEndToEndTests` (`REVID_E2E=1`) through the pipeline.
 - *Question for the PRD.* CR1 is for crashes. Should a hang that needs several tests have a run-level finding too?
+
+**E125. A finding about changed test support names the files (RP-3, RP-4, WL-1, NZ-1; amends E48 and E56, #81).**
+- *Places.* A finding by an S-rule is about the support change, so its place to look names the support files, at most
+  three and before the hunk, where it read `+1 more`. `Package.swift` is named there when it is the cause.
+- *Names.* The table and the hunk view shorten paths against one list (`ShortPath.all`), so a file has one name in a
+  report. A data file can have any name. In the terminal a support file is quoted as D22 says, so a line break in its
+  name can't forge a line of the report; in the comment it is a code span (NFR-14).
+- *Tests.* `SupportFileChangeTests`; `Specs/Features/rules/shared_test_code.feature`, `Specs/Features/report/red_at_head.feature`.

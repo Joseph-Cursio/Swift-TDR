@@ -52,6 +52,11 @@ public struct RowFacts: Hashable, Sendable, Codable {
         )
     }
 
+    /// The files of ``supportCauses``, once each and sorted, as NZ-1's support key lists them.
+    var supportPaths: [String] {
+        Set(supportCauses.map(\.path)).sorted()
+    }
+
     /// §11.2: the test body reaches a property check that draws inputs at random.
     public var isRandomised: Bool {
         flags.contains(.randomisedInputs)

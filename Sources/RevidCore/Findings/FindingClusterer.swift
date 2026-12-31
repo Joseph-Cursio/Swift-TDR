@@ -52,7 +52,7 @@ public enum FindingClusterer {
             return make("reason", reasonKind(finding.reason ?? finding.title))
         }
         if row.changeClass == .supportAffected, !row.facts.supportCauses.isEmpty {
-            return make("support", Array(Set(row.facts.supportCauses.map(\.path))).sorted().joined(separator: ", "))
+            return make("support", row.facts.supportPaths.joined(separator: ", "))
         }
         if let issue = decisiveIssue(row, finding: finding, table: table) {
             return make("message", issue)

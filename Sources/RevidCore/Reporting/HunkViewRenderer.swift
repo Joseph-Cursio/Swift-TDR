@@ -18,7 +18,7 @@ public enum HunkViewRenderer {
             return [heading, "  no production hunks"]
         }
         let (entries, hidden) = HunkView.entries(report, all: all)
-        let paths = linkage.hunks.map(\.path)
+        let paths = FindingTableRenderer.placePaths(report)
         let width = levelWidth(entries)
         var lines = [heading]
         for entry in entries {

@@ -12,4 +12,16 @@ public enum ShortPath {
         }
         return path
     }
+
+    /// E125: every path a report shortens another against, once each: the changed ones, the hunks', the changed
+    /// helpers' files (E106) and the support files. The table and the hunk view share it, so a file has
+    /// one name. A changed support file is a cause of every test in its target, so repeating it per row would be slow.
+    static func all(rows: [MatrixRow], changedPaths: [ChangedPath], hunks: [ProductionHunk]) -> [String] {
+        var paths = Set(changedPaths.map(\.path)).union(hunks.map(\.path))
+        for row in rows {
+            paths.formUnion(row.facts.changedHelperFiles)
+            paths.formUnion(row.facts.supportCauses.lazy.map(\.path))
+        }
+        return paths.sorted()
+    }
 }

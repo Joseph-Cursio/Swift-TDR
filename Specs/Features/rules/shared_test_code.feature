@@ -49,6 +49,7 @@ Feature: Test code that several tests share
       Then the tests' findings are:
         | test                 | finding                                  | level           |
         | LedgerTests/totals() | S3 Regression masked by a support change | most-suspicious |
+      And the report mentions "Checks.swift [support], Ledger.swift:1-1 [static]"
 
     Scenario: A trait that stops running the tests is most suspicious when it hides a bug
       Given Tests/LedgerTests/FreshLedger.swift at base is:
