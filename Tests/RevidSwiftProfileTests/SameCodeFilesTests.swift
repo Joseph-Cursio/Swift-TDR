@@ -119,16 +119,23 @@ struct SameCodeFilesTests {
         #expect(!judged.diff.testOnly)
     }
 
+    @Test("A README at the package root isn't counted (E131)")
+    func readme() throws {
+        let judged = try Self.judge(head: ["README.md": "Words.\n"])
+        #expect(judged.diff.testOnly)
+        #expect(judged.diff.documents == ["README"])
+    }
+
     /// Each changes one thing beside the test.
     private static let otherHeads: [[String: String?]] = [
         ["Sources/Lib/New.swift": "// Nothing yet.\n"],
         ["Sources/Lib/Old.swift": nil],
         ["Sources/CLib/lib.c": "/* two */ int one;\n"],
         ["Package.swift": manifest + "\n// A comment.\n"],
-        ["README.md": "Words.\n"],
+        ["docs/rules.md": "Words.\n"],
     ]
 
-    @Test("Other files may change the code: added, deleted, not Swift, the manifest, a README", arguments: otherHeads)
+    @Test("Other files may change the code: added, deleted, not Swift, the manifest, a document", arguments: otherHeads)
     func others(_ head: [String: String?]) throws {
         let base = ["Sources/Lib/Old.swift": "// Nothing.\n", "Sources/CLib/lib.c": "/* one */ int one;\n"]
         let judged = try Self.judge(head: head, base: base)

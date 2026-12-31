@@ -24,8 +24,27 @@ Feature: What a whole run says
         | Tests/LedgerTests/Fixtures/rates.json |
         | .revid.yml                            |
 
-    # The manifest, the lock file and any file revid can't place may change what the production code does, so they
-    # count as a production change (E47).
+    # A README, a CHANGELOG or a LICENSE at the package's root says something about the code and is no part of it
+    # (E131). The mark says so, in case a test does read it.
+    Scenario Outline: <file> changed too, and isn't counted
+      Given the pull request changes Tests/LedgerTests/LedgerTests.swift
+      And the pull request changes <file>
+      And the tests are:
+        | test                | class     | R00  | R11  |
+        | LedgerTests/total() | unchanged | PASS | PASS |
+      When the run is judged
+      Then the run's findings are:
+        | rule | level   | evidence                         |
+        | C3   | neutral | a change to <name> isn't counted |
+
+      Examples:
+        | file         | name      |
+        | README.md    | README    |
+        | CHANGELOG.md | CHANGELOG |
+        | LICENSE      | LICENSE   |
+
+    # The manifest, the lock file and any other file revid can't place may change what the production code does, so they
+    # count as a production change (E47). Tests do read documents such as docs/rules.md.
     Scenario Outline: <file> changed too
       Given the pull request changes Tests/LedgerTests/LedgerTests.swift
       And the pull request changes <file>
@@ -40,7 +59,8 @@ Feature: What a whole run says
         | Sources/Ledger/Ledger.swift |
         | Package.swift               |
         | Package.resolved            |
-        | README.md                   |
+        | docs/rules.md               |
+        | Examples/README.md          |
 
   Rule: In a test-only pull request, a test that passed and now fails, or the reverse, is suspicious
 

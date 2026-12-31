@@ -159,17 +159,13 @@ Feature: A test the pull request removed or silenced
         | LedgerTests/totals() | PASS | PASS |
       When the pull request is judged
       Then the tests' findings are:
-        | test                 | finding              | level      |
-        | LedgerTests/totals() | X2 Redundant removal | note       |
+        | test                 | finding              | level |
+        | LedgerTests/totals() | X2 Redundant removal | note  |
       And the run has no findings
       And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
 
-    # revid doesn't know which files the tests read, and some do read a README, so any changed document counts as a
-    # possible change to the code (E47). Then one line in it is enough to make this a note. Should a README count only
-    # when a Swift file of the package names it?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/86
-    @undecided
-    Scenario: Disabling a passing test is only a note when the README changes too
+    # A README describes the package and is no part of its code (E131).
+    Scenario: Disabling a passing test is suspicious when only the README changes too
       Given README.md at base is:
         """
         A ledger.
@@ -202,7 +198,10 @@ Feature: A test the pull request removed or silenced
       When the pull request is judged
       Then the tests' findings are:
         | test                 | finding              | level      |
-        | LedgerTests/totals() | X2 Redundant removal | note       |
+        | LedgerTests/totals() | X2 Redundant removal | suspicious |
+      And the run's findings are:
+        | rule | level   | evidence                         |
+        | C3   | neutral | a change to README isn't counted |
 
   Rule: Removing a test with its API is suspicious when no new or edited test names the code that replaced it
 
