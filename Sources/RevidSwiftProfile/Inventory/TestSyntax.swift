@@ -75,7 +75,8 @@ enum TestSyntax {
     }
 
     /// SW-12: the shape of an XCTest test method: an instance method named `test*` with no
-    /// parameters. Whether its type is an XCTest class is decided module-wide (D21).
+    /// parameters. Whether its type is an XCTest class is decided module-wide (D21), and whether XCTest runs it by
+    /// ``XCTestDiscovery``.
     static func hasXCTestMethodShape(_ node: FunctionDeclSyntax) -> Bool {
         node.name.text.hasPrefix("test")
             && node.signature.parameterClause.parameters.isEmpty

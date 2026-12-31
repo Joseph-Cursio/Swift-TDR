@@ -42,6 +42,15 @@ struct NoLongerDiscoverableTests {
         #expect(Fixture.classify(base: base, head: head).row("testFoo")?.changeClass == .silenced)
     }
 
+    @Test("A helper whose name only continues a deleted test's name is no trace of it (E130)", arguments: [
+        ("testFooData", ChangeClass.dropped), ("testfoodata", .dropped), ("old_testFooData", .silenced),
+    ])
+    func nameContinuesBaseName(candidate: String, expected: ChangeClass) {
+        let base = InventorySnapshot(entries: [Fixture.entry("testFoo", framework: "xctest", body: "old")])
+        let head = InventorySnapshot(undiscovered: [Fixture.undiscovered(candidate, body: "new")])
+        #expect(Fixture.classify(base: base, head: head).row("testFoo")?.changeClass == expected)
+    }
+
     @Test("An identical non-empty body with an unrelated name is Silenced")
     func identicalBodyUnrelatedName() {
         let base = InventorySnapshot(entries: [Fixture.entry("testFoo", framework: "xctest", body: "same")])

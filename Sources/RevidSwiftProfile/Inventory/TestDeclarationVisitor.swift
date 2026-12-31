@@ -5,12 +5,11 @@ import SwiftSyntax
 /// candidates (D6) and support items (D9), using what the whole test target declares
 /// (``ModuleTypeIndex``).
 ///
-/// Finds `@Test` functions at file scope and inside types (including extensions, where
-/// the extended type supplies the suite path), and `test*` methods on XCTest classes and
-/// their extensions (D21). Suite markers and `@available` come from the type's primary
-/// declaration in any file of the target (D4, D15); setUp markers from the type and its
-/// ancestors (D4). Inherited `test*` methods are added afterwards from ``xctestMethods``
-/// (SW-7, ``InheritedXCTestEntries``).
+/// Finds `@Test` functions at file scope and inside types (including extensions, where the extended type supplies
+/// the suite path), and the `test*` methods on XCTest classes and their extensions (D21) that XCTest runs
+/// (``XCTestDiscovery``). Suite markers and `@available` come from the type's primary declaration in any file of
+/// the target (D4, D15); setUp markers from the type and its ancestors (D4). Inherited `test*` methods are added
+/// afterwards from ``xctestMethods`` (SW-7, ``InheritedXCTestEntries``).
 ///
 /// Not handled: an extension of a typealias (`extension Alias {}`); classes whose
 /// superclass chain leaves the target are XCTest classes only by D21's assumption.
@@ -22,8 +21,8 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         var isTestContext = false
         /// D15: this type or an enclosing one has `@available`.
         var hasAvailability = false
-        /// D9 (#42): an extension's modifiers; `nil` for the type itself.
-        var extensionModifiers: DeclModifierListSyntax?
+        /// D9 (#42), E130: the extension; `nil` for the type itself.
+        var container: ExtensionDeclSyntax?
     }
 
     private let module: String
@@ -185,7 +184,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             hasAvailability: parent?.hasAvailability == true
                 || TestSyntax.hasAvailability(node.attributes)
                 || index.hasAvailability(path),
-            extensionModifiers: node.as(ExtensionDeclSyntax.self)?.modifiers
+            container: node.as(ExtensionDeclSyntax.self)
         ))
         // D9: the suite's attribute list and inheritance clause, when it has either.
         let inheritance = node.inheritanceClause.map { BodyHasher.normalisedText($0) } ?? ""
@@ -220,7 +219,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             names: ContextDeclaration.declaredNames(of: node),
             role: ContextDeclaration.role(of: node, inType: !scopes.isEmpty),
             references: ContextReferenceVisitor.references(of: node),
-            visibility: ContextDeclaration.visibility(of: node, inExtension: scopes.last?.extensionModifiers),
+            visibility: ContextDeclaration.visibility(of: node, inExtension: scopes.last?.container?.modifiers),
             isExported: ContextDeclaration.isExported(node),
             signature: Syntax(node).as(FunctionDeclSyntax.self).map(MemberSignature.init)
         )
@@ -270,8 +269,9 @@ final class TestDeclarationVisitor: SyntaxVisitor {
         ))
     }
 
-    /// D6: a function the runner would not discover but that looks like a test. Returns whether
-    /// it was recorded as an XCTest candidate (E106 does not fold those).
+    /// D6: a function the runner would not discover but that looks like a test: under another name, or with
+    /// something that keeps XCTest from running it (E130). Returns whether it was recorded as an XCTest candidate (E106
+    /// does not fold those).
     @discardableResult
     private func addCandidateIfUndiscovered(_ node: FunctionDeclSyntax, body: CodeBlockSyntax) -> Bool {
         guard let scope = scopes.last else {
@@ -283,7 +283,6 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             guard !TestSyntax.isStatic(node),
                   !isOverride,
                   node.signature.parameterClause.parameters.isEmpty,
-                  !node.name.text.hasPrefix("test"),
                   !TestSyntax.lifecycleMethods.contains(node.name.text) else {
                 return false
             }
@@ -304,6 +303,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
 
     private func isXCTestMethod(_ node: FunctionDeclSyntax) -> Bool {
         scopes.last?.isXCTestCase == true && TestSyntax.hasXCTestMethodShape(node)
+            && XCTestDiscovery.runs(node, in: scopes.last?.container, index: index)
     }
 
     private func span(of node: some SyntaxProtocol) -> LineSpan {

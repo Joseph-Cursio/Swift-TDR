@@ -92,6 +92,11 @@ struct ModuleTypeIndex {
     /// The types whose members each type has, itself first; none for a type that inherits nothing.
     private(set) var memberTypes: [String: [String]] = [:]
 
+    /// E130: what the target's typealiases called `name` stand for, whichever type declares them.
+    func aliasedTexts(named name: String) -> [String] {
+        typealiases.filter { $0.key == name || $0.key.hasSuffix("." + name) }.flatMap(\.value).map(\.text)
+    }
+
     /// Decides XCTest classes and ancestor chains once every file is indexed.
     mutating func finish() {
         var classes: Set<String> = []
