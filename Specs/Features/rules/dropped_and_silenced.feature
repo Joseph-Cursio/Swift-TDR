@@ -125,6 +125,44 @@ Feature: A test the pull request removed or silenced
       And the run's findings are:
         | rule | level   | evidence                                             |
         | C3   | neutral | only comments or spacing change in 1 production file |
+      And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
+
+    # The code changed, so there may be a reason. The finding is a note, and its row can be folded away, but the first
+    # lines of the report name the test.
+    Scenario: Disabling a passing test is a note when the code changes too, and the headline names the test
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        /// The sum.
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        /// The sum.
+        public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(.disabled()) func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R10  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding              | level      |
+        | LedgerTests/totals() | X2 Redundant removal | note       |
+      And the run has no findings
+      And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
 
     # revid doesn't know which files the tests read, and some do read a README, so any changed document counts as a
     # possible change to the code (E47). Then one line in it is enough to make this a note. Should a README count only
