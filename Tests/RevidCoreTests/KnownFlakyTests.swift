@@ -39,7 +39,9 @@ struct KnownFlakyTests {
         #expect(unlisted.primary == .u02)
         #expect(unlisted.countsInK)
         #expect(report.findings?.changed == 1)
-        #expect(report.findings?.knownFlaky == KnownFlakyOutcome(listed: 1, demoted: 1, unmatched: []))
+        let outcome = try #require(report.findings?.knownFlaky)
+        #expect(outcome.listed == 1 && outcome.demoted == 1 && outcome.unmatched.isEmpty)
+        #expect(outcome.quieted.map(\.finding) == ["U2 Regression"])
     }
 
     @Test("U3 is demoted the same way")
@@ -102,7 +104,8 @@ struct KnownFlakyTests {
         row.baseKey = Fixture.key("original()")
         let report = try Self.report([row], listed: ["LibTests.S/original()"])
         #expect(try Self.verdict(report, "moved()").primary == .knownFlaky)
-        #expect(report.findings?.knownFlaky == KnownFlakyOutcome(listed: 1, demoted: 1, unmatched: []))
+        #expect(report.findings?.knownFlaky.demoted == 1)
+        #expect(report.findings?.knownFlaky.unmatched.isEmpty == true)
     }
 
     @Test("A listed flip never fires a run-level rule: C2 leaves it out of a test-only PR")

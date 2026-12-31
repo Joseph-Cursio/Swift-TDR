@@ -3684,6 +3684,21 @@ run with no results is halved like a stopped one; tests that hang only together 
   than 100 of `[`, `{` and `? ` (`PullRequestConfig`). It counts them in the bytes, comments and quotes included: that
   can refuse a file that is harmless, but no file gets past it. The line of a repeated key is searched for five times,
   not a hundred. The base's file and `--config`'s have no such limits.
-- *What it is.* A fact, not a finding: no rule, level or count changes, and the JSON's schema stays.
-- *Tests.* `KnownFlakyChangeTests`, `KnownFlakyChangeSourceTests`, `ConfigLoaderTests`;
-  `Specs/Features/rules/known_flaky.feature`, `Specs/Features/config/which_file.feature`.
+- *When a listed test breaks.* After E126's line: `1 test on the known-flaky list would otherwise be suspicious or
+  above: LedgerTests/totals() (U2 Regression) · passing or failing alike in all 3 runs`, in the terminal and, outside
+  every folded part, in the comment. It is about the demoted finding, so it also covers a red new test (N4), a deleted
+  one (X1) and what an edit weakens; a fix (U3) or a demonstration (N1) isn't in it. It names three, the most serious
+  level first.
+- *Alike in all runs.* Said only when each cell behind the finding was run again (EX-5) and every run gave a pass, or
+  every run a failure, of whatever kind. One run that was skipped or gave no result, and nothing is said. A cell whose
+  runs differ is FLAKY. That makes the row Indeterminate, or, where the finding doesn't read the cell (M9 reads R11
+  alone), leaves the steadiness out.
+- *What it is.* A fact, not a finding: no rule, level or count changes, and the JSON's schema stays, as the row has
+  both findings.
+- *Refused, for now.* Leaving the finding at its own level when every run agrees. CF-2 says that a listed test's
+  transition is a note, and a test can fail for a lasting reason that isn't the pull request's, such as a service that
+  is down. #75 has that as a third option.
+- *Tests.* `KnownFlakyChangeTests`, `KnownFlakyChangeSourceTests`, `KnownFlakyRendererTests`, `ConfigLoaderTests`,
+  `KnownFlakyListEndToEndTests` (`REVID_E2E=1`); `Specs/Features/rules/known_flaky.feature`,
+  `Specs/Features/config/which_file.feature`.
+- *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E126's and E125's.

@@ -55,7 +55,9 @@ struct LaterRuns {
 
     /// `rows` with each cell of `requests` joined with its later runs, as `revid pr` joins them. A cell this has no
     /// results for gives its first result again. Results for a cell that isn't run again fail: nothing reads them.
-    func joined(to rows: [MatrixRow], requests: [RepeatRequest], tier: Tier) throws -> [MatrixRow] {
+    func joined(
+        to rows: [MatrixRow], requests: [RepeatRequest], tier: Tier, runs: Int = Column.allCases.count - 1
+    ) throws -> [MatrixRow] {
         for cell in cells {
             let row = rows.first { $0.key == cell.test }
             try expect(
@@ -70,9 +72,8 @@ struct LaterRuns {
             for index in updated.cells.indices where request.arms.contains(updated.cells[index].arm) {
                 let arm = updated.cells[index].arm
                 let later = cells.first { $0.test == row.key && $0.arm == arm }
-                updated.cells[index].cell = RepetitionProtocol.combine(
-                    updated.cells[index].cell, repeats: later?.results ?? []
-                )
+                let same = [CellResult](repeating: updated.cells[index].cell, count: runs - 1)
+                updated.cells[index] = updated.cells[index].joined(with: later?.results ?? same, asked: runs - 1)
             }
             updated.changesOutcome = MatrixBuilder.changesOutcome(updated, tier: tier)
             return updated

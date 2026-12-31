@@ -27,6 +27,7 @@ Feature: Tests on the known-flaky list
         | LedgerTests/total() | U2 Regression                             | suspicious |
       And the headline says "1 of 2 tests change outcome between old and new code (1 suspicious)."
       And the headline says "2 tests fail on the new code: LedgerTests/total(), LedgerTests/add()"
+      And the headline says "1 test on the known-flaky list would otherwise be suspicious or above: LedgerTests/add() (U2 Regression) · passing or failing alike in all 3 runs"
       And the provenance says "known-flaky list (CF-2): 1 test(s) listed; 1 change(s) of outcome read as notes and are not counted in k"
 
     Scenario: A listed test is fixed
@@ -292,3 +293,42 @@ Feature: Tests on the known-flaky list
         | test                 | finding | level   |
         | LedgerTests/totals() | U1 Held | neutral |
       And the provenance says "known-flaky list (CF-2): none configured; no transition is demoted"
+
+    Scenario: The pull request takes a test off the list
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(1, +) }
+        """
+      And .revid.yml at base is:
+        """yaml
+        known_flaky:
+          - LedgerTests/totals()
+        """
+      And .revid.yml at head is:
+        """yaml
+        known_flaky: []
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R11    |
+        | LedgerTests/totals() | PASS | FAIL@A |
+      When the pull request is judged
+      Then the report has the lines:
+        """
+        1 test fails on the new code: LedgerTests/totals()
+        1 test on the known-flaky list would otherwise be suspicious or above: LedgerTests/totals() (U2 Regression) · passing or failing alike in all 3 runs
+        """
+      And the report has the lines:
+        """
+        warning: the PR takes 1 test off the known-flaky list, so once it is merged a change there is a finding again (CF-2); here, old code → new code: LedgerTests/totals() (PASS → FAIL@A)
+        """

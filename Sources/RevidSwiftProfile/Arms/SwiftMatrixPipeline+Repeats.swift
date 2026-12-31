@@ -10,8 +10,14 @@ extension SwiftMatrixPipeline {
 
     static func repeatCells(_ rows: [MatrixRow], requests: [RepeatRequest], context: inout ArmContext) -> [MatrixRow] {
         let repeats = collectRepeats(rows, requests: requests, context: &context)
-        let tier = context.request.tier
-        return rows.map { row in
+        return joined(rows, repeats: repeats, settings: context.request.settings, tier: context.request.tier)
+    }
+
+    /// `rows` with the later runs of the cells in `repeats`. A run that gave no result isn't among them.
+    static func joined(
+        _ rows: [MatrixRow], repeats: [Arm: [RowIdentity: [CellResult]]], settings: ArmSettings, tier: Tier
+    ) -> [MatrixRow] {
+        rows.map { row in
             let requested = repeats.filter { $0.value[row.identity] != nil }
             guard !requested.isEmpty else {
                 return row
@@ -21,9 +27,7 @@ extension SwiftMatrixPipeline {
                 guard let runs = requested[armCell.arm]?[row.identity] else {
                     return armCell
                 }
-                var combined = armCell
-                combined.cell = RepetitionProtocol.combine(armCell.cell, repeats: runs)
-                return combined
+                return armCell.joined(with: runs, asked: settings.laterRuns(of: armCell.arm))
             }
             updated.repeated = true
             updated.changesOutcome = MatrixBuilder.changesOutcome(updated, tier: tier)
@@ -39,7 +43,7 @@ extension SwiftMatrixPipeline {
         var repeats: [Arm: [RowIdentity: [CellResult]]] = [:]
         for arm in repeatOrder(context) {
             let wanted = requests.filter { $0.arms.contains(arm) }
-            let times = (arm.isHybrid ? settings.hybridRepetitions : settings.repetitions) - 1
+            let times = settings.laterRuns(of: arm)
             guard !wanted.isEmpty, times > 0, var workspace = context.workspaces[arm.production],
                   var runner = context.runners[arm], let result = context.results[arm] else {
                 continue
@@ -101,5 +105,12 @@ extension SwiftMatrixPipeline {
             let current = context.workspaces[revision]?.testsOnDisk
             return arms.filter { $0.tests == current } + arms.filter { $0.tests != current }
         }
+    }
+}
+
+extension ArmSettings {
+    /// EX-5: how often a repeated cell of `arm` is run after its first run.
+    func laterRuns(of arm: Arm) -> Int {
+        (arm.isHybrid ? hybridRepetitions : repetitions) - 1
     }
 }

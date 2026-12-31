@@ -73,7 +73,8 @@ struct PullRequestJudge {
             rows[index].changesOutcome = MatrixBuilder.changesOutcome(rows[index], tier: runTier)
         }
         if config.repetitions > 1 {
-            rows = try LaterRuns().joined(to: rows, requests: builder.repeatRequests(rows), tier: runTier)
+            let requests = builder.repeatRequests(rows)
+            rows = try LaterRuns().joined(to: rows, requests: requests, tier: runTier, runs: config.repetitions)
         }
         return MatrixReport(
             header: ClassificationHeader(
