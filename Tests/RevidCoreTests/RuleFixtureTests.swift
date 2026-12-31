@@ -138,7 +138,6 @@ struct RuleFixtureTests {
             primary: .n04, absent: [.gate]
         ),
         RuleCase("N5 SKIPPED", row(.new, [.r01: pass, .r11: .skipped]), primary: .n05),
-        RuleCase("N5 XFAIL", row(.new, [.r01: pass, .r11: .xfail]), primary: .n05),
         RuleCase("N4 at tier 0", row(.new, [.r11: failA]), primary: .n04).tier(.zero),
         RuleCase("Tier 0 new row", row(.new, [.r11: pass]), primary: .gate, absent: [.n03]).tier(.zero)
             .reading("R01 not run (tier 0)"),
@@ -207,7 +206,7 @@ struct RuleFixtureTests {
         ),
     ]
 
-    static let all = unchanged + support + new + modifiedCases + removed + X3RuleCases.all
+    static let all = unchanged + support + new + modifiedCases + removed + X3RuleCases.all + KnownIssueRuleCases.all
 
     @Test("Each fixture's primary, recorded and absent rules", arguments: all)
     func fixture(_ testCase: RuleCase) throws {

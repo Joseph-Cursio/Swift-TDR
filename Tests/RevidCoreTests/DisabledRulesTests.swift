@@ -17,15 +17,16 @@ struct DisabledRulesTests {
         list.first { $0.scope == scope }
     }
 
-    @Test("NO-4 acceptance: xctest rows list U6, U7, U9, N5 and X5 with what the channel does not report")
+    @Test("NO-4 acceptance: xctest rows list U6, U7, U9, U10, N5, N6, N7 and X5 with what the channel does not report")
     func xctestRows() throws {
         let rows = [Fixture.row(.unchanged, [.r00: .pass, .r11: .pass], framework: "xctest")]
         let entry = try #require(Self.entry(Self.list(rows), scope: "xctest rows"))
-        #expect(entry.rules == [.n05, .u06, .u07, .u09, .x05])
+        #expect(entry.rules == [.n05, .n06, .n07, .u06, .u07, .u09, .u10, .x05])
         #expect(entry.reason == "its channel does not report skips, expected failures, XPASS")
         let report = try Fixture.evaluate(rows).report
         #expect(FindingsProvenance.lines(report, linkage: nil).contains(
-            "disabled (xctest rows): N5, U6, U7, U9, X5: its channel does not report skips, expected failures, XPASS"
+            "disabled (xctest rows): N5, N6, N7, U6, U7, U9, U10, X5: its channel does not report skips, "
+                + "expected failures, XPASS"
         ))
     }
 
@@ -39,7 +40,7 @@ struct DisabledRulesTests {
     func unknownFramework() throws {
         let rows = [Fixture.row(.unchanged, [.r00: .pass, .r11: .pass], framework: "quick")]
         let entry = try #require(Self.entry(Self.list(rows), scope: "quick rows"))
-        #expect(entry.rules == [.n01, .n05, .u06, .u07, .u09, .x05])
+        #expect(entry.rules == [.n01, .n05, .n06, .n07, .u06, .u07, .u09, .u10, .x05])
         #expect(entry.reason.hasSuffix("; channel unknown, read as lossy"))
         #expect(entry.reason.hasPrefix("its channel does not report skips, expected failures, XPASS, failure sites"))
     }
@@ -48,25 +49,25 @@ struct DisabledRulesTests {
     func tierZero() {
         let reason = "not evaluated at tier 0 (R01, R10 not run, EX-1)"
         #expect(DisabledRules.tierRules(.zero) == [
-            DisabledRule(rules: [.n01, .n1i, .n02, .n03], scope: "new rows", reason: reason),
+            DisabledRule(rules: [.n01, .n1i, .n02, .n03, .n06, .n07], scope: "new rows", reason: reason),
             DisabledRule(
                 rules: [.m01, .m02, .m2s, .m03, .m04, .m05, .m06, .m07, .m08, .m10, .m11], scope: "modified rows",
                 reason: reason
             ),
             DisabledRule(
-                rules: [.s01, .s02, .s03, .s04, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09],
+                rules: [.s01, .s02, .s03, .s04, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10],
                 scope: "support-affected rows", reason: reason
             ),
             DisabledRule(rules: [.x01, .x1r, .x02, .x03, .x04], scope: "dropped and silenced rows", reason: reason),
         ])
     }
 
-    @Test("E39: tier 1 still evaluates N1, N1i, N2 and N3; tier 2 disables nothing")
+    @Test("E39: tier 1 still evaluates N1, N1i, N2, N3, N6 and N7; tier 2 disables nothing")
     func tierOne() {
         let one = DisabledRules.tierRules(.one)
         #expect(one.map(\.scope) == ["modified rows", "support-affected rows", "dropped and silenced rows"])
         let listed = Set(one.flatMap(\.rules))
-        #expect(listed.isDisjoint(with: [.n01, .n1i, .n02, .n03, .x05]))
+        #expect(listed.isDisjoint(with: [.n01, .n1i, .n02, .n03, .n06, .n07, .x05]))
         #expect(one.allSatisfy { $0.reason == "not evaluated at tier 1 (R10 not run, EX-1)" })
         #expect(DisabledRules.tierRules(.two).isEmpty)
     }

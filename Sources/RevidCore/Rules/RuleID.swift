@@ -21,9 +21,10 @@ public enum RuleID: String, CaseIterable, Hashable, Sendable, Codable, Comparabl
     case h01 = "H1"
     case m01 = "M1", m02 = "M2", m2s = "M2s", m03 = "M3", m04 = "M4", m05 = "M5", m06 = "M6", m07 = "M7"
     case m08 = "M8", m09 = "M9", m10 = "M10", m11 = "M11"
-    case n01 = "N1", n1i = "N1i", n02 = "N2", n03 = "N3", n04 = "N4", n05 = "N5"
+    case n01 = "N1", n1i = "N1i", n02 = "N2", n03 = "N3", n04 = "N4", n05 = "N5", n06 = "N6", n07 = "N7"
     case s01 = "S1", s02 = "S2", s03 = "S3", s04 = "S4"
     case u01 = "U1", u02 = "U2", u03 = "U3", u04 = "U4", u05 = "U5", u06 = "U6", u07 = "U7", u08 = "U8", u09 = "U9"
+    case u10 = "U10"
     case x01 = "X1", x1r = "X1r", x02 = "X2", x03 = "X3", x04 = "X4", x05 = "X5"
     case z01 = "Z1"
     /// §6.7's `Indeterminate(reason)` as a finding. Not a §7.7 rule; sorts after every rule.

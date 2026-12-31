@@ -80,11 +80,11 @@ public enum RunRuleEvaluator {
         guard row.baseKey != nil, row.headKey != nil else {
             return false
         }
-        guard let old = row.outcome(.r00), let new = row.outcome(.r11), old.isBehavioural, new.isBehavioural,
+        guard let old = row.comparedSymbol(.r00), let new = row.comparedSymbol(.r11),
               !RowJudge.selectionDependent(row, .r00), !RowJudge.selectionDependent(row, .r11) else {
             return false
         }
-        return old.ruleSymbol != new.ruleSymbol
+        return old != new
     }
 
     /// C4 (static arm): the k rows whose test target reaches no touched production module,

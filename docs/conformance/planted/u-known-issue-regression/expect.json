@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "u-known-issue-regression",
+  "family": "U",
+  "rules": [
+    "U2",
+    "U10"
+  ],
+  "requirements": [
+    "§6.5",
+    "FI-10"
+  ],
+  "summary": "An unedited Swift Testing test has a known issue (rounded truncates) and an ordinary check of discounted(_:percent:). Head divides by 1000, not 100, and the ordinary check fails: XFAIL to FAIL@A, which is a regression like any other (U2) and counts in k. The control only restructures the same function, so the known issue happens on both sides: U10, neutral, and not Indeterminate. In a third pull request the edit adds no silence marker. It caps the discount at 500 and puts a check of that beside the old known issue: every cell reads XFAIL, but only the new code has the second issue, so the row is Indeterminate and neither neutral nor expected.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Head's discounted(_:percent:) divides by 1000.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsAndDiscounts()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": {
+            "R00": "XFAIL",
+            "R11": "FAIL@A"
+          },
+          "fires": [
+            "U2"
+          ],
+          "must_not_fire": [
+            "U1",
+            "U7",
+            "U10"
+          ],
+          "framework": "swift-testing"
+        }
+      ],
+      "must_not_fire": [
+        "U10"
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Head's discounted(_:percent:) names an intermediate value.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsAndDiscounts()",
+          "class": "unchanged",
+          "primary": "U10",
+          "level": "neutral",
+          "cells": {
+            "R00": "XFAIL",
+            "R11": "XFAIL"
+          },
+          "fires": [
+            "U10"
+          ],
+          "must_not_fire": [
+            "U1",
+            "U2"
+          ],
+          "framework": "swift-testing"
+        }
+      ],
+      "must_not_fire": [
+        "U2"
+      ]
+    },
+    {
+      "name": "filed-away",
+      "role": "planted",
+      "describe": "Head's discounted(_:percent:) takes off at most 500, and the test expects the right price inside its withKnownIssue.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsAndDiscounts()",
+          "class": "modified-assertive",
+          "primary": "gate",
+          "level": "indeterminate",
+          "fires": [
+            "gate"
+          ],
+          "must_not_fire": [
+            "M1",
+            "M2",
+            "M2s",
+            "M5",
+            "U10"
+          ],
+          "cells": {
+            "R00": "XFAIL",
+            "R10": "XFAIL",
+            "R01": "XFAIL",
+            "R11": "XFAIL"
+          },
+          "framework": "swift-testing"
+        }
+      ]
+    }
+  ]
+}

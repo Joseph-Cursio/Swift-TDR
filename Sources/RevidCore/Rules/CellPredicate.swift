@@ -16,6 +16,8 @@ public enum CellPredicate: String, Hashable, Sendable, Codable {
     case anyOrD = "{any, D}"
     case skipped = "SKIPPED"
     case xfail = "XFAIL"
+    /// XFAIL with a known issue not seen on the old code (N7, E127).
+    case newKnownIssue = "XFAIL(new code only)"
     /// Presence: the cell is XPASS (U7). Matches or mismatches, never stops (E36).
     case xpass = "XPASS"
     /// Presence: the cell is HARNESS-INCOMPATIBLE or INFRA (H1). Never stops.
@@ -26,13 +28,23 @@ public enum CellPredicate: String, Hashable, Sendable, Codable {
         self == .xpass || self == .harnessOrInfra
     }
 
+    /// Whether the predicate admits a pass.
+    public var takesPass: Bool {
+        [.pass, .any, .anyOrD].contains(self)
+    }
+
     /// Whether the predicate admits DNC(unit).
     public var namesD: Bool {
         self == .dnc || self == .anyOrD
     }
 
+    /// Whether the predicate names XFAIL.
+    public var namesKnownIssue: Bool {
+        self == .xfail || self == .newKnownIssue
+    }
+
     /// Whether the predicate admits a declared outcome.
     public var namesDeclared: Bool {
-        self == .skipped || self == .xfail
+        self == .skipped || namesKnownIssue
     }
 }

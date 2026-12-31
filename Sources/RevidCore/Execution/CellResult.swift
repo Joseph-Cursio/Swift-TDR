@@ -6,12 +6,21 @@ public struct CellResult: Hashable, Sendable, Codable {
     /// A bounded log for CRASH, TIMEOUT and INFRA cells (NO-2), where the channel has one.
     public var log: String?
     public var provenance: Provenance
+    /// What the run of a red or XFAIL cell said about the test's known issues; `nil` when nothing (E127).
+    public var knownIssues: KnownIssueRecord?
 
-    public init(outcome: Outcome, issues: [IssueEvidence] = [], log: String? = nil, provenance: Provenance = .author) {
+    public init(
+        outcome: Outcome,
+        issues: [IssueEvidence] = [],
+        log: String? = nil,
+        provenance: Provenance = .author,
+        knownIssues: KnownIssueRecord? = nil
+    ) {
         self.outcome = outcome
         self.issues = issues.sorted(by: IssueEvidence.precedes)
         self.log = log
         self.provenance = provenance
+        self.knownIssues = knownIssues
     }
 
     /// NO-2: the most bytes of log kept on a cell; longer logs keep their tail.

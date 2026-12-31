@@ -6,7 +6,8 @@ public enum CellView: Hashable, Sendable {
     case red(RedKind, atAssertion: Bool)
     case dncUnit
     case skipped
-    case xfail
+    /// XFAIL, and whether it reads as a pass (E127).
+    case xfail(KnownIssueReading)
     /// HARNESS-INCOMPATIBLE or INFRA, with the cell's label (H1).
     case harnessOrInfra(String)
     case gated(GateReason)
@@ -20,7 +21,7 @@ public enum CellView: Hashable, Sendable {
             return .gated(.armNotRun("no result"))
         }
         let outcome = armCell.cell.outcome
-        if let full = armCell.fullRunCell, full.outcome.ruleSymbol != outcome.ruleSymbol {
+        if let full = armCell.fullRunCell, full.outcome.readsDifferently(from: outcome) {
             return .gated(.selectionDependent(selection: outcome.label, full: full.outcome.label))
         }
         return view(of: outcome, arm: arm, context: context)
@@ -33,7 +34,7 @@ public enum CellView: Hashable, Sendable {
         case .fail, .error, .crash, .timeout: redView(of: outcome, context: context)
         case .dncUnit: .dncUnit
         case .skipped: .skipped
-        case .xfail: .xfail
+        case .xfail: .xfail(context.knownIssueReading(arm))
         case .harnessIncompatible, .infra: .harnessOrInfra(outcome.label)
 
         case .absent, .notMeaningful, .dncCollateral, .dncTarget, .notRun, .unattributed, .cancelled, .flaky,
@@ -59,6 +60,14 @@ public enum CellView: Hashable, Sendable {
         case .absent: .gated(.absent)
         case .notMeaningful: .gated(.armNotRun(context.armDetail(arm) ?? "no result"))
         default: .gated(.outcome(outcome.label))
+        }
+    }
+
+    /// Whether the test passed here: green, or a known issue that reads as a pass (E127).
+    public var isPass: Bool {
+        switch self {
+        case .green, .xfail(.pass), .xfail(.newCodeOnly): true
+        default: false
         }
     }
 

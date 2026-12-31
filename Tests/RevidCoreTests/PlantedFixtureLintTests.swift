@@ -24,13 +24,13 @@ struct PlantedFixtureLintTests {
         let directory = try Self.fixture("""
             {"format": 1, "id": "bad", "family": "N", "rules": ["N1"], "summary": "Looks good.",
              "variants": [{"name": "planted", "role": "planted", "describe": "d", "must_not_fires": ["N3"],
-               "rows": [{"test": "LibTests/t()", "primary": "N1", "fires": ["C5", "N7"]}]}]}
+               "rows": [{"test": "LibTests/t()", "primary": "N1", "fires": ["C5", "N9"]}]}]}
             """)
         defer { try? FileManager.default.removeItem(at: directory.deletingLastPathComponent()) }
         let problems = PlantedFixtureLint.problems(directory)
         #expect(problems.contains("planted: unknown key must_not_fires"))
         #expect(problems.contains("needs a planted and a control variant"))
-        #expect(problems.contains("planted: unknown rule N7"))
+        #expect(problems.contains("planted: unknown rule N9"))
         #expect(problems.contains("planted: expects C5, which M1 disables; list it under disabled"))
         #expect(problems.contains("N1: needs one variant that fires it and one that forbids it (or another level)"))
         #expect(problems.contains("deny-listed phrase \"looks good\" (FI-9)"))

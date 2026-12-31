@@ -73,7 +73,7 @@ public struct MatrixBuilder: Sendable {
             )
             row.changesOutcome = Self.changesOutcome(row, tier: tier)
             row.selectionDependent = cells.contains { armCell in
-                armCell.fullRunCell.map { $0.outcome.ruleSymbol != armCell.cell.outcome.ruleSymbol } ?? false
+                armCell.fullRunCell.map { $0.outcome.readsDifferently(from: armCell.cell.outcome) } ?? false
             }
             return row
         }
@@ -87,19 +87,19 @@ public struct MatrixBuilder: Sendable {
         }
     }
 
-    /// FI-10 membership: some pair of the row's class (``ComparisonPairs``) has two
-    /// determinate cells (P or R) that differ. A Modified row counts once however many differ.
+    /// FI-10 membership: some pair of the row's class (``ComparisonPairs``) has two determinate cells that
+    /// differ: P or R, where a known issue that reads as a pass is P (E127). A Modified row counts once however
+    /// many differ.
     public static func changesOutcome(_ row: MatrixRow, tier: Tier) -> Bool {
         !differingPairs(row, tier: tier).isEmpty
     }
 
     static func differingPairs(_ row: MatrixRow, tier: Tier) -> [ArmPair] {
         ComparisonPairs.pairs(for: row.changeClass, tier: tier).filter { pair in
-            guard let old = row.outcome(pair.old), let new = row.outcome(pair.new),
-                  old.isBehavioural, new.isBehavioural else {
+            guard let old = row.comparedSymbol(pair.old), let new = row.comparedSymbol(pair.new) else {
                 return false
             }
-            return old.ruleSymbol != new.ruleSymbol
+            return old != new
         }
     }
 
@@ -144,7 +144,7 @@ public struct MatrixBuilder: Sendable {
             let armCell = row.cells.first { $0.arm == .r00 }
             return (armCell?.fullRunCell ?? armCell?.cell)?.outcome
         }
-        let ran = outcomes.filter(\.isBehavioural)
+        let ran = outcomes.filter { $0.isBehavioural || $0 == .xfail }
         let red = ran.count { $0.group == .red }
         guard !ran.isEmpty, Double(red) / Double(ran.count) > Self.brokenBaseShare else {
             return nil
@@ -164,14 +164,14 @@ public struct MatrixBuilder: Sendable {
         return rows.compactMap { row in
             var wanted = Set(Self.differingPairs(row, tier: tier).flatMap { [$0.old, $0.new] })
             let behavioural = tier.arms.filter { arm in
-                Self.meaningful(row.changeClass, in: arm) && row.outcome(arm)?.isBehavioural == true
+                Self.meaningful(row.changeClass, in: arm) && row.comparedSymbol(arm) != nil
             }
             let hybrids = behavioural.filter(\.isHybrid)
             if !hybrids.isEmpty, behavioural.contains(where: { row.outcome($0)?.group == .red }) {
                 for hybrid in hybrids {
                     wanted.insert(hybrid)
                     if let partner = ComparisonPairs.partner(of: hybrid),
-                       row.outcome(partner)?.isBehavioural == true {
+                       row.comparedSymbol(partner) != nil {
                         wanted.insert(partner)
                     }
                 }

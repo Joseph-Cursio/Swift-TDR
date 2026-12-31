@@ -80,6 +80,10 @@ struct EnumerationCollector: Sendable {
         if RuleTableValidator.discriminators.contains(verdict.primary), !row.changesOutcome {
             found.append("a discriminating primary without a change of outcome")
         }
+        if setting.newKnownIssue, setting.profile.flags.reportsExpectedFailure, row.knownIssuePasses,
+           ![.mostSuspicious, .suspicious, .verify, .indeterminate].contains(verdict.level) {
+            found.append("a known issue on the new code only reads \(verdict.level.rawValue)")
+        }
         if setting.baseBroken {
             if !verdict.has(.b01) { found.append("B1 missing under a broken base") }
             if let transition = rules.first(where: { !readsHeadOnly($0, row.changeClass) }) {
@@ -95,8 +99,8 @@ struct EnumerationCollector: Sendable {
 
     func disabledMatches(_ rules: [RuleID], setting: EnumerationSetting) -> [String] {
         var disabled: Set<RuleID> = []
-        if setting.profile.framework == "lossy" { disabled.formUnion([.u06, .u07, .u09, .n05, .x05]) }
-        if setting.profile.framework == "no-site" { disabled.insert(.n01) }
+        if setting.profile.framework == "lossy" { disabled.formUnion([.u06, .u07, .u09, .u10, .n05, .n06, .n07, .x05]) }
+        if setting.profile.framework == "no-site" { disabled.formUnion([.n01, .n06]) }
         if setting.randomised { disabled.insert(.s04) }
         return rules.filter(disabled.contains).map { "\($0.rawValue) matched while disabled" }
     }

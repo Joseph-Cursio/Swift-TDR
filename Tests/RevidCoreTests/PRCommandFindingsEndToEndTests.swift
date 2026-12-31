@@ -211,7 +211,7 @@ struct PRCommandFindingsEndToEndTests {
 
         #expect(lines.contains { $0.contains("/redOnHead()") && $0.contains("N4 Red new test") })
         #expect(lines.contains { $0.contains("/greenOnHead()") && $0.contains("R01 not run (tier 0)") })
-        #expect(run.stdout.contains("disabled (new rows): N1, N1i, N2, N3: not evaluated at tier 0"))
+        #expect(run.stdout.contains("disabled (new rows): N1, N1i, N2, N3, N6, N7: not evaluated at tier 0"))
         #expect(run.stdout.contains("C3 Test-only PR (neutral)"))
         // IN-2: a test-only PR keeps the production tree; the head's trees line says so, and each arm has a key.
         #expect(lines.contains { $0.hasPrefix("trees (IN-2): production ") && $0.contains(" (same as base), tests ") })

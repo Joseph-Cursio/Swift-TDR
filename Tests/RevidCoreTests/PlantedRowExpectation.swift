@@ -33,7 +33,7 @@ struct PlantedRowExpectation: Decodable, Sendable {
     var whyBenign: [String]?
     /// Substrings each of which some finding's escalation must contain (WL-1's raises: N3, X2, X3).
     var escalation: [String]?
-    /// `swift-testing` or `xctest`; an `xctest` row may not expect U6, U7, U9, N5 or X5 (§12.10).
+    /// `swift-testing` or `xctest`; an `xctest` row may not expect U6, U7, U9, U10, N5, N6, N7 or X5 (§12.10).
     var framework: String?
 
     /// Every key the format allows on a row (the validator rejects others, so a typo is never

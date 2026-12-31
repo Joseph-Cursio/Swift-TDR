@@ -43,7 +43,7 @@
       ],
       "must_not_fire": ["U6"],
       "disclosures": ["an XCTSkip or an expected failure reads PASS (passed-or-skipped, SW-3)"],
-      "disabled": ["U6", "U7", "U9", "N5", "X5"]
+      "disabled": ["U6", "U7", "U9", "U10", "N5", "N6", "N7", "X5"]
     }
   ]
 }

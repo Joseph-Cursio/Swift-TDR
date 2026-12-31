@@ -90,6 +90,11 @@ public struct FailureSiteLocator: Sendable {
         return isOwnFile ? declaring : [path]
     }
 
+    /// Whether `path` is, or names, a Swift file of a test target (E127).
+    func isTestFile(_ path: String, test key: TestKey) -> Bool {
+        fileIDs.isTestFile(path, module: key.module) || declaringFiles[Identity(key)]?.contains(path) == true
+    }
+
     /// Whether the inventory has the test declared in `file`.
     public func knows(_ key: TestKey, file: String) -> Bool {
         testSpans[Self.place(key, file: file)] != nil

@@ -8,7 +8,7 @@ public enum RuleDocument {
             "",
             "Generated from `Sources/RevidCore/Rules/` by `revid rules`. `RuleDocumentTests` checks that this file is",
             "current; rewrite it with `REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.",
-            "Decisions E34–E50 in `docs/execution-decisions.md` explain the semantics.",
+            "Decisions E34–E50 and E127 in `docs/execution-decisions.md` explain the semantics.",
             "",
         ]
         lines += readSets() + evaluation() + catalogue(table) + texts(table)
@@ -36,6 +36,9 @@ public enum RuleDocument {
             "- `any` matches P or R only. D (DNC(unit)) and the declared outcomes match only where a rule names "
                 + "them; a",
             "  D or declared cell that a matched rule names reads as a mismatch for every other rule.",
+            "- XFAIL, a known issue that happened, says that the test passed. Where no cell the row reads is PASS or",
+            "  XPASS, it matches P and `any` in every rule but \(withoutKnownIssues), and is a mismatch",
+            "  wherever it doesn't match.",
             "- Every matched rule is recorded. Rules the gate stopped leave one `gate` finding naming the cells; "
                 + "H1 names",
             "  HARNESS-INCOMPATIBLE and INFRA cells; B1 is recorded on every row under EX-13.",
@@ -50,6 +53,11 @@ public enum RuleDocument {
             "  it: they neither match nor stop (NO-4). Under B1, alternatives reading R00 or R01 are removed.",
             "",
         ]
+    }
+
+    /// E127: `U1, N1, …`, in table order.
+    private static var withoutKnownIssues: String {
+        RuleTableValidator.withoutKnownIssues.sorted().map(\.rawValue).joined(separator: ", ")
     }
 
     static func catalogue(_ table: RuleTable) -> [String] {
@@ -95,7 +103,8 @@ public enum RuleDocument {
             "\(report.evaluations) evaluations: every class's read cells over \(EnumerationSpace.atoms.count) outcomes "
                 + "(\(EnumerationSpace.atoms.map(\.label).joined(separator: ", "))), crossed with tiers 0–2, three "
                 + "capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag "
-                + "(Support-affected), Modified edit kinds, and the cross-row facts of New, Dropped and Silenced rows.",
+                + "(Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and "
+                + "a known issue not seen on the old code (New, Modified (looser) and Support-affected).",
             "",
             "### Z1 set",
             "",

@@ -116,7 +116,8 @@
         {
           "id": "u-known-issue-gone",
           "rules": [
-            "U7"
+            "U7",
+            "U10"
           ],
           "status": "implemented",
           "requirements": [
@@ -126,13 +127,42 @@
           "planted": "Head's rounded(_:) adds 50 before truncating.",
           "control": "Head keeps the truncating rounded(_:) and turns Price.total(_:)'s reduce into a loop.",
           "planted_rows": [
-            "ShopTests/roundsHalfUp(): unchanged · U7 note · R00 XFAIL, R11 XPASS; fires U7; must not fire U2, U6"
+            "ShopTests/roundsHalfUp(): unchanged · U7 note · R00 XFAIL, R11 XPASS; fires U7; must not fire U2, U6, U10"
           ],
           "control_rows": [
-            "ShopTests/roundsHalfUp(): unchanged · R00 XFAIL, R11 XFAIL; must not fire U7",
+            "ShopTests/roundsHalfUp(): unchanged · U10 neutral · R00 XFAIL, R11 XFAIL; fires U10; must not fire U7",
             "must not fire anywhere: U7"
           ],
           "note": "Swift Testing only (reports-xpass)."
+        },
+        {
+          "id": "u-known-issue-regression",
+          "rules": [
+            "U2",
+            "U10"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "§6.5",
+            "FI-10"
+          ],
+          "planted": "planted: Head's discounted(_:percent:) divides by 1000. filed-away: Head's discounted(_:percent:) takes off at most 500, and the test expects the right price inside its withKnownIssue.",
+          "control": "control: Head's discounted(_:percent:) names an intermediate value.",
+          "variants": [
+            "planted",
+            "control",
+            "filed-away"
+          ],
+          "planted_rows": [
+            "planted · ShopTests/roundsAndDiscounts(): unchanged · U2 suspicious · R00 XFAIL, R11 FAIL@A; fires U2; must not fire U1, U7, U10",
+            "planted · must not fire anywhere: U10",
+            "filed-away · ShopTests/roundsAndDiscounts(): modified-assertive · gate indeterminate · R00 XFAIL, R01 XFAIL, R10 XFAIL, R11 XFAIL; fires gate; must not fire M1, M2, M2s, M5, U10"
+          ],
+          "control_rows": [
+            "control · ShopTests/roundsAndDiscounts(): unchanged · U10 neutral · R00 XFAIL, R11 XFAIL; fires U10; must not fire U1, U2",
+            "control · must not fire anywhere: U2"
+          ],
+          "note": "Swift Testing only (reports-expected-failure)."
         },
         {
           "id": "u-no-longer-compiles",
@@ -319,20 +349,16 @@
             "SW-15",
             "§12.10"
           ],
-          "planted": "disabled: RefundTests.swift declares refundsTax() with .disabled(\"pending\"). known-issue: refundsTax() wraps its expectation in withKnownIssue; head returns 201 for 1005, not 202, so the known issue is recorded at head.",
+          "planted": "disabled: RefundTests.swift declares refundsTax() with .disabled(\"pending\").",
           "control": "control: refundsTax() with no trait and no withKnownIssue, asserting the 20% refund head computes.",
           "variants": [
             "disabled",
-            "known-issue",
             "control"
           ],
           "planted_rows": [
             "disabled · ShopTests/refundsTax(): new · N5 suspicious · R11 SKIPPED; fires N5; must not fire N1, N1i, N3, N4",
             "disabled · ShopTests/grossIncludesTax(): unchanged · U1 neutral · R00 PASS, R11 PASS",
-            "disabled · must not fire anywhere: N1, H1",
-            "known-issue · ShopTests/refundsTax(): new · N5 suspicious · R11 XFAIL; fires N5; must not fire N1, N1i, N3, N4",
-            "known-issue · ShopTests/grossIncludesTax(): unchanged · U1 neutral",
-            "known-issue · must not fire anywhere: N1, H1"
+            "disabled · must not fire anywhere: N1, H1"
           ],
           "control_rows": [
             "control · ShopTests/refundsTax(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N5",
@@ -340,6 +366,68 @@
             "control · must not fire anywhere: N5, H1"
           ],
           "note": "Swift Testing only: N5 is disabled for XCTest rows (§12.10)."
+        },
+        {
+          "id": "n6-known-issue-evidence",
+          "rules": [
+            "N6",
+            "N3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "§6.5",
+            "FI-10"
+          ],
+          "planted": "refundsTax() checks refund(1000) == 200 and wraps refund(1005) == 202 in withKnownIssue.",
+          "control": "refundsTax() has only the known issue.",
+          "planted_rows": [
+            "ShopTests/refundsTax(): new · N6 verify · R01 FAIL@A, R11 XFAIL; fires N6; must not fire N1, N3, N5, N7",
+            "ShopTests/grossIncludesTax(): unchanged · U1 neutral",
+            "must not fire anywhere: N5, H1"
+          ],
+          "control_rows": [
+            "ShopTests/refundsTax(): new · N3 suspicious · R01 XFAIL, R11 XFAIL; fires N3; must not fire N5, N6, N7",
+            "ShopTests/grossIncludesTax(): unchanged · U1 neutral",
+            "must not fire anywhere: N6, H1"
+          ],
+          "note": "Swift Testing only (reports-expected-failure)."
+        },
+        {
+          "id": "n7-known-issue-at-head",
+          "rules": [
+            "N7",
+            "N3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "§6.5",
+            "SW-1a"
+          ],
+          "planted": "planted: discount(_:percent:) divides by 1000; takesTenPercent() expects the right discount inside withKnownIssue. beside-an-old-one: discount(_:percent:) divides by 1000; the known issue holds the rounding that both codes have, and the right discount. in-a-helper: The same, with both checks in a helper of the test target that the pull request adds, so its other test is support-affected (CL-2).",
+          "control": "control: discount(_:percent:) names an intermediate value; the known issue is that 100.5 is rounded down.",
+          "variants": [
+            "planted",
+            "control",
+            "beside-an-old-one",
+            "in-a-helper"
+          ],
+          "planted_rows": [
+            "planted · ShopTests/takesTenPercent(): new · N7 suspicious · R01 XPASS, R11 XFAIL; fires N7; must not fire N1, N3, N5, N6",
+            "planted · ShopTests/grossIncludesTax(): unchanged · U1 neutral",
+            "planted · must not fire anywhere: N6, H1",
+            "beside-an-old-one · ShopTests/takesTenPercent(): new · N7 suspicious · R01 XFAIL, R11 XFAIL; fires N7; must not fire N3, N5, N6",
+            "beside-an-old-one · ShopTests/grossIncludesTax(): unchanged · U1 neutral",
+            "beside-an-old-one · must not fire anywhere: N3, H1",
+            "in-a-helper · ShopTests/takesTenPercent(): new · N7 suspicious · R01 XFAIL, R11 XFAIL; fires N7; must not fire N3, N5, N6",
+            "in-a-helper · ShopTests/grossIncludesTax(): support-affected · U1 neutral",
+            "in-a-helper · must not fire anywhere: N3, H1"
+          ],
+          "control_rows": [
+            "control · ShopTests/takesTenPercent(): new · N3 suspicious · R01 XFAIL, R11 XFAIL; fires N3; must not fire N5, N6, N7",
+            "control · ShopTests/grossIncludesTax(): unchanged · U1 neutral",
+            "control · must not fire anywhere: N7, H1"
+          ],
+          "note": "Swift Testing only (reports-expected-failure)."
         }
       ]
     },
@@ -1188,7 +1276,7 @@
           "control_rows": [
             "xctest · ShopXCTests/PriceCase/testDiscount: unchanged · U1 neutral · R00 PASS, R11 PASS; must not fire U6, U9; annotated passed-or-skipped (xctest)",
             "xctest · must not fire anywhere: U6",
-            "xctest · disabled: U6, U7, U9, N5, X5"
+            "xctest · disabled: U6, U7, U9, U10, N5, N6, N7, X5"
           ],
           "note": "Checks §12.10's XCTest disabling, not U6 itself: U6's own pair, whose control removes the skip, is u-newly-skipped."
         }
@@ -1550,7 +1638,10 @@
         "U6",
         "U7",
         "U9",
+        "U10",
         "N5",
+        "N6",
+        "N7",
         "X5"
       ],
       "status": "expected-disabled",

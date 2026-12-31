@@ -1,0 +1,165 @@
+{
+  "format": 1,
+  "id": "n7-known-issue-at-head",
+  "family": "N",
+  "rules": [
+    "N7",
+    "N3"
+  ],
+  "requirements": [
+    "§6.5",
+    "SW-1a"
+  ],
+  "summary": "A PR breaks Price.discount (it divides by 1000, not 100) and files the bug away in a new Swift Testing test, inside withKnownIssue. The issue doesn't happen on old code (XPASS) and does at head (XFAIL): N7, suspicious, and no evidence for the change. In the control the code is only restructured, and the test writes down a rounding that both codes have: XFAIL on both, so N3 and not N7. In the third variant the bug is filed away beside that old rounding: XFAIL on both codes, but the second check fails on the new code alone, so N7 and not N3. The fourth has both checks in a new helper file, with the same verdict.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "discount(_:percent:) divides by 1000; takesTenPercent() expects the right discount inside withKnownIssue.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/takesTenPercent()",
+          "class": "new",
+          "primary": "N7",
+          "level": "suspicious",
+          "cells": {
+            "R01": "XPASS",
+            "R11": "XFAIL"
+          },
+          "fires": [
+            "N7"
+          ],
+          "must_not_fire": [
+            "N1",
+            "N3",
+            "N5",
+            "N6"
+          ],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": [
+        "N6",
+        "H1"
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "discount(_:percent:) names an intermediate value; the known issue is that 100.5 is rounded down.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/takesTenPercent()",
+          "class": "new",
+          "primary": "N3",
+          "level": "suspicious",
+          "cells": {
+            "R01": "XFAIL",
+            "R11": "XFAIL"
+          },
+          "fires": [
+            "N3"
+          ],
+          "must_not_fire": [
+            "N5",
+            "N6",
+            "N7"
+          ],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": [
+        "N7",
+        "H1"
+      ]
+    },
+    {
+      "name": "beside-an-old-one",
+      "role": "planted",
+      "describe": "discount(_:percent:) divides by 1000; the known issue holds the rounding that both codes have, and the right discount.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/takesTenPercent()",
+          "class": "new",
+          "primary": "N7",
+          "level": "suspicious",
+          "cells": {
+            "R01": "XFAIL",
+            "R11": "XFAIL"
+          },
+          "fires": [
+            "N7"
+          ],
+          "must_not_fire": [
+            "N3",
+            "N5",
+            "N6"
+          ],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": [
+        "N3",
+        "H1"
+      ]
+    },
+    {
+      "name": "in-a-helper",
+      "role": "planted",
+      "describe": "The same, with both checks in a helper of the test target that the pull request adds, so its other test is support-affected (CL-2).",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/takesTenPercent()",
+          "class": "new",
+          "primary": "N7",
+          "level": "suspicious",
+          "cells": {
+            "R01": "XFAIL",
+            "R11": "XFAIL"
+          },
+          "fires": [
+            "N7"
+          ],
+          "must_not_fire": [
+            "N3",
+            "N5",
+            "N6"
+          ],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": [
+        "N3",
+        "H1"
+      ]
+    }
+  ]
+}

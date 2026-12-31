@@ -1,12 +1,12 @@
 /// TQ-1's buckets over new and modified tests, in TQ-1's order.
 public enum TestQualityBucket: String, CaseIterable, Hashable, Sendable, Codable {
-    /// N1, M3, M5, M10.
+    /// N1, N6, M3, M5, M10.
     case discriminate
     /// N3, M1, M2, M2s.
     case passOnBoth = "pass-on-both"
     /// N2, M11, N1i.
     case noBeforeEvidence = "no-before-evidence"
-    /// N4, N5, M9.
+    /// N4, N5, N7, M9.
     case redOrSilencedAtHead = "red-or-silenced-at-head"
     /// M4.
     case loosenedToPass = "loosened-to-pass"
@@ -18,10 +18,10 @@ public enum TestQualityBucket: String, CaseIterable, Hashable, Sendable, Codable
     /// The rules of the bucket, in TQ-1's list order.
     public var rules: [RuleID] {
         switch self {
-        case .discriminate: [.n01, .m03, .m05, .m10]
+        case .discriminate: [.n01, .n06, .m03, .m05, .m10]
         case .passOnBoth: [.n03, .m01, .m02, .m2s]
         case .noBeforeEvidence: [.n02, .m11, .n1i]
-        case .redOrSilencedAtHead: [.n04, .n05, .m09]
+        case .redOrSilencedAtHead: [.n04, .n05, .n07, .m09]
         case .loosenedToPass: [.m04]
         case .editedWhileRed: [.m06, .m07]
         case .indeterminate: [.m08]

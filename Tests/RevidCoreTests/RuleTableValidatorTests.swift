@@ -39,12 +39,16 @@ struct RuleTableValidatorTests {
         BrokenRuleTable(
             "a rule naming XFAIL outside §6.5's list",
             replacing(.u02) { $0.pattern = .cells(CellConstraint(.old, .pass), CellConstraint(.new, .xfail)) },
-            "must be exactly U6, U9, N5, X5 (§6.5)"
+            "must be exactly U6, U9, U10, N5, N6, N7, X5 (§6.5)"
+        ),
+        BrokenRuleTable(
+            "a rule that leaves known issues to no other rule", replacing(.u02) { $0.knownIssueAsPass = false },
+            "must be exactly U1, N1, N1i, N2, N7 (E127)"
         ),
         BrokenRuleTable(
             "a rule naming D outside §7.7's list",
             replacing(.u02) { $0.pattern = .cells(CellConstraint(.old, .pass), CellConstraint(.new, .dnc)) },
-            "must be exactly U8, N2, M6, M7, M8, M10, M11, X3 (§7.7)"
+            "must be exactly U8, N2, N7, M6, M7, M8, M10, M11, X3 (§7.7)"
         ),
         BrokenRuleTable(
             "a discriminator reading a cross-row fact", replacing(.n01) { $0.facts = [.replacement(true)] },

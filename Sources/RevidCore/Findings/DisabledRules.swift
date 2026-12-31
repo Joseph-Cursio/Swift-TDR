@@ -67,9 +67,9 @@ public enum DisabledRules {
         let arms = missing.map(\.rawValue).joined(separator: ", ")
         let reason = "not evaluated at tier \(tier.rawValue) (\(arms) not run, EX-1)"
         let groups: [(String, [RuleID])] = [
-            ("new rows", [.n01, .n1i, .n02, .n03]),
+            ("new rows", [.n01, .n1i, .n02, .n03, .n06, .n07]),
             ("modified rows", [.m01, .m02, .m2s, .m03, .m04, .m05, .m06, .m07, .m08, .m10, .m11]),
-            ("support-affected rows", [.s01, .s02, .s03, .s04, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09]),
+            ("support-affected rows", [.s01, .s02, .s03, .s04, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10]),
             // X5's R00 alternative reads R00 alone, so X5 still fires below tier 2.
             ("dropped and silenced rows", [.x01, .x1r, .x02, .x03, .x04]),
         ]
@@ -82,5 +82,5 @@ public enum DisabledRules {
     }
 
     /// At tier 1 (R10 missing), the rules that read only R01 and R11 still run.
-    static let unaffectedAtTierOne: Set<RuleID> = [.n01, .n1i, .n02, .n03]
+    static let unaffectedAtTierOne: Set<RuleID> = [.n01, .n1i, .n02, .n03, .n06, .n07]
 }

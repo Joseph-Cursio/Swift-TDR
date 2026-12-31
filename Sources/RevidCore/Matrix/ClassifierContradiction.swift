@@ -29,14 +29,9 @@ public enum ClassifierContradiction {
         }
     }
 
-    /// The rule symbol of `arm`'s cell when it is green or red and not selection-dependent.
+    /// The rule symbol of `arm`'s cell when it is green, red or a known issue that reads as a pass (E127), and not
+    /// selection-dependent.
     private static func determinate(_ row: MatrixRow, _ arm: Arm) -> Character? {
-        guard let armCell = row.cells.first(where: { $0.arm == arm }), armCell.cell.outcome.isBehavioural else {
-            return nil
-        }
-        if let full = armCell.fullRunCell, full.outcome.ruleSymbol != armCell.cell.outcome.ruleSymbol {
-            return nil
-        }
-        return armCell.cell.outcome.ruleSymbol
+        RowJudge.selectionDependent(row, arm) ? nil : row.comparedSymbol(arm)
     }
 }

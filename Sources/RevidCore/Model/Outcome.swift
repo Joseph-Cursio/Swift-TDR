@@ -94,10 +94,17 @@ public enum Outcome: Hashable, Sendable {
         }
     }
 
+    /// EX-6: whether a rule reads this outcome and `other` differently: another letter, or a known issue
+    /// (XFAIL, which has no letter of its own) on one side alone (E127).
+    func readsDifferently(from other: Self) -> Bool {
+        ruleSymbol != other.ruleSymbol || (self == .xfail) != (other == .xfail)
+    }
+
     /// Whether a rule's `any` wildcard may match this cell (FI-3).
     ///
     /// Wildcards match determinate behavioural outcomes only (P or R kinds);
-    /// `D`, declared and non-behavioural cells never match one.
+    /// `D`, declared and non-behavioural cells never match one. A row's XFAIL cells can (`CellStatus`, E127); one
+    /// outcome alone can't say so.
     public var matchesWildcard: Bool {
         group == .green || group == .red
     }

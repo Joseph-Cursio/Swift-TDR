@@ -11,7 +11,10 @@ public struct RowJudge: Sendable {
 
     /// The evaluator's input for `row`.
     public func rowContext(_ row: MatrixRow, cross: CrossRowFacts) -> RowContext {
-        let cellContext = context.cellContext(for: row.framework)
+        var cellContext = context.cellContext(for: row.framework)
+        cellContext.knownIssuePasses = row.knownIssuePasses
+            && context.flags(for: row.framework).reportsExpectedFailure
+        cellContext.hasNewKnownIssue = row.hasNewKnownIssue
         var views: [Arm: CellView] = [:]
         for arm in ClassReads.readSet(row.changeClass) {
             views[arm] = CellView.make(row.cells.first { $0.arm == arm }, arm: arm, context: cellContext)
@@ -34,7 +37,8 @@ public struct RowJudge: Sendable {
             context: read, flags: context.flags(for: row.framework), whereToLook: whereToLook(row, links: links)
         )
         var findings = evaluation.matched.map(builder.make)
-        if let gate = gateFinding(evaluation.stopped) {
+        let newKnownIssue = newKnownIssueStop(evaluation, read)
+        if let gate = gateFinding(evaluation.stopped, newKnownIssue: newKnownIssue) {
             findings.append(gate)
         }
         if let broken = context.baseBroken {
@@ -44,7 +48,8 @@ public struct RowJudge: Sendable {
             findings.append(finding(.z01, reason: nil))
         }
         let primary = PrimarySelector.select(
-            findings, stoppedLevels: evaluation.stopped.map(\.level), buildFailed: Set(context.headBroken?.arms ?? [])
+            findings, stoppedLevels: evaluation.stopped.map(\.level) + (newKnownIssue == nil ? [] : [.verify]),
+            buildFailed: Set(context.headBroken?.arms ?? [])
         )
         var verdict = RowVerdict(findings: findings, primary: primary, links: links, countsInK: countsInK(row))
         verdict.annotations = annotations(read, countsInK: verdict.countsInK)
@@ -66,12 +71,22 @@ public struct RowJudge: Sendable {
         guard let armCell = row.cells.first(where: { $0.arm == arm }), let full = armCell.fullRunCell else {
             return false
         }
-        return full.outcome.ruleSymbol != armCell.cell.outcome.ruleSymbol
+        return full.outcome.readsDifferently(from: armCell.cell.outcome)
     }
 
-    /// The gate finding: the non-harness cells that stopped rules, in arm order (E37).
-    func gateFinding(_ stopped: [StoppedRuleResult]) -> Finding? {
-        let cells = stopped.flatMap(\.cells).filter { !$0.isHarness }.sorted()
+    /// E127: R11's cell, when it has a known issue not seen on the old code and no rule that matched asks for a
+    /// look. A rule may not read R11, as U10 on a Support-affected row, so the row as a whole is held back.
+    private func newKnownIssueStop(_ evaluation: RowEvaluation, _ read: RowContext) -> StopCell? {
+        guard !read.baseBroken, read.views[.r11] == .xfail(.newCodeOnly),
+              !evaluation.matched.contains(where: { $0.level <= .verify }) else {
+            return nil
+        }
+        return .newKnownIssue(.r11)
+    }
+
+    /// The gate finding: the non-harness cells that stopped rules, in arm order (E37), and a new known issue.
+    func gateFinding(_ stopped: [StoppedRuleResult], newKnownIssue: StopCell? = nil) -> Finding? {
+        let cells = (stopped.flatMap(\.cells) + [newKnownIssue].compactMap(\.self)).filter { !$0.isHarness }.sorted()
         guard !cells.isEmpty else {
             return nil
         }
@@ -128,8 +143,8 @@ public struct RowJudge: Sendable {
         }
         let row = context.row
         if row.changeClass == .supportAffected, row.facts.isRandomised,
-           case .green = context.view(.r00), case .green = context.view(.r10),
-           case .red = context.view(.r01), case .green = context.view(.r11) {
+           context.view(.r00).isPass, context.view(.r10).isPass, case .red = context.view(.r01),
+           context.view(.r11).isPass {
             notes.append(Self.s4Excluded)
         }
         return notes.sorted()

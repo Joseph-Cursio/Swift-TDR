@@ -14,6 +14,7 @@ public enum RuleCatalogue {
             lines.append("  scope|\(RuleDocument.scope(spec.scope))|bucket:\(spec.bucket?.rawValue ?? "-")")
             lines.append("  requires|" + spec.requires.map(\.rawValue).joined(separator: ","))
             lines.append("  facts|" + spec.facts.map(factText).joined(separator: ","))
+            lines.append("  known-issue-as-pass|\(spec.knownIssueAsPass)")
             for changeClass in spec.scope.classes {
                 let resolved = ResolvedRule.resolve(spec, for: changeClass)
                 lines.append("  \(changeClass.rawValue)|group:\(resolved.groupArm?.rawValue ?? "-")")
@@ -34,6 +35,9 @@ public enum RuleCatalogue {
         switch fact {
         case .replacement(let wanted):
             return "replacement=\(wanted)"
+
+        case .knownIssuePasses:
+            return "known-issue-passes"
 
         case .edit(let kinds):
             let names = kinds.map { kind -> String in

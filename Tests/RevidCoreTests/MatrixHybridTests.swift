@@ -105,6 +105,18 @@ struct MatrixHybridTests {
         #expect(rows[1].cells.first { $0.arm == .r11 }?.run == .full)
     }
 
+    @Test("EX-6: a known issue in the selection run and a skip in the full run are two readings")
+    func knownIssueAgainstSkip() {
+        let selection = SelectionSummary(hybrid: .r01, keys: [Self.key("n()")], isFull: false)
+        for (full, dependent) in [(Outcome.skipped, true), (.xfail, false)] {
+            let rows = Self.rows([Self.classified("n()", .new)], tier: .one, arms: [
+                Self.arm(.r01, ["n()": .xfail]),
+                Self.arm(.r11, ["n()": full], selection: selection, selected: ["n()": .xfail]),
+            ])
+            #expect(rows[0].selectionDependent == dependent)
+        }
+    }
+
     @Test("EX-5: a differing pair's cells and a hybrid cell beside a red cell (with its partner) are requested")
     func repeatRequests() {
         let rows = Self.rows([
