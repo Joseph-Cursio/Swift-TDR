@@ -1,6 +1,6 @@
 /// RP-2 items 1–5 after the findings engine (FI-10, E41, E49): B1, E100's failed head build, k with
-/// its breakdown by level, the level counts with held, E125's changed test support, the test-quality
-/// block, the run-level findings and TQ-6's lead line.
+/// its breakdown by level, the level counts with held, E126's tests that fail on the new code, E125's
+/// changed test support, the test-quality block, the run-level findings and TQ-6's lead line.
 public enum HeadlineRenderer {
     /// RP-2: the headline lines, B1 first when the base is broken, then the head line when R11's own
     /// build failed (E100, read from ``FindingsReport/headBroken``).
@@ -14,6 +14,9 @@ public enum HeadlineRenderer {
             lines.append(changed)
         }
         lines.append(levelLine(findings))
+        if let failures = HeadFailuresRenderer.line(findings.headFailures, name: ClassificationTextQuoting.quoted) {
+            lines.append(failures)
+        }
         if let support = SupportFilesRenderer.line(findings.supportFiles, name: ClassificationTextQuoting.quoted) {
             lines.append(support)
         }

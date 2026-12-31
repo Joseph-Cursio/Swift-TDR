@@ -38,10 +38,11 @@ Feature: The report as a pull request comment
         """
       And in the comment, "Why flagged" comes before "Provenance"
 
-  Rule: Tests that start to fail with the same message share one line
+  Rule: Tests that start to fail with the same message share one line of the table
 
     # Here a helper that they all call fails. Tests that fail at checks of their own, each with another message, have a
-    # line each, also when one change broke them all (NZ-1).
+    # line each, also when one change broke them all (NZ-1). The first lines name up to three tests that fail, whatever
+    # they share.
     Scenario: Three tests that fail in the same helper share one line
       Given Sources/Ledger/Currency.swift at base is:
         """swift
@@ -74,7 +75,8 @@ Feature: The report as a pull request comment
       When the pull request is judged
       Then the comment mentions "| SUSPICIOUS | `LedgerTests/dollars() (repeated)` +2 more |"
       And the comment mentions "**U2 ×3 Regression**"
-      And the comment does not mention "euros()"
+      And the comment does not mention "euros() (repeated)"
+      And the headline says "3 tests fail on the new code: LedgerTests/dollars(), LedgerTests/euros(), LedgerTests/pounds()"
 
   Rule: A test's name is written as code, so it can't notify anybody or bring its own HTML
 

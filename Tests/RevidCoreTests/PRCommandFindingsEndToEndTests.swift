@@ -152,7 +152,9 @@ struct PRCommandFindingsEndToEndTests {
         #expect(lines.first == "3 of 6 tests change outcome between old and new code (2 suspicious · 1 expected).")
         #expect(lines.contains("Test quality: new/modified tests: 1 of 4 discriminate (N1) · 2 pass on old code too "
             + "(N3, M2) · 1 no before-evidence (N2) · guarantees removed: 1 (X1r)"))
-        let row = { (name: String) in lines.first { $0.contains("/\(name)") } ?? "" }
+        #expect(lines.contains("1 test fails on the new code: LedgerTests/formatsZero()"))
+        let table = try #require(lines.firstIndex { $0.hasPrefix("Tests (") })
+        let row = { (name: String) in lines.dropFirst(table).first { $0.contains("/\(name)") } ?? "" }
         #expect(row("truncatesHalf()").contains("X1r Replaced; confirm intent"))
         #expect(row("truncatesHalf()").contains("Money.swift:"))
         #expect(row("truncatesHalf()").contains("↔ roundsHalfAwayFromZero()"))
@@ -166,7 +168,7 @@ struct PRCommandFindingsEndToEndTests {
         #expect(lines.contains("lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first"))
         // WL-4: the hunk view follows the table, and the U2 row sits under Formatter's hunk.
         let hunks = try #require(lines.firstIndex(of: "WHERE TO LOOK"))
-        #expect(try #require(lines.firstIndex { $0.hasPrefix("Tests (") }) < hunks)
+        #expect(table < hunks)
         let formatter = lines.dropFirst(hunks).first { $0.hasPrefix("Formatter.swift:2-2") }
         #expect(formatter == "Formatter.swift:2-2 format(_:)")
         let hunkView = Array(lines.dropFirst(hunks).prefix(14))
