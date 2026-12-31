@@ -53,6 +53,7 @@ struct ConfigLoaderTests {
         )
         #expect(loaded.config.tier == 1)
         #expect(loaded.config.knownFlaky.isEmpty)
+        #expect(loaded.knownFlakyChange == KnownFlakyChange(added: ["LibTests/isOne()"]))
         #expect(loaded.file == .base(path: ".revid.yml", commit: base))
         #expect(loaded.warnings == [
             "the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is "
@@ -113,6 +114,7 @@ struct ConfigLoaderTests {
         #expect(fromAdded.config == RevidConfig())
         #expect(fromAdded.file == .none(path: ".revid.yml", commit: base))
         #expect(fromAdded.warnings.count == 1)
+        #expect(fromAdded.knownFlakyChange == KnownFlakyChange(added: ["LibTests/isOne()"]))
         try fixture.delete(".revid.yml")
         let deleted = try fixture.commit("deletes it")
         let fromDeleted = try ConfigLoader.load(
@@ -120,6 +122,9 @@ struct ConfigLoaderTests {
         )
         #expect(fromDeleted.config.knownFlaky == ["LibTests/isOne()"])
         #expect(fromDeleted.warnings.count == 1)
+        #expect(fromDeleted.knownFlakyChange == KnownFlakyChange(
+            removed: ["LibTests/isOne()"], listed: ["LibTests/isOne()"]
+        ))
         let missing = fixture.root.appendingPathComponent("missing.yml").path
         #expect(throws: ConfigError(origin: "\(missing) (--config)", message: "cannot read the file")) {
             try ConfigLoader.load(

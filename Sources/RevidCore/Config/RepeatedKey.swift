@@ -7,7 +7,7 @@ import Yams
 /// tree then has every use, and the line of each.
 struct RepeatedKey: Hashable {
     /// The uses one search renames at most: far more than a real file repeats, and the search always ends.
-    private static let renameLimit = 100
+    static let renameLimit = 100
 
     let name: String
     let line: Int
@@ -15,10 +15,10 @@ struct RepeatedKey: Hashable {
     /// `nil` when the repeat can't be told: the key is written with escapes, an anchor or a tag, the mapping is
     /// neither the file's nor a key's value (which no key of CF-1 takes), or the text has another error or too many
     /// repeats.
-    static func find(in text: String) -> Self? {
+    static func find(in text: String, searches: Int = renameLimit) -> Self? {
         var scalars = Array(text.unicodeScalars)
         var originals: [String: String] = [:]
-        for _ in 0..<renameLimit {
+        for _ in 0..<searches {
             var copy = String.UnicodeScalarView()
             copy.append(contentsOf: scalars)
             do {

@@ -34,6 +34,12 @@ struct ConfigSourceStepsTests {
         ),
         wrong("a warning there is not", tierOne + read, "revid warns \"\(warning)\"", saying: "actual:   []"),
         wrong("another warning", changed, "revid warns \"the PR changes ci.yml\"", saying: "changes .revid.yml"),
+        GlueCase(
+            "one of two warnings left out", fails: "revid gives the warnings:", saying: "on the known-flaky list",
+            steps: "    Given no .revid.yml\n"
+                + file("the .revid.yml at head:", "known_flaky: [LedgerTests/add()]") + read
+                + "    Then revid gives the warnings:\n      \"\"\"\n      \(warning)\n      \"\"\"\n"
+        ),
         wrong("a warning left out", changed, "revid gives no warning", saying: "changes .revid.yml"),
         wrong(
             "another file at fault", broken, "revid stops with \"ci.yml (--config), line 1: \(message)\"",

@@ -72,7 +72,11 @@ Feature: Which .revid.yml is read
       Then the tests' findings are:
         | test              | finding       | level      |
         | LedgerTests/add() | U2 Regression | suspicious |
-      And revid warns "the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config"
+      And revid gives the warnings:
+        """
+        the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config
+        the PR puts 1 test on the known-flaky list, so once it is merged a regression there is only a note (CF-2): LedgerTests/add()
+        """
 
   Rule: No other copy is read in its place
 
@@ -106,6 +110,24 @@ Feature: Which .revid.yml is read
       And the command line has --base main
       When the configuration is read
       Then the setting tier is "0", from ".revid.yml at base 9d04e6b"
+      And revid warns "the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config"
+
+    # Main took add() off its list and put total() on it. The pull request's older copy is as it was, and merging it
+    # changes neither, so no warning says that the pull request does (E128).
+    Scenario: Main changed the known-flaky list, and --base names main
+      Given the .revid.yml:
+        """yaml
+        known_flaky:
+          - LedgerTests/add()
+        """
+      And main has since changed the .revid.yml to:
+        """yaml
+        known_flaky:
+          - LedgerTests/total()
+        """
+      And the command line has --base main
+      When the configuration is read
+      Then the setting known_flaky is "LedgerTests/total()", from ".revid.yml at base 9d04e6b"
       And revid warns "the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config"
 
     # revid reads commits, never the checkout (NFR-4). This is `revid config`, or a run given `--head`: without it,
@@ -159,10 +181,8 @@ Feature: Which .revid.yml is read
       When the configuration is read
       Then revid stops with ".revid.yml at base 3f1c2ab, line 1: `tier` must be a whole number from 0 to 2"
 
-    # Once this is merged, revid refuses the file on every later pull request. Should it say so here, while the
-    # mistake can still be corrected? Today it warns only that the file changes.
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
-    @undecided
+    # Once this is merged, revid refuses the file on every later pull request. So it says so while the mistake can
+    # still be corrected (E128).
     Scenario: The pull request makes a mistake
       Given the .revid.yml:
         """yaml
@@ -174,7 +194,11 @@ Feature: Which .revid.yml is read
         """
       When the configuration is read
       Then the setting tier is "1", from ".revid.yml at base 3f1c2ab"
-      And revid warns "the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config"
+      And revid gives the warnings:
+        """
+        the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config
+        revid can't use the PR's .revid.yml, so it can't say which tests the PR lists as known flaky, and once it is merged as it is, revid stops at this file: .revid.yml at head, line 1: `tier` must be a whole number from 0 to 2
+        """
 
   Rule: --config names a file to read instead
 

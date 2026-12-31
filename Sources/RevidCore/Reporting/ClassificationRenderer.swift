@@ -17,8 +17,11 @@ public enum ClassificationRenderer {
     /// every warning whole.
     ///
     /// Paths, keys, reasons, warnings and disclosures holding a control character are
-    /// C-quoted (``ClassificationTextQuoting``), so each stays on its line (finding 22).
-    public static func text(result: ClassificationResult, header: ClassificationHeader, all: Bool) -> String {
+    /// C-quoted (``ClassificationTextQuoting``), so each stays on its line (finding 22). Warnings in `alreadyQuoted`
+    /// hold quoted names and are printed as they are.
+    public static func text(
+        result: ClassificationResult, header: ClassificationHeader, all: Bool, alreadyQuoted: Set<String> = []
+    ) -> String {
         var lines: [String] = [
             header.versionLine,
             "base: \(header.base) (\(header.baseSelection))",
@@ -26,7 +29,9 @@ public enum ClassificationRenderer {
             "package: \(quoted(header.packagePath))",
         ]
         lines += result.disclosures.map { "· \(quoted($0))" }
-        lines += result.warnings.map { "warning: \(quoted(textWarning($0, result: result)))" }
+        lines += result.warnings.map { warning in
+            "warning: " + (alreadyQuoted.contains(warning) ? warning : quoted(textWarning(warning, result: result)))
+        }
 
         lines.append("")
         lines.append("Changed paths (\(result.changedPaths.count)):")

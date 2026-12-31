@@ -235,7 +235,8 @@ gives the file's values, and `ResolvedConfig` applies command line > file > prof
 key's source (`ConfigReport` in the header and the JSON). `test_support` and `snapshots` become
 `ClassificationDeclarations`, passed to `SwiftClassification.analyze` / `SwiftPackageLayout.parse`; the overlay
 swaps declared snapshots and support targets. `known_flaky` is `FindingsContext.knownFlaky`; `KnownFlaky`
-demotes after the verdicts (the `.knownFlaky` pseudo-rule, like `.gate`, is not a §7.7 table rule). `pinned`
+demotes after the verdicts (the `.knownFlaky` pseudo-rule, like `.gate`, is not a §7.7 table rule); `KnownFlakyChange`
+is the PR's own edit to the list, which the warnings name (E128). `pinned`
 goes through `ArmSettings.pinned` into every test process, the fingerprint and the controls;
 `SwiftDeterminismControls.checkConfigured` refuses revid's own variables. A new key needs `RevidConfig.keys`,
 the parser, `ResolvedConfig.entries` and the schema regenerated.

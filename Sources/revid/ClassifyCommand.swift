@@ -95,7 +95,7 @@ struct ClassifyCommand: ParsableCommand {
         }
 
         let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
-        let (resolved, configWarnings) = try RunConfiguration.resolve(
+        let (resolved, loaded) = try RunConfiguration.resolve(
             repository: repository, selection: selection, packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
             explicitPath: config, commandLine: ResolvedConfig.CommandLine()
         )
@@ -110,7 +110,11 @@ struct ClassifyCommand: ParsableCommand {
         // CF-3: the classification reads only the declarations, so only they are shown.
         result.disclosures.append(resolved.declarationLine)
         // IN-1, D24: say so when there is nothing to compare.
-        result.warnings = ClassificationDisclosures.selectionWarnings(selection) + configWarnings + result.warnings
+        let listed = KnownFlakyChangeRenderer.warnings(
+            loaded.knownFlakyChange, classified: result.rows, isShort: format == .text
+        )
+        result.warnings = ClassificationDisclosures.selectionWarnings(selection) + loaded.warnings + listed
+            + result.warnings
         let header = ClassificationHeader(
             selection: selection,
             packagePath: prefix,
@@ -121,7 +125,9 @@ struct ClassifyCommand: ParsableCommand {
 
         switch format {
         case .text:
-            print(ClassificationRenderer.text(result: result, header: header, all: all), terminator: "")
+            let quoted = loaded.quotedWarnings.union(listed)
+            let text = ClassificationRenderer.text(result: result, header: header, all: all, alreadyQuoted: quoted)
+            print(text, terminator: "")
 
         case .json:
             print(String(bytes: try ClassificationRenderer.json(result: result, header: header), encoding: .utf8) ?? "")

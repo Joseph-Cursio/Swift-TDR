@@ -256,11 +256,9 @@ Feature: Tests on the known-flaky list
   Rule: Unless `--config` names a file, a pull request that edits the list is judged with the old one and gets a warning
 
     # A new entry counts once it is merged (E57), and from then on a real failure of that test is only a note. So the
-    # moment to object is now. But the report doesn't say which tests the pull request lists, nor that totals() passed
-    # on both codes and doesn't look flaky. Should the warning name the tests that are added?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/75
-    @undecided
-    Scenario: Putting a passing test on the known-flaky list gives a warning that doesn't name the test
+    # moment to object is now, and the report names the test and what it did (E128): totals() passed on both codes and
+    # doesn't look flaky.
+    Scenario: Putting a passing test on the known-flaky list gives a warning that names the test
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
@@ -288,6 +286,7 @@ Feature: Tests on the known-flaky list
       Then the report has the lines:
         """
         warning: the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config
+        warning: the PR puts 1 test on the known-flaky list, so once it is merged a regression there is only a note (CF-2); here, old code → new code: LedgerTests/totals() (PASS → PASS)
         """
       And the tests' findings are:
         | test                 | finding | level   |

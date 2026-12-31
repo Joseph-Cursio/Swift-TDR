@@ -3654,3 +3654,36 @@ run with no results is halved like a stopped one; tests that hang only together 
   `Specs/Features/rules/known_issues.feature`; the planted `u-known-issue-regression`, `n6-known-issue-evidence` and `n7-known-issue-at-head`.
 - *Question for the PRD.* A new test of a new helper, D → XFAIL, is suspicious even if it only checks that the helper
   reports a failure. Should it be uninformative, like N2? Then a new function that ships with a known bug would be too.
+
+**E128. The report says what the known-flaky list hides (CF-2, RP-2, RP-4; amends E49, E56, E57, E60 and E126, #75).**
+- *The problem.* A pull request could put a test that passes every time on the list, and the report said only that
+  `.revid.yml` changes. From then on a regression in that test, however steady, was a note, and "0 of n tests change
+  outcome" stood above it. E126's line names the test, but not that the list is why it isn't counted.
+- *When the pull request changes the list.* A warning names the tests it puts on it, and another those it takes off,
+  each with what it did on the old code and on the new: `LedgerTests/totals() (PASS → PASS)`. A new test is read in R01
+  and R11, a dropped or silenced one in R00 and R10, every other in R00 and R11. A test that does something else in the
+  full run (EX-6) says so, as in the table, and so do a deleted test and a name for which revid finds no test. `revid
+  classify` and `revid config` run no test, so they give no results.
+- *Whose change.* The pull request's own: from the commit it branched off to its head, without what the base already
+  has. With `--base main` E57's warning also comes when only main changed the file (#54), but these don't. When git
+  finds no common commit (a shallow clone) or several with different lists (each branch was merged into the other), or
+  the list the pull request started from can't be read, revid compares with the base's list and says so. A renamed test
+  that is listed by its old name is on the list already (E60), so its new name isn't named; `revid config` reads no
+  tests and names both.
+- *What a person reads.* The terminal and the comment name ten and count the rest; the JSON of `pr` and `classify`
+  names all. Names that no test has come last, so that they can't push a test out of the ten. A name is cut after 200
+  characters, and is in quotes when it holds a space, a comma or an arrow, so it can't read as another test with a
+  result (NFR-14).
+- *A file revid can't use.* If the pull request's `.revid.yml` has a mistake, a warning says so, with the line, and
+  that revid stops at the file once it is merged as it is. It says the second only if the base still has the file the
+  pull request started from: else git merges the two, and the mistake may not survive. That answers a question of #54.
+  A variable that `pinned` may not set (E61) isn't checked here.
+- *A file revid doesn't read.* Before, only a merged file was parsed. The pull request's can be made to cost the parser
+  minutes, by aliases that name aliases, or by keys that hold keys, 500 deep, since Yams hashes each with all that is
+  inside it. So revid leaves a file unread, and says why, if it is larger than 64 KiB, may use an anchor, or has more
+  than 100 of `[`, `{` and `? ` (`PullRequestConfig`). It counts them in the bytes, comments and quotes included: that
+  can refuse a file that is harmless, but no file gets past it. The line of a repeated key is searched for five times,
+  not a hundred. The base's file and `--config`'s have no such limits.
+- *What it is.* A fact, not a finding: no rule, level or count changes, and the JSON's schema stays.
+- *Tests.* `KnownFlakyChangeTests`, `KnownFlakyChangeSourceTests`, `ConfigLoaderTests`;
+  `Specs/Features/rules/known_flaky.feature`, `Specs/Features/config/which_file.feature`.
