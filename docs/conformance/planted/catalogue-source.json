@@ -31,7 +31,13 @@
           "id": "u-known-issue-gone",
           "note": "Swift Testing only (reports-xpass).",
           "readme_planted": "withKnownIssue stops reproducing: XFAIL to XPASS (U7)",
-          "readme_control": "Rounding left alone; still XFAIL, U7 forbidden"
+          "readme_control": "Rounding left alone; still XFAIL (U10), U7 forbidden"
+        },
+        {
+          "id": "u-known-issue-regression",
+          "note": "Swift Testing only (reports-expected-failure).",
+          "readme_planted": "An ordinary check breaks in a test with a known issue: XFAIL to FAIL@A (U2). Or an edit hides one in there",
+          "readme_control": "Only restructured: XFAIL on both sides (U10)"
         },
         {
           "id": "u-no-longer-compiles",
@@ -77,8 +83,20 @@
         {
           "id": "n5-born-silenced",
           "note": "Swift Testing only: N5 is disabled for XCTest rows (§12.10).",
-          "readme_planted": "A new test born .disabled, or born in withKnownIssue (N5)",
+          "readme_planted": "A new test born .disabled (N5)",
           "readme_control": "The same test without a silence marker (N1)"
+        },
+        {
+          "id": "n6-known-issue-evidence",
+          "note": "Swift Testing only (reports-expected-failure).",
+          "readme_planted": "A new test fails on old code and reaches its known issue at head: FAIL@A to XFAIL (N6)",
+          "readme_control": "Only the known issue, on both codes: XFAIL to XFAIL (N3 suspicious)"
+        },
+        {
+          "id": "n7-known-issue-at-head",
+          "note": "Swift Testing only (reports-expected-failure).",
+          "readme_planted": "A new test files away the bug the PR brings in: XPASS to XFAIL, or beside an old one (N7)",
+          "readme_control": "It writes down a rounding both codes have: XFAIL to XFAIL (N3)"
         }
       ]
     },
@@ -356,7 +374,10 @@
         "U6",
         "U7",
         "U9",
+        "U10",
         "N5",
+        "N6",
+        "N7",
         "X5"
       ],
       "status": "expected-disabled",

@@ -1,0 +1,8 @@
+import Shop
+import Testing
+
+@Test func takesTenPercent() {
+    withKnownIssue("small discounts are off") {
+        #expect(Price.discount(1000, percent: 10) == 100)
+    }
+}

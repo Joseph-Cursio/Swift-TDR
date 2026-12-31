@@ -66,6 +66,21 @@ enum FindingsFixture {
         return try #require(outcome.rows.first?.verdict)
     }
 
+    /// `row` with known issues at `old` lines of its test file in R01 and `new` ones in R11.
+    static func withKnownIssues(
+        _ row: MatrixRow, old: [Int], new: [Int], notRecorded: Bool = false
+    ) -> MatrixRow {
+        var copy = row
+        for index in copy.cells.indices where [.r01, .r11].contains(copy.cells[index].arm) {
+            let lines = copy.cells[index].arm == .r11 ? new : old
+            let locations = lines.map { IssueLocation(path: "Tests/LibTests/S.swift", line: $0, column: 5) }
+            copy.cells[index].cell.knownIssues = KnownIssueRecord(
+                happened: locations, notRecorded: notRecorded && copy.cells[index].arm == .r01
+            )
+        }
+        return copy
+    }
+
     /// `row` with `arm`'s cell carrying one issue with `message` (its outcome kept).
     static func withIssue(_ row: MatrixRow, _ arm: Arm, _ message: String) -> MatrixRow {
         var copy = row

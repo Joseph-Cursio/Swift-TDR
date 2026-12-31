@@ -16,6 +16,8 @@ public struct RuleSpec: Hashable, Sendable {
     public var groupSlot: CellSlot?
     /// M2: the title carries the edit's detail, e.g. "(looser)".
     public var titleDetail: Bool
+    /// E127: P and `any` take a known issue that reads as a pass. False where another rule judges it.
+    public var knownIssueAsPass: Bool
     /// §7.7's Cells (or Condition) text, verbatim, for the rule document.
     public var prdCells: String
 
@@ -32,6 +34,7 @@ public struct RuleSpec: Hashable, Sendable {
         bucket = nil
         groupSlot = nil
         titleDetail = false
+        knownIssueAsPass = true
         prdCells = ""
     }
 
@@ -74,6 +77,13 @@ public struct RuleSpec: Hashable, Sendable {
     public func withTitleDetail() -> Self {
         var copy = self
         copy.titleDetail = true
+        return copy
+    }
+
+    /// E127: a known issue on this rule's cells belongs to another rule (U10, N3, N6 or N7).
+    public func withoutKnownIssues() -> Self {
+        var copy = self
+        copy.knownIssueAsPass = false
         return copy
     }
 

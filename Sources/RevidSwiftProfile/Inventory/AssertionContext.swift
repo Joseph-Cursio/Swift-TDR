@@ -1,3 +1,4 @@
+import RevidCore
 import SwiftSyntax
 
 /// Where an assertion sits within a test body (SW-16a, D12).
@@ -6,6 +7,16 @@ enum AssertionContext {
     private static let alwaysRunningHelpers: Set<String> = [
         "withKnownIssue", "propertyCheck", "confirmation", "measure", "autoreleasepool",
     ]
+
+    /// Fills in what `fact`'s place in `body` says: its condition depth, and whether its failure counts (D12).
+    static func place(
+        _ fact: inout AssertionFact, at node: Syntax, in body: some SyntaxProtocol, transparent: Set<SyntaxIdentifier>
+    ) {
+        fact.conditionDepth = conditionDepth(node, in: body, transparent: transparent)
+        fact.isConditional = fact.conditionDepth > 0
+        fact.isSwallowed = isSwallowed(node, in: body)
+        fact.isInKnownIssue = isInKnownIssue(node, in: body)
+    }
 
     /// SW-16a, D12: the assertion's *condition depth*, the number of enclosing conditions between
     /// it and the body: each `if` body or `else`, `guard` body, `switch` case, ternary branch and
@@ -165,6 +176,24 @@ enum AssertionContext {
                 return false
             }
             return !doStatement.catchClauses.isEmpty && !doStatement.catchClauses.contains(where: recordsFailure)
+        }
+    }
+
+    /// D12, E127: the assertion is in the closure whose issues a `withKnownIssue` expects: its trailing closure or its
+    /// last unlabelled argument, and not `when:` or `matching:`.
+    static func isInKnownIssue(_ node: some SyntaxProtocol, in body: some SyntaxProtocol) -> Bool {
+        SyntaxQueries.hasAncestor(of: node, below: body) { ancestor, child in
+            guard let call = ancestor.as(FunctionCallExprSyntax.self),
+                  SyntaxQueries.calledName(call) == "withKnownIssue" else {
+                return false
+            }
+            if let trailing = call.trailingClosure {
+                return child.id == trailing.id
+            }
+            guard child.id == call.arguments.id, let argument = call.arguments.last(where: { $0.label == nil }) else {
+                return false
+            }
+            return argument.position <= node.position && node.endPosition <= argument.endPosition
         }
     }
 

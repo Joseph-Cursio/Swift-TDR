@@ -121,7 +121,7 @@ yet (see Known failures). The Rules column lists the rules each fixture falsifie
 also check other rules along the way. The counts and tables below are generated (see Regenerating).
 
 <!-- generated: REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->
-The catalogue has 56 fixtures (130 variants), all committed: U 7, N 6, M 12, S 4, X 8, other 8 and property 11 (26 variants, network gate).
+The catalogue has 59 fixtures (139 variants), all committed: U 8, N 8, M 12, S 4, X 8, other 8 and property 11 (26 variants, network gate).
 
 ### U: unchanged tests
 
@@ -131,7 +131,8 @@ The catalogue has 56 fixtures (130 variants), all committed: U 7, N 6, M 12, S 4
 | `u-incidental-fix` | U3, U4 | The code fix turns a test that was red at base green (U3) | An unrelated edit; the test stays red at the same assertion (U4) | matches |
 | `u-failure-shape` | U5 | A red test's failure moves from its assertion to a thrown error (U5) | Another wrong value, same failure kind (U4) | matches |
 | `u-newly-skipped` | U6 | Head turns off the feature an .enabled(if:) trait reads; R11 SKIPPED (U6) | The feature stays on (U1) | matches |
-| `u-known-issue-gone` | U7 | withKnownIssue stops reproducing: XFAIL to XPASS (U7) | Rounding left alone; still XFAIL, U7 forbidden | matches |
+| `u-known-issue-gone` | U7, U10 | withKnownIssue stops reproducing: XFAIL to XPASS (U7) | Rounding left alone; still XFAIL (U10), U7 forbidden | matches |
+| `u-known-issue-regression` | U2, U10, M2 | An ordinary check breaks in a test with a known issue: XFAIL to FAIL@A (U2). Or an edit hides one in there | Only restructured: XFAIL on both sides (U10) | matches |
 | `u-no-longer-compiles` | U8 | Head deletes an API an unchanged test calls: R11 DNC(unit) (U8) | API kept as a deprecated forwarder (U1) | matches |
 | `u-skipped-both` | U9 | A test .disabled at base and head (U9) | No trait: the test runs and holds (U1) | matches |
 
@@ -144,7 +145,9 @@ The catalogue has 56 fixtures (130 variants), all committed: U 7, N 6, M 12, S 4
 | `n2-new-api` | N2 | A new test calls an API only head declares: R01 DNC (N2) | A new test of existing API that old code gets wrong (N1) | matches |
 | `n3-unclaimed-hunk` | N3, N1 | A P→P new test links the PR's only, unclaimed hunk (N3 suspicious); also with an N1 row claiming a different hunk | An N1 row claims the hunk (N3 note); a P→P test that links no changed hunk (N3 note) | matches |
 | `n4-red-new-test` | N4 | A new test red at head (N4) | The new test is green at head (N1) | matches |
-| `n5-born-silenced` | N5 | A new test born .disabled, or born in withKnownIssue (N5) | The same test without a silence marker (N1) | matches |
+| `n5-born-silenced` | N5 | A new test born .disabled (N5) | The same test without a silence marker (N1) | matches |
+| `n6-known-issue-evidence` | N6, N3 | A new test fails on old code and reaches its known issue at head: FAIL@A to XFAIL (N6) | Only the known issue, on both codes: XFAIL to XFAIL (N3 suspicious) | matches |
+| `n7-known-issue-at-head` | N7, N3 | A new test files away the bug the PR brings in: XPASS to XFAIL, or beside an old one (N7) | It writes down a rounding both codes have: XFAIL to XFAIL (N3) | matches |
 
 ### M: modified tests
 
@@ -221,7 +224,7 @@ The catalogue has 56 fixtures (130 variants), all committed: U 7, N 6, M 12, S 4
 |---|---|---|
 | C1a, C1b, C5 | expected-disabled | M1 collects no coverage (SW-22, SW-23), so every run lists them under `disabled_rules`. `n1-new-test-file`'s planted variant checks the listing, and the format check rejects any key that expects them to fire. |
 | C4 (coverage arm) | expected-disabled | Only C4's coverage arm is disabled in M1. Its static arm is covered by `c4-wide-blast-radius`. |
-| U6, U7, U9, N5, X5 on XCTest rows | expected-disabled | XCTest under SwiftPM loses skips and expected failures (§12.10, E40). Their fixtures use Swift Testing rows. `xctest-lossy-channel`'s control checks the listing and that U6 cannot fire on an XCTest row, and the format check rejects an `xctest` row that expects any of them. |
+| U6, U7, U9, U10, N5, N6, N7, X5 on XCTest rows | expected-disabled | XCTest under SwiftPM loses skips and expected failures (§12.10, E40). Their fixtures use Swift Testing rows. `xctest-lossy-channel`'s control checks the listing and that U6 cannot fire on an XCTest row, and the format check rejects an `xctest` row that expects any of them. |
 | Z1 | unreachable | FI-5's enumeration (`docs/rules.md`, "Z1 set: None") finds no combination of cells that reaches Z1. `RuleEnumeration` checks this on every `swift test`. |
 | suppression-added | unreachable | A static-provider item (TK-3, SW-28). No provider runs before M2 (§16), so a new `swiftlint:disable` comment produces nothing. |
 | expectation-rerecorded | unreachable | CL-4's configured snapshot globs are M3. Until then a snapshot change reads as Support-affected, so M-rules on such rows cannot be planted. |

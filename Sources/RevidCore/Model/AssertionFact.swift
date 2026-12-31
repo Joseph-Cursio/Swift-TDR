@@ -36,6 +36,8 @@ public struct AssertionFact: Hashable, Sendable, Codable {
     public var conditionDepth: Int
     /// Inside a `do` block whose `catch` clauses swallow the error (SW-16a).
     public var isSwallowed: Bool
+    /// Inside the body of a `withKnownIssue`, where a failure doesn't fail the test (D12, E127).
+    public var isInKnownIssue: Bool
 
     public init(
         kind: String,
@@ -46,7 +48,8 @@ public struct AssertionFact: Hashable, Sendable, Codable {
         tolerance: String?,
         isConditional: Bool,
         isSwallowed: Bool,
-        conditionDepth: Int? = nil
+        conditionDepth: Int? = nil,
+        isInKnownIssue: Bool = false
     ) {
         self.kind = kind
         self.strength = strength
@@ -57,6 +60,7 @@ public struct AssertionFact: Hashable, Sendable, Codable {
         self.isConditional = isConditional
         self.isSwallowed = isSwallowed
         self.conditionDepth = conditionDepth ?? (isConditional ? 1 : 0)
+        self.isInKnownIssue = isInKnownIssue
     }
 
     /// Decodes a fact; one written without `conditionDepth` takes it from `isConditional`.
@@ -71,5 +75,6 @@ public struct AssertionFact: Hashable, Sendable, Codable {
         isConditional = try container.decode(Bool.self, forKey: .isConditional)
         isSwallowed = try container.decode(Bool.self, forKey: .isSwallowed)
         conditionDepth = try container.decodeIfPresent(Int.self, forKey: .conditionDepth) ?? (isConditional ? 1 : 0)
+        isInKnownIssue = try container.decodeIfPresent(Bool.self, forKey: .isInKnownIssue) ?? false
     }
 }

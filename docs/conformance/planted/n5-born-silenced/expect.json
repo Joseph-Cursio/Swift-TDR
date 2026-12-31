@@ -4,7 +4,7 @@
   "family": "N",
   "rules": ["N5"],
   "requirements": ["SW-15", "§12.10"],
-  "summary": "A PR fixes Tax.refund (it took 10%, not 20%) and adds a new Swift Testing test that is silenced from the start: in one variant it carries .disabled(\"pending\") (R11 SKIPPED), in the other its body is wrapped in withKnownIssue and records the issue at head (R11 XFAIL). Either way the row is N5. The control adds the same test with no silence marker: it fails on old code at its assertion and reads N1. N5 is Swift Testing only; XCTest rows lose skips and expected failures (§12.10).",
+  "summary": "A PR fixes Tax.refund (it took 10%, not 20%) and adds a new Swift Testing test that is silenced from the start: it carries .disabled(\"pending\") (R11 SKIPPED), so the row is N5. The control adds the same test with no silence marker: it fails on old code at its assertion and reads N1. N5 is Swift Testing only; XCTest rows lose skips (§12.10). A new test in withKnownIssue reads N3, N6 or N7 (E127): n6-known-issue-evidence and n7-known-issue-at-head.",
   "variants": [
     {
       "name": "disabled",
@@ -28,31 +28,6 @@
           "primary": "U1",
           "level": "neutral",
           "cells": { "R00": "PASS", "R11": "PASS" }
-        }
-      ],
-      "must_not_fire": ["N1", "H1"]
-    },
-    {
-      "name": "known-issue",
-      "role": "planted",
-      "describe": "refundsTax() wraps its expectation in withKnownIssue; head returns 201 for 1005, not 202, so the known issue is recorded at head.",
-      "row_count": 2,
-      "rows": [
-        {
-          "test": "ShopTests/refundsTax()",
-          "class": "new",
-          "primary": "N5",
-          "level": "suspicious",
-          "cells": { "R11": "XFAIL" },
-          "fires": ["N5"],
-          "must_not_fire": ["N1", "N1i", "N3", "N4"],
-          "framework": "swift-testing"
-        },
-        {
-          "test": "ShopTests/grossIncludesTax()",
-          "class": "unchanged",
-          "primary": "U1",
-          "level": "neutral"
         }
       ],
       "must_not_fire": ["N1", "H1"]

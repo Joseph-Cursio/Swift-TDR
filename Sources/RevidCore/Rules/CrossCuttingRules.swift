@@ -19,8 +19,8 @@ public enum CrossCuttingRules {
             .c1b, .note,
             RuleText(
                 "Exercised, no outcome changed",
-                flagged: "Changed lines executed, but no linked row changes outcome (FI-10), and no N1/M3/M5/M10 row "
-                    + "links to this hunk; a hunk linked only to P→P or D→P (N2) rows fires",
+                flagged: "Changed lines executed, but no linked row changes outcome (FI-10), and no N1/N6/M3/M5/M10 "
+                    + "row links to this hunk; a hunk linked only to P→P or D→P (N2) rows fires",
                 benign: "A pure refactor looks exactly like this"
             ),
             scope: .hunks, pattern: .noCells

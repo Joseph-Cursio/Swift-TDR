@@ -1,7 +1,9 @@
 /// E46: the facts each row takes from the others, read after pass 1.
 ///
-/// The claimed hunks are the links of rows that match N1, M3, M5 or M10. These rules read no
-/// cross-row fact (``RuleTableValidator``), so pass 1 and pass 2 claim the same hunks.
+/// The claimed hunks are the links of rows that match N1, N6, M3, M5 or M10. These rules read no
+/// cross-row fact (``RuleTableValidator``), so pass 1 and pass 2 claim the same hunks. A row with a known issue
+/// not seen on the old code claims its hunks, but doesn't replace a dropped test (E127): the issue may be what
+/// that test would have found.
 public enum CrossRowAnalysis {
     /// E46: each row's cross-row facts, in `rows` order; `firstPass` is pass 1's evaluation of each row.
     public static func facts(
@@ -9,6 +11,7 @@ public enum CrossRowAnalysis {
     ) -> [CrossRowFacts] {
         let linkage = context.linkage
         var claimedBy: [HunkID: [RowIdentity]] = [:]
+        let withNewKnownIssue = Set(rows.filter(\.hasNewKnownIssue).map(\.identity))
         for (row, evaluation) in zip(rows, firstPass)
         where RuleTableValidator.discriminators.contains(where: evaluation.matches) {
             for link in linkage.links(of: row.identity, changeClass: row.changeClass) {
@@ -26,13 +29,15 @@ public enum CrossRowAnalysis {
                 let unclaimed = hunks.filter { claimedBy[$0] == nil }
                 if let first = unclaimed.first {
                     let more = unclaimed.count > 1 ? " and \(unclaimed.count - 1) more" : ""
-                    facts.escalations[.linksUnclaimedHunk] = "links \(first)\(more), which no N1/M3/M5/M10 row links"
+                    facts.escalations[.linksUnclaimedHunk] = "links \(first)\(more), which no N1/N6/M3/M5/M10 row links"
                 }
             }
             guard [.dropped, .silenced].contains(row.changeClass) else {
                 return facts
             }
-            facts.replacement = replacement(row, hunks: hunks, claimedBy: claimedBy, linkage: linkage)
+            facts.replacement = replacement(
+                row, hunks: hunks, claimedBy: claimedBy, linkage: linkage, except: withNewKnownIssue
+            )
             if testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
             }
@@ -46,17 +51,25 @@ public enum CrossRowAnalysis {
         }
     }
 
-    /// X1r: the claimed rows, and the `possible-split` partners, that share a hunk with `row`.
+    /// X1r: the claimed rows, and the `possible-split` partners, that share a hunk with `row`,
+    /// but for `excluded`.
     static func replacement(
-        _ row: MatrixRow, hunks: [HunkID], claimedBy: [HunkID: [RowIdentity]], linkage: LinkageReport
+        _ row: MatrixRow,
+        hunks: [HunkID],
+        claimedBy: [HunkID: [RowIdentity]],
+        linkage: LinkageReport,
+        except excluded: Set<RowIdentity>
     ) -> FindingLinks? {
-        let replacements = hunks.flatMap { claimedBy[$0] ?? [] }.filter { $0 != row.identity }.map(\.key)
+        let replacements = hunks.flatMap { claimedBy[$0] ?? [] }
+            .filter { $0 != row.identity && !excluded.contains($0) }
+            .map(\.key)
         let own = Set(hunks)
         // A split partner is a head test nothing matched (D2), so a New row: never this dropped or silenced
         // row itself, nor another overload that shares the partner's key (E119).
         let partners = row.facts.links.filter { split in
             split.kind == .possibleSplit && linkage.rows.contains { entry in
-                isPartner(entry, of: split) && entry.links.contains { own.contains($0.hunk) }
+                isPartner(entry, of: split) && !excluded.contains(entry.row)
+                    && entry.links.contains { own.contains($0.hunk) }
             }
         }
         let links = FindingLinks(replacement: replacements, split: partners.map(\.target))

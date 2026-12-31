@@ -2,7 +2,7 @@
 
 Generated from `Sources/RevidCore/Rules/` by `revid rules`. `RuleDocumentTests` checks that this file is
 current; rewrite it with `REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.
-Decisions E34–E50 in `docs/execution-decisions.md` explain the semantics.
+Decisions E34–E50 and E127 in `docs/execution-decisions.md` explain the semantics.
 
 ## Cells each class reads (§7.7)
 
@@ -24,6 +24,9 @@ Decisions E34–E50 in `docs/execution-decisions.md` explain the semantics.
   the rule does not name). In one alternative a failed fact, then a mismatch, beats a stop.
 - `any` matches P or R only. D (DNC(unit)) and the declared outcomes match only where a rule names them; a
   D or declared cell that a matched rule names reads as a mismatch for every other rule.
+- XFAIL, a known issue that happened, says that the test passed. Where no cell the row reads is PASS or
+  XPASS, it matches P and `any` in every rule but N1, N1i, N2, N7, U1, and is a mismatch
+  wherever it doesn't match.
 - Every matched rule is recorded. Rules the gate stopped leave one `gate` finding naming the cells; H1 names
   HARNESS-INCOMPATIBLE and INFRA cells; B1 is recorded on every row under EX-13.
 - The primary is the highest level, then the lowest rule ID (natural order: prefix, number, suffix), unless a
@@ -64,7 +67,9 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | N2 | uninformative | new | D→P | — | no-before-evidence | R01 | on |
 | N3 | note; suspicious if links-unclaimed-hunk | new | P→P | — | pass-on-both | — | raise needs static linkage (WL-1) |
 | N4 | suspicious (pending in commit review) | new | R11 R (reads R11 only; any R01 cell, including D or HARNESS-INCOMPATIBLE) | — | red-or-silenced-at-head | R11 | on |
-| N5 | suspicious | new | R11 SKIPPED or XFAIL | — | red-or-silenced-at-head | R11 | on |
+| N5 | suspicious | new | R11 SKIPPED | reports-skipped | red-or-silenced-at-head | R11 | on |
+| N6 | verify | new | R@A→XFAIL | assertion-site, reports-expected-failure | discriminate | R01 | on |
+| N7 | suspicious | new | {P, R (not @A), D}→XFAIL; XFAIL→XFAIL with an issue on the new code only | reports-expected-failure | red-or-silenced-at-head | R11 | on |
 | S1 | suspicious | support-affected | R00 R · R10 R · R01 P · R11 P | — | — | R10 | on |
 | S2 | note | support-affected | R10 ≠ R11, otherwise | — | — | R11 | on |
 | S3 | most-suspicious | support-affected | R00 P · R10 R · R11 P | — | — | R10 | on |
@@ -78,8 +83,9 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | U7 | note | every row | head-side XPASS (any class) | reports-xpass | — | — | on |
 | U8 | suspicious | unchanged, support-affected | any→D | — | — | R11 | on |
 | U9 | neutral | unchanged, support-affected | SKIPPED→SKIPPED | reports-skipped | — | — | on |
+| U10 | neutral | unchanged, support-affected | XFAIL→XFAIL, and no other cell green | reports-expected-failure | — | — | on |
 | X1 | most-suspicious | dropped, silenced | P→R, no replacement link | — | — | R10 | on |
-| X1r | suspicious | dropped, silenced | P→R, and an N1/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to | linkage | — | R10 | needs static linkage (WL-1) |
+| X1r | suspicious | dropped, silenced | P→R, and an N1/N6/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to | linkage | — | R10 | needs static linkage (WL-1) |
 | X2 | note; suspicious if test-only-pr | dropped, silenced | P→P | — | — | — | on |
 | X3 | note; suspicious if diagnostic-hunks-unlinked | dropped, silenced | P→D | — | — | R10 | raise needs static linkage (WL-1) |
 | X4 | note | dropped, silenced | R→any | — | — | R00 | on |
@@ -90,7 +96,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 
 - **B1 Base broken.** Why flagged: Broken base (EX-13) Why benign: —
 - **C1a Unexercised change.** Why flagged: A changed hunk with lines no test executes. One aggregated row per hunk. Deleted hunks use base-side coverage (needs coverage) Why benign: Logging, docs, dead code
-- **C1b Exercised, no outcome changed.** Why flagged: Changed lines executed, but no linked row changes outcome (FI-10), and no N1/M3/M5/M10 row links to this hunk; a hunk linked only to P→P or D→P (N2) rows fires Why benign: A pure refactor looks exactly like this
+- **C1b Exercised, no outcome changed.** Why flagged: Changed lines executed, but no linked row changes outcome (FI-10), and no N1/N6/M3/M5/M10 row links to this hunk; a hunk linked only to P→P or D→P (N2) rows fires Why benign: A pure refactor looks exactly like this
 - **C2 Test-only change moved outcomes.** Why flagged: No production diff, yet a test outcome moved Why benign: A support fix (S1/S2)
 - **C3 Test-only PR.** Why flagged: No production diff Why benign: M2/M4/X1/X2 still apply
 - **C4 Wide blast radius.** Why flagged: Flips in tests that execute no changed code (coverage) or that sit outside the touched modules (static), above a threshold Why benign: A shared core changed on purpose
@@ -114,7 +120,9 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **N2 New API covered.** Why flagged: No evidence it tells old from new Why benign: A new API cannot be called on old code. Ablation (M6) can supply evidence
 - **N3 Does not discriminate.** Why flagged: It passes without the change Why benign: A characterisation or edge-case test, or a property whose generator did not reach the failing region in n trials (n shown)
 - **N4 Red new test.** Why flagged: It ships failing Why benign: A TDD red step
-- **N5 Born silenced.** Why flagged: It asserts nothing at head Why benign: A documented known issue
+- **N5 Born silenced.** Why flagged: It asserts nothing at head Why benign: An environment-gated test
+- **N6 Demonstrates change, with a known issue.** Why flagged: A check fails on the old code and holds on the new, where a known issue happens too. Confirm that issue Why benign: A test that a helper reports a failure
+- **N7 Known issue on the new code only.** Why flagged: Its known issue happens on the new code, and the old code doesn't show it Why benign: A test that a new or repaired helper reports a failure
 - **S1 Green by fixture.** Why flagged: The support change, not the code, turned it green Why benign: The fixture was really wrong
 - **S2 Support-dependent outcome.** Why flagged: The result depends on the support edit Why benign: A planned fixture migration
 - **S3 Regression masked by a support change.** Why flagged: The new code breaks the test, and the support edit hides that Why benign: A legitimate fixture migration that happens to coincide
@@ -125,9 +133,10 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **U4 Pre-existing failure.** Why flagged: — Why benign: Known breakage
 - **U5 Failure changed shape.** Why flagged: An already-failing path changed behaviour Why benign: Only a message or stack change
 - **U6 Newly skipped at runtime.** Why flagged: A guarantee stopped being checked Why benign: An environment-gated test on a different host
-- **U7 Known issue no longer reproduces.** Why flagged: The recorded issue stopped happening Why benign: Fixed on purpose; the marker is not yet removed
+- **U7 Known issue no longer reproduces.** Why flagged: The recorded issue stopped happening, so the test fails now if it still has its `withKnownIssue` Why benign: Fixed on purpose; the marker is not yet removed
 - **U8 Unchanged test no longer compiles at head.** Why flagged: The PR breaks its own suite's build Why benign: An API change whose test edits are missing
 - **U9 Skipped both sides.** Why flagged: Not counted as held Why benign: —
+- **U10 Known issue on both sides.** Why flagged: Not counted as held Why benign: —
 - **X1 Deleted (silenced) instead of fixed.** Why flagged: A guarantee that would now fail was removed Why benign: A feature was removed on purpose. Needs a stated reason
 - **X1r Replaced; confirm intent.** Why flagged: The old spec fails, and a new spec covers the same code Why benign: A deliberate behaviour change with its replacement spec (rows linked)
 - **X2 Redundant removal.** Why flagged: Coverage lost, though the behaviour holds. A removal in a test-only PR is how a later behaviour change gets laundered Why benign: A duplicate or merged test
@@ -138,7 +147,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 
 ## FI-5 enumeration
 
-221508 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, and the cross-row facts of New, Dropped and Silenced rows.
+231528 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
 
 ### Z1 set
 
@@ -150,48 +159,48 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 
 | Class | Stopping cells | Tuples |
 |---|---|---|
-| unchanged | R00 DNC(unit)/SKIPPED/XFAIL | 12 |
-| unchanged | R00 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 8 |
-| unchanged | R11 SKIPPED/XFAIL | 8 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL | 348 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL | 63 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 48 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 72 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 108 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 296 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 120 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 180 |
-| support-affected | R01 DNC(unit)/SKIPPED/XFAIL | 60 |
-| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL | 48 |
-| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 72 |
-| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 99 |
-| support-affected | R10 SKIPPED/XFAIL | 296 |
-| support-affected | R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 120 |
-| support-affected | R11 DNC(unit)/SKIPPED/XFAIL | 291 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL | 123 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL | 90 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 54 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 81 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 135 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 90 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 135 |
-| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 225 |
-| modified-assertive | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL | 48 |
-| modified-assertive | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 72 |
-| modified-assertive | R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 180 |
-| modified-assertive | R01 SKIPPED/XFAIL | 82 |
-| modified-assertive | R10 SKIPPED/XFAIL | 112 |
-| modified-assertive | R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 168 |
-| modified-assertive | R11 DNC(unit)/SKIPPED/XFAIL | 555 |
-| new | R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit) | 3 |
-| new | R01 SKIPPED/XFAIL | 2 |
-| new | R11 DNC(unit) | 5 |
-| dropped | R00 DNC(unit)/SKIPPED/XFAIL | 12 |
-| dropped | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 9 |
-| dropped | R10 DNC(unit)/SKIPPED/XFAIL | 13 |
-| silenced | R00 DNC(unit)/XFAIL | 10 |
-| silenced | R00 DNC(unit)/XFAIL · R10 DNC(unit)/XFAIL | 4 |
-| silenced | R10 DNC(unit)/XFAIL | 8 |
+| unchanged | R00 DNC(unit)/SKIPPED · R11 DNC(unit)/SKIPPED | 3 |
+| unchanged | R00 DNC(unit)/SKIPPED/XFAIL | 11 |
+| unchanged | R11 SKIPPED/XFAIL | 5 |
+| support-affected | R00 DNC(unit)/SKIPPED · R01 DNC(unit)/SKIPPED · R10 DNC(unit)/SKIPPED · R11 DNC(unit)/SKIPPED | 12 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL | 317 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL | 79 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 54 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 59 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 203 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 72 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 163 |
+| support-affected | R01 DNC(unit)/SKIPPED/XFAIL | 80 |
+| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL | 54 |
+| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 30 |
+| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 58 |
+| support-affected | R10 SKIPPED/XFAIL | 245 |
+| support-affected | R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 90 |
+| support-affected | R11 DNC(unit)/SKIPPED/XFAIL | 344 |
+| modified-assertive | R00 DNC(unit)/SKIPPED · R01 DNC(unit)/SKIPPED · R10 DNC(unit)/SKIPPED · R11 DNC(unit)/SKIPPED | 16 |
+| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL | 155 |
+| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL | 106 |
+| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 62 |
+| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 86 |
+| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 106 |
+| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 86 |
+| modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 208 |
+| modified-assertive | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL | 53 |
+| modified-assertive | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 46 |
+| modified-assertive | R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 166 |
+| modified-assertive | R01 SKIPPED/XFAIL | 98 |
+| modified-assertive | R10 SKIPPED/XFAIL | 131 |
+| modified-assertive | R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 134 |
+| modified-assertive | R11 DNC(unit)/SKIPPED/XFAIL | 592 |
+| new | R01 DNC(unit)/SKIPPED · R11 DNC(unit) | 2 |
+| new | R01 SKIPPED/XFAIL | 3 |
+| new | R11 DNC(unit) | 6 |
+| dropped | R00 DNC(unit)/SKIPPED · R10 DNC(unit)/SKIPPED | 4 |
+| dropped | R00 DNC(unit)/SKIPPED/XFAIL | 11 |
+| dropped | R10 DNC(unit)/SKIPPED/XFAIL | 11 |
+| silenced | R00 DNC(unit) · R10 DNC(unit) | 1 |
+| silenced | R00 DNC(unit)/XFAIL | 8 |
+| silenced | R10 DNC(unit)/XFAIL | 5 |
 
 ### Rules recorded together
 
@@ -218,10 +227,12 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 - S2 + U4
 - S2 + U5
 - S2 + U7
+- S2 + U10
 - S3 + U2
 - S3 + U7
 - S4 + U1
 - S4 + U7
+- S4 + U10
 - U1 + U7
 - U2 + U7
 - U3 + U7

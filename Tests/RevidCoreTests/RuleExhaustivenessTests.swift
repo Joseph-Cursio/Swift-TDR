@@ -109,7 +109,7 @@ struct RuleExhaustivenessTests {
         case let .red(kind, atAssertion): "red(\(kind == .fail ? "fail" : "other"), \(atAssertion))"
         case .dncUnit: "D"
         case .skipped: "skipped"
-        case .xfail: "xfail"
+        case .xfail(let reading): "xfail(\(reading.rawValue))"
         case .harnessOrInfra: "harness"
         case .gated: "gated"
         }

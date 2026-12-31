@@ -68,7 +68,9 @@ struct SwiftTestingOutcomeMapper {
         if !red.isEmpty {
             let declaration = location(observation.declaredLocation, key: key)
                 ?? locator?.declaration(of: key, file: file)
-            return redCell(red, key: key, file: file, declaration: declaration)
+            var cell = redCell(red, key: key, file: file, declaration: declaration)
+            cell.knownIssues = knownIssues(issues, key: key)
+            return cell
         }
         if observation.cancelled || (!observation.started && observation.suiteCancelled) {
             return CellResult(outcome: .cancelled)
@@ -79,7 +81,10 @@ struct SwiftTestingOutcomeMapper {
         }
         let known = issues.filter { $0.kind == .known }
         if !known.isEmpty {
-            return CellResult(outcome: .xfail, issues: known.map { evidence($0, key: key, site: nil) })
+            return CellResult(
+                outcome: .xfail, issues: known.map { evidence($0, key: key, site: nil) },
+                knownIssues: knownIssues(issues, key: key)
+            )
         }
         if !observation.started, observation.skipped {
             let evidence = skipEvidence(observation.skipMessages, observation.declaredLocation, key: key)
@@ -130,6 +135,19 @@ struct SwiftTestingOutcomeMapper {
             outcome = .fail(site: .outside)
         }
         return CellResult(outcome: outcome, issues: evidence)
+    }
+
+    /// E127: the known issues that happened in the tests' own files, and that one didn't happen.
+    private func knownIssues(_ issues: [ObservedIssue], key: TestKey) -> KnownIssueRecord? {
+        let known = issues.filter { $0.kind == .known }
+        let notRecorded = issues.contains { $0.kind == .knownIssueNotRecorded }
+        guard notRecorded || !known.isEmpty else {
+            return nil
+        }
+        let happened = known.compactMap { location($0.issue.sourceLocation, key: key) }.filter { place in
+            locator?.isTestFile(place.path, test: key) ?? true
+        }
+        return KnownIssueRecord(happened: happened, notRecorded: notRecorded)
     }
 
     /// E7: a failure recorded against an enclosing suite is setup; otherwise the locator

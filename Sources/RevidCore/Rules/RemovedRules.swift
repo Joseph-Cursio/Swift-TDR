@@ -22,7 +22,7 @@ public enum RemovedRules {
         ).when(.replacement(true))
             .requiring(.linkage)
             .grouped(by: .new)
-            .prd("P→R, and an N1/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to"),
+            .prd("P→R, and an N1/N6/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to"),
         RuleSpec(
             .x02, .note,
             RuleText(

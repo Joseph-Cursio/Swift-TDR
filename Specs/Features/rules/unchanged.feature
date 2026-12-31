@@ -53,6 +53,18 @@ Feature: A test the pull request did not edit
       When the row is judged
       Then the primary finding is U7 at level note
       And it reads "U7 Known issue no longer reproduces"
+      And the recorded findings are:
+        | rule | level         | note                                          |
+        | U7   | note          | the test fails now: remove its withKnownIssue |
+        | gate | indeterminate |                                               |
+
+    # The test passed on both sides, but its known issue is no pass of the usual kind, so it isn't counted as held.
+    Scenario: The issue happened at both revisions
+      Given an unchanged test
+      And its cells are R00 XFAIL and R11 XFAIL
+      When the row is judged
+      Then the primary finding is U10 at level neutral
+      And it reads "U10 Known issue on both sides"
 
     # Nothing changed here, so it is an open question whether U7 should say anything (the questions for the PRD
     # after E50). U7's pattern is XPASS at head, whatever happened at base (§7.7).

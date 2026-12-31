@@ -22,19 +22,29 @@ public struct RepetitionProtocol: Hashable, Sendable, Codable {
     }
 
     /// EX-5: a cell and its repeats. They agree when each reads the same rule symbol (P or R)
-    /// as the first; any disagreement is FLAKY(red / runs). Repeats without a behavioural
-    /// outcome are left out of the comparison.
+    /// as the first; any disagreement is FLAKY(red / runs). A known issue that happened reads as P, since the
+    /// test passed; beside such a run, one where the issue didn't happen (XPASS) failed (E127). Repeats that say
+    /// neither are left out of the comparison.
     public static func combine(_ first: CellResult, repeats: [CellResult]) -> CellResult {
-        guard let symbol = first.outcome.ruleSymbol, first.outcome.isBehavioural else {
+        guard comparable(first) else {
             return first
         }
-        let behavioural = repeats.filter(\.outcome.isBehavioural)
-        guard behavioural.contains(where: { $0.outcome.ruleSymbol != symbol }) else {
+        let all = [first] + repeats.filter(comparable)
+        let knownIssueHappened = all.contains { $0.outcome == .xfail }
+        let failures = all.count { cell in
+            cell.outcome.group == .red || (knownIssueHappened && cell.outcome == .xpass)
+        }
+        guard failures > 0, failures < all.count else {
             return first
         }
-        let all = [first] + behavioural
-        let red = all.count { $0.outcome.group == .red }
-        let issues = all.flatMap(\.issues)
-        return CellResult(outcome: .flaky(failures: red, runs: all.count), issues: issues, provenance: first.provenance)
+        return CellResult(
+            outcome: .flaky(failures: failures, runs: all.count), issues: all.flatMap(\.issues),
+            provenance: first.provenance
+        )
+    }
+
+    /// Whether a run says that the test passed or that it failed.
+    private static func comparable(_ cell: CellResult) -> Bool {
+        cell.outcome.isBehavioural || cell.outcome == .xfail
     }
 }

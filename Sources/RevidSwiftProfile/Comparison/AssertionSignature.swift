@@ -1,8 +1,8 @@
 import RevidCore
 
 /// D12: what makes two assertions equivalent: strength, relation, expected literals,
-/// tolerance, condition depth, and whether the assertion is swallowed. For a comparison with
-/// an expected literal the subject operand is left out, so renaming a local is structural
+/// tolerance, condition depth, and whether the assertion is swallowed or in a known issue. For a comparison
+/// with an expected literal the subject operand is left out, so renaming a local is structural
 /// (CL-3). For a relation with no expected literal (`truth`, `nil`, `throws`, a comparison of
 /// two non-literals, …) the subject is the oracle and joins the signature, with its local
 /// placeholders already rewritten by D12's binding pairing (``LocalBindingPairing``): a paired
@@ -18,6 +18,7 @@ struct AssertionSignature: Hashable {
     /// D12: how many conditions enclose the assertion.
     var conditionDepth: Int
     var isSwallowed: Bool
+    var isInKnownIssue: Bool
     /// The canonical subject, for relations with no expected literal; the full call text
     /// for opaque assertions.
     var subject: String?
@@ -33,6 +34,7 @@ struct AssertionSignature: Hashable {
         tolerance = fact.tolerance
         conditionDepth = fact.conditionDepth
         isSwallowed = fact.isSwallowed
+        isInKnownIssue = fact.isInKnownIssue
         subject = Self.subjectIsOracle(fact) ? fact.subject : nil
     }
 

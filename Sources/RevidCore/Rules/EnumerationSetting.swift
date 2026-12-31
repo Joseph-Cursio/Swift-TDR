@@ -6,8 +6,24 @@ struct EnumerationSetting: Sendable {
     var profile: FrameworkCapabilities
     var baseBroken: Bool
     var randomised: Bool
+    /// R11 has a known issue that R01's run doesn't show (E127); only the tuples where it can.
+    var newKnownIssue = false
+
+    /// The classes whose R01 and R11 run one test text.
+    private static let newKnownIssueClasses: Set<ChangeClass> = [.new, .modifiedAssertive, .supportAffected]
 
     static var all: [Self] {
+        crossed + crossed.compactMap { setting in
+            guard setting.variant.full, newKnownIssueClasses.contains(setting.variant.changeClass) else {
+                return nil
+            }
+            var copy = setting
+            copy.newKnownIssue = true
+            return copy
+        }
+    }
+
+    private static var crossed: [Self] {
         EnumerationSpace.classes.flatMap { variant in
             Tier.allCases.flatMap { tier in
                 EnumerationSpace.profiles.flatMap { profile in
@@ -26,7 +42,7 @@ struct EnumerationSetting: Sendable {
 
     /// The setting the rule document's unnamed families are read from.
     var isReference: Bool {
-        tier == .two && profile.framework == "full" && !baseBroken && !randomised
+        tier == .two && profile.framework == "full" && !baseBroken && !randomised && !newKnownIssue
     }
 
     var context: FindingsContext {
@@ -37,8 +53,21 @@ struct EnumerationSetting: Sendable {
         return built
     }
 
-    /// The in-tier read cells' tuples: every combination, or the all-P tuple alone.
+    /// The tuples the setting ranges over.
     var tuples: [[Arm: Outcome]] {
+        guard newKnownIssue else {
+            return combinations
+        }
+        return combinations.filter { tuple in
+            guard tuple[.r11] == .xfail, let old = tuple[.r01] else {
+                return false
+            }
+            return old == .xfail || old.group == .red || old == .dncUnit
+        }
+    }
+
+    /// The in-tier read cells' tuples: every combination, or the all-P tuple alone.
+    private var combinations: [[Arm: Outcome]] {
         let arms = ClassReads.readSet(variant.changeClass).filter(tier.arms.contains)
         guard variant.full else {
             return [Dictionary(uniqueKeysWithValues: arms.map { ($0, Outcome.pass) })]
@@ -60,11 +89,21 @@ struct EnumerationSetting: Sendable {
             changeClass: changeClass,
             framework: profile.framework,
             file: "T.swift",
-            cells: Arm.allCases.map { ArmCell(arm: $0, cell: CellResult(outcome: tuple[$0] ?? .notMeaningful)) },
+            cells: Arm.allCases.map { ArmCell(arm: $0, cell: cell(tuple[$0] ?? .notMeaningful, in: $0)) },
             facts: RowFacts(direction: variant.direction, flags: randomised ? [.randomisedInputs] : [])
         )
         row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: tier)
         return row
+    }
+
+    /// A cell with `outcome`; where R11 has a known issue of its own, with the known issues of its run.
+    private func cell(_ outcome: Outcome, in arm: Arm) -> CellResult {
+        guard newKnownIssue, outcome == .xfail || outcome.group == .red else {
+            return CellResult(outcome: outcome)
+        }
+        let lines = arm == .r11 ? [1, 2] : [1]
+        let locations = lines.map { IssueLocation(path: "T.swift", line: $0) }
+        return CellResult(outcome: outcome, knownIssues: KnownIssueRecord(happened: locations))
     }
 
     func describe(_ tuple: [Arm: Outcome]) -> String {
@@ -72,5 +111,6 @@ struct EnumerationSetting: Sendable {
         let direction = variant.direction.map { " (\($0.rawValue))" } ?? ""
         return "\(variant.changeClass.rawValue)\(direction) \(cells) · tier \(tier.rawValue) · \(profile.framework)"
             + (baseBroken ? " · B1" : "") + (randomised ? " · randomised" : "")
+            + (newKnownIssue ? " · new known issue" : "")
     }
 }

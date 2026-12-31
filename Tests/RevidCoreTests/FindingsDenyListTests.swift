@@ -82,7 +82,7 @@ struct FindingsDenyListTests {
                 context: Fixture.context(linkage: Fixture.linkage(
                     ["n3()": [hunk]], diagnostics: ["gone()": [Fixture.hunk("Sources/Lib/B.swift", 2, 3)]]
                 )),
-                markers: ["which no N1/M3/M5/M10 row links", "which no new or modified test links", "[diagnostic]"]
+                markers: ["which no N1/N6/M3/M5/M10 row links", "which no new or modified test links", "[diagnostic]"]
             ),
             ReportVariant(
                 name: "test-only PR with C2 and C3",

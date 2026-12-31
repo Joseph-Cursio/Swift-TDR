@@ -79,7 +79,8 @@ public enum RowEvaluator {
         var stops: [StopCell] = []
         for constraint in alternative.constraints {
             let view = context.view(constraint.arm)
-            switch CellStatus.of(constraint.predicate, view, arm: constraint.arm, named: named) {
+            let status = CellStatus.of(constraint.predicate, view, arm: constraint.arm, named: named, rule: rule)
+            switch status {
             case .match:
                 continue
 
@@ -110,6 +111,9 @@ public enum RowEvaluator {
 
             case .replacement(let wanted):
                 (context.cross.replacement != nil) == wanted
+
+            case .knownIssuePasses:
+                context.views.values.contains(.xfail(.pass))
             }
         }
     }
@@ -122,7 +126,7 @@ public enum RowEvaluator {
                 switch context.view(constraint.arm) {
                 case .dncUnit where constraint.predicate.namesD,
                      .skipped where constraint.predicate == .skipped,
-                     .xfail where constraint.predicate == .xfail:
+                     .xfail where constraint.predicate.namesKnownIssue:
                     named.insert(constraint.arm)
 
                 default:

@@ -234,11 +234,7 @@ final class BodyFactsExtractor: SyntaxVisitor {
             return false
         }
         var fact = recognised.fact
-        fact.conditionDepth = AssertionContext.conditionDepth(
-            node, in: body, transparent: foldedHelpers.declarations
-        )
-        fact.isConditional = fact.conditionDepth > 0
-        fact.isSwallowed = AssertionContext.isSwallowed(node, in: body)
+        AssertionContext.place(&fact, at: node, in: body, transparent: foldedHelpers.declarations)
         assertions.append((fact, node.position))
         bindingUses.record(recognised, locals: locals)
         excludedRoots.formUnion(recognised.excludedFromInputs.map(\.id))

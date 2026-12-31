@@ -2,20 +2,22 @@
 /// ``RuleTableError``, so a broken table never evaluates a row.
 public enum RuleTableValidator {
     /// §6.5: the only rules that name a declared outcome.
-    public static let declaredRules: Set<RuleID> = [.u06, .u09, .n05, .x05]
+    public static let declaredRules: Set<RuleID> = [.u06, .u09, .u10, .n05, .n06, .n07, .x05]
+    /// E127: the rules whose P doesn't take a known issue, since U10, N3, N6 or N7 judges it.
+    public static let withoutKnownIssues: Set<RuleID> = [.u01, .n01, .n1i, .n02, .n07]
     /// §7.7: the only rules that name `D`.
-    public static let dRules: Set<RuleID> = [.u08, .n02, .m06, .m07, .m08, .m10, .m11, .x03]
+    public static let dRules: Set<RuleID> = [.u08, .n02, .n07, .m06, .m07, .m08, .m10, .m11, .x03]
     /// TQ-1's discriminators: they read no cross-row fact, so the claimed hunks are the same in
     /// both passes (E46).
-    public static let discriminators: Set<RuleID> = [.n01, .m03, .m05, .m10]
+    public static let discriminators: Set<RuleID> = [.n01, .n06, .m03, .m05, .m10]
     /// Rules scoped to new or modified rows that TQ-1 does not bucket.
     public static let unbucketed: Set<RuleID> = [.u07, .h01, .b01, .z01, .gate]
     /// §11.2's flag → rule map.
     public static let capabilityRules: [Requirement: Set<RuleID>] = [
         .reportsSkipped: [.u06, .u09, .n05, .x05],
-        .reportsExpectedFailure: [.n05],
+        .reportsExpectedFailure: [.u10, .n06, .n07],
         .reportsXPass: [.u07],
-        .assertionSite: [.n01],
+        .assertionSite: [.n01, .n06],
         .notRandomised: [.s04],
     ]
 
@@ -96,15 +98,20 @@ public enum RuleTableValidator {
         }
     }
 
-    /// Invariants 3 and 4: the rules naming declared outcomes and `D` are exactly §6.5's and §7.7's.
+    /// Invariants 3 and 4: the rules naming declared outcomes and `D` are exactly §6.5's and §7.7's, and those
+    /// that leave a known issue to another rule are E127's.
     static func checkNamed(_ specs: [RuleSpec]) throws(RuleTableError) {
         let declared = Set(specs.filter { $0.predicates.contains(where: \.namesDeclared) }.map(\.id))
         guard declared == declaredRules else {
-            throw RuleTableError("rules naming SKIPPED or XFAIL must be exactly U6, U9, N5, X5 (§6.5)")
+            throw RuleTableError("rules naming SKIPPED or XFAIL must be exactly U6, U9, U10, N5, N6, N7, X5 (§6.5)")
+        }
+        let without = Set(specs.filter { !$0.knownIssueAsPass }.map(\.id))
+        guard without == withoutKnownIssues else {
+            throw RuleTableError("rules whose P takes no known issue must be exactly U1, N1, N1i, N2, N7 (E127)")
         }
         let dNaming = Set(specs.filter { $0.predicates.contains(where: \.namesD) }.map(\.id))
         guard dNaming == dRules else {
-            throw RuleTableError("rules naming D must be exactly U8, N2, M6, M7, M8, M10, M11, X3 (§7.7)")
+            throw RuleTableError("rules naming D must be exactly U8, N2, N7, M6, M7, M8, M10, M11, X3 (§7.7)")
         }
     }
 

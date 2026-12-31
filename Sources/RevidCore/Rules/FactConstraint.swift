@@ -5,4 +5,6 @@ public enum FactConstraint: Hashable, Sendable {
     case edit(Set<EditKind>)
     /// X1 (`false`), X1r (`true`): a cross-row replacement link (E46).
     case replacement(Bool)
+    /// U10: the row's known issues read as passes, so the test passes nowhere without one (E127).
+    case knownIssuePasses
 }

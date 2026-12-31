@@ -61,6 +61,11 @@ enum AssertionPairComparison {
                 ? DirectionFinding(direction: .looser, reason: "assertion now in swallowing catch")
                 : DirectionFinding(direction: .stricter, reason: "assertion no longer in swallowing catch"))
         }
+        if base.isInKnownIssue != head.isInKnownIssue {
+            findings.append(head.isInKnownIssue
+                ? DirectionFinding(direction: .looser, reason: "assertion now in withKnownIssue")
+                : DirectionFinding(direction: .stricter, reason: "assertion no longer in withKnownIssue"))
+        }
         return findings
     }
 

@@ -73,7 +73,9 @@ Every row is then judged by the PRD's §7.7 rule table ([docs/rules.md](docs/rul
 finding has a rule ID (U2 Regression, N1 Demonstrates change, X1 Deleted instead of fixed, …), a
 level from `most-suspicious` to `neutral`, why it was flagged and why it might be benign. A cell
 that is not determinate (FLAKY, a DNC no rule names, an arm outside the tier) makes the row
-Indeterminate with the cell named. Production hunks are linked to the tests whose bodies
+Indeterminate with the cell named. A known issue that happens (`withKnownIssue`, XFAIL) reads as a
+pass, unless the test also passes without it on one side, or it wasn't seen on the old code and may be
+the pull request's own bug (E127). Production hunks are linked to the tests whose bodies
 reference their changed symbols (`[static]`), which decides a dropped test's X1 versus X1r.
 The report prints "k of n tests change outcome between old and new code (by level)", the level
 counts, the tests that fail on the new code, whatever made them fail (E126), the shared test code
@@ -84,7 +86,7 @@ collapsed, groups by cause, at most 50 entries), and the hunk view (`WHERE TO LO
 production hunk with the tests linked to it, their levels and their old → new cells). The table
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise
 the hunk view does, and the `lead:` line says why. The evidence and a provenance block follow.
-`--format json` writes a versioned document (`schema_version` 1.6) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.7) whose JSON Schema is
 [docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Every format ends with a timing block: per arm, the wall seconds of writing the workspace,

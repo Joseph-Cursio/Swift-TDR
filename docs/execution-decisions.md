@@ -610,7 +610,7 @@ facts, requirements, bucket and resolved alternatives per class).
   X1r's split branch needing a shared hunk are deliberate readings (above).
 - Literal readings kept until the PRD owner answers: should N4 and M9 read "R11 R or D" (a new or
   modified test that does not compile at head is Indeterminate today)? Should Unchanged XFAIL →
-  XFAIL be neutral like U9 (today every `withKnownIssue` test reads Indeterminate on every PR)?
+  XFAIL be neutral like U9 (every `withKnownIssue` test read Indeterminate on every PR)? Yes: E127.
   Should U7 fire on XPASS → XPASS? §6.6 promises Tier 1 shows whether modified tests
   discriminate, but every M-rule except M9 reads R10. An `arguments:`-only change (D8) fires M2.
   A deleted test target's dropped tests read HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, not an
@@ -3594,3 +3594,63 @@ run with no results is halved like a stopped one; tests that hang only together 
   `Specs/Features/rules/known_issues.feature`, `Specs/Features/rules/known_flaky.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes first of the two between items 4 and
   5. Appendix A.1 and A.2 don't show it.
+
+**E127. A known issue that happens reads as a pass (§6.5, §7.7, FI-10, TQ-1; amends E20, E32, E34, E35, E36, E39, E40, E41, E42, E46, E47, E49, E52 and D12, #72).**
+- *The problem.* XFAIL is a declared outcome, and only N5 named it. So a regression in a test that also has a known
+  issue was Indeterminate and not in k, and every unedited test with one was Indeterminate on every pull request (91 of
+  143 such rows in 16 real ones). A new test that fails on old code and reaches its known issue at head read "Born
+  silenced. It asserts nothing at head", which isn't true.
+- *The rule.* XFAIL says that the test passed: whatever is outside the known issue held. So it matches `P` and `any`
+  where no cell the row reads is PASS or XPASS, and is a mismatch, not a stop, for what it doesn't match. The rules are
+  the same for every class: U2, U3, U6 and U8, the S-, M- and X-rules. A row that also passes without its known issue
+  says two things about it, so there XFAIL stops a rule as before: XFAIL → PASS (a known issue marked intermittent),
+  PASS → XFAIL, and XPASS → XFAIL on an unedited test.
+- *Five rules don't take it,* because another judges the row. U1: U10, neutral and not held, as U9 is for skips. N1: N6,
+  `verify`. N1i and N2: N7. N7's own `P`: N3. `RuleTableValidator.withoutKnownIssues` lists them.
+- *New tests.* The old code decides. R@A → XFAIL is N6: a check failed there and holds at head, so it counts in k, is in
+  TQ-1's discriminate bucket and claims its hunks, as M10 does. It is `verify` and not `expected`, since a known issue
+  ships with it. XFAIL → XFAIL is N3, a note, raised like any N3. P, R (not @A)
+  and D on the old code are N7, suspicious as before with a true reason. XPASS → XFAIL has to be: a pull request that
+  files its own bug away gives the same cells as an honest test of a repaired helper. D → XFAIL and R (not @A) → XFAIL keep the level they had. N5 is left with SKIPPED.
+- *A known issue not seen on the old code.* A pull request can put its own bug into a `withKnownIssue` that is already
+  there, beside the old one: the cells stay XFAIL, and no marker is added. R01 and R11 run one test text, so
+  `MatrixRow.hasNewKnownIssue` compares where their known issues happened, by file, line and column (`KnownIssueRecord`,
+  kept on red and XFAIL cells). It is true if R11 has a place that R01 lacks, or if the runner said in a red R01 that the
+  known issue wasn't recorded. Every file of a test target counts, a shared helper's too, as both arms run the same ones.
+  Production code doesn't: a helper there can record an issue on a line that moves between the two.
+  - *XFAIL → XFAIL* is then N7, not N3.
+  - *An edited or support-affected test* gets no verdict milder than `verify`: M1, M2s, M5, M7 and M11 stop, and
+    `RowJudge` holds back a rule that doesn't read R11, as U10 on a support-affected test. The row is Indeterminate, as
+    before this decision, and names the cell. A suspicious rule keeps its verdict.
+  - *N6 stays `verify`,* and so does M3; any finding but N7 that takes such a cell adds `a known issue not seen on the
+    old code`. The five honest tests of SwiftIdempotency's pull request 25 give the same facts: the old helper reported
+    nothing.
+  - *It replaces no dropped test.* Such a test still claims its hunks, so N3 isn't raised beside honest evidence, but a
+    dropped test that fails on the new code stays X1 and isn't X1r, also where the two are halves of a split (D2).
+  - *No known issue seen is not "the same".* An R01 that failed before it got there, one whose intermittent known issue
+    didn't happen, and a test that doesn't compile with the old code (D) show none. So an honest old bug can count as
+    new there, and an edited test that calls new API and has a known issue is Indeterminate, not M11. That errs on the
+    side of a look, and it is why the texts say `not seen` and not that the old code doesn't have it.
+- *A check moved into a known issue is `looser` (D12).* It read as structural, so M1 would have folded it away.
+- *Where N5's level is lost.* N5 judged a known issue from R11 alone. N6, N7 and N3 need R01, so such a test is now
+  Indeterminate at tier 0, and at any tier where no rule can read R01 (SKIPPED, DNC(collateral), FLAKY,
+  HARNESS-INCOMPATIBLE), as a new test that passes is.
+- *Outside the table.* What compares cells does the same (`MatrixRow.comparedSymbol`): k, the cells to run again (EX-5),
+  CL-8 and C2. A repeat that reaches the known issue where the first run failed makes the cell FLAKY; it was ignored
+  before. So does one in which the issue doesn't happen (XPASS) beside one in which it does: the runner fails the first
+  and passes the second. EX-13 counts such a test among those that ran, so a few red tests beside many with known issues
+  are no longer a broken base. EX-6 tells XFAIL from SKIPPED.
+- *U7 stays a note,* since the fix is usually welcome. Its reason now says that the test fails, and where the test at head
+  reads XPASS the finding adds `the test fails now: remove its withKnownIssue`. E126's line names the test.
+- *Capabilities.* U10, N6 and N7 need `reports_expected_failure`; without it XFAIL never reads as a pass.
+- *What it can hide.* A known issue that now fails in another way at the same place: messages aren't compared. And on
+  an unedited test, U10 can't see a check inside the known issue that fails only now, since R00 and R11 can be different
+  texts of the file. `swift test` passes there too. Nor does any rule compare known issues that are recorded in
+  production code, such as a library of test helpers in `Sources`.
+- *Schema.* 1.7: the new rule IDs.
+- *Refused.* Reading XFAIL as `P` everywhere: PASS → XFAIL would then be held, which is how shared code can hide a bug
+  (#81). Only correcting N5's words, which leaves the regression unseen.
+- *Tests.* `KnownIssueRuleCases`, `KnownIssueComparisonTests`, `NewKnownIssueTests`, `KnownIssueRecordTests`;
+  `Specs/Features/rules/known_issues.feature`; the planted `u-known-issue-regression`, `n6-known-issue-evidence` and `n7-known-issue-at-head`.
+- *Question for the PRD.* A new test of a new helper, D → XFAIL, is suspicious even if it only checks that the helper
+  reports a failure. Should it be uninformative, like N2? Then a new function that ships with a known bug would be too.

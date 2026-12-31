@@ -36,7 +36,7 @@ public struct FindingBuilder: Sendable {
             finding.escalation = context.cross.escalations[escalation.condition]
         }
         finding.whereToLook = spec.id == .x03 ? diagnosticWhere() : whereToLook
-        finding.annotations = annotations(spec.id)
+        finding.annotations = annotations(spec.id, arms: matched.alternative.arms)
         return finding
     }
 
@@ -77,13 +77,19 @@ public struct FindingBuilder: Sendable {
         return helperFiles + (hunks.isEmpty ? [.diagnosticsNameNoChangedSymbol] : hunks.map { .diagnosticHunk($0) })
     }
 
-    private func annotations(_ rule: RuleID) -> [String] {
+    private func annotations(_ rule: RuleID, arms: [Arm]) -> [String] {
         var notes: [String] = []
         if Self.passRules.contains(rule), !flags.reportsSkipped {
             notes.append("passed-or-skipped (\(context.row.framework))")
         }
         if rule == .n1i, !flags.assertionSite {
             notes.append("failure site not reported on this channel (NO-4)")
+        }
+        if rule == .u07, context.row.outcome(.r11) == .xpass {
+            notes.append("the test fails now: remove its withKnownIssue")
+        }
+        if rule != .n07, arms.contains(.r11), context.view(.r11) == .xfail(.newCodeOnly) {
+            notes.append("a known issue not seen on the old code")
         }
         return notes.sorted()
     }

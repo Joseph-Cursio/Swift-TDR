@@ -33,13 +33,15 @@ Feature: A test the pull request added or edited
         | R01  | R11     | rule | level      | finding       |
         | PASS | SKIPPED | N5   | suspicious | Born silenced |
 
-      # The test fails on the old code and reaches its known issue on the new. Is it evidence for the change? See
-      # rules/known_issues.
-      # https://github.com/Joseph-Cursio/Swift-TDR/issues/72
-      @undecided
-      Examples: It expects a failure at head
-        | R01    | R11   | rule | level      | finding       |
-        | FAIL@A | XFAIL | N5   | suspicious | Born silenced |
+      # A known issue that happens reads as a pass, and somebody should look at it. See rules/known_issues.
+      Examples: It has a known issue at head
+        | R01         | R11   | rule | level      | finding                                 |
+        | FAIL@A      | XFAIL | N6   | verify     | Demonstrates change, with a known issue |
+        | XFAIL       | XFAIL | N3   | note       | Does not discriminate                   |
+        | PASS        | XFAIL | N7   | suspicious | Known issue on the new code only        |
+        | XPASS       | XFAIL | N7   | suspicious | Known issue on the new code only        |
+        | FAIL(setup) | XFAIL | N7   | suspicious | Known issue on the new code only        |
+        | DNC(unit)   | XFAIL | N7   | suspicious | Known issue on the new code only        |
 
   Rule: A new test that passes without the change is suspicious when nothing else demonstrates the code it names
 

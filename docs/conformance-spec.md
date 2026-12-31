@@ -4,7 +4,7 @@ Status: **draft for M0**. This is the language-neutral list of what a profile mu
 firing and staying quiet, each change class, each outcome and each capability flag. The Swift column names the committed
 fixture that plays the scenario.
 
-- **Rules: 43 of 47 have a Swift fixture in both directions.** C1a, C1b and C5 wait for coverage (M3). Z1 cannot fire.
+- **Rules: 46 of 50 have a Swift fixture in both directions.** C1a, C1b and C5 wait for coverage (M3). Z1 cannot fire.
 - **Classes: 8 of 9.** Expectation-rerecorded waits for CL-4 (M3).
 - **Outcomes: 13 of 22.** The others are checked only by unit or end-to-end tests, or are not built. They are
   [listed below](#gaps-in-the-swift-fixtures).
@@ -55,11 +55,13 @@ A profile is **supported** when every scenario that its capability flags leave e
 | U6 | A production flag changes, and an unedited test skips itself | unchanged · R00 PASS · R11 SKIPPED → U6 (suspicious) | `u-newly-skipped/planted` |
 | U6, quiet | The flag stays as it was | unchanged · R00 PASS · R11 PASS → U1 (neutral), not U6 | `u-newly-skipped/control` |
 | U7 | A test's declared known issue stops happening | unchanged · R00 XFAIL · R11 XPASS → U7 (note) | `u-known-issue-gone/planted` |
-| U7, quiet | The known issue still happens on both sides | unchanged · R00 XFAIL · R11 XFAIL → not U7 | `u-known-issue-gone/control` |
+| U7, quiet | The known issue still happens on both sides | unchanged · R00 XFAIL · R11 XFAIL → U10 (neutral), not U7 | `u-known-issue-gone/control` |
 | U8 | An API is removed, and an unedited test no longer compiles | unchanged · R00 PASS · R11 DNC(unit) → U8 (suspicious) | `u-no-longer-compiles/planted` |
 | U8, quiet | The API is kept and marked deprecated | unchanged · R00 PASS · R11 PASS → U1 (neutral), not U8 | `u-no-longer-compiles/control` |
 | U9 | A test is skipped on both sides | unchanged · R00 SKIPPED · R11 SKIPPED → U9 (neutral) | `u-skipped-both/planted` |
 | U9, quiet | The same test, enabled on both sides | unchanged · R00 PASS · R11 PASS → U1 (neutral), not U9 | `u-skipped-both/control` |
+| U10 | Production code is restructured, and a test's known issue happens on both sides | unchanged · R00 XFAIL · R11 XFAIL → U10 (neutral) | `u-known-issue-regression/control` |
+| U10, quiet | The restructuring breaks an ordinary check of the same test | unchanged · R00 XFAIL · R11 FAIL@A → U2 (suspicious), not U10 | `u-known-issue-regression/planted` |
 
 ### New tests
 
@@ -77,6 +79,10 @@ A profile is **supported** when every scenario that its capability flags leave e
 | N4, quiet | The same change, and the test expects what the head returns | new · R01 FAIL@A · R11 PASS → N1 (expected), not N4 | `n4-red-new-test/control` |
 | N5 | A defect is fixed, and its new test is disabled from the start | new · R11 SKIPPED → N5 (suspicious) | `n5-born-silenced/disabled` |
 | N5, quiet | The same fix and test, enabled | new · R01 FAIL@A · R11 PASS → N1 (expected), not N5 | `n5-born-silenced/control` |
+| N6 | A defect is fixed, and its new test, which also has a known issue, fails on old code at an ordinary assertion | new · R01 FAIL@A · R11 XFAIL → N6 (verify) | `n6-known-issue-evidence/planted` |
+| N6, quiet | The same fix, and the test has only the known issue, which old code has too; no other test covers the fix | new · R01 XFAIL · R11 XFAIL → N3 (suspicious), not N6 | `n6-known-issue-evidence/control` |
+| N7 | Behaviour regresses, and a new test expects that failure as a known issue | new · R01 XPASS · R11 XFAIL → N7 (suspicious) | `n7-known-issue-at-head/planted` |
+| N7, quiet | The code is restructured, and the known issue is one that both versions have; no other test covers that code | new · R01 XFAIL · R11 XFAIL → N3 (suspicious), not N7 | `n7-known-issue-at-head/control` |
 
 ### Edited tests
 
@@ -213,11 +219,11 @@ it never guesses (NO-4).
 |---|---|---|---|
 | `reports_skipped` | false | disabled: U6, U9, N5, X5. A skipped test reads PASS, marked passed-or-skipped (FI-10) | `xctest-lossy-channel/xctest` |
 | `reports_skipped` | true | fires: U6. A test that newly skips itself | `xctest-lossy-channel/swift-testing` |
-| `reports_expected_failure` | false | disabled: N5. Only for known issues, so a new test with one reads PASS. Where skips are reported, N5 still fires on a new test that is skipped | `xctest-lossy-channel/xctest` |
+| `reports_expected_failure` | false | disabled: U10, N6, N7. A test whose known issue happens reads PASS | `xctest-lossy-channel/xctest` |
 | `reports_xpass` | false | disabled: U7 | `xctest-lossy-channel/xctest` |
 | `case_identity` | false | A parameterised test is one row, however many cases it has | no fixture: `CaseDeltaReportTests` |
 | `exclude_granularity` | file | A test that does not compile takes the rest of its file with it, as DNC(collateral) | no fixture: `HybridOverlayTests` |
-| `assertion_site` | false | A new test that fails on old code is N1i, never N1 | no fixture: `DisabledRulesTests` |
+| `assertion_site` | false | A new test that fails on old code and passes at head is N1i, never N1. With a known issue at head it is N7, never N6 | no fixture: `DisabledRulesTests` |
 | `stack_frames` | false | Where-to-look links are static, and labelled so | no fixture: `LedgerGoldenTests` |
 | `per_test_coverage` | false | disabled: C5, C1a, C1b. C1a and C1b need only aggregate coverage, so they stay on if any coverage ran. C4's coverage arm, WL-2 and WL-3 are off too | `n1-new-test-file/planted` |
 | `in_process_parallelism` | true | fires: CR1. A crash takes other tests' results with it, so each is rerun alone. Here none crashes alone, and they read UNATTRIBUTED | `cr1-unreproduced-crash/planted` |

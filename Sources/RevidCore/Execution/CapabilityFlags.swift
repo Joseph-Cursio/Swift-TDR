@@ -3,14 +3,14 @@
 public struct CapabilityFlags: Hashable, Sendable, Codable {
     /// Runtime skips are reported. False disables U6, U9, N5, X5.
     public var reportsSkipped: Bool
-    /// Recorded known issues are reported. False disables N5's XFAIL part.
+    /// Recorded known issues are reported. False disables U10, N6, N7.
     public var reportsExpectedFailure: Bool
     /// A known issue that did not reproduce is reported. False disables U7.
     public var reportsXPass: Bool
     /// One row per parameterised case (P2). False in v1: one row per parameterised test.
     public var caseIdentity: Bool
     public var excludeGranularity: ExcludeGranularity
-    /// A failure's site relative to the test body can be told. False makes N1 fall back to N1i.
+    /// A failure's site relative to the test body can be told. False makes N1 fall back to N1i, and N6 to N7.
     public var assertionSite: Bool
     /// Issues carry stack frames. False makes WL-1 use static linkage only.
     public var stackFrames: Bool

@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "id": "n6-known-issue-evidence",
+  "family": "N",
+  "rules": [
+    "N6",
+    "N3"
+  ],
+  "requirements": [
+    "§6.5",
+    "FI-10"
+  ],
+  "summary": "A PR fixes Tax.refund (it took 10%, not 20%) and adds a new Swift Testing test that also has a known issue: refund(1005) is 201, and the test wants 202. Planted, an ordinary check of refund(1000) fails on old code and holds at head: FAIL@A to XFAIL, so N6, counted in k. In the control the known issue is all there is. It happens on both codes, so the test shows nothing about the fix: N3, suspicious, since no other test covers the fixed line.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "refundsTax() checks refund(1000) == 200 and wraps refund(1005) == 202 in withKnownIssue.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/refundsTax()",
+          "class": "new",
+          "primary": "N6",
+          "level": "verify",
+          "cells": {
+            "R01": "FAIL@A",
+            "R11": "XFAIL"
+          },
+          "fires": [
+            "N6"
+          ],
+          "must_not_fire": [
+            "N1",
+            "N3",
+            "N5",
+            "N7"
+          ],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": [
+        "N5",
+        "H1"
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "refundsTax() has only the known issue.",
+      "row_count": 2,
+      "rows": [
+        {
+          "test": "ShopTests/refundsTax()",
+          "class": "new",
+          "primary": "N3",
+          "level": "suspicious",
+          "cells": {
+            "R01": "XFAIL",
+            "R11": "XFAIL"
+          },
+          "fires": [
+            "N3"
+          ],
+          "must_not_fire": [
+            "N5",
+            "N6",
+            "N7"
+          ],
+          "framework": "swift-testing"
+        },
+        {
+          "test": "ShopTests/grossIncludesTax()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": [
+        "N6",
+        "H1"
+      ]
+    }
+  ]
+}

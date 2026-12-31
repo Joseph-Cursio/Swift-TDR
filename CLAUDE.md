@@ -190,7 +190,9 @@ invariants at load); rule-ID cases are spelled `.u01`, `.m2s`, `.x1r` (raw value
 `FindingsEngine` (RevidCore/Findings) runs CL-8, pass 1, `CrossRowAnalysis` (claimed hunks, X1r,
 N3/X2/X3 raises), pass 2, then run-level rules, NZ-1 groups, `FindingsHeadline` and TQ-1. Per row,
 `RowJudge` builds `CellView`s, `RowEvaluator` matches/mismatches/stops each alternative (mismatch
-beats stop; a matched rule's named D/declared cell clears the others), and `PrimarySelector`
+beats stop; a matched rule's named D/declared cell clears the others; XFAIL reads as P where no read cell is
+green, `MatrixRow.knownIssuePasses`, but for `RuleTableValidator.withoutKnownIssues`, whose rows U10, N6 and
+N7 judge; one not seen on the old code, `hasNewKnownIssue`, stops every rule milder than `verify`: E127), and `PrimarySelector`
 applies FI-1 with E37's ceiling (a stopped rule that could outrank the matches makes the row
 Indeterminate). FI-5's `RuleEnumeration` checks every combination and feeds `docs/rules.md`,
 which a test compares byte for byte. WL-1 linkage is `SwiftLinkage` (RevidSwiftProfile/Linkage:
@@ -205,7 +207,7 @@ support files as places (`FindingTableEntry.places`). `MatrixRenderer` switches 
 the table or the hunk view prints first. A head whose own build failed (R11 build-failed) is `HeadBuildFailure`
 (E100, `FindingsReport.headBroken`; `MatrixHeadline.headBroken` without findings): the head line after B1, no k,
 the lead says why, and a gate naming its arms outranks H1. `--format json` writes `PRReportDocument` (E53, RP-5): a
-snake_case wire model with `schema_version` (1.6: E93's `build_log`, E94's `timing`, E100's `head_broken`, E106's
+snake_case wire model with `schema_version` (1.7: E93's `build_log`, E94's `timing`, E100's `head_broken`, E106's
 `folded-helper` flag and `helper-file` place), separate
 from the internal Codable types. Its schema is
 built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked

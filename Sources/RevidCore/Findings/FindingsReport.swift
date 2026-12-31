@@ -17,7 +17,7 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var heldPassedOrSkipped: Int
     /// Neutral primaries other than U1 (U4, U9, M1, M2s).
     public var otherNeutral: Int
-    /// New or modified rows in TQ-1's discriminate bucket (N1, M3, M5, M10), as TQ-6 counts them.
+    /// New or modified rows in TQ-1's discriminate bucket (N1, N6, M3, M5, M10), as TQ-6 counts them.
     public var discriminating: Int
     /// TQ-6: which of the table and the hunk view leads, and why.
     public var lead: LeadOrder

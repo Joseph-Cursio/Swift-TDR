@@ -21,6 +21,28 @@ struct SwiftBodyComparatorTests {
         #expect(comparison == BodyComparison(kind: .structural, direction: nil, reasons: []))
     }
 
+    @Test("D12, E127: moving an assertion into a known issue is assertive/looser, and out of it stricter")
+    func knownIssue() throws {
+        let outside = "withKnownIssue { #expect(old() == 1) }\n#expect(total() == 3)"
+        let inside = [
+            "withKnownIssue { #expect(old() == 1)\n#expect(total() == 3) }",
+            "withKnownIssue(\"bug\", { #expect(old() == 1)\n#expect(total() == 3) })",
+            "withKnownIssue { #expect(old() == 1)\n#expect(total() == 3) } matching: { _ in true }",
+        ]
+        for body in inside {
+            BodyFixture.expectAssertive(
+                try BodyFixture.compare(outside, body), .looser, reasons: ["assertion now in withKnownIssue"]
+            )
+            BodyFixture.expectAssertive(
+                try BodyFixture.compare(body, outside), .stricter, reasons: ["assertion no longer in withKnownIssue"]
+            )
+        }
+        let matcher = try BodyFixture.facts(
+            "withKnownIssue { run() } matching: { issue in #expect(ok(issue)); return true }"
+        )
+        #expect(matcher.assertions.map(\.isInKnownIssue) == [false])
+    }
+
     @Test("CL-3: wrapping an assertion in a swallowing do/catch is assertive/looser")
     func swallowingCatch() throws {
         let comparison = try BodyFixture.compare(

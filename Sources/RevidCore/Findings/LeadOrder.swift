@@ -1,5 +1,5 @@
 /// TQ-6 (E52): the per-test table leads only when a new or modified test discriminates (TQ-1's
-/// discriminate bucket: N1, M3, M5, M10) or a row counts in FI-10's k; otherwise the hunk view
+/// discriminate bucket: N1, N6, M3, M5, M10) or a row counts in FI-10's k; otherwise the hunk view
 /// leads. Either way the report states the condition that decided it: B1, or since E100 a failed head
 /// build, when no change of outcome is counted.
 public struct LeadOrder: Hashable, Sendable, Codable {

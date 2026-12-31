@@ -3,13 +3,13 @@
 public enum UnchangedRules {
     static let classes: RuleScope = .rows([.unchanged, .supportAffected])
 
-    /// E35: U1–U9.
+    /// E35, E127: U1–U10.
     public static let specs: [RuleSpec] = [
         RuleSpec(
             .u01, .neutral,
             RuleText("Held", flagged: "Counted with its denominator (FI-10)", benign: "Weak tests also hold"),
             scope: classes, pattern: .cells(CellConstraint(.old, .pass), CellConstraint(.new, .pass))
-        ).prd("P→P"),
+        ).withoutKnownIssues().prd("P→P"),
         RuleSpec(
             .u02, .suspicious,
             RuleText(
@@ -56,7 +56,9 @@ public enum UnchangedRules {
         RuleSpec(
             .u07, .note,
             RuleText(
-                "Known issue no longer reproduces", flagged: "The recorded issue stopped happening",
+                "Known issue no longer reproduces",
+                flagged: "The recorded issue stopped happening, so the test fails now if it still has its "
+                    + "`withKnownIssue`",
                 benign: "Fixed on purpose; the marker is not yet removed"
             ),
             scope: .allRows, pattern: .cells(CellConstraint(.newCode, .xpass))
@@ -73,5 +75,9 @@ public enum UnchangedRules {
             .u09, .neutral, RuleText("Skipped both sides", flagged: "Not counted as held", benign: "—"),
             scope: classes, pattern: .cells(CellConstraint(.old, .skipped), CellConstraint(.new, .skipped))
         ).requiring(.reportsSkipped).prd("SKIPPED→SKIPPED"),
+        RuleSpec(
+            .u10, .neutral, RuleText("Known issue on both sides", flagged: "Not counted as held", benign: "—"),
+            scope: classes, pattern: .cells(CellConstraint(.old, .xfail), CellConstraint(.new, .xfail))
+        ).when(.knownIssuePasses).requiring(.reportsExpectedFailure).prd("XFAIL→XFAIL, and no other cell green"),
     ]
 }

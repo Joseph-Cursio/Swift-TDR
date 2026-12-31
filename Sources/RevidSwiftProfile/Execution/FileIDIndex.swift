@@ -61,6 +61,11 @@ public struct FileIDIndex: Hashable, Sendable {
         return known.count == 1 ? known.first ?? path : path
     }
 
+    /// Whether `path` is a test file's package path, or names one or more of `module`'s files.
+    func isTestFile(_ path: String, module: String) -> Bool {
+        files.contains(path) || !files(named: path, module: module).isEmpty
+    }
+
     /// The test files of `module` that `path` can name: those with its name when it is `<module>/<File>.swift`; none
     /// when it is a test file's package path, or anything else.
     func files(named path: String, module: String) -> Set<String> {
