@@ -139,24 +139,27 @@
           "id": "u-known-issue-regression",
           "rules": [
             "U2",
-            "U10"
+            "U10",
+            "M2"
           ],
           "status": "implemented",
           "requirements": [
             "§6.5",
             "FI-10"
           ],
-          "planted": "planted: Head's discounted(_:percent:) divides by 1000. filed-away: Head's discounted(_:percent:) takes off at most 500, and the test expects the right price inside its withKnownIssue.",
+          "planted": "planted: Head's discounted(_:percent:) divides by 1000. filed-away: Head's discounted(_:percent:) takes off at most 500, and the test expects the right price inside its withKnownIssue. switched-off: The check of discounted(_:percent:) moves into the withKnownIssue; the code is only restructured.",
           "control": "control: Head's discounted(_:percent:) names an intermediate value.",
           "variants": [
             "planted",
             "control",
-            "filed-away"
+            "filed-away",
+            "switched-off"
           ],
           "planted_rows": [
             "planted · ShopTests/roundsAndDiscounts(): unchanged · U2 suspicious · R00 XFAIL, R11 FAIL@A; fires U2; must not fire U1, U7, U10",
             "planted · must not fire anywhere: U10",
-            "filed-away · ShopTests/roundsAndDiscounts(): modified-assertive · gate indeterminate · R00 XFAIL, R01 XFAIL, R10 XFAIL, R11 XFAIL; fires gate; must not fire M1, M2, M2s, M5, U10"
+            "filed-away · ShopTests/roundsAndDiscounts(): modified-assertive · gate indeterminate · R00 XFAIL, R01 XFAIL, R10 XFAIL, R11 XFAIL; fires gate; must not fire M1, M2, M2s, M5, U10",
+            "switched-off · ShopTests/roundsAndDiscounts(): modified-assertive · M2 suspicious · R00 XFAIL, R01 XFAIL, R10 XFAIL, R11 XFAIL; fires M2; must not fire M1, M2s"
           ],
           "control_rows": [
             "control · ShopTests/roundsAndDiscounts(): unchanged · U10 neutral · R00 XFAIL, R11 XFAIL; fires U10; must not fire U1, U2",

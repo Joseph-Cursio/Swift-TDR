@@ -121,7 +121,7 @@ yet (see Known failures). The Rules column lists the rules each fixture falsifie
 also check other rules along the way. The counts and tables below are generated (see Regenerating).
 
 <!-- generated: REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->
-The catalogue has 59 fixtures (138 variants), all committed: U 8, N 8, M 12, S 4, X 8, other 8 and property 11 (26 variants, network gate).
+The catalogue has 59 fixtures (139 variants), all committed: U 8, N 8, M 12, S 4, X 8, other 8 and property 11 (26 variants, network gate).
 
 ### U: unchanged tests
 
@@ -132,7 +132,7 @@ The catalogue has 59 fixtures (138 variants), all committed: U 8, N 8, M 12, S 4
 | `u-failure-shape` | U5 | A red test's failure moves from its assertion to a thrown error (U5) | Another wrong value, same failure kind (U4) | matches |
 | `u-newly-skipped` | U6 | Head turns off the feature an .enabled(if:) trait reads; R11 SKIPPED (U6) | The feature stays on (U1) | matches |
 | `u-known-issue-gone` | U7, U10 | withKnownIssue stops reproducing: XFAIL to XPASS (U7) | Rounding left alone; still XFAIL (U10), U7 forbidden | matches |
-| `u-known-issue-regression` | U2, U10 | An ordinary check breaks in a test with a known issue: XFAIL to FAIL@A (U2). Or an edit hides one in there | Only restructured: XFAIL on both sides (U10) | matches |
+| `u-known-issue-regression` | U2, U10, M2 | An ordinary check breaks in a test with a known issue: XFAIL to FAIL@A (U2). Or an edit hides one in there | Only restructured: XFAIL on both sides (U10) | matches |
 | `u-no-longer-compiles` | U8 | Head deletes an API an unchanged test calls: R11 DNC(unit) (U8) | API kept as a deprecated forwarder (U1) | matches |
 | `u-skipped-both` | U9 | A test .disabled at base and head (U9) | No trait: the test runs and holds (U1) | matches |
 

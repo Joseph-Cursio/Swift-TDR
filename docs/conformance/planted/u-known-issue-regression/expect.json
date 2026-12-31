@@ -4,13 +4,14 @@
   "family": "U",
   "rules": [
     "U2",
-    "U10"
+    "U10",
+    "M2"
   ],
   "requirements": [
     "§6.5",
     "FI-10"
   ],
-  "summary": "An unedited Swift Testing test has a known issue (rounded truncates) and an ordinary check of discounted(_:percent:). Head divides by 1000, not 100, and the ordinary check fails: XFAIL to FAIL@A, which is a regression like any other (U2) and counts in k. The control only restructures the same function, so the known issue happens on both sides: U10, neutral, and not Indeterminate. In a third pull request the edit adds no silence marker. It caps the discount at 500 and puts a check of that beside the old known issue: every cell reads XFAIL, but only the new code has the second issue, so the row is Indeterminate and neither neutral nor expected.",
+  "summary": "An unedited Swift Testing test has a known issue (rounded truncates) and an ordinary check of discounted(_:percent:). Head divides by 1000, not 100, and the ordinary check fails: XFAIL to FAIL@A, which is a regression like any other (U2) and counts in k. The control only restructures the same function, so the known issue happens on both sides: U10, neutral, and not Indeterminate. Two more pull requests edit the test and add no silence marker. One caps the discount at 500 and puts a check of that beside the old known issue: every cell reads XFAIL, but only the new code has the second issue, so the row is Indeterminate and neither neutral nor expected. The other moves the ordinary check into the known issue, where it can no longer fail the test: assertive, looser (M2).",
   "variants": [
     {
       "name": "planted",
@@ -91,6 +92,34 @@
             "M2s",
             "M5",
             "U10"
+          ],
+          "cells": {
+            "R00": "XFAIL",
+            "R10": "XFAIL",
+            "R01": "XFAIL",
+            "R11": "XFAIL"
+          },
+          "framework": "swift-testing"
+        }
+      ]
+    },
+    {
+      "name": "switched-off",
+      "role": "planted",
+      "describe": "The check of discounted(_:percent:) moves into the withKnownIssue; the code is only restructured.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/roundsAndDiscounts()",
+          "class": "modified-assertive",
+          "primary": "M2",
+          "level": "suspicious",
+          "fires": [
+            "M2"
+          ],
+          "must_not_fire": [
+            "M1",
+            "M2s"
           ],
           "cells": {
             "R00": "XFAIL",

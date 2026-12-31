@@ -223,7 +223,7 @@ class cause.
 
 **D12. Direction rules** (`assertions_equivalent`, SW-16):
 - Assertions are compared as multisets of signatures `(strength, relation, expected
-  literals, tolerance, conditional, swallowed)`. For a comparison with an expected literal, the
+  literals, tolerance, conditional, swallowed, in a known issue)`. For a comparison with an expected literal, the
   *subject* operand text is not part of the signature: renaming a local is structural (CL-3
   acceptance). For a relation with no expected literal (`truth`, `false`, `nil`, `not-nil`,
   `throws`, `no-throw`, `identical`, a comparison of two non-literals) the subject *is* the
@@ -361,7 +361,9 @@ class cause.
   continue }` (or `break`; with or without an `else`) counts its clauses for every later
   statement of its block, so it matches `for … where`. A `guard … else { return }` is an early
   exit (below), not depth. An assertion that
-  becomes swallowed is `looser`; the reverse is `stricter`.
+  becomes swallowed is `looser`; the reverse is `stricter`. So is one that moves into the body of a `withKnownIssue` or
+  out of it (E127): a failure there doesn't fail the test, and moving it into one that is there adds no silence marker
+  (D4).
   An `#if` clause counts as a condition, like `if`, and so does a `for … where` clause. So does
   code that may never run: a `for` / `while` loop body (`repeat` runs at least once), a closure
   body unless the closure is an argument of the assertion itself or of a helper that always

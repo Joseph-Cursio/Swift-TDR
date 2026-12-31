@@ -3595,7 +3595,7 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes first of the two between items 4 and
   5. Appendix A.1 and A.2 don't show it.
 
-**E127. A known issue that happens reads as a pass (§6.5, §7.7, FI-10, TQ-1; amends E20, E32, E34, E35, E36, E39, E40, E41, E42, E46, E47, E49 and E52, #72).**
+**E127. A known issue that happens reads as a pass (§6.5, §7.7, FI-10, TQ-1; amends E20, E32, E34, E35, E36, E39, E40, E41, E42, E46, E47, E49, E52 and D12, #72).**
 - *The problem.* XFAIL is a declared outcome, and only N5 named it. So a regression in a test that also has a known
   issue was Indeterminate and not in k, and every unedited test with one was Indeterminate on every pull request (91 of
   143 such rows in 16 real ones). A new test that fails on old code and reaches its known issue at head read "Born
@@ -3631,6 +3631,7 @@ run with no results is halved like a stopped one; tests that hang only together 
     didn't happen, and a test that doesn't compile with the old code (D) show none. So an honest old bug can count as
     new there, and an edited test that calls new API and has a known issue is Indeterminate, not M11. That errs on the
     side of a look, and it is why the texts say `not seen` and not that the old code doesn't have it.
+- *A check moved into a known issue is `looser` (D12).* It read as structural, so M1 would have folded it away.
 - *Where N5's level is lost.* N5 judged a known issue from R11 alone. N6, N7 and N3 need R01, so such a test is now
   Indeterminate at tier 0, and at any tier where no rule can read R01 (SKIPPED, DNC(collateral), FLAKY,
   HARNESS-INCOMPATIBLE), as a new test that passes is.

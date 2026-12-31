@@ -217,6 +217,30 @@ Feature: When a test counts as silenced
         | test                | class    | marker           |
         | LedgerTests/total() | silenced | with-known-issue |
 
+    # It adds no marker, but a check that fails inside the braces doesn't fail the test. So the test isn't silenced, and
+    # its assertions are looser (D12).
+    Scenario: A check moves into the known issue that is already there
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            withKnownIssue { #expect(ledger.total == 3) }
+            #expect(ledger.count == 1)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            withKnownIssue {
+                #expect(ledger.total == 3)
+                #expect(ledger.count == 1)
+            }
+        }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | direction | reason                          |
+        | LedgerTests/total() | modified-assertive | looser    | assertion now in withKnownIssue |
+
     # An intermittent known issue is allowed not to happen, so the test passes either way.
     Scenario: A known issue becomes intermittent
       Given the test file at base:

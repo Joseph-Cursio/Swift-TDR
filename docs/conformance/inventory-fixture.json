@@ -8,6 +8,7 @@
             "0"
           ],
           "isConditional" : false,
+          "isInKnownIssue" : false,
           "isSwallowed" : false,
           "kind" : "XCTAssertEqual",
           "relation" : "==",
@@ -72,6 +73,7 @@
             "4"
           ],
           "isConditional" : false,
+          "isInKnownIssue" : false,
           "isSwallowed" : false,
           "kind" : "XCTAssertEqual",
           "relation" : "==",
@@ -135,6 +137,7 @@
 
           ],
           "isConditional" : false,
+          "isInKnownIssue" : false,
           "isSwallowed" : false,
           "kind" : "#expect",
           "relation" : "==",
@@ -198,6 +201,7 @@
             "nil"
           ],
           "isConditional" : false,
+          "isInKnownIssue" : false,
           "isSwallowed" : false,
           "kind" : "#expect",
           "relation" : "!=",
@@ -262,6 +266,7 @@
             "0"
           ],
           "isConditional" : false,
+          "isInKnownIssue" : false,
           "isSwallowed" : false,
           "kind" : "#expect",
           "relation" : "==",
@@ -336,6 +341,7 @@
 
           ],
           "isConditional" : false,
+          "isInKnownIssue" : false,
           "isSwallowed" : false,
           "kind" : "#expect",
           "relation" : "==",
@@ -400,6 +406,7 @@
             "3"
           ],
           "isConditional" : false,
+          "isInKnownIssue" : false,
           "isSwallowed" : false,
           "kind" : "#expect",
           "relation" : "==",
