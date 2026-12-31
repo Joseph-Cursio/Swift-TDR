@@ -24,6 +24,23 @@ enum SwiftProductionDiff {
             .sorted()
     }
 
+    /// E129: the modified Swift production files that differ only in comments and spacing, so the code is the same. An
+    /// added or deleted file isn't one, whatever it holds: a target can start or stop existing with it. Nor is one that
+    /// a target ships as a resource, comments and all, or one that isn't UTF-8, as Swift's sources are.
+    static func sameCodeFiles(_ analysis: SwiftRevisionAnalysis, files: SwiftCommittedFiles) -> [String] {
+        analysis.result.changedPaths
+            .filter { $0.pathClass == .production && $0.change == .modified && $0.path.hasSuffix(".swift") }
+            .map(\.path)
+            .filter { path in
+                guard !files.notUTF8.contains(path),
+                      !analysis.base.package.layout.isResource(path), !analysis.head.package.layout.isResource(path),
+                      let base = files.text(of: path, at: .base), let head = files.text(of: path, at: .head) else {
+                    return false
+                }
+                return SwiftCode.isSame(base, head)
+            }
+    }
+
     /// The hunks of one changed file, from its base and head text (`nil` where the side has no
     /// file), in order.
     static func hunks(of changed: ChangedPath, base: String?, head: String?, module: String?) -> [ProductionHunk] {

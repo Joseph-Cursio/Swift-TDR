@@ -30,12 +30,14 @@ public enum SwiftLinkage {
         let analysis = input.analysis
         let files = try SwiftCommittedFiles.read(input)
         let hunks = SwiftProductionDiff.hunks(analysis, files: files)
+        let sameCode = SwiftProductionDiff.sameCodeFiles(analysis, files: files)
         let baseReach = SwiftModuleReach.reach(of: analysis.base.package)
         let headReach = SwiftModuleReach.reach(of: analysis.head.package)
         let unfiltered = [(Revision.base, baseReach), (Revision.head, headReach)].filter { $0.1 == nil }.map(\.0)
         guard !hunks.isEmpty else {
             return LinkageReport(
-                state: .built, hunks: [], moduleReach: headReach, disclosures: disclosures(unfiltered: unfiltered)
+                state: .built, hunks: [], moduleReach: headReach, disclosures: disclosures(unfiltered: unfiltered),
+                sameCodeFiles: sameCode
             )
         }
         let base = SwiftLinkageSide(
@@ -61,7 +63,8 @@ public enum SwiftLinkage {
             hunks: hunks,
             rows: rows,
             moduleReach: headReach,
-            disclosures: disclosures(unfiltered: unfiltered)
+            disclosures: disclosures(unfiltered: unfiltered),
+            sameCodeFiles: sameCode
         )
     }
 

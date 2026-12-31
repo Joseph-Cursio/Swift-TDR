@@ -54,9 +54,9 @@ public struct FindingsContext: Sendable {
         HeadBuildFailure(arms)
     }
 
-    /// E47: the PR's production diff, from its changed paths.
+    /// E47: the PR's production diff, from its changed paths and the files whose code stays the same (E129).
     public var productionDiff: ProductionDiff {
-        ProductionDiff(changedPaths)
+        ProductionDiff(changedPaths, sameCode: Set(linkage.sameCodeFiles))
     }
 
     /// The requirements a row read through `framework` meets (NO-4, §11.2).

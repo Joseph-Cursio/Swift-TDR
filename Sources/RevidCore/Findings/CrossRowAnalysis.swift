@@ -21,7 +21,7 @@ public enum CrossRowAnalysis {
         let linkedByEdited = Set(rows.filter(isNewOrModified).flatMap { row in
             linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
         })
-        let testOnly = context.productionDiff.testOnly
+        let diff = context.productionDiff
         return rows.map { row in
             var facts = CrossRowFacts()
             let hunks = linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
@@ -38,8 +38,9 @@ public enum CrossRowAnalysis {
             facts.replacement = replacement(
                 row, hunks: hunks, claimedBy: claimedBy, linkage: linkage, except: withNewKnownIssue
             )
-            if testOnly {
+            if diff.testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
+                    + (diff.sameCodeNote.map { ": \($0)" } ?? "")
             }
             facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
             if let named = facts.diagnosticHunks, let first = named.first,
