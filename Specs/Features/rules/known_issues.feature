@@ -186,11 +186,9 @@ Feature: Tests that expect a failure
         | LedgerTests/refunds() | U7 Known issue no longer reproduces | note  |
       And the headline says "1 of 1 tests change outcome between old and new code (1 note)."
 
-    # `swift test` fails at head here, as Swift Testing reports "Known issue was not recorded". The report has only a
-    # note, and counts no change. Should it say that the test fails?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/72
-    @undecided
-    Scenario: A fixed bug whose known issue is left in is a note, and changes no outcome
+    # `swift test` fails at head here, as Swift Testing reports "Known issue was not recorded". No outcome counts as
+    # changed, and the finding is only a note, but the first lines say that the test fails.
+    Scenario: A fixed bug whose known issue is left in is a note, and the first lines say that the test fails
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
         public func total(_ values: [Int]) -> Int { values.filter { $0 > 0 }.reduce(0, +) }
@@ -213,6 +211,7 @@ Feature: Tests that expect a failure
         | LedgerTests/refunds() | XFAIL | XPASS |
       When the pull request is judged
       Then the headline says "0 of 1 tests change outcome between old and new code."
+      And the headline says "1 test fails on the new code: LedgerTests/refunds()"
       And the tests' findings are:
         | test                  | finding                             | level |
         | LedgerTests/refunds() | U7 Known issue no longer reproduces | note  |

@@ -1,8 +1,9 @@
 Feature: Tests that fail on the new code
 
   The report's first line counts what the change to the code did, and not which tests fail now. So "0 of 5 tests change
-  outcome" can stand above a failing test. How loudly the report speaks of it depends on what made it fail. A plain
-  `swift test` on the branch tells you whether everything passes.
+  outcome" can stand above a failing test. A line below it says how many tests fail on the new code, and names those
+  that didn't fail before. It judges nothing: the level of the finding depends on what made the test fail. No such line
+  doesn't mean that every test ran. A plain `swift test` on the branch tells you whether everything passes.
 
   Rule: A test that fails because it was edited is suspicious, and the line on new and edited tests counts it
 
@@ -34,19 +35,18 @@ Feature: Tests that fail on the new code
         | LedgerTests/priceList() | PASS | FAIL@A | PASS | FAIL@A |
       When the pull request is judged
       Then the headline says "0 of 1 tests change outcome between old and new code."
+      And the headline says "1 test fails on the new code: LedgerTests/priceList()"
       And the headline says "Test quality: new/modified tests: 1 of 1 red or silenced at head (M9)"
       And the tests' findings are:
         | test                    | finding                      | level      |
         | LedgerTests/priceList() | M9 Modified test red at head | suspicious |
 
-  Rule: A test that fails because a data file in its target's folder was edited is a note
+  Rule: A test that fails because a data file in its target's folder was edited is a note, and the first lines name both
 
     # The same mistake, but the prices are in a file. The old test with the old file passes on the new code (R10), so
-    # the code isn't to blame. The report calls it a note and names the file, at the top and beside the finding. Should
-    # it also say at the top that a test fails?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/66
-    @undecided
-    Scenario: If the code and a data file changed, nothing at the top says that a test fails
+    # the code isn't to blame and no outcome counts as changed. The finding is only a note, as the new prices may be
+    # meant. But the test fails, and the first lines say so.
+    Scenario: If the code and a data file changed, the first lines name the test that fails and the file
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
@@ -83,16 +83,16 @@ Feature: Tests that fail on the new code
         """
         0 of 1 tests change outcome between old and new code.
         1 note · held: 0; whether they execute the change: unknown
+        1 test fails on the new code: LedgerTests/priceList()
         Test support changed: prices.csv (1 test may use it)
         """
       And the report mentions "S2 Support-dependent outcome  prices.csv [support], Ledger.swift:1-1 [static]"
+      And the comment mentions "1 test fails on the new code: `LedgerTests/priceList()`"
       And the JSON mentions "prices.csv"
 
     # Nothing but the file changed, so any other result is odd, and a finding about the whole run says so (C2). It
-    # doesn't say which test it means. Should it name the test?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/66
-    @undecided
-    Scenario: If only a data file changed, the first lines say that a test-only change moved a result
+    # doesn't say which test it means, but the line on failing tests does.
+    Scenario: If only a data file changed, the first lines also say that a test-only change moved a result
       Given Sources/Ledger/Ledger.swift, the same at base and head, is:
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
@@ -123,7 +123,8 @@ Feature: Tests that fail on the new code
         | LedgerTests/empty()     | PASS | PASS   | PASS | PASS   |
         | LedgerTests/priceList() | PASS | FAIL@A | PASS | FAIL@A |
       When the pull request is judged
-      Then the headline mentions "Run: C2 Test-only change moved outcomes (suspicious): 1 test(s) read differently"
+      Then the headline says "1 test fails on the new code: LedgerTests/priceList()"
+      And the headline mentions "Run: C2 Test-only change moved outcomes (suspicious): 1 test(s) read differently"
       And the tests' findings are:
         | test                    | finding                      | level   |
         | LedgerTests/empty()     | U1 Held                      | neutral |
@@ -164,6 +165,7 @@ Feature: Tests that fail on the new code
         """
         0 of 5 tests change outcome between old and new code.
         1 other neutral · held: 4; whether they execute the change: unknown
+        1 test fails on the new code · 1 failed on the old code too
         """
       And the comment does not mention "three()"
       And the JSON mentions "three()"

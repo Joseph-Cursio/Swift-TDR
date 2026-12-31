@@ -26,6 +26,7 @@ Feature: Tests on the known-flaky list
         | LedgerTests/add()   | Known flaky (CF-2): U2 Regression demoted | note       |
         | LedgerTests/total() | U2 Regression                             | suspicious |
       And the headline says "1 of 2 tests change outcome between old and new code (1 suspicious)."
+      And the headline says "2 tests fail on the new code: LedgerTests/total(), LedgerTests/add()"
       And the provenance says "known-flaky list (CF-2): 1 test(s) listed; 1 change(s) of outcome read as notes and are not counted in k"
 
     Scenario: A listed test is fixed

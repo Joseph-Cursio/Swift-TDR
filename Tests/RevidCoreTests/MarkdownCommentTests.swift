@@ -50,8 +50,9 @@ struct MarkdownCommentTests {
         #expect(lines.first == "### Review Evidence: `3f1c2ab` → `7a44e10`")
         #expect(lines[2] == "**3 of 215 tests change outcome between old and new code (2 suspicious · 1 expected).**\\")
         #expect(lines[3].hasPrefix("SUSPICIOUS 3 · NOTE 1 · INDETERMINATE 1 · UNINFORMATIVE 1 · EXPECTED 1 · HELD 208"))
-        #expect(lines[4].hasSuffix("· mutation: not run (test strength on changed lines unknown)\\"))
-        #expect(lines[5] == "Lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first")
+        #expect(lines[4] == "1 test fails on the new code: `LedgerTests.FormatterTests/formatsZeroAmount()`\\")
+        #expect(lines[5].hasSuffix("· mutation: not run (test strength on changed lines unknown)\\"))
+        #expect(lines[6] == "Lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first")
 
         let body = Inspect.bodyRows(text)
         #expect(body.map(Inspect.firstCell) == [

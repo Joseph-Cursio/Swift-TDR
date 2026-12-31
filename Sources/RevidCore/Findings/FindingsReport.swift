@@ -37,6 +37,8 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var tableFingerprint: String
     /// CF-2 (E60): what the known-flaky list did.
     public var knownFlaky: KnownFlakyOutcome
+    /// E126: the tests that fail on the new code, as the headline names them.
+    public var headFailures: HeadFailures
     /// E125: the shared test code and test data the pull request changes, as the headline names it.
     public var supportFiles: [SupportFileChange]
 
@@ -67,6 +69,7 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         removedTargetRows = 0
         tableFingerprint = ""
         knownFlaky = KnownFlakyOutcome()
+        headFailures = HeadFailures()
         supportFiles = []
     }
 }

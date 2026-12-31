@@ -39,6 +39,7 @@ public struct FindingsEngine: Sendable {
         report.removedTargetRows = Self.removedTargetRows(judged, headTestModules: context.headTestModules)
         report.lead = LeadOrder(rows: judged, baseBroken: context.baseBroken != nil, headBroken: headBroken != nil)
         report.knownFlaky = knownFlaky
+        report.headFailures = HeadFailures(judged, arms: context.arms)
         report.supportFiles = SupportFileChange.list(
             rows: judged, changedPaths: context.changedPaths,
             paths: ShortPath.all(rows: judged, changedPaths: context.changedPaths, hunks: context.linkage.hunks)

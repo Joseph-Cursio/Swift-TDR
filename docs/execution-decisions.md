@@ -3564,3 +3564,33 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *Tests.* `SupportFileChangeTests`, `MovedTestReachTests`; `Specs/Features/rules/shared_test_code.feature`,
   `Specs/Features/report/red_at_head.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line; it sits between items 4 and 5.
+
+**E126. The headline names the tests that fail on the new code (RP-2, RP-4, FI-10; amends E49, E56 and E125, #66).**
+- *The problem.* FI-10's k counts what the code changed. A test that new test data or a changed helper broke (R10 P,
+  R11 R) isn't in it, and its finding, S2, is a note. So "0 of 2 tests change outcome" and "Suspicious or above: none."
+  could stand above a test that `swift test` fails.
+- *The line.* After the level counts and before E125's line, which often names the cause: `2 tests fail on the new code:
+  LedgerTests/priceList() · 1 failed on the old code too`, in the terminal and, outside every folded part, in the
+  comment. It counts every test that fails at head, and names at most three that didn't fail at the base, in the
+  table's order. Those that did are only counted, since U4 is neutral and the pull request didn't cause it.
+- *What it is.* A fact, not a finding: no rule, level or count changes, and the JSON's schema stays, as every cell is
+  there, but for a silenced test's (below). It says what the tests did at each commit. So it also counts a regression
+  (U2) or a red new test (N4) that the next lines name again, a test on the known-flaky list (#75), one whose known
+  issue no longer happens (#72), and what a broken base (B1) leaves unjudged.
+- *Which cells.* R11 and R00, by their full run where a selection run judges the row (EX-6), as B1 reads them. FAIL,
+  ERROR, CRASH and TIMEOUT count, and XPASS: a cell reads so only when the runner failed the test for a known issue that
+  didn't happen. FLAKY doesn't, since the test passed too, and neither do results that say nothing about the test, such
+  as SKIPPED, DNC and INFRA. A silenced test has no R11 cell (§6.6), but `withKnownIssue`, a condition or an active `#if`
+  can let it run and fail, so the line reads it from R11's own run.
+- *Where `swift test` can differ.* It has no watchdog (SW-20), so a test that revid stopped as hung might pass there after
+  a long wait. And the line doesn't count a failing XCTest result that revid can't match to a declaration, which no part
+  of the report shows (#33).
+- *No line when none fails.* FI-9: that revid saw no failure doesn't mean that every test ran.
+- *C2 stays as it is.* It says that a test-only change moved outcomes and not which; the new line names the test when it
+  now fails, and the table when it now passes (S1).
+- *Refused.* Splitting S2, so that a test which its support breaks is suspicious, as an edited one is (M9). S2's harmless
+  reading, a planned fixture migration, holds for the level; what was missing is that a test fails.
+- *Tests.* `HeadFailuresTests`, `LedgerGoldenTests`; `Specs/Features/report/red_at_head.feature`,
+  `Specs/Features/rules/known_issues.feature`, `Specs/Features/rules/known_flaky.feature`.
+- *Question for the PRD.* RP-2 has no headline item for this line either; it comes first of the two between items 4 and
+  5. Appendix A.1 and A.2 don't show it.
