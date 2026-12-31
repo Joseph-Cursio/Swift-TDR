@@ -79,7 +79,8 @@ the pull request's own bug (E127). Production hunks are linked to the tests whos
 reference their changed symbols (`[static]`), which decides a dropped test's X1 versus X1r.
 The report prints "k of n tests change outcome between old and new code (by level)", the level
 counts, the tests that fail on the new code, whatever made them fail (E126), the tests whose finding
-the known-flaky list turned into a note and would be suspicious or above (E128), the shared test code
+the known-flaky list turned into a note and would be suspicious or above (E128), the tests the pull
+request deletes or silences (E129), the shared test code
 and test data that changed, with how many tests may use each file (E125: a fact, since a weaker
 helper can leave every test passing), a test-quality block over new and modified tests (counts
 only, never a score) and a `lead:` line. Then come the table, with its finding and where-to-look columns (neutral rows

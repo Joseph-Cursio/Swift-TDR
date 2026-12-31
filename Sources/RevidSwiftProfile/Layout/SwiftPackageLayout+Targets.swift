@@ -75,4 +75,10 @@ extension SwiftPackageLayout {
             .filter { isPath(path, under: $0.root) }
             .max { ($0.root.count, $1.name) < ($1.root.count, $0.name) }
     }
+
+    /// Whether the manifest gives `path` to its target as a resource; `false` when the manifest isn't static.
+    func isResource(_ path: String) -> Bool {
+        let resources = targets.flatMap { Self.owner(of: path, among: $0) }?.resources ?? []
+        return resources.contains { path == $0 || Self.isPath(path, under: $0) }
+    }
 }

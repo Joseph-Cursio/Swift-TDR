@@ -39,6 +39,8 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var knownFlaky: KnownFlakyOutcome
     /// E126: the tests that fail on the new code, as the headline names them.
     public var headFailures: HeadFailures
+    /// E129: the tests the pull request deletes or silences, as the headline names them.
+    public var removedTests: [RemovedTest]
     /// E125: the shared test code and test data the pull request changes, as the headline names it.
     public var supportFiles: [SupportFileChange]
 
@@ -70,6 +72,7 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         tableFingerprint = ""
         knownFlaky = KnownFlakyOutcome()
         headFailures = HeadFailures()
+        removedTests = []
         supportFiles = []
     }
 }

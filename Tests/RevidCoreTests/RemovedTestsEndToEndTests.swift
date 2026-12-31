@@ -1,0 +1,38 @@
+import Foundation
+import RevidCore
+import Testing
+
+/// E129 on a real package, through `revid pr`. Runs only with `REVID_E2E=1`.
+@Suite(
+    "Silenced tests end to end (REVID_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    .serialized
+)
+struct RemovedTestsEndToEndTests {
+    private static let testFile = "Tests/LedgerTests/LegacyTests.swift"
+    private static let source = "Sources/Ledger/Formatter.swift"
+
+    /// Issue 86: a pull request silences a test that passes, and changes one comment, or the code, in the sources.
+    @Test("X2, E129: suspicious beside a changed comment, a note beside changed code, and named in both", arguments: [
+        true, false,
+    ])
+    func silenced(onlyComment: Bool) throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try PRCommandFindingsEndToEndTests.commitBase(fixture)
+        let test = try String(contentsOf: fixture.root.appendingPathComponent(Self.testFile), encoding: .utf8)
+        try fixture.write(Self.testFile, test.replacingOccurrences(of: "@Test func", with: "@Test(.disabled()) func"))
+        let code = try String(contentsOf: fixture.root.appendingPathComponent(Self.source), encoding: .utf8)
+        try fixture.write(Self.source, code + "\n" + (onlyComment ? "// The end.\n" : "func unused() {}\n"))
+        let head = try fixture.commit("head")
+        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        #expect(run.status == ExitStatus.completed.rawValue)
+        #expect(run.stdout.contains(
+            "\n1 test deleted or silenced: LedgerTests/truncatesHalf() (silenced, X2 Redundant removal)\n"
+        ))
+        #expect(run.stdout.contains(onlyComment ? "\n1 suspicious · held: " : "\n1 note · held: "))
+        #expect(run.stdout.contains(
+            "\nRun: C3 Test-only PR (neutral): only comments or spacing change in 1 production file\n"
+        ) == onlyComment)
+    }
+}

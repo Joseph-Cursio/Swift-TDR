@@ -1,6 +1,7 @@
 3 of 215 tests change outcome between old and new code (2 suspicious · 1 expected).
 3 suspicious · 1 note · 1 indeterminate · 1 uninformative · 1 expected · held: 208; whether they execute the change: unknown
 1 test fails on the new code: LedgerTests.FormatterTests/formatsZeroAmount()
+1 test deleted or silenced: LedgerTests.LegacyTests/testTruncatesNegative() (deleted, X1r Replaced; confirm intent)
 Test quality: new/modified tests: 1 of 4 discriminate (N1) · 2 pass on old code too (N3, M2) · 1 no before-evidence (N2) · guarantees removed: 1 (X1r)
               mutation: not run (test strength on changed lines unknown)
 lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first

@@ -15,7 +15,7 @@ public enum RunRuleEvaluator {
             }
         }
         if diff.testOnly, let spec = table.spec(.c03) {
-            found.append(RunFinding(spec: spec, evidence: nil))
+            found.append(RunFinding(spec: spec, evidence: diff.sameCodeNote))
         }
         if let spec = table.spec(.c04), let blast = blastRadius(rows: rows, context: context) {
             found.append(RunFinding(

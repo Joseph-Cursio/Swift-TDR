@@ -11,6 +11,8 @@ public struct LinkageReport: Hashable, Sendable, Codable {
     public var moduleReach: ModuleReach?
     /// Production-module disclosures from the linkage, e.g. the convention fallback.
     public var disclosures: [String]
+    /// E129: the changed production files that differ only in comments and spacing, sorted.
+    public var sameCodeFiles: [String]
 
     public init(
         state: LinkageState,
@@ -18,7 +20,8 @@ public struct LinkageReport: Hashable, Sendable, Codable {
         rows: [RowHunkLinks] = [],
         diagnostics: [RowDiagnosticHunks] = [],
         moduleReach: ModuleReach? = nil,
-        disclosures: [String] = []
+        disclosures: [String] = [],
+        sameCodeFiles: [String] = []
     ) {
         self.state = state
         self.hunks = hunks.sorted()
@@ -26,6 +29,7 @@ public struct LinkageReport: Hashable, Sendable, Codable {
         self.diagnostics = diagnostics.sorted()
         self.moduleReach = moduleReach
         self.disclosures = disclosures
+        self.sameCodeFiles = sameCodeFiles.sorted()
     }
 
     /// Linkage that did not run, with why.

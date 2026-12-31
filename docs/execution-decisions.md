@@ -3702,3 +3702,41 @@ run with no results is halved like a stopped one; tests that hang only together 
   `KnownFlakyListEndToEndTests` (`REVID_E2E=1`); `Specs/Features/rules/known_flaky.feature`,
   `Specs/Features/config/which_file.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E126's and E125's.
+
+**E129. A changed comment is no production change, and the headline names removed tests (CL-7, X2, C2, C3, RP-2; amends E47, E49, E56 and E126, #86).**
+- *The problem.* X2 is suspicious in a test-only pull request, since "a removal in a test-only PR is how a later
+  behaviour change gets laundered". Test-only was read from the classes of the changed paths, so one changed comment in
+  the sources made the same removal a note, folded away in the comment under "Suspicious or above: none."
+- *Same code.* A modified Swift production file no longer counts as a production change when its tokens are the same at
+  both commits (`SwiftCode`). Then X2 is suspicious, C3 fires, and so does C2 if an outcome moved. C3 and X2 say `only
+  comments or spacing change in 1 production file`.
+- *Why tokens, not lines.* E87 asks which changed lines hold code. That misses a comment at the end of a line of code,
+  and would need its rule for `/*` and `*/` around unchanged lines. Between two tokens it counts whether there is
+  nothing, a space or a line break, since Swift reads `a -b` and `a - b`, or `return` and a line break, differently. A
+  comment is a space, or a line break if it holds one. After an opening bracket, before a closing one and around `,`
+  and `;` it can't matter, so there it doesn't count. A string literal is compared byte for byte.
+- *What still counts as a change.* An added or deleted file, a file that isn't Swift, the manifest (its first comment
+  sets the tools version) and every file revid can't place (E47). So do a Swift file that a target ships as a
+  resource, one with a syntax error on either side and one that isn't UTF-8, and everything when the linkage wasn't
+  built.
+- *Comments alone.* A pull request that changes comments in the sources and nothing else isn't test-only: C2 and C3 ask
+  for one changed path beside those files.
+- *What it can get wrong.* A comment can matter: to a macro or a build plugin that reads it, to `#line`, and to a test
+  that reads the sources. This only ever raises a level: the tests run as before, and an outcome that such a comment
+  moves is reported by C2.
+- *What it misses.* A source file that is also reached through a linked directory has a second changed path, which revid
+  can't place, so the pull request isn't test-only. And where the manifest isn't static, revid doesn't know the
+  resources, so a changed comment in a Swift file among them doesn't count as a change.
+- *Not named.* An XCTest method made `private` no longer runs, but revid doesn't class it as silenced (#95).
+- *The hunks stay.* A changed comment is still in the hunk view, linked to no test (E87, #74).
+- *The line.* After E128's: `1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)`, in the
+  terminal and, outside every folded part, in the comment. It has every dropped or silenced test, at any level, and
+  names three, in the table's order. "guarantees removed" still counts them by rule. An Indeterminate one is named
+  without the reason, which the table has.
+- *What it is.* A fact, as E126's line is: no rule changes, and the JSON's schema stays, as every row has its class.
+- *Left open.* Whether a changed README should count (#86, with #79): this repository's own tests read theirs.
+  And whether switching off a test that passes should always be suspicious: a test merged into another reads the same
+  (#87).
+- *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`REVID_E2E=1`);
+  `Specs/Features/rules/dropped_and_silenced.feature`.
+- *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E128's and E125's.

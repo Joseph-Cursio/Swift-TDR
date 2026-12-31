@@ -9,6 +9,8 @@ struct SwiftCommittedFiles: Hashable, Sendable {
     var base: [String: String]
     /// Package path → text at head.
     var head: [String: String]
+    /// The package paths whose bytes aren't UTF-8 on one side or both.
+    var notUTF8: Set<String> = []
 
     /// The text of `path` at `revision`.
     func text(of path: String, at revision: Revision) -> String? {
@@ -42,12 +44,18 @@ struct SwiftCommittedFiles: Hashable, Sendable {
         let baseSHAs = try wanted(.base, commit: input.base)
         let headSHAs = try wanted(.head, commit: input.head)
         let contents = try input.repository.contents(ofBlobs: Array(baseSHAs.values) + Array(headSHAs.values))
+        var undecoded: Set<String> = []
+        for (path, sha) in Array(baseSHAs) + Array(headSHAs) {
+            if let bytes = contents[sha], String(bytes: bytes, encoding: .utf8) == nil {
+                undecoded.insert(path)
+            }
+        }
         func texts(_ shas: [String: String]) -> [String: String] {
             shas.compactMapValues { sha in
                 contents[sha].flatMap { String(bytes: $0, encoding: .utf8) ?? String(bytes: $0, encoding: .isoLatin1) }
             }
         }
-        return Self(base: texts(baseSHAs), head: texts(headSHAs))
+        return Self(base: texts(baseSHAs), head: texts(headSHAs), notUTF8: undecoded)
     }
 
     private static func isSupportSource(_ path: String, layout: SwiftPackageLayout) -> Bool {

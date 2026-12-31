@@ -2,8 +2,8 @@ import Foundation
 
 /// RP-2 items 1–5 in the comment (A.2, E56): B1, E100's failed head build, k in bold, the level counts
 /// in capitals, E126's tests that fail on the new code, E128's tests that the known-flaky
-/// list quiets, E125's changed test support, the test-quality block on one line, the run-level findings and
-/// TQ-6's lead line.
+/// list quiets, E129's deleted and silenced tests, E125's changed test support, the test-quality block on one line, the
+/// run-level findings and TQ-6's lead line.
 enum MarkdownHeadline {
     /// The headline paragraph's lines, joined by hard breaks.
     static func lines(_ findings: FindingsReport, baseBroken: String?) -> [String] {
@@ -21,6 +21,9 @@ enum MarkdownHeadline {
         }
         if let quieted = KnownFlakyRenderer.line(findings.knownFlaky, name: MarkdownText.code) {
             lines.append(quieted)
+        }
+        if let removed = RemovedTestsRenderer.line(findings.removedTests, name: MarkdownText.code) {
+            lines.append(removed)
         }
         if let support = SupportFilesRenderer.line(findings.supportFiles, name: MarkdownText.code) {
             lines.append(support)
