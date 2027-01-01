@@ -1,5 +1,5 @@
-import RevidCore
-import RevidSwiftProfile
+import TDReviewCore
+import TDReviewSwiftProfile
 
 /// CF-1, CF-3 (E57, E58): the configuration a command runs with: the base commit's
 /// `.revid.yml` (or `--config`'s file), under the command line's values, over the profile's

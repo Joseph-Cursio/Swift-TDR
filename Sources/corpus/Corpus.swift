@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCore
+import TDReviewCore
 
 /// `corpus`: M0's random-sample arm (§13.3, §16): the frame, seeded draws, static screens,
 /// buildability and run sheets (E107). One file per subcommand; every refusal, missing input, git or

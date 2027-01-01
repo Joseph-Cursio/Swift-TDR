@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import RevidCore
-import RevidSwiftProfile
+import TDReviewCore
+import TDReviewSwiftProfile
 
 /// `revid classify`: one change class per test between two commits (CL-1, §6.4), with
 /// every changed path and its IN-6 class.
@@ -122,7 +122,7 @@ struct ClassifyCommand: ParsableCommand {
         let header = ClassificationHeader(
             selection: selection,
             packagePath: prefix,
-            toolVersion: Revid.configuration.version,
+            toolVersion: TDReview.configuration.version,
             profile: SwiftProfile.name,
             profileVersion: SwiftProfile.version
         )

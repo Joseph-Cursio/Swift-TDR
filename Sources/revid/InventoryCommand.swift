@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import RevidCore
-import RevidSwiftProfile
+import TDReviewCore
+import TDReviewSwiftProfile
 
 /// `revid inventory`: the static test inventory of one package revision (ID-1).
 ///

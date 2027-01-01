@@ -1,5 +1,5 @@
 @testable import DocLint
-import RevidCore
+import TDReviewCore
 import Testing
 
 @Suite("Doc-lint messages")

@@ -4,8 +4,8 @@ What revid does, written as Gherkin scenarios that run as tests, so the document
 Each scenario gives a small example (one test's results in the four runs, a `.revid.yml`, a pull request's files) and
 says exactly what revid makes of it.
 
-**Status: executed by `swift test`.** Every scenario is a test case of the `RevidSpecs` target, run against
-`RevidCore` and `RevidSwiftProfile`, and one with `When the command` runs the built `revid` in a git repository of its
+**Status: executed by `swift test`.** Every scenario is a test case of the `TDReviewSpecs` target, run against
+`TDReviewCore` and `TDReviewSwiftProfile`, and one with `When the command` runs the built `revid` in a git repository of its
 own. No scenario builds a package or runs a package's tests: the cells are given, and what is shown is what revid
 concludes from them. Where `revid pr` itself runs, a stand-in for the `swift` command gives the results. A file that
 doesn't parse fails the run, naming its file and line, rather than being left out.
@@ -16,7 +16,7 @@ to work on next.
 ## Running them
 
 ```bash
-swift test --filter '^RevidSpecs\.'      # the scenarios, and the tests of their steps
+swift test --filter '^TDReviewSpecs\.'      # the scenarios, and the tests of their steps
 ```
 
 Each scenario's test case is named by its file, line and name; an outline's line is its example row's. A failure
@@ -37,7 +37,7 @@ Specs/
     classification/  what kind of edit a test got (§6.4)
     report/          what the report says of a pull request, in the terminal and as a comment (§9)
     command/         the revid command: what it compares, its exit codes, and what it leaves behind
-  RevidSpecs/        the test target: the step definitions, their own tests, and the tests that run every feature
+  TDReviewSpecs/        the test target: the step definitions, their own tests, and the tests that run every feature
 ```
 
 Codes in brackets, such as CL-8, are entries in the [design document](../docs/TDR%20PRD%20v1.0.md) or in the decision
@@ -86,7 +86,7 @@ cells reaches Z1 today ([docs/rules.md](../docs/rules.md)). `RuleCoverageTests` 
 is on neither side, or on both.
 
 The parser and runner are [SwiftGherkin](https://github.com/Joseph-Cursio/SwiftGherkin)'s, not Cucumber's: a package
-with no dependencies of its own, which only the `RevidSpecs` target uses. It reads English keywords only, and its
+with no dependencies of its own, which only the `TDReviewSpecs` target uses. It reads English keywords only, and its
 step phrases are a subset of Cucumber Expressions ([STEPS.md](STEPS.md) says which). It is stricter than Cucumber
 wherever a slip would let a scenario pass having checked nothing: a scenario with no steps fails, an outline needs
 at least one example row, and a line that looks like a step or keyword written wrongly is a parse error.

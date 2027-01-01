@@ -1,6 +1,0 @@
-/// A source location in revid's report (`IssueLocation`).
-struct RevidIssueLocation: Decodable, Hashable, Sendable {
-    var path: String
-    var line: Int
-    var column: Int?
-}

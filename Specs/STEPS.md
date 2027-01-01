@@ -5,12 +5,12 @@ definition does. Keep the list small: a new phrase belongs here only when no exi
 describe what a user sees (the cells, the finding, the settings, the code of a test), never how the tool is
 built.
 
-The step definitions are in `RevidSpecs/`, one file for each kind of feature: `RowSteps.swift` (`rules/`),
+The step definitions are in `TDReviewSpecs/`, one file for each kind of feature: `RowSteps.swift` (`rules/`),
 `RunSteps.swift` (`rules/whole_run`, `known_flaky`, `headline` and `repeats`), `ConfigSteps.swift` (`config/`),
 `ClassificationSteps.swift` (`classification/`), `PullRequestSteps.swift` (a pull request's own files, for `report/` and
 `command/`), `ReportSteps.swift` (`report/`), `CommandSteps.swift` (`command/`) and `EnvironmentSteps.swift`
 (`command/what_the_code_can_see`). What a scenario builds up is in the
-`…World.swift` beside each. They use the public API of `RevidCore` and `RevidSwiftProfile` only, and those of
+`…World.swift` beside each. They use the public API of `TDReviewCore` and `TDReviewSwiftProfile` only, and those of
 `command/` run the built `revid`. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
 used by a feature, and each Then has a wrong result it fails on in the `…StepsTests.swift` beside it. It also fails on a
 scenario with no Then, and on a table or doc string under a phrase that takes none (one that doesn't end in `:`).
@@ -139,9 +139,9 @@ has no commit of its own.
 
 | Phrase | Means | Step definition |
 |---|---|---|
-| `Given the shell has the variable {word} with the value {string}` | An environment variable of the shell the command is typed in, by its name: `GITHUB_TOKEN`. | `RevidCommand`'s environment. |
+| `Given the shell has the variable {word} with the value {string}` | An environment variable of the shell the command is typed in, by its name: `GITHUB_TOKEN`. | `TDReviewCommand`'s environment. |
 | `Given the tests start a process that detaches itself` | Each run of the tests starts a server that puts itself in the background, in a session of its own (`setsid`). It ends by itself after two minutes, or with the scenario. | The stand-in `swift` starts it, see below. |
-| `Given the command {string} was killed while it {word}` | An earlier command in the same shell, which got `SIGKILL` (`kill -9`) while it `builds` or `tests`. What it started goes on, for two minutes at most. It runs together with the command of the When step, right before it. | `RevidCommand` and `StandInSwift`. |
+| `Given the command {string} was killed while it {word}` | An earlier command in the same shell, which got `SIGKILL` (`kill -9`) while it `builds` or `tests`. What it started goes on, for two minutes at most. It runs together with the command of the When step, right before it. | `TDReviewCommand` and `StandInSwift`. |
 | `Given the command {string} has run` | An earlier command in the same shell, which ended by itself. | As above. |
 | `Given revid's folder in the temporary directory is a link to the package` | `revid-arms`, where every run has its folder, leads to the scenario's checkout. | A symbolic link, made before the first command. |
 
@@ -151,7 +151,7 @@ has no commit of its own.
 |---|---|---|
 | `When the pull request is judged` | What `revid pr` does with these commits, but the cells are given and nothing is built or run. The report above `Provenance:` is the one the command would print. The provenance leaves out what only a run knows, such as the machine. Of the steps before, the tier, the two builds and the command line's options (`--tier`, `--repeat`, `--base main`, `--config`) apply. A build that fails names the first production file the pull request changes. | `PullRequestJudge`: `SwiftClassification.analyze`, `SwiftLinkage.build`, `MatrixBuilder` and `FindingsEngine`. |
 | `When the time is written down` | The last lines of the report, for the times given. | `TimingRenderer.lines`. |
-| `When the command is {string}` | The built `revid`, typed in the package's folder. A shell reads the line, so `$(git stash create)` works. The first word is `revid`, or `nohup` before it. Before `revid clean`, a dry run must name the scenario's own temporary directory, so that no other run is touched. For `revid pr`, a stand-in for `swift` is first on the `PATH`. It builds nothing: it says that a build worked (or not, after `the head revision does not build`), and writes the results of the tests it finds in the files, for tests in no suite, written `@Test func total()`. All that revid does itself is real. Such a run takes 5 to 15 seconds, so use few. | `RevidCommand` and `StandInSwift`. |
+| `When the command is {string}` | The built `revid`, typed in the package's folder. A shell reads the line, so `$(git stash create)` works. The first word is `revid`, or `nohup` before it. Before `revid clean`, a dry run must name the scenario's own temporary directory, so that no other run is touched. For `revid pr`, a stand-in for `swift` is first on the `PATH`. It builds nothing: it says that a build worked (or not, after `the head revision does not build`), and writes the results of the tests it finds in the files, for tests in no suite, written `@Test func total()`. All that revid does itself is real. Such a run takes 5 to 15 seconds, so use few. | `TDReviewCommand` and `StandInSwift`. |
 | `When the command {string} is sent {word} while it {word}` | The same, but the stand-in stops and waits when it `builds` or `tests`. The command then gets the signal: `SIGINT` (Control-C), `SIGTERM` or `SIGHUP` (the terminal's window is closed), which goes to its whole process group and more than once, as from a real terminal. With `nohup` before `revid`, the stand-in goes on half a second later, and the step fails if the tests didn't ignore `SIGHUP` too. The step ends when revid has ended, and then ends all that was started, also when it fails. | As above. |
 | `When the row is judged` | The rule table decides the row's findings, as at the end of `revid pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
 | `When a row matches both {word} and {word}` | Two rules matched the same row, and one finding is picked (FI-1). For the pairs no real row can match. | `PrimarySelector.select(_:stoppedLevels:)`. |
@@ -192,7 +192,7 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then the {word} does not mention {string}` | It is nowhere in it. For the `report`, not with `--all` either, which lists every test. | As above. |
 | `Then in the {word}, {string} comes before {string}` | Both are in that part, and the first one first. | As above. |
 | `Then the comment has no {string} outside code` | GitHub shows code as it is, so there a name can't notify anybody or bring HTML. | `MarkdownComment.render`, without its fences, backticks and `<code>`. |
-| `Then it exits with {int}` | The command's exit code, or 128 and the signal's number if a signal ended it. | `RevidCommand`. |
+| `Then it exits with {int}` | The command's exit code, or 128 and the signal's number if a signal ended it. | `TDReviewCommand`. |
 | `Then it prints the lines:` and a doc string | These whole lines, one after another, are on standard output. | As above. |
 | `Then it prints nothing but errors` | Nothing is on standard output. | As above. |
 | `Then its errors have the lines:` and a doc string | These whole lines, one after another, are on standard error, where the warnings are too. | As above. |

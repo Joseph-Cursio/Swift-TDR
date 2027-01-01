@@ -1145,10 +1145,10 @@ the invariant over the committed captures (`stream-6.4`, `crash-6.4`, `xctest-pa
 `xctest-crash`) and Appendix A's committed document.
 
 **E78. The context hash and its members (SW-14, ID-1).** `InventoryEntry` carries `contextMembers`
-(sorted, spelled by RevidCore's `ContextMember`: `decl:<Suite.Path>.<name>`, `attributes:<Suite.Path>`,
+(sorted, spelled by TDReviewCore's `ContextMember`: `decl:<Suite.Path>.<name>`, `attributes:<Suite.Path>`,
 `trait:<text>`, `resource:<name.ext>`) and `contextHash`, SHA-256 over the sorted `member<TAB>text`
 lines, the text being the trivia-stripped declaration (the D9 support-item text), so formatting is not
-a change. `TestContextBuilder` (RevidSwiftProfile) builds them per test target after the declaration
+a change. `TestContextBuilder` (TDReviewSwiftProfile) builds them per test target after the declaration
 walk: the suite's setUp/tearDown (sync or async, and XCTest's class-level `class func setUp()` /
 `tearDown()`, which run around every test of the class and which no test names), `invokeTest`,
 init/deinit and stored instance properties, in any file, plus an XCTest class's ancestors'; the attribute lists of the suite and its
@@ -1185,10 +1185,10 @@ byte and rewrites it with `REVID_WRITE_GOLDEN=1`; `InventoryCLITests` compares t
 output with the same file.
 
 **E81. The resolution cutoff (EX-10, SW-9; amends E21).** `revid pr --resolution-cutoff YYYY-MM-DD`
-(`ResolutionCutoff`, RevidCore) sets the day; a value that is not a real calendar day exits 2. The
+(`ResolutionCutoff`, TDReviewCore) sets the day; a value that is not a real calendar day exits 2. The
 default is the run date in UTC; the corpus passes the PR's merge date, and one value applies to both
 revisions. Only a production revision whose exported workspace has no `Package.resolved` is touched,
-and only in that workspace: `CutoffResolution` (RevidSwiftProfile/Resolution) runs `swift package
+and only in that workspace: `CutoffResolution` (TDReviewSwiftProfile/Resolution) runs `swift package
 resolve` (the unbounded graph, transitive packages and a mirror of each repository under
 `.build/repositories`), lists each mirror's tags with `git for-each-ref` (`creatordate`: the tagger's
 date for an annotated tag, the commit's for a light one), and moves every pin dated after the cutoff
@@ -1507,7 +1507,7 @@ for those rows come from its full run: "R11 ran the same selection, but R01 is i
 read INFRA in R01 and R11's full-run cells, not its selection cells (EX-6)", and a not-rebuilt partner's
 clause ends the same way after a semicolon; with both marked, "…, but both arms are infra (EX-10), so those
 rows read INFRA in both (EX-6)". `PartnerClauseFingerprintTests` runs `comparability` and `MatrixBuilder` and
-checks each clause against the row's R11 cell. The partner's own entry reads the same answer: `SelectionRerun` (RevidCore/Matrix) reads a pure arm's result
+checks each clause against the row's R11 cell. The partner's own entry reads the same answer: `SelectionRerun` (TDReviewCore/Matrix) reads a pure arm's result
 as `ran` (a selection recorded, its cells from a run), `notRebuilt` (a selection recorded, every cell the
 swap-back INFRA `SelectionRerun.swapBackFailure` writes) or `noSelection` (no selection: the hybrid skipped or ran
 nothing, the partner not run, build-failed or INFRA before it), and the header's partner clause, the
@@ -1614,7 +1614,7 @@ nothing" for the length of the sleep: swift-argument-parser #933's first v3 run 
 R11 cells NOT-RUN and one FLAKY(1/3) after 65 EX-9 reruns, and a swift-async-algorithms #451 text run
 booked 1,031.6 s to R00's rebuild after the swap back, killed it and read its selection INFRA; awake
 reruns read none of that. Every deadline in process supervision is now read from a `SupervisionClock`
-(RevidCore/Process), by default `.awake`, Swift's `SuspendingClock`, and kept by `Watchdog`, a value
+(TDReviewCore/Process), by default `.awake`, Swift's `SuspendingClock`, and kept by `Watchdog`, a value
 type that takes the clock's readings (the scan, the timeout that kills the descendants, the grace
 period that kills the session), so it is tested with an injected clock: `WatchdogTests` stalls the
 supervision clock for 2.5 s of a command's 3 s of silence under a 1.5 s timeout and the command is not
@@ -1843,7 +1843,7 @@ discriminating or flipped tests", and the one NZ-1 group was keyed on R01's HARN
 because E37 ranks H1 before the `gate` finding that named R11. §7.7 has no rule for this (B1 is EX-13's
 broken base, defined on R00, and the table is closed data, FI-5, NZ-4), so the head's failure is a
 headline statement, not a finding.
-- *The line.* `HeadBuildFailure` (RevidCore) holds R11's status detail, its deciding diagnostic and the
+- *The line.* `HeadBuildFailure` (TDReviewCore) holds R11's status detail, its deciding diagnostic and the
   build-failed arms on head code (R10 too when it was blocked, sharing R11's workspace). It exists only
   when R11 is `build-failed`: a hybrid whose own whole build fails stays HARNESS-INCOMPATIBLE (EX-3) and
   H1 names it in each row, and R00 is B1's. The headline prints it after B1 and before everything else,
@@ -1862,7 +1862,7 @@ headline statement, not a finding.
   without findings.
 - *The deciding diagnostic.* The profile marks it: where repair records the first located error outside
   the repair scope as the failure ("<path> does not build"), `BuildDiagnostics` puts that error first, so
-  RevidCore takes entry 0 and stays language-neutral. Before, an excludable test-file error the log
+  TDReviewCore takes entry 0 and stays language-neutral. Before, an excludable test-file error the log
   printed first stood under a detail naming a production file, and with more than ten errors before it
   the deciding one was cut.
 - *No k (amends E41; departs from FI-10 and RP-2 item 2).* Every FI-10 pair's new-code cell is R10 or R11,
@@ -2003,7 +2003,7 @@ halved past the budget; amended by E124: tests that another swift-testing leaves
   claims a running test that was not rerun (#21), and those processes get the warning. An earlier
   process whose running tests all ran alone without crashing is examined even when they end
   UNATTRIBUTED, as CR1's pair is: its record names them. Unexplained, examined processes form the run's record,
-  `UnreproducedCrash` (RevidCore): the process count, the union of their running tests
+  `UnreproducedCrash` (TDReviewCore): the process count, the union of their running tests
   (`suspects`, sorted and unique by key, file and line, #39) and those rerun alone (`rerunAlone`). `ArmResult.unreproducedCrashes`
   holds one record per run: the arm's own and, for a pure arm, its run of a hybrid's selection
   (`rerunFor`, EX-6), merged per run by `UnreproducedCrash.merged`; before, the selection run's flag
@@ -2043,8 +2043,8 @@ halved past the budget; amended by E124: tests that another swift-testing leaves
   each chunk's patterns are joined into one `--filter` of at most `SwiftTestFilter.batchLimit` bytes
   (the arms' M0 finding: a 1.2 MB argument list fails before `swift` runs), and results are matched through an index built once per run
   (`SwiftTestRun.matcher`, the same fallbacks as `match(_:in:)`), not `first(where:)` per test.
-- *Types.* New: `UnreproducedCrash` (RevidCore/Matrix), `TogetherRun`, `AttributionGroup`,
-  `AttributionHold`, `CrashedProcess`, `RerunBudget`, `AttributionState` (RevidSwiftProfile/Arms). `PendingTest` gains `running`, `id`, `asRunning()` and
+- *Types.* New: `UnreproducedCrash` (TDReviewCore/Matrix), `TogetherRun`, `AttributionGroup`,
+  `AttributionHold`, `CrashedProcess`, `RerunBudget`, `AttributionState` (TDReviewSwiftProfile/Arms). `PendingTest` gains `running`, `id`, `asRunning()` and
   `precedes`; `ChannelPhase` gains `rerunProcesses` and holds an optional record instead of a flag;
   `ArmSettings.isolatedRerunLimit` is renamed `rerunProcessLimit` and `rerunSplitAbove` (8) is added.
   `isolate`, `isolateSwiftTesting` and `unreproducedCrash(crashedProcess:isolated:)` are removed.
@@ -2399,7 +2399,7 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   (`SwiftTestInventory.snapshots(base:head:package:)`, from `SwiftClassification.analyze`,
   before `ChangeClassifier`); each target is scanned once (`ModuleScan`, which keeps the syntax), and the
   folded snapshots are the ones `SwiftRevisionAnalysis` stores, so failure sites, DNC assignment and every
-  later step see the agreed fold. RevidCore gains `InventoryEntry.fold` (`AssertionFold`: the
+  later step see the agreed fold. TDReviewCore gains `InventoryEntry.fold` (`AssertionFold`: the
   `FoldedHelper`s, each with its `Suite.Path.name`, file, span and the hash of its full declaration text
   with its `#if` chain; the fold hash, SHA-256 over the raw body hash and each helper's spelled name and
   declaration text in sorted order, so a changed default argument or constraint is seen; and the composite
@@ -2558,10 +2558,10 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
     commit before the push (see *The static screen*). The reviewed pair (head `headRefOid`, base its merge-base with the landed base) is
     recorded too when `refs/pull/N/head` was fetched. The landed pair is on the default branch, a plain clone
     has it, and the M0 real-repository run used it (`docs/m0-real-repo-run.md`).
-  - *Swift, in this package*: a language-neutral `RevidCorpus` library target, a `corpus` executable
-    (ArgumentParser) and `RevidCorpusTests`. The Swift screen is a public facade in `RevidSwiftProfile`
-    (`SwiftStaticScreen`); RevidCore gains nothing, and no network code enters RevidCore or
-    `RevidSwiftProfile`. It runs under `swift test`, SwiftLint and doc-lint like the rest.
+  - *Swift, in this package*: a language-neutral `TDReviewCorpus` library target, a `corpus` executable
+    (ArgumentParser) and `TDReviewCorpusTests`. The Swift screen is a public facade in `TDReviewSwiftProfile`
+    (`SwiftStaticScreen`); TDReviewCore gains nothing, and no network code enters TDReviewCore or
+    `TDReviewSwiftProfile`. It runs under `swift test`, SwiftLint and doc-lint like the rest.
 - *The frame.* SwiftPackageIndex/PackageList's `packages.json` at a commit SHA (`--packagelist`, or the
   current `main` resolved and recorded), its bytes' SHA-256 recorded: an enumeration someone else curates and
   versions, so the frame can be rebuilt byte for byte. Each URL is screened with aliased GraphQL queries
@@ -2892,7 +2892,7 @@ leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
   server` while a monitor in the same VM reached GitHub every 15 s throughout: the network was up, but
   the processes revid started could not open a socket. No other tuning-1 PR supervised R00 for more than
   513 s, and every other unbuilt side has a platform, compiler or manifest cause that needs no fetch.
-- *The fix.* `Pipe.readToEndAndClose()` (RevidCore) reads to the end and closes the read end; every
+- *The fix.* `Pipe.readToEndAndClose()` (TDReviewCore) reads to the end and closes the read end; every
   capture uses it. `spawn` adds `POSIX_SPAWN_CLOEXEC_DEFAULT` on Darwin, so a command gets descriptors 0, 1
   and 2 (the file actions' `/dev/null` and log) and nothing else revid holds, close-on-exec or not: a
   descriptor some other library leaks cannot reach a build or a test process either. Linux has no such
@@ -2998,7 +2998,7 @@ watchdog fires read as running (E111).
   run was stopped at about 133 s and 53–60 tests then ran alone, with 32 and 34 UNATTRIBUTED cells. Rerun with
   E110 (same protocol and VM): the first runs went on to 411 and 512 s, 32 and 35 tests ran alone, 18 and 13 cells
   were UNATTRIBUTED, and `revid pr` took 6,722 s rather than 6,106 s.
-- *The choice.* `ProcessRequest.activityDirectories` (RevidCore, language-neutral): each `ActivityDirectory`
+- *The choice.* `ProcessRequest.activityDirectories` (TDReviewCore, language-neutral): each `ActivityDirectory`
   names a root and a subdirectory prefix, and `ActivityWatch` counts as activity any change in the set or the
   sizes of the entries (files and directories) under the root's matching subdirectories, at any depth, checked at every poll
   (0.2 s) with the fixed paths. `SwiftArmRunner.swiftTest` passes the test process's own `TMPDIR` (E15 makes
@@ -3049,7 +3049,7 @@ pool (SW-20, EX-9, SW-19, NFR-1; amends E101; amended by E121).**
   and #291 has none: no entry read NOT-RUN in round 1 or with E110, nor UNATTRIBUTED here), none is UNATTRIBUTED and those tests all pass, tests run
   alone fall from 32 and 35 to 6 and 5, rerun processes from 34 and 37 to 9 and 8, and `revid pr` from 6,722 to
   5,331 s (`docs/m0-measurements.md`, "SW-20's watchdog on a real package").
-- *The choice.* `ProcessOutcome.stoppedAt` (RevidCore) records the wall-clock time the watchdog fired, read just
+- *The choice.* `ProcessOutcome.stoppedAt` (TDReviewCore) records the wall-clock time the watchdog fired, read just
   before the kill. `SwiftTestingStreamReader.read(_:stoppedAt:)` keeps each segment's `runStarted` time (the
   event's `instant.since1970`, `StreamInstant`), and in a segment that started after the stop a started test reads
   `notStartedWhenProcessDied`, so E101 puts it in the pool and the next together run gives it an outcome. In the first

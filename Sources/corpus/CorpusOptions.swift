@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCorpus
+import TDReviewCorpus
 
 /// `--corpus`, shared by every subcommand (E107).
 struct CorpusOptions: ParsableArguments {

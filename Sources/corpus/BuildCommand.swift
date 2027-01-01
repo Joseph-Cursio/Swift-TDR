@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCorpus
+import TDReviewCorpus
 
 /// `corpus build` (E107): `revid pr --tier 0` on each screened pull request's landed pair, one at
 /// a time, recording buildability by cause in `build.json`, measurements in `build-timing.json`,
@@ -48,7 +48,7 @@ struct BuildCommand: ParsableCommand {
                 clones: try CommandSupport.directory(clones, option: "--clones"),
                 store: store,
                 identity: try CommandSupport.identity(toolchain: true, store: store),
-                revid: RevidRunner(binary: revid)
+                revid: TDReviewRunner(binary: revid)
             )
             CommandSupport.print(CommandSummary.build(build, store: store, screen: try store.readScreen(draw)))
         }

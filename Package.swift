@@ -14,7 +14,7 @@ let swiftSettings: [SwiftSetting] = [
 ]
 
 let package = Package(
-    name: "Revid",
+    name: "TDReview",
     platforms: [
         // SW-25: macOS first (M1). Linux is SW-26 (M3).
         .macOS(.v15)
@@ -23,8 +23,8 @@ let package = Package(
         .executable(name: "revid", targets: ["revid"]),
         .executable(name: "doc-lint", targets: ["doc-lint"]),
         .executable(name: "corpus", targets: ["corpus"]),
-        .library(name: "RevidCore", targets: ["RevidCore"]),
-        .library(name: "RevidSwiftProfile", targets: ["RevidSwiftProfile"])
+        .library(name: "TDReviewCore", targets: ["TDReviewCore"]),
+        .library(name: "TDReviewSwiftProfile", targets: ["TDReviewSwiftProfile"])
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.0"),
@@ -35,13 +35,13 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
         // CF-1: `.revid.yml`. Composed as a node tree, so errors name the line (E57).
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.2.0"),
-        // Runs Specs/Features as tests. Only the RevidSpecs test target uses it, and it has no
+        // Runs Specs/Features as tests. Only the TDReviewSpecs test target uses it, and it has no
         // dependencies of its own.
         .package(url: "https://github.com/Joseph-Cursio/SwiftGherkin.git", from: "0.1.0")
     ],
     targets: [
         .target(
-            name: "RevidCore",
+            name: "TDReviewCore",
             dependencies: [
                 .product(name: "Crypto", package: "swift-crypto"),
                 .product(name: "Yams", package: "Yams")
@@ -49,9 +49,9 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
         .target(
-            name: "RevidSwiftProfile",
+            name: "TDReviewSwiftProfile",
             dependencies: [
-                "RevidCore",
+                "TDReviewCore",
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftParser", package: "swift-syntax")
             ],
@@ -60,8 +60,8 @@ let package = Package(
         .executableTarget(
             name: "revid",
             dependencies: [
-                "RevidCore",
-                "RevidSwiftProfile",
+                "TDReviewCore",
+                "TDReviewSwiftProfile",
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ],
             swiftSettings: swiftSettings
@@ -78,55 +78,55 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
         // M0's random-sample arm (§13.3, §16): the corpus frame, seeded draws and run sheets. The
-        // GitHub and network code lives here only, never in RevidCore or RevidSwiftProfile.
+        // GitHub and network code lives here only, never in TDReviewCore or TDReviewSwiftProfile.
         .target(
-            name: "RevidCorpus",
-            dependencies: ["RevidCore", "RevidSwiftProfile"],
+            name: "TDReviewCorpus",
+            dependencies: ["TDReviewCore", "TDReviewSwiftProfile"],
             swiftSettings: swiftSettings
         ),
         .executableTarget(
             name: "corpus",
             dependencies: [
-                "RevidCorpus",
-                "RevidCore",
+                "TDReviewCorpus",
+                "TDReviewCore",
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ],
             swiftSettings: swiftSettings
         ),
         .testTarget(
             name: "DocLintTests",
-            dependencies: ["DocLint", "RevidCore"],
+            dependencies: ["DocLint", "TDReviewCore"],
             swiftSettings: swiftSettings
         ),
         .testTarget(
-            name: "RevidCoreTests",
-            dependencies: ["RevidCore"],
+            name: "TDReviewCoreTests",
+            dependencies: ["TDReviewCore"],
             swiftSettings: swiftSettings
         ),
         .testTarget(
-            name: "RevidSwiftProfileTests",
-            dependencies: ["RevidSwiftProfile", "RevidCore"],
+            name: "TDReviewSwiftProfileTests",
+            dependencies: ["TDReviewSwiftProfile", "TDReviewCore"],
             swiftSettings: swiftSettings
         ),
         .testTarget(
-            name: "RevidCorpusTests",
-            dependencies: ["RevidCorpus", "RevidCore", "RevidSwiftProfile"],
+            name: "TDReviewCorpusTests",
+            dependencies: ["TDReviewCorpus", "TDReviewCore", "TDReviewSwiftProfile"],
             swiftSettings: swiftSettings
         ),
         // The living documentation (Specs/README.md): every scenario in Specs/Features is a test case.
         .testTarget(
-            name: "RevidSpecs",
+            name: "TDReviewSpecs",
             dependencies: [
                 // Specs/Features/command runs it.
                 "revid",
-                "RevidCore",
-                "RevidSwiftProfile",
+                "TDReviewCore",
+                "TDReviewSwiftProfile",
                 .product(name: "Gherkin", package: "SwiftGherkin"),
                 .product(name: "GherkinTesting", package: "SwiftGherkin"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax")
             ],
-            path: "Specs/RevidSpecs",
+            path: "Specs/TDReviewSpecs",
             swiftSettings: swiftSettings
         )
     ]

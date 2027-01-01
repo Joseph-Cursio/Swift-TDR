@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCore
+import TDReviewCore
 
 /// `revid clean` (NFR-7, E135): stops what killed runs left running and removes their folders, and SwiftPM's lock files
 /// for them. A run whose owning revid process is still running is left alone, as is one that was kept on purpose.

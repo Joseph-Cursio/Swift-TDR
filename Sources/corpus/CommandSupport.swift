@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import RevidCore
-import RevidCorpus
+import TDReviewCore
+import TDReviewCorpus
 
 /// What the subcommands share: RP-8's exit mapping (every refusal, missing input, git or host error
 /// exits 2 with one `error:` line on standard error), the tool identity, and printing.

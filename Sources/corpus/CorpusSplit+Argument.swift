@@ -1,5 +1,5 @@
 import ArgumentParser
-import RevidCorpus
+import TDReviewCorpus
 
 /// `corpus draw --split tuning|evaluation`.
 extension CorpusSplit: ExpressibleByArgument {}

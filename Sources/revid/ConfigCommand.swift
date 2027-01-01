@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import RevidCore
-import RevidSwiftProfile
+import TDReviewCore
+import TDReviewSwiftProfile
 
 /// `revid config`: the configuration `revid pr` would run with (CF-1). `--explain` adds where
 /// each value came from: the command line, `.revid.yml` at the base commit, or the profile's

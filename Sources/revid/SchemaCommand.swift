@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCore
+import TDReviewCore
 
 /// `revid schema` (RP-5, E53): prints the JSON Schema of `revid pr --format json`.
 /// `docs/schema/revid-pr.schema.json` is this output.

@@ -1,5 +1,5 @@
 import ArgumentParser
-import RevidCore
+import TDReviewCore
 
 /// `revid rules` (FI-5, NZ-4, E50): prints the rule document, generated from the rule table and
 /// FI-5's enumeration. `docs/rules.md` is this output.

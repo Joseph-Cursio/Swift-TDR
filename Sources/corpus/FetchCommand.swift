@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import RevidCore
-import RevidCorpus
+import TDReviewCore
+import TDReviewCorpus
 
 /// `corpus fetch` (network, E107): a full clone of every drawn repository under
 /// `<clones>/<database_id>` (or a fetch when present), each drawn pull request's

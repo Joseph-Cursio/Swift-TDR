@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import RevidCore
-import RevidSwiftProfile
+import TDReviewCore
+import TDReviewSwiftProfile
 
 /// `revid pr`: the behavior matrix for one package between two commits (EX-1, RP-1–RP-5).
 ///
@@ -210,7 +210,7 @@ struct PRCommand: ParsableCommand {
             packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
             tier: Tier(rawValue: resolved.tier) ?? .two,
             settings: settings,
-            toolVersion: Revid.configuration.version
+            toolVersion: TDReview.configuration.version
         )
         request.config = resolved
         request.supportScope = supportScope

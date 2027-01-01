@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidSwiftProfile
+import TDReviewSwiftProfile
 
 /// EX-10, E102: `revid locale-probe <file>`, hidden: the process `revid pr` starts once per run, under
 /// the tests' environment, to read `Locale.current` for the fingerprint (``LocaleProbe``). It reads no
