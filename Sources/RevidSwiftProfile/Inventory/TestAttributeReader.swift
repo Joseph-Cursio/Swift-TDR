@@ -9,8 +9,10 @@ struct AttributeFacts {
     var traits: [String] = []
     /// SW-15, D4: `.disabled(...)` and `.enabled(if:)` traits.
     var silenceMarkers: [SilenceMarker] = []
-    /// E141: one of the traits keeps the test from ever running.
-    var isSwitchedOff = false
+    /// E141: the markers of the traits that keep the test from ever running.
+    var switchedOffBy: [SilenceMarker] = []
+    /// E147: a `.disabled(why)` whose argument may be the comment, which switches the test off, or the condition.
+    var mayBeSwitchedOff = false
     /// D8: the `arguments:` collections, when parameterised.
     var arguments: ArgumentsFacts?
 }
@@ -35,7 +37,11 @@ enum TestAttributeReader {
             } else {
                 if let marker = silenceMarker(argument.expression) {
                     facts.silenceMarkers.append(marker)
-                    facts.isSwitchedOff = facts.isSwitchedOff || isAlwaysOff(argument.expression, marker: marker)
+                    if isAlwaysOff(argument.expression, marker: marker) {
+                        facts.switchedOffBy.append(marker)
+                    } else if mayBeOff(argument.expression, marker: marker) {
+                        facts.mayBeSwitchedOff = true
+                    }
                 }
                 facts.traits.append(BodyHasher.displayText(argument.expression))
             }
@@ -73,6 +79,14 @@ enum TestAttributeReader {
             argument.label?.text == "sourceLocation"
                 || argument.label == nil && argument.expression.is(StringLiteralExprSyntax.self)
         }
+    }
+
+    /// E147: a `.disabled` that isn't plainly off but has neither an `if:` nor a closure: `.disabled(reason)` is off,
+    /// `.disabled(isCI)` with a function's name isn't.
+    private static func mayBeOff(_ expression: ExprSyntax, marker: SilenceMarker) -> Bool {
+        guard marker == .disabled, let call = expression.as(FunctionCallExprSyntax.self) else { return false }
+        return call.trailingClosure == nil
+            && !call.arguments.contains { $0.label?.text == "if" || $0.expression.is(ClosureExprSyntax.self) }
     }
 
     /// D8: the collections' canonical text, the static case count, and a single array

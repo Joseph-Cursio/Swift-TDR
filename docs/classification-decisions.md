@@ -49,7 +49,9 @@ enclosing the test declaration, so newly nesting a test in another `#if` is Sile
 inside a file already wrapped in `#if canImport(Testing)`), and `compiled-out` (an enclosing
 clause can never be active: `#if false`, `#if 0`, or the `#else` of `#if true`; so changing
 `#if DEBUG` to `#if false` is Silenced). A marker doesn't say whether a condition is real: `.disabled()` and
-`.disabled(if: isCI)` have the same one, and that a test is plainly switched off is a fact of its own (E141). For an
+`.disabled(if: isCI)` have the same one, and that a test is plainly switched off is a fact of its own (E141). It is
+compared too (E147): a test that is plainly off now and wasn't is Silenced without a new marker, and a test that was
+plainly off can't be, but for the two exceptions that E147 names. For an
 inherited XCTest identity (D21) the
 placement is the concrete subclass's (and every intermediate class's), not only the
 ancestor method's.
@@ -107,7 +109,7 @@ is no test target, or anywhere in a package with a target at its root (`path: ".
 bodies changed too, and those it inherited; and a class moved to a production or test-support target. A file that an
 Xcode project in the package's directory builds now still reads Silenced: the package no longer runs it.
 
-**D7. Trait changes that don't add a silence marker make that test Support-affected.**
+**D7. Trait changes that don't silence the test (D4, E147) make that test Support-affected.**
 `traits` holds every trait as display text, silencing ones included, so a changed
 `.enabled(if:)` condition or a removed `.disabled` reads Support-affected (cause `trait`).
 `traits` also holds the enclosing `#if` clause chain (e.g. `#if os(macOS)`, `#else`), so a
@@ -125,7 +127,7 @@ or not. An edit that only adds cases has the direction `stricter` (E138).
 
 **D9. Non-test code in test files is test support (amended by E106: an assertion helper of a suite that only its own tests call, folded at both revisions, is part of their bodies instead).** For each test target, the profile
 reports *support items*: every declaration in a test-target file that is not a test
-function, an import, or a bare type shell. That covers helpers, stored properties,
+function, an import, or a bare type shell (amended by E146: swapped imports are a cause of their own). That covers helpers, stored properties,
 `setUp` / `tearDown`, `init`, file-scope functions and globals, and suite attributes.
 If the multiset of support items differs between base and head, every test in the
 target is Support-affected, with the changed files as causes (NZ-1 needs the file).

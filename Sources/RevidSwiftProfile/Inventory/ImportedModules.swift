@@ -1,3 +1,4 @@
+import RevidCore
 import SwiftSyntax
 
 /// D21, SW-10: the modules a file imports, `#if` clauses included.
@@ -9,8 +10,8 @@ struct ImportedModules {
     /// The modules and the declarations of the scoped imports: `import class Support.Fixture`.
     private(set) var scopedModules: Set<String> = []
     private(set) var scopedNames: Set<String> = []
-    /// Each import as written, with the `#if` conditions around it.
-    private(set) var texts: [String] = []
+    /// Each import, in the order of the file.
+    private(set) var all: [FileImport] = []
 
     /// Without a file, none.
     init(of tree: SourceFileSyntax? = nil) {
@@ -20,7 +21,17 @@ struct ImportedModules {
     private mutating func read(_ statements: CodeBlockItemListSyntax, conditions: String) {
         for statement in statements {
             if let node = statement.item.as(ImportDeclSyntax.self), let module = node.path.first?.name.text {
-                texts.append(conditions + BodyHasher.normalisedText(node))
+                var imported = FileImport(
+                    text: conditions + BodyHasher.normalisedText(node),
+                    module: module,
+                    // The module that isn't there can't be imported otherwise either.
+                    conditions: conditions == "#if canImport ( \(module) ) " ? "" : conditions,
+                    member: node.path.dropFirst().map(\.name.text).joined(separator: "."),
+                    isScoped: node.importKindSpecifier != nil
+                )
+                imported.isExported = TestSyntax.attribute(named: ["_exported"], in: node.attributes) != nil
+                imported.isTestFramework = ["Testing", "XCTest"].contains(module)
+                all.append(imported)
                 let isTestableImport = TestSyntax.attribute(named: ["testable"], in: node.attributes) != nil
                 isTestable[module] = isTestableImport && isTestable[module] != false
                 if node.importKindSpecifier == nil {
@@ -33,7 +44,8 @@ struct ImportedModules {
                 // A clause is compiled only if none before it is.
                 var around = conditions
                 for clause in block.clauses {
-                    around += [clause.poundKeyword.text, clause.condition?.trimmedDescription ?? "", ""]
+                    let condition = clause.condition.map { BodyHasher.normalisedText($0) } ?? ""
+                    around += [clause.poundKeyword.text, condition, ""]
                         .joined(separator: " ")
                     if case .statements(let inner)? = clause.elements {
                         read(inner, conditions: around)

@@ -2,7 +2,7 @@
 
 Generated from `Sources/RevidCore/Rules/` by `revid rules`. `RuleDocumentTests` checks that this file is
 current; rewrite it with `REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.
-Decisions E34–E50, E127, E133 and E144 in `docs/execution-decisions.md` explain the semantics.
+Decisions E34–E50, E127, E133, E144 and E147 in `docs/execution-decisions.md` explain the semantics.
 
 ## How to read this
 
@@ -102,7 +102,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | U6 | suspicious | unchanged, support-affected | P→SKIPPED | reports-skipped | — | R11 | on |
 | U7 | note | every row | head-side XPASS (any class) | reports-xpass | — | — | on |
 | U8 | suspicious | unchanged, support-affected | any→D, and R11 D | — | — | R11 | on |
-| U9 | neutral | unchanged, support-affected | SKIPPED→SKIPPED | reports-skipped | — | — | on |
+| U9 | neutral | unchanged, support-affected | SKIPPED→SKIPPED, and R11 SKIPPED | reports-skipped | — | — | on |
 | U10 | neutral | unchanged, support-affected | XFAIL→XFAIL, and no other cell green | reports-expected-failure | — | — | on |
 | X1 | most-suspicious | dropped, silenced | P→R, no replacement link | — | — | R10 | on |
 | X1r | suspicious | dropped, silenced | P→R, and an N1/N6/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to | linkage | — | R10 | needs static linkage (WL-1) |
@@ -184,13 +184,13 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 | unchanged | R00 DNC(unit)/SKIPPED · R11 DNC(unit)/SKIPPED | 3 |
 | unchanged | R00 DNC(unit)/SKIPPED/XFAIL | 11 |
 | unchanged | R11 SKIPPED/XFAIL | 5 |
-| support-affected | R00 DNC(unit)/SKIPPED · R01 DNC(unit)/SKIPPED · R10 DNC(unit)/SKIPPED · R11 DNC(unit)/SKIPPED | 12 |
+| support-affected | R00 DNC(unit)/SKIPPED · R01 DNC(unit)/SKIPPED · R10 DNC(unit)/SKIPPED · R11 DNC(unit)/SKIPPED | 14 |
 | support-affected | R00 DNC(unit)/SKIPPED/XFAIL | 317 |
 | support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL | 79 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 54 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 62 |
 | support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 59 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 203 |
-| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 72 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 244 |
+| support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 80 |
 | support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 163 |
 | support-affected | R01 DNC(unit)/SKIPPED/XFAIL | 80 |
 | support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 92 |
@@ -262,7 +262,6 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 - U4 + U7
 - U5 + U7
 - U6 + U7
-- U7 + U9
 - U7 + X2
 - U7 + X4
 - U7 + X5

@@ -13,8 +13,8 @@ struct SilencingTraitChangeTests {
     func changedCondition() throws {
         let result = RevisionPairFixture.classifyFile(
             Self.path,
-            base: "struct S { @Test(.enabled(if: true)) func t() { #expect(1 == 1) } }",
-            head: "struct S { @Test(.enabled(if: false)) func t() { #expect(1 == 1) } }"
+            base: "struct S { @Test(.enabled(if: isCI)) func t() { #expect(1 == 1) } }",
+            head: "struct S { @Test(.enabled(if: !isCI)) func t() { #expect(1 == 1) } }"
         )
         let row = try RevisionPairFixture.row("AppTests.S/t()", in: result)
         #expect(row.changeClass == .supportAffected)

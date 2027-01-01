@@ -14,6 +14,12 @@ public struct InventorySnapshot: Hashable, Sendable, Codable {
     /// Assumptions the profile made that a reader should know about (NFR-23), e.g. D21's
     /// XCTest superclass assumption. The classifier adds them to the disclosures, deduplicated.
     public var notes: [String]
+    /// E146: what each test-target file imports, by path. Read only by classification, and never encoded.
+    public var imports: [String: [FileImport]] = [:]
+
+    private enum CodingKeys: String, CodingKey {
+        case entries, undiscovered, unbuilt, supportItems, notes
+    }
 
     public init(
         entries: [InventoryEntry] = [],

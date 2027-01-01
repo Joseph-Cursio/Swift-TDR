@@ -112,8 +112,8 @@ Feature: A test the pull request did not edit
 
   Rule: On a support-affected test the same rules judge the new code against the old support
 
-    They read R00 and R10, so the support edit can't hide what the code change did. U8 reads R11 too: a test that
-    compiles at head is never said not to (E144).
+    They read R00 and R10, so the support edit can't hide what the code change did. U8 and U9 read R11 too: a test that
+    compiles at head is never said not to (E144), and one that runs there is never said to be skipped (E147).
 
     Scenario Outline: R00 <R00>, R10 <R10>, the same with the new support
       Given a support-affected test
@@ -131,6 +131,17 @@ Feature: A test the pull request did not edit
         | PASS    | SKIPPED   | U6   | suspicious |
         | PASS    | DNC(unit) | U8   | suspicious |
         | SKIPPED | SKIPPED   | U9   | neutral    |
+
+    Scenario Outline: A test that is switched on again and reads <R11> on the new code is not "skipped both sides"
+      Given a support-affected test
+      And its cells are R00 SKIPPED, R10 SKIPPED, R01 PASS and R11 <R11>
+      When the row is judged
+      Then the primary finding is gate at level indeterminate
+
+      Examples:
+        | R11    |
+        | PASS   |
+        | FAIL@A |
 
   Rule: When the new support changes the result on the new code, or fails only on the old, an S rule says how
 

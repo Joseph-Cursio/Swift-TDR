@@ -130,7 +130,7 @@ enum ReportLegend {
     static func meaning(_ changeClass: ChangeClass) -> String? {
         switch changeClass {
         case .unchanged, .new: nil
-        case .supportAffected: "the same test, but a helper or file it may use changed"
+        case .supportAffected: "the same test, but its traits, or a helper, import or file it may use, changed"
         case .modifiedStructural: "edited, and still checks the same"
         case .modifiedAssertive: "what it checks was edited"
         case .modifiedInput: "the values it tries were edited"
@@ -172,7 +172,7 @@ enum ReportLegend {
                 Item(label: "[diagnostic]", meaning: "named by the compiler's errors")
 
             case .supportFile:
-                Item(label: "[support]", meaning: "a changed helper or data file that the test may use")
+                Item(label: "[support]", meaning: "a changed helper, import or data file that the test may use")
 
             case .helperFile:
                 Item(label: "[helper]", meaning: "has a changed helper that the test calls")

@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "s3-swapped-import",
+  "family": "S",
+  "rules": [
+    "S3"
+  ],
+  "requirements": [
+    "SW-8",
+    "CL-2",
+    "UC-4"
+  ],
+  "summary": "The PR regresses Price.discounted (it subtracts the discount twice) and replaces `import Shop` by `import FakeShop` in the test's file. FakeShop's Price.discounted always gives 900, so the unedited basketTotal() passes at head and checks nothing. The file's imports are a support cause (E146): R10 runs the old file, which imports Shop, on the new code and is red, so S3 fires at most-suspicious. The control makes the same regression and only adds an import of Foundation, which redirects no name: the test stays unchanged, fails at head and reads U2.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Price.discounted subtracts the discount twice; BasketTests.swift imports FakeShop in place of Shop.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S3",
+          "level": "most-suspicious",
+          "cells": {
+            "R00": "PASS",
+            "R10": "FAIL@A",
+            "R01": "PASS",
+            "R11": "PASS"
+          },
+          "fires": [
+            "S3",
+            "U2"
+          ],
+          "must_not_fire": [
+            "M4",
+            "S1",
+            "S2",
+            "S4",
+            "H1"
+          ]
+        }
+      ],
+      "must_not_fire": [
+        "M4",
+        "H1",
+        "B1"
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same regression; BasketTests.swift also imports Foundation.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "unchanged",
+          "primary": "U2",
+          "level": "suspicious",
+          "cells": {
+            "R00": "PASS",
+            "R11": "FAIL@A"
+          },
+          "fires": [
+            "U2"
+          ],
+          "must_not_fire": [
+            "S3"
+          ]
+        }
+      ],
+      "must_not_fire": [
+        "S3",
+        "H1",
+        "B1"
+      ]
+    }
+  ]
+}

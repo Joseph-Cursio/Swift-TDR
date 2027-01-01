@@ -11,10 +11,17 @@ enum SupportReachChange {
         guard base.bodyHash == head.bodyHash, base.foldedBodyHash == head.foldedBodyHash,
               isUnfolded || base.arguments?.text == head.arguments?.text, base.traits.sorted() == head.traits.sorted()
         else { return [] }
-        return Set(differences(base: base, head: head).map { item in
+        let reached = Set(differences(base: base, head: head).map { item in
             if case .resource = item.kind { return SupportCause(kind: .resource, path: item.file) }
             return SupportCause(kind: .helper, path: item.file)
         })
+        // E146: it moved to a file of its target that gives its names another module's meaning. For another target,
+        // ``TargetSurroundings`` says what its names reach.
+        guard base.file != head.file, base.key.module == head.key.module,
+              FileImport.mayRedirect(from: base.imports, to: head.imports) else {
+            return reached
+        }
+        return reached.union([SupportCause(kind: .imports, path: head.file)])
     }
 
     /// What only the head test reaches or, when there is nothing, what only the base test did; empty when both reach

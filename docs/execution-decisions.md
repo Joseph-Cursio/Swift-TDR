@@ -3551,8 +3551,8 @@ run with no results is halved like a stopped one; tests that hang only together 
   that a few fixtures never hide a helper, then most tests first. Every row's `support_causes` in the JSON has them all,
   so the schema doesn't change.
 - *What it is.* A fact, not a finding: no rule, level or count changes, and it doesn't say that the file is weaker.
-- *Which files.* Those behind the `helper` and `resource` causes (CL-2) of the tests present at both revisions. "May
-  use" is CL-2's over-approximation: a changed file marks every test of its target, also when what changed in it is
+- *Which files.* Those behind the `helper` and `resource` causes, and since E146 `imports` (CL-2), of the tests present
+  at both revisions. "May use" is CL-2's over-approximation: a changed file marks every test of its target, also when what changed in it is
   `private`, and `--support-scope callgraph` narrows the count as it narrows the rows. Not named: `Package.swift`, which
   is no test code and would mark every test in each pull request that updates a dependency; a test's own traits, which
   nothing shares; and what a moved test merely reaches now, where no support changed (#42; `isSupportReachedByMove`, never
@@ -4019,8 +4019,8 @@ E35, E40 and E106, #60).**
   a test-only pull request X2 says what it did before.
 - *Groups.* Such rows share a group per file, before their hunks, so one disabled suite is one line.
 - *What it misses.* `.enabled(if: 1 > 2)` and other conditions that are false without being written so, `XCTSkip` at the
-  top of a test, and a test that was already silenced by a marker of the same kind (`.disabled(if: isCI)` to
-  `.disabled()`), which isn't Silenced at all. They read as before.
+  top of a test. They read as before. A test that was already silenced by a marker of the same kind
+  (`.disabled(if: isCI)` to `.disabled()`) was missed too, until E147.
 - *Tests.* `SwitchedOffTests`, `SwitchedOffFindingTests`; `Specs/Features/rules/dropped_and_silenced.feature`; planted
   `x1-silenced/control` and `x5-silenced-not-executable/control`.
 
@@ -4136,3 +4136,58 @@ E35, E40 and E106, #60).**
   file although it need not.
 - *Tests.* `TestRemovalTests`, `LeftOutTestEndToEndTests` (real builds), `RepairDiagnosticsRegressionTests`;
   `Specs/Features/rules/does_not_compile.feature`; the planted `n1-beside-new-api`.
+
+**E146. A test file that swaps an import is changed test support (CL-2, RP-2; amends D9 and E125, #108).**
+- *The problem.* `import Kiosk` became `import Kit`, where `Kit` has a `total` of its own that always gives the expected
+  answer. The test checks nothing of the product any more, and it read unchanged and "held", with no line that said that
+  anything had changed. revid compares a test's body, traits and the declarations around it, and an import is none.
+- *Now.* The file is a cause of its own kind, `imports`. Its tests are support-affected, so all four cells run, and the
+  first lines say "Test support changed: imports of PriceTests.swift (1 test may use it)". If the code broke in the same
+  pull request, the old import catches it (R10) and the new one doesn't, which is S3,
+  "Regression masked by a support change".
+- *What counts.* An edit by which a name can change its meaning while the file still compiles: one module's import went
+  and another's came, also when an `#if` around them decides; or the import of a single declaration (`import func
+  Kit.total`) came or went, as it wins over the same name elsewhere.
+- *What doesn't.* A whole module that is only added, or only removed: a name that two modules declare alike is mostly an
+  error (see the limits). `@testable`, the order, one `#if` that came, went or changed around all the imports it holds
+  (a scoped one still counts, as the file compiles without it), an `#if canImport(Kiosk)` around `import Kiosk`,
+  `import Foundation` for `import struct Foundation.URL`, and the test framework, which goes or comes when a file is
+  split or migrated.
+- *Helpers.* A helper's file with such an edit marks the tests that may use the helper, as an edit of the helper would
+  (D9, SW-14), and so does a helper that moved to another file of its target with such a difference: a `helper` cause
+  with the new file, whose own imports needn't have changed. A `private` helper doesn't, since only its own file's tests
+  use it. An assertion helper that is read as part of its suite's tests (E106) marks those tests.
+- *Exports.* Every file of a target sees what an `@_exported import` in any of them imports. So those are compared for
+  the target as a whole, a swap marks all of it, and they count as imports of each file whose own imports changed.
+- *Moves.* A renamed file is the same file. A test that moved to another file of its target, with such a difference,
+  reaches other code now (E125). For another target the names it reaches are compared instead, since its files import
+  other modules anyway.
+- *Limits.* revid doesn't look up what the two modules declare, so replacing `Foundation` by `FoundationEssentials` marks
+  the file too, and so does an `#if` that picks one of two modules, such as `Glibc` and `Musl`, when its conditions
+  change. Nobody is accused: the tests read Held, and the line states a fact. What revid doesn't see, all of it rare (#117):
+  an added module that declares a better match for the same arguments, a name of the standard library, or a type with the
+  name of a module; an overload that `@testable` shows or hides; a member that an extension in a module adds, which Swift
+  finds from every file once one file of the target imports the module; and a fixture without any code of its own
+  (`struct Item: Priced {}`) whose protocol or superclass comes from the other module, as D9 doesn't compare those.
+- *Schema.* 1.12: the cause `imports`.
+- *Tests.* `ImportChangeTests`; `Specs/Features/rules/shared_test_code.feature`; the planted `s3-swapped-import`.
+
+**E147. Switching a test off is silencing it, and switching it on isn't, whatever the marker (D4, D7, SW-15, X2, X5; amends E141, #109).**
+- *The problem.* D4 went by the names of the markers alone. `.disabled(if: isCI)` and `.disabled("off")` have the same one,
+  so a test that lost its condition and never runs any more wasn't silenced. `.disabled("off")` and `.enabled(if: isCI)`
+  have different ones, so a test that runs again was, and read X5, suspicious.
+- *Now.* E141's fact is compared. A test that is plainly off and wasn't is silenced, and the marker that does it is named.
+  No marker silences a test that was plainly off: whatever is added, it can't run less than never. It is support-affected
+  by its trait (D7), or modified when its body changed. One whose function is no test any more (D6) is still silenced.
+- *Not known.* `.disabled(why)` is off when `why` is the comment, and has a condition when it is a function's name. Only an
+  added marker silences such a test, so a reworded reason doesn't. And where the base has two tests of one name in the
+  branches of an `#if`, one of them live, an added marker silences as before, since either may have been the one that ran.
+  Where the head has two, one of them live, the other is silenced by an added marker, but not called switched off (X2).
+- *A test that is switched on again* is skipped with the old test code (R00, R10) and runs with the new (R01, R11). U9
+  read only the first two and said "Skipped both sides", neutral, also when the test fails on the new code. It asks for
+  R11 too now, so such a row is Indeterminate, as one that leaves `#if false` already was.
+- *Unchanged.* One condition for another: `.disabled(if: isCI)` → `.disabled(if: isMac)` is a trait change, and
+  `.disabled(if: isCI)` → `.enabled(if: isMac)` adds a marker and is silenced, as nobody can say from the source which
+  is stricter.
+- *Tests.* `SwitchedOffTests`, `SilencingTraitChangeTests`; `Specs/Features/classification/silencing.feature`,
+  `Specs/Features/rules/dropped_and_silenced.feature`, `Specs/Features/rules/unchanged.feature`.

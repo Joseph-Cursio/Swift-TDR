@@ -77,8 +77,12 @@ public enum UnchangedRules {
         ).grouped(by: .new).prd("any→D, and R11 D"),
         RuleSpec(
             .u09, .neutral, RuleText("Skipped both sides", flagged: "Not counted as held", benign: "—"),
-            scope: classes, pattern: .cells(CellConstraint(.old, .skipped), CellConstraint(.new, .skipped))
-        ).requiring(.reportsSkipped).prd("SKIPPED→SKIPPED"),
+            // R11 too: on a Support-affected row a test that was switched on again runs there (E147).
+            scope: classes,
+            pattern: .cells(
+                CellConstraint(.old, .skipped), CellConstraint(.new, .skipped), CellConstraint(.arm(.r11), .skipped)
+            )
+        ).requiring(.reportsSkipped).prd("SKIPPED→SKIPPED, and R11 SKIPPED"),
         RuleSpec(
             .u10, .neutral, RuleText("Known issue on both sides", flagged: "Not counted as held", benign: "—"),
             scope: classes, pattern: .cells(CellConstraint(.old, .xfail), CellConstraint(.new, .xfail))

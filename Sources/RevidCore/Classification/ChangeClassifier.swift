@@ -56,7 +56,11 @@ public struct ChangeClassifier: Sendable {
             base: base, head: head, pairs: matching.pairs, changedPaths: changedPaths, scope: supportScope
         )
         let baseTexts = DeclaredTexts(base)
-        var rows = matching.pairs.map { row(for: $0, support: support, baseTexts: baseTexts) }
+        let imports = ImportChanges(base: base, head: head)
+        var rows = matching.pairs.map { pair in
+            let changed = imports.causes(base: pair.base, head: pair.head)
+            return row(for: pair, support: support, imports: changed, baseTexts: baseTexts)
+        }
         rows += matching.noLongerDiscoverable.map { test in
             var row = Self.noLongerDiscoverableRow(test.entry, support: support)
             row.callersOfItsBody = test.function.map { function in
@@ -129,14 +133,14 @@ public struct ChangeClassifier: Sendable {
 
     /// A test present at both revisions (D3, D4, D7, D8, CL-3).
     private func row(
-        for matched: TestMatcher.Pair, support: SupportAnalysis, baseTexts: DeclaredTexts
+        for matched: TestMatcher.Pair, support: SupportAnalysis, imports: [SupportCause], baseTexts: DeclaredTexts
     ) -> ClassifiedRow {
         let pair = Self.comparable(matched)
         let (base, head) = (pair.base, pair.head)
         let rowSupport = support.causes(
             module: head.key.module,
             members: Set(base.contextMembers + head.contextMembers),
-            trait: SupportAnalysis.traitCause(base: base, head: head),
+            own: imports + [SupportAnalysis.traitCause(base: base, head: head)].compactMap(\.self),
             reach: SupportReachChange.causes(base: base, head: head, isUnfolded: pair.isUnfolded)
         )
         var row = ClassifiedRow(
@@ -156,12 +160,11 @@ public struct ChangeClassifier: Sendable {
         )
         // E125: a test that stayed reaches something else only because a support declaration was renamed or moved.
         row.isSupportReachedByMove = rowSupport.isReachOnly && (base.key != head.key || base.file != head.file)
-        // D4: only markers added at head count, as a multiset; a removed marker is not Silenced.
-        let addedMarkers = head.silenceMarkers.removingOccurrences(of: base.silenceMarkers).sorted()
-        if !addedMarkers.isEmpty {
+        let silencing = Self.silencingMarkers(pair)
+        if !silencing.isEmpty {
             row.changeClass = .silenced
-            row.silenceMarkers = addedMarkers
-            row.isSwitchedOff = head.isSwitchedOff && !base.isSwitchedOff
+            row.silenceMarkers = silencing
+            row.isSwitchedOff = head.isSwitchedOff && !pair.hasOtherLiveHead
         } else if base.bodyHash != head.bodyHash || base.foldedBodyHash != head.foldedBodyHash
             || base.arguments?.text != head.arguments?.text {
             // E106: a folded assertion helper's edit is an edit of its callers' bodies.
@@ -178,6 +181,17 @@ public struct ChangeClassifier: Sendable {
         }
         row.changedHelperFiles = Self.changedHelperFiles(base: base, head: head, baseTexts: baseTexts)
         return row
+    }
+
+    /// D4: the markers added at head, as a multiset; a removed one silences nothing. E147: nor does anything silence a
+    /// test that was plainly switched off, unless the base has a live one of its name. One that is off now, where it
+    /// had a condition, is silenced by the markers that do it, also by one that it already had.
+    private static func silencingMarkers(_ pair: TestMatcher.Pair) -> [String] {
+        let (base, head) = (pair.base, pair.head)
+        let added = head.silenceMarkers.removingOccurrences(of: base.silenceMarkers).sorted()
+        guard !base.isSwitchedOff else { return pair.hasOtherLiveBase ? added : [] }
+        guard !base.mayBeSwitchedOff, !pair.hasOtherLiveHead else { return added }
+        return (added + head.switchedOffBy.filter { !added.contains($0) }).sorted()
     }
 
     /// CL-3, D12, D13: the comparator's kind picks the modified class; an assertive

@@ -191,6 +191,11 @@
           "readme_control": "The helper only renames a local (U2)"
         },
         {
+          "id": "s3-swapped-import",
+          "readme_planted": "The test's file imports a fake in place of the code that regressed (S3)",
+          "readme_control": "The file only gains another import (U2)"
+        },
+        {
           "id": "s4-support-discriminates",
           "readme_planted": "A tightened helper discriminates on old code (S4)",
           "readme_control": "The helper only renames a local (U1)"

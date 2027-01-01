@@ -84,16 +84,15 @@ struct SupportAnalysis {
         addManifestCauses(changedPaths, base: base, head: head)
     }
 
-    /// The causes for a row in `module`, plus the row's own trait cause; deduplicated
+    /// The causes for a row in `module`, plus the row's `own` (its traits and imports); deduplicated
     /// and sorted (NFR-1). Under `callgraph`, a narrowable cause counts only when `members`
     /// (the row's base and head context members) reach it; `narrowed` says one was left out. `reach`
     /// (``SupportReachChange``) counts only when nothing else marks the row: a helper that changed can itself reach
     /// other declarations than before, and those are no causes of their own.
     func causes(
-        module: String, members: Set<String> = [], trait: SupportCause? = nil, reach: Set<SupportCause> = []
+        module: String, members: Set<String> = [], own: [SupportCause] = [], reach: Set<SupportCause> = []
     ) -> RowCauses {
-        var causes = causesByModule[module] ?? []
-        if let trait { causes.insert(trait) }
+        let causes = (causesByModule[module] ?? []).union(own)
         let narrowable = narrowableByModule[module] ?? []
         let all = causes.union(narrowable.map(\.cause))
         guard scope == .callgraph else {
@@ -181,6 +180,11 @@ struct SupportAnalysis {
         let reach = SupportItemReach(base: base, head: head, pairs: pairs)
         let baseGroups = Dictionary(grouping: reach.countedBaseItems, by: ItemSignature.init)
         let headGroups = Dictionary(grouping: reach.countedHeadItems, by: ItemSignature.init)
+        let imports = ImportChanges(base: base, head: head)
+        addImportCauses(baseGroups, headGroups, changes: imports)
+        for change in imports.exported {
+            causesByModule[change.target, default: []].insert(change.cause)
+        }
         for signature in Set(baseGroups.keys).union(headGroups.keys) {
             let baseItems = baseGroups[signature] ?? []
             let headItems = headGroups[signature] ?? []
@@ -201,9 +205,36 @@ struct SupportAnalysis {
         }
     }
 
+    /// E146: an unchanged support item whose file now imports another module may do something else, for every test that
+    /// may use it. A `private` one is left out: only its own file's tests use it, and they have the cause themselves.
+    private mutating func addImportCauses(
+        _ baseGroups: [ItemSignature: [SupportItem]],
+        _ headGroups: [ItemSignature: [SupportItem]],
+        changes: ImportChanges
+    ) {
+        for (signature, headItems) in headGroups
+        where signature.kind == .declaration && !SupportItemReach.isFilePrivate(signature.text) {
+            let baseFiles = (baseGroups[signature] ?? []).map(\.file)
+            let left = baseFiles.removingOccurrences(of: headItems.map(\.file))
+            for headItem in headItems {
+                // It stayed in its file, or came from one that no longer has it.
+                let isMoved = !baseFiles.contains(headItem.file)
+                let causes = (isMoved ? left : [headItem.file]).compactMap { file in
+                    changes.cause(from: file, to: headItem.file, isMoved: isMoved)
+                }
+                if let cause = causes.first {
+                    add(cause, module: signature.module, members: ContextMember.members(of: headItem))
+                }
+            }
+        }
+    }
+
     /// Cause `helper` with `file` for the rows of `module`, a head module; narrowable when the item has `members`.
     private mutating func addHelperCause(_ file: String, module: String, members: Set<String>) {
-        let cause = SupportCause(kind: .helper, path: file)
+        add(SupportCause(kind: .helper, path: file), module: module, members: members)
+    }
+
+    private mutating func add(_ cause: SupportCause, module: String, members: Set<String>) {
         if members.isEmpty {
             causesByModule[module, default: []].insert(cause)
         } else {

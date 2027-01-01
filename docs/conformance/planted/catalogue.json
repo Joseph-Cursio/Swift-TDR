@@ -820,6 +820,28 @@
           ]
         },
         {
+          "id": "s3-swapped-import",
+          "rules": [
+            "S3"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-8",
+            "CL-2",
+            "UC-4"
+          ],
+          "planted": "Price.discounted subtracts the discount twice; BasketTests.swift imports FakeShop in place of Shop.",
+          "control": "The same regression; BasketTests.swift also imports Foundation.",
+          "planted_rows": [
+            "ShopTests/basketTotal(): support-affected · S3 most-suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS; fires S3, U2; must not fire M4, S1, S2, S4, H1",
+            "must not fire anywhere: M4, H1, B1"
+          ],
+          "control_rows": [
+            "ShopTests/basketTotal(): unchanged · U2 suspicious · R00 PASS, R11 FAIL@A; fires U2; must not fire S3",
+            "must not fire anywhere: S3, H1, B1"
+          ]
+        },
+        {
           "id": "s4-support-discriminates",
           "rules": [
             "S4"

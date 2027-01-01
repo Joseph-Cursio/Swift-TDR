@@ -185,7 +185,7 @@ struct ModuleScan {
         inventory.entries += inherited.map { inheritedEntry, function in
             entry(inheritedEntry, function: function, references: ContextReferenceVisitor.references(of: function))
         }
-        inventory.entries = inventory.entries.map(withImports)
+        addImports(to: &inventory)
         inventory.undiscovered = undiscovered
         inventory.supportItems = supportItems.filter { item in
             item.kind != .declaration || !isFolded(names: item.names, suitePath: item.suitePath)
@@ -195,10 +195,17 @@ struct ModuleScan {
         return inventory
     }
 
-    /// E138: `entry` with the imports of the file it is declared in.
-    private func withImports(_ entry: InventoryEntry) -> InventoryEntry {
-        var updated = entry
-        updated.imports = index.imports[entry.file]?.texts.sorted() ?? []
-        return updated
+    /// E138, E146: what each file imports, for the target and for each test the file declares.
+    private func addImports(to inventory: inout ModuleInventory) {
+        inventory.imports = index.imports.mapValues { imported in
+            imported.all.sorted { $0.text < $1.text }.map { one in
+                var named = one
+                named.target = module
+                return named
+            }
+        }
+        for offset in inventory.entries.indices {
+            inventory.entries[offset].imports = inventory.imports[inventory.entries[offset].file] ?? []
+        }
     }
 }

@@ -85,6 +85,16 @@ struct SupportFileChangeTests {
         #expect(line.hasSuffix(" +1 more"))
     }
 
+    @Test("E146: a file of which only the imports changed says so, as changed even when it was renamed")
+    func importsOnly() throws {
+        let rows = [Self.row("a()", ["T/A.swift"], kind: .imports), Self.row("b()", ["T/B.swift"], kind: .imports)]
+        let paths = [Self.path("T/A.swift"), Self.path("T/B.swift", .added)]
+        #expect(try Self.line(rows, paths) == "Test support changed: imports of A.swift (1 test may use it), "
+            + "imports of B.swift (1 test may use it)")
+        let both = rows + [Self.row("c()", ["T/A.swift"])]
+        #expect(try Self.line(both, [paths[0]]) == "Test support changed: A.swift (2 tests may use it)")
+    }
+
     @Test("No line for what a moved test merely reaches now, though its new file changed")
     func reachedOnly() throws {
         var moved = Self.row("a()", ["T/Y.swift"])

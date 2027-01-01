@@ -25,10 +25,10 @@ struct ModuleTypeIndex {
         var scope: [String]
         /// D9 (#42): `private` or `fileprivate`, so that only its own file sees the type.
         var isFilePrivate = false
-        /// E141: its `@Suite` traits keep its tests from ever running.
-        var isSwitchedOff = false
-
-        var isCompiledOut: Bool { placement.clauses.contains(where: \.isCompiledOut) }
+        /// E141: the markers of its `@Suite` traits that keep its tests from ever running.
+        var switchedOffBy: [SilenceMarker] = []
+        /// E147: one of those traits may do so.
+        var mayBeSwitchedOff = false
     }
 
     /// D4: where a declaration sits: its file and the `#if` clauses around it, outermost first.

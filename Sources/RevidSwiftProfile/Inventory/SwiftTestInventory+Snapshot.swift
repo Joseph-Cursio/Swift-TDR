@@ -126,16 +126,18 @@ extension SwiftTestInventory {
         var entries: [InventoryEntry] = []
         var undiscovered: [UndiscoveredFunction] = []
         var supportItems: [SupportItem] = []
+        var imports: [String: [FileImport]] = [:]
         var assumedClassCount = 0
         var foldedHelperCount = 0
         for inventory in inventories {
             entries += inventory.entries
             undiscovered += inventory.undiscovered
             supportItems += inventory.supportItems
+            imports.merge(inventory.imports) { first, _ in first }
             assumedClassCount += inventory.assumedClassCount
             foldedHelperCount += inventory.foldedHelperCount
         }
-        return InventorySnapshot(
+        var snapshot = InventorySnapshot(
             entries: IdentityResolver.resolveCollisions(entries),
             undiscovered: undiscovered.sorted { lhs, rhs in
                 (lhs.key.description, lhs.file, lhs.bodyHash) < (rhs.key.description, rhs.file, rhs.bodyHash)
@@ -145,6 +147,8 @@ extension SwiftTestInventory {
             },
             notes: [assumedClassNote(assumedClassCount), foldedHelperNote(foldedHelperCount)].compactMap(\.self)
         )
+        snapshot.imports = imports
+        return snapshot
     }
 
     /// E106: the snapshot note for the assertion helpers counted in their callers' bodies; `nil`

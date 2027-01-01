@@ -69,8 +69,11 @@ enum TestEntryFactory {
             body: extracted.facts,
             flags: flags
         )
-        entry.isSwitchedOff = attributeFacts.isSwitchedOff || context.suiteSilence.isSwitchedOff
-            || context.enclosingClauses.contains(where: \.isCompiledOut)
+        let isCompiledOut = context.enclosingClauses.contains(where: \.isCompiledOut)
+        let compiledOut: [SilenceMarker] = isCompiledOut ? [.compiledOut] : []
+        let switchedOffBy = attributeFacts.switchedOffBy + context.suiteSilence.switchedOffBy + compiledOut
+        entry.switchedOffBy = deduplicated(switchedOffBy).map(\.rawValue).sorted()
+        entry.mayBeSwitchedOff = attributeFacts.mayBeSwitchedOff || context.suiteSilence.mayBeSwitchedOff
         return entry
     }
 

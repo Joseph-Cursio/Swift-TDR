@@ -254,6 +254,118 @@ Feature: Test code that several tests share
       When the pull request is judged
       Then the headline says "Test support added: Samples.swift (1 test may use it)"
 
+  Rule: A file that imports another module in place of the one it did is changed test support
+
+    The text of its tests is the same, but a name in them can mean something else: here, a fake's total() (E146).
+
+    Scenario: While nothing is broken, its tests read Held and the first lines name the file
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(into: 0) { $0 += $1 } }
+        """
+      And Sources/FakeLedger/Ledger.swift, the same at base and head, is:
+        """swift
+        public func total(_ values: [Int]) -> Int { 3 }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import FakeLedger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R01  | R10  | R11  |
+        | LedgerTests/totals() | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding | level   |
+        | LedgerTests/totals() | U1 Held | neutral |
+      And the headline says "Test support changed: imports of LedgerTests.swift (1 test may use it)"
+      And the comment mentions "Test support changed: imports of `LedgerTests.swift` (1 test may use it)"
+
+    # The old file, which imports the real code, still finds the bug.
+    Scenario: If the code breaks in the same pull request, the swap is most suspicious
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.dropLast().reduce(0, +) }
+        """
+      And Sources/FakeLedger/Ledger.swift, the same at base and head, is:
+        """swift
+        public func total(_ values: [Int]) -> Int { 3 }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import FakeLedger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R01  | R10    | R11  |
+        | LedgerTests/totals() | PASS | PASS | FAIL@A | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding                                  | level           |
+        | LedgerTests/totals() | S3 Regression masked by a support change | most-suspicious |
+
+    # If both modules had this total(), the call would be an error, so an added import can't redirect it unnoticed.
+    Scenario: An import that is only added changes nothing for the tests
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(into: 0) { $0 += $1 } }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Foundation
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R11  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the headline has the lines:
+        """
+        0 of 1 tests change outcome between old and new code.
+        held: 1; whether they execute the change: unknown
+        """
+
   Rule: A test checks no more than its helper does, and revid can't see what an earlier pull request took out of it
 
     # This follows the weaker helper above. The code now leaves out the last value, and no test is left to say so.

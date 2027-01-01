@@ -3,6 +3,8 @@ public struct SupportCause: Hashable, Sendable, Codable, Comparable {
     public enum Kind: String, CaseIterable, Hashable, Sendable, Codable {
         /// Non-test code in a test-target file changed, or the test now reaches other code there than it did (D9).
         case helper
+        /// A test-target file swapped one import for another, so its code may call another module's (E146).
+        case imports
         /// A non-Swift file under the test target changed (D10).
         case resource
         /// `Package.swift` changed (D11).
