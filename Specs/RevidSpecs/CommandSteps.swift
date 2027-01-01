@@ -10,6 +10,16 @@ enum CommandSteps {
         try registry.define("the tests start a process that detaches itself") { world, _ in
             world.command.hasDetachingTests = true
         }
+        try registry.define("the command {string} was killed while it {word}") { world, context in
+            let words = context.arguments.map(\.text)
+            world.command.earlier.append((words[0], RevidCommand.Stop(signal: SIGKILL, stage: try stage(words[1]))))
+        }
+        try registry.define("the command {string} has run") { world, context in
+            world.command.earlier.append((context.arguments[0].text, nil))
+        }
+        try registry.define("revid's folder in the temporary directory is a link to the package") { world, _ in
+            world.command.hasLinkedRuns = true
+        }
         try registry.define("the command is {string}") { world, context in
             try run(context.arguments[0].text, in: world)
         }
@@ -18,13 +28,17 @@ enum CommandSteps {
             guard let signal = signals[words[1]] else {
                 throw StepFailure("\"\(words[1])\" is none of \(signals.keys.sorted().joined(separator: ", ")).")
             }
-            guard let stage = StandInSwift.Stage(rawValue: words[2]) else {
-                throw StepFailure("A run can be stopped while it builds or tests, not while it \(words[2]).")
-            }
-            try run(words[0], in: world, stop: RevidCommand.Stop(signal: signal, stage: stage))
+            try run(words[0], in: world, stop: RevidCommand.Stop(signal: signal, stage: try stage(words[2])))
         }
         try definePrinted(in: &registry)
         try defineLeft(in: &registry)
+    }
+
+    private static func stage(_ word: String) throws -> StandInSwift.Stage {
+        guard let stage = StandInSwift.Stage(rawValue: word) else {
+            throw StepFailure("A run can be stopped while it builds or tests, not while it \(word).")
+        }
+        return stage
     }
 
     private static func run(_ line: String, in world: SpecWorld, stop: RevidCommand.Stop? = nil) throws {

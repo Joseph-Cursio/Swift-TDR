@@ -2,7 +2,8 @@ Feature: Stopping a run, and what it leaves behind
 
   A run takes minutes, so people press Control-C, which sends revid the signal SIGINT. revid then ends what it
   started, removes its folder in the temporary directory and writes no report (NFR-7, E13). Its exit code is the usual
-  one for a command that a signal stopped: 128 and the signal's number. One case doesn't work yet, and is marked. Small
+  one for a command that a signal stopped: 128 and the signal's number. After `kill -9` or a crash revid can't do that,
+  and `revid clean` does it later (E135). One case doesn't work yet, and is marked. Small
   folders without data, made by Swift's build tool, stay in the temporary directory after every run
   (https://github.com/Joseph-Cursio/Swift-TDR/issues/73).
 
@@ -82,3 +83,45 @@ Feature: Stopping a run, and what it leaves behind
       Then it exits with 130
       And nothing it started is still running
       And its folder in the temporary directory is still there
+
+  Rule: After a run was killed, "revid clean" ends what it left running and removes its folder
+
+    A server that detached itself is the exception here as well: it goes on, and is named if it works in the folder.
+
+    # `kill -9` leaves revid no time for anything, and neither does a crash.
+    Scenario: A run was killed while it tested
+      Given the command "revid pr" was killed while it tests
+      When the command is "revid clean"
+      Then it exits with 0
+      And it mentions "stopped "
+      And nothing it started is still running
+      And its folder in the temporary directory is gone
+
+    Scenario: With --dry-run it only says what it would do
+      Given the command "revid pr" was killed while it tests
+      When the command is "revid clean --dry-run"
+      Then it exits with 0
+      And it mentions "would stop "
+      And it mentions "would remove 1 run directory"
+      And its folder in the temporary directory is still there
+
+    Scenario: A run that was kept on purpose stays
+      Given the command "revid pr --tier 0 --keep-workspaces" has run
+      When the command is "revid clean"
+      Then it exits with 0
+      And it mentions "left 1 kept with --keep-workspaces"
+      And its folder in the temporary directory is still there
+
+    Scenario: With --kept, a run that was kept on purpose goes too
+      Given the command "revid pr --tier 0 --keep-workspaces" has run
+      When the command is "revid clean --kept"
+      Then it exits with 0
+      And its folder in the temporary directory is gone
+
+    # It may point to anything, and everything in it would be removed as a run.
+    Scenario: It does nothing if revid's folder is a link, and says so
+      Given revid's folder in the temporary directory is a link to the package
+      When the command is "revid clean"
+      Then it exits with 1
+      And it mentions "is a link or not your own, so nothing was done"
+      And the checkout is as it was

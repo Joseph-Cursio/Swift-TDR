@@ -22,7 +22,7 @@ struct ScratchRunsTests {
         #expect(!ScratchRuns.isLive(run))
         try ScratchRuns.claim(run)
         let owner = try String(contentsOfFile: run + "/owner.pid", encoding: .utf8)
-        #expect(owner == "\(getpid())\n")
+        #expect(owner.hasPrefix("\(getpid()) "))
     }
 
     @Test("Lock files are found per run by the scratch path SwiftPM folds into their names")

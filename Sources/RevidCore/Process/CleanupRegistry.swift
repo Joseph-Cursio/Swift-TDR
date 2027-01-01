@@ -43,6 +43,8 @@ public final class CleanupRegistry: Sendable {
             }
             let pid = try body()
             state.sessions.insert(pid)
+            // For `revid clean`, should this revid be killed and clean up nothing itself (E135).
+            state.directories.forEach { ScratchRuns.record(session: pid, in: $0) }
             return pid
         }
         guard let pid else {
@@ -69,7 +71,7 @@ public final class CleanupRegistry: Sendable {
         state.withLock { _ = $0.sessions.remove(session) }
     }
 
-    /// `directory` is removed on an interrupt, unless it `isKept` (`--keep-workspaces`, E132).
+    /// `directory` is removed on an interrupt, unless it `isKept` (`--keep-workspaces`, E135).
     public func register(directory: String, isKept: Bool = false) {
         state.withLock { state in
             state.directories.insert(directory)

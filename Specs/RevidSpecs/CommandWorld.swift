@@ -1,3 +1,4 @@
+import Foundation
 import Gherkin
 import RevidCore
 
@@ -8,6 +9,10 @@ struct CommandWorld {
     var hasDetachingTests = false
     /// Variables of the shell the command is typed in, by name.
     var variables: [String: String] = [:]
+    /// What was typed before the command, in the same folder, and when it was killed, if it was.
+    var earlier: [(line: String, stop: RevidCommand.Stop?)] = []
+    /// The folder for the runs' folders is a link to another one.
+    var hasLinkedRuns = false
     private var result: CommandResult?
 
     /// `When the command is ...`, or with `stop` `When the command ... is sent ... while it ...`.
@@ -18,11 +23,25 @@ struct CommandWorld {
         buildFailed: Set<Revision>,
         stop: RevidCommand.Stop? = nil
     ) throws {
-        let part = StandInSwift.Part(
-            results: results, buildFailed: buildFailed, waitsIn: stop?.stage, detaches: hasDetachingTests
-        )
+        let detaches = hasDetachingTests
+        func command(_ line: String, in repository: PullRequestRepository, waitsIn stage: StandInSwift.Stage?) throws
+            -> RevidCommand {
+            let part = StandInSwift.Part(
+                results: results, buildFailed: buildFailed, waitsIn: stage, detaches: detaches
+            )
+            return try RevidCommand(line, in: repository, part: part, variables: variables)
+        }
         result = try PullRequestRepository.with(files) { repository in
-            try RevidCommand(line, in: repository, part: part, variables: variables).run(stop: stop)
+            if hasLinkedRuns {
+                try FileManager.default.createSymbolicLink(
+                    at: repository.folder.appendingPathComponent("revid-arms"), withDestinationURL: repository.package
+                )
+            }
+            for before in earlier {
+                _ = try command(before.line, in: repository, waitsIn: before.stop?.stage)
+                    .run(stop: before.stop, leaves: true)
+            }
+            return try command(line, in: repository, waitsIn: stop?.stage).run(stop: stop)
         }
     }
 

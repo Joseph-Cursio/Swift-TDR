@@ -44,7 +44,7 @@ swift run revid pr --base <rev> --head <rev> --pass-env NAME  # NFR-13: pass thi
 swift run revid config --explain                            # resolved .revid.yml values and their sources (CF-3)
 swift run revid rules                                       # prints the rule table (= docs/rules.md)
 swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
-swift run revid clean                                       # removes leftover arm workspaces
+swift run revid clean                                       # stops and removes what killed runs left (E135)
 swift test --filter '^RevidSpecs\.'                          # the feature files in Specs/Features and the tests of their steps
 swift run doc-lint                                          # every requirement, decision and § reference resolves (E82)
 REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
@@ -170,7 +170,7 @@ requests; `MatrixRenderer` prints it, headline first. Every command runs under `
 session (`ProcessSession` kills descendants in
 other process groups and orphans), the signals revid handles at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`; a Swift Testing run's activity includes its targets' live streams under the
 process's `TMPDIR`, `ActivityDirectory`, since swiftbuild writes the channel file only at exit, E110; after it fires, a test process that started later is not running and its tests wait in the pool, `ProcessOutcome.stoppedAt`, E111; its deadlines on `SupervisionClock.awake`,
-`SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT, SIGTERM and, unless under `nohup`, SIGHUP (E132). Test
+`SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT, SIGTERM and, unless under `nohup`, SIGHUP (E132). It also notes the session of each command that `SupervisedProcess` starts (not git's) in the run's folder, by which `RunCleaner` (`revid clean`) finds what a killed revid left (E135). Test
 processes get only `SwiftDeterminismControls.testEnvironment` (`LC_ALL=C`, E105; on macOS their fresh home's own empty
 default keychain, `TestKeychain`, E109; macOS still shares Foundation's temp dir and
 UserDefaults; E15); builds and resolution get only `SwiftBuildEnvironment`'s list (E116, NFR-13; `--pass-env NAME` adds one to builds and tests, and its value reads `<NAME>` in reports),

@@ -198,8 +198,8 @@ says so, and a failed build of that arm reads INFRA, not build-failed, since the
 nothing of the revision. Workspaces live under `$TMPDIR/revid-arms/<run>/<arm>/`; the run
 directory holds an `owner.pid`. They are removed after the run and on SIGINT, SIGTERM and SIGHUP (E132)
 (`CleanupRegistry`), together with the lock files SwiftPM writes for them in the system
-temporary directory; `revid clean` removes what a killed run left and skips runs whose owner is
-a running revid (NFR-7). `--keep-workspaces` keeps them for inspection.
+temporary directory; `revid clean` stops and removes what a killed run left and skips runs whose owner is
+a running revid (NFR-7). `--keep-workspaces` keeps them for inspection, until `revid clean --kept` (E135).
 
 **E14. Two invocations per arm (EX-12).** Swift Testing runs with `--disable-xctest` and the
 event stream; XCTest runs with `--parallel --disable-swift-testing` and xUnit, in every arm, so
@@ -3862,3 +3862,35 @@ E35, E40 and E106, #60).**
   version of a rebased branch as `--base` gives no warning. `revid config` doesn't warn. Nothing was tried on a CI
   service.
 - *Tests.* `BaseCheckTests`; `Specs/Features/command/what_is_compared.feature`.
+
+**E135. `revid clean` stops what a killed run left running, and leaves kept runs alone (NFR-7; amends E13, #62).**
+- *The problem.* After a `kill -9` or a crash of revid the pull request's tests go on, without the watchdog. `clean`
+  removed the run's files and never looked at processes. It also removed runs made with `--keep-workspaces`.
+- *How it knows them.* revid notes the session of each command in the run's `sessions` file, right after it starts it
+  (`CleanupRegistry.spawn`), with the time the system says it started. `clean` stops every process of a session whose
+  leader is still that very process. A number that was given to another process since, also after a restart of the
+  machine, has another time.
+- *When the command has ended by itself* and left something behind, only the number is left to go by. The system gives
+  it to nobody else while the session lives, but may afterwards, so these must work in the run's folder too.
+- *A live run* is one whose revid still runs: `owner.pid` also has the time it started, so its name doesn't matter.
+  Before, a copy of revid under another name was taken for dead, and now its tests would have been killed too.
+- *Only folders of the user's own.* A link, or a folder of another user's, is left alone, and so is everything if
+  `revid-arms` itself is one. The `sessions` file is written without following a link or waiting for a pipe's reader,
+  as the tested code can put either there.
+- *Nothing on a guess.* Any other process that works in the folder is named and not stopped: a shell, an editor or a
+  `screen` opened there looks the same as a server that a test started and that detached itself (#63).
+- *Kept runs.* `--keep-workspaces` leaves a `kept` file. `clean` stops what such a run left running, if its revid was
+  killed, but keeps its folder unless `--kept` is given. Runs kept by an older revid have no such file, and are removed.
+- *What can't be removed.* Folders that a test made read-only are made writable first. What still can't be removed is
+  named with the system's reason.
+- *Sizes* are what the files take on the disk: a build makes files that claim many gigabytes.
+- *What it says.* A line for each run, with its age and size and what was done, before the line for all. `--dry-run`
+  does nothing else. It exits with 1 if something couldn't be stopped or removed. Names are quoted (D22), as the pull
+  request's code can choose them.
+- *Refused.* Finding the sessions without a note, by a Swift command that works in the folder (the issue's proposal): a
+  `swift test` that someone runs by hand in a kept run would match, and what an ended command left wouldn't.
+- *Limits.* A revid killed in the instant between starting a command and noting it leaves that one unnoted, and so does a
+  run of an older revid. git and `swift --version`, which revid starts without a session of their own, aren't noted
+  either: a git that is still writing the old or new code into the run's folder can bring that back after `clean` (#104). A
+  program that detached itself is named only if it works in the run's folder (#63). On Linux nothing was measured.
+- *Tests.* `RunCleanerTests`, with real processes; `Specs/Features/command/interruption.feature`.

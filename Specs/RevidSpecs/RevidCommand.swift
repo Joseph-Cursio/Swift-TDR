@@ -28,8 +28,6 @@ struct RevidCommand {
         let words = line.split(separator: " ")
         let command = words.first == "nohup" ? words.dropFirst() : words[...]
         try expect(command.first == "revid", "\"\(line)\" is no command of revid's.")
-        // It would remove the kept folders of the user's own runs if the temporary directory weren't the scenario's.
-        try expect(!words.contains("clean"), "No scenario runs revid clean.")
         self.line = line
         self.repository = repository
         self.variables = variables
@@ -52,8 +50,11 @@ struct RevidCommand {
         )
     }
 
-    /// Runs the command to its end, or until `stop`.
-    func run(stop: Stop? = nil) throws -> CommandResult {
+    /// Runs the command to its end, or until `stop`. With `leaves`, what it started goes on, for the command after it.
+    func run(stop: Stop? = nil, leaves: Bool = false) throws -> CommandResult {
+        if line.split(separator: " ").contains("clean") {
+            try Self.requireOwnRuns(bin.appendingPathComponent("revid"), environment, folder: repository.folder)
+        }
         let before = repository.snapshot()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
@@ -66,7 +67,12 @@ struct RevidCommand {
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = output.handle
         process.standardError = errors.handle
-        defer { end(process) }
+        var hasEnded = false
+        defer {
+            if !(leaves && hasEnded) {
+                end(process)
+            }
+        }
         try process.run()
         if let stop {
             try Self.wait("The run never got to the \(stop.stage.rawValue)") { swift.isWaiting || !process.isRunning }
@@ -81,6 +87,7 @@ struct RevidCommand {
             }
         }
         try Self.wait("revid didn't end") { !process.isRunning }
+        hasEnded = true
         try expect(swift.problems.isEmpty, "The stand-in for swift can't do this: \(swift.problems)")
         if line.hasPrefix("nohup ") {
             // As `nohup swift test` would give them (E132).
@@ -95,6 +102,26 @@ struct RevidCommand {
                 atPath: repository.folder.appendingPathComponent("revid-arms").path
             )) ?? [],
             variables: swift.variables()
+        )
+    }
+
+    /// Fails unless `revid clean` works on the scenario's folder: anywhere else it would stop and remove the user's own
+    /// runs. Asks revid itself, which then changes nothing.
+    static func requireOwnRuns(_ revid: URL, _ environment: [String: String], folder: URL) throws {
+        let process = Process()
+        process.executableURL = revid
+        process.arguments = ["clean", "--dry-run"]
+        process.environment = environment
+        let output = Pipe()
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        let text = String(bytes: output.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        process.waitUntilExit()
+        let last = text.split(separator: "\n").last ?? ""
+        try expect(
+            last.contains("\(folder.lastPathComponent)/revid-arms"), "revid clean would work on other runs: \(last)"
         )
     }
 

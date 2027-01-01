@@ -195,7 +195,8 @@ struct PRCommand: ParsableCommand {
             localeProbe: LocaleProbeCommand.launch
         )
         if keepWorkspaces {
-            FileHandle.standardError.write(Data("workspaces are kept under \(CleanCommand.scratchRoot)\n".utf8))
+            let line = "workspaces are kept under \(CleanCommand.scratchRoot) until `revid clean --kept`\n"
+            FileHandle.standardError.write(Data(line.utf8))
         }
         var request = MatrixRequest(
             repository: repository,
