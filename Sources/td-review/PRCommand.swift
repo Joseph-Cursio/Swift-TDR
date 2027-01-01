@@ -6,7 +6,7 @@ import TDReviewSwiftProfile
 /// `td-review pr`: the behavior matrix for one package between two commits (EX-1, RP-1–RP-5).
 ///
 /// Each arm is built and run in a scratch workspace written from the commit, never in the
-/// checkout (NFR-4), and removed afterwards (NFR-7). Only Tier 0 (R00 + R11) is built so far.
+/// checkout (NFR-4), and removed afterwards (NFR-7).
 /// Exit codes (RP-8): 0 when the report was written, whatever it found; 2 for usage, git and
 /// configuration errors; 3 when an arm could not run (INFRA).
 /// Before the first build it warns, on standard error, that both commits' code runs with the

@@ -77,6 +77,33 @@ struct CLIExitCodeTests {
         #expect(run.stdout.isEmpty)
     }
 
+    @Test("A pull request's number is answered with how to check it; another word is only named (#70)", arguments: [
+        ("12", 12), ("#7", 7), ("https://github.com/owner/name/pull/12/files", 12), ("github.com/o/n/pull/12#top", 12),
+        ("0", nil), ("12a", nil), ("main", nil), ("../pull/7/Package", nil), ("/Users/me/work/pull/12", nil), ("", nil),
+    ] as [(String, Int?)])
+    func pullRequestAdvice(word: String, number: Int?) throws {
+        for command in ["pr", "classify"] {
+            let run = try CLIRun.tdReview([command, word])
+            #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
+            #expect(run.stdout.isEmpty)
+            let advice = number.map {
+                ". To check a GitHub pull request, check it out first (gh pr checkout \($0)), then run "
+                    + "td-review \(command)"
+            }
+            #expect(run.stderr.hasPrefix("Error: Unexpected argument '\(word)'\(advice ?? "")\n"))
+        }
+    }
+
+    @Test("A mistyped option is named, also with a number after it (#70)", arguments: [
+        ["pr", "--watchdg", "300"], ["classify", "--bse", "12"], ["pr", "12", "--watchdg", "300"],
+    ])
+    func mistypedOption(arguments: [String]) throws {
+        let run = try CLIRun.tdReview(arguments)
+        #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
+        #expect(run.stderr.contains("Unknown option '--"))
+        #expect(!run.stderr.contains("gh pr checkout"))
+    }
+
     @Test("--pass-env takes the name of a variable that is set, and never repeats its argument (NFR-13)", arguments: [
         "planted-secret", "A=planted-secret", "",
     ])

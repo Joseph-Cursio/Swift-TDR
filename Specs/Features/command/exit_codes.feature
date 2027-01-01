@@ -66,6 +66,21 @@ Feature: Exit codes
       And it prints nothing but errors
       And it mentions "Unknown option '--fast'"
 
+    # Reading a pull request from GitHub by its number is planned (IN-4).
+    Scenario Outline: A pull request's <form> is answered with how to check it
+      When the command is "td-review pr <typed>"
+      Then it exits with 2
+      And it prints nothing but errors
+      And its errors have the lines:
+        """
+        Error: Unexpected argument '<typed>'. To check a GitHub pull request, check it out first (gh pr checkout 12), then run td-review pr
+        """
+
+      Examples:
+        | form    | typed                                 |
+        | number  | 12                                    |
+        | address | https://github.com/owner/name/pull/12 |
+
     Scenario: A key .td-review.yml doesn't have
       Given .td-review.yml, the same at base and head, is:
         """yaml
