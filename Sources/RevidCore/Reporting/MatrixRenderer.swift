@@ -178,11 +178,11 @@ public enum MatrixRenderer {
     /// disclosures; the cache hits; the integrity limit.
     static func provenance(_ report: MatrixReport) -> [String] {
         var lines = ["  \(report.header.versionLine)"]
-        lines.append("  base: \(report.header.base) (\(report.header.baseSelection))")
+        lines.append("  base: \(report.header.base) (\(ClassificationTextQuoting.quoted(report.header.baseSelection)))")
         lines += ArmKeyLines.trees(.base, arms: report.arms)
-        lines.append("  head: \(report.header.head) (\(report.header.headSelection))")
+        lines.append("  head: \(report.header.head) (\(ClassificationTextQuoting.quoted(report.header.headSelection)))")
         lines += ArmKeyLines.trees(.head, arms: report.arms)
-        lines.append("  package: \(report.header.packagePath)")
+        lines.append("  package: \(ClassificationTextQuoting.quoted(report.header.packagePath))")
         lines.append("  tier \(report.tier.rawValue): " + report.tier.arms.map(\.rawValue).joined(separator: ", "))
         for arm in report.arms {
             var line = "  \(arm.arm.rawValue): \(arm.status.rawValue)"

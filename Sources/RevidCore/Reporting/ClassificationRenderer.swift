@@ -24,8 +24,8 @@ public enum ClassificationRenderer {
     ) -> String {
         var lines: [String] = [
             header.versionLine,
-            "base: \(header.base) (\(header.baseSelection))",
-            "head: \(header.head) (\(header.headSelection))",
+            "base: \(header.base) (\(quoted(header.baseSelection)))",
+            "head: \(header.head) (\(quoted(header.headSelection)))",
             "package: \(quoted(header.packagePath))",
         ]
         lines += result.disclosures.map { "· \(quoted($0))" }

@@ -1,0 +1,18 @@
+@testable import RevidCore
+import Testing
+
+/// D22: what a header prints of names that git or the pull request supplies.
+@Suite("The commits' names in a report's header")
+struct MatrixRendererHeaderTests {
+    @Test("A branch name can hold characters that move or colour the text, and they are escaped (D22)")
+    func branchName() throws {
+        var report = try LedgerGoldenTests.report()
+        report.header.headSelection = "given: x\u{9B}31m\u{202E}y"
+        let text = MatrixRenderer.text(report, all: false)
+        #expect(text.contains("(\"given: x\\302\\23331m\\342\\200\\256y\")\n"))
+        let result = ClassificationResult(rows: [], changedPaths: [], disclosures: [], warnings: [])
+        let classified = ClassificationRenderer.text(result: result, header: report.header, all: false)
+        #expect(classified.contains("(\"given: x\\302\\23331m\\342\\200\\256y\")\n"))
+        #expect(!text.contains("\u{9B}") && !classified.contains("\u{9B}"))
+    }
+}
