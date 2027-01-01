@@ -73,6 +73,40 @@ struct HelperCallChecksTests {
         #expect(row.checksMovedInto == ["\(name) (PriceTests.swift)"])
     }
 
+    /// The call after the return is the last check at both revisions, and the one before it is only skipped at head.
+    @Test("An early return that moves in front of a check, with a helper's call after both")
+    func earlyReturn() throws {
+        let (check, exit, call) = ("#expect(f(1) == x)", "if slow { return }", "priceIs(f(2), x)")
+        func direction(_ base: [String], _ head: [String]) throws -> String {
+            let row = try Self.row(
+                Version(body: base.joined(separator: "; ")), Version(body: head.joined(separator: "; "))
+            )
+            return (row.direction?.rawValue ?? row.changeClass.rawValue) + ": " + row.reasons.joined(separator: ", ")
+        }
+        let skipped = try direction([check, exit, call], [exit, check, call])
+        #expect(skipped == "looser: new early return")
+        let skippedCall = try direction([check, call], [check, exit, call])
+        #expect(skippedCall == "looser: new early return")
+        let removed = try direction([exit, check, call], [check, call])
+        #expect(removed == "stricter: early return removed")
+        // Beside another input, a return that only the call came after doesn't read as tightening.
+        let besideAnInput = try direction(["load(50)", check, exit, call], ["load(1)", check, call])
+        #expect(besideAnInput == "modified-input: literal input changed")
+    }
+
+    @Test("A check moved into a function that was renamed too: the row has its new name")
+    func movedIntoRenamedFunction() throws {
+        let row = try Self.row(
+            Version(body: "#expect(f(1) == 150); priceIs(f(2), x)"),
+            Version(
+                body: "costs(f(1), 150); costs(f(2), x)",
+                helpers: Self.helper.replacingOccurrences(of: "priceIs", with: "costs")
+            )
+        )
+        #expect(row.reasons == ["opaque assertion changed: #expect → costs"])
+        #expect(row.checksMovedInto == ["costs (PriceTests.swift)"])
+    }
+
     @Test("A function that only got another name is the same check; one that checks less is not")
     func renamed() throws {
         let calls = ("priceIs(f(a), x)", "costs(f(a), x)")

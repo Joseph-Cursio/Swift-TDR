@@ -71,18 +71,18 @@ final class BodyFactsExtractor: SyntaxVisitor {
     }
 
     private func result(hasSyntaxErrors: Bool) -> ExtractedBody {
-        let lastAssertion = assertions.last?.position
-        let earlyExits = (lastAssertion.map { last in returnPositions.count { $0 < last } } ?? 0)
-            + foldedHelpers.earlyExits(assertions: assertions.map(\.position))
         var facts = BodyFacts(
             assertions: assertions.map(\.fact),
             tryOptionalCount: tryOptionalCount,
-            earlyExitCount: earlyExits,
+            earlyExitCount: earlyExits(before: assertions.filter { assertion in
+                assertion.fact.relation != AssertionPairComparison.helperCallRelation
+            }),
             inputLiterals: inputLiterals,
             trialBudgets: trialBudgets,
             hasSyntaxErrors: hasSyntaxErrors,
             bindings: bindingFacts()
         )
+        facts.earlyExitsBeforeCalls = earlyExits(before: assertions)
         facts.literalReads = bindingUses.literalReads(locals: locals)
         return ExtractedBody(
             facts: facts,
@@ -90,6 +90,13 @@ final class BodyFactsExtractor: SyntaxVisitor {
             callsPropertyCheck: callsPropertyCheck,
             containsIfConfig: containsIfConfig
         )
+    }
+
+    /// SW-16a: the returns before the last of `assertions`, and in each folded helper before its own last one.
+    private func earlyExits(before assertions: [(fact: AssertionFact, position: AbsolutePosition)]) -> Int {
+        let positions = assertions.map(\.position)
+        let own = positions.last.map { last in returnPositions.count { $0 < last } } ?? 0
+        return own + foldedHelpers.earlyExits(assertions: positions)
     }
 
     /// D12, D13: the bindings, with the initializer literals that read as expected values.

@@ -54,10 +54,11 @@ public struct SwiftBodyComparator: BodyComparator {
             declarations: declarations
         )
         let names = RenamedFunctions(base: base, head: head)
-        let findings = Self.assertionFindings(
+        let assertionFindings = Self.assertionFindings(
             base: baseBody.assertions.map { pairing.compared($0, side: .base) },
             head: headBody.assertions.map { pairing.compared(names.restored($0), side: .head) }
-        ) + Self.weakeningFindings(base: baseBody, head: headBody)
+        )
+        let findings = assertionFindings.map(names.named) + Self.weakeningFindings(base: baseBody, head: headBody)
         if let direction = Self.combine(findings.map(\.direction)) {
             var comparison = BodyComparison(
                 kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason))
@@ -109,7 +110,8 @@ public struct SwiftBodyComparator: BodyComparator {
     }
 
     /// SW-16a, D12: more `try?` outside assertions, or more early returns before the last
-    /// assertion, is looser; fewer is stricter.
+    /// assertion, is looser; fewer is stricter. With calls of asserting helpers counted as assertions (E139), more is
+    /// looser too, but fewer says nothing, as an added call doesn't.
     static func weakeningFindings(base: BodyFacts, head: BodyFacts) -> [DirectionFinding] {
         var findings: [DirectionFinding] = []
         if head.tryOptionalCount > base.tryOptionalCount {
@@ -117,7 +119,7 @@ public struct SwiftBodyComparator: BodyComparator {
         } else if head.tryOptionalCount < base.tryOptionalCount {
             findings.append(DirectionFinding(direction: .stricter, reason: "try? removed"))
         }
-        if head.earlyExitCount > base.earlyExitCount {
+        if head.earlyExitCount > base.earlyExitCount || head.earlyExitsBeforeCalls > base.earlyExitsBeforeCalls {
             findings.append(DirectionFinding(direction: .looser, reason: "new early return"))
         } else if head.earlyExitCount < base.earlyExitCount {
             findings.append(DirectionFinding(direction: .stricter, reason: "early return removed"))

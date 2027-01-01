@@ -14,7 +14,22 @@ struct RenamedFunctions {
             let same = old.keys.sorted().filter { new[$0] == nil && old[$0]?.textHash == function.textHash }
             names[name] = same.count == 1 ? same[0] : nil
         }
-        oldNames = names
+        // Two copies of one function: neither is the renamed one.
+        let counts = Dictionary(names.values.map { ($0, 1) }, uniquingKeysWith: +)
+        oldNames = names.filter { counts[$0.value] == 1 }
+    }
+
+    /// `finding` with the name that head uses for the function its check may have moved to, as ``restored(_:)`` gave it
+    /// the old one.
+    func named(_ finding: DirectionFinding) -> DirectionFinding {
+        guard let old = finding.movedInto,
+              let name = oldNames.keys.sorted().first(where: { oldNames[$0] == old }) else {
+            return finding
+        }
+        var named = finding
+        named.movedInto = name
+        named.reason = String(finding.reason.dropLast(old.count)) + name
+        return named
     }
 
     func restored(_ fact: AssertionFact) -> AssertionFact {

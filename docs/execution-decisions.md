@@ -3972,7 +3972,9 @@ E35, E40 and E106, #60).**
 - *Now.* A statement `priceIs(…)`, also with `self.`, `Self.`, `try` or `await`, is an assertion that revid can't read
   (D12), when a function of that name in the test target holds one it can (`AssertingFunctions`). Dropping it is
   `looser`, and any other change of it `unknown`. An added one gives no direction: `stricter` could make an edit
-  beside it read as harmless. A function that only got another name is the same check (`RenamedFunctions`).
+  beside it read as harmless. For the same reason an early return counts when it comes before such a call, and one less
+  before a call only is no tightening (`BodyFacts.earlyExitsBeforeCalls`). A function that only got another name is the
+  same check (`RenamedFunctions`).
 - *The report names the helper* when a call takes the place of an assertion: "the check may now be in priceIs
   (PriceTests.swift)". The level stays.
 - *Refused.* Reading a helper that is new at head into the test, so that an equal one reads as a refactor. In a trial
