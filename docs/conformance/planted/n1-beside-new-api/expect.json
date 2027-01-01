@@ -1,0 +1,132 @@
+{
+  "format": 1,
+  "id": "n1-beside-new-api",
+  "family": "N",
+  "rules": [
+    "N1",
+    "N2"
+  ],
+  "requirements": [
+    "EX-4"
+  ],
+  "summary": "A PR fixes Price.discounted (it divided by 10, not 100) and adds Price.doubled(_:). Its tests of both are in one file, which doesn't compile on old code. In the planted variant only the test of doubled holds the error, so it alone is left out (E145) and the test of the fix reads N1. In the control the error is in a helper of the file, so the whole file is emptied and the test of the fix reads DNC(collateral): Indeterminate.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "TotalTests.swift gains a test of the fix and a test that calls doubled.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "new",
+          "primary": "N1",
+          "level": "expected",
+          "cells": {
+            "R01": "FAIL@A",
+            "R11": "PASS"
+          },
+          "fires": [
+            "N1"
+          ],
+          "must_not_fire": [
+            "N2",
+            "N1i",
+            "gate"
+          ]
+        },
+        {
+          "test": "ShopTests/doublesPrice()",
+          "class": "new",
+          "primary": "N2",
+          "level": "uninformative",
+          "cells": {
+            "R01": "DNC(unit)",
+            "R11": "PASS"
+          },
+          "fires": [
+            "N2"
+          ],
+          "must_not_fire": [
+            "N1",
+            "gate"
+          ]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": {
+            "R00": "PASS",
+            "R11": "PASS"
+          }
+        }
+      ],
+      "must_not_fire": [
+        "H1",
+        "B1"
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same tests, but doubled is called in a helper function of the file.",
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "ShopTests/discountsPrice()",
+          "class": "new",
+          "primary": "gate",
+          "level": "indeterminate",
+          "cells": {
+            "R01": "DNC(collateral)",
+            "R11": "PASS"
+          },
+          "fires": [
+            "gate"
+          ],
+          "must_not_fire": [
+            "N1",
+            "N2"
+          ]
+        },
+        {
+          "test": "ShopTests/doublesPrice()",
+          "class": "new",
+          "primary": "gate",
+          "level": "indeterminate",
+          "cells": {
+            "R01": "DNC(collateral)",
+            "R11": "PASS"
+          },
+          "fires": [
+            "gate"
+          ],
+          "must_not_fire": [
+            "N1",
+            "N2"
+          ]
+        },
+        {
+          "test": "ShopTests/totalOfTwoItems()",
+          "class": "support-affected",
+          "primary": "gate",
+          "level": "indeterminate",
+          "cells": {
+            "R00": "PASS",
+            "R01": "DNC(collateral)",
+            "R10": "PASS",
+            "R11": "PASS"
+          }
+        }
+      ],
+      "must_not_fire": [
+        "N1",
+        "N2",
+        "H1",
+        "B1"
+      ]
+    }
+  ]
+}

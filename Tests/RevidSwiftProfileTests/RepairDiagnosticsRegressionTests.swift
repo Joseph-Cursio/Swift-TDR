@@ -70,7 +70,7 @@ struct RepairDiagnosticsRegressionTests {
         let cells = SwiftMatrixPipeline.repairCells(Self.side(), state: Self.repairedState())
         let legacy = try #require(cells.first { $0.key.name == "legacyTotal()" }?.cell)
         #expect(legacy.outcome == .dncUnit)
-        #expect(legacy.issues.map(\.message) == ["the file did not compile in this workspace and was excluded (EX-4)"])
+        #expect(legacy.issues.map(\.message) == ["the test did not compile in this workspace and was left out (EX-4)"])
         #expect(legacy.issues.first?.details == ["\(Self.testFile):5: type 'Price' has no member 'legacyTotal'"])
     }
 
@@ -97,5 +97,41 @@ struct RepairDiagnosticsRegressionTests {
         #expect(state.diagnosticLines["f"] == [3, 7, 20])
         #expect(state.diagnostics(in: "f", spans: [LineSpan(start: 1, end: 10)]) == ["f:3: z", "f:7: a", "f:7: b"])
         #expect(state.diagnostics(in: "g", spans: [LineSpan(start: 1, end: 10)]).isEmpty)
+    }
+
+    @Test("A test left out alone is DNC(unit) with its error; the other tests of its file have no cell (E145)")
+    func leftOutAlone() throws {
+        var state = WorkspaceState()
+        state.leftOut = [Self.testFile: [LineSpan(start: 4, end: 6)]]
+        state.record(BuildError(
+            path: Self.testFile, line: 5, column: 19, message: "no member", group: nil, isInPackage: true
+        ))
+        let cells = SwiftMatrixPipeline.repairCells(Self.side(), state: state)
+        #expect(cells.map(\.key.name) == ["legacyTotal()"])
+        #expect(cells.first?.cell?.outcome == .dncUnit)
+        #expect(cells.first?.cell?.issues.first?.details == ["\(Self.testFile):5: no member"])
+    }
+
+    @Test("DNC(collateral) names the error that had its file left out: one outside the tests before one in a test")
+    func collateralReason() throws {
+        var state = WorkspaceState()
+        state.excluded = [Self.testFile]
+        let record = { (line: Int, message: String, state: inout WorkspaceState) in
+            state.record(BuildError(
+                path: Self.testFile, line: line, column: 1, message: message, group: nil, isInPackage: true
+            ))
+        }
+        let other = { (state: WorkspaceState) in
+            SwiftMatrixPipeline.repairCells(Self.side(), state: state).first { $0.key.name == "otherTotal()" }?.cell
+        }
+        record(5, "in the test", &state)
+        let inTest = try #require(other(state))
+        #expect(inTest.outcome == .dncCollateral)
+        #expect(inTest.issues.first?.message.contains("for an error in ShopTests/legacyTotal() (EX-4)") == true)
+        #expect(inTest.issues.first?.details == ["\(Self.testFile):5: in the test"])
+        record(7, "outside", &state)
+        let outside = try #require(other(state)?.issues.first)
+        #expect(outside.message.contains("for an error in code outside its tests (EX-4)"))
+        #expect(outside.location?.line == 7 && outside.details == ["\(Self.testFile):7: outside"])
     }
 }

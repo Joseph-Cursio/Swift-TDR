@@ -121,7 +121,7 @@ yet (see Known failures). The Rules column lists the rules each fixture falsifie
 also check other rules along the way. The counts and tables below are generated (see Regenerating).
 
 <!-- generated: REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->
-The catalogue has 61 fixtures (143 variants), all committed: U 8, N 8, M 12, S 6, X 8, other 8 and property 11 (26 variants, network gate).
+The catalogue has 62 fixtures (145 variants), all committed: U 8, N 9, M 12, S 6, X 8, other 8 and property 11 (26 variants, network gate).
 
 ### U: unchanged tests
 
@@ -141,6 +141,7 @@ The catalogue has 61 fixtures (143 variants), all committed: U 8, N 8, M 12, S 6
 | Fixture | Rules | Planted | Control | Status |
 |---|---|---|---|---|
 | `n1-new-test-file` | N1, N3 | A new test fails on old code at its assertion (N1); C1a/C1b/C5 listed as disabled | The same new test passes on both versions (N3) | matches |
+| `n1-beside-new-api` | N1, N2 | A test of a fix beside a test of a new API in one file: only the latter is left out on old code (N1, N2) | The new API is called in a helper of the file: the whole file is left out (Indeterminate) | matches |
 | `n1i-setup-failure` | N1i | A new suite's init fails on old code (N1i) | Old code fails at the assertion, not in setup (N1) | matches |
 | `n2-new-api` | N2 | A new test calls an API only head declares: R01 DNC (N2) | A new test of existing API that old code gets wrong (N1) | matches |
 | `n3-unclaimed-hunk` | N3, N1 | A P→P new test links the PR's only, unclaimed hunk (N3 suspicious); also with an N1 row claiming a different hunk | An N1 row claims the hunk (N3 note); a P→P test that links no changed hunk (N3 note) | matches |

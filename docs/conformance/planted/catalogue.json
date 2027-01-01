@@ -243,6 +243,31 @@
           ]
         },
         {
+          "id": "n1-beside-new-api",
+          "rules": [
+            "N1",
+            "N2"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "EX-4"
+          ],
+          "planted": "TotalTests.swift gains a test of the fix and a test that calls doubled.",
+          "control": "The same tests, but doubled is called in a helper function of the file.",
+          "planted_rows": [
+            "ShopTests/discountsPrice(): new · N1 expected · R01 FAIL@A, R11 PASS; fires N1; must not fire N2, N1i, gate",
+            "ShopTests/doublesPrice(): new · N2 uninformative · R01 DNC(unit), R11 PASS; fires N2; must not fire N1, gate",
+            "ShopTests/totalOfTwoItems(): unchanged · U1 neutral · R00 PASS, R11 PASS",
+            "must not fire anywhere: H1, B1"
+          ],
+          "control_rows": [
+            "ShopTests/discountsPrice(): new · gate indeterminate · R01 DNC(collateral), R11 PASS; fires gate; must not fire N1, N2",
+            "ShopTests/doublesPrice(): new · gate indeterminate · R01 DNC(collateral), R11 PASS; fires gate; must not fire N1, N2",
+            "ShopTests/totalOfTwoItems(): support-affected · gate indeterminate · R00 PASS, R01 DNC(collateral), R10 PASS, R11 PASS",
+            "must not fire anywhere: N1, N2, H1, B1"
+          ]
+        },
+        {
           "id": "n1i-setup-failure",
           "rules": [
             "N1i"

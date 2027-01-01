@@ -62,6 +62,8 @@ enum MarkdownFindingTable {
             }
             let edits = MarkdownEditedTests.lines(Array(shown))
             body += edits.isEmpty ? [] : [""] + edits
+            let messages = MarkdownCompilerMessages.lines(Array(shown))
+            body += messages.isEmpty ? [] : [""] + messages
             let name = level.rawValue.prefix(1).uppercased() + level.rawValue.dropFirst()
             return MarkdownComment.details(summary: "\(name) (\(rows))", body: body)
         }

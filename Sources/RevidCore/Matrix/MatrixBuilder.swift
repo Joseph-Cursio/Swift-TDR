@@ -136,7 +136,8 @@ public struct MatrixBuilder: Sendable {
             return "the base does not build"
         }
         if let repair = arms[.r00]?.repair, repair.repaired {
-            return "the base tests needed compile repair (EX-4): \(repair.excluded.count) file(s) excluded, "
+            let tests = repair.leftOut.isEmpty ? "" : "\(repair.leftOut.count) test(s) left out, "
+            return "the base tests needed compile repair (EX-4): \(tests)\(repair.excluded.count) file(s) excluded, "
                 + "\(repair.failedTargets.count) target(s) not loaded"
         }
         // R00's own run: a selection cell's full-run counterpart when it has one.

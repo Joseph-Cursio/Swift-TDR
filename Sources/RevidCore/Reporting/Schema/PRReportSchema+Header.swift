@@ -62,6 +62,10 @@ extension PRReportSchema {
                     "number": .required(Schema.count),
                     "target": .optional(Schema.string),
                     "excluded": .required(strings),
+                    "left_out": .required(Schema.array(Schema.object("A test left out of its file (E145).", [
+                        "test": .required(Schema.string),
+                        "file": .required(Schema.string),
+                    ]))),
                     "diagnostics": .required(Schema.count),
                 ]))),
                 "failed_targets": .required(Schema.array(Schema.object("A DNC(target).", [

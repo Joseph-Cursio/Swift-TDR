@@ -157,9 +157,10 @@ results are in `docs/m0-measurements.md` (`WidthProbe`'s, E101's in-flight count
 production revision written by `GitRepository.export` (never the checkout). Each hosts its pure arm, then
 its hybrid: `OverlayPlan`/`HybridOverlay` swap the other revision's test and test-support roots in (SW-8),
 `ManifestDrift` gates targets whose declarations differ (static, SW-9; an unchanged non-static manifest
-that reads no files gates per target on the convention layout, E86; one notion of static, E91), and `SwiftWorkspace.repair` empties
-files that do not compile (whole build, then `--target T` rounds; `SwiftBuildLogParser`, `DNCContextFinder`,
-EX-4). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invocation (a hybrid only its
+that reads no files gates per target on the convention layout, E86; one notion of static, E91), and `SwiftWorkspace.repair` leaves out
+what does not compile (whole build, then `--target T` rounds; `SwiftBuildLogParser`, `DNCContextFinder`, EX-4): a
+test that holds the error is blanked in its file (`TestRemoval`), a file with an error elsewhere is emptied, and a
+target that then doesn't build is repaired again by whole files (E145). `SwiftArmRunner` runs one Swift Testing and one `--parallel` XCTest invocation (a hybrid only its
 selection, which the pure partner reruns, EX-2/EX-6; each `--filter` batch is a `FilterBatch` whose candidates
 are the tests its patterns select, E104; a skipped hybrid runs and swaps nothing and
 `HybridSelectionDisclosure` says so, E92), with EX-9 reruns by whole runner ID (E101:

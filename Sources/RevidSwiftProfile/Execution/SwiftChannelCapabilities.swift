@@ -10,7 +10,7 @@ public enum SwiftChannelCapabilities {
             reportsExpectedFailure: true,
             reportsXPass: true,
             caseIdentity: false,
-            excludeGranularity: .file,
+            excludeGranularity: .test,
             assertionSite: assertionSite,
             // E4: stable versions carry no backtrace; version 0's `_backtrace` is raw addresses.
             stackFrames: false,
@@ -27,7 +27,7 @@ public enum SwiftChannelCapabilities {
             // E9: only a strict `XCTExpectFailure` that matched nothing is reported.
             reportsXPass: false,
             caseIdentity: false,
-            excludeGranularity: .file,
+            excludeGranularity: .test,
             assertionSite: assertionSite,
             stackFrames: false,
             // `--parallel` runs each XCTest test in a process of its own.

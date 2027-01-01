@@ -81,7 +81,7 @@ extension SwiftMatrixPipeline {
             context.results[hybrid] = overlayFailed(hybrid, plan: plan)
             return
         }
-        let scope = RepairScope(PackageTargets(testSide.package), only: Set(plan.swappedTargets))
+        let scope = RepairScope(testSide, only: Set(plan.swappedTargets))
         let state = context.repair(hybrid, scope, workspace: &workspace)
         workspace.states[hybrid.tests] = state
         context.workspaces[production] = workspace

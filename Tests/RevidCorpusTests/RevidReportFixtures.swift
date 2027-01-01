@@ -62,7 +62,7 @@ enum RevidReportFixtures {
     /// A row whose `arm` cell is DNC(unit) with the compiler diagnostics `details`.
     static func dncRow(_ arm: String, file: String, details: [String]) -> String {
         let issue = "{\"location\": {\"path\": \(quoted(file)), \"line\": 3}, "
-            + "\"message\": \"the file did not compile in this workspace and was excluded (EX-4)\", "
+            + "\"message\": \"the test did not compile in this workspace and was left out (EX-4)\", "
             + "\"details\": [\(details.map(quoted).joined(separator: ", "))], \"provenance\": \"tool-generated\"}"
         let cell = "{\"outcome\": {\"kind\": \"DNC(unit)\"}, \"label\": \"DNC(unit)\", \"run\": \"full\", "
             + "\"provenance\": \"tool-generated\", \"issues\": [\(issue)], \"instrumented\": false}"

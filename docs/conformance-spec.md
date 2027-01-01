@@ -6,7 +6,7 @@ fixture that plays the scenario.
 
 - **Rules: 48 of 52 have a Swift fixture in both directions.** C1a, C1b and C5 wait for coverage (M3). Z1 cannot fire.
 - **Classes: 8 of 9.** Expectation-rerecorded waits for CL-4 (M3).
-- **Outcomes: 13 of 22.** The others are checked only by unit or end-to-end tests, or are not built. They are
+- **Outcomes: 14 of 22.** The others are checked only by unit or end-to-end tests, or are not built. They are
   [listed below](#gaps-in-the-swift-fixtures).
 - **Swift is not yet "supported" in §11.4's sense,** which needs every enabled scenario to match exactly.
 - **Appendix A has expected JSON for its M1 variant only.** The full v1.0 document needs coverage, commit review and the
@@ -201,7 +201,7 @@ A profile is **supported** when every scenario that its capability flags leave e
 | SKIPPED | The test skipped itself or is disabled | `u-newly-skipped/planted` |
 | XFAIL | A declared known issue happened | `u-known-issue-gone/control` |
 | DNC(unit) | The test's own code does not compile in this arm | `n2-new-api/planted` |
-| DNC(collateral) | Another test in the same load unit does not compile | no fixture: `HybridOverlayTests` |
+| DNC(collateral) | Code in the test's load unit that is in no test does not compile | `n1-beside-new-api/control` |
 | DNC(target) | The whole build fails | `b1-broken-base/does-not-build` |
 | HARNESS-INCOMPATIBLE | The two revisions' halves cannot be combined | `sw9-new-test-dependency/planted` |
 | NOT-RUN | The test was filtered out, or this arm's build has no such test | no fixture: `TwinDeclarationTests` |
@@ -226,7 +226,7 @@ it never guesses (NO-4).
 | `reports_expected_failure` | false | disabled: U10, N6, N7. A test whose known issue happens reads PASS | `xctest-lossy-channel/xctest` |
 | `reports_xpass` | false | disabled: U7 | `xctest-lossy-channel/xctest` |
 | `case_identity` | false | A parameterised test is one row, however many cases it has | no fixture: `CaseDeltaReportTests` |
-| `exclude_granularity` | file | A test that does not compile takes the rest of its file with it, as DNC(collateral) | no fixture: `HybridOverlayTests` |
+| `exclude_granularity` | test | fires: N1. A test that does not compile is left out alone, and the others of its file have their results | `n1-beside-new-api/planted` |
 | `assertion_site` | false | A new test that fails on old code and passes at head is N1i, never N1. With a known issue at head it is N7, never N6 | no fixture: `DisabledRulesTests` |
 | `stack_frames` | false | Where-to-look links are static, and labelled so | no fixture: `LedgerGoldenTests` |
 | `per_test_coverage` | false | disabled: C5, C1a, C1b. C1a and C1b need only aggregate coverage, so they stay on if any coverage ran. C4's coverage arm, WL-2 and WL-3 are off too | `n1-new-test-file/planted` |
@@ -252,9 +252,9 @@ Its M1 variant is committed as JSON, terminal text and Markdown (`docs/conforman
 
 These scenarios have no fixture repository, though they are enabled:
 
-- **Outcomes:** FAIL(outside), TIMEOUT, DNC(collateral), NOT-RUN, CANCELLED, INFRA, and the two structural marks (`—`, `·`),
+- **Outcomes:** FAIL(outside), TIMEOUT, NOT-RUN, CANCELLED, INFRA, and the two structural marks (`—`, `·`),
   which the fixtures' keys do not state.
-- **Flags:** `case_identity`, `exclude_granularity`, `assertion_site` and `stack_frames`.
+- **Flags:** `case_identity`, `assertion_site` and `stack_frames`.
 
 Two findings from writing this:
 

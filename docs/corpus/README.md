@@ -229,7 +229,7 @@ build's cause or `other`),
 `evidence_base` and `evidence_head` (the deciding line, absolute paths scrubbed), `cutoff` (the merge day
 passed as `--resolution-cutoff`), `resolution_disclosures` (revid's header lines about the cutoff or a missing
 `Package.resolved`, verbatim), `repaired_files_base/head` (integers: the distinct files EX-4's compile repair
-excluded on that side; absent when revid reported no repair for the side, and 0 when repair ran but excluded
+excluded, or left a test out of (E145), on that side; absent when revid reported no repair for the side, and 0 when repair ran but touched
 no file, for example when it only gave up a target). A side whose cutoff could not be met, or was not applied
 for either reason, but that built records `cutoff-failed` with status `builds`, or `builds-with-repair` when no
 rule names a cause for the repair (E81).
