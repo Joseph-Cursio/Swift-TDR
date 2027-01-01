@@ -15,6 +15,13 @@ struct MarkdownTextTests {
         #expect(MarkdownText.code("") == "` `")
     }
 
+    @Test("E143: a backtick with a combining mark is a backtick, and a bidirectional control can be seen")
+    func codeSpanOfHostileText() {
+        #expect(MarkdownText.code("a`\u{301}<b>`\u{301}") == "``a`\u{301}<b>`\u{301}``")
+        #expect(MarkdownText.code("`\u{301}b") == "`` `\u{301}b ``")
+        #expect(MarkdownText.code("b\u{202E}cba") == "`b\\u{202e}cba`")
+    }
+
     @Test("A fence outruns every backtick run inside it, so no line closes it early")
     func fence() {
         #expect(MarkdownText.fenced(["a"]) == ["```text", "a", "```"])

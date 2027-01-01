@@ -17,6 +17,9 @@ Tests (215):
   expected       LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()  new                 —     FAIL@A  —       PASS        N1 Demonstrates change         Money.swift:41-58 [static]
 … 208 held rows collapsed (--all)
 
+Edited tests:
+  LedgerTests.MoneyTests/totalOfEmptyIsZero() (Tests/LedgerTests/MoneyTests.swift:31): == → <=
+
 Why flagged:
   X1r: The old spec fails, and a new spec covers the same code
     may be harmless: A deliberate behaviour change with its replacement spec (rows linked)

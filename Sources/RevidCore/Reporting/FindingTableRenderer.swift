@@ -70,14 +70,15 @@ public enum FindingTableRenderer {
     static func grouped(_ rows: [MatrixRow], groups: [FindingGroup]) -> [FindingTableEntry] {
         var shown: Set<String> = []
         var entries: [FindingTableEntry] = []
-        for row in rows.sorted(by: precedes) {
+        let ordered = rows.sorted(by: precedes)
+        for row in ordered {
             guard let id = row.verdict?.group, let group = groups.first(where: { $0.id == id }) else {
                 entries.append(.row(row))
                 continue
             }
             if shown.insert(id).inserted {
-                let findings = rows.filter { $0.verdict?.group == id }.compactMap(\.verdict?.primaryFinding)
-                entries.append(.group(group, first: row, shared: FindingTableEntry.Shared(findings)))
+                let members = ordered.filter { $0.verdict?.group == id }
+                entries.append(.group(group, first: row, shared: FindingTableEntry.Shared(members)))
             }
         }
         return entries

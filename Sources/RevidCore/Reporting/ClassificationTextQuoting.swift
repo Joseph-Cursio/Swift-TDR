@@ -45,9 +45,13 @@ enum ClassificationTextQuoting {
             || (0x7F...0x9F).contains(value)
             || value == 0x2028 || value == 0x2029
             || scalar == "\"" || scalar == "\\"
-            || value == 0x200E || value == 0x200F
-            || (0x202A...0x202E).contains(value)
-            || (0x2066...0x2069).contains(value)
+            || isBidirectional(scalar)
+    }
+
+    static func isBidirectional(_ scalar: Unicode.Scalar) -> Bool {
+        let value = scalar.value
+        return value == 0x200E || value == 0x200F
+            || (0x202A...0x202E).contains(value) || (0x2066...0x2069).contains(value)
     }
 
     /// `byte` as exactly three octal digits.

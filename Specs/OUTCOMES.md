@@ -64,7 +64,6 @@ The most serious first, as judged from this page on 30 December 2026. The order 
   - a working test that is [deleted](Features/rules/dropped_and_silenced.feature), or switched off on a condition, is suspicious only if the pull request changes nothing but tests, comments in the Swift sources, and a README, changelog or licence. Otherwise it is a note. The first lines name the test either way. One that is plainly switched off is always suspicious.
   - a test that now calls [a weaker function](https://github.com/Joseph-Cursio/Swift-TDR/issues/52) can read as only restructured. One whose file [imports a fake instead](https://github.com/Joseph-Cursio/Swift-TDR/issues/108) still reads *held*.
   - any added check hides that [the test's input changed](https://github.com/Joseph-Cursio/Swift-TDR/issues/111).
-  - when a report says "Possibly weakened", it [doesn't show the edit](https://github.com/Joseph-Cursio/Swift-TDR/issues/83).
 - **Open questions:** should [removing a whole test target](https://github.com/Joseph-Cursio/Swift-TDR/issues/54), or leaving a test's file out in `Package.swift`, be suspicious? Does [a helper outside the suite](https://github.com/Joseph-Cursio/Swift-TDR/issues/54) belong to the tests that call it?
 - **Met when:** nobody can get a weakened test past a reviewer who reads the report. The figures above are for cheats that were chosen for the trial, so they don't say how often real ones are caught.
 
@@ -91,10 +90,10 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 ## 6. I understand what a finding says, and can check it myself
 
 - **Features:** [the evidence for a finding](Features/report/evidence.feature).
-- **Works:** the failure behind a finding is quoted with its file and line. When the report puts several tests into one entry, only the first one's is, even if the others failed with another message. The report in the terminal gives a reason for each kind of finding, why it may be harmless, and a short legend with the labels it uses. Its account of the run is short unless you ask for all of it. The comment for GitHub has the legend too, and the reasons for the first five suspicious entries.
+- **Works:** for an edited test the report says [what was edited and where](Features/report/evidence.feature), such as `expected 150 → 0`. The failure behind a finding is quoted with its file and line. When the report puts several tests into one entry, only the first one's is, even if the others failed with another message. The report in the terminal gives a reason for each kind of finding, why it may be harmless, and a short legend with the labels it uses. Its account of the run is short unless you ask for all of it. The comment for GitHub has the legend too, and the reasons for the first five suspicious entries.
 - **Mismatch:** for a failed Swift Testing check, the report [leaves out the value that the code gave](https://github.com/Joseph-Cursio/Swift-TDR/issues/57), though the design document and the example report have it.
 - **Not met:**
-  - for an edited test that passes in all four runs it [doesn't say what was edited](https://github.com/Joseph-Cursio/Swift-TDR/issues/83), or in which file. `revid classify` gives the reason, such as `== → >`. For an expected value that was changed on purpose, the terminal shows the old and the new check, and the comment neither.
+  - some edits are named without their values: a changed condition, a changed input in the test's body, or a list of cases that isn't written out. The report then has only the file and line on which the test starts.
 - **Met when:** someone who has never seen revid can explain a finding from the report alone. Not measured.
 
 ## 7. I can check my own change before I push it

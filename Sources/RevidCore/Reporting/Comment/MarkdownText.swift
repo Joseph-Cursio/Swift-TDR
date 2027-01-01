@@ -14,7 +14,7 @@ enum MarkdownText {
         let fence = String(repeating: "`", count: longestRun(of: "`", in: flat) + 1)
         // CommonMark strips one space from each side when both are there, and a backtick next to
         // the fence would lengthen it, so either case gets a space of padding.
-        let edgeTick = flat.hasPrefix("`") || flat.hasSuffix("`")
+        let edgeTick = flat.unicodeScalars.first == "`" || flat.unicodeScalars.last == "`"
         let spaced = flat.hasPrefix(" ") && flat.hasSuffix(" ")
         let pad = edgeTick || spaced ? " " : ""
         return fence + pad + flat + pad + fence
@@ -86,14 +86,24 @@ enum MarkdownText {
         lines.enumerated().map { index, line in index == lines.count - 1 ? line : line + "\\" }
     }
 
+    /// `text` on one line, with a bidirectional control, which could reorder what a reader sees, as `\u{202e}` (E143).
     static func singleLine(_ text: String) -> String {
-        String(text.map { $0.isNewline ? " " : $0 })
+        let flat = String(text.map { $0.isNewline ? " " : $0 })
+        guard flat.unicodeScalars.contains(where: ClassificationTextQuoting.isBidirectional) else {
+            return flat
+        }
+        let shown = flat.unicodeScalars.map { scalar in
+            ClassificationTextQuoting.isBidirectional(scalar)
+                ? "\\u{\(String(scalar.value, radix: 16))}" : String(scalar)
+        }
+        return shown.joined()
     }
 
-    static func longestRun(of character: Character, in text: String) -> Int {
+    /// By scalars: a backtick with a combining mark is another `Character`, and still a backtick to Markdown.
+    static func longestRun(of character: Unicode.Scalar, in text: String) -> Int {
         var longest = 0
         var current = 0
-        for each in text {
+        for each in text.unicodeScalars {
             current = each == character ? current + 1 : 0
             longest = max(longest, current)
         }

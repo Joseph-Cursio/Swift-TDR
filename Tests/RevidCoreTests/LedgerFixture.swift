@@ -32,7 +32,8 @@ enum LedgerFixture {
         _ changeClass: ChangeClass,
         _ cells: [Arm: Outcome],
         facts: RowFacts = RowFacts(),
-        evidence: [Arm: IssueEvidence] = [:]
+        evidence: [Arm: IssueEvidence] = [:],
+        line: Int? = nil
     ) -> MatrixRow {
         let baseKey = changeClass == .new ? nil : key
         let headKey = changeClass == .dropped ? nil : key
@@ -54,6 +55,7 @@ enum LedgerFixture {
             match: baseKey != nil && headKey != nil ? TestMatch(method: .key, score: 1, threshold: 1) : nil
         )
         row.changesOutcome = MatrixBuilder.changesOutcome(row, tier: .two)
+        row.headTest = line.map { TestDeclaration(key: key, span: LineSpan(start: $0, end: $0 + 4)) }
         return row
     }
 
@@ -89,7 +91,7 @@ enum LedgerFixture {
             ),
             row(
                 totalOfEmpty, .modifiedAssertive, [.r00: .pass, .r10: .pass, .r01: .pass, .r11: .pass],
-                facts: RowFacts(direction: .looser)
+                facts: RowFacts(direction: .looser, reasons: ["== → <="]), line: 31
             ),
             row(parses, .new, [.r01: .pass, .r11: .pass]),
             row(expires, .unchanged, [.r00: .pass, .r11: .flaky(failures: 2, runs: 3)]),

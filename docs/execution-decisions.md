@@ -4046,7 +4046,20 @@ E35, E40 and E106, #60).**
 - *Limits.* A test merged into one that was there before isn't named, nor is a duplicate that stays.
 - *Tests.* `PossibleReplacementTests`, `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.
 
-**E143. The report says what was edited in a test, and where it is (CL-3; amends E106, #83).**
+**E143. The report says what was edited in a test, and where it is (RP-3, RP-4, RP-5, CL-3; amends E48, E53, E56 and E106, #83).**
+- *The problem.* "Possibly weakened" asks the reader to look at an edit, but `revid pr` named neither the edit nor the
+  file when the test passes in all four runs, as it takes places from failure messages. The classifier had the reasons
+  (`== → >`, `expected 150 → 0`), and only `revid classify` printed them. For M3 the old and the new value are the best
+  clue that a test was edited to fit a bug, and the comment had neither.
+- *Now.* Below the table, a line for each edited test in it: its name, the file and the line on which it starts, and the
+  reasons. In the comment it is a list below each table, so the suspicious ones are outside any folded part, and those
+  at `verify` are in theirs. The JSON has every reason (`facts.reasons`) and `line` on each row; `schema_version` 1.9.
+- *Not in the table.* It is wider than most terminals already, and a row can have many reasons.
+- *Groups.* A group is one entry since its tests have one cause, but each was edited in its own way. So its first three
+  are described and the others counted; `--all` has each.
+- *Length.* At most five reasons for a test and 80 characters for each value. Two long values that begin alike are shown
+  from shortly before they differ, since a recorded text can be the same for a page. Any other long reason keeps its
+  start and its end.
 - *Values as written.* The comparator keeps a value as its tokens, so the reasons read `expected " a " → " ab "`, as if
   the strings had spaces. `SpelledValue` writes literals, calls, tuples and lists as they usually are; operators keep
   spaces around them. A value with an interpolated string, or with a quote in a regex, stays as tokens, as the end of
@@ -4055,4 +4068,10 @@ E35, E40 and E106, #60).**
   (200, 25, 195)`. As many that went as came, up to three, are paired in their order; else each list has its count and
   at most three of its cases. An edit that only adds or reorders cases says just that.
   `revid classify` shows both too.
-- *Tests.* `EditReasonsTests`.
+- *NFR-14.* Names, places and reasons are code spans in the comment. In the terminal, a text with a control character is
+  quoted (D22). A test's strings are free text, so two gaps in the comment's quoting are closed, for every text in it: a
+  backtick with a combining mark counts as a backtick, and a bidirectional control is written as an escape.
+- *Limits.* "condition changed" and "literal input changed" come without the values, and a snapshot's new content isn't
+  shown. The line is the test's, not the assertion's. Assertions are paired in the order of the source (D12), so in a
+  test with several edited ones an old value can stand beside another one's new value.
+- *Tests.* `EditedTestsTests`, `EditReasonsTests`; `Specs/Features/report/evidence.feature`.

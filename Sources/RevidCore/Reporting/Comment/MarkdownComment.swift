@@ -51,6 +51,7 @@ public enum MarkdownComment {
             MarkdownFindingTable.leadLines(
                 shown, hidden: Array(leading.dropFirst(MarkdownFindingTable.cap)), shortPath: shortPath
             ),
+            MarkdownEditedTests.lines(shown),
         ] + shown.map(MarkdownWhyDetails.section)
         let hunksLead = findings.lead.view == .hunks
         let hunks = hunkView(report, open: hunksLead)
