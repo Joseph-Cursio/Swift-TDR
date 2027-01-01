@@ -26,7 +26,10 @@ struct TDReview: ParsableCommand {
             try command.run()
         } catch {
             if exitCode(for: error).rawValue == ExitCode.validationFailure.rawValue {
-                FileHandle.standardError.write(Data((fullMessage(for: error) + "\n").utf8))
+                let message = PullRequestAdvice.added(
+                    to: fullMessage(for: error), arguments: Array(CommandLine.arguments.dropFirst())
+                )
+                FileHandle.standardError.write(Data((message + "\n").utf8))
                 Foundation.exit(ExitStatus.usageOrConfigError.rawValue)
             }
             exit(withError: error)
