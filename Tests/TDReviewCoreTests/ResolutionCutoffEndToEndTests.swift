@@ -4,10 +4,10 @@ import Testing
 
 /// EX-10, SW-9 on a real package: a revision with no committed `Package.resolved` resolves its
 /// file:// dependency under `--resolution-cutoff`. Builds and runs three arms, so it runs only
-/// with `REVID_E2E=1`.
+/// with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr resolution cutoff end to end (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "revid pr resolution cutoff end to end (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct ResolutionCutoffEndToEndTests {

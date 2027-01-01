@@ -9,7 +9,7 @@ struct CLIRun {
     var stderr: String
 
     /// Runs the `revid` executable built next to the test bundle with `arguments`, or `binary`
-    /// when given (the planted suite's `REVID_BIN`, E96), and `adding` beside this process's environment.
+    /// when given (the planted suite's `TD_REVIEW_BIN`, E96), and `adding` beside this process's environment.
     /// Standard error goes to `stderrURL` while it runs.
     static func revid(
         _ arguments: [String],
@@ -81,7 +81,9 @@ struct CLIExitCodeTests {
         "planted-secret", "A=planted-secret", "",
     ])
     func passedVariable(name: String) throws {
-        let run = try CLIRun.revid(["pr", "--pass-env", "REVID_SET", "--pass-env", name], adding: ["REVID_SET": "1"])
+        let run = try CLIRun.revid(
+            ["pr", "--pass-env", "TD_REVIEW_SET", "--pass-env", name], adding: ["TD_REVIEW_SET": "1"]
+        )
         #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
         #expect(run.stderr.contains("argument 2 of --pass-env is not the name of a variable that is set"))
         #expect(!run.stderr.contains("planted-secret"))

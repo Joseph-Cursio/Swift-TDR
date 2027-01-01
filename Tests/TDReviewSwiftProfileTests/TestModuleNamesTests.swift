@@ -30,10 +30,10 @@ struct TestModuleNamesTests {
     }
 
     /// Every character but NUL, `/` and `\`, 8,000 to a name, which starts with a letter. Runs SwiftPM, so it runs only
-    /// with `REVID_E2E=1`.
+    /// with `TD_REVIEW_E2E=1`.
     @Test(
-        "The module name is the installed SwiftPM's for every character (REVID_E2E=1)",
-        .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1")
+        "The module name is the installed SwiftPM's for every character (TD_REVIEW_E2E=1)",
+        .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1")
     )
     func everyCharacter() throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "revid-c99-\(UUID().uuidString)")

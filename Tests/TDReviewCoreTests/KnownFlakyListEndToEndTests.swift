@@ -2,10 +2,10 @@ import Foundation
 import TDReviewCore
 import Testing
 
-/// E128 on a real package, through `revid pr`. Runs only with `REVID_E2E=1`.
+/// E128 on a real package, through `revid pr`. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "The known-flaky list end to end (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "The known-flaky list end to end (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct KnownFlakyListEndToEndTests {

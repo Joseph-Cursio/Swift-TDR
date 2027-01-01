@@ -4,10 +4,10 @@ import Testing
 
 /// EX-10, §12.6 (E102, #23) on a real package: each test reports the `Locale.current` and the 1234.5
 /// sample its own test process sees, and both arms' fingerprints must give the same values, read by
-/// the run's one locale probe. Builds and runs two arms, so it runs only with `REVID_E2E=1`.
+/// the run's one locale probe. Builds and runs two arms, so it runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr fingerprint locale end to end (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "revid pr fingerprint locale end to end (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct LocaleFingerprintEndToEndTests {

@@ -3,10 +3,10 @@ import TDReviewCore
 import Testing
 
 /// EX-2–EX-4, EX-6, SW-8, SW-9, SW-11 on a real package: the hybrid arms. Builds both commits
-/// and swaps test trees, so each test takes about a minute; runs only with `REVID_E2E=1`.
+/// and swaps test trees, so each test takes about a minute; runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr hybrid arms end to end (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "revid pr hybrid arms end to end (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct PRCommandHybridEndToEndTests {

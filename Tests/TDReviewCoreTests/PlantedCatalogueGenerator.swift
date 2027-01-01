@@ -3,10 +3,10 @@ import Foundation
 /// E96: `docs/conformance/planted/catalogue.json` and the README's fixture tables, generated from
 /// the committed fixtures' `expect.json` (the checked keys) and `catalogue-source.json` (what a key
 /// cannot hold), so neither can drift from what the harness checks. `PlantedCatalogueDocumentTests`
-/// compares both with the committed files; `REVID_WRITE_PLANTED=1` rewrites them.
+/// compares both with the committed files; `TD_REVIEW_WRITE_PLANTED=1` rewrites them.
 enum PlantedCatalogueGenerator {
     /// The README's generated block lies between these two lines.
-    static let readmeBegin = "<!-- generated: REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->"
+    static let readmeBegin = "<!-- generated: TD_REVIEW_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->"
     static let readmeEnd = "<!-- end of generated tables -->"
 
     struct Failure: Error, CustomStringConvertible {

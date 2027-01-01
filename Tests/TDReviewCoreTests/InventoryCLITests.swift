@@ -15,7 +15,7 @@ struct InventoryCLITests {
         #expect(run.status == 0)
         let goldenPath = root.appending(path: "docs/conformance/inventory-fixture.json")
         let golden = try String(contentsOf: goldenPath, encoding: .utf8)
-        #expect(run.stdout == golden, "stale: swift build; REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden")
+        #expect(run.stdout == golden, "stale: build; TD_REVIEW_WRITE_GOLDEN=1 swift test --filter InventoryGolden")
     }
 
     @Test("Tests directly in Tests/ are listed, and how the targets were found goes to standard error (D19, D26)")

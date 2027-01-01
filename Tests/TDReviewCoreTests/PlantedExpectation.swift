@@ -14,7 +14,7 @@ struct PlantedExpectation: Decodable, Sendable {
     /// PRD requirements and sections the fixture exercises.
     var requirements: [String]?
     var summary: String
-    /// Extra gates beyond `REVID_E2E=1`: `network` needs `REVID_NETWORK=1`.
+    /// Extra gates beyond `TD_REVIEW_E2E=1`: `network` needs `TD_REVIEW_NETWORK=1`.
     var gates: [String]?
     /// Extra `revid pr` arguments (for example `--tier`, `1`).
     var arguments: [String]?

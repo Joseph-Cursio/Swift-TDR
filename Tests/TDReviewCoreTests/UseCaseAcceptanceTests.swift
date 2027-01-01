@@ -3,10 +3,10 @@ import TDReviewCore
 import Testing
 
 /// §4's use cases at MVP acceptance (M1 exit): UC-1 to UC-4, each a small package whose PR goes
-/// through the real `revid pr` at tier 2. Runs only with `REVID_E2E=1`.
+/// through the real `revid pr` at tier 2. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "UC-1 to UC-4: use-case acceptance on real PRs (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "UC-1 to UC-4: use-case acceptance on real PRs (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct UseCaseAcceptanceTests {

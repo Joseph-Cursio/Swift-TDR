@@ -3,10 +3,10 @@ import TDReviewCore
 import Testing
 
 /// §7.6–§7.8, TQ-1, WL-1 on a real package: a Ledger-shaped PR (Appendix A's shape, M1 variant)
-/// through `revid pr`. Runs only with `REVID_E2E=1`.
+/// through `revid pr`. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr findings end to end (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "revid pr findings end to end (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct PRCommandFindingsEndToEndTests {
@@ -111,7 +111,7 @@ struct PRCommandFindingsEndToEndTests {
         try fixture.write(".revid.yml", """
             tier: 0
             pinned:
-              REVID_PIN: "on"
+              TD_REVIEW_PIN: "on"
             known_flaky: [LedgerTests/redOnHead()]
             """)
         return try fixture.commit("config")
@@ -122,7 +122,7 @@ struct PRCommandFindingsEndToEndTests {
     static func expectConfigured(_ output: String, base: String) {
         let lines = squeezed(output)
         #expect(output.contains("  tier: 0 (.revid.yml at base \(base.prefix(7)))\n"))
-        #expect(output.contains("REVID_PIN=on: may mask"))
+        #expect(output.contains("TD_REVIEW_PIN=on: may mask"))
         #expect(lines.contains { $0.contains("/redOnHead()") && $0.contains("N4 Red new test · known-flaky (CF-2)") })
         #expect(output.contains("known-flaky list (CF-2): 1 test(s) listed; 0 change(s) of outcome"))
     }
@@ -203,7 +203,7 @@ struct PRCommandFindingsEndToEndTests {
             import Foundation
             import Testing
 
-            @Test func seesPin() { #expect(ProcessInfo.processInfo.environment["REVID_PIN"] == "on") }
+            @Test func seesPin() { #expect(ProcessInfo.processInfo.environment["TD_REVIEW_PIN"] == "on") }
             """)
         let head = try fixture.commit("head")
         let arguments = ["pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head]

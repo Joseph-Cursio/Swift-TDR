@@ -11,10 +11,10 @@ struct PlantedCase: Sendable, CustomTestStringConvertible {
     }
 
     /// Every variant of every fixture that does (`network: true`) or does not need the network,
-    /// sorted by fixture, then in the key's variant order; only the fixtures `REVID_PLANTED` names
+    /// sorted by fixture, then in the key's variant order; only the fixtures `TD_REVIEW_PLANTED` names
     /// (comma-separated ids) when it is set.
     static func all(network: Bool) -> [Self] {
-        let only = ProcessInfo.processInfo.environment["REVID_PLANTED"].map { value in
+        let only = ProcessInfo.processInfo.environment["TD_REVIEW_PLANTED"].map { value in
             Set(value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) })
         }
         return PlantedFixture.all()

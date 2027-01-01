@@ -5,10 +5,10 @@ import Testing
 
 /// E121 (#48) through the real pipeline: a test that blocks the main thread holds every `@MainActor` test of its
 /// process, so all of them were running when the watchdog stopped it. A small rerun limit keeps the crowds small.
-/// Builds both commits, so it runs only with `REVID_E2E=1`.
+/// Builds both commits, so it runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "EX-9 end to end: hangs past the rerun limit, and tests that hang only together (E121, REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "EX-9 end to end: hangs past the rerun limit, and tests that hang only together (E121, TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct HungGroupEndToEndTests {

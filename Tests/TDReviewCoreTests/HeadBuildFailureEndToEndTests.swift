@@ -4,10 +4,10 @@ import Testing
 
 /// E100 through the real pipeline: a head whose production code does not compile, with no manifest
 /// drift, so R10 is blocked by R11's failed build. Builds both commits, so it runs only with
-/// `REVID_E2E=1`.
+/// `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr end to end: a head that does not build (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "revid pr end to end: a head that does not build (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct HeadBuildFailureEndToEndTests {

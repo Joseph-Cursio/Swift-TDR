@@ -4,7 +4,7 @@ import TDReviewCore
 import Testing
 
 /// E110 and E111 through the real pipeline, each with a 5 s watchdog. Builds both commits, so it runs only with
-/// `REVID_E2E=1`.
+/// `TD_REVIEW_E2E=1`.
 ///
 /// E110: under `--build-system swiftbuild` SwiftPM writes the channel file and the console only when `swift test`
 /// exits, so before E110 a Swift Testing target that ran longer than the watchdog was stopped though its tests kept
@@ -18,8 +18,8 @@ import Testing
 /// silent tests that SwiftPM runs first (it runs targets in reverse order of name), and one of four 1 s tests: before
 /// E111 the four read UNATTRIBUTED in both arms and 6 tests ran alone.
 @Suite(
-    "SW-20's watchdog end to end: long targets go on, later helpers are not suspects (E110, E111, REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "SW-20's watchdog end to end: long targets go on, later helpers are not suspects (E110, E111, TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct WatchdogActivityEndToEndTests {

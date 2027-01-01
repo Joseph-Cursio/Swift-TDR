@@ -137,12 +137,12 @@ The M0 real-repository run (20 PRs of ten packages, cost, the §12 [U] probe res
 fixed as E84–E95): [docs/m0-real-repo-run.md](docs/m0-real-repo-run.md).
 The M0 [U] measurements in one place (coverage, mutation, shrink, crash-rerun and disk cost, the committed probes `Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe` and `CostStudy`): [docs/m0-measurements.md](docs/m0-measurements.md). The PRD's use cases
 (bug fix, refactor, behaviour change, suspicious PR) each run as a real PR in
-`REVID_E2E=1 swift test --filter UseCaseAcceptance`.
+`TD_REVIEW_E2E=1 swift test --filter UseCaseAcceptance`.
 The planted fixtures (§13.3: each rule's planted defect and its control, and the property-test
 fixtures) are in [docs/conformance/planted](docs/conformance/planted/README.md), with the complete
 list in `catalogue.json` (E96): `swift test --filter Planted` checks their answer keys, and
-`REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests` runs them through `revid pr`
-(`REVID_BIN=<path>` for a prebuilt binary; `REVID_NETWORK=1` only for fixtures that resolve a pinned
+`TD_REVIEW_E2E=1 TD_REVIEW_NETWORK=1 swift test --filter PlantedArmTests` runs them through `revid pr`
+(`TD_REVIEW_BIN=<path>` for a prebuilt binary; `TD_REVIEW_NETWORK=1` only for fixtures that resolve a pinned
 package).
 
 ## Reading a test run

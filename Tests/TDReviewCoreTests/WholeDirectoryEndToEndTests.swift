@@ -3,7 +3,7 @@ import TDReviewCore
 import Testing
 
 /// D26 on a real package whose lone targets keep their files directly in `Sources/` and `Tests/`. `classify` builds
-/// nothing; the `revid pr` runs build both commits and swap the whole of `Tests/`, so they need `REVID_E2E=1`.
+/// nothing; the `revid pr` runs build both commits and swap the whole of `Tests/`, so they need `TD_REVIEW_E2E=1`.
 @Suite("D26: a package with its files directly in Sources/ and Tests/", .serialized)
 struct WholeDirectoryEndToEndTests {
     /// `dynamic`: the manifest is not static, so its targets come from the fallback (D25).
@@ -95,7 +95,7 @@ struct WholeDirectoryEndToEndTests {
 
     @Test(
         "revid pr runs every arm: the new test fails on the old code, and R01 swaps the whole of Tests/",
-        .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+        .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
         arguments: [false, true]
     )
     func pullRequest(dynamic: Bool) throws {
@@ -115,7 +115,7 @@ struct WholeDirectoryEndToEndTests {
 
     @Test(
         "revid pr runs the hybrids when the head moves the tests into Tests/CalcTests (D26, SW-8)",
-        .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+        .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
         arguments: [false, true]
     )
     func movedTests(dynamic: Bool) throws {

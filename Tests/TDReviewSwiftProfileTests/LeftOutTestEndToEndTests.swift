@@ -5,10 +5,10 @@ import Testing
 
 /// E145 through the real pipeline (#77): a test that can't compile with the other commit's code is left out alone when
 /// that lets the rest of its file compile, and its whole file is left out when it doesn't. Builds both commits, so it
-/// runs only with `REVID_E2E=1`.
+/// runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "A test that does not compile is left out alone where it can be (EX-4, E145, REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "A test that does not compile is left out alone where it can be (EX-4, E145, TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct LeftOutTestEndToEndTests {

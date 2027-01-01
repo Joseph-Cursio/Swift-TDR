@@ -3,7 +3,7 @@
 /// that C99 left out (`ẞ`, Romanian `ș`, CJK extension A) are not in it.
 ///
 /// `swift package describe` at 6.4.4 keeps exactly these of U+0001 to U+2FFFF, which `TestModuleNamesTests` checks
-/// again with `REVID_E2E=1`.
+/// again with `TD_REVIEW_E2E=1`.
 enum C99Identifier {
     /// Annex D, in order, with neighbouring ranges joined.
     private static let annexD: [ClosedRange<UInt32>] = [

@@ -47,17 +47,17 @@ swift run revid schema                                      # prints the PR JSON
 swift run revid clean                                       # stops and removes what killed runs left (E135)
 swift test --filter '^TDReviewSpecs\.'                          # the feature files in Specs/Features and the tests of their steps
 swift run doc-lint                                          # every requirement, decision and § reference resolves (E82)
-REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
-REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
-REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
-REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
-REVID_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
-REVID_E2E=1 swift test --filter WatchdogActivityEndToEnd     # E110–E112: long targets go on, later helpers are not suspects, stopped XCTest reruns (~4 min)
+TD_REVIEW_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
+TD_REVIEW_WRITE_SCHEMA=1 TD_REVIEW_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
+TD_REVIEW_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
+TD_REVIEW_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
+TD_REVIEW_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
+TD_REVIEW_E2E=1 swift test --filter WatchdogActivityEndToEnd     # E110–E112: long targets go on, later helpers are not suspects, stopped XCTest reruns (~4 min)
 swift test --filter Planted                                  # planted fixtures: key format + catalogue (E96)
-REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests  # every planted fixture through revid pr (~30 s per variant)
-REVID_E2E=1 REVID_BIN=.build/release/revid swift test --filter PlantedArmTests  # same, against a prebuilt binary
-REVID_E2E=1 REVID_PLANTED=x3-removed-with-api,n2-new-api swift test --filter PlantedArmTests  # only these fixtures
-REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue    # regenerates planted catalogue.json and its README tables
+TD_REVIEW_E2E=1 TD_REVIEW_NETWORK=1 swift test --filter PlantedArmTests  # every planted fixture through revid pr (~30 s per variant)
+TD_REVIEW_E2E=1 TD_REVIEW_BIN=.build/release/revid swift test --filter PlantedArmTests  # same, against a prebuilt binary
+TD_REVIEW_E2E=1 TD_REVIEW_PLANTED=x3-removed-with-api,n2-new-api swift test --filter PlantedArmTests  # only these fixtures
+TD_REVIEW_WRITE_PLANTED=1 swift test --filter PlantedCatalogue    # regenerates planted catalogue.json and its README tables
 swift run corpus frame --as-of YYYY-MM-DD [--packagelist <sha>]   # network (gh): docs/corpus/frame.json, frame-repos.jsonl
 swift run corpus draw --name <n> --split tuning|evaluation --repos <m> --per-repo <k> [--offline]
 swift run corpus draw --name <n> --replay                     # offline; exit 1 when draw.json's bytes differ

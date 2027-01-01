@@ -118,8 +118,8 @@ struct XCTestDiscoveryTests {
     }
 
     @Test(
-        "The same methods as the installed XCTest lists (REVID_E2E=1)",
-        .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1")
+        "The same methods as the installed XCTest lists (TD_REVIEW_E2E=1)",
+        .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1")
     )
     func installedXCTest() throws {
         let fixture = try PackageRepositoryFixture()

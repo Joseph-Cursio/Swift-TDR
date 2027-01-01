@@ -17,17 +17,17 @@ struct PRReportDocumentTests {
         try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    @Test("docs/schema/revid-pr.schema.json is current (rewrite: REVID_WRITE_SCHEMA=1)")
+    @Test("docs/schema/revid-pr.schema.json is current (rewrite: TD_REVIEW_WRITE_SCHEMA=1)")
     func schemaFile() throws {
         let data = try PRReportSchema.json()
-        if ProcessInfo.processInfo.environment["REVID_WRITE_SCHEMA"] == "1" {
+        if ProcessInfo.processInfo.environment["TD_REVIEW_WRITE_SCHEMA"] == "1" {
             try data.write(to: Self.schemaPath)
         }
         let committed = try Data(contentsOf: Self.schemaPath)
         #expect(committed == data, """
             the schema changed: if it removes, renames or retypes anything, bump the major \
             PRReportDocument.currentSchemaVersion; if it only adds, bump the minor (RP-5, E53). \
-            Then REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter PRReportDocument
+            Then TD_REVIEW_WRITE_SCHEMA=1 TD_REVIEW_WRITE_GOLDEN=1 swift test --filter PRReportDocument
             """)
     }
 
@@ -55,14 +55,14 @@ struct PRReportDocumentTests {
         #expect(try DocumentFixture.all().count <= 32)
     }
 
-    @Test("Appendix A's document is golden (rewrite with REVID_WRITE_GOLDEN=1 swift test --filter PRReportDocument)")
+    @Test("Appendix A's document is golden (rewrite: TD_REVIEW_WRITE_GOLDEN=1 swift test --filter PRReportDocument)")
     func golden() throws {
         let data = try MatrixRenderer.json(try LedgerGoldenTests.report()) + Data("\n".utf8)
-        if ProcessInfo.processInfo.environment["REVID_WRITE_GOLDEN"] == "1" {
+        if ProcessInfo.processInfo.environment["TD_REVIEW_WRITE_GOLDEN"] == "1" {
             try data.write(to: Self.goldenPath)
         }
         let committed = try Data(contentsOf: Self.goldenPath)
-        #expect(committed == data, "stale: REVID_WRITE_GOLDEN=1 swift test --filter PRReportDocument")
+        #expect(committed == data, "stale: TD_REVIEW_WRITE_GOLDEN=1 swift test --filter PRReportDocument")
     }
 
     @Test("Appendix A's document: version, lead, rows by key, all four cells, hunks in the hunk view's order")

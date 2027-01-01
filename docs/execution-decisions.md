@@ -600,7 +600,7 @@ the list complete against `Outcome`), crossed with tiers 0–2, three capability
 randomised flag, Modified edit kinds and the cross-row facts (about 220,000 evaluations, run in
 parallel and merged in setting order). It checks the invariants on every combination; the Z1 set
 is empty and committed. `docs/rules.md` is generated from it, checked byte for byte by a test
-(`REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument` rewrites it) and printed by
+(`TD_REVIEW_WRITE_RULES_DOC=1 swift test --filter RuleDocument` rewrites it) and printed by
 `revid rules`; it publishes the D or declared cells no rule names, for PRD review. Every rule is
 unmeasured until SM-1 runs (NZ-4); the header fingerprints the table (every rule's levels, texts,
 facts, requirements, bucket and resolved alternatives per class).
@@ -745,7 +745,7 @@ report; the internal types keep their own Codable forms.
 **E54. The schema (RP-5).** `PRReportSchema` builds the JSON Schema in code, so every enum is
 the Swift cases (`CaseIterable`, `Outcome.kinds`, `WhereToLook.kinds`,
 `FindingClusterer.keyKinds`). `docs/schema/revid-pr.schema.json` is that output, checked byte
-for byte (`REVID_WRITE_SCHEMA=1 swift test --filter PRReportDocument` rewrites it); `revid
+for byte (`TD_REVIEW_WRITE_SCHEMA=1 swift test --filter PRReportDocument` rewrites it); `revid
 schema` prints it.
 - It uses a small subset of draft 2020-12: `type`, `properties`, `required`,
   `additionalProperties: false`, `items`, `enum`, `minimum`, `$ref`, `$defs`. Every object is
@@ -769,7 +769,7 @@ schema` prints it.
 
 **E55. The conformance golden (§11.4).** `docs/conformance/ledger-pr42-m1.json` is Appendix A's
 document in its M1 variant, with A.1's RP-1 header (four arms that ran, the pinned controls, the
-changed paths behind its hunks), checked byte for byte (`REVID_WRITE_GOLDEN=1 swift test --filter
+changed paths behind its hunks), checked byte for byte (`TD_REVIEW_WRITE_GOLDEN=1 swift test --filter
 PRReportDocument` rewrites it). It is large (about 600 KB) because every one of its 215 rows
 carries its findings' texts, as FI-6 asks.
 
@@ -977,7 +977,7 @@ repeated in a known-flaky group's title.
 
 The ninth increment adds M1's use-case acceptance: one small package per use case, its PR
 committed into a temporary repository and taken through the real `revid pr` binary at tier 2
-(`UseCaseAcceptanceTests`, `REVID_E2E=1`, about 3½ minutes). All four passed on the first run.
+(`UseCaseAcceptanceTests`, `TD_REVIEW_E2E=1`, about 3½ minutes). All four passed on the first run.
 
 ### Decisions
 
@@ -1181,7 +1181,7 @@ package (a Swift Testing suite with init, a stored property and suite traits, an
 setUp, helpers, a resource literal, a parameterised, a silenced, a config-dependent and an
 `XCTSkipIf` test), and `docs/conformance/inventory-fixture.json` is what `revid inventory --format json`
 prints for it (`InventoryRenderer.json`). `InventoryGoldenTests` compares the library's output byte for
-byte and rewrites it with `REVID_WRITE_GOLDEN=1`; `InventoryCLITests` compares the built binary's
+byte and rewrites it with `TD_REVIEW_WRITE_GOLDEN=1`; `InventoryCLITests` compares the built binary's
 output with the same file.
 
 **E81. The resolution cutoff (EX-10, SW-9; amends E21).** `revid pr --resolution-cutoff YYYY-MM-DD`
@@ -1207,7 +1207,7 @@ pins sorted by identity; each arm whose production revision was resolved this wa
 `resolution_cutoff` in RP-5's document (schema 1.2, optional). A revision with a committed lock file
 records no cutoff, so two runs on different days still print the same bytes. Recording resolved
 versions per arm and the test-dependency differs line stay P1. `CutoffResolutionTests` covers the
-pick, `ResolutionCutoffEndToEndTests` (REVID_E2E) a file:// dependency tagged 1.0.0 and 1.1.0 under
+pick, `ResolutionCutoffEndToEndTests` (TD_REVIEW_E2E) a file:// dependency tagged 1.0.0 and 1.1.0 under
 different `GIT_COMMITTER_DATE`s.
 
 ## Doc-lint (M0)
@@ -1687,13 +1687,13 @@ rows each must show; three are built end to end so far (`n1-new-test-file`,
   `catalogue-source.json`, which holds only what a key cannot (the family and fixture order, notes,
   planned entries with their whole entry, the unreachable and expected-disabled rules, and the
   README's two short phrases per fixture). `PlantedCatalogueDocumentTests` compares both with the
-  committed files byte for byte, and `REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue`
+  committed files byte for byte, and `TD_REVIEW_WRITE_PLANTED=1 swift test --filter PlantedCatalogue`
   rewrites them, as the other goldens are rewritten; the README's block lies between `generated`
   markers. A known gap's mismatch lines are copied from the mismatch lines a run of the harness reports.
-- *Harness.* `PlantedArmTests` (`REVID_E2E=1`) takes every variant of every fixture, sorted, commits
+- *Harness.* `PlantedArmTests` (`TD_REVIEW_E2E=1`) takes every variant of every fixture, sorted, commits
   it into a temporary repository (`GitFixture`), runs the real `revid pr --format json` (`CLIRun`; the
-  binary built next to the test bundle, or `REVID_BIN`) and compares the report with the key
-  (`PlantedCheck`, whose comparison `PlantedCheckTests` falsifies in turn). `REVID_PLANTED` limits a
+  binary built next to the test bundle, or `TD_REVIEW_BIN`) and compares the report with the key
+  (`PlantedCheck`, whose comparison `PlantedCheckTests` falsifies in turn). `TD_REVIEW_PLANTED` limits a
   run to the fixtures it names (comma-separated ids).
 - *Known gaps.* Where the PRD's behaviour is not built (SW-16b's directions and NO-6's labels, both
   gated on VA-9; SW-15's P1 property markers; TQ-2's checks), the key still states the PRD's
@@ -1706,7 +1706,7 @@ rows each must show; three are built end to end so far (`n1-new-test-file`,
 - *Property fixtures.* They pin swift-property-based with `exact: "2.0.1"` and commit its
   `Package.resolved` (revision `7d405e7`); 2.0.1 is the last release in SW-1's affected range, so the
   thrown-error fixture reads PASS on purpose, with §12.10's disclosure. Resolution fetches the pin, so
-  these fixtures carry the `network` gate and also need `REVID_NETWORK=1`. `#expect(try f() == x)`
+  these fixtures carry the `network` gate and also need `TD_REVIEW_NETWORK=1`. `#expect(try f() == x)`
   inside a `propertyCheck` closure compiles only when the closure is written `number throws in`:
   the closure's throwing is not inferred from a `try` inside the macro's argument (Swift 6.4).
 - *What the first runs showed.* All three fixtures matched on their first run, with the debug and the
@@ -2079,7 +2079,7 @@ halved past the budget; amended by E124: tests that another swift-testing leaves
   alone and then had no cell, an earlier process recorded beside it, a held test whose other suspect
   was never run alone, and a later batch's spent budget; `CrashAttributionBudgetTests` through the kept
   process running suspects never run alone (passing, and crashing together) and halving that counts
-  chunks; `CrashRerunEndToEndTests` (`REVID_E2E=1`) runs a sync crowd with a limit of 16 rerun
+  chunks; `CrashRerunEndToEndTests` (`TD_REVIEW_E2E=1`) runs a sync crowd with a limit of 16 rerun
   processes and an async crowd with a limit of 20 through the pipeline, where the free trap must read CRASH with N4, its neighbours PASS, no
   CR1 and no UNATTRIBUTED warning.
 
@@ -2179,7 +2179,7 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: it
   `SkippedHybridDisclosureTests` (a skipped hybrid's
   fingerprint gives the run's reading and spawns nothing); `LocaleProbeCLITests` (the hidden
   subcommand writes its file, prints nothing, and is not in `--help`); `LocaleFingerprintEndToEndTests`
-  (`REVID_E2E=1`: on both channels and both arms of a tier-0 run, the test process's `Locale.current`
+  (`TD_REVIEW_E2E=1`: on both channels and both arms of a tier-0 run, the test process's `Locale.current`
   and 1234.5 sample are the fingerprint's, and both arms' values are equal). A Swift Testing
   `Issue.record` comment is the issue's `details` in the report (its `message` reads "Issue recorded"),
   an `XCTFail` text its `message`, so the end-to-end test reads both.
@@ -3023,7 +3023,7 @@ watchdog fires read as running (E111).
   four EX-5 repeat runs per arm, two each for the two borderline tests).
 - *Tests.* `SupervisedProcessTests` runs one long-lived process (so the session's processes do not change)
   that appends to a file every 0.5 s under a 1.5 s watchdog: under a matching subdirectory it is not stopped,
-  under another it is. `WatchdogActivityEndToEndTests` (`REVID_E2E=1`) runs tier 0 on a package with a target
+  under another it is. `WatchdogActivityEndToEndTests` (`TD_REVIEW_E2E=1`) runs tier 0 on a package with a target
   of six serialized 2 s tests and one with a test silent for 8 s, under a 5 s watchdog: the six pass, the
   silent test reads TIMEOUT, nothing is UNATTRIBUTED, and at most 2 tests run alone in each arm (4 without
   E110).
@@ -3076,7 +3076,7 @@ pool (SW-20, EX-9, SW-19, NFR-1; amends E101; amended by E121).**
   with one module listed in full, one listed by a process that died while listing and one not listed, the second's
   unread candidates and the third's are pending, not running, in key order. `SupervisedProcessTests` checks the stop
   time lies between the watchdog's timeout and the command's exit, and is `nil` without a stop.
-  `WatchdogActivityEndToEndTests` (`REVID_E2E=1`) runs the probe package above: the four quick tests pass in both
+  `WatchdogActivityEndToEndTests` (`TD_REVIEW_E2E=1`) runs the probe package above: the four quick tests pass in both
   arms, the two silent ones read TIMEOUT, nothing is UNATTRIBUTED, and exactly 2 tests run alone (without E111 the
   quick tests read UNATTRIBUTED, or NOT-RUN when their helper is killed before it lists them).
 
@@ -3170,7 +3170,7 @@ crash read FAIL(outside) "failure".
   errors, the printed lookalikes and the crash logs. `LinuxStreamProbeTests` reads StreamProbe's Linux captures to macOS's
   outcomes. `CorelibsConsoleTests`, `CorelibsOwnersTests`, `CorelibsOutputEndTests`, `CorelibsInterleavingTests`,
   `CorelibsEvidenceTests` and `CorelibsMisleadingLinesTests` (the reviews' findings) and `SwiftBacktraceTrimmerTests` cover the lines, the order, the missing output, and the joined and out-of-order lines of real runs;
-  `StoppedXCTestRunTests` and `WatchdogActivityEndToEndTests` (REVID_E2E=1) cover the reruns.
+  `StoppedXCTestRunTests` and `WatchdogActivityEndToEndTests` (TD_REVIEW_E2E=1) cover the reruns.
 
 **E113. On macOS XCTest's lines are found after text a test left unfinished, and a running test is believed only about itself
 (SW-3, NO-2, NO-3; amends E9).**
@@ -3269,7 +3269,7 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
 - *Reruns (#39).* A test waits for EX-9's reruns unless it has a cell itself, by key, file and line (`PlacedTest`): by key alone, a test whose namesake in another file was DNC was left out and read NOT-RUN. CR1's suspects are
   placed in the same way, so two that share a key count as two, and its members are their rows' keys. A run-level finding lists one key per row, so rows that share a key repeat it.
 - *Found by* the Linux corpus run (SW-26): IOS-BLE-Library 25, swift-chess-neo 2, 7 and 8; the findings' part by a probe package (#34).
-- *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`REVID_E2E=1`) runs both kinds through `revid pr`, and `TestModuleNamesTests` then compares every character with the installed SwiftPM's.
+- *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`TD_REVIEW_E2E=1`) runs both kinds through `revid pr`, and `TestModuleNamesTests` then compares every character with the installed SwiftPM's.
 
 **E123. A test links what the tests it calls reach (WL-1; amends E45 and E119, #40).**
 - *The problem.* E45 follows names to helpers, and no test is a helper. So a test that reaches changed code only by calling another test linked nothing, and when it failed the report said
@@ -3364,7 +3364,7 @@ with that account's access to files, the network and other processes.
   `post-index-change` with revid's whole environment.
 - *Limits.* Files are not covered: `~/.netrc`, `~/.ssh` and SwiftPM's registry logins are readable, and a process can read the environment of another of the same user, revid's
   included. Those need the isolation NFR-10 asks for. A manifest that reads a listed variable tests do not get (`PKG_CONFIG_PATH`, `HTTPS_PROXY`) still sees it in the build and not in `swift test`.
-- *Tests.* `SwiftBuildEnvironmentTests`, `LocalRunWarningTests`, `CLIExitCodeTests`, `GitExportTests`, `BuildEntryReaderTests`. `BuildEnvironmentEndToEndTests` (`REVID_E2E=1`) puts a recording `swift` first on
+- *Tests.* `SwiftBuildEnvironmentTests`, `LocalRunWarningTests`, `CLIExitCodeTests`, `GitExportTests`, `BuildEntryReaderTests`. `BuildEnvironmentEndToEndTests` (`TD_REVIEW_E2E=1`) puts a recording `swift` first on
   `PATH` and reads what each command of a real run got and whether the warning stood before it, and looks for a passed value in a failed build's three formats.
 
 ## Labelling the random-sample corpus (VA-7, VA-8)
@@ -3536,7 +3536,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   each once while it ran alone. For the same reason the runs' times, 672, 172 and 2,678 s before and 1,959, 495 and
   3,139 s after, do not measure what the reruns cost.
 - *Tests.* `CrashAttributionOvertimeTests`, `CrashAttributionJointHangTests` and `XCTestOverflowTests` in the simulator;
-  `HungGroupEndToEndTests` (`REVID_E2E=1`) through the pipeline.
+  `HungGroupEndToEndTests` (`TD_REVIEW_E2E=1`) through the pipeline.
 - *Question for the PRD.* CR1 is for crashes. Should a hang that needs several tests have a run-level finding too?
 
 **E125. The headline names the shared test code and test data that changed (RP-2, RP-3, RP-4, CL-2, WL-1; amends E48, E49 and E56, #81).**
@@ -3702,7 +3702,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   transition is a note, and a test can fail for a lasting reason that isn't the pull request's, such as a service that
   is down. #75 has that as a third option.
 - *Tests.* `KnownFlakyChangeTests`, `KnownFlakyChangeSourceTests`, `KnownFlakyRendererTests`, `ConfigLoaderTests`,
-  `KnownFlakyListEndToEndTests` (`REVID_E2E=1`); `Specs/Features/rules/known_flaky.feature`,
+  `KnownFlakyListEndToEndTests` (`TD_REVIEW_E2E=1`); `Specs/Features/rules/known_flaky.feature`,
   `Specs/Features/config/which_file.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E126's and E125's.
 
@@ -3737,7 +3737,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   without the reason, which the table has.
 - *What it is.* A fact, as E126's line is: no rule changes, and the JSON's schema stays, as every row has its class.
 - *Left open, and settled in E141.* Whether switching off a test that passes should always be suspicious.
-- *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`REVID_E2E=1`);
+- *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`TD_REVIEW_E2E=1`);
   `Specs/Features/rules/dropped_and_silenced.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E128's and E125's.
 
@@ -3768,7 +3768,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   Silenced, like one whose step has another name; its finding then names that test (E142). An assertion helper that such a method calls is no longer
   folded (E106), so a weakened check in it is a line under "Test support changed" and no M2 for the tests that call it
   too.
-- *Tests.* `XCTestDiscoveryTests`, which with `REVID_E2E=1` compares the rule with the installed XCTest's own list;
+- *Tests.* `XCTestDiscoveryTests`, which with `TD_REVIEW_E2E=1` compares the rule with the installed XCTest's own list;
   `Specs/Features/classification/silencing.feature`.
 
 **E131. A changed README, CHANGELOG or LICENSE is no production change (X2, C2, C3; amends E47, #86).**

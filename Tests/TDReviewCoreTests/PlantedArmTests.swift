@@ -5,13 +5,13 @@ import Testing
 /// §13.3's planted-defect arm and planted property-test fixtures (M0, E96): every committed
 /// fixture under `docs/conformance/planted/`, per variant, committed into a temporary repository
 /// and taken through the real `revid pr --format json`, then compared with its `expect.json`.
-/// Falsification, not estimation: no rates (§13.1). Runs only with `REVID_E2E=1`; fixtures that
-/// resolve a pinned package also need `REVID_NETWORK=1`. `REVID_BIN` picks the binary (default:
-/// the one built next to the test bundle, as the other end-to-end suites use); `REVID_PLANTED`
+/// Falsification, not estimation: no rates (§13.1). Runs only with `TD_REVIEW_E2E=1`; fixtures that
+/// resolve a pinned package also need `TD_REVIEW_NETWORK=1`. `TD_REVIEW_BIN` picks the binary (default:
+/// the one built next to the test bundle, as the other end-to-end suites use); `TD_REVIEW_PLANTED`
 /// limits the run to the fixtures it names (comma-separated ids).
 @Suite(
-    "Planted-defect arm and property-test fixtures (REVID_E2E=1, §13.3)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "Planted-defect arm and property-test fixtures (TD_REVIEW_E2E=1, §13.3)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct PlantedArmTests {
@@ -21,8 +21,8 @@ struct PlantedArmTests {
     }
 
     @Test(
-        "A planted fixture that resolves a pinned package matches its answer key (REVID_NETWORK=1)",
-        .enabled(if: ProcessInfo.processInfo.environment["REVID_NETWORK"] == "1"),
+        "A planted fixture that resolves a pinned package matches its answer key (TD_REVIEW_NETWORK=1)",
+        .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_NETWORK"] == "1"),
         arguments: PlantedCase.all(network: true)
     )
     func plantedWithNetwork(_ plantedCase: PlantedCase) throws {
@@ -39,7 +39,7 @@ struct PlantedArmTests {
         let arguments = [
             "pr", "--package-path", git.root.path, "--base", shas.base, "--head", shas.head, "--format", "json",
         ] + (plantedCase.fixture.expectation.arguments ?? [])
-        let binary = ProcessInfo.processInfo.environment["REVID_BIN"].map { URL(fileURLWithPath: $0) }
+        let binary = ProcessInfo.processInfo.environment["TD_REVIEW_BIN"].map { URL(fileURLWithPath: $0) }
         let run = try CLIRun.revid(arguments, binary: binary)
         try #require(run.status == ExitStatus.completed.rawValue, "revid exit \(run.status): \(run.stderr)")
         let report = try PlantedReport(run.stdout)

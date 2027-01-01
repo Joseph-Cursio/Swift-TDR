@@ -19,14 +19,14 @@ struct InventoryGoldenTests {
         try InventoryRenderer.json(SwiftTestInventory.entries(inPackageAt: fixture)) + Data("\n".utf8)
     }
 
-    @Test("The fixture's inventory is golden (rewrite with REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden)")
+    @Test("The fixture's inventory is golden (rewrite: TD_REVIEW_WRITE_GOLDEN=1 swift test --filter InventoryGolden)")
     func golden() throws {
         let data = try Self.document()
-        if ProcessInfo.processInfo.environment["REVID_WRITE_GOLDEN"] == "1" {
+        if ProcessInfo.processInfo.environment["TD_REVIEW_WRITE_GOLDEN"] == "1" {
             try data.write(to: Self.goldenPath)
         }
         let committed = try Data(contentsOf: Self.goldenPath)
-        #expect(committed == data, "stale: REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden")
+        #expect(committed == data, "stale: TD_REVIEW_WRITE_GOLDEN=1 swift test --filter InventoryGolden")
     }
 
     @Test("Each ID-1 field appears on the fixture's entries")

@@ -110,15 +110,15 @@ struct LedgerGoldenTests {
         #expect(lines[blank - 1].hasPrefix("lead: "))
     }
 
-    @Test("Appendix A's terminal report is golden (rewrite with REVID_WRITE_GOLDEN=1 swift test --filter LedgerGolden)")
+    @Test("Appendix A's terminal report is golden (rewrite: TD_REVIEW_WRITE_GOLDEN=1 swift test --filter LedgerGolden)")
     func terminalGolden() throws {
         let path = PRReportDocumentTests.root.appending(path: "docs/conformance/ledger-pr42-m1.txt")
         let text = MatrixRenderer.text(try Self.report(), all: false)
-        if ProcessInfo.processInfo.environment["REVID_WRITE_GOLDEN"] == "1" {
+        if ProcessInfo.processInfo.environment["TD_REVIEW_WRITE_GOLDEN"] == "1" {
             try Data(text.utf8).write(to: path)
         }
         let committed = try String(contentsOf: path, encoding: .utf8)
-        #expect(committed == text, "stale: REVID_WRITE_GOLDEN=1 swift test --filter LedgerGolden")
+        #expect(committed == text, "stale: TD_REVIEW_WRITE_GOLDEN=1 swift test --filter LedgerGolden")
     }
 
     @Test("The X1r finding links its replacement (FI-6)")

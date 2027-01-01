@@ -3,10 +3,10 @@ import TDReviewCore
 import Testing
 
 /// EX-1, EX-5, EX-9, FI-10 on a real package: builds and runs both commits, so it takes about
-/// a minute and runs only with `REVID_E2E=1`.
+/// a minute and runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr end to end (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "revid pr end to end (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct PRCommandEndToEndTests {

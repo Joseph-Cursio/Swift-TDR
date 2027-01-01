@@ -32,14 +32,14 @@ struct MarkdownCommentTests {
         }
     }
 
-    @Test("Appendix A's comment is golden (rewrite with REVID_WRITE_GOLDEN=1 swift test --filter MarkdownComment)")
+    @Test("Appendix A's comment is golden (rewrite with TD_REVIEW_WRITE_GOLDEN=1 swift test --filter MarkdownComment)")
     func golden() throws {
         let text = MarkdownComment.render(try LedgerGoldenTests.report())
-        if ProcessInfo.processInfo.environment["REVID_WRITE_GOLDEN"] == "1" {
+        if ProcessInfo.processInfo.environment["TD_REVIEW_WRITE_GOLDEN"] == "1" {
             try Data(text.utf8).write(to: Self.goldenPath)
         }
         let committed = try String(contentsOf: Self.goldenPath, encoding: .utf8)
-        #expect(committed == text, "stale: REVID_WRITE_GOLDEN=1 swift test --filter MarkdownComment")
+        #expect(committed == text, "stale: TD_REVIEW_WRITE_GOLDEN=1 swift test --filter MarkdownComment")
     }
 
     @Test("Appendix A: headline, the suspicious rows with FI-6's texts, the hunk view, the lower levels, provenance")

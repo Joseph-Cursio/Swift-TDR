@@ -3,10 +3,11 @@ import TDReviewCore
 import Testing
 
 /// D20, E90 on a real package: tests in directories the target also reaches by a link, whose path the runner and
-/// the compiler report as the file system pleases. It builds and runs four arms, so it runs only with `REVID_E2E=1`.
+/// the compiler report as the file system pleases. It builds and runs four arms, so it runs only with
+/// `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr reads tests in linked directories end to end (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1")
+    "revid pr reads tests in linked directories end to end (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1")
 )
 struct LinkedDirectoryEndToEndTests {
     /// Real directories with their links. SwiftPM compiles each under the one listed last, which depends on the names:

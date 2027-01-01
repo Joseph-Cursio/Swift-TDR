@@ -3,10 +3,10 @@ import TDReviewCore
 import Testing
 
 /// NFR-9, NFR-13 (E116) through the real binary: a `swift` first on `PATH` records the environment of
-/// every command revid starts, then runs the real one. Runs only with `REVID_E2E=1`.
+/// every command revid starts, then runs the real one. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr keeps the shell's secrets from builds (REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "revid pr keeps the shell's secrets from builds (TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct BuildEnvironmentEndToEndTests {
@@ -14,7 +14,7 @@ struct BuildEnvironmentEndToEndTests {
     static let manifest = """
         // swift-tools-version: 6.0
         import PackageDescription
-        let leaked = Context.environment["REVID_PLANTED_SECRET"] != nil
+        let leaked = Context.environment["TD_REVIEW_PLANTED_SECRET"] != nil
         let package = Package(
             name: "Calc",
             targets: [
@@ -61,7 +61,7 @@ struct BuildEnvironmentEndToEndTests {
         try """
             #!/bin/sh
             warned=$(grep -c '^warning: revid pr builds and runs' '\(warnings.path)')
-            echo "$1 $2 warned=$warned ${REVID_PLANTED_SECRET:-unset}" >> '\(log.path)'
+            echo "$1 $2 warned=$warned ${TD_REVIEW_PLANTED_SECRET:-unset}" >> '\(log.path)'
             PATH='\(path)'
             exec swift "$@"
 
@@ -75,8 +75,8 @@ struct BuildEnvironmentEndToEndTests {
                 "pr", "--provenance", "--package-path", fixture.root.path,
                 "--base", base, "--head", head, "--tier", "0", "--all",
             ]
-                + (requested ? ["--pass-env", "REVID_PLANTED_SECRET"] : []),
-            adding: ["PATH": "\(tools.path):\(path)", "REVID_PLANTED_SECRET": "planted-secret"],
+                + (requested ? ["--pass-env", "TD_REVIEW_PLANTED_SECRET"] : []),
+            adding: ["PATH": "\(tools.path):\(path)", "TD_REVIEW_PLANTED_SECRET": "planted-secret"],
             stderrURL: warnings
         )
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -84,7 +84,7 @@ struct BuildEnvironmentEndToEndTests {
         #expect(run.stderr.hasPrefix("warning: revid pr builds and runs the code of both commits"))
         #expect(!run.stdout.contains("warning: revid pr builds"))
         #expect(!run.stdout.contains("planted-secret"))
-        #expect(run.stdout.contains("--pass-env passed REVID_PLANTED_SECRET to builds and tests") == requested)
+        #expect(run.stdout.contains("--pass-env passed TD_REVIEW_PLANTED_SECRET to builds and tests") == requested)
 
         let commands = try String(contentsOf: log, encoding: .utf8).split(separator: "\n").map(String.init)
         // `swift --version` runs no code of either commit and keeps revid's environment.
@@ -107,7 +107,9 @@ struct BuildEnvironmentEndToEndTests {
         try fixture.write("Package.swift", """
             // swift-tools-version: 6.0
             import PackageDescription
-            guard let token = Context.environment["REVID_PLANTED_SECRET"] else { fatalError("Please set the token") }
+            guard let token = Context.environment["TD_REVIEW_PLANTED_SECRET"] else {
+                fatalError("Please set the token")
+            }
             let package = Package(
                 name: "Calc",
                 dependencies: [.package(url: "https://\\(token)@localhost:1/acme/foo.git", from: "1.0.0")],
@@ -119,7 +121,7 @@ struct BuildEnvironmentEndToEndTests {
             """)
         try fixture.write("Sources/Calc/Calc.swift", "public let one = 1\n")
         try fixture.write("Tests/CalcTests/CalcTests.swift", "import Testing\n@Test func one() {}\n")
-        try fixture.write(".revid.yml", "pinned:\n  REVID_PLANTED_SECRET: of-the-file\n")
+        try fixture.write(".revid.yml", "pinned:\n  TD_REVIEW_PLANTED_SECRET: of-the-file\n")
         let base = try fixture.commit("base")
         try fixture.write("Sources/Calc/Calc.swift", "public let one = 2\n")
         let head = try fixture.commit("head")
@@ -129,15 +131,15 @@ struct BuildEnvironmentEndToEndTests {
 
         for format in ["text", "json", "markdown"] {
             let run = try CLIRun.revid(
-                arguments + ["--format", format, "--pass-env", "REVID_PLANTED_SECRET"],
-                adding: ["REVID_PLANTED_SECRET": "planted-secret"]
+                arguments + ["--format", format, "--pass-env", "TD_REVIEW_PLANTED_SECRET"],
+                adding: ["TD_REVIEW_PLANTED_SECRET": "planted-secret"]
             )
             #expect(run.status == ExitStatus.completed.rawValue)
             #expect(run.stdout.contains("localhost:1/acme/foo"), "\(format): \(run.stdout)")
             #expect(!run.stdout.contains("planted-secret"), "\(format)")
-            #expect(run.stdout.contains("REVID_PLANTED_SECRET=<REVID_PLANTED_SECRET>"), "\(format)")
+            #expect(run.stdout.contains("TD_REVIEW_PLANTED_SECRET=<TD_REVIEW_PLANTED_SECRET>"), "\(format)")
         }
-        let withheld = try CLIRun.revid(arguments, adding: ["REVID_PLANTED_SECRET": "planted-secret"])
+        let withheld = try CLIRun.revid(arguments, adding: ["TD_REVIEW_PLANTED_SECRET": "planted-secret"])
         #expect(withheld.stdout.contains("Invalid manifest: Fatal error: Please set the token"))
         #expect(withheld.stdout.contains("R00, R11 did not build, and builds do not get every variable of your shell"))
         #expect(!withheld.stdout.contains("planted-secret"))

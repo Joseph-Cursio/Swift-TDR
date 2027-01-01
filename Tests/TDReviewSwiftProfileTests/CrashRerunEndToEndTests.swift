@@ -6,10 +6,10 @@ import Testing
 /// E101 through the real pipeline (#21, #22): a head that adds a free Swift Testing function that traps.
 /// Its key sorts after every suite test's, so before E101 it fell past the rerun limit and read
 /// UNATTRIBUTED with its neighbours. A small limit keeps each run short. Builds both commits, so it runs
-/// only with `REVID_E2E=1`. Cells and findings only; process counts depend on the machine's width.
+/// only with `TD_REVIEW_E2E=1`. Cells and findings only; process counts depend on the machine's width.
 @Suite(
-    "EX-9 reruns end to end: a free trap past the old limit is CRASH (E101, REVID_E2E=1)",
-    .enabled(if: ProcessInfo.processInfo.environment["REVID_E2E"] == "1"),
+    "EX-9 reruns end to end: a free trap past the old limit is CRASH (E101, TD_REVIEW_E2E=1)",
+    .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
 struct CrashRerunEndToEndTests {
