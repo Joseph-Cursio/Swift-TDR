@@ -4,24 +4,25 @@ public enum RunRuleEvaluator {
     public static func findings(rows: [MatrixRow], table: RuleTable, context: FindingsContext) -> [RunFinding] {
         var found: [RunFinding] = []
         let diff = context.productionDiff
+        let outside = OutsideChanges(context.outsidePaths)
         if diff.testOnly, context.baseBroken == nil, let spec = table.spec(.c02) {
             // CF-2 (E60): a listed test's change of outcome is a note, never a run-level finding.
             let listed = KnownFlaky(listed: context.knownFlaky)
             let moved = rows.filter { diagonalMoved($0) && !listed.contains($0) }.map(\.key)
             if !moved.isEmpty {
-                found.append(RunFinding(
+                found.append(outside.limited(RunFinding(
                     spec: spec, evidence: "\(moved.count) test(s) read differently in R00 and R11", members: moved
-                ))
+                )))
             }
         }
         if diff.testOnly, let spec = table.spec(.c03) {
-            found.append(RunFinding(spec: spec, evidence: diff.uncountedNote))
+            found.append(outside.limited(RunFinding(spec: spec, evidence: diff.uncountedNote)))
         }
         if let spec = table.spec(.c04), let blast = blastRadius(rows: rows, context: context) {
-            found.append(RunFinding(
+            found.append(outside.limited(RunFinding(
                 spec: spec, evidence: "\(blast.count) changed outcomes in test targets that reach no touched module",
                 members: blast
-            ))
+            )))
         }
         if let spec = table.spec(.cr1) {
             // E101: one finding per arm, one phrase per run's record; members are every record's suspects.

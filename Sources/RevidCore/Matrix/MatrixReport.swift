@@ -10,6 +10,8 @@ public struct MatrixReport: Hashable, Sendable, Codable {
     public var controls: [DeterminismControl]
     /// The classification's changed paths (IN-6).
     public var changedPaths: [ChangedPath]
+    /// The classification's changed files outside the package (E137).
+    public var outsidePaths: [String]
     /// RP-1 disclosure lines: the classification's, then the run's.
     public var disclosures: [String]
     /// Those of ``disclosures`` that every ordinary run has, which the shortened provenance leaves out (E136).
@@ -44,7 +46,8 @@ public struct MatrixReport: Hashable, Sendable, Codable {
         changedPaths: [ChangedPath],
         disclosures: [String],
         warnings: [String],
-        baseWarnings: [String] = []
+        baseWarnings: [String] = [],
+        outsidePaths: [String] = []
     ) {
         self.header = header
         self.tier = tier
@@ -54,6 +57,7 @@ public struct MatrixReport: Hashable, Sendable, Codable {
         self.repetition = repetition
         self.controls = controls
         self.changedPaths = changedPaths
+        self.outsidePaths = outsidePaths
         self.disclosures = disclosures
         self.warnings = warnings
         self.baseWarnings = baseWarnings

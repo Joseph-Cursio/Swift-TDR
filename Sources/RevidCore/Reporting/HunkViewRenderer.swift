@@ -11,11 +11,16 @@ public enum HunkViewRenderer {
         guard report.findings != nil, let linkage = report.linkage else {
             return []
         }
+        let outside = OutsideChanges(report.outsidePaths).line(name: ClassificationTextQuoting.quoted)
+        return hunkLines(report, linkage: linkage, all: all) + (outside.map { ["  \($0)"] } ?? [])
+    }
+
+    private static func hunkLines(_ report: MatrixReport, linkage: LinkageReport, all: Bool) -> [String] {
         if case .notBuilt(let reason) = linkage.state {
             return [heading, "  static linkage not built (\(reason))"]
         }
         guard !linkage.hunks.isEmpty else {
-            return [heading, "  no production hunks"]
+            return [heading, "  no production hunks" + (report.outsidePaths.isEmpty ? "" : " in this package")]
         }
         let (entries, hidden) = HunkView.entries(report, all: all)
         let paths = FindingTableRenderer.placePaths(report)

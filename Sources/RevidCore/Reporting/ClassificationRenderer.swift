@@ -70,7 +70,8 @@ public enum ClassificationRenderer {
     /// only the first three; every other warning is printed whole.
     private static func textWarning(_ warning: String, result: ClassificationResult) -> String {
         ClassificationDisclosures.shownWarning(
-            warning, changedPaths: result.changedPaths, whereListed: ClassificationDisclosures.listedUnderChangedPaths
+            warning, changedPaths: result.changedPaths, outsidePaths: result.outsidePaths,
+            whereListed: ClassificationDisclosures.listedUnderChangedPaths
         )
     }
 

@@ -79,7 +79,8 @@ fails `ClassifyCommand.validate()`.
 Text layout (D24) lives in `ClassificationRowLayout`: rows by class, support-affected rows
 collapsed per test target with the cause list once; `--all` affects text only. The IN-6 warning
 is shortened only in the renderer (`ClassificationDisclosures.unclassifiedWarning(_:shownPaths:)`);
-`ClassificationResult.warnings` and the JSON keep the full list. The same-commit warning comes
+`ClassificationResult.warnings` and the JSON keep the full list. So is the one on changed files outside the package
+(`OutsideChanges`, E137), which also limits C2, C3, C4 and the key lines to "this package" when there are any. The same-commit warning comes
 from `ClassificationDisclosures.selectionWarnings(_:)`, added by the CLI. D9's out-of-reach
 support items (test suites the other revision lacks, private items of one-side files) are
 filtered in `SupportItemReach`; a suite whose tests were matched across a rename, nesting or move is compared with

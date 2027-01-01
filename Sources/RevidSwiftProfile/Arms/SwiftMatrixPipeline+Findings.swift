@@ -48,6 +48,7 @@ extension SwiftMatrixPipeline {
         )
         context.linkage = linkage
         context.changedPaths = report.changedPaths
+        context.outsidePaths = report.outsidePaths
         context.knownFlaky = request.config?.knownFlaky ?? []
         context.headTestModules = analysis.head.package.layout.testModules
         return context

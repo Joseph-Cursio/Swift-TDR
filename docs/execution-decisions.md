@@ -3919,3 +3919,24 @@ E35, E40 and E106, #60).**
 - *Limits.* The table is still wider than most terminals. The reasons are the design document's own words, and a few of
   them (M2, S4) go into cases that most readers don't have. No newcomer was watched while reading a report.
 - *Tests.* `ReportLegendTests`, `ShortProvenanceTests`, `RoutineDisclosuresTests`; `Specs/Features/report/evidence.feature`.
+
+**E137. The report names the changed files outside the package (IN-6, C2, C3, C4, X2, WL-4; amends E47 and E49, #84).**
+- *The problem.* revid builds the whole repository at each commit, so a package can use the one next to it, but it listed
+  and judged only the package's own files. When the one next to it broke a test, nothing seemed to have changed: "no
+  production hunks", "same trees", and with a new test in the package "Test-only PR".
+- *What it says now.* A warning counts the changed files outside the package and names three of them, Swift files first;
+  the JSON's has all. WHERE TO LOOK names them too. They have no class, as the package's manifest says nothing of them.
+- *Statements on the whole pull request* become statements on the package when there are such files. C2, C3 and C4 say
+  how many there are, and C2 and C3 no longer say "test-only". "Same trees" and "same as base" say "in this package".
+- *The rules fire as before.* X2 stays suspicious when a package loses a test and none of its code changed: an edit next
+  door, or in a README at the repository's root, would otherwise be a way to make that a note (#86).
+- *Any file counts*, not only those of packages that this one uses: which those are isn't always readable from the
+  manifest, and a test can read any file. In a repository with many packages the warning is therefore common.
+- *Submodules* outside the package count as one file each, also one that `.gitmodules` tells git to ignore: it is built
+  all the same. A file whose mode alone changed doesn't count, as in the package, but one that became a link does.
+- *Warnings are quoted* in `revid pr` too when a path in them has a control character (D22), as `classify` did.
+- *Refused for now.* Reading `.package(path:)` to hash the other package, list its hunks and link tests to them: that is
+  a good part of IN-8. Until then an arm's key (IN-2) leaves these files out, so a cache (EX-15) can't go by it alone.
+- *Limits.* A file that the package reaches by a symbolic link is listed under the link's path and also named here. With
+  the package at the repository's root nothing is outside, and files of packages nested in it are unclassified.
+- *Tests.* `OutsideChangesTests`; `Specs/Features/command/several_packages.feature`.

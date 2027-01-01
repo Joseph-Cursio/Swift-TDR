@@ -9,6 +9,8 @@ public struct FindingsContext: Sendable {
     public var linkage: LinkageReport
     /// IN-6's changed paths: test-only and production-only (E47).
     public var changedPaths: [ChangedPath]
+    /// E137: the changed files outside the package, which the package's tests may run all the same.
+    public var outsidePaths: [String]
     /// C4: more than this many flips outside the touched modules fire it (illustrative, CF-1 later).
     public var blastRadiusThreshold: Int
     /// CF-2: the configured known-flaky tests, as the report prints their keys.
@@ -25,6 +27,7 @@ public struct FindingsContext: Sendable {
         self.baseBroken = baseBroken
         linkage = .notBuilt("not run")
         changedPaths = []
+        outsidePaths = []
         blastRadiusThreshold = 2
         knownFlaky = []
         headTestModules = nil

@@ -394,7 +394,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | IN-3 | Refuse a dirty working tree unless `--include-worktree` is given | P0 | Exits non-zero and names the dirty paths |
 | IN-4 | Hosted-PR reference (`revid pr 123`) | P1 | Same arms as the explicit `--base`/`--head` |
 | IN-5 | First-parent commit list for commit review, read from the PR branch before merge (CM-20) | P1 | Merges are handled by CM-4 |
-| IN-6 | Classify every changed path as production, test, test-support, resource/snapshot, manifest, provider config or other (profile + CF-1) | P0 | Every changed path appears with its class. An unclassified path is listed under "other" with a warning |
+| IN-6 | Classify every changed path as production, test, test-support, resource/snapshot, manifest, provider config or other (profile + CF-1) | P0 | Every changed path appears with its class. An unclassified path is listed under "other" with a warning. Changed files outside the package are named in a warning, without a class (E137) |
 | IN-7 | Optional R-merge arm on a trial merge with the default-branch tip | P2 | A semantic conflict fixture shows a regression in R-merge only, reported as "conflict with main" |
 | IN-8 | Multiple package roots in one repository (`--package-path`, repeatable). One matrix per root, one merged hunk view | P1 | A two-package fixture gives two matrix sections and one hunk view |
 
@@ -557,8 +557,8 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 |---|---|---|---|---|
 | C1a | A changed hunk with lines no test executes. **One aggregated row per hunk.** Deleted hunks use base-side coverage (needs coverage) | note | Unexercised change | Logging, docs, dead code |
 | C1b | Changed lines executed, but no linked row changes outcome (FI-10), and no N1/N6/M3/M5/M10 row links to this hunk; a hunk linked only to P→P or D→P (N2) rows fires | note | Exercised, no outcome changed | A pure refactor looks exactly like this |
-| C2 | No production diff, yet a test outcome moved | suspicious | Test-only change moved outcomes | A support fix (S1/S2) |
-| C3 | No production diff | neutral | Test-only PR | M2/M4/X1/X2 still apply |
+| C2 | No production diff, yet a test outcome moved | suspicious | Test-only change moved outcomes; if files outside the package changed too, "Only tests changed in this package, yet outcomes moved" (E137) | A support fix (S1/S2) |
+| C3 | No production diff | neutral | Test-only PR; if files outside the package changed too, "Only tests changed in this package" (E137) | M2/M4/X1/X2 still apply |
 | C4 | Flips in tests that execute no changed code (coverage) or that sit outside the touched modules (static), above a threshold | suspicious | Wide blast radius | A shared core changed on purpose |
 | C5 | **Only on rows already FLAKY or UNCONFIRMED:** the test executes no changed line (DeFlaker-style) | note (annotation) | Probable flake | Non-code inputs coverage cannot see (resources, macros, `@inlinable`, constants, manifests). **It never overrides a determinate row.** A stable flip that touches no covered change stays U2, and its where-to-look lists the changed non-code inputs. Not shown on randomised rows (NO-6, if built) |
 | H1 | An arm is HARNESS-INCOMPATIBLE or INFRA | indeterminate | Cannot compare | — |

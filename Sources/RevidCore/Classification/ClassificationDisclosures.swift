@@ -148,14 +148,25 @@ public enum ClassificationDisclosures {
 
     /// D24, E99: `warning` as a text report or the Markdown comment prints it. The IN-6 warning, when
     /// it is the one built from `changedPaths`' `other` paths, names only the first three, the rest
-    /// counted with `whereListed`; every other warning is printed whole. The JSON keeps every
-    /// warning whole.
-    public static func shownWarning(_ warning: String, changedPaths: [ChangedPath], whereListed: String) -> String {
+    /// counted with `whereListed`, and so does the one on `outsidePaths` (E137); every other warning is printed
+    /// whole. The JSON keeps every warning whole.
+    public static func shownWarning(
+        _ warning: String, changedPaths: [ChangedPath], outsidePaths: [String], whereListed: String
+    ) -> String {
+        let outside = OutsideChanges(outsidePaths)
+        if let whole = outside.warning(), warning == whole {
+            return outside.warning(whereListed: "listed in --format json's warnings") ?? warning
+        }
         let unclassified = unclassifiedPaths(in: changedPaths)
         guard !unclassified.isEmpty, warning == unclassifiedWarning(unclassified) else {
             return warning
         }
         return unclassifiedWarning(unclassified, shownPaths: shownUnclassifiedPaths, whereListed: whereListed)
+    }
+
+    /// E137: the warning on the changed files outside the package, naming all of them.
+    public static func outsideWarning(_ paths: [String]) -> String? {
+        OutsideChanges(paths).warning()
     }
 
     /// IN-1, D24: warnings about the revision selection itself: base and head being the same

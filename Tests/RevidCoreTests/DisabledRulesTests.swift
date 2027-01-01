@@ -116,6 +116,10 @@ struct DisabledRulesTests {
         let untouched = LinkageReport(state: .built, hunks: [hunk], moduleReach: ModuleReach(reach: [:]))
         let c04 = try #require(Self.entry(Self.list([], Fixture.context(linkage: untouched)), scope: "static arm"))
         #expect(c04.reason == "no production module touched")
+        var context = Fixture.context(linkage: untouched)
+        context.outsidePaths = ["Packages/Money/Package.swift"]
+        #expect(Self.entry(Self.list([], context), scope: "static arm")?.reason
+            == "no production module touched in this package")
         let touched = Fixture.linkage(["t()": [id]])
         #expect(Self.entry(Self.list([], Fixture.context(linkage: touched)), scope: "static arm") == nil)
     }

@@ -83,6 +83,8 @@ public enum SwiftClassification {
             declarations: packageDeclarations(files)
         )
         result.disclosures += layoutDisclosures(base: packages.base.disclosures, head: packages.head.disclosures)
+        result.outsidePaths = codeFirst(try repository.changedPaths(base, head, outside: prefix))
+        result.warnings += [ClassificationDisclosures.outsideWarning(result.outsidePaths)].compactMap(\.self)
         result.warnings += treeWarnings(base: baseTree, head: headTree, packagePrefix: prefix)
         result.warnings += sources.warnings
         return SwiftRevisionAnalysis(
@@ -96,6 +98,11 @@ public enum SwiftClassification {
                 partitions: partitions(headTree, layout: headLayout, packagePrefix: prefix)
             )
         )
+    }
+
+    /// Swift files before others, so that a report that names a few doesn't name only documents and settings (E137).
+    static func codeFirst(_ paths: [String]) -> [String] {
+        paths.filter { $0.hasSuffix(".swift") } + paths.filter { !$0.hasSuffix(".swift") }
     }
 
     /// The changed paths between two revisions, a file that a target compiles by several paths listed once (D20).
