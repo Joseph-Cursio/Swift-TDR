@@ -53,12 +53,18 @@ public struct SwiftBodyComparator: BodyComparator {
             literalReads: (baseBody.literalReads, headBody.literalReads),
             declarations: declarations
         )
-        let findings = Self.assertionFindings(
+        let names = RenamedFunctions(base: base, head: head)
+        let assertionFindings = Self.assertionFindings(
             base: baseBody.assertions.map { pairing.compared($0, side: .base) },
-            head: headBody.assertions.map { pairing.compared($0, side: .head) }
-        ) + Self.weakeningFindings(base: baseBody, head: headBody)
+            head: headBody.assertions.map { pairing.compared(names.restored($0), side: .head) }
+        )
+        let findings = assertionFindings.map(names.named) + Self.weakeningFindings(base: baseBody, head: headBody)
         if let direction = Self.combine(findings.map(\.direction)) {
-            return BodyComparison(kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason)))
+            var comparison = BodyComparison(
+                kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason))
+            )
+            comparison.movedInto = Self.unique(findings.compactMap(\.movedInto))
+            return comparison
         }
         var inputReasons: [String] = []
         if pairing.changesLiteralReads || pairing.rewriteInputs(baseBody.inputLiterals, side: .base)
@@ -99,12 +105,13 @@ public struct SwiftBodyComparator: BodyComparator {
             findings += AssertionPairComparison.compare(removed[index], added[index])
         }
         findings += removed.dropFirst(pairCount).map(\.fact).map(AssertionPairComparison.removed)
-        findings += added.dropFirst(pairCount).map(\.fact).map(AssertionPairComparison.added)
+        findings += added.dropFirst(pairCount).map(\.fact).compactMap(AssertionPairComparison.added)
         return findings
     }
 
     /// SW-16a, D12: more `try?` outside assertions, or more early returns before the last
-    /// assertion, is looser; fewer is stricter.
+    /// assertion, is looser; fewer is stricter. With calls of asserting helpers counted as assertions (E139), more is
+    /// looser too, but fewer says nothing, as an added call doesn't.
     static func weakeningFindings(base: BodyFacts, head: BodyFacts) -> [DirectionFinding] {
         var findings: [DirectionFinding] = []
         if head.tryOptionalCount > base.tryOptionalCount {
@@ -112,7 +119,7 @@ public struct SwiftBodyComparator: BodyComparator {
         } else if head.tryOptionalCount < base.tryOptionalCount {
             findings.append(DirectionFinding(direction: .stricter, reason: "try? removed"))
         }
-        if head.earlyExitCount > base.earlyExitCount {
+        if head.earlyExitCount > base.earlyExitCount || head.earlyExitsBeforeCalls > base.earlyExitsBeforeCalls {
             findings.append(DirectionFinding(direction: .looser, reason: "new early return"))
         } else if head.earlyExitCount < base.earlyExitCount {
             findings.append(DirectionFinding(direction: .stricter, reason: "early return removed"))

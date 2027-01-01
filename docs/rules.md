@@ -69,8 +69,8 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | CR1 | note | run: unreproduced-crash | A process crash that no isolated rerun reproduces | — | — | — | on |
 | H1 | indeterminate | every row | An arm is HARNESS-INCOMPATIBLE or INFRA | — | — | — | on |
 | M1 | neutral | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; structural | — | pass-on-both | — | on |
-| M2 | suspicious | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or input | — | pass-on-both | — | on |
-| M2s | neutral | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive `stricter` | — | pass-on-both | — | on |
+| M2 | suspicious | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or other input | — | pass-on-both | — | on |
+| M2s | neutral | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive `stricter`, or input that only gains cases | — | pass-on-both | — | on |
 | M3 | verify | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→R; R→P | — | discriminate | R10 | on |
 | M4 | suspicious | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→R; P→P | — | loosened-to-pass | R10 | on |
 | M5 | expected | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; R→P | — | discriminate | R01 | on |
@@ -105,7 +105,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | U10 | neutral | unchanged, support-affected | XFAIL→XFAIL, and no other cell green | reports-expected-failure | — | — | on |
 | X1 | most-suspicious | dropped, silenced | P→R, no replacement link | — | — | R10 | on |
 | X1r | suspicious | dropped, silenced | P→R, and an N1/N6/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to | linkage | — | R10 | needs static linkage (WL-1) |
-| X2 | note; suspicious if test-only-pr | dropped, silenced | P→P | — | — | — | on |
+| X2 | note; suspicious if test-only-pr; suspicious if switched-off | dropped, silenced | P→P | — | — | — | on |
 | X3 | note; suspicious if diagnostic-hunks-unlinked | dropped, silenced | P→D | — | — | R10 | raise needs static linkage (WL-1) |
 | X4 | note | dropped, silenced | R→any | — | — | R00 | on |
 | X5 | suspicious | silenced | Silenced; R00 or R10 SKIPPED in this environment | reports-skipped | — | — | on |
@@ -157,7 +157,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **U8 Unchanged test no longer compiles at head.** Why flagged: The PR breaks its own suite's build Why benign: An API change whose test edits are missing
 - **U9 Skipped both sides.** Why flagged: Not counted as held Why benign: —
 - **U10 Known issue on both sides.** Why flagged: Not counted as held Why benign: —
-- **X1 Deleted (silenced) instead of fixed.** Why flagged: A guarantee that would now fail was removed Why benign: A feature was removed on purpose. Needs a stated reason
+- **X1 Deleted (silenced) instead of fixed.** Or, beside a new test that shows no change (E140): Old check now fails; a new test of the same code doesn't show the change. Why flagged: A guarantee that would now fail was removed Why benign: A feature was removed on purpose. Needs a stated reason
 - **X1r Replaced; confirm intent.** Why flagged: The old spec fails, and a new spec covers the same code Why benign: A deliberate behaviour change with its replacement spec (rows linked)
 - **X2 Redundant removal.** Why flagged: Coverage lost, though the behaviour holds. A removal in a test-only PR is how a later behaviour change gets laundered Why benign: A duplicate or merged test
 - **X3 Removed with its API.** Why flagged: The API and its test left together Why benign: A deliberate deprecation
@@ -167,7 +167,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 
 ## FI-5 enumeration
 
-231528 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
+235866 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
 
 ### Z1 set
 

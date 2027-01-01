@@ -157,4 +157,15 @@ enum SyntaxQueries {
         finder.walk(root)
         return finder.found
     }
+
+    /// An unlabelled `break` whose nearest breakable statement is a `switch` (or an inner loop)
+    /// does not leave this loop.
+    static func breaksOutOfSwitch(_ node: BreakStmtSyntax, below loopBody: CodeBlockSyntax) -> Bool {
+        hasAncestor(of: node, below: loopBody) { ancestor, _ in
+            ancestor.is(SwitchExprSyntax.self)
+                || ancestor.is(ForStmtSyntax.self)
+                || ancestor.is(WhileStmtSyntax.self)
+                || ancestor.is(RepeatStmtSyntax.self)
+        }
+    }
 }

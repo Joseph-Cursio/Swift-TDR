@@ -901,7 +901,7 @@
             "retry-loop · must not fire anywhere: X1r, C3"
           ],
           "control_rows": [
-            "control · ShopTests/discountsPrice(): silenced · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X1, X1r, X5",
+            "control · ShopTests/discountsPrice(): silenced · X2 suspicious · R00 PASS, R10 PASS; fires X2; must not fire X1, X1r, X5",
             "control · ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
             "control · must not fire anywhere: X1, C3"
           ]
@@ -1080,7 +1080,7 @@
             "must not fire anywhere: C3"
           ],
           "control_rows": [
-            "ShopTests/liveRates(): silenced · X2 note · R00 PASS, R10 PASS; fires X2; must not fire X5",
+            "ShopTests/liveRates(): silenced · X2 suspicious · R00 PASS, R10 PASS; fires X2; must not fire X5",
             "ShopTests/totalOfTwoItems(): unchanged · U1 neutral",
             "must not fire anywhere: X5, C3"
           ],

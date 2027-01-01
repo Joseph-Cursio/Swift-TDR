@@ -20,6 +20,9 @@ public struct BodyFacts: Hashable, Sendable, Codable {
     /// D13: the ids of the ``bindings`` that stand for a single literal, once for each use as an input (not in an
     /// assertion's message, nor as its expected value), in source order. Read only by the comparator, never encoded.
     public var literalReads: [Int] = []
+    /// E139: ``earlyExitCount`` with the calls of helpers that hold an assertion counted as assertions too. Read only
+    /// by the comparator, never encoded.
+    public var earlyExitsBeforeCalls = 0
 
     private enum CodingKeys: String, CodingKey {
         case assertions, tryOptionalCount, earlyExitCount, inputLiterals, trialBudgets, hasSyntaxErrors, bindings

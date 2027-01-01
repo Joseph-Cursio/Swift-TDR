@@ -263,8 +263,8 @@ Feature: The change class of a test
         """
       When the tests are classified
       Then the change classes are:
-        | test                       | class          |
-        | LedgerTests/rounds(value:) | modified-input |
+        | test                       | class          | direction |
+        | LedgerTests/rounds(value:) | modified-input | stricter  |
 
   Rule: A test at only one revision is new or dropped
 

@@ -99,7 +99,7 @@ public enum RuleDocument {
         ]
         for spec in table.specs {
             var level = spec.level.rawValue
-            if let escalation = spec.escalation {
+            for escalation in spec.escalations {
                 level += "; \(escalation.level.rawValue) if \(escalation.condition.rawValue)"
             }
             if spec.pendingInCommitReview {
@@ -118,7 +118,10 @@ public enum RuleDocument {
     static func texts(_ table: RuleTable) -> [String] {
         var lines = ["## Texts (verbatim §7.7, FI-6)", ""]
         for spec in table.specs {
-            lines.append("- **\(spec.id.rawValue) \(spec.text.title).** Why flagged: \(spec.text.whyFlagged) "
+            let other = spec.text.titleBesideUnprovenTest.map { title in
+                " Or, beside a new test that shows no change (E140): \(title)."
+            } ?? ""
+            lines.append("- **\(spec.id.rawValue) \(spec.text.title).**\(other) Why flagged: \(spec.text.whyFlagged) "
                 + "Why benign: \(spec.text.whyBenign)")
         }
         return lines + [""]

@@ -76,9 +76,8 @@ public enum FindingTableRenderer {
                 continue
             }
             if shown.insert(id).inserted {
-                let places = rows.filter { $0.verdict?.group == id }
-                    .flatMap { $0.verdict?.primaryFinding.whereToLook ?? [] }
-                entries.append(.group(group, first: row, helperFiles: Set(places.compactMap(\.helperFile)).sorted()))
+                let findings = rows.filter { $0.verdict?.group == id }.compactMap(\.verdict?.primaryFinding)
+                entries.append(.group(group, first: row, shared: FindingTableEntry.Shared(findings)))
             }
         }
         return entries
@@ -103,11 +102,9 @@ public enum FindingTableRenderer {
         var test = row.key.description
         let parts = [verdict.map(findingText), repeats(row)].compactMap(\.self) + rowNotes(row)
         var finding = parts.joined(separator: " · ")
-        if case .group(let group, _, _) = entry, let verdict {
+        if case let .group(group, _, shared) = entry {
             test = "\(test) +\(group.count - 1) more"
-            finding = groupText(
-                group, verdict: verdict, supportPaths: row.facts.supportPaths, shortPath: shortPath
-            )
+            finding = groupText(group, lead: row, remarks: shared.remarks, shortPath: shortPath)
         }
         let arms = Arm.allCases.map { cellLabel(row, $0) }
         return [verdict?.level.rawValue ?? "", test, row.changeClass.rawValue] + arms
@@ -134,11 +131,14 @@ public enum FindingTableRenderer {
     }
 
     /// NZ-1: an Indeterminate group reads `×n <reason>`; any other `<ID> ×n <title> · <key>`, then
-    /// the escalation and the annotations, as a single row would. `supportPaths` are the lead's, which every member of
-    /// a support group shares; each is quoted, as any file can be one (E125).
+    /// the escalation and the annotations, as a single row would. The support files are
+    /// the lead's, which every member of a support group shares; each is quoted, as any file can be one (E125).
     static func groupText(
-        _ group: FindingGroup, verdict: RowVerdict, supportPaths: [String], shortPath: (String) -> String
+        _ group: FindingGroup, lead: MatrixRow, remarks: [FindingRemark], shortPath: (String) -> String
     ) -> String {
+        guard let verdict = lead.verdict else {
+            return ""
+        }
         let primary = verdict.primaryFinding
         guard !primary.rule.isGateType else {
             return "×\(group.count) " + findingText(verdict)
@@ -148,14 +148,14 @@ public enum FindingTableRenderer {
             verdict.links.map { "\(shortPath($0.hunk.path)):\($0.hunk.lines)" }.joined(separator: ", ")
 
         case "support":
-            supportPaths.map { ClassificationTextQuoting.quoted(shortPath($0)) }.joined(separator: ", ")
+            lead.facts.supportPaths.map { ClassificationTextQuoting.quoted(shortPath($0)) }.joined(separator: ", ")
 
         default:
             group.keyText
         }
         let raised = primary.escalation.map { " (\($0))" } ?? ""
         let head = "\(primary.rule.rawValue) ×\(group.count) \(primary.title)\(raised) · \(key)"
-        return ([head] + verdict.shownAnnotations + primary.annotations).joined(separator: " · ")
+        return ([head] + verdict.shownAnnotations + primary.annotations + remarks.map(\.text)).joined(separator: " · ")
     }
 
     static func tableLabel(_ outcome: Outcome) -> String {
@@ -164,7 +164,7 @@ public enum FindingTableRenderer {
 
     static func findingText(_ verdict: RowVerdict) -> String {
         let primary = verdict.primaryFinding
-        let notes = verdict.shownAnnotations + primary.annotations
+        let notes = verdict.shownAnnotations + primary.annotations + primary.remarks.map(\.text)
         let raised = primary.escalation.map { " (\($0))" } ?? ""
         return ([primary.label + raised] + notes).joined(separator: " · ")
     }

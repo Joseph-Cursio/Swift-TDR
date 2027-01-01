@@ -22,8 +22,8 @@ public enum EnumerationSpace {
         public var full: Bool
     }
 
-    /// Every class once, Modified assertive once per direction; only Unchanged, Support-affected,
-    /// New, Dropped, Silenced and the `looser` edit enumerate every tuple (E50).
+    /// Every class once, Modified assertive once per direction and input also as `stricter` (E138); only Unchanged,
+    /// Support-affected, New, Dropped, Silenced and the `looser` edit enumerate every tuple (E50).
     public static let classes: [ClassVariant] = [
         ClassVariant(changeClass: .unchanged, direction: nil, full: true),
         ClassVariant(changeClass: .supportAffected, direction: nil, full: true),
@@ -34,13 +34,14 @@ public enum EnumerationSpace {
         ClassVariant(changeClass: .modifiedAssertive, direction: nil, full: false),
         ClassVariant(changeClass: .modifiedStructural, direction: nil, full: false),
         ClassVariant(changeClass: .modifiedInput, direction: nil, full: false),
+        ClassVariant(changeClass: .modifiedInput, direction: .stricter, full: false),
         ClassVariant(changeClass: .expectationRerecorded, direction: nil, full: false),
         ClassVariant(changeClass: .dropped, direction: nil, full: true),
         ClassVariant(changeClass: .silenced, direction: nil, full: true),
     ]
 
-    /// The cross-row facts a class's rules read: replacement, test-only and X3's diagnostic state
-    /// for Dropped and Silenced; a linked unclaimed hunk for New.
+    /// The cross-row facts a class's rules read: replacement, test-only, switched off and X3's diagnostic
+    /// state for Dropped and Silenced; a linked unclaimed hunk for New.
     public static func crossFacts(_ changeClass: ChangeClass) -> [CrossRowFacts] {
         let hunk = HunkID(path: "Sources/Lib/A.swift", start: 1, end: 2)
         switch changeClass {
@@ -50,10 +51,11 @@ public enum EnumerationSpace {
         case .dropped, .silenced:
             var facts: [CrossRowFacts] = []
             for replacement in [nil, FindingLinks(replacement: [TestKey(module: "M", suitePath: [], name: "r()")])] {
-                for testOnly in [false, true] {
+                for raised in [[], [.testOnlyPR], [.switchedOff]] as [[EscalationCondition]]
+                where changeClass == .silenced || raised != [.switchedOff] {
                     for diagnostics in [nil, [], [hunk]] as [[HunkID]?] {
                         var escalations: [EscalationCondition: String] = [:]
-                        if testOnly { escalations[.testOnlyPR] = "test-only" }
+                        for condition in raised { escalations[condition] = condition.rawValue }
                         if diagnostics?.isEmpty == false { escalations[.diagnosticHunksUnlinked] = "unlinked" }
                         facts.append(CrossRowFacts(
                             replacement: replacement, escalations: escalations, diagnosticHunks: diagnostics

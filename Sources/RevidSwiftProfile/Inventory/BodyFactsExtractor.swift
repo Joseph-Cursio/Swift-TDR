@@ -44,9 +44,12 @@ final class BodyFactsExtractor: SyntaxVisitor {
     private let bindingLabels: [BindingLabel]
     /// E106: the folded helpers of a composite body.
     private var foldedHelpers: FoldedHelperExits
+    /// E139: the test target's functions that hold an assertion.
+    private let assertingFunctions: Set<String>
 
-    private init(body: CodeBlockSyntax, bindingLabels: [BindingLabel]) {
+    private init(body: CodeBlockSyntax, bindingLabels: [BindingLabel], assertingFunctions: Set<String>) {
         self.body = body
+        self.assertingFunctions = assertingFunctions
         self.locals = LocalBindingTable.resolve(in: body)
         self.bindingLabels = bindingLabels
         self.foldedHelpers = FoldedHelperExits(body: body, labels: bindingLabels)
@@ -55,27 +58,31 @@ final class BodyFactsExtractor: SyntaxVisitor {
 
     /// Extracts the facts of `body`. `hasSyntaxErrors` is the declaration's own parse state (D12).
     /// E106: a binding declared inside one of `bindingLabels` is named `label::name`.
+    /// E139: a statement that calls one of `assertingFunctions` is an assertion.
     static func extract(
-        from body: CodeBlockSyntax, hasSyntaxErrors: Bool, bindingLabels: [BindingLabel] = []
+        from body: CodeBlockSyntax,
+        hasSyntaxErrors: Bool,
+        bindingLabels: [BindingLabel] = [],
+        assertingFunctions: Set<String> = []
     ) -> ExtractedBody {
-        let extractor = Self(body: body, bindingLabels: bindingLabels)
+        let extractor = Self(body: body, bindingLabels: bindingLabels, assertingFunctions: assertingFunctions)
         extractor.walk(body)
         return extractor.result(hasSyntaxErrors: hasSyntaxErrors || body.hasError)
     }
 
     private func result(hasSyntaxErrors: Bool) -> ExtractedBody {
-        let lastAssertion = assertions.last?.position
-        let earlyExits = (lastAssertion.map { last in returnPositions.count { $0 < last } } ?? 0)
-            + foldedHelpers.earlyExits(assertions: assertions.map(\.position))
         var facts = BodyFacts(
             assertions: assertions.map(\.fact),
             tryOptionalCount: tryOptionalCount,
-            earlyExitCount: earlyExits,
+            earlyExitCount: earlyExits(before: assertions.filter { assertion in
+                assertion.fact.relation != AssertionPairComparison.helperCallRelation
+            }),
             inputLiterals: inputLiterals,
             trialBudgets: trialBudgets,
             hasSyntaxErrors: hasSyntaxErrors,
             bindings: bindingFacts()
         )
+        facts.earlyExitsBeforeCalls = earlyExits(before: assertions)
         facts.literalReads = bindingUses.literalReads(locals: locals)
         return ExtractedBody(
             facts: facts,
@@ -83,6 +90,13 @@ final class BodyFactsExtractor: SyntaxVisitor {
             callsPropertyCheck: callsPropertyCheck,
             containsIfConfig: containsIfConfig
         )
+    }
+
+    /// SW-16a: the returns before the last of `assertions`, and in each folded helper before its own last one.
+    private func earlyExits(before assertions: [(fact: AssertionFact, position: AbsolutePosition)]) -> Int {
+        let positions = assertions.map(\.position)
+        let own = positions.last.map { last in returnPositions.count { $0 < last } } ?? 0
+        return own + foldedHelpers.earlyExits(assertions: positions)
     }
 
     /// D12, D13: the bindings, with the initializer literals that read as expected values.
@@ -225,7 +239,8 @@ final class BodyFactsExtractor: SyntaxVisitor {
     /// Records `node` when it is an assertion; returns whether it was.
     @discardableResult
     private func recordAssertion(_ node: Syntax) -> Bool {
-        guard let recognised = AssertionRecognizer.recognise(node, locals: locals) else {
+        guard let recognised = AssertionRecognizer.recognise(node, locals: locals)
+            ?? AssertionRecognizer.helperCall(node, names: assertingFunctions, locals: locals) else {
             return false
         }
         // `#expect(verifySignature(data))`: an assertion-like name used as a value inside
@@ -281,24 +296,13 @@ final class BodyFactsExtractor: SyntaxVisitor {
             guard let breakStatement = node.as(BreakStmtSyntax.self) else {
                 return false
             }
-            return breakStatement.label != nil || !Self.breaksOutOfSwitch(breakStatement, below: loopBody)
+            return breakStatement.label != nil || !SyntaxQueries.breaksOutOfSwitch(breakStatement, below: loopBody)
         }
         guard hasExit else {
             return
         }
         if SyntaxQueries.contains(in: loopBody, where: AssertionRecognizer.isAssertion) {
             markers.append(.retryLoop)
-        }
-    }
-
-    /// An unlabelled `break` whose nearest breakable statement is a `switch` (or an inner loop)
-    /// does not leave this loop.
-    private static func breaksOutOfSwitch(_ node: BreakStmtSyntax, below loopBody: CodeBlockSyntax) -> Bool {
-        SyntaxQueries.hasAncestor(of: node, below: loopBody) { ancestor, _ in
-            ancestor.is(SwitchExprSyntax.self)
-                || ancestor.is(ForStmtSyntax.self)
-                || ancestor.is(WhileStmtSyntax.self)
-                || ancestor.is(RepeatStmtSyntax.self)
         }
     }
 

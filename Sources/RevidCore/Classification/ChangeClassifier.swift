@@ -57,8 +57,18 @@ public struct ChangeClassifier: Sendable {
         )
         let baseTexts = DeclaredTexts(base)
         var rows = matching.pairs.map { row(for: $0, support: support, baseTexts: baseTexts) }
-        rows += matching.noLongerDiscoverable.map { Self.noLongerDiscoverableRow($0, support: support) }
-        rows += matching.dropped.map { Self.unmatchedRow($0, changeClass: .dropped) }
+        rows += matching.noLongerDiscoverable.map { test in
+            var row = Self.noLongerDiscoverableRow(test.entry, support: support)
+            row.callersOfItsBody = test.function.map { function in
+                PossibleReplacements.callers(of: function, framework: row.framework, in: matching.resolvedHead)
+            } ?? []
+            return row
+        }
+        rows += zip(matching.dropped, possibleReplacements(matching)).map { dropped, replacements in
+            var row = Self.unmatchedRow(dropped, changeClass: .dropped)
+            row.possibleReplacements = replacements
+            return row
+        }
         rows += matching.added.map { Self.unmatchedRow($0, changeClass: .new) }
         // Stable: rows that tie on key, file and class keep the matcher's total order (NFR-1).
         rows = rows.enumerated()
@@ -86,6 +96,12 @@ public struct ChangeClassifier: Sendable {
                 base: matching.resolvedBase,
                 head: matching.resolvedHead
             )
+        )
+    }
+
+    private func possibleReplacements(_ matching: TestMatcher) -> [[TestKey]] {
+        PossibleReplacements.find(
+            dropped: matching.dropped.map(\.entry), added: matching.added.map(\.entry), comparator: comparator
         )
     }
 
@@ -145,11 +161,17 @@ public struct ChangeClassifier: Sendable {
         if !addedMarkers.isEmpty {
             row.changeClass = .silenced
             row.silenceMarkers = addedMarkers
+            row.isSwitchedOff = head.isSwitchedOff && !base.isSwitchedOff
         } else if base.bodyHash != head.bodyHash || base.foldedBodyHash != head.foldedBodyHash
             || base.arguments?.text != head.arguments?.text {
             // E106: a folded assertion helper's edit is an edit of its callers' bodies.
-            apply(comparator.compare(base: base, head: head), to: &row)
+            let comparison = ArgumentsEdit.read(
+                comparator.compare(base: base, head: head), base: base, head: head, delta: row.caseDelta,
+                supportMayDiffer: !rowSupport.causes.isEmpty || rowSupport.narrowed
+            )
+            apply(comparison, to: &row)
             row.reasons += Self.foldReasons(base: base, head: head)
+            row.checksMovedInto = Self.places(of: comparison.movedInto, in: head)
         } else {
             row.changeClass = row.supportCauses.isEmpty ? .unchanged : .supportAffected
             return row
@@ -159,7 +181,7 @@ public struct ChangeClassifier: Sendable {
     }
 
     /// CL-3, D12, D13: the comparator's kind picks the modified class; an assertive
-    /// result without a direction reads `unknown`.
+    /// result without a direction reads `unknown`. An input edit has one only when it just adds cases (E138).
     private func apply(_ comparison: BodyComparison, to row: inout ClassifiedRow) {
         switch comparison.kind {
         case .structural:
@@ -171,8 +193,20 @@ public struct ChangeClassifier: Sendable {
 
         case .input:
             row.changeClass = .modifiedInput
+            row.direction = comparison.direction == .stricter ? .stricter : nil
         }
         row.reasons = comparison.reasons
+    }
+
+    /// E139: `priceIs (PriceTests.swift)` for each of `functions` that the head test's target declares with an
+    /// assertion; without the file when several declare one.
+    private static func places(of functions: [String], in head: InventoryEntry) -> [String] {
+        functions.sorted().compactMap { name in
+            guard let files = head.fold?.assertingFunctions[name]?.files, let file = files.first else {
+                return nil
+            }
+            return files.count == 1 ? "\(name) (\(file.split(separator: "/").last ?? ""))" : name
+        }
     }
 
     /// E106: one reason per assertion helper both versions fold whose declaration changed, by

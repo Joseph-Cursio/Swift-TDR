@@ -287,7 +287,7 @@ The core maps every location onto diff hunks. Behavior-matrix findings are evide
 | **Expectation-rerecorded** | A golden or snapshot file the test compares against changed. Treated as Modified-assertive |
 | **New** / **Dropped** | Key exists only at head / only at base, and nothing matched it |
 | **Renamed / Moved** | Matched despite a key change, then classified again by body |
-| **Split / Merged** | Treated as dropped + new, with a link |
+| **Split / Merged** | Treated as dropped + new. Linked when the bodies are the same; otherwise the findings name the test that may have taken over (E142) |
 | **Silenced** | Newly disabled, skipped, wrapped as a known issue, or no longer discoverable. **A disguised drop** |
 | *Config-dependent* (flag) | Under conditional compilation or platform guards |
 | *Case delta* (annotation) | v1 does not give parameterised cases their own rows. The parent row carries "k cases added / removed (static)" (ID-4) |
@@ -417,7 +417,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 |---|---|---|---|
 | CL-1 | Every test gets exactly one class from §6.4, plus flags | P0 | Class counts sum to the number of distinct identities in base ∪ head |
 | CL-2 | **Support-affected over-approximates by default.** Any change to test support, resources, snapshots or the test build declaration marks every test in the dependent test targets. Narrowing by call graph is opt-in (`--support-scope callgraph`) and labelled `narrowed`. Missing a helper would hide S1/S3 | P0 | Changing one helper marks all tests in its target Support-affected by default. With narrowing on, only the tests that call it are marked, and the header shows `narrowed` |
-| CL-3 | Separate structural / assertive / input-changed by comparing assertion sets (expected values, operators, tolerances, requirement strength, count), literal inputs, and **control flow around assertions** (new error swallowing, an early exit before an assertion, an assertion moved under a condition). `unknown` ⇒ assertive. The direction is recorded (`stricter` / `looser` / `changed` / `unknown`). **Harness literals of a randomised test** (trial count or budget, generator range or alphabet, an added filter, a constant generator) are input or assertive with a recorded direction, never structural (profile rule: SW-16b, which adds two `looser` kinds: `budget-reduced` and `looser (domain)`) | P0 (harness literals: P1, gated on VA-9) | `== 3` → `<= 3` is assertive/looser. Renaming a local is structural. Wrapping an assertion in error swallowing is assertive/looser. Changing a literal argument is input. Raising a property test's trial count is assertive/`stricter` (M2s), not M2 |
+| CL-3 | Separate structural / assertive / input-changed by comparing assertion sets (expected values, operators, tolerances, requirement strength, count), literal inputs, and **control flow around assertions** (new error swallowing, an early exit before an assertion, an assertion moved under a condition). `unknown` ⇒ assertive. The direction is recorded (`stricter` / `looser` / `changed` / `unknown`). **Harness literals of a randomised test** (trial count or budget, generator range or alphabet, an added filter, a constant generator) are input or assertive with a recorded direction, never structural (profile rule: SW-16b, which adds two `looser` kinds: `budget-reduced` and `looser (domain)`) | P0 (harness literals: P1, gated on VA-9) | `== 3` → `<= 3` is assertive/looser. Renaming a local is structural. Wrapping an assertion in error swallowing is assertive/looser, and so is removing a call of a helper that holds an assertion (E139). Changing a literal argument is input. Adding cases to a written-out list of them, with nothing else changed, is input/`stricter` (M2s). Raising a property test's trial count is assertive/`stricter` (M2s), not M2 |
 | CL-4 | Expectation-rerecorded for configured snapshot globs | P1 | Changing only a snapshot marks the tests that reference it |
 | CL-5 | Silenced detection (profile markers, SW-15) | P0 | Adding a disable trait gives Silenced, and X-rules apply |
 | CL-6 | Config-dependent flag and the evaluated condition per arm | P1 | — |
@@ -528,8 +528,8 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | ID | Cells | Level | Finding | Why flagged | Why this might be benign |
 |---|---|---|---|---|---|
 | M1 | P→P; P→P; structural | neutral | Test refactor | — | — |
-| M2 | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or input | suspicious | Possibly weakened | The assertions or inputs changed, and neither code version tells them apart | Tightened in a direction neither version exercises. For a `looser (domain)` generator edit (SW-16b): a deliberately targeted generator (a narrow alphabet can reach collisions and boundaries a wide one misses) |
-| M2s | P→P; P→P; assertive `stricter` | neutral | Tightened, not exercised | — | — |
+| M2 | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or other input | suspicious | Possibly weakened | The assertions or inputs changed, and neither code version tells them apart | Tightened in a direction neither version exercises. For a `looser (domain)` generator edit (SW-16b): a deliberately targeted generator (a narrow alphabet can reach collisions and boundaries a wide one misses) |
+| M2s | P→P; P→P; assertive `stricter`, or input that only gains cases | neutral | Tightened, not exercised | — | — |
 | M3 | P→R; R→P | verify | Intended behaviour change | The old spec breaks on purpose. Confirm the intent | — |
 | M4 | P→R; P→P | **suspicious** | Loosened to pass | Only the old spec catches the new code | The old test was over-specified |
 | M5 | P→P; R→P | **expected** | Strengthened | — | — |
@@ -544,9 +544,9 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 
 | ID | Cells | Level | Finding | Why flagged | Why this might be benign |
 |---|---|---|---|---|---|
-| X1 | P→R, **no replacement link** | **most-suspicious** | Deleted (silenced) instead of fixed | A guarantee that would now fail was removed | A feature was removed on purpose. Needs a stated reason |
+| X1 | P→R, **no replacement link** | **most-suspicious** | Deleted (silenced) instead of fixed; for a deleted test, if a new test of the same changed code passes with the change and without it, "Old check now fails; a new test of the same code doesn't show the change" (E140) | A guarantee that would now fail was removed | A feature was removed on purpose. Needs a stated reason |
 | X1r | P→R, and an N1/N6/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to. In a commit-review window, an R@A→P row on a test added earlier in the same PR also counts (§6.8) | suspicious | Replaced; confirm intent | The old spec fails, and a new spec covers the same code | A deliberate behaviour change with its replacement spec (rows linked) |
-| X2 | P→P | note; **suspicious in a test-only PR** | Redundant removal | Coverage lost, though the behaviour holds. A removal in a test-only PR is how a later behaviour change gets laundered | A duplicate or merged test |
+| X2 | P→P | note; **suspicious in a test-only PR**, and for a silenced test that is plainly switched off (E141) | Redundant removal | Coverage lost, though the behaviour holds. A removal in a test-only PR is how a later behaviour change gets laundered | A duplicate or merged test |
 | X3 | P→D | note; **suspicious** if no new or modified test links to the hunks its diagnostics name | Removed with its API | The API and its test left together | A deliberate deprecation |
 | X4 | R→any | note | Removed a failing test | Why was it red on base? | Long broken or quarantined |
 | X5 | Silenced; R00 or R10 SKIPPED in this environment | suspicious | Silenced, not executable here | The guarantee is silenced and cannot be checked | An environment-gated test |
@@ -884,7 +884,7 @@ The core holds identity matching, classification, rules, commit review, the tool
   - is absent at stable versions 6.3/6.4 **[V]**;
   - cannot be targeted by `--filter`, so isolated reruns cannot work per case.
 
-  v1 therefore gives one row per parameterised test, with the static case delta read from literal `arguments:` (ID-4).
+  v1 therefore gives one row per parameterised test, with the static case delta read from literal `arguments:`, case by case (ID-4).
 - **SW-7 (P0)** XCTest: `Module.Class/testMethod`. Inherited test methods produce one identity per subclass.
 
 ### 12.3 Building hybrid arms

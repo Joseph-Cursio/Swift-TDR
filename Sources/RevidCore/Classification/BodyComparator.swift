@@ -15,6 +15,8 @@ public struct BodyComparison: Hashable, Sendable, Codable {
     public var direction: AssertionDirection?
     /// Human-readable reasons, e.g. `#require → #expect`, `new try?`. Shown in reports.
     public var reasons: [String]
+    /// E139: the functions whose calls took the place of assertions, so the checks may be in them now.
+    public var movedInto: [String] = []
 
     public init(kind: Kind, direction: AssertionDirection?, reasons: [String]) {
         self.kind = kind
@@ -24,7 +26,15 @@ public struct BodyComparison: Hashable, Sendable, Codable {
 }
 
 /// The profile operation that compares the base and head versions of one test.
-/// Called only when the body hash or the `arguments:` text differs.
 public protocol BodyComparator: Sendable {
+    /// Called only when the body hash or the `arguments:` text differs.
     func compare(base: InventoryEntry, head: InventoryEntry) -> BodyComparison
+
+    /// E142: the functions and properties of the package's production code whose values `test` checks, by name.
+    func checkedNames(of test: InventoryEntry) -> Set<String>
+}
+
+public extension BodyComparator {
+    /// None, for a profile that can't tell.
+    func checkedNames(of _: InventoryEntry) -> Set<String> { [] }
 }

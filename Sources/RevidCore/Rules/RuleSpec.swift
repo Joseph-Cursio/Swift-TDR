@@ -2,7 +2,8 @@
 public struct RuleSpec: Hashable, Sendable {
     public var id: RuleID
     public var level: VerdictLevel
-    public var escalation: Escalation?
+    /// The first whose condition holds raises the level and says why.
+    public var escalations: [Escalation]
     /// N4 and M9 read `pending` inside commit-review timelines (§6.7); documented only.
     public var pendingInCommitReview: Bool
     public var text: RuleText
@@ -26,7 +27,7 @@ public struct RuleSpec: Hashable, Sendable {
     public init(_ id: RuleID, _ level: VerdictLevel, _ text: RuleText, scope: RuleScope, pattern: RowPattern) {
         self.id = id
         self.level = level
-        escalation = nil
+        escalations = []
         pendingInCommitReview = false
         self.text = text
         self.scope = scope
@@ -67,7 +68,7 @@ public struct RuleSpec: Hashable, Sendable {
 
     public func escalating(_ condition: EscalationCondition, to level: VerdictLevel) -> Self {
         var copy = self
-        copy.escalation = Escalation(condition, to: level)
+        copy.escalations.append(Escalation(condition, to: level))
         return copy
     }
 
@@ -105,7 +106,7 @@ public struct RuleSpec: Hashable, Sendable {
 
     /// The most severe level the rule can take.
     public var maximumLevel: VerdictLevel {
-        min(level, escalation?.level ?? level)
+        min(level, escalations.map(\.level).min() ?? level)
     }
 
     /// Every predicate the pattern uses.

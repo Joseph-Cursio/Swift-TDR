@@ -525,7 +525,7 @@ down by primary level. Held is the rows whose primary is U1; the level counts ar
 primary level (flagged levels); neutral primaries other than U1 are counted as "other neutral".
 Run-level findings never count. `MatrixRow.changesOutcome` stays the pre-gate input to EX-5.
 
-**E42. Red kind, edit kinds, CL-8 (amended by E117).** The red kind is FAIL, ERROR, CRASH or TIMEOUT; a FAIL's
+**E42. Red kind, edit kinds, CL-8 (amended by E117 and E138).** The red kind is FAIL, ERROR, CRASH or TIMEOUT; a FAIL's
 site is not part of it, so FAIL@A → FAIL(setup) is U4. U5 reads single runs (EX-5 reruns P/R
 differences only). M1/M2/M2s read the edit kind from class and direction: a missing or
 `equivalent` direction reads `unknown`; Modified-input and Expectation-rerecorded read M2 with
@@ -613,7 +613,8 @@ facts, requirements, bucket and resolved alternatives per class).
   modified test that does not compile at head is Indeterminate today)? Should Unchanged XFAIL →
   XFAIL be neutral like U9 (every `withKnownIssue` test read Indeterminate on every PR)? Yes: E127.
   Should U7 fire on XPASS → XPASS? §6.6 promises Tier 1 shows whether modified tests
-  discriminate, but every M-rule except M9 reads R10. An `arguments:`-only change (D8) fires M2.
+  discriminate, but every M-rule except M9 reads R10. An `arguments:`-only change (D8) fires M2; one that
+  only adds cases no longer does (E138).
   A deleted test target's dropped tests read HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, not an
   X-rule, judges them. `docs/rules.md` lists every such family.
 
@@ -3734,8 +3735,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   names three, in the table's order. "guarantees removed" still counts them by rule. An Indeterminate one is named
   without the reason, which the table has.
 - *What it is.* A fact, as E126's line is: no rule changes, and the JSON's schema stays, as every row has its class.
-- *Left open.* Whether switching off a test that passes should always be suspicious: a test merged into another reads
-  the same (#87).
+- *Left open, and settled in E141.* Whether switching off a test that passes should always be suspicious.
 - *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`REVID_E2E=1`);
   `Specs/Features/rules/dropped_and_silenced.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E128's and E125's.
@@ -3764,7 +3764,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   another module's alias of `Void` does too; both read as no test. A `fileprivate` override of a `fileprivate` method,
   and a method in an extension of a generic class, don't run and still read as tests. On Linux, where XCTest finds its
   tests in another way, nothing was measured. A test that became a private step of another test still runs, but reads
-  Silenced, like one whose step has another name (#87). An assertion helper that such a method calls is no longer
+  Silenced, like one whose step has another name; its finding then names that test (E142). An assertion helper that such a method calls is no longer
   folded (E106), so a weakened check in it is a line under "Test support changed" and no M2 for the tests that call it
   too.
 - *Tests.* `XCTestDiscoveryTests`, which with `REVID_E2E=1` compares the rule with the installed XCTest's own list;
@@ -3940,3 +3940,108 @@ E35, E40 and E106, #60).**
 - *Limits.* A file that the package reaches by a symbolic link is listed under the link's path and also named here. With
   the package at the repository's root nothing is outside, and files of packages nested in it are unclassified.
 - *Tests.* `OutsideChangesTests`; `Specs/Features/command/several_packages.feature`.
+
+**E138. Added cases tighten a test (ID-4, CL-3, M2, M2s; amends D8, D12, E42 and E50, #58).**
+- *The problem.* Any edit of `arguments:` read "Possibly weakened", so an author who only added cases was warned, while
+  the same row said "2 cases added". For two lists or a `zip` that count was the difference of two numbers, so four
+  cases exchanged for six others read "2 cases added" too. And `[1, 2, 3]` → `[1]` with `#expect(Bool(true))` added
+  read "Tightened, not exercised", since the comparator looks at the list only when the assertions are the same.
+- *Now.* `ArgumentsEdit` compares the cases one by one. The edit is `stricter`, so M2s, when no old case is missing, one
+  was added, and everything else about the test is as it was: the parameter list, the body, the traits, the imports of
+  its file, and the test code, resources and manifest it may depend on (no support cause). The same cases in another
+  order are a refactor. A case that went, or can't be compared, beside a tightened assertion gives
+  `changed`.
+- *Why it is no filter (NZ-4).* Every old case still runs and is checked as before, so the test can't have become
+  weaker. More trials of a property test are read the same way (§11.2).
+- *Why everything else must be unchanged.* A trial version asked for less, and each of these went quiet: a new trait that
+  never runs the test; a parameter type that now ignores the literal; a `zip` in the test code that gives no pairs. So
+  did two in review: an import swapped for a fake's, and an `==` in another file that now always holds, which no name in
+  the test leads to. So a case added beside any change of the target's test code stays M2, related or not.
+- *By tokens, not by value.* D12 reads `1` and `1.0` as one value; a parameter can tell them apart. So an old case that
+  is only respelled beside a new one (`1_000` → `1000`) still reads M2.
+- *Limits.* A case that names a constant of the production code (`[limit]`) means something else when that changes, as in
+  a test that nobody edited. Ranges, sums of lists, named lists and three lists can't be compared and stay M2. A changed
+  literal in the body beside an added assertion is still M2s.
+- *Tests.* `AddedCasesTests`; `Specs/Features/classification/test_cases.feature`.
+
+**E139. A call of a helper that holds an assertion is a check (CL-3, M2; amends D12, #87).**
+- *The problem.* E106 reads a helper into a test's body only if it belongs to the test's own suite at both commits. Of
+  any other, revid saw no check in the call unless its name starts with `assert`, `check`, `expect` or `verify`. So
+  deleting one of two `priceIs(…)` calls, or checking something else with it, read as a refactor, and putting
+  `#expect(Bool(true))` in its place as tightening.
+- *Now.* A statement `priceIs(…)`, also with `self.`, `Self.`, `try` or `await`, is an assertion that revid can't read
+  (D12), when a function of that name in the test target holds one it can (`AssertingFunctions`). Dropping it is
+  `looser`, and any other change of it `unknown`. An added one gives no direction: `stricter` could make an edit
+  beside it read as harmless. For the same reason an early return counts when it comes before such a call, and one less
+  before a call only is no tightening (`BodyFacts.earlyExitsBeforeCalls`). A function that only got another name is the
+  same check (`RenamedFunctions`).
+- *The report names the helper* when a call takes the place of an assertion: "the check may now be in priceIs
+  (PriceTests.swift)". The level stays.
+- *Refused.* Reading a helper that is new at head into the test, so that an equal one reads as a refactor. In a trial
+  version, a call that Swift resolves to an empty function of the production code was taken for the one in the tests,
+  three times, and the lost check read as a refactor. A safe rule covers only self-contained helpers of the test's own
+  suite, and not the real pull request behind the issue (SwiftIdempotency 14), whose helper returns a value, has
+  default arguments and was declared under that name before.
+- *Limits.* Functions go by name: one of another type that a test doesn't call counts when a production function has its
+  name, which can only raise a finding. A helper in a test-support target, one called on another value
+  (`checker.price(…)`), one whose value is used, and one that only calls another helper don't count. Replacing a call
+  by the same check written out reads `unknown`, where it read `stricter`.
+- *Measured* before the renaming was added: none of 452 edited tests in 294 commits of two projects reads differently.
+- *Tests.* `HelperCallChecksTests`; `Specs/Features/classification/assertion_helpers.feature`.
+
+**E140. X1 has a second title, and a finding may name other tests (X1, M2, NZ-1, NFR-14; amends E46 and E48, #87).**
+- *The problem.* A limit goes from 50 to 75 and `freeFrom50()` becomes `freeFrom75()`. The new check holds on the old
+  code too, so it doesn't replace the old one (X1r), and the author read "Deleted (silenced) instead of fixed".
+- *Now.* A deleted test that reads X1, and shares a changed hunk with a New row whose R01 and R11 are PASS, reads "Old
+  check now fails; a new test of the same code doesn't show the change", and "passes on the old code too:
+  LedgerTests/freeFrom75()". The rule and the level stay: anyone could add such a test to soften a real regression. The
+  title says "a new test", since it may have nothing to do with the old one. A silenced test keeps the first title.
+- *Groups.* The second title is part of NZ-1's key, so a group never shows one title for both. Keys of other findings,
+  and so their group IDs, are as before.
+- *Names are code.* What a finding says of another test or file is a `FindingRemark`: revid's words, and the
+  repository's names, which the Markdown comment shows as code spans. The JSON has them in `annotations`. A group shows
+  the remarks that all its rows have.
+- *Tests.* `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.
+
+**E141. A passing test that is plainly switched off is suspicious, whatever else changes (X2, SW-15, NZ-1; amends E46, E48 and E129, #87).**
+- *The rule.* A silenced row that reads X2 is suspicious when the source alone shows that the test never runs:
+  `.disabled()` or `.disabled("flaky")` on the test or a suite around it, `.disabled(if: true)`, `.enabled(if: false)`,
+  or code that is never compiled (`#if false`). A suite declared in several branches of an `#if` counts when it is off in
+  each that can be compiled. The report says "switched off, though it passes on the new code". That pass shows that the
+  change is no reason to switch it off; a flaky or slow test deserves one question from the reviewer. Until now X2 was a note whenever code changed too.
+- *Unchanged.* A deleted test, since merging and moving tests is normal in a refactor. A real condition, `XCTSkip`, a
+  known issue or a retry loop, since the test may still check something. And "no longer discoverable", which revid also
+  reads from a related name alone.
+- *How it is known.* `InventoryEntry.isSwitchedOff`, not encoded. A marker of its own for `.disabled(if:)` was refused:
+  a test that goes from `.disabled()` to `.disabled(if: isCI)`, so partly back on, would read as newly silenced.
+- *The table.* A rule can have several conditions that raise it. The first that holds is the one the report gives, so in
+  a test-only pull request X2 says what it did before.
+- *Groups.* Such rows share a group per file, before their hunks, so one disabled suite is one line.
+- *What it misses.* `.enabled(if: 1 > 2)` and other conditions that are false without being written so, `XCTSkip` at the
+  top of a test, and a test that was already silenced by a marker of the same kind (`.disabled(if: isCI)` to
+  `.disabled()`), which isn't Silenced at all. They read as before.
+- *Tests.* `SwitchedOffTests`, `SwitchedOffFindingTests`; `Specs/Features/rules/dropped_and_silenced.feature`; planted
+  `x1-silenced/control` and `x5-silenced-not-executable/control`.
+
+**E142. X2 and N3 name the test that may have taken over (X2, N3, ID-5, D6; amends E46 and E130, #87).**
+- *The problem.* Two tests merged into one, or moved from XCTest to Swift Testing, are three or more rows that don't
+  mention each other: X2 for the old ones, N3 for the new one. Methods that became private steps of a new test read
+  "no longer discoverable".
+- *Possible replacements.* For a dropped test, the new tests of its module whose assertions name every function,
+  property or enum case of the production code that its own assertions name, also through the locals they use
+  (`SwiftBodyComparator.checkedNames`, with D12's `PackageDeclarations`). If some have its name in another spelling
+  (`testTotal`, `total()`), only those; if more than three are left, none. X2 says "may be replaced by
+  LedgerTests/adds(values:sum:)" when that test passes at head, and its N3 "may replace LedgerTests/addsThree() and 1
+  more", of those that read X2.
+- *Steps.* A test that is no longer discoverable, whose body is unchanged in a function of its suite (D6's first
+  relation), says "its body may now run in LedgerTests.LedgerTests/testFlow" when a test of that suite and framework
+  reaches the function (SW-14) and passes at head. A related name alone isn't enough: in a trial, a new helper
+  `makeTotal1()` was taken for the removed `total1()`.
+- *No level changes.* The issue asked to leave N3 a note when a removed test names the same code. But two exact checks
+  swapped for `total([1]) >= 0` name the same code, and then nothing above a note would be left. Comparing the checks
+  was tried too. Equal statements are not enough: an import swapped for a fake, a widened golden file and a weaker
+  helper in a test kit all passed as "the same checks". So revid says "may", and the reviewer compares.
+- *No link.* These are no `RowLink`s (D14): X1r reads those, and a weaker test must not count as a replacement. The
+  JSON has the remarks in `annotations`, and `revid classify` doesn't show them.
+- *Limits.* A test merged into one that was there before isn't named, nor is a duplicate that stays.
+- *Tests.* `PossibleReplacementTests`, `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.

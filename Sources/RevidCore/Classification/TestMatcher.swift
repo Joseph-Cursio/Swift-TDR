@@ -29,6 +29,13 @@ struct TestMatcher {
         var links: [RowLink]
     }
 
+    /// A base test that the runner no longer finds.
+    struct Undiscovered {
+        var entry: InventoryEntry
+        /// The head function that has the test's body unchanged, if one does (E142).
+        var function: TestKey?
+    }
+
     /// The body identity used for rename/move matching (ID-5, D2): same framework,
     /// same body hash. The module may differ.
     private struct BodyIdentity: Hashable {
@@ -43,7 +50,7 @@ struct TestMatcher {
     /// Pairs found by key or by identical body.
     private(set) var pairs: [Pair] = []
     /// Base tests whose function is still in head but no longer discoverable (D6).
-    private(set) var noLongerDiscoverable: [InventoryEntry] = []
+    private(set) var noLongerDiscoverable: [Undiscovered] = []
     /// Base tests nothing matched.
     private(set) var dropped: [Unmatched] = []
     /// Head tests nothing matched.
@@ -57,13 +64,15 @@ struct TestMatcher {
         var unmatchedHead = resolved.head.sorted(by: Self.precedes)
         let ambiguousKeys = pairByKey(base: &unmatchedBase, head: &unmatchedHead)
         var leftovers = matchIdenticalBodies(base: unmatchedBase, head: unmatchedHead)
-        let silenced = NoLongerDiscoverableMatcher.silencedIndices(
+        let silenced = NoLongerDiscoverableMatcher.silenced(
             of: leftovers.base.map(\.entry),
             baseUndiscovered: base.undiscovered + base.unbuilt,
             headUndiscovered: head.undiscovered + head.unbuilt
         )
-        noLongerDiscoverable = leftovers.base.indices.filter(silenced.contains).map { leftovers.base[$0].entry }
-        leftovers.base = leftovers.base.indices.filter { !silenced.contains($0) }.map { leftovers.base[$0] }
+        noLongerDiscoverable = leftovers.base.indices.compactMap { index in
+            silenced[index].map { Undiscovered(entry: leftovers.base[index].entry, function: $0) }
+        }
+        leftovers.base = leftovers.base.indices.filter { silenced[$0] == nil }.map { leftovers.base[$0] }
         Self.linkCollisionLeftovers(ambiguousKeys, base: &leftovers.base, head: &leftovers.head)
         pairs.sort { lhs, rhs in
             if Self.precedes(lhs.base, rhs.base) { return true }

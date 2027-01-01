@@ -33,6 +33,17 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
     /// E125: the row's support causes are only what the moved test reaches now (#42), and no support changed. Set by
     /// classification and never encoded.
     public var isSupportReachedByMove = false
+    /// E139: the functions, each with its file, that calls in place of the test's assertions lead to. Set by
+    /// classification and never encoded.
+    public var checksMovedInto: [String] = []
+    /// E141: for a Silenced row, the head version is plainly switched off and the base version is not. Set by
+    /// classification and never encoded.
+    public var isSwitchedOff = false
+    /// E142: for a Dropped row, the new tests that may have replaced it, sorted. Never encoded: it is no link (D14).
+    public var possibleReplacements: [TestKey] = []
+    /// E142: for a test that is no longer discoverable and whose body is unchanged, the tests of its suite that reach
+    /// that body at head, sorted. Never encoded.
+    public var callersOfItsBody: [TestKey] = []
 
     public init(
         key: TestKey,

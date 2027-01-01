@@ -55,6 +55,43 @@ Feature: A test the pull request removed or silenced
       And its cells are R00 PASS and R10 FAIL@A
       When the row is judged
       Then the primary finding is X1 at level most-suspicious
+      And it reads "X1 Old check now fails; a new test of the same code doesn't show the change"
+
+    # A test renamed for a new limit, whose new check would hold for the old limit too. The report names it, so that
+    # its author knows what to add: a price that only the new limit turns away.
+    Scenario: A test is renamed for a new limit, and its new check holds on the old code too
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func isShippingFree(_ cents: Int) -> Bool { cents >= 5000 }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func isShippingFree(_ cents: Int) -> Bool { cents >= 7500 }
+        """
+      And Tests/LedgerTests/ShippingTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func freeFrom50() { #expect(isShippingFree(5000)) }
+        """
+      And Tests/LedgerTests/ShippingTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func freeFrom75() { #expect(isShippingFree(7500)) }
+        """
+      And the tests give:
+        | test                     | R00  | R01  | R10    | R11  |
+        | LedgerTests/freeFrom50() | PASS |      | FAIL@A |      |
+        | LedgerTests/freeFrom75() |      | PASS |        | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                     | finding                                                                       | level           |
+        | LedgerTests/freeFrom50() | X1 Old check now fails; a new test of the same code doesn't show the change | most-suspicious |
+        | LedgerTests/freeFrom75() | N3 Does not discriminate                                                      | suspicious      |
+      And the report mentions "passes on the old code too: LedgerTests/freeFrom75()"
 
     # revid can't tell which copy the test became, so it pairs it with neither: the test is dropped and the copies
     # are new (D2). They fail too, so they demonstrate nothing, but the guarantee is still there.
@@ -127,17 +164,15 @@ Feature: A test the pull request removed or silenced
         | C3   | neutral | only comments or spacing change in 1 production file |
       And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
 
-    # The code changed, so there may be a reason. The finding is a note, and its row can be folded away, but the first
-    # lines of the report name the test.
-    Scenario: Disabling a passing test is a note when the code changes too, and the headline names the test
+    # The code changed, so there may be a reason: merging and moving tests is normal in a refactor. The finding is a
+    # note, and its row can be folded away, but the first lines of the report name the test.
+    Scenario: Deleting a passing test is a note when the code changes too, and the headline names the test
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
-        /// The sum.
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
         """
       And Sources/Ledger/Ledger.swift at head is:
         """swift
-        /// The sum.
         public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
         """
       And Tests/LedgerTests/LedgerTests.swift at base is:
@@ -151,8 +186,6 @@ Feature: A test the pull request removed or silenced
         """swift
         import Testing
         import Ledger
-
-        @Test(.disabled()) func totals() { #expect(total([1, 2]) == 3) }
         """
       And the tests give:
         | test                 | R00  | R10  |
@@ -162,7 +195,7 @@ Feature: A test the pull request removed or silenced
         | test                 | finding              | level |
         | LedgerTests/totals() | X2 Redundant removal | note  |
       And the run has no findings
-      And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
+      And the headline says "1 test deleted or silenced: LedgerTests/totals() (deleted, X2 Redundant removal)"
 
     # A README describes the package and is no part of its code (E131).
     Scenario: Disabling a passing test is suspicious when only the README changes too
@@ -202,6 +235,179 @@ Feature: A test the pull request removed or silenced
       And the run's findings are:
         | rule | level   | evidence                         |
         | C3   | neutral | a change to README isn't counted |
+
+  Rule: When another test may have taken over from a removed one that still passes, the report names it
+
+    Names are all that revid goes by: the new test checks the same functions and properties of the code. Its checks may
+    be weaker, so no level changes, and the reviewer compares the two.
+
+    Scenario Outline: Two tests become one, and the new check is <what>
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func addsTwo() { #expect(total([1, 2]) == 3) }
+        @Test func addsThree() { #expect(total([1, 2, 3]) == 6) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [([1, 2], 3), ([1, 2, 3], 6)])
+        func adds(values: [Int], sum: Int) { #expect(total(values) <check> sum) }
+        """
+      And the tests give:
+        | test                          | R00  | R01  | R10  | R11  |
+        | LedgerTests/addsTwo()         | PASS |      | PASS |      |
+        | LedgerTests/addsThree()       | PASS |      | PASS |      |
+        | LedgerTests/adds(values:sum:) |      | PASS |      | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                          | finding                  | level      |
+        | LedgerTests/adds(values:sum:) | N3 Does not discriminate | suspicious |
+        | LedgerTests/addsThree()       | X2 Redundant removal     | note       |
+        | LedgerTests/addsTwo()         | X2 Redundant removal     | note       |
+      And the report mentions "may replace LedgerTests/addsThree() and 1 more"
+      And the report mentions "may be replaced by LedgerTests/adds(values:sum:)"
+
+      Examples:
+        | what     | check |
+        | the same | ==    |
+        | weaker   | <=    |
+
+    Scenario: XCTest methods become private steps of a new test
+      Given Sources/Ledger/Ledger.swift, the same at base and head, is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import XCTest
+        import Ledger
+
+        final class LedgerTests: XCTestCase {
+            func testTotal() { XCTAssertEqual(total([1, 2]), 3) }
+        }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import XCTest
+        import Ledger
+
+        final class LedgerTests: XCTestCase {
+            func testFlow() { testTotal() }
+            private func testTotal() { XCTAssertEqual(total([1, 2]), 3) }
+        }
+        """
+      And the tests give:
+        | test                              | R00  | R01  | R10  | R11  |
+        | LedgerTests.LedgerTests/testTotal | PASS |      | PASS |      |
+        | LedgerTests.LedgerTests/testFlow  |      | PASS |      | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                              | finding                  | level      |
+        | LedgerTests.LedgerTests/testFlow  | N3 Does not discriminate | note       |
+        | LedgerTests.LedgerTests/testTotal | X2 Redundant removal     | suspicious |
+      And the report mentions "its body may now run in LedgerTests.LedgerTests/testFlow"
+
+  Rule: Switching off a test that still passes is suspicious, whatever else the pull request changes
+
+    The test passes on the new code, so the change is no reason to switch it off. That it is off must be plain from the
+    source: a condition may hold here and not elsewhere, so a test that gets one stays a note.
+
+    Scenario Outline: The test becomes <head>
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        let isSlow = false
+        <head> func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R10  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding              | level   |
+        | LedgerTests/totals() | X2 Redundant removal | <level> |
+      And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
+
+      Examples: Plainly off
+        | head                        | level      |
+        | @Test(.disabled("flaky"))   | suspicious |
+        | @Test(.disabled(if: true))  | suspicious |
+        | @Test(.enabled(if: false))  | suspicious |
+
+      Examples: On a condition
+        | head                         | level |
+        | @Test(.disabled(if: isSlow)) | note  |
+        | @Test(.enabled(if: !isSlow)) | note  |
+
+    Scenario: A whole suite is one line of the report
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Suite struct Totals {
+            @Test func none() { #expect(total([]) == 0) }
+            @Test func two() { #expect(total([1, 2]) == 3) }
+        }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Suite(.disabled("slow")) struct Totals {
+            @Test func none() { #expect(total([]) == 0) }
+            @Test func two() { #expect(total([1, 2]) == 3) }
+        }
+        """
+      And the tests give:
+        | test                      | R00  | R10  |
+        | LedgerTests.Totals/none() | PASS | PASS |
+        | LedgerTests.Totals/two()  | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                      | finding              | level      |
+        | LedgerTests.Totals/none() | X2 Redundant removal | suspicious |
+        | LedgerTests.Totals/two()  | X2 Redundant removal | suspicious |
+      And the report mentions "X2 ×2 Redundant removal (switched off, though it passes on the new code)"
 
   Rule: Removing a test with its API is suspicious when no new or edited test names the code that replaced it
 

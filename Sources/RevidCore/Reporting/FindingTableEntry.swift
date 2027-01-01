@@ -1,8 +1,22 @@
 /// One entry of RP-3's table: a row, or an NZ-1 group shown once.
 enum FindingTableEntry {
     case row(MatrixRow)
-    /// `helperFiles` are the changed helpers' files of every member (E106), sorted.
-    case group(FindingGroup, first: MatrixRow, helperFiles: [String])
+    case group(FindingGroup, first: MatrixRow, shared: Shared)
+
+    /// What a group's line says for all its members.
+    struct Shared {
+        /// The changed helpers' files of every member (E106), sorted.
+        var helperFiles: [String]
+        /// Those that every member has (E140).
+        var remarks: [FindingRemark]
+
+        init(_ findings: [Finding]) {
+            helperFiles = Set(findings.flatMap(\.whereToLook).compactMap(\.helperFile)).sorted()
+            remarks = (findings.first?.remarks ?? []).filter { remark in
+                findings.allSatisfy { $0.remarks.contains(remark) }
+            }
+        }
+    }
 
     /// At most this many changed helpers' or support files are named in one cell.
     static let helperFileCap = 3
@@ -28,8 +42,8 @@ enum FindingTableEntry {
     var places: (shown: [WhereToLook], more: Int) {
         let all = lead.verdict?.primaryFinding.whereToLook ?? []
         var files = all.filter(\.isHelperFile)
-        if case .group(_, _, let helperFiles) = self {
-            files = helperFiles.map { .helperFile($0) }
+        if case .group(_, _, let shared) = self {
+            files = shared.helperFiles.map { .helperFile($0) }
         }
         let isAboutSupport = SupportRules.specs.contains { $0.id == lead.verdict?.primary }
         if isAboutSupport {

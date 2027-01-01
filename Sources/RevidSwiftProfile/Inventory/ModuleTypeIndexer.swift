@@ -138,19 +138,20 @@ final class ModuleTypeIndexer: SyntaxVisitor {
         let scope = path
         scopes.append(names)
         let typePath = key(path)
+        let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
+        let traits = TestAttributeReader.read(suiteAttribute)
         index.declarations[typePath, default: []].append(ModuleTypeIndex.Declaration(
             isClass: isClass,
             placement: ModuleTypeIndex.Placement(file: file, clauses: ifConfigClauses),
             superclassText: superclass,
             scope: scope,
-            isFilePrivate: TestSyntax.isFilePrivate(node.modifiers)
+            isFilePrivate: TestSyntax.isFilePrivate(node.modifiers),
+            isSwitchedOff: traits.isSwitchedOff
         ))
         inherit(node.inheritanceClause, to: path, scope: scope)
         index.widenAccess(DeclarationAccess(node), of: typePath)
-        let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
-        let markers = TestAttributeReader.read(suiteAttribute).silenceMarkers
-        if !markers.isEmpty {
-            index.suiteMarkers[typePath, default: []] += markers
+        if !traits.silenceMarkers.isEmpty {
+            index.suiteMarkers[typePath, default: []] += traits.silenceMarkers
         }
         if TestSyntax.hasAvailability(node.attributes) {
             index.availabilityPaths.insert(typePath)

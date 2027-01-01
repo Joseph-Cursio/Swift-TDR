@@ -4,6 +4,8 @@ public struct ClusterKey: Hashable, Sendable {
     public var level: VerdictLevel
     public var kind: String
     public var text: String
+    /// E140: the rule's other title, when the finding has it. One line has one title, so such rows stand apart.
+    public var title: String?
 
     public init(rule: RuleID, level: VerdictLevel, kind: String, text: String) {
         self.rule = rule
@@ -14,7 +16,8 @@ public struct ClusterKey: Hashable, Sendable {
 
     /// The group ID: rule, then the first 8 hex digits of the key's SHA-256.
     public var groupID: String {
-        let digest = ContentHash.sha256("\(rule.rawValue)|\(level.rawValue)|\(kind)|\(text)")
+        let other = title.map { "|\($0)" } ?? ""
+        let digest = ContentHash.sha256("\(rule.rawValue)|\(level.rawValue)|\(kind)|\(text)\(other)")
         return "\(rule.rawValue)-\(digest.prefix(8))"
     }
 }

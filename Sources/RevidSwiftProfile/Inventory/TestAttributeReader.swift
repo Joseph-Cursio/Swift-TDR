@@ -9,6 +9,8 @@ struct AttributeFacts {
     var traits: [String] = []
     /// SW-15, D4: `.disabled(...)` and `.enabled(if:)` traits.
     var silenceMarkers: [SilenceMarker] = []
+    /// E141: one of the traits keeps the test from ever running.
+    var isSwitchedOff = false
     /// D8: the `arguments:` collections, when parameterised.
     var arguments: ArgumentsFacts?
 }
@@ -33,6 +35,7 @@ enum TestAttributeReader {
             } else {
                 if let marker = silenceMarker(argument.expression) {
                     facts.silenceMarkers.append(marker)
+                    facts.isSwitchedOff = facts.isSwitchedOff || isAlwaysOff(argument.expression, marker: marker)
                 }
                 facts.traits.append(BodyHasher.displayText(argument.expression))
             }
@@ -56,6 +59,22 @@ enum TestAttributeReader {
         return SilenceMarker.forTraitName(member.declName.baseName.text)
     }
 
+    /// E141: `.disabled()` and `.disabled("flaky")`, `.disabled(if: true)` and `.enabled(if: false)`. Any other
+    /// argument may be a condition, such as a function's name or a trailing closure.
+    private static func isAlwaysOff(_ expression: ExprSyntax, marker: SilenceMarker) -> Bool {
+        guard let call = expression.as(FunctionCallExprSyntax.self), call.trailingClosure == nil else {
+            return false
+        }
+        if let condition = call.arguments.first(where: { $0.label?.text == "if" })?.expression {
+            let literal = SyntaxQueries.unwrapParentheses(condition).as(BooleanLiteralExprSyntax.self)?.literal
+            return literal?.tokenKind == .keyword(marker == .disabled ? .true : .false)
+        }
+        return marker == .disabled && call.arguments.allSatisfy { argument in
+            argument.label?.text == "sourceLocation"
+                || argument.label == nil && argument.expression.is(StringLiteralExprSyntax.self)
+        }
+    }
+
     /// D8: the collections' canonical text, the static case count, and a single array
     /// literal's element texts. D12: `arguments:` are canonicalised like expected values, so
     /// a trailing comma or `1_000` → `1000` is no change, and the element texts compare by
@@ -75,7 +94,47 @@ enum TestAttributeReader {
         } else if collections.count == 1, let zipped = zipCount(collections[0]) {
             caseCount = zipped
         }
-        return ArgumentsFacts(text: text, caseCount: caseCount, caseValues: caseValues)
+        return ArgumentsFacts(
+            text: text, caseCount: caseCount, caseValues: caseValues, cases: cases(collections, count: caseCount)
+        )
+    }
+
+    /// The most cases that are listed one by one; two long lists make more pairs than anyone writes out.
+    private static let maximumCases = 10_000
+
+    /// E138: each case by its tokens. Not by canonical text, which takes `1` for `1.0`: a parameter can tell them
+    /// apart. Every value of the first list runs with every value of the second; `zip` takes them side by side.
+    private static func cases(_ collections: [ExprSyntax], count: Int?) -> [String]? {
+        guard let count, count <= maximumCases else {
+            return nil
+        }
+        if let zipped = collections.first?.as(FunctionCallExprSyntax.self) {
+            let lists = zipped.arguments.compactMap { elementTokens($0.expression) }
+            return lists.count == 2 ? zip(lists[0], lists[1]).map(pair) : nil
+        }
+        let lists = collections.compactMap(elementTokens)
+        guard lists.count == collections.count else {
+            return nil
+        }
+        switch lists.count {
+        case 1:
+            return lists[0]
+
+        case 2:
+            return lists[0].flatMap { first in lists[1].map { pair(first, $0) } }
+
+        default:
+            return nil
+        }
+    }
+
+    private static func elementTokens(_ expression: ExprSyntax) -> [String]? {
+        expression.as(ArrayExprSyntax.self)?.elements.map { BodyHasher.normalisedText($0.expression) }
+    }
+
+    /// As a tuple is written, since a list of tuples gives a test the same cases.
+    private static func pair(_ first: String, _ second: String) -> String {
+        "( \(first) , \(second) )"
     }
 
     /// The product of `counts`, or `nil` when it overflows `Int`.

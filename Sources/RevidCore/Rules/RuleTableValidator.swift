@@ -48,7 +48,7 @@ public enum RuleTableValidator {
     /// Invariants 1, 2, 5, 6, 7, 9 and 10 for one spec.
     static func checkSpec(_ spec: RuleSpec) throws(RuleTableError) {
         let id = spec.id.rawValue
-        for text in [spec.text.title, spec.text.whyFlagged, spec.text.whyBenign] {
+        for text in spec.text.all {
             guard !text.isEmpty else {
                 throw RuleTableError("\(id) has an empty text (FI-6)")
             }
@@ -68,10 +68,10 @@ public enum RuleTableValidator {
         if spec.predicates.contains(.xpass), spec.id != .u07 {
             throw RuleTableError("only U7 may name XPASS")
         }
-        if discriminators.contains(spec.id), !spec.facts.isEmpty || spec.escalation != nil {
+        if discriminators.contains(spec.id), !spec.facts.isEmpty || !spec.escalations.isEmpty {
             throw RuleTableError("\(id) is a discriminator and must read no cross-row fact (E46)")
         }
-        if let escalation = spec.escalation, escalation.level >= spec.level {
+        if spec.escalations.contains(where: { $0.level >= spec.level }) {
             throw RuleTableError("\(id) escalates to a level that is not more severe")
         }
         try checkBucket(spec)

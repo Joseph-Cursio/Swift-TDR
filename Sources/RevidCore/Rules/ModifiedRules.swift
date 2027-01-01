@@ -36,11 +36,13 @@ public enum ModifiedRules {
         ).when(.edit([.assertive(.looser), .assertive(.changed), .assertive(.unknown), .input]))
             .withTitleDetail()
             .bucket(.passOnBoth)
-            .prd("P→P; P→P; assertive (`looser` / `changed` / `unknown`) or input"),
+            .prd("P→P; P→P; assertive (`looser` / `changed` / `unknown`) or other input"),
         RuleSpec(
             .m2s, .neutral, RuleText("Tightened, not exercised", flagged: "—", benign: "—"),
             scope: scope, pattern: versions(.pass, .pass, .pass, .pass)
-        ).when(.edit([.assertive(.stricter)])).bucket(.passOnBoth).prd("P→P; P→P; assertive `stricter`"),
+        ).when(.edit([.assertive(.stricter)]))
+            .bucket(.passOnBoth)
+            .prd("P→P; P→P; assertive `stricter`, or input that only gains cases"),
     ]
 
     static let flips: [RuleSpec] = [

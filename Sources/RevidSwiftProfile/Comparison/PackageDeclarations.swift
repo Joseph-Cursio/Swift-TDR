@@ -70,6 +70,7 @@ final class PackageDeclarations: Sendable {
         var failure: (any Error)?
         var standings: [Question: Standing] = [:]
         var names: [File: [DeclaredName]] = [:]
+        var productionMembers: [String: [DeclaredName]] = [:]
     }
 
     private let load: @Sendable () throws -> Sources
@@ -104,6 +105,19 @@ final class PackageDeclarations: Sendable {
         }
     }
 
+    /// E142: the names in `names` that production code declares, at either revision, as a function, a property or an
+    /// enum case that the use can mean.
+    func productionMembers(in names: CalledNames) -> Set<String> {
+        state.withLock { state in
+            Set(names.uses.filter { name, uses in
+                productionMembers(named: name, state: &state).contains { member in
+                    uses.contains { member.canBe($0, isTestCode: false) }
+                }
+            }
+            .keys)
+        }
+    }
+
     /// Throws what kept the files from being read, if anything did: every answer was `false` then.
     func checkLoaded() throws {
         if let failure = state.withLock(\.failure) {
@@ -113,6 +127,29 @@ final class PackageDeclarations: Sendable {
 
     // MARK: Private
 
+    private func declared(_ name: String, in file: File, state: inout State) -> [DeclaredName] {
+        guard DeclarationSearch.mayDeclare(name, in: file.source.contents) else {
+            return []
+        }
+        let names = state.names[file] ?? DeclaredName.all(in: file.source.contents)
+        state.names[file] = names
+        return names.filter { $0.name == name }
+    }
+
+    /// Searched once for each name: many tests name the same few.
+    private func productionMembers(named name: String, state: inout State) -> [DeclaredName] {
+        if let known = state.productionMembers[name] {
+            return known
+        }
+        let files = files(&state)
+        var members: [DeclaredName] = []
+        for file in files.unchanged + files.base + files.head where !file.isTestCode {
+            members += declared(name, in: file, state: &state).filter { $0.kind != .type }
+        }
+        state.productionMembers[name] = members
+        return members
+    }
+
     private func standing(of question: Question, state: inout State) -> Standing {
         if let known = state.standings[question] {
             return known
@@ -121,14 +158,8 @@ final class PackageDeclarations: Sendable {
         var returned: Set<String> = []
         var made: Set<String> = question.uses == [.type] ? [] : [question.name]
         func places(_ file: File) -> [Place] {
-            guard DeclarationSearch.mayDeclare(question.name, in: file.source.contents) else {
-                return []
-            }
-            let names = state.names[file] ?? DeclaredName.all(in: file.source.contents)
-            state.names[file] = names
-            let meant = names.filter { declared in
-                declared.name == question.name
-                    && question.uses.contains { declared.canBe($0, isTestCode: file.isTestCode) }
+            let meant = declared(question.name, in: file, state: &state).filter { declared in
+                question.uses.contains { declared.canBe($0, isTestCode: file.isTestCode) }
             }
             returned.formUnion(meant.flatMap(\.returned))
             made.formUnion(meant.compactMap(\.caseOf))

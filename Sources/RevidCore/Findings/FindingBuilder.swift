@@ -32,15 +32,19 @@ public struct FindingBuilder: Sendable {
         if spec.id == .x1r, let replacement = context.cross.replacement {
             finding.links = replacement
         }
-        if let escalation = spec.escalation, matched.level == escalation.level {
+        if let escalation = context.cross.raised(spec), matched.level == escalation.level {
             finding.escalation = context.cross.escalations[escalation.condition]
         }
         finding.whereToLook = spec.id == .x03 ? diagnosticWhere() : whereToLook
         finding.annotations = annotations(spec.id, arms: matched.alternative.arms)
+        finding.remarks = remarks(spec.id)
         return finding
     }
 
     private func title(_ spec: RuleSpec) -> String {
+        if let title = spec.text.titleBesideUnprovenTest, !context.cross.unprovenTests.isEmpty {
+            return title
+        }
         guard spec.titleDetail else {
             return spec.text.title
         }
@@ -96,5 +100,29 @@ public struct FindingBuilder: Sendable {
             notes.append("a known issue not seen on the old code")
         }
         return notes.sorted()
+    }
+
+    private func remarks(_ rule: RuleID) -> [FindingRemark] {
+        let cross = context.cross
+        func remark(_ label: String, _ tests: [TestKey]) -> FindingRemark? {
+            FindingRemark(label, tests.map(\.description))
+        }
+        let remarks: [FindingRemark?] = switch rule {
+        case .m02:
+            [FindingRemark("the check may now be in", context.row.facts.checksMovedInto, limit: 3)]
+
+        case .n03:
+            [remark("may replace", cross.mayReplace)]
+
+        case .x01:
+            [remark("passes on the old code too:", cross.unprovenTests)]
+
+        case .x02:
+            [remark("may be replaced by", cross.mayBeReplacedBy), remark("its body may now run in", cross.mayRunIn)]
+
+        default:
+            []
+        }
+        return remarks.compactMap(\.self)
     }
 }

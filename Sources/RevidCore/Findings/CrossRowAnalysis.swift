@@ -22,35 +22,56 @@ public enum CrossRowAnalysis {
             linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
         })
         let diff = context.productionDiff
-        return rows.map { row in
+        let passing = Set(rows.filter { $0.outcome(.r11) == .pass }.compactMap(\.headKey))
+        let replaced = replacedTests(rows, firstPass: firstPass)
+        let unproven = unprovenTests(rows, linkage: linkage)
+        return zip(rows, firstPass).map { row, evaluation in
             var facts = CrossRowFacts()
             let hunks = linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
             if row.changeClass == .new {
-                let unclaimed = hunks.filter { claimedBy[$0] == nil }
-                if let first = unclaimed.first {
-                    let more = unclaimed.count > 1 ? " and \(unclaimed.count - 1) more" : ""
-                    facts.escalations[.linksUnclaimedHunk] = "links \(first)\(more), which no N1/N6/M3/M5/M10 row links"
-                }
+                facts.mayReplace = replaced[row.key] ?? []
+                facts.escalations[.linksUnclaimedHunk] = unclaimed(hunks.filter { claimedBy[$0] == nil })
             }
             guard [.dropped, .silenced].contains(row.changeClass) else {
                 return facts
             }
+            facts.mayBeReplacedBy = row.facts.possibleReplacements.filter(passing.contains)
+            facts.mayRunIn = row.facts.callersOfItsBody.filter(passing.contains)
             facts.replacement = replacement(
                 row, hunks: hunks, claimedBy: claimedBy, linkage: linkage, except: withNewKnownIssue
             )
+            if row.changeClass == .dropped, evaluation.matches(.x01) {
+                facts.unprovenTests = Set(hunks.flatMap { unproven[$0] ?? [] }).sorted()
+            }
             if diff.testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
                     + (context.outsidePaths.isEmpty ? "" : " in this package")
                     + (diff.uncountedNote.map { ": \($0)" } ?? "")
             }
-            facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
-            if let named = facts.diagnosticHunks, let first = named.first,
-               named.allSatisfy({ !linkedByEdited.contains($0) }) {
-                facts.escalations[.diagnosticHunksUnlinked] = "its R10 diagnostics name \(first)"
-                    + (named.count > 1 ? " and \(named.count - 1) more" : "") + ", which no new or modified test links"
+            if row.facts.isSwitchedOff {
+                facts.escalations[.switchedOff] = "switched off, though it passes on the new code"
             }
+            facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
+            facts.escalations[.diagnosticHunksUnlinked] = unlinked(facts.diagnosticHunks ?? [], among: linkedByEdited)
             return facts
         }
+    }
+
+    /// N3: why `hunks`, which no row that shows a change links, raise it.
+    private static func unclaimed(_ hunks: [HunkID]) -> String? {
+        hunks.first.map { first in
+            "links \(first)" + (hunks.count > 1 ? " and \(hunks.count - 1) more" : "")
+                + ", which no N1/N6/M3/M5/M10 row links"
+        }
+    }
+
+    /// X3: why `named`, the hunks the R10 diagnostics name, raise it: no new or modified row links any.
+    private static func unlinked(_ named: [HunkID], among linkedByEdited: Set<HunkID>) -> String? {
+        guard let first = named.first, named.allSatisfy({ !linkedByEdited.contains($0) }) else {
+            return nil
+        }
+        return "its R10 diagnostics name \(first)" + (named.count > 1 ? " and \(named.count - 1) more" : "")
+            + ", which no new or modified test links"
     }
 
     /// X1r: the claimed rows, and the `possible-split` partners, that share a hunk with `row`,
@@ -76,6 +97,28 @@ public enum CrossRowAnalysis {
         }
         let links = FindingLinks(replacement: replacements, split: partners.map(\.target))
         return links.isEmpty ? nil : links
+    }
+
+    /// E140: by hunk, the New rows that link it and pass on the old code (R01) and on the new (R11).
+    private static func unprovenTests(_ rows: [MatrixRow], linkage: LinkageReport) -> [HunkID: [TestKey]] {
+        var tests: [HunkID: [TestKey]] = [:]
+        for row in rows where row.changeClass == .new && row.outcome(.r01) == .pass && row.outcome(.r11) == .pass {
+            for link in linkage.links(of: row.identity, changeClass: .new) {
+                tests[link.hunk, default: []].append(row.key)
+            }
+        }
+        return tests
+    }
+
+    /// E142: by the key of a new test, the dropped tests that read X2 and that it may replace, sorted.
+    private static func replacedTests(_ rows: [MatrixRow], firstPass: [RowEvaluation]) -> [TestKey: [TestKey]] {
+        var tests: [TestKey: [TestKey]] = [:]
+        for (row, evaluation) in zip(rows, firstPass) where row.changeClass == .dropped && evaluation.matches(.x02) {
+            for replacement in row.facts.possibleReplacements {
+                tests[replacement, default: []].append(row.key)
+            }
+        }
+        return tests.mapValues { $0.sorted() }
     }
 
     /// Whether `entry` is a New row that `split` names, by its lines where both sides give them.

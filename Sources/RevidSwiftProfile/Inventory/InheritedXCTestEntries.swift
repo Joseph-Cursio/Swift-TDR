@@ -52,7 +52,7 @@ enum InheritedXCTestEntries {
             file: record.file,
             span: record.span,
             framework: "xctest",
-            suiteMarkers: index.suiteMarkers(for: classPath),
+            suiteSilence: index.suiteSilence(for: classPath),
             setUpMarkers: index.setUpMarkers(for: classPath),
             enclosingClauses: clauses,
             isConfigDependentByPlacement: !clauses.isEmpty

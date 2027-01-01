@@ -122,7 +122,7 @@ struct RuleTableValidatorTests {
         #expect(ids == Set(RuleID.tableRules.map(\.rawValue)))
         for spec in Self.specs {
             let row = try #require(rows[spec.id.rawValue], "\(spec.id.rawValue) has no §7.7 row")
-            for text in [spec.text.title, spec.text.whyFlagged, spec.text.whyBenign] where text != "—" {
+            for text in spec.text.all where text != "—" {
                 #expect(row.contains(text), "\(spec.id.rawValue): '\(text)' is not in its §7.7 row")
             }
         }
@@ -145,9 +145,9 @@ struct RuleTableValidatorTests {
             }
             if parts.count > 1 {
                 let raised = parts[1].split(separator: " ").first.map(String.init)
-                #expect(raised == spec.escalation?.level.rawValue, "\(id): \(columns[3])")
+                #expect(Set(spec.escalations.map(\.level.rawValue)) == Set([raised]), "\(id): \(columns[3])")
             } else {
-                #expect(spec.escalation == nil, "\(id) escalates, but §7.7 gives one level")
+                #expect(spec.escalations.isEmpty, "\(id) escalates, but §7.7 gives one level")
             }
         }
     }

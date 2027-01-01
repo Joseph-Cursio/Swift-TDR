@@ -62,6 +62,7 @@ struct SupportAnalysis {
     private var narrowableByModule: [String: Set<NarrowableCause>] = [:]
     /// SW-14: per module, the `resource:` members of its tests at either revision.
     private let resourceMembers: [String: Set<String>]
+    /// SW-10: the changed files of test-support targets.
 
     init(
         base: InventorySnapshot,

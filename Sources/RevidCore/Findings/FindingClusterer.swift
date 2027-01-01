@@ -45,14 +45,21 @@ public enum FindingClusterer {
             return nil
         }
         let finding = verdict.primaryFinding
+        let otherTitle = table.spec(finding.rule)?.text.titleBesideUnprovenTest
         let make = { (kind: String, text: String) in
-            ClusterKey(rule: finding.rule, level: finding.level, kind: kind, text: text)
+            var key = ClusterKey(rule: finding.rule, level: finding.level, kind: kind, text: text)
+            key.title = otherTitle == finding.title ? otherTitle : nil
+            return key
         }
         if finding.rule.isGateType {
             return make("reason", reasonKind(finding.reason ?? finding.title))
         }
         if row.changeClass == .supportAffected, !row.facts.supportCauses.isEmpty {
             return make("support", row.facts.supportPaths.joined(separator: ", "))
+        }
+        // E141: a suite switched off is one act, whatever code its tests name.
+        if finding.rule == .x02, row.facts.isSwitchedOff {
+            return make("reason", ClassificationTextQuoting.quoted(row.file))
         }
         if let issue = decisiveIssue(row, finding: finding, table: table) {
             return make("message", issue)

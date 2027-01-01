@@ -6,6 +6,14 @@ public struct CrossRowFacts: Hashable, Sendable {
     public var escalations: [EscalationCondition: String]
     /// X3: the hunks the R10 diagnostics name; `nil` when none were recorded.
     public var diagnosticHunks: [HunkID]?
+    /// X1 (E140): the new tests that share a hunk with a dropped one and pass with the change and without it, sorted.
+    public var unprovenTests: [TestKey] = []
+    /// X2 (E142): the tests that may check now what this one did, and that pass on the new code, sorted.
+    public var mayBeReplacedBy: [TestKey] = []
+    /// X2 (E142): the tests that may run this one's unchanged body now, and that pass on the new code, sorted.
+    public var mayRunIn: [TestKey] = []
+    /// N3 (E142): the removed tests that read X2 and that this one may replace, sorted.
+    public var mayReplace: [TestKey] = []
 
     public init(
         replacement: FindingLinks? = nil,
@@ -22,9 +30,11 @@ public struct CrossRowFacts: Hashable, Sendable {
 
     /// The level `spec` takes on this row.
     public func level(of spec: RuleSpec) -> VerdictLevel {
-        guard let escalation = spec.escalation, escalations[escalation.condition] != nil else {
-            return spec.level
-        }
-        return escalation.level
+        raised(spec)?.level ?? spec.level
+    }
+
+    /// The first of `spec`'s escalations whose condition holds.
+    func raised(_ spec: RuleSpec) -> Escalation? {
+        spec.escalations.first { escalations[$0.condition] != nil }
     }
 }
