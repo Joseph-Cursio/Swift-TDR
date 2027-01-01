@@ -4191,3 +4191,53 @@ E35, E40 and E106, #60).**
   is stricter.
 - *Tests.* `SwitchedOffTests`, `SilencingTraitChangeTests`; `Specs/Features/classification/silencing.feature`,
   `Specs/Features/rules/dropped_and_silenced.feature`, `Specs/Features/rules/unchanged.feature`.
+
+**E148. An input that is swapped counts beside a stricter assertion too (CL-3, M2, M2s; amends D12 and D13, #111).**
+- *The problem.* `#expect(make(5) <= 500)` became `#expect(make(600) <= 500); #expect(Bool(true))`. The comparator looked at
+  input literals only when no assertion had changed, so the added check hid the swapped input: the row read "stricter;
+  assertion added" and M2s called it tightened, neutral. Without the added check the same swap reads Modified-input.
+- *Now.* Where all directions are stricter, revid also asks whether the test tries another value in place of one that it
+  did. If so the direction is `changed`, which M2 reads, and the reasons end with "literal input changed". An edit that
+  is `looser`, `changed` or `unknown` already is as loud as it gets, and stays as it was.
+- *Swapped.* A value of the old test is nowhere in the new one, and the new one has a value that the old one hadn't, in a
+  like place. The places are the condition of an `if`, `guard`, `while` or `where` (not what an `if let` binds), the
+  fallback after `??`, the range of a loop, and the rest. A literal local that takes another's value (D13) and a lower
+  trial count count too.
+- *Only gone.* A value that went with nothing in its place doesn't count. A first version did count it, and called honest
+  tightening suspicious: a retry loop, a `?? 0` after `try?`, a skip or a condition that was removed.
+- *Still tried.* A value that the test has anywhere, however often: a test that is extended (`load(1)` kept, `load(2)`
+  added) keeps them all. One that moved to `arguments:`. One inside a range that a loop now goes through, so
+  `1...3` → `1...100` loses nothing; a range that only checks a result excuses nothing. A list that keeps its elements.
+  `.small` and `Size.small` are one value.
+- *No input.* What a `print`, a log, a pause (`sleep`), a `fatalError`, a skip or a known issue is told, the message of an
+  assertion or a `precondition`, the name of a `confirmation`, an expectation, an activity or an attachment, the
+  `timeout:` of a wait, and the range of a `for _ in` loop. Nor is a local that only messages use. A method of that name on
+  something else (`printer.print(5)`, `login.error(401)`) is the code under test.
+- *Limits.* An input that is only dropped (`sum([1, 2, 3])` → `sum([1, 2])`), or gives way to a name or a call, isn't seen
+  beside an added check, nor a loop over a range that gives way to single values. Nor is one whose old value is still
+  somewhere: `sub(5, 3)` → `sub(3, 5)`, or `make(true)` → `make(false)` beside an added `ready(now: true)`. The other way
+  round, a count in a local (`let count = 3`, then `0..<count`) that grows reads as swapped, and so does a text or a pause
+  in a local that only a `print` or a `sleep` reads. Whether an added check can fail at all (`#expect(Bool(true))`) isn't
+  asked here (#64, TQ-2).
+- *Tests.* `SwappedInputTests`; `Specs/Features/classification/change_classes.feature`,
+  `Specs/Features/classification/test_cases.feature`.
+
+**E149. The parameters of a test with `arguments:` say what its values mean, so an edit of them is an input edit (CL-3, M2; amends D8 and E138, #110).**
+- *The problem.* `adds(a: Int, b: Int)` became `adds(b: Int, a: Int)` with `arguments: [(1, 2)]` and the same body. Every
+  value now goes to the other name, and the test read renamed and "held": a test's body and its `arguments:` were
+  compared, and its parameters only when cases were added (E138). So too for `n: Int` → `n: Double` with `[300]`.
+- *Now.* It is Modified-input with the reason `parameters changed: (a: Int, b: Int) → (b: Int, a: Int)`. Beside an
+  assertion that is only stricter the direction is `changed`, and added cases don't make such an edit stricter.
+- *What counts.* A type that differs, by its tokens; or a name that the body uses and that stands for another value now.
+  Where the body was edited too, the latter is asked only of a name that both lists have.
+- *What doesn't.* An argument label. A name that the body doesn't use. `@Sendable`, `any`, `sending` and the like in a
+  type, which change no value. A type of the package that is renamed: the old name is gone and the new one came.
+- *Renamed parameters.* Each use is compared as the position of its parameter, unless the body declares that name again
+  (a local, a closure's parameter, a member of a type in the body): a use may mean that one then. So
+  `_ a, _ b` → `_ x, _ y` with all its uses reads restructured. That holds for `#expect(f(a) == b)` too, which read "condition changed" before.
+- *Overloads.* Tests of one name and one body are paired by their parameters first, so their order doesn't matter.
+- *Limits.* A type written another way (`[Int]`, `Array<Int>`) counts as another type, and so do names given to the parts
+  of a tuple, and a renamed type whose old name stays as a `typealias`, or is also the name of a type nested in another.
+  Where two types are renamed at once, revid doesn't ask which became which. Renaming a parameter and editing the body in
+  one pull request reads as it did before, or as an input edit when both lists have the name.
+- *Tests.* `ParametersEditTests`; `Specs/Features/classification/test_cases.feature`.

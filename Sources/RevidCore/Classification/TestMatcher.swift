@@ -149,16 +149,20 @@ struct TestMatcher {
             }
             ambiguous.insert(key)
             var unusedHead = headGroup
-            for entry in baseGroup {
-                let partner = unusedHead.firstIndex { candidate in
-                    candidate.bodyHash == entry.bodyHash && candidate.arguments?.text == entry.arguments?.text
-                }
-                if let partner {
+            var unusedBase = baseGroup
+            // Overloads with one body are told apart by their parameters (E149).
+            for hasSameParameters in [true, false] {
+                unusedBase = unusedBase.filter { entry in
+                    let partner = unusedHead.firstIndex { candidate in
+                        candidate.bodyHash == entry.bodyHash && candidate.arguments?.text == entry.arguments?.text
+                            && (!hasSameParameters || candidate.arguments?.declared == entry.arguments?.declared)
+                    }
+                    guard let partner else { return true }
                     pairs.append(Pair(base: entry, head: unusedHead.remove(at: partner), match: Self.keyMatch))
-                } else {
-                    remainingBase.append(entry)
+                    return false
                 }
             }
+            remainingBase += unusedBase
             remainingHead += unusedHead
         }
         base = remainingBase.sorted(by: Self.precedes)

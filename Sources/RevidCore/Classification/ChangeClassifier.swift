@@ -161,18 +161,19 @@ public struct ChangeClassifier: Sendable {
         // E125: a test that stayed reaches something else only because a support declaration was renamed or moved.
         row.isSupportReachedByMove = rowSupport.isReachOnly && (base.key != head.key || base.file != head.file)
         let silencing = Self.silencingMarkers(pair)
+        let parameters = ParametersEdit(base: base, head: head, comparator: comparator)
         if !silencing.isEmpty {
             row.changeClass = .silenced
             row.silenceMarkers = silencing
             row.isSwitchedOff = head.isSwitchedOff && !pair.hasOtherLiveHead
         } else if base.bodyHash != head.bodyHash || base.foldedBodyHash != head.foldedBodyHash
-            || base.arguments?.text != head.arguments?.text {
+            || base.arguments?.text != head.arguments?.text || parameters.reason != nil {
             // E106: a folded assertion helper's edit is an edit of its callers' bodies.
             let comparison = ArgumentsEdit.read(
-                comparator.compare(base: base, head: head), base: base, head: head,
+                comparator.compare(base: base, head: parameters.head), base: base, head: parameters.head,
                 supportMayDiffer: !rowSupport.causes.isEmpty || rowSupport.narrowed, spelled: comparator.spelled
             )
-            apply(comparison, to: &row)
+            apply(parameters.read(comparison), to: &row)
             row.reasons += Self.foldReasons(base: base, head: head)
             row.checksMovedInto = Self.places(of: comparison.movedInto, in: head)
         } else {

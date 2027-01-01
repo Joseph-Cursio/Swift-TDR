@@ -37,7 +37,10 @@ enum TestEntryFactory {
         context: TestDeclarationContext
     ) -> InventoryEntry {
         var attributeFacts = TestAttributeReader.read(attribute)
-        attributeFacts.arguments?.parameters = BodyHasher.normalisedText(function.signature.parameterClause)
+        if var arguments = attributeFacts.arguments {
+            TestParameterReader.add(function, body: body, to: &arguments)
+            attributeFacts.arguments = arguments
+        }
         let extracted = BodyFactsExtractor.extract(from: body, hasSyntaxErrors: function.hasError)
         let markers = deduplicated(attributeFacts.silenceMarkers + context.suiteSilence.markers)
             + EnclosingIfClause.markers(for: context.enclosingClauses)

@@ -84,6 +84,7 @@ final class BodyFactsExtractor: SyntaxVisitor {
         )
         facts.earlyExitsBeforeCalls = earlyExits(before: assertions)
         facts.literalReads = bindingUses.literalReads(locals: locals)
+        LiteralPlaceReader(body: body, uses: bindingUses, locals: locals).add(to: &facts, ranges: inputLiteralRanges)
         return ExtractedBody(
             facts: facts,
             silenceMarkers: markers,

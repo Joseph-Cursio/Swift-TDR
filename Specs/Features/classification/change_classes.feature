@@ -192,6 +192,13 @@ Feature: The change class of a test
         | #expect(ledger.total == 3); #expect(ledger.count == 1) | #expect(ledger.total == 3)                             | looser    |
         | #expect(ledger.total == 3)                             | #expect(ledger.total == 3); #expect(ledger.count == 1) | stricter  |
 
+      # The last one tries 5 instead of 2, and the added check says nothing about that (E148).
+      Examples: An added assertion, and the inputs of the one before it
+        | base                                | head                                                                     | direction |
+        | #expect(ledger.total(after: 2) < 9) | #expect(ledger.total(after: 2) < 9); #expect(ledger.isOpen)              | stricter  |
+        | #expect(ledger.total(after: 2) < 9) | #expect(ledger.total(after: 2) < 9); #expect(ledger.total(after: 5) < 9) | stricter  |
+        | #expect(ledger.total(after: 2) < 9) | #expect(ledger.total(after: 5) < 9); #expect(ledger.isOpen)              | changed   |
+
       Examples: The code around the assertion
         | base                                           | head                                                            | direction |
         | #expect(ledger.total == 3)                     | if ledger.isOpen { #expect(ledger.total == 3) }                 | looser    |

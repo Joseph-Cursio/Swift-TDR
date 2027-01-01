@@ -80,6 +80,8 @@ struct LocalBindingPairing {
     private var split = SplitPairs()
     /// D13: a use of a literal local reads another literal than it did.
     private(set) var changesLiteralReads = false
+    /// E148: so it does, and not only because lists gained elements.
+    private(set) var swapsLiteralReads = false
 
     /// `declarations` are the package's, for names that call another function (D12); `nil` when they aren't known.
     /// `literalReads` are each side's ``BodyFacts/literalReads``.
@@ -95,6 +97,7 @@ struct LocalBindingPairing {
         let headCandidates = head.sorted { $0.id < $1.id }
         let named = pairingByName(base: baseCandidates, head: headCandidates, literalReads: literalReads)
         changesLiteralReads = named.changesLiteralReads
+        swapsLiteralReads = named.swapsLiteralReads
         if let declarations {
             split.formUnion(otherFunctions(in: named.pairs, declarations: declarations))
         }
@@ -139,10 +142,15 @@ struct LocalBindingPairing {
     /// value at some use, and the expected operands of each comparison local read as its
     /// comparison at some use.
     func rewriteInputs(_ inputs: [String], side: Side) -> [String] {
+        indexedInputs(inputs, side: side).map(\.text)
+    }
+
+    /// ``rewriteInputs(_:side:)``, each with its index in `inputs`.
+    func indexedInputs(_ inputs: [String], side: Side) -> [(index: Int, text: String)] {
         let bindings = side == .base ? base : head
         let dropped = Set(bindings.values.flatMap(\.expectedLiteralInputs))
         return inputs.indices.filter { !dropped.contains($0) }
-            .map { rewrite(inputs[$0], side: side, depth: 1, form: .input) }
+            .map { ($0, rewrite(inputs[$0], side: side, depth: 1, form: .input)) }
     }
 
     /// D12: what each re-pointed local in `text` stands for, in order: the locals of a

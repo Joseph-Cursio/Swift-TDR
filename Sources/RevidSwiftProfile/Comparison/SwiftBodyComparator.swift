@@ -7,7 +7,7 @@ import RevidCore
 /// placeholders of both sides (``LocalBindingPairing``):
 /// 1. Syntax errors on either side → assertive / `unknown` (D12).
 /// 2. Assertion directions (D12) and SW-16a weakening (`try?`, early returns). Any
-///    direction → assertive, with the combined direction.
+///    direction → assertive, with the combined direction; `stricter` is `changed` when an input was swapped (E148).
 /// 3. Literal inputs or `arguments:` text differ → input (D13, D8).
 /// 4. Otherwise structural.
 ///
@@ -63,6 +63,10 @@ public struct SwiftBodyComparator: BodyComparator {
             var comparison = BodyComparison(
                 kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason))
             )
+            if direction == .stricter, SwappedInputs(base: base, head: head, pairing: pairing).found {
+                comparison.direction = .changed
+                comparison.reasons.append("literal input changed")
+            }
             comparison.movedInto = Self.unique(findings.compactMap(\.movedInto))
             return comparison
         }
@@ -78,6 +82,10 @@ public struct SwiftBodyComparator: BodyComparator {
             return BodyComparison(kind: .input, direction: nil, reasons: inputReasons)
         }
         return BodyComparison(kind: .structural, direction: nil, reasons: [])
+    }
+
+    public func isRenamedType(from old: String, to new: String) -> Bool {
+        declarations?.isRenamedType(from: old, to: new) ?? false
     }
 
     public func spelled(_ value: String) -> String {

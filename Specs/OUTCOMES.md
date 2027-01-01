@@ -63,7 +63,6 @@ The most serious first, as judged from this page on 30 December 2026. The order 
   - shared code that hides a bug by [skipping the tests](https://github.com/Joseph-Cursio/Swift-TDR/issues/81), or by calling the failure a known issue, reads only indeterminate.
   - a working test that is [deleted](Features/rules/dropped_and_silenced.feature), or switched off on a condition, is suspicious only if the pull request changes nothing but tests, comments in the Swift sources, and a README, changelog or licence. Otherwise it is a note. The first lines name the test either way. One that is plainly switched off is always suspicious.
   - a test that now calls [a weaker function](https://github.com/Joseph-Cursio/Swift-TDR/issues/52) can read as only restructured. One whose file [imports a fake instead](Features/rules/shared_test_code.feature) still reads *held* until something breaks, but the first lines say that the file's imports changed.
-  - any added check hides that [the test's input changed](https://github.com/Joseph-Cursio/Swift-TDR/issues/111).
 - **Open questions:** should [removing a whole test target](https://github.com/Joseph-Cursio/Swift-TDR/issues/54), or leaving a test's file out in `Package.swift`, be suspicious? Does [a helper outside the suite](https://github.com/Joseph-Cursio/Swift-TDR/issues/54) belong to the tests that call it?
 - **Met when:** nobody can get a weakened test past a reviewer who reads the report. The figures above are for cheats that were chosen for the trial, so they don't say how often real ones are caught.
 

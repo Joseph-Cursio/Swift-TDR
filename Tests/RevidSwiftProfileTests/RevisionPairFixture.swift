@@ -8,9 +8,13 @@ import Testing
 /// ``SwiftClassification/changedPaths(base:head:packagePrefix:)``, and the rows from the
 /// core classifier with ``SwiftBodyComparator``.
 enum RevisionPairFixture {
-    /// Every row, by key, for `base` → `head` (`[path: contents]`).
+    /// Every row, by key, for `base` → `head` (`[path: contents]`). With `readsDeclarations` a renamed declaration is
+    /// told from another one, as in the commands.
     static func classify(
-        base: [String: String], head: [String: String], supportScope: SupportScope = .target
+        base: [String: String],
+        head: [String: String],
+        supportScope: SupportScope = .target,
+        readsDeclarations: Bool = false
     ) -> ClassificationResult {
         let (baseSnapshot, headSnapshot) = SwiftTestInventory.snapshots(base: files(base), head: files(head))
         let paths = SwiftClassification.changedPaths(
@@ -18,7 +22,9 @@ enum RevisionPairFixture {
             head: head.mapValues { ContentHash.sha256($0) },
             packagePrefix: ""
         )
-        return ChangeClassifier(comparator: SwiftBodyComparator()).classify(
+        let comparator = readsDeclarations
+            ? SwiftBodyComparator(base: files(base), head: files(head)) : SwiftBodyComparator()
+        return ChangeClassifier(comparator: comparator).classify(
             base: baseSnapshot,
             head: headSnapshot,
             changedPaths: paths,

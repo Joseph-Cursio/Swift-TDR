@@ -105,6 +105,17 @@ final class PackageDeclarations: Sendable {
         }
     }
 
+    /// E149: whether a type the package declares is called `new` at head and was called `old` at base: the one is gone,
+    /// the other came.
+    func isRenamedType(from old: String, to new: String) -> Bool {
+        state.withLock { state in
+            let gone = standing(of: Question(name: old, uses: [.type]), state: &state)
+            let came = standing(of: Question(name: new, uses: [.type]), state: &state)
+            return gone.isDeclared(atBase: true) && !gone.isDeclared(atBase: false)
+                && came.isDeclared(atBase: false) && !came.isDeclared(atBase: true)
+        }
+    }
+
     /// E142: the names in `names` that production code declares, at either revision, as a function, a property or an
     /// enum case that the use can mean.
     func productionMembers(in names: CalledNames) -> Set<String> {
