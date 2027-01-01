@@ -55,7 +55,7 @@ struct DisabledRulesTests {
                 reason: reason
             ),
             DisabledRule(
-                rules: [.s01, .s02, .s03, .s04, .s05, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10],
+                rules: [.s01, .s02, .s03, .s04, .s05, .s06, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10],
                 scope: "support-affected rows", reason: reason
             ),
             DisabledRule(rules: [.x01, .x1r, .x02, .x03, .x04], scope: "dropped and silenced rows", reason: reason),

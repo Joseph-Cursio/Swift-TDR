@@ -194,6 +194,11 @@
           "id": "s5-expected-value-outside",
           "readme_planted": "An intended change with its expected value updated in the helper (S5)",
           "readme_control": "The helper accepts the old value and the new (S3)"
+        },
+        {
+          "id": "s6-red-at-head",
+          "readme_planted": "A new parameter, an updated helper and a bug: red at head, and the old helper doesn't compile there (S6)",
+          "readme_control": "The same without the bug: Indeterminate, not U8"
         }
       ]
     },

@@ -4075,3 +4075,25 @@ E35, E40 and E106, #60).**
   shown. The line is the test's, not the assertion's. Assertions are paired in the order of the source (D12), so in a
   test with several edited ones an old value can stand beside another one's new value.
 - *Tests.* `EditedTestsTests`, `EditReasonsTests`; `Specs/Features/report/evidence.feature`.
+
+**E144. A test that compiles at the head is never said not to (§7.7; amends E34, E35 and E39, #69).**
+- *The problem.* A pull request gave an initialiser a parameter and updated the helper that calls it. All its tests
+  passed, and revid called each test that uses the helper suspicious: "Unchanged test no longer compiles at head". On a
+  Support-affected row U8 read R10, the old tests with the new code. There it was the old helper that didn't compile.
+- *Now.* U8 needs D in R11 too. A test that passes at the head is Indeterminate, with "R01 DNC(unit) · R10 DNC(unit)",
+  like M8 for an edited test. A helper that the pull request forgot isn't a support change, so that row is unchanged
+  and reads R11 as before.
+- *S6, `suspicious`.* R00 P, R10 D, R11 R. Without it a test that fails at the head would have dropped to Indeterminate
+  with the false sentence, as U2 reads R10. It is M9's counterpart for a test that wasn't edited, except that it
+  needs a pass in R00: what failed before is not this pull request's doing (U4). It needs no result in R01, and its
+  text says what R01 adds where there is one. No pair of FI-10 compares R00 with R11 here, so EX-5 runs the two again
+  for S6, and a flaky test reads Indeterminate.
+- *No finding of its own for the harmless case.* "API-forced helper edit" would say no more than the two cells do, and
+  every new title is one more to learn.
+- *Limits.* D is DNC(unit). Where the helper is in the test's own file, the test reads DNC(collateral), and the row is
+  Indeterminate even if it fails at the head (#77). So is a test that is skipped there, one whose known issue no
+  longer happens (XPASS, which only U7 reads), and one that isn't built at the head since something else in its file
+  doesn't compile. The line near the top of the report still names each test that fails at the head.
+- *Schema.* 1.10: the new rule ID.
+- *Tests.* `OldSupportRuleCases`; `Specs/Features/rules/does_not_compile.feature`; the planted `s6-red-at-head`, whose
+  control is the issue's example.

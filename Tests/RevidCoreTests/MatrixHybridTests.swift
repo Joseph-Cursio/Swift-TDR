@@ -134,6 +134,18 @@ struct MatrixHybridTests {
         ])
     }
 
+    @Test("EX-5: R00 and R11 are requested where S6 compares them, and not when the test passes at head (E144)")
+    func requestsBesideOldSupport() {
+        let row = { (head: Outcome, old: Outcome) in
+            FindingsFixture.row(.supportAffected, [.r00: .pass, .r10: old, .r01: .dncUnit, .r11: head])
+        }
+        let builder = MatrixBuilder(tier: .two, arms: [])
+        let red = row(.fail(site: .assertion), .dncUnit)
+        #expect(builder.repeatRequests([red]) == [RepeatRequest(row: red.identity, arms: [.r00, .r11])])
+        #expect(builder.repeatRequests([row(.pass, .dncUnit)]).isEmpty)
+        #expect(builder.repeatRequests([row(.fail(site: .assertion), .dncCollateral)]).isEmpty)
+    }
+
     @Test("B1: a base that needed compile repair is broken")
     func repairedBase() {
         let round = RepairRound(number: 1, target: nil, excluded: ["Tests/M/S.swift"], diagnostics: 1)

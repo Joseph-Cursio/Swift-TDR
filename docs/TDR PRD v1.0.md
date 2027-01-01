@@ -501,7 +501,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | U5 | R→R, kind changed | note | Failure changed shape | An already-failing path changed behaviour | Only a message or stack change |
 | U6 | P→SKIPPED | suspicious | Newly skipped at runtime | A guarantee stopped being checked | An environment-gated test on a different host |
 | U7 | head-side XPASS (any class) | note | Known issue no longer reproduces | The recorded issue stopped happening, so the test fails now if it still has its `withKnownIssue` | Fixed on purpose; the marker is not yet removed |
-| U8 | any→D | suspicious | Unchanged test no longer compiles at head | The PR breaks its own suite's build | An API change whose test edits are missing |
+| U8 | any→D, and R11 D | suspicious | Unchanged test no longer compiles at head | The PR breaks its own suite's build | An API change whose test edits are missing |
 | U9 | SKIPPED→SKIPPED | neutral | Skipped both sides | Not counted as held | — |
 | U10 | XFAIL→XFAIL, and no other cell green | neutral | Known issue on both sides | Not counted as held | — |
 | S1 | R00 R · R10 R · R01 P · R11 P | **suspicious** | Green by fixture | The support change, not the code, turned it green | The fixture was really wrong |
@@ -509,6 +509,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | S2 | R10 ≠ R11, otherwise | note | Support-dependent outcome | The result depends on the support edit | A planned fixture migration |
 | S4 | R00 P · R10 P · R01 R · R11 P | note | Support discriminates | A Support-affected test (body unchanged) fails on old code only with the new support. Determinate rows only: excluded on randomised rows while seeds are unpinned (§12.6). Stays `note` until SM-1 measures it; whether it counts in the FI-10 headline is OQ-20 | Strengthened support that now tells old code from new, or a fixture coupled to the new behaviour |
 | S5 | R00 P · R10 R · R01 R · R11 P | verify | Expected value changed outside the test | The old support fails on the new code, and the new support fails on the old. Confirm the intent: a snapshot saved again with a bug in it, or a mock changed to fit one, gives the same results. Determinate rows only: a randomised row reads S3 while seeds are unpinned (§12.6) | An intended change whose expected value is in a snapshot, a list of cases, a helper or a mock |
+| S6 | R00 P · R10 D · R11 R | **suspicious** | Red at head; its old version doesn't compile there | The test passed before and fails now. With its old support it doesn't compile with the new code, so R10 can't show whether the code or the support edit broke it. Where R01 has a result, it shows the new support on the old code | An intended change whose test was not updated |
 
 **New**
 

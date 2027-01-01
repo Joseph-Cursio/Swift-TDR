@@ -838,6 +838,28 @@
             "ShopTests/basketTotal(): support-affected · S3 most-suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS; fires S3, U2; must not fire S5",
             "must not fire anywhere: S5, H1, B1"
           ]
+        },
+        {
+          "id": "s6-red-at-head",
+          "rules": [
+            "S6"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "EX-4",
+            "SW-8",
+            "CL-2"
+          ],
+          "planted": "Price.init takes a currency; samplePrice() passes one; doubled adds 2.",
+          "control": "The same new parameter and helper, with doubled unchanged.",
+          "planted_rows": [
+            "ShopTests/doublesAPrice(): support-affected · S6 suspicious · R00 PASS, R01 DNC(unit), R10 DNC(unit), R11 FAIL@A; fires S6; must not fire U2, U8, H1",
+            "must not fire anywhere: U8, H1, B1"
+          ],
+          "control_rows": [
+            "ShopTests/doublesAPrice(): support-affected · gate indeterminate · R00 PASS, R01 DNC(unit), R10 DNC(unit), R11 PASS; fires gate; must not fire S6, U8",
+            "must not fire anywhere: S6, U8, H1, B1"
+          ]
         }
       ]
     },

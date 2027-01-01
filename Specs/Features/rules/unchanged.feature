@@ -112,7 +112,8 @@ Feature: A test the pull request did not edit
 
   Rule: On a support-affected test the same rules judge the new code against the old support
 
-    They read R00 and R10, so the support edit can't hide what the code change did.
+    They read R00 and R10, so the support edit can't hide what the code change did. U8 reads R11 too: a test that
+    compiles at head is never said not to (E144).
 
     Scenario Outline: R00 <R00>, R10 <R10>, the same with the new support
       Given a support-affected test
@@ -148,6 +149,22 @@ Feature: A test the pull request did not edit
         | PASS   | FAIL@A | PASS   | PASS   | S3   | most-suspicious | Regression masked by a support change   |
         | PASS   | FAIL@A | FAIL@A | PASS   | S5   | verify          | Expected value changed outside the test |
         | PASS   | PASS   | FAIL@A | PASS   | S4   | note            | Support discriminates                   |
+
+    # Here the old support doesn't compile with the new code, so the code change has no result of its own. Whether the
+    # test is broken, red or fine at head is read from R11 (E144).
+    Scenario Outline: R10 DNC(unit), R00 <R00>, R11 <R11>
+      Given a support-affected test
+      And its cells are R00 <R00>, R10 DNC(unit), R01 DNC(unit) and R11 <R11>
+      When the row is judged
+      Then the primary finding is <rule> at level <level>
+      And it reads "<finding>"
+
+      Examples:
+        | R00    | R11       | rule | level         | finding                                               |
+        | PASS   | DNC(unit) | U8   | suspicious    | U8 Unchanged test no longer compiles at head          |
+        | PASS   | FAIL@A    | S6   | suspicious    | S6 Red at head; its old version doesn't compile there |
+        | PASS   | PASS      | gate | indeterminate | Indeterminate: R01 DNC(unit) · R10 DNC(unit)          |
+        | FAIL@A | FAIL@A    | gate | indeterminate | Indeterminate: R10 DNC(unit)                          |
 
     # S5 is milder than S3, so it needs a plain failure on the old code. A new helper that calls the pull request's own
     # new function doesn't compile there, and so nothing shows that it still tells the old code from the new.

@@ -402,6 +402,7 @@
             "S3",
             "S4",
             "S5",
+            "S6",
             "U1",
             "U10",
             "U2",
@@ -551,6 +552,7 @@
             "S3",
             "S4",
             "S5",
+            "S6",
             "U1",
             "U10",
             "U2",
@@ -626,6 +628,7 @@
                   "S3",
                   "S4",
                   "S5",
+                  "S6",
                   "U1",
                   "U10",
                   "U2",
@@ -828,6 +831,7 @@
             "S3",
             "S4",
             "S5",
+            "S6",
             "U1",
             "U10",
             "U2",
@@ -993,6 +997,7 @@
                     "S3",
                     "S4",
                     "S5",
+                    "S6",
                     "U1",
                     "U10",
                     "U2",
@@ -1482,6 +1487,7 @@
               "S3",
               "S4",
               "S5",
+              "S6",
               "U1",
               "U10",
               "U2",
@@ -1547,6 +1553,7 @@
               "S3",
               "S4",
               "S5",
+              "S6",
               "U1",
               "U10",
               "U2",
@@ -2095,6 +2102,7 @@
             "S3",
             "S4",
             "S5",
+            "S6",
             "U1",
             "U10",
             "U2",
@@ -2331,6 +2339,7 @@
                   "S3",
                   "S4",
                   "S5",
+                  "S6",
                   "U1",
                   "U10",
                   "U2",
@@ -2605,6 +2614,7 @@
             "S3",
             "S4",
             "S5",
+            "S6",
             "U1",
             "U10",
             "U2",
@@ -2674,7 +2684,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.9",
+  "$id" : "urn:revid:schema:pr-report:1.10",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2720,7 +2730,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.9"
+        "1.10"
       ],
       "type" : "string"
     },

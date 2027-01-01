@@ -69,8 +69,12 @@ public enum UnchangedRules {
                 "Unchanged test no longer compiles at head", flagged: "The PR breaks its own suite's build",
                 benign: "An API change whose test edits are missing"
             ),
-            scope: classes, pattern: .cells(CellConstraint(.old, .any), CellConstraint(.new, .dnc))
-        ).grouped(by: .new).prd("any→D"),
+            // R11 too: on a Support-affected row `.new` is R10, where the old support may be all that fails (E144).
+            scope: classes,
+            pattern: .cells(
+                CellConstraint(.old, .any), CellConstraint(.new, .dnc), CellConstraint(.arm(.r11), .dnc)
+            )
+        ).grouped(by: .new).prd("any→D, and R11 D"),
         RuleSpec(
             .u09, .neutral, RuleText("Skipped both sides", flagged: "Not counted as held", benign: "—"),
             scope: classes, pattern: .cells(CellConstraint(.old, .skipped), CellConstraint(.new, .skipped))

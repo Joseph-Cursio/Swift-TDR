@@ -155,14 +155,18 @@ public struct MatrixBuilder: Sendable {
 
     /// EX-5: the cells to rerun. (a) Both cells of every FI-10 pair that differs. (b) Where a
     /// behavioural hybrid cell sits with a behavioural red meaningful cell, the hybrid cells
-    /// and their EX-6 partners. P→P on both sides is never rerun; nothing is under B1, or when the
-    /// head build failed (E100): no new-code cell can be compared then.
+    /// and their EX-6 partners. (c) R00 and R11 where S6 compares them (E144). P→P on both sides is
+    /// never rerun; nothing is under B1, or when the head build failed (E100): no new-code cell can be
+    /// compared then.
     public func repeatRequests(_ rows: [MatrixRow]) -> [RepeatRequest] {
         guard baseBroken(rows) == nil, headBuildFailure == nil else {
             return []
         }
         return rows.compactMap { row in
             var wanted = Set(Self.differingPairs(row, tier: tier).flatMap { [$0.old, $0.new] })
+            if Self.isRedBesideOldSupport(row) {
+                wanted.formUnion([.r00, .r11])
+            }
             let behavioural = tier.arms.filter { arm in
                 Self.meaningful(row.changeClass, in: arm) && row.comparedSymbol(arm) != nil
             }
@@ -178,6 +182,13 @@ public struct MatrixBuilder: Sendable {
             }
             return wanted.isEmpty ? nil : RepeatRequest(row: row.identity, arms: Array(wanted))
         }
+    }
+
+    /// S6's cells (E144): no pair of FI-10 compares R00 with R11 on a Support-affected row, and with R10 not compiling
+    /// the finding rests on them.
+    private static func isRedBesideOldSupport(_ row: MatrixRow) -> Bool {
+        row.changeClass == .supportAffected && row.outcome(.r10) == .dncUnit
+            && row.comparedSymbol(.r00) == "P" && row.comparedSymbol(.r11) == "R"
     }
 
     /// `arm`'s cell for `test`, the row's test in its tree (`nil`: the tree does not have it).

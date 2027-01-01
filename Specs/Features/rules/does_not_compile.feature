@@ -87,12 +87,8 @@ Feature: Tests that don't compile with the other commit's code
   Rule: A test that compiles and passes with its own commit's code is never said not to compile there
 
     # The pull request adds a parameter and updates the helper that needs it, so at head the test compiles and passes.
-    # Only the old helper doesn't compile with the new code. Today the test is suspicious and reads "U8 Unchanged test
-    # no longer compiles at head", so the reviewer looks for a broken test that isn't there. No other rule names these
-    # cells, so without U8 the test is Indeterminate (docs/rules.md). If the case gets a finding of its own instead
-    # (option 2 of the issue), change the expected row then.
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/69
-    @wip
+    # Only the old helper doesn't compile with the new code. So the old tests can't be run on it, and the report says
+    # just that (E144).
     Scenario: A test whose helper was updated with the code is Indeterminate, not broken
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
@@ -135,6 +131,50 @@ Feature: Tests that don't compile with the other commit's code
       Then the tests' findings are:
         | test                  | finding                                      | level         |
         | LedgerTests/opening() | Indeterminate: R01 DNC(unit) · R10 DNC(unit) | indeterminate |
+
+    # The same change with a bug in it: the new initialiser loses the opening balance.
+    Scenario: A test that fails at head is suspicious, though its old helper does not compile there
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public struct Ledger {
+            public let opening: Int
+            public init(opening: Int) { self.opening = opening }
+        }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public struct Ledger {
+            public let opening: Int
+            public let currency: String
+            public init(opening: Int, currency: String) { (self.opening, self.currency) = (0, currency) }
+        }
+        """
+      And Tests/LedgerTests/Samples.swift at base is:
+        """swift
+        import Ledger
+
+        func makeLedger() -> Ledger { Ledger(opening: 3) }
+        """
+      And Tests/LedgerTests/Samples.swift at head is:
+        """swift
+        import Ledger
+
+        func makeLedger() -> Ledger { Ledger(opening: 3, currency: "EUR") }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func opening() { #expect(makeLedger().opening == 3) }
+        """
+      And the tests give:
+        | test                  | R00  | R01       | R10       | R11    |
+        | LedgerTests/opening() | PASS | DNC(unit) | DNC(unit) | FAIL@A |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                  | finding                                               | level      |
+        | LedgerTests/opening() | S6 Red at head; its old version doesn't compile there | suspicious |
 
     Scenario: A test that the pull request forgot to update is said not to compile at head
       Given Sources/Ledger/Ledger.swift at base is:
