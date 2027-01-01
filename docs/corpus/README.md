@@ -133,6 +133,9 @@ into the tuning split, matched case-insensitively.
 
 ### `revid.yml`
 
+Named as the tool was until it became TD-Review (E150), like the `revid_…` fields of the records below: every draw
+records this file's SHA-256, so it is neither renamed nor edited.
+
 The configuration every build passes to `td-review pr --config`: comments only, so no corpus repository's own
 `.td-review.yml` applies and every PR runs on the profile defaults.
 

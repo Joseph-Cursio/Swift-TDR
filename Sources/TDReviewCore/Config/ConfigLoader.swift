@@ -5,7 +5,7 @@ import Foundation
 /// itself: a PR that adds its own regressing test to `known_flaky` changes nothing until it is
 /// merged (as TK-3 reads providers' configs at base). `--config <file>` names a file instead.
 public enum ConfigLoader {
-    /// CF-1's file name (a placeholder in the PRD, kept).
+    /// CF-1's file name.
     public static let fileName = ".td-review.yml"
 
     /// A loaded configuration, where it came from and what the header should warn about.

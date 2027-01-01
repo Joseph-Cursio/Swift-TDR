@@ -3,7 +3,7 @@
 /// the run was timed, NFR-1's separate timing block in `<details>` (E94).
 public enum MarkdownComment {
     /// The comment's first line.
-    public static let heading = "### Review Evidence"
+    public static let heading = "### TD-Review"
 
     /// The comment for `report`: GitHub-flavoured Markdown, ending in a newline.
     public static func render(_ report: MatrixReport) -> String {
@@ -35,7 +35,7 @@ public enum MarkdownComment {
         return blocks.filter { !$0.isEmpty }.map { $0.joined(separator: "\n") }.joined(separator: "\n\n") + "\n"
     }
 
-    /// `### Review Evidence: 3f1c2ab → 7a44e10`.
+    /// `### TD-Review: 3f1c2ab → 7a44e10`.
     static func headingLine(_ header: ClassificationHeader) -> String {
         "\(heading): \(MarkdownText.code(header.base)) → \(MarkdownText.code(header.head))"
     }

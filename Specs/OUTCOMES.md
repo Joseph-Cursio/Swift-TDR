@@ -2,7 +2,7 @@
 
 What someone who reviews a pull request should be able to do with TD-Review, the features that serve each outcome, and what is missing. **It is good at catching a test that was weakened to hide a bug, if both are in one pull request. If test code that many tests share is weakened and nothing breaks yet, it names the file that changed, but not that it is weaker. And on good pull requests, most of its warnings were wrong.**
 
-It is for people who review pull requests of Swift packages, often written by AI agents, on their own Mac. Authors can also use it to check a change before they push it. TD-Review (a placeholder name) runs the tests from before and after the pull request against the code from before and after it:
+It is for people who review pull requests of Swift packages, often written by AI agents, on their own Mac. Authors can also use it to check a change before they push it. TD-Review runs the tests from before and after the pull request against the code from before and after it:
 
 | | Old tests | New tests |
 | --- | --- | --- |

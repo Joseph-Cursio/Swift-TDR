@@ -803,7 +803,7 @@ report, and Appendix A's comment and terminal report are committed as golden fil
 ### Decisions
 
 **E56. The PR comment (RP-4).** `MarkdownComment` renders GitHub-flavoured Markdown.
-- *Order (RP-2, A.2):* `### Review Evidence: <base> → <head>` (the CLI knows no PR number);
+- *Order (RP-2, A.2):* `### TD-Review: <base> → <head>` (the CLI knows no PR number);
   the headline paragraph (B1, k in bold, the level counts in A.2's capitals, the test-quality
   block on one line, the run-level findings, TQ-6's `Lead:` line), joined by hard breaks; the
   findings table and the hunk view in TQ-6's order; the lower levels; the collapsed-row count;
@@ -3882,7 +3882,8 @@ E35, E40 and E106, #60).**
 - *Nothing on a guess.* Any other process that works in the folder is named and not stopped: a shell, an editor or a
   `screen` opened there looks the same as a server that a test started and that detached itself (#63).
 - *Kept runs.* `--keep-workspaces` leaves a `kept` file. `clean` stops what such a run left running, if its TD-Review was
-  killed, but keeps its folder unless `--kept` is given. Runs kept by an older build have no such file, and are removed.
+  killed, but keeps its folder unless `--kept` is given. Older runs have no such file, and are in `revid-arms`, which
+  `clean` doesn't read (E150).
 - *What can't be removed.* Folders that a test made read-only are made writable first. What still can't be removed is
   named with the system's reason.
 - *Sizes* are what the files take on the disk: a build makes files that claim many gigabytes.
@@ -4241,3 +4242,21 @@ E35, E40 and E106, #60).**
   Where two types are renamed at once, TD-Review doesn't ask which became which. Renaming a parameter and editing the body in
   one pull request reads as it did before, or as an input edit when both lists have the name.
 - *Tests.* `ParametersEditTests`; `Specs/Features/classification/test_cases.feature`.
+
+**E150. The tool is called TD-Review, and its command `td-review` (PRD §15.3, OQ-1, CF-1).**
+- *The names.* The product is TD-Review, the command `td-review` and the settings file `.td-review.yml`. The Swift modules
+  are `TDReviewCore`, `TDReviewSwiftProfile` and `TDReviewCorpus`, and environment variables start with `TD_REVIEW_`. The
+  repository stays Swift-TDR. Until now the product was "Review Evidence" and all the rest `revid`, both placeholders.
+- *Why.* TD-Review stands for Test-Driven Review, the method (§15.1). "TD-Reviewer" was considered: it sounds like
+  someone who approves changes, and the tool prepares a review without giving a verdict on the change (FI-9).
+- *The check (2027-01-01).* No package is called `td-review` or `tdreview` on npm, PyPI, Homebrew, RubyGems, crates.io or
+  the Swift Package Index, and no GitHub account is. Three unrelated GitHub repositories are, none with a star. A search of
+  the US trademark register for "TD Review", "TDReview" and "TD Reviewer" found nothing. "TD" alone is in many
+  software marks, among them a bank's, and `td` is Treasure Data's command. This was a search, not legal advice.
+- *What keeps the former name.* Records: the M0 reports, everything in `Probes/` (its scripts build commits whose product
+  is `revid`), and the corpus with its field names (`revid_commit`) and `docs/corpus/revid.yml`, whose SHA-256 is in
+  every draw. So do the corpus tool's `.git/revid-corpus` in a clone and its virtual machine, which exist on disk.
+- *The JSON report.* Its schema's `$id` starts with `urn:td-review:`. No field is added, removed or retyped, so
+  `schema_version` stays. Values with the name in them change: `tool.name`, the settings file's name, and every arm's `key`
+  (IN-2), so a key can't be compared with one from a `revid` report.
+- *Limit.* `td-review clean` doesn't see what a killed `revid` left in `revid-arms` in the temporary directory.

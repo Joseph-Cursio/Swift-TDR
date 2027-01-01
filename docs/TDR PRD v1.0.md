@@ -6,8 +6,8 @@
 | **Date** | 2026-11-24 |
 | **Owner** | _To confirm_ |
 | **Methodology** | Test-Driven Review (TDR): let the tests, and how their outcomes moved, guide where the review looks, as far as the tests deserve that trust. It revisits test-first review, whose measured payoff in [Spadini et al. (ICSE 2019)](Spadini%20et%20al%202019.pdf) was mixed, on the author's hypothesis that test quantity and quality have improved since (§1, VA-7) |
-| **Product working name** | **Review Evidence** (placeholder, see §15.3) |
-| **CLI** | `td-review` (placeholder; collision check is OQ-1) |
+| **Product name** | **TD-Review** (§15.3, E150) |
+| **CLI** | `td-review` |
 | **New instrument** | **Test Outcome Diff**, the per-test *behavior matrix* |
 | **First language profile** | Swift (SwiftPM; Swift Testing and XCTest) |
 
@@ -705,7 +705,7 @@ A provider is an executable that the core runs once per side, inside the same sa
 | RP-7 | Check-run annotations. The conclusion is `neutral` unless `--fail-on` is configured | P2 | Sample PR |
 | RP-8 | **Exit codes:** 0 completed; 2 usage or config error; 3 partial (budget, infra, `--strict-providers`); 4 opt-in gate tripped | P0 | Findings alone never give a non-zero exit |
 | RP-9 | **Accessibility:** a level is always written as text. Colour and emoji are never the only signal. Tables keep header rows so screen readers can follow them | P0 | Template test: every level cell contains its level word |
-| CF-1 | `.td-review.yml` (placeholder name) with these keys:<br>• **P0 (core):** test-support declarations; snapshot globs; known-flaky list; k; timeout; tier; pinned variables.<br>• **P1:** rule overrides; budgets; rename threshold; comment size; coverage mode; `providers:` (command, version pin, config source, rule subset, visible cap); `commit_review:` (sweep limit N, curated threshold k, squash-on-merge).<br>Unknown keys are an error. `td-review config --explain` shows where each value came from | P0 (core keys) / P1 (rest) | — |
+| CF-1 | `.td-review.yml` with these keys:<br>• **P0 (core):** test-support declarations; snapshot globs; known-flaky list; k; timeout; tier; pinned variables.<br>• **P1:** rule overrides; budgets; rename threshold; comment size; coverage mode; `providers:` (command, version pin, config source, rule subset, visible cap); `commit_review:` (sweep limit N, curated threshold k, squash-on-merge).<br>Unknown keys are an error. `td-review config --explain` shows where each value came from | P0 (core keys) / P1 (rest) | — |
 | CF-2 | **The known-flaky list is an input and is never inferred.** Listed tests still run, but their transitions are `known-flaky` notes. A prior never *creates* a verdict. Note: putting a property test on the list demotes its real counterexamples to notes for as long as it is listed, not only its sampled disagreement (NO-6) | P0 | A listed test that flips gives a note and no U2/U3 |
 | CF-3 | Precedence: CLI > config > profile defaults, with the source shown in the header | P0 | — |
 
@@ -1164,10 +1164,10 @@ Expect some readers to call the core idea "obvious once stated".
 | Layer | Recommended working name | Why | Alternatives |
 |---|---|---|---|
 | Method | **Test-Driven Review (TDR)**, cited openly: *"TDR (after [Spadini et al. 2019](Spadini%20et%20al%202019.pdf)) plus execution and test-quality evidence"* | Honest lineage. The 2019 result was mixed, so the docs never imply that the practice is proven. They state the revisit hypothesis (§1) | "Test-first review", "Test-guided review" (implies less about reading order) |
-| Product (the toolkit host) | **Review Evidence**, CLI `td-review` | The toolkit framing: the product hosts instruments and is not itself "the review". It avoids competing with the 2019 paper for search results | "Evidence-First Review", "Change Evidence" |
+| Product (the toolkit host) | **TD-Review**, CLI `td-review` (decided, E150) | It names the method it serves. Not "TD-Reviewer": the product prepares a review and doesn't do one, and a name for someone who reviews would suggest that it approves changes | "Review Evidence" (the working name until 2027-01-01, CLI `revid`), "Evidence-First Review", "Change Evidence" |
 | New instrument | **Test Outcome Diff** ("behavior matrix") | It describes what it is and makes no claim that a changed outcome is good or bad | "Behavioral Diff" |
 
-All names need a trademark and package-registry check (OQ-1).
+The product's and the CLI's name have had a trademark and package-registry check (E150). The other names still need one (OQ-1).
 
 ---
 
@@ -1195,7 +1195,7 @@ Dates are set at M0 exit. Owners are named per milestone; they are still open at
 
 | ID | Question | Notes |
 |---|---|---|
-| OQ-1 | Final method, product, instrument and CLI names; trademark and registry checks | §15.3 |
+| OQ-1 | Final method and instrument names; trademark and registry checks for them | §15.3. The product and the CLI are named (E150) |
 | OQ-2 | Classification of a support target used by both tests and production | SW-10 default |
 | OQ-3 | Rename threshold and algorithm | Tuning split |
 | OQ-4 | Should signature stubbing ever turn N2/M10/M11 into real before-results, and how would it be labelled? | Revisit with M6 |
@@ -1288,7 +1288,7 @@ Money.swift:102-110  formatted(locale:)
 Outside the diff
   SwiftProjectLint  +1 new in an unchanged file: Sources/LedgerUI/BalanceView.swift:33 (cross-file rule; no cause named, so not linked to a hunk)
 
-Review Evidence 0.2.0 · profile swift-spm 0.2.0 · Swift 6.4 · Tier 2
+TD-Review 0.2.0 · profile swift-spm 0.2.0 · Swift 6.4 · Tier 2
 base 3f1c2ab → head 7a44e10   (base = merge-base with main)
 arms: R00 ok · R01 ok (1 unit DNC) · R10 ok · R11 ok
 repair: R01 round 1 excluded ExchangeTests.swift (DNC(unit) 1) · round 2 built
@@ -1307,7 +1307,7 @@ integrity: evidence holds against reward-hacking the suite, not against code att
 ### A.2 Markdown PR comment (illustrative excerpt)
 
 ```markdown
-### Review Evidence: PR #42
+### TD-Review: PR #42
 **3 of 215 tests change outcome between old and new code (2 suspicious · 1 expected).**
 SUSPICIOUS 3 · NOTE 4 · INDETERMINATE 1 · UNINFORMATIVE 1 · EXPECTED 1 · HELD 208; whether they execute the change: unknown
 Test quality: new/modified tests: 1 of 4 discriminate (N1) · 2 pass on old code too (N3, M2) · 1 no before-evidence (N2) · guarantees removed: 1 (X1r) · 3 of 4 execute a changed line (coverage shows execution, not checking) · assertion-free: 0 · mutation: not run (test strength on changed lines unknown)
@@ -1334,7 +1334,7 @@ Evidence: `#expect(Money(-2.5).rounded() == -2)` → actual `-3` at LegacyTests.
 ```
 
 #### Begin Sample Markdown (copied from above)
-### Review Evidence: PR #42
+### TD-Review: PR #42
 **3 of 215 tests distinguish old code from new.**
 SUSPICIOUS 3 · NOTE 2 · INDETERMINATE 1 · UNINFORMATIVE 1 · EXPECTED 1 · HELD 208 (41 execute changed lines)
 Test quality: new/modified tests: 1 of 4 discriminate (N1) · 2 pass on old code too (N3, M2) · 1 no before-evidence (N2) · guarantees removed: 1 (X1r) · 3 of 4 execute a changed line (coverage shows execution, not checking) · assertion-free: 0 · mutation: not run (test strength on changed lines unknown)
@@ -1525,6 +1525,10 @@ c0 is the structure step: no outcome moved, and its support line shows how far t
 | OSS-Fuzz CIFuzz ([docs](https://google.github.io/oss-fuzz/getting-started/continuous-integration/)); ClusterFuzzLite ([site](https://google.github.io/clusterfuzzlite/), [GitHub Actions](https://google.github.io/clusterfuzzlite/running-clusterfuzzlite/github-actions/)) | Short fuzz campaigns on a pull request (CIFuzz: 600 s by default; ClusterFuzzLite: `mode: 'code-change'`). A crash is reported only if it reproduces on the PR build and not on base builds. The crashing input is uploaded, and both can emit SARIF. ClusterFuzzLite lists Swift as supported; whether CIFuzz accepts Swift is not stated **[U]** | Fuzzing, which stays outside TDR's v1 matrix (NG-3). The output is a crash with a reproducer file, not a per-test verdict | Precedent for base-versus-head novelty, the same old-versus-new idea as R00/R11 (§15.2). Committed reproducers enter TDR as ordinary tests |
 
 ---
+
+## Revision notes (v1.0, amended 2027-01-01)
+
+- **The product is called TD-Review and its command `td-review` (owner decision; E150 in `docs/execution-decisions.md`).** "Review Evidence" and `revid` were placeholders. §15.3, OQ-1, the header and Appendix A's samples follow. No requirement, rule or outcome changes.
 
 ## Revision notes (v1.0, amended 2026-12-31)
 

@@ -47,7 +47,7 @@ struct MarkdownCommentTests {
         let report = try LedgerGoldenTests.report()
         let text = MarkdownComment.render(report)
         let lines = text.components(separatedBy: "\n")
-        #expect(lines.first == "### Review Evidence: `3f1c2ab` → `7a44e10`")
+        #expect(lines.first == "### TD-Review: `3f1c2ab` → `7a44e10`")
         #expect(lines[2] == "**3 of 215 tests change outcome between old and new code (2 suspicious · 1 expected).**\\")
         #expect(lines[3].hasPrefix("SUSPICIOUS 3 · NOTE 1 · INDETERMINATE 1 · UNINFORMATIVE 1 · EXPECTED 1 · HELD 208"))
         #expect(lines[4] == "1 test fails on the new code: `LedgerTests.FormatterTests/formatsZeroAmount()`\\")

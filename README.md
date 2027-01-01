@@ -1,9 +1,9 @@
-# Review Evidence (`td-review`)
+# TD-Review
 
 Test-Driven Review (TDR): use the tests, and how their outcomes moved between
 old and new code, to decide where a review looks, as far as the tests deserve
 that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
-"Review Evidence" and `td-review` are placeholder names (PRD §15.3, OQ-1).
+The tool was called `revid` until 2027-01-01 (E150 in [docs/execution-decisions.md](docs/execution-decisions.md)).
 
 ## Layout
 
@@ -70,7 +70,8 @@ are repeated alone in fresh processes, and everything TD-Review started is kille
 or is interrupted. If TD-Review itself is killed (`kill -9`, a crash), its tests go on: `td-review clean` then stops
 them and removes the run's files. It stops only commands that TD-Review noted down when it started them, and names
 any other process that works in the run's folder. Runs made with `--keep-workspaces` stay until
-`td-review clean --kept` (E135).
+`td-review clean --kept` (E135). It doesn't look at what a `revid` build left, which is in `revid-arms` in the
+temporary directory.
 
 Every row is then judged by the PRD's §7.7 rule table ([docs/rules.md](docs/rules.md)): each
 finding has a rule ID (U2 Regression, N1 Demonstrates change, X1 Deleted instead of fixed, …), a
