@@ -2,7 +2,7 @@
 public enum SupportRules {
     static let scope: RuleScope = .rows([.supportAffected])
 
-    /// E35, E133: S1–S5.
+    /// E35, E133, E144: S1–S6.
     public static let specs: [RuleSpec] = [
         RuleSpec(
             .s01, .suspicious,
@@ -76,5 +76,20 @@ public enum SupportRules {
                 CellConstraint(.arm(.r01), .red), CellConstraint(.arm(.r11), .pass)
             )
         ).requiring(.notRandomised).grouped(by: .arm(.r10)).prd("R00 P · R10 R · R01 R · R11 P"),
+        // E144: U2 reads R10, which has no result here, so nothing else names the failure.
+        RuleSpec(
+            .s06, .suspicious,
+            RuleText(
+                "Red at head; its old version doesn't compile there",
+                flagged: "The test passed before and fails now. With its old support it doesn't compile with the new "
+                    + "code, so R10 can't show whether the code or the support edit broke it. Where R01 has a "
+                    + "result, it shows the new support on the old code",
+                benign: "An intended change whose test was not updated"
+            ),
+            scope: scope,
+            pattern: .cells(
+                CellConstraint(.arm(.r00), .pass), CellConstraint(.arm(.r10), .dnc), CellConstraint(.arm(.r11), .red)
+            )
+        ).grouped(by: .arm(.r11)).prd("R00 P · R10 D · R11 R"),
     ]
 }

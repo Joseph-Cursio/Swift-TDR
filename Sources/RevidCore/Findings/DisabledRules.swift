@@ -73,7 +73,7 @@ public enum DisabledRules {
             ("modified rows", [.m01, .m02, .m2s, .m03, .m04, .m05, .m06, .m07, .m08, .m10, .m11]),
             (
                 "support-affected rows",
-                [.s01, .s02, .s03, .s04, .s05, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10]
+                [.s01, .s02, .s03, .s04, .s05, .s06, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10]
             ),
             // X5's R00 alternative reads R00 alone, so X5 still fires below tier 2.
             ("dropped and silenced rows", [.x01, .x1r, .x02, .x03, .x04]),

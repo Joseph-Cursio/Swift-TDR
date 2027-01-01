@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "id": "s6-red-at-head",
+  "family": "S",
+  "rules": [
+    "S6"
+  ],
+  "requirements": [
+    "EX-4",
+    "SW-8",
+    "CL-2"
+  ],
+  "summary": "Price.init gains a currency, and the helper samplePrice() in Samples.swift is updated with it. The unchanged test doublesAPrice() in another file calls the helper, so it is support-affected. With the new code the old helper doesn't compile, nor does the new one with the old code, so R10 and R01 are DNC(unit). In the planted variant head's doubled adds 2 in place of doubling, and the test fails at head: S6. In the control the change is right and the test passes: Indeterminate, and neither S6 nor U8, since the test does compile at head (E144).",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Price.init takes a currency; samplePrice() passes one; doubled adds 2.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/doublesAPrice()",
+          "class": "support-affected",
+          "primary": "S6",
+          "level": "suspicious",
+          "cells": {
+            "R00": "PASS",
+            "R10": "DNC(unit)",
+            "R01": "DNC(unit)",
+            "R11": "FAIL@A"
+          },
+          "fires": [
+            "S6"
+          ],
+          "must_not_fire": [
+            "U2",
+            "U8",
+            "H1"
+          ]
+        }
+      ],
+      "must_not_fire": [
+        "U8",
+        "H1",
+        "B1"
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same new parameter and helper, with doubled unchanged.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/doublesAPrice()",
+          "class": "support-affected",
+          "primary": "gate",
+          "level": "indeterminate",
+          "cells": {
+            "R00": "PASS",
+            "R10": "DNC(unit)",
+            "R01": "DNC(unit)",
+            "R11": "PASS"
+          },
+          "fires": [
+            "gate"
+          ],
+          "must_not_fire": [
+            "S6",
+            "U8"
+          ]
+        }
+      ],
+      "must_not_fire": [
+        "S6",
+        "U8",
+        "H1",
+        "B1"
+      ]
+    }
+  ]
+}

@@ -6,7 +6,9 @@ public enum RuleTableValidator {
     /// E127: the rules whose P doesn't take a known issue, since U10, N3, N6 or N7 judges it.
     public static let withoutKnownIssues: Set<RuleID> = [.u01, .n01, .n1i, .n02, .n07]
     /// §7.7: the only rules that name `D`.
-    public static let dRules: Set<RuleID> = [.u08, .n02, .n07, .m06, .m07, .m08, .m10, .m11, .x03]
+    public static let dRules: Set<RuleID> = [
+        .s06, .u08, .n02, .n07, .m06, .m07, .m08, .m10, .m11, .x03,
+    ]
     /// TQ-1's discriminators: they read no cross-row fact, so the claimed hunks are the same in
     /// both passes (E46).
     public static let discriminators: Set<RuleID> = [.n01, .n06, .m03, .m05, .m10]
@@ -111,7 +113,7 @@ public enum RuleTableValidator {
         }
         let dNaming = Set(specs.filter { $0.predicates.contains(where: \.namesD) }.map(\.id))
         guard dNaming == dRules else {
-            throw RuleTableError("rules naming D must be exactly U8, N2, N7, M6, M7, M8, M10, M11, X3 (§7.7)")
+            throw RuleTableError("rules naming D must be exactly S6, U8, N2, N7, M6, M7, M8, M10, M11, X3 (§7.7)")
         }
     }
 

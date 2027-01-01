@@ -2,7 +2,7 @@
 
 Generated from `Sources/RevidCore/Rules/` by `revid rules`. `RuleDocumentTests` checks that this file is
 current; rewrite it with `REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.
-Decisions E34–E50, E127 and E133 in `docs/execution-decisions.md` explain the semantics.
+Decisions E34–E50, E127, E133 and E144 in `docs/execution-decisions.md` explain the semantics.
 
 ## How to read this
 
@@ -93,6 +93,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | S3 | most-suspicious | support-affected | R00 P · R10 R · R11 P, unless S5 | — | — | R10 | on |
 | S4 | note | support-affected | R00 P · R10 P · R01 R · R11 P | not-randomised | — | R01 | on |
 | S5 | verify | support-affected | R00 P · R10 R · R01 R · R11 P | not-randomised | — | R10 | on |
+| S6 | suspicious | support-affected | R00 P · R10 D · R11 R | — | — | R11 | on |
 | U1 | neutral | unchanged, support-affected | P→P | — | — | — | on |
 | U2 | suspicious | unchanged, support-affected | P→R, unless S5 | — | — | R11 | on |
 | U3 | note | unchanged, support-affected | R→P | — | — | R00 | on |
@@ -100,7 +101,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | U5 | note | unchanged, support-affected | R→R, kind changed | — | — | R11 | on |
 | U6 | suspicious | unchanged, support-affected | P→SKIPPED | reports-skipped | — | R11 | on |
 | U7 | note | every row | head-side XPASS (any class) | reports-xpass | — | — | on |
-| U8 | suspicious | unchanged, support-affected | any→D | — | — | R11 | on |
+| U8 | suspicious | unchanged, support-affected | any→D, and R11 D | — | — | R11 | on |
 | U9 | neutral | unchanged, support-affected | SKIPPED→SKIPPED | reports-skipped | — | — | on |
 | U10 | neutral | unchanged, support-affected | XFAIL→XFAIL, and no other cell green | reports-expected-failure | — | — | on |
 | X1 | most-suspicious | dropped, silenced | P→R, no replacement link | — | — | R10 | on |
@@ -147,6 +148,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **S3 Regression masked by a support change.** Why flagged: The new code breaks the test, and the support edit hides that Why benign: A legitimate fixture migration that happens to coincide
 - **S4 Support discriminates.** Why flagged: A Support-affected test (body unchanged) fails on old code only with the new support. Determinate rows only: excluded on randomised rows while seeds are unpinned (§12.6). Stays `note` until SM-1 measures it; whether it counts in the FI-10 headline is OQ-20 Why benign: Strengthened support that now tells old code from new, or a fixture coupled to the new behaviour
 - **S5 Expected value changed outside the test.** Why flagged: The old support fails on the new code, and the new support fails on the old. Confirm the intent: a snapshot saved again with a bug in it, or a mock changed to fit one, gives the same results. Determinate rows only: a randomised row reads S3 while seeds are unpinned (§12.6) Why benign: An intended change whose expected value is in a snapshot, a list of cases, a helper or a mock
+- **S6 Red at head; its old version doesn't compile there.** Why flagged: The test passed before and fails now. With its old support it doesn't compile with the new code, so R10 can't show whether the code or the support edit broke it. Where R01 has a result, it shows the new support on the old code Why benign: An intended change whose test was not updated
 - **U1 Held.** Why flagged: Counted with its denominator (FI-10) Why benign: Weak tests also hold
 - **U2 Regression.** Why flagged: Same spec, different result Why benign: An intended change whose test was not updated
 - **U3 Incidental fix.** Why flagged: Behaviour moved with no test written for it Why benign: A real fix the author did not mention
@@ -191,11 +193,11 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 | support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 72 |
 | support-affected | R00 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 163 |
 | support-affected | R01 DNC(unit)/SKIPPED/XFAIL | 80 |
-| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL | 54 |
-| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 30 |
+| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL | 92 |
+| support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 50 |
 | support-affected | R01 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 58 |
-| support-affected | R10 SKIPPED/XFAIL | 245 |
-| support-affected | R10 SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 90 |
+| support-affected | R10 DNC(unit)/SKIPPED/XFAIL | 365 |
+| support-affected | R10 DNC(unit)/SKIPPED/XFAIL · R11 DNC(unit)/SKIPPED/XFAIL | 138 |
 | support-affected | R11 DNC(unit)/SKIPPED/XFAIL | 344 |
 | modified-assertive | R00 DNC(unit)/SKIPPED · R01 DNC(unit)/SKIPPED · R10 DNC(unit)/SKIPPED · R11 DNC(unit)/SKIPPED | 16 |
 | modified-assertive | R00 DNC(unit)/SKIPPED/XFAIL | 155 |
@@ -260,7 +262,6 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 - U4 + U7
 - U5 + U7
 - U6 + U7
-- U7 + U8
 - U7 + U9
 - U7 + X2
 - U7 + X4

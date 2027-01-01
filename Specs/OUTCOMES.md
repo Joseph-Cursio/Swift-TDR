@@ -13,7 +13,7 @@ From a test's results it makes a *finding*, such as "Regression" or "Demonstrate
 
 Each feature is listed once, under the outcome it mainly serves. A *gap* is something the docs promise that no scenario shows. A *mismatch* is something they promise that isn't so. *Not met* means that revid does what its docs say, or they say nothing, and it isn't enough. Only the gaps that matter most are listed. The page covers what works today, and names a plan only where it would fill something missing. Most of it was found on 29 and 30 December 2026, by using revid on small packages made for this and on [real pull requests](#how-this-was-measured).
 
-In four features half or more isn't settled: [nothing to compare](Features/report/nothing_compared.feature), [where to look](Features/report/where_to_look.feature), [data files](Features/command/data_files.feature) and [tests that don't compile](Features/rules/does_not_compile.feature). There, `@wip` marks what should happen and doesn't yet, and `@undecided` what happens today and may not be right.
+In three features half or more isn't settled: [nothing to compare](Features/report/nothing_compared.feature), [where to look](Features/report/where_to_look.feature) and [data files](Features/command/data_files.feature). There, `@wip` marks what should happen and doesn't yet, and `@undecided` what happens today and may not be right.
 
 **Wrong docs:** [ten small points](https://github.com/Joseph-Cursio/Swift-TDR/issues/85) in the documents and in what revid prints are out of date or incomplete, among them 29 dead links in the design document.
 
@@ -80,7 +80,6 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 
 - **Features:** [running a changed result again](Features/rules/repeats.feature), [tests known to be flaky](Features/rules/known_flaky.feature) and [an expected value, wherever it is kept](Features/rules/expected_values.feature).
 - **Works:** 12 of the 16 real pull requests had no finding at suspicious or above. A result that changes is run three times, so a test that fails now and then reads as flaky.
-- **Mismatch:** a test can be reported as [no longer compiling](https://github.com/Joseph-Cursio/Swift-TDR/issues/69) in the pull request, where it compiles and passes.
 - **Not met:**
   - tidying tests can read "Possibly weakened", "Does not discriminate" or "Redundant removal" at suspicious: [a check moved into a helper](Features/classification/assertion_helpers.feature), and [tests merged or moved to Swift Testing](Features/rules/dropped_and_silenced.feature). The report then says where the check may be now.
   - a well-replaced test reads "Deleted (silenced) instead of fixed", at the harshest level, if neither the old nor the new one [names the changed function](https://github.com/Joseph-Cursio/Swift-TDR/issues/74).

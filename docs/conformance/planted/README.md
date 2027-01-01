@@ -121,7 +121,7 @@ yet (see Known failures). The Rules column lists the rules each fixture falsifie
 also check other rules along the way. The counts and tables below are generated (see Regenerating).
 
 <!-- generated: REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->
-The catalogue has 60 fixtures (141 variants), all committed: U 8, N 8, M 12, S 5, X 8, other 8 and property 11 (26 variants, network gate).
+The catalogue has 61 fixtures (143 variants), all committed: U 8, N 8, M 12, S 6, X 8, other 8 and property 11 (26 variants, network gate).
 
 ### U: unchanged tests
 
@@ -175,6 +175,7 @@ The catalogue has 60 fixtures (141 variants), all committed: U 8, N 8, M 12, S 5
 | `s3-masked-regression` | S3 | The helper's expectation follows a regression (S3) | The helper only renames a local (U2) | matches |
 | `s4-support-discriminates` | S4 | A tightened helper discriminates on old code (S4) | The helper only renames a local (U1) | matches |
 | `s5-expected-value-outside` | S5 | An intended change with its expected value updated in the helper (S5) | The helper accepts the old value and the new (S3) | matches |
+| `s6-red-at-head` | S6 | A new parameter, an updated helper and a bug: red at head, and the old helper doesn't compile there (S6) | The same without the bug: Indeterminate, not U8 | matches |
 
 ### X: dropped and silenced tests
 
