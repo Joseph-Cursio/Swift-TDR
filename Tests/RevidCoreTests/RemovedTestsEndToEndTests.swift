@@ -25,7 +25,9 @@ struct RemovedTestsEndToEndTests {
         let code = try String(contentsOf: fixture.root.appendingPathComponent(Self.source), encoding: .utf8)
         try fixture.write(Self.source, code + "\n" + (onlyComment ? "// The end.\n" : "func unused() {}\n"))
         let head = try fixture.commit("head")
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         #expect(run.stdout.contains(
             "\n1 test deleted or silenced: LedgerTests/truncatesHalf() (silenced, X2 Redundant removal)\n"

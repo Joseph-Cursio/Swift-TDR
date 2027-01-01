@@ -3,8 +3,8 @@ public enum DisabledRules {
     /// NO-4, EX-1: the disabled rules with their scope and reason, sorted.
     public static func list(rows: [MatrixRow], context: FindingsContext) -> [DisabledRule] {
         var disabled = [
-            DisabledRule(rules: [.c1a, .c1b, .c05], scope: "all", reason: "coverage not collected (M1)"),
-            DisabledRule(rules: [.c04], scope: "coverage arm", reason: "coverage not collected (M1)"),
+            DisabledRule(rules: [.c1a, .c1b, .c05], scope: "all", reason: DisabledRule.noCoverage),
+            DisabledRule(rules: [.c04], scope: "coverage arm", reason: DisabledRule.noCoverage),
         ]
         if case .notBuilt(let reason) = context.linkage.state {
             disabled.append(DisabledRule(

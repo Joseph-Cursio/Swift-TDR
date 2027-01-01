@@ -76,7 +76,8 @@ struct ResultJoinEndToEndTests {
         _ fixture: GitFixture, base: String, head: String
     ) throws -> (stdout: String, rows: [[String: Any]]) {
         let run = try CLIRun.revid([
-            "pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--format", "json",
+            "pr", "--provenance", "--package-path", fixture.root.path,
+            "--base", base, "--head", head, "--format", "json",
         ])
         let json = try #require(
             try JSONSerialization.jsonObject(with: Data(run.stdout.utf8)) as? [String: Any], "\(run.stderr)"

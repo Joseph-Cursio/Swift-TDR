@@ -48,7 +48,7 @@ public struct ResolvedConfig: Hashable, Sendable {
             if let configured {
                 return (configured, fileSource)
             }
-            return (fallback, "profile default")
+            return (fallback, ConfigEntry.profileDefault)
         }
         let tierPick = pick(commandLine.tier, flag: "--tier", config.tier, defaults.tier)
         let repeatPick = pick(commandLine.repetitions, flag: "--repeat", config.repetitions, defaults.repetitions)
@@ -61,7 +61,7 @@ public struct ResolvedConfig: Hashable, Sendable {
         pinned = config.pinned
         self.file = file
 
-        let listSource = { (values: [String]) in values.isEmpty ? "profile default" : fileSource }
+        let listSource = { (values: [String]) in values.isEmpty ? ConfigEntry.profileDefault : fileSource }
         let globs = config.snapshots.map(\.text)
         let pins = config.pinned.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
         entries = [

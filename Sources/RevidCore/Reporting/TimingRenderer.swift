@@ -8,6 +8,9 @@ public enum TimingRenderer {
     public static let heading = "Timing (wall clock, which differs from run to run, so it stands apart from the "
         + "report above, NFR-1):"
 
+    /// What the total alone stands behind in a report with the shortened provenance (E136).
+    public static let shortHeading = "Time, which differs from run to run:"
+
     /// The block: the heading, one line per arm, then the run's totals (with the time the machine
     /// slept, E95) and SM-8's multiplier.
     public static func lines(_ timing: RunTiming) -> [String] {

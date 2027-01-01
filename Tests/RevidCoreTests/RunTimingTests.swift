@@ -66,14 +66,23 @@ struct RunTimingTests {
         noFindings.findings = nil
         noFindings.linkage = nil
         for report in [plain, noFindings] {
-            let untimed = MatrixRenderer.text(report, all: false)
-            let timed = MatrixRenderer.text(TimingFixture.timed(report), all: false)
+            let untimed = MatrixRenderer.text(report, all: false, fullProvenance: true)
+            let timed = MatrixRenderer.text(TimingFixture.timed(report), all: false, fullProvenance: true)
             #expect(!untimed.contains(TimingRenderer.heading))
             let block = TimingRenderer.lines(TimingFixture.timing).joined(separator: "\n")
             #expect(timed == untimed + "\n" + block + "\n")
             // Byte-identity across runs compares everything except the timing block.
             #expect(TimingStrip.text(timed) == untimed)
         }
+    }
+
+    @Test("E136: without --provenance the report ends with the total, and is byte-identical without it")
+    func shortText() throws {
+        let report = try DocumentFixture.report()
+        let untimed = MatrixRenderer.text(report, all: false)
+        let timed = MatrixRenderer.text(TimingFixture.timed(report), all: false)
+        #expect(timed == untimed + "\nTime, which differs from run to run: 250.0 s\n")
+        #expect(TimingStrip.text(timed) == untimed)
     }
 
     @Test("NFR-1: the Markdown comment ends with the block in <details>; without it the comment is unchanged")
@@ -173,7 +182,9 @@ struct RunTimingTests {
         let report = try DocumentFixture.report()
         let timed = TimingFixture.timed(report, timing)
         #expect(MarkdownComment.render(timed).contains("asleep 723.5 s of the total"))
-        #expect(TimingStrip.text(MatrixRenderer.text(timed, all: false)) == MatrixRenderer.text(report, all: false))
+        let whole = MatrixRenderer.text(timed, all: false, fullProvenance: true)
+        #expect(whole.contains("asleep 723.5 s of the total"))
+        #expect(TimingStrip.text(whole) == MatrixRenderer.text(report, all: false, fullProvenance: true))
         let data = try MatrixRenderer.json(timed)
         let document = try #require(try PRReportDocumentTests.json(data)["timing"] as? [String: Any])
         #expect(document["suspended_seconds"] as? Double == 723.457)

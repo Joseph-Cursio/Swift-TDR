@@ -139,7 +139,7 @@ public struct RowJudge: Sendable {
     func annotations(_ context: RowContext, countsInK: Bool) -> [String] {
         var notes: [String] = []
         if countsInK {
-            notes.append("unconfirmed (parallel)")
+            notes.append(RowVerdict.unconfirmed)
         }
         let row = context.row
         if row.changeClass == .supportAffected, row.facts.isRandomised,

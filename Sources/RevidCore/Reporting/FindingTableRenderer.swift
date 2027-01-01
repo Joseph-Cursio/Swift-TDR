@@ -100,8 +100,9 @@ public enum FindingTableRenderer {
     static func cells(_ entry: FindingTableEntry, shortPath: (String) -> String) -> [String] {
         let row = entry.lead
         let verdict = row.verdict
-        var test = row.key.description + (row.repeated ? " (repeated)" : "")
-        var finding = ([verdict.map(findingText)].compactMap(\.self) + rowNotes(row)).joined(separator: " · ")
+        var test = row.key.description
+        let parts = [verdict.map(findingText), repeats(row)].compactMap(\.self) + rowNotes(row)
+        var finding = parts.joined(separator: " · ")
         if case .group(let group, _, _) = entry, let verdict {
             test = "\(test) +\(group.count - 1) more"
             finding = groupText(
@@ -111,6 +112,18 @@ public enum FindingTableRenderer {
         let arms = Arm.allCases.map { cellLabel(row, $0) }
         return [verdict?.level.rawValue ?? "", test, row.changeClass.rawValue] + arms
             + [finding, whereText(entry, shortPath: shortPath)]
+    }
+
+    /// EX-5, E136: how many runs agree, and in which cells if not in all that ran; `nil` when none was repeated or the
+    /// runs differ, which its FLAKY cell says. A group says nothing of its rows' repeats.
+    static func repeats(_ row: MatrixRow) -> String? {
+        let ran = row.cells.filter { ![.notMeaningful, .absent].contains($0.cell.outcome) }
+        let agreeing = ran.filter { $0.runs > 1 }
+        guard let runs = agreeing.map(\.runs).min() else {
+            return nil
+        }
+        let arms = agreeing.count == ran.count ? "" : agreeing.map(\.arm.rawValue).joined(separator: ", ")
+        return "\(arms.isEmpty ? "" : arms + ": ")\(runs) runs agree"
     }
 
     /// What `row` did in `arm`, and in that arm's full run when it did something else there (EX-6); `·` for no cell.
@@ -142,7 +155,7 @@ public enum FindingTableRenderer {
         }
         let raised = primary.escalation.map { " (\($0))" } ?? ""
         let head = "\(primary.rule.rawValue) ×\(group.count) \(primary.title)\(raised) · \(key)"
-        return ([head] + verdict.annotations + primary.annotations).joined(separator: " · ")
+        return ([head] + verdict.shownAnnotations + primary.annotations).joined(separator: " · ")
     }
 
     static func tableLabel(_ outcome: Outcome) -> String {
@@ -151,7 +164,7 @@ public enum FindingTableRenderer {
 
     static func findingText(_ verdict: RowVerdict) -> String {
         let primary = verdict.primaryFinding
-        let notes = verdict.annotations + primary.annotations
+        let notes = verdict.shownAnnotations + primary.annotations
         let raised = primary.escalation.map { " (\($0))" } ?? ""
         return ([primary.label + raised] + notes).joined(separator: " · ")
     }

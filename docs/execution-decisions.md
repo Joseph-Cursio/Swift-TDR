@@ -583,7 +583,8 @@ their IDs are the rule and the first 8 hex digits of the key's SHA-256. The tabl
 primary level, rows counted in k first, then D24's class order and key; a group shows once
 (`<ID> ×n <title> · <key>`, or `×n <reason>` for an Indeterminate group) and the Evidence block
 follows the shown entries; the terminal stops at 50 entries with `… n more (--all)`; neutral
-primaries without a row annotation collapse. Every row counted in k carries `unconfirmed (parallel)` until EX-7 ships.
+primaries without a row annotation collapse. Every row counted in k carries `unconfirmed (parallel)` until EX-7 ships;
+only the JSON says so on each row (E136).
 
 **E49. Headline and test-quality text (RP-2, TQ-1, TQ-4, TQ-5).** `k of n tests change outcome
 between old and new code (…).`, then the level counts with held, then TQ-1: each new or modified
@@ -3894,3 +3895,27 @@ E35, E40 and E106, #60).**
   either: a git that is still writing the old or new code into the run's folder can bring that back after `clean` (#104). A
   program that detached itself is named only if it works in the run's folder (#63). On Linux nothing was measured.
 - *Tests.* `RunCleanerTests`, with real processes; `Specs/Features/command/interruption.feature`.
+
+**E136. The report can be read without the design document (RP-1, RP-3, FI-6, EX-7; amends E23, E48 and E94, #65).**
+- *The problem.* The terminal's report explained none of its labels and gave no reasons, and two thirds of its lines were
+  about versions, settings and unfinished parts of revid, so the answer scrolled off the screen.
+- *Reasons.* Below the table: each rule that made a finding above neutral, with the rule table's reason and why it may be
+  harmless. Once for each rule and not below each row, as every row of a rule has the same. Nothing for a rule without a
+  reason (N1, M5), or for an Indeterminate row, whose own reason is in the table. Printed for the first time here, two
+  reasons turned out wrong for many rows, and are corrected in every format: N1i's spoke only of setup, and N3's of a
+  property's trials for tests that have none.
+- *Legend.* After the evidence, and collapsed in the comment: the four columns, and the results, levels, classes and
+  other words that this report uses.
+- *Provenance.* RP-1 asked for all of it in every output. The terminal now has the commits, tools, locale, tests read,
+  repetitions, settings that aren't the defaults, disabled rules and the integrity limit, and every line this run has of
+  its own: an arm that failed or was repaired, a target that couldn't be compared, a warning. Left out is only what is
+  known to be the same in every ordinary run, by its exact words, so that a new line is shown until someone decides
+  otherwise. `--provenance` prints all of it, with the whole timing. The JSON and the comment, where it is collapsed,
+  have all of it.
+- *Two labels.* `unconfirmed (parallel)` was on every changed result, so it told none from another; it is said once, in
+  the provenance, and on each row in the JSON. `(repeated)` was part of the test's name; now the finding says how many
+  runs agree that it passes, or that it fails: `3 runs agree`. A group doesn't say it.
+- *The rule table* opens with a key to its notation.
+- *Limits.* The table is still wider than most terminals. The reasons are the design document's own words, and a few of
+  them (M2, S4) go into cases that most readers don't have. No newcomer was watched while reading a report.
+- *Tests.* `ReportLegendTests`, `ShortProvenanceTests`, `RoutineDisclosuresTests`; `Specs/Features/report/evidence.feature`.

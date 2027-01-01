@@ -50,7 +50,7 @@ struct ArmKeyLinesTests {
     @Test("The terminal prints the trees and keys; the JSON carries every arm's key and partitions whole")
     func reported() throws {
         let report = try LedgerGoldenTests.report()
-        let text = MatrixRenderer.text(report, all: false)
+        let text = MatrixRenderer.text(report, all: false, fullProvenance: true)
         #expect(text.contains("\n    trees (IN-2): production \(ArmKeyFixture.base.production.prefix(12)), "))
         #expect(text.contains("\n    key (IN-2): "))
         let document = try PRReportDocumentTests.json(try MatrixRenderer.json(report))

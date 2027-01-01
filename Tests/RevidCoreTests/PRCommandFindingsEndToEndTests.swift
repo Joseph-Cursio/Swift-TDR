@@ -146,7 +146,9 @@ struct PRCommandFindingsEndToEndTests {
         defer { fixture.remove() }
         let base = try Self.commitBase(fixture)
         let head = try Self.commitHead(fixture)
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         let lines = Self.squeezed(run.stdout)
         #expect(lines.first == "3 of 6 tests change outcome between old and new code (2 suspicious · 1 expected).")
@@ -172,12 +174,13 @@ struct PRCommandFindingsEndToEndTests {
         let formatter = lines.dropFirst(hunks).first { $0.hasPrefix("Formatter.swift:2-2") }
         #expect(formatter == "Formatter.swift:2-2 format(_:)")
         let hunkView = Array(lines.dropFirst(hunks).prefix(14))
-        let formatsZero = "behavior suspicious U2 LedgerTests/formatsZero() (repeated) PASS → FAIL@A [static]"
+        let formatsZero = "behavior suspicious U2 LedgerTests/formatsZero() PASS → FAIL@A [static]"
         #expect(hunkView.contains(formatsZero), "\(hunkView)")
         #expect(run.stdout.contains("· linkage: [static] by name"))
         // RP-5: the same run as JSON validates against the published schema, hybrids included.
         let json = try CLIRun.revid([
-            "pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--format", "json",
+            "pr", "--provenance", "--package-path", fixture.root.path,
+            "--base", base, "--head", head, "--format", "json",
         ])
         let errors = try SchemaValidator.standard().errors(in: Data(json.stdout.utf8))
         #expect(errors.isEmpty, "\(errors.prefix(10))")
@@ -203,7 +206,7 @@ struct PRCommandFindingsEndToEndTests {
             @Test func seesPin() { #expect(ProcessInfo.processInfo.environment["REVID_PIN"] == "on") }
             """)
         let head = try fixture.commit("head")
-        let arguments = ["pr", "--package-path", fixture.root.path, "--base", base, "--head", head]
+        let arguments = ["pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head]
         let run = try CLIRun.revid(arguments)
         #expect(run.status == ExitStatus.completed.rawValue)
         let lines = Self.squeezed(run.stdout)

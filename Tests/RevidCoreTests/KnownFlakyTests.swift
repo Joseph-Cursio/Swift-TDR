@@ -129,7 +129,7 @@ struct KnownFlakyTests {
             + "and are not counted in k\n"))
         #expect(text.contains("· known-flaky list (CF-2): no row has Typo.S/gone()\n"))
         #expect(text.contains("Known flaky (CF-2): U2 Regression demoted · known-flaky (CF-2)"))
-        let none = MatrixRenderer.text(try Self.report(rows, listed: []), all: false)
+        let none = MatrixRenderer.text(try Self.report(rows, listed: []), all: false, fullProvenance: true)
         #expect(none.contains("· known-flaky list (CF-2): none configured; no transition is demoted\n"))
         for output in [text, MarkdownComment.render(report)] {
             #expect(DenyList.violations(in: output).isEmpty, "\(DenyList.violations(in: output))")

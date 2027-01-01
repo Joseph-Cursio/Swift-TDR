@@ -74,7 +74,7 @@ Feature: Where to look first
       Then the report shows where to look:
         """
         Ledger.swift:11-11  label(_:)
-          behavior  suspicious  U2 LedgerTests/labels() (repeated)  PASS → FAIL@A  [static]
+          behavior  suspicious  U2 LedgerTests/labels()  PASS → FAIL@A  [static]
         Ledger.swift:2-2  total(_:)
           behavior  neutral     1 row links it (--all lists them)
         Ledger.swift:20-20  largest(_:)
@@ -176,7 +176,7 @@ Feature: Where to look first
       Then the report shows where to look:
         """
         Ledger.swift:1-1  total(_:)
-          behavior  suspicious  U2 LedgerTests/totals() (repeated)  PASS → FAIL(outside)  [static]
+          behavior  suspicious  U2 LedgerTests/totals()  PASS → FAIL(outside)  [static]
         """
 
     # total() calls the changed round(), and the test names only total(). It fails because of the change, and the report

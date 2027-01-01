@@ -61,8 +61,8 @@ struct MarkdownCommentTests {
             "SUSPICIOUS", "SUSPICIOUS", "SUSPICIOUS", "NOTE", "INDETERMINATE", "UNINFORMATIVE", "EXPECTED",
         ])
         #expect(body.first == "| SUSPICIOUS | `LedgerTests.LegacyTests/testTruncatesNegative()` | dropped | PASS | "
-            + "**FAIL@A** | **X1r Replaced; confirm intent** (replacement: `roundsNegativeHalfAwayFromZero()`) · "
-            + "unconfirmed (parallel) | `Money.swift:41-58` [static] |")
+            + "**FAIL@A** | **X1r Replaced; confirm intent** (replacement: `roundsNegativeHalfAwayFromZero()`)"
+            + " | `Money.swift:41-58` [static] |")
         // M2 does not count in k: its finding is bold, its cells are not.
         #expect(body[2].contains("| PASS / PASS | PASS / PASS | **M2 Possibly weakened (looser)** |"))
 
@@ -73,7 +73,7 @@ struct MarkdownCommentTests {
             "M2 · Possibly weakened (looser) · <code>LedgerTests.MoneyTests/totalOfEmptyIsZero()</code>: "
                 + "why flagged / why benign",
             "Where to look (5 hunks)", "Note (1)", "Indeterminate (1)", "Uninformative (1)", "Expected (1)",
-            "Provenance",
+            "How to read this", "Provenance",
         ])
         let findings = report.rows.compactMap(\.verdict).map(\.primaryFinding).filter { $0.level == .suspicious }
         for finding in findings {
@@ -174,7 +174,7 @@ struct MarkdownCommentTests {
     func cacheHits() throws {
         #expect(DenyList.violations(in: MatrixRenderer.cacheLine).isEmpty)
         for (name, report) in try DocumentFixture.all() {
-            let terminal = MatrixRenderer.text(report, all: false)
+            let terminal = MatrixRenderer.text(report, all: false, fullProvenance: true)
             #expect(terminal.contains("  · \(MatrixRenderer.cacheLine)\n"), "\(name)")
             let json = try #require(String(bytes: try MatrixRenderer.json(report), encoding: .utf8))
             #expect(json.contains("\"\(MatrixRenderer.cacheLine)\""), "\(name)")
@@ -208,7 +208,7 @@ struct MarkdownCommentTests {
         let body = Inspect.bodyRows(text)
         #expect(body.count == 1)
         #expect(body.first?.contains("| `LibTests.S/t0()` +4 more |") == true)
-        #expect(body.first?.contains("| **U2 ×5 Regression** · `F.swift:10-20` · unconfirmed (parallel) |") == true)
+        #expect(body.first?.contains("| **U2 ×5 Regression** · `F.swift:10-20` |") == true)
         #expect(Self.summaries(text).first == "U2 ×5 · Regression · <code>LibTests.S/t0()</code> +4 more: "
             + "why flagged / why benign")
     }

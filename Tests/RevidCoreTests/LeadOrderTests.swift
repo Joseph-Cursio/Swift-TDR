@@ -121,10 +121,12 @@ struct LeadOrderTests {
         ])
         for (report, hunksFirst) in [(held, true), (flipped, false)] {
             let lines = MatrixRenderer.text(report, all: false).components(separatedBy: "\n")
-            let headings = lines.filter { $0 == "WHERE TO LOOK" || $0.hasPrefix("Tests (") || $0 == "Provenance:" }
+            let headings = lines.filter {
+                $0 == "WHERE TO LOOK" || $0.hasPrefix("Tests (") || $0 == ShortProvenance.heading
+            }
             #expect(headings.count == 3)
             #expect((headings.first == "WHERE TO LOOK") == hunksFirst)
-            #expect(headings.last == "Provenance:")
+            #expect(headings.last == ShortProvenance.heading)
             let blank = try #require(lines.firstIndex(of: ""))
             #expect(lines[blank - 1].hasPrefix("lead: "))
         }

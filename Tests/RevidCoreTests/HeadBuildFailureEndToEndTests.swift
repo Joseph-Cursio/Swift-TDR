@@ -59,7 +59,7 @@ struct HeadBuildFailureEndToEndTests {
         let base = try fixture.commit("base")
         try fixture.write("Sources/Calc/Calc.swift", Self.headCode)
         let head = try fixture.commit("head")
-        let arguments = ["pr", "--package-path", fixture.root.path, "--base", base, "--head", head]
+        let arguments = ["pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head]
 
         let run = try CLIRun.revid(arguments)
         #expect(run.status == ExitStatus.completed.rawValue, "\(run.stderr)")

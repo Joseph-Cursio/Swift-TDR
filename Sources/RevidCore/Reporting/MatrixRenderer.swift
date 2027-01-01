@@ -3,10 +3,11 @@ import Foundation
 /// `revid pr`'s report (RP-1, RP-2, RP-3): the headline first, the matrix, the evidence of the
 /// rows shown, then the provenance block.
 public enum MatrixRenderer {
-    /// RP-3: held rows (passed on old and new code, not repeated) are collapsed unless `all`.
-    public static func text(_ report: MatrixReport, all: Bool) -> String {
+    /// RP-3: held rows (passed on old and new code, not repeated) are collapsed unless `all`. RP-1, E136: the
+    /// provenance and the timing are shortened to what this run has of its own unless `fullProvenance`.
+    public static func text(_ report: MatrixReport, all: Bool, fullProvenance: Bool = false) -> String {
         if let findings = report.findings {
-            return findingsText(report, findings: findings, all: all)
+            return findingsText(report, findings: findings, all: all, fullProvenance: fullProvenance)
         }
         var lines = baseWarningLines(report) + headline(report.headline)
         lines.append("")
@@ -31,13 +32,16 @@ public enum MatrixRenderer {
     }
 
     /// The report once the findings engine ran (RP-2, RP-3, E48, E49): the headline, then the
-    /// table and the hunk view in TQ-6's order (E52), the evidence and the provenance.
-    static func findingsText(_ report: MatrixReport, findings: FindingsReport, all: Bool) -> String {
+    /// table with its reasons and the hunk view in TQ-6's order (E52), the evidence, the legend and the provenance.
+    static func findingsText(
+        _ report: MatrixReport, findings: FindingsReport, all: Bool, fullProvenance: Bool
+    ) -> String {
         var lines = baseWarningLines(report)
         lines += HeadlineRenderer.lines(findings, baseBroken: report.headline.baseBroken)
         let table = ["Tests (\(report.rows.count)):"] + FindingTableRenderer.lines(report, all: all)
         let hunks = HunkViewRenderer.lines(report, all: all)
-        let sections = findings.lead.view == .table ? [table, hunks] : [hunks, table]
+        let tables = [table, WhyFlaggedRenderer.lines(report, all: all)]
+        let sections = findings.lead.view == .table ? tables + [hunks] : [hunks] + tables
         for section in sections where !section.isEmpty {
             lines.append("")
             lines += section
@@ -47,10 +51,18 @@ public enum MatrixRenderer {
         if !evidence.isEmpty {
             lines += ["", "Evidence:"] + evidence
         }
-        lines += ["", "Provenance:"] + provenance(report)
-        lines += FindingsProvenance.lines(findings, linkage: report.linkage).map { "  · \($0)" }
+        let legend = ReportLegend.lines(report, all: all)
+        if !legend.isEmpty {
+            lines += [""] + legend
+        }
+        if fullProvenance {
+            lines += ["", "Provenance:"] + provenance(report)
+            lines += FindingsProvenance.lines(findings, linkage: report.linkage).map { "  · \($0)" }
+        } else {
+            lines += ["", ShortProvenance.heading] + ShortProvenance.lines(report, findings: findings)
+        }
         lines += shownWarnings(report).map { "warning: \($0)" }
-        lines += timingLines(report)
+        lines += fullProvenance ? timingLines(report) : ShortProvenance.timingLines(report)
         return lines.joined(separator: "\n") + "\n"
     }
 
@@ -185,16 +197,7 @@ public enum MatrixRenderer {
         lines.append("  package: \(ClassificationTextQuoting.quoted(report.header.packagePath))")
         lines.append("  tier \(report.tier.rawValue): " + report.tier.arms.map(\.rawValue).joined(separator: ", "))
         for arm in report.arms {
-            var line = "  \(arm.arm.rawValue): \(arm.status.rawValue)"
-            if arm.status == .ran {
-                line += ", \(arm.tests.count) tests read"
-                if arm.isolatedReruns > 0 { line += ", \(arm.isolatedReruns) rerun alone (EX-9)" }
-            }
-            if let detail = arm.statusDetail { line += " (\(detail))" }
-            lines.append(line)
-            lines += arm.buildDiagnostics.prefix(5).map { issue in
-                "    " + (issue.location.map { "\($0.description): " } ?? "") + issue.message
-            }
+            lines += armStatusLines(arm)
             lines += ArmKeyLines.key(of: arm, among: report.arms)
             lines += armDetailLines(arm)
         }
@@ -207,6 +210,19 @@ public enum MatrixRenderer {
         lines.append("  · \(cacheLine)")
         lines.append("  · \(integrityLimit)")
         return lines
+    }
+
+    /// The arm's status, and why its build failed.
+    static func armStatusLines(_ arm: ArmResult) -> [String] {
+        var line = "  \(arm.arm.rawValue): \(arm.status.rawValue)"
+        if arm.status == .ran {
+            line += ", \(arm.tests.count) tests read"
+            if arm.isolatedReruns > 0 { line += ", \(arm.isolatedReruns) rerun alone (EX-9)" }
+        }
+        if let detail = arm.statusDetail { line += " (\(detail))" }
+        return [line] + arm.buildDiagnostics.prefix(5).map { issue in
+            "    " + (issue.location.map { "\($0.description): " } ?? "") + issue.message
+        }
     }
 
     /// EX-10: the fingerprint once when every arm that has one agrees, else per arm; the

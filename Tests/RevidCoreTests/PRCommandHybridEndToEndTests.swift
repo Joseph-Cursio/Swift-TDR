@@ -89,12 +89,14 @@ struct PRCommandHybridEndToEndTests {
         let base = try Self.base(fixture)
         let head = try Self.sharedHelperHead(fixture)
 
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         let rows = Self.rows(run.stdout)
         let row = { (prefix: String) in rows.contains { $0.hasPrefix(prefix) } }
         #expect(run.stdout.hasPrefix("1 of 7 tests change outcome between old and new code (1 expected).\n"))
-        #expect(row("expected CalcTests/halvesOddUp() (repeated) new — FAIL@A — PASS N1 Demonstrates change"))
+        #expect(row("expected CalcTests/halvesOddUp() new — FAIL@A — PASS N1 Demonstrates change"))
         // R01 D on a Support-affected row: no rule names it, so the row is Indeterminate (docs/rules.md).
         #expect(row("indeterminate CalcTests/usesHelper() support-affected PASS DNC PASS PASS R01 DNC(unit)"))
         #expect(row(
@@ -125,7 +127,8 @@ struct PRCommandHybridEndToEndTests {
         let head = try Self.sharedHelperHead(fixture)
 
         let run = try CLIRun.revid([
-            "pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--repair-rounds", "1",
+            "pr", "--provenance", "--package-path", fixture.root.path,
+            "--base", base, "--head", head, "--repair-rounds", "1",
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
         #expect(run.stdout.contains("    CalcTests: DNC(target) (round limit (1))"))
@@ -168,7 +171,9 @@ struct PRCommandHybridEndToEndTests {
         try fixture.write("Tests/CalcTests/Later.swift", "import Testing\n@Test func later() {}\n")
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         let status = "harness-incompatible (package-level manifest difference (SW-9): tools version)"
         #expect(run.stdout.contains("  R01: \(status)"))
@@ -201,7 +206,9 @@ struct PRCommandHybridEndToEndTests {
             """)
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         #expect(run.stdout.contains("Package.swift is not static"))
         #expect(run.stdout.contains("the manifest is not static but is the same at both revisions"))
@@ -210,7 +217,7 @@ struct PRCommandHybridEndToEndTests {
         #expect(run.stdout.contains("· R10 was skipped: "))
         #expect(!run.stdout.contains("package-level manifest difference"))
         #expect(Self.rows(run.stdout).contains {
-            $0.hasPrefix("expected CalcTests/halvesOddUp() (repeated) new — FAIL@A — PASS N1 Demonstrates change")
+            $0.hasPrefix("expected CalcTests/halvesOddUp() new — FAIL@A — PASS N1 Demonstrates change")
         })
     }
 
@@ -223,7 +230,9 @@ struct PRCommandHybridEndToEndTests {
         try fixture.write("Sources/Calc/Calc.swift", sameHalf)
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         #expect(run.stdout.contains(
             "  R01: ran, 0 tests read (no row is meaningful in R01, so its test tree was not swapped in (EX-2))"
