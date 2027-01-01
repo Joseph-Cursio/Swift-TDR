@@ -167,7 +167,7 @@ public struct ChangeClassifier: Sendable {
             // E106: a folded assertion helper's edit is an edit of its callers' bodies.
             let comparison = ArgumentsEdit.read(
                 comparator.compare(base: base, head: head), base: base, head: head, delta: row.caseDelta,
-                supportMayDiffer: support.hasUnreadCause(row.supportCauses)
+                supportMayDiffer: !rowSupport.causes.isEmpty || rowSupport.narrowed
             )
             apply(comparison, to: &row)
             row.reasons += Self.foldReasons(base: base, head: head)

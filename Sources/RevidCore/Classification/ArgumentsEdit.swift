@@ -27,13 +27,14 @@ enum ArgumentsEdit {
     }
 
     /// Whether a case written the same at both revisions does the same: the parameters it is given to, the body, the
-    /// traits and what the test reaches in its target's test code are as they were.
+    /// traits, what the test reaches in its target's test code and what its file imports are as they were.
     private static func runsTheSame(base: InventoryEntry, head: InventoryEntry) -> Bool {
         guard let parameters = base.arguments?.parameters, parameters == head.arguments?.parameters else {
             return false
         }
         return base.bodyHash == head.bodyHash && base.foldedBodyHash == head.foldedBodyHash
             && base.traits.sorted() == head.traits.sorted()
+            && base.key.module == head.key.module && base.imports == head.imports
             && SupportReachChange.differences(base: base, head: head).isEmpty
     }
 }

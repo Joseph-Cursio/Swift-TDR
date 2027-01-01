@@ -185,13 +185,20 @@ struct ModuleScan {
         inventory.entries += inherited.map { inheritedEntry, function in
             entry(inheritedEntry, function: function, references: ContextReferenceVisitor.references(of: function))
         }
+        inventory.entries = inventory.entries.map(withImports)
         inventory.undiscovered = undiscovered
         inventory.supportItems = supportItems.filter { item in
             item.kind != .declaration || !isFolded(names: item.names, suitePath: item.suitePath)
         }
         inventory.assumedClassCount = index.assumedClasses.count
-        let callers = inventory.entries.compactMap(\.fold).flatMap(\.helpers).map(\.name)
-        inventory.foldedHelperCount = Set(callers).count
+        inventory.foldedHelperCount = Set(inventory.entries.compactMap(\.fold).flatMap(\.helpers).map(\.name)).count
         return inventory
+    }
+
+    /// E138: `entry` with the imports of the file it is declared in.
+    private func withImports(_ entry: InventoryEntry) -> InventoryEntry {
+        var updated = entry
+        updated.imports = index.imports[entry.file]?.texts.sorted() ?? []
+        return updated
     }
 }

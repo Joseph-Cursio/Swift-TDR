@@ -3947,14 +3947,16 @@ E35, E40 and E106, #60).**
   cases exchanged for six others read "2 cases added" too. And `[1, 2, 3]` → `[1]` with `#expect(Bool(true))` added
   read "Tightened, not exercised", since the comparator looks at the list only when the assertions are the same.
 - *Now.* `ArgumentsEdit` compares the cases one by one. The edit is `stricter`, so M2s, when no old case is missing, one
-  was added, and the parameter list, the body, the traits and the test code that the test reaches are as they were. The
-  same cases in another order are a refactor. A case that went, or can't be compared, beside a tightened assertion gives
+  was added, and everything else about the test is as it was: the parameter list, the body, the traits, the imports of
+  its file, and the test code, resources and manifest it may depend on (no support cause). The same cases in another
+  order are a refactor. A case that went, or can't be compared, beside a tightened assertion gives
   `changed`.
 - *Why it is no filter (NZ-4).* Every old case still runs and is checked as before, so the test can't have become
   weaker. More trials of a property test are read the same way (§11.2).
 - *Why everything else must be unchanged.* A trial version asked for less, and each of these went quiet: a new trait that
-  never runs the test; a parameter type that now ignores the literal; a `zip` in the test code that gives no pairs.
-  A changed resource, manifest or test-support target counts too, as revid doesn't read what they do to a test.
+  never runs the test; a parameter type that now ignores the literal; a `zip` in the test code that gives no pairs. So
+  did two in review: an import swapped for a fake's, and an `==` in another file that now always holds, which no name in
+  the test leads to. So a case added beside any change of the target's test code stays M2, related or not.
 - *By tokens, not by value.* D12 reads `1` and `1.0` as one value; a parameter can tell them apart. So an old case that
   is only respelled beside a new one (`1_000` → `1000`) still reads M2.
 - *Limits.* A case that names a constant of the production code (`[limit]`) means something else when that changes, as in

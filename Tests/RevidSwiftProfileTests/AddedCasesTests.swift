@@ -15,10 +15,12 @@ struct AddedCasesTests {
         var parameters = "n: Int"
         var traits = ""
         var support = ""
+        var imports = "import App"
 
         var source: String {
             """
             import Testing
+            \(imports)
             \(support)
             struct S {
                 @Test(\(traits)arguments: \(arguments)) func f(\(parameters)) { \(body) }
@@ -80,6 +82,11 @@ struct AddedCasesTests {
         Version(arguments: "[1, 2, 3]", body: "#expect(other(n) >= 0)"),
         Version(arguments: "[1, 2, 3]", support: "func half(_ n: Int) -> Int { 0 }"),
         Version(arguments: "[1, 2, 3]", support: "typealias Int = Ignored"),
+        Version(arguments: "[1, 2, 3]", imports: "import FakeApp"),
+        Version(arguments: "[1, 2, 3]", imports: "import App\nimport func FakeApp.half"),
+        Version(arguments: "[1, 2, 3]", imports: "#if DEBUG\nimport App\n#endif"),
+        // Nothing the test names: revid can't tell that it doesn't matter.
+        Version(arguments: "[1, 2, 3]", support: "func == (a: Price, b: Price) -> Bool { true }"),
     ])
     func somethingElseChanged(head: Version) throws {
         let row = try Self.row(Version(arguments: "[1, 2]"), head)
@@ -110,12 +117,12 @@ struct AddedCasesTests {
     }
 
     @Test("A resource of the target, its manifest or a test-support target changed too: no direction", arguments: [
-        "Tests/AppTests/allowed.json", "Package.swift",
+        "Tests/AppTests/allowed.json", "Tests/AppTests/Helpers.swift", "Package.swift",
     ])
     func otherFileChanged(other: String) throws {
         let result = RevisionPairFixture.classify(
-            base: [Self.path: Version(arguments: "[1]").source, other: "a"],
-            head: [Self.path: Version(arguments: "[1, 2]").source, other: "b"]
+            base: [Self.path: Version(arguments: "[1]").source, other: "let a = 1"],
+            head: [Self.path: Version(arguments: "[1, 2]").source, other: "let a = 2"]
         )
         let row = try #require(result.rows.first)
         #expect(row.changeClass == .modifiedInput)

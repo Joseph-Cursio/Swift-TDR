@@ -113,7 +113,7 @@ Feature: The cases of a test with arguments
       Given Tests/LedgerTests/ShippingTests.swift at head is:
         """swift
         import Testing
-        import Ledger
+        import <module>
 
         <test>
         """
@@ -126,10 +126,11 @@ Feature: The cases of a test with arguments
         | LedgerTests/freeShipping(order:) | M2 Possibly weakened (<detail>) | suspicious |
 
       Examples:
-        | what                          | detail  | test                                                                                                   |
-        | its parameter has another type | input   | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Order) { #expect(isFree(order)) }          |
-        | the test has a new trait      | input   | @Test(.skips, arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order)) }    |
-        | the test checks something else | changed | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order + 50)) }       |
+        | what                            | detail  | module      | test                                                                                                |
+        | its parameter has another type  | input   | Ledger      | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Order) { #expect(isFree(order)) }       |
+        | the test has a new trait        | input   | Ledger      | @Test(.skips, arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order)) } |
+        | the test checks something else  | changed | Ledger      | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order + 50)) }    |
+        | its file imports a fake instead | input   | LedgerFakes | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order)) }         |
 
   Rule: An added assertion doesn't make up for cases that went
 
