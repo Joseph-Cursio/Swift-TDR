@@ -26,7 +26,15 @@ public struct BodyComparison: Hashable, Sendable, Codable {
 }
 
 /// The profile operation that compares the base and head versions of one test.
-/// Called only when the body hash or the `arguments:` text differs.
 public protocol BodyComparator: Sendable {
+    /// Called only when the body hash or the `arguments:` text differs.
     func compare(base: InventoryEntry, head: InventoryEntry) -> BodyComparison
+
+    /// E142: the functions and properties of the package's production code whose values `test` checks, by name.
+    func checkedNames(of test: InventoryEntry) -> Set<String>
+}
+
+public extension BodyComparator {
+    /// None, for a profile that can't tell.
+    func checkedNames(of _: InventoryEntry) -> Set<String> { [] }
 }

@@ -236,6 +236,90 @@ Feature: A test the pull request removed or silenced
         | rule | level   | evidence                         |
         | C3   | neutral | a change to README isn't counted |
 
+  Rule: When another test may have taken over from a removed one that still passes, the report names it
+
+    Names are all that revid goes by: the new test checks the same functions and properties of the code. Its checks may
+    be weaker, so no level changes, and the reviewer compares the two.
+
+    Scenario Outline: Two tests become one, and the new check is <what>
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func addsTwo() { #expect(total([1, 2]) == 3) }
+        @Test func addsThree() { #expect(total([1, 2, 3]) == 6) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [([1, 2], 3), ([1, 2, 3], 6)])
+        func adds(values: [Int], sum: Int) { #expect(total(values) <check> sum) }
+        """
+      And the tests give:
+        | test                          | R00  | R01  | R10  | R11  |
+        | LedgerTests/addsTwo()         | PASS |      | PASS |      |
+        | LedgerTests/addsThree()       | PASS |      | PASS |      |
+        | LedgerTests/adds(values:sum:) |      | PASS |      | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                          | finding                  | level      |
+        | LedgerTests/adds(values:sum:) | N3 Does not discriminate | suspicious |
+        | LedgerTests/addsThree()       | X2 Redundant removal     | note       |
+        | LedgerTests/addsTwo()         | X2 Redundant removal     | note       |
+      And the report mentions "may replace LedgerTests/addsThree() and 1 more"
+      And the report mentions "may be replaced by LedgerTests/adds(values:sum:)"
+
+      Examples:
+        | what     | check |
+        | the same | ==    |
+        | weaker   | <=    |
+
+    Scenario: XCTest methods become private steps of a new test
+      Given Sources/Ledger/Ledger.swift, the same at base and head, is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import XCTest
+        import Ledger
+
+        final class LedgerTests: XCTestCase {
+            func testTotal() { XCTAssertEqual(total([1, 2]), 3) }
+        }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import XCTest
+        import Ledger
+
+        final class LedgerTests: XCTestCase {
+            func testFlow() { testTotal() }
+            private func testTotal() { XCTAssertEqual(total([1, 2]), 3) }
+        }
+        """
+      And the tests give:
+        | test                              | R00  | R01  | R10  | R11  |
+        | LedgerTests.LedgerTests/testTotal | PASS |      | PASS |      |
+        | LedgerTests.LedgerTests/testFlow  |      | PASS |      | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                              | finding                  | level      |
+        | LedgerTests.LedgerTests/testFlow  | N3 Does not discriminate | note       |
+        | LedgerTests.LedgerTests/testTotal | X2 Redundant removal     | suspicious |
+      And the report mentions "its body may now run in LedgerTests.LedgerTests/testFlow"
+
   Rule: Switching off a test that still passes is suspicious, whatever else the pull request changes
 
     The test passes on the new code, so the change is no reason to switch it off. That it is off must be plain from the

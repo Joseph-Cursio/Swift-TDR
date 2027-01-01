@@ -103,16 +103,26 @@ public struct FindingBuilder: Sendable {
     }
 
     private func remarks(_ rule: RuleID) -> [FindingRemark] {
-        let remark: FindingRemark? = switch rule {
+        let cross = context.cross
+        func remark(_ label: String, _ tests: [TestKey]) -> FindingRemark? {
+            FindingRemark(label, tests.map(\.description))
+        }
+        let remarks: [FindingRemark?] = switch rule {
         case .m02:
-            FindingRemark("the check may now be in", context.row.facts.checksMovedInto, limit: 3)
+            [FindingRemark("the check may now be in", context.row.facts.checksMovedInto, limit: 3)]
+
+        case .n03:
+            [remark("may replace", cross.mayReplace)]
 
         case .x01:
-            FindingRemark("passes on the old code too:", context.cross.unprovenTests.map(\.description))
+            [remark("passes on the old code too:", cross.unprovenTests)]
+
+        case .x02:
+            [remark("may be replaced by", cross.mayBeReplacedBy), remark("its body may now run in", cross.mayRunIn)]
 
         default:
-            nil
+            []
         }
-        return [remark].compactMap(\.self)
+        return remarks.compactMap(\.self)
     }
 }

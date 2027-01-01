@@ -207,7 +207,9 @@ new code: …" line (`HeadFailuresRenderer`), read from R11's cells and no findi
 tokens stay the same (`SwiftCode`, `LinkageReport.sameCodeFiles`) doesn't stop a PR from being test-only
 (`ProductionDiff`), nor does a README, CHANGELOG or LICENSE at the package root (E131). `FindingsReport.supportFiles` (`SupportFileChange`, E125, #81) is the headline's
 "Test support changed: …" line (`SupportFilesRenderer`), a fact and no finding; an S finding names its
-support files as places (`FindingTableEntry.places`). `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
+support files as places (`FindingTableEntry.places`). A name from the repository in a finding is a `FindingRemark`
+(E140), which the comment shows as code: where a check may be now (M2, E139), which new test may have taken over (X2, N3:
+`PossibleReplacements`, E142), or doesn't show the change (X1's second title). `MatrixRenderer` switches to `HeadlineRenderer`/`FindingTableRenderer`/
 `FindingsProvenance` when `MatrixReport.findings` is set. WL-4's hunk view is `HunkView` (model) and
 `HunkViewRenderer` (E51); TQ-6's `LeadOrder` (E52) lives in `FindingsReport.lead` and decides whether
 the table or the hunk view prints first. A head whose own build failed (R11 build-failed) is `HeadBuildFailure`

@@ -38,14 +38,15 @@ enum NoLongerDiscoverableMatcher {
         var bodyHash: String
     }
 
-    /// D6, CL-5: the indices of `base` that become Silenced. Each test and each candidate is
+    /// D6, CL-5: the indices of `base` that become Silenced, each with the head function when its body is the
+    /// test's own (E142). Each test and each candidate is
     /// used once. Assignment is greedy over every related pair: the strongest relation first,
     /// then the longer (more specific) base name, then key order.
-    static func silencedIndices(
+    static func silenced(
         of base: [InventoryEntry],
         baseUndiscovered: [UndiscoveredFunction],
         headUndiscovered: [UndiscoveredFunction]
-    ) -> Set<Int> {
+    ) -> [Int: TestKey?] {
         let candidates = newCandidates(base: baseUndiscovered, head: headUndiscovered)
         var related: [Pairing] = []
         for (baseIndex, entry) in base.enumerated() {
@@ -59,13 +60,14 @@ enum NoLongerDiscoverableMatcher {
                 ))
             }
         }
-        var silenced = Set<Int>()
+        var silenced: [Int: TestKey?] = [:]
         var usedCandidates = Set<Int>()
         for pairing in related.sorted() {
-            guard !silenced.contains(pairing.baseIndex), !usedCandidates.contains(pairing.candidateIndex) else {
+            guard silenced[pairing.baseIndex] == nil, !usedCandidates.contains(pairing.candidateIndex) else {
                 continue
             }
-            silenced.insert(pairing.baseIndex)
+            let isSameBody = pairing.relation == .identicalBody
+            silenced[pairing.baseIndex] = .some(isSameBody ? candidates[pairing.candidateIndex].key : nil)
             usedCandidates.insert(pairing.candidateIndex)
         }
         return silenced

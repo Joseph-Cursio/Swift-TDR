@@ -104,6 +104,23 @@ final class PackageDeclarations: Sendable {
         }
     }
 
+    /// E142: the names in `names` that production code declares, at either revision, as a function, a property or an
+    /// enum case that the use can mean.
+    func productionMembers(in names: CalledNames) -> Set<String> {
+        state.withLock { state in
+            let files = files(&state)
+            let production = (files.unchanged + files.base + files.head).filter { !$0.isTestCode }
+            return Set(names.uses.filter { name, uses in
+                production.contains { file in
+                    declared(name, in: file, state: &state).contains { declaration in
+                        declaration.kind != .type && uses.contains { declaration.canBe($0, isTestCode: false) }
+                    }
+                }
+            }
+            .keys)
+        }
+    }
+
     /// Throws what kept the files from being read, if anything did: every answer was `false` then.
     func checkLoaded() throws {
         if let failure = state.withLock(\.failure) {
@@ -113,6 +130,15 @@ final class PackageDeclarations: Sendable {
 
     // MARK: Private
 
+    private func declared(_ name: String, in file: File, state: inout State) -> [DeclaredName] {
+        guard DeclarationSearch.mayDeclare(name, in: file.source.contents) else {
+            return []
+        }
+        let names = state.names[file] ?? DeclaredName.all(in: file.source.contents)
+        state.names[file] = names
+        return names.filter { $0.name == name }
+    }
+
     private func standing(of question: Question, state: inout State) -> Standing {
         if let known = state.standings[question] {
             return known
@@ -121,14 +147,8 @@ final class PackageDeclarations: Sendable {
         var returned: Set<String> = []
         var made: Set<String> = question.uses == [.type] ? [] : [question.name]
         func places(_ file: File) -> [Place] {
-            guard DeclarationSearch.mayDeclare(question.name, in: file.source.contents) else {
-                return []
-            }
-            let names = state.names[file] ?? DeclaredName.all(in: file.source.contents)
-            state.names[file] = names
-            let meant = names.filter { declared in
-                declared.name == question.name
-                    && question.uses.contains { declared.canBe($0, isTestCode: file.isTestCode) }
+            let meant = declared(question.name, in: file, state: &state).filter { declared in
+                question.uses.contains { declared.canBe($0, isTestCode: file.isTestCode) }
             }
             returned.formUnion(meant.flatMap(\.returned))
             made.formUnion(meant.compactMap(\.caseOf))

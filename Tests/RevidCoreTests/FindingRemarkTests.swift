@@ -69,6 +69,42 @@ struct FindingRemarkTests {
         #expect(text.components(separatedBy: "passes on the old code too: LibTests.S/new()").count == 2)
     }
 
+    private static func removed(_ name: String, replacedBy names: [String], new: Outcome = .pass) -> MatrixRow {
+        var facts = RowFacts()
+        facts.possibleReplacements = names.map { Fixture.key($0) }
+        return Fixture.row(.dropped, [.r00: .pass, .r10: new], name: name, facts: facts)
+    }
+
+    @Test("E142: X2 and N3 name each other at their levels, when both tests pass on the new code")
+    func replacement() throws {
+        let rows = [
+            Self.removed("a()", replacedBy: ["new()"]), Self.removed("b()", replacedBy: ["new()"]),
+            Self.removed("c()", replacedBy: ["new()"], new: failA), Self.removed("d()", replacedBy: ["broken()"]),
+            Self.added(), Self.added("broken()", new: failA),
+        ]
+        let linkage = Fixture.linkage(["new()": [Self.hunk]])
+        let outcome = try Fixture.evaluate(rows, context: Fixture.context(linkage: linkage))
+        let findings = try outcome.rows.map { try #require($0.verdict?.primaryFinding) }
+        #expect(findings.map { $0.remarks.map(\.text) } == [
+            ["may be replaced by LibTests.S/new()"], ["may be replaced by LibTests.S/new()"], [], [],
+            ["may replace LibTests.S/a() and 1 more"], [],
+        ])
+        #expect(findings[0].rule == .x02 && findings[0].level == .note)
+        #expect(findings[4].rule == .n03 && findings[4].level == .suspicious)
+    }
+
+    @Test("E142: X2 names the test that may run its body now")
+    func step() throws {
+        var facts = RowFacts(silenceMarkers: ["no-longer-discoverable"])
+        facts.callersOfItsBody = [Fixture.key("testFlow"), Fixture.key("testSkipped")]
+        let rows = [
+            Fixture.row(.silenced, [.r00: .pass, .r10: .pass], name: "testTotal", facts: facts),
+            Self.added("testFlow"), Self.added("testSkipped", new: .skipped),
+        ]
+        let finding = try #require(try Fixture.evaluate(rows).rows.first?.verdict?.primaryFinding)
+        #expect(finding.rule == .x02 && finding.remarks.map(\.text) == ["its body may now run in LibTests.S/testFlow"])
+    }
+
     @Test("NFR-14: a name in a remark is code in the comment and can't break a line in the terminal")
     func hostileName() throws {
         let name = "`ping @octocat\n<b>`()"

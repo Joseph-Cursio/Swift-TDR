@@ -3764,7 +3764,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   another module's alias of `Void` does too; both read as no test. A `fileprivate` override of a `fileprivate` method,
   and a method in an extension of a generic class, don't run and still read as tests. On Linux, where XCTest finds its
   tests in another way, nothing was measured. A test that became a private step of another test still runs, but reads
-  Silenced, like one whose step has another name (#87). An assertion helper that such a method calls is no longer
+  Silenced, like one whose step has another name; its finding then names that test (E142). An assertion helper that such a method calls is no longer
   folded (E106), so a weakened check in it is a line under "Test support changed" and no M2 for the tests that call it
   too.
 - *Tests.* `XCTestDiscoveryTests`, which with `REVID_E2E=1` compares the rule with the installed XCTest's own list;
@@ -4018,3 +4018,26 @@ E35, E40 and E106, #60).**
   `.disabled()`), which isn't Silenced at all. They read as before.
 - *Tests.* `SwitchedOffTests`, `SwitchedOffFindingTests`; `Specs/Features/rules/dropped_and_silenced.feature`; planted
   `x1-silenced/control` and `x5-silenced-not-executable/control`.
+
+**E142. X2 and N3 name the test that may have taken over (X2, N3, ID-5, D6; amends E46 and E130, #87).**
+- *The problem.* Two tests merged into one, or moved from XCTest to Swift Testing, are three or more rows that don't
+  mention each other: X2 for the old ones, N3 for the new one. Methods that became private steps of a new test read
+  "no longer discoverable".
+- *Possible replacements.* For a dropped test, the new tests of its module whose assertions name every function,
+  property or enum case of the production code that its own assertions name, also through the locals they use
+  (`SwiftBodyComparator.checkedNames`, with D12's `PackageDeclarations`). If some have its name in another spelling
+  (`testTotal`, `total()`), only those; if more than three are left, none. X2 says "may be replaced by
+  LedgerTests/adds(values:sum:)" when that test passes at head, and its N3 "may replace LedgerTests/addsThree() and 1
+  more", of those that read X2.
+- *Steps.* A test that is no longer discoverable, whose body is unchanged in a function of its suite (D6's first
+  relation), says "its body may now run in LedgerTests.LedgerTests/testFlow" when a test of that suite and framework
+  reaches the function (SW-14) and passes at head. A related name alone isn't enough: in a trial, a new helper
+  `makeTotal1()` was taken for the removed `total1()`.
+- *No level changes.* The issue asked to leave N3 a note when a removed test names the same code. But two exact checks
+  swapped for `total([1]) >= 0` name the same code, and then nothing above a note would be left. Comparing the checks
+  was tried too. Equal statements are not enough: an import swapped for a fake, a widened golden file and a weaker
+  helper in a test kit all passed as "the same checks". So revid says "may", and the reviewer compares.
+- *No link.* These are no `RowLink`s (D14): X1r reads those, and a weaker test must not count as a replacement. The
+  JSON has the remarks in `annotations`, and `revid classify` doesn't show them.
+- *Limits.* A test merged into one that was there before isn't named, nor is a duplicate that stays.
+- *Tests.* `PossibleReplacementTests`, `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.

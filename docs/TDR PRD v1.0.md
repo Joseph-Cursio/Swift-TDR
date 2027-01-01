@@ -287,7 +287,7 @@ The core maps every location onto diff hunks. Behavior-matrix findings are evide
 | **Expectation-rerecorded** | A golden or snapshot file the test compares against changed. Treated as Modified-assertive |
 | **New** / **Dropped** | Key exists only at head / only at base, and nothing matched it |
 | **Renamed / Moved** | Matched despite a key change, then classified again by body |
-| **Split / Merged** | Treated as dropped + new, with a link |
+| **Split / Merged** | Treated as dropped + new. Linked when the bodies are the same; otherwise the findings name the test that may have taken over (E142) |
 | **Silenced** | Newly disabled, skipped, wrapped as a known issue, or no longer discoverable. **A disguised drop** |
 | *Config-dependent* (flag) | Under conditional compilation or platform guards |
 | *Case delta* (annotation) | v1 does not give parameterised cases their own rows. The parent row carries "k cases added / removed (static)" (ID-4) |

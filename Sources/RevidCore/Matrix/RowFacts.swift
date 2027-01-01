@@ -22,6 +22,10 @@ public struct RowFacts: Hashable, Sendable, Codable {
     public var checksMovedInto: [String] = []
     /// E141: the test is still there, and the source alone shows that it never runs. Never encoded: X2 says so.
     public var isSwitchedOff = false
+    /// E142: the new tests that may have replaced a dropped one. Never encoded: X2 and N3 name them.
+    public var possibleReplacements: [TestKey] = []
+    /// E142: the tests that may run a removed test's unchanged body now. Never encoded: X2 names them.
+    public var callersOfItsBody: [TestKey] = []
 
     private enum CodingKeys: String, CodingKey {
         case direction, flags, links, supportCauses, trialBudgets, silenceMarkers
@@ -59,6 +63,8 @@ public struct RowFacts: Hashable, Sendable, Codable {
         isSupportReachedByMove = row.isSupportReachedByMove
         checksMovedInto = row.checksMovedInto
         isSwitchedOff = row.isSwitchedOff
+        possibleReplacements = row.possibleReplacements
+        callersOfItsBody = row.callersOfItsBody
     }
 
     /// The files of ``supportCauses``, once each and sorted, as NZ-1's support key lists them.

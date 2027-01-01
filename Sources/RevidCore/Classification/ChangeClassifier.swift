@@ -57,8 +57,18 @@ public struct ChangeClassifier: Sendable {
         )
         let baseTexts = DeclaredTexts(base)
         var rows = matching.pairs.map { row(for: $0, support: support, baseTexts: baseTexts) }
-        rows += matching.noLongerDiscoverable.map { Self.noLongerDiscoverableRow($0, support: support) }
-        rows += matching.dropped.map { Self.unmatchedRow($0, changeClass: .dropped) }
+        rows += matching.noLongerDiscoverable.map { test in
+            var row = Self.noLongerDiscoverableRow(test.entry, support: support)
+            row.callersOfItsBody = test.function.map { function in
+                PossibleReplacements.callers(of: function, framework: row.framework, in: matching.resolvedHead)
+            } ?? []
+            return row
+        }
+        rows += zip(matching.dropped, possibleReplacements(matching)).map { dropped, replacements in
+            var row = Self.unmatchedRow(dropped, changeClass: .dropped)
+            row.possibleReplacements = replacements
+            return row
+        }
         rows += matching.added.map { Self.unmatchedRow($0, changeClass: .new) }
         // Stable: rows that tie on key, file and class keep the matcher's total order (NFR-1).
         rows = rows.enumerated()
@@ -86,6 +96,12 @@ public struct ChangeClassifier: Sendable {
                 base: matching.resolvedBase,
                 head: matching.resolvedHead
             )
+        )
+    }
+
+    private func possibleReplacements(_ matching: TestMatcher) -> [[TestKey]] {
+        PossibleReplacements.find(
+            dropped: matching.dropped.map(\.entry), added: matching.added.map(\.entry), comparator: comparator
         )
     }
 

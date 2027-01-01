@@ -22,19 +22,23 @@ public enum CrossRowAnalysis {
             linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
         })
         let diff = context.productionDiff
+        let passing = Set(rows.filter { $0.outcome(.r11) == .pass }.compactMap(\.headKey))
+        let redundant = zip(rows, firstPass)
+            .filter { $0.changeClass == .dropped && $1.matches(.x02) }
+            .map(\.0)
+            .sorted { $0.key < $1.key }
         return rows.map { row in
             var facts = CrossRowFacts()
             let hunks = linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
             if row.changeClass == .new {
-                let unclaimed = hunks.filter { claimedBy[$0] == nil }
-                if let first = unclaimed.first {
-                    let more = unclaimed.count > 1 ? " and \(unclaimed.count - 1) more" : ""
-                    facts.escalations[.linksUnclaimedHunk] = "links \(first)\(more), which no N1/N6/M3/M5/M10 row links"
-                }
+                facts.mayReplace = redundant.filter { $0.facts.possibleReplacements.contains(row.key) }.map(\.key)
+                facts.escalations[.linksUnclaimedHunk] = unclaimed(hunks.filter { claimedBy[$0] == nil })
             }
             guard [.dropped, .silenced].contains(row.changeClass) else {
                 return facts
             }
+            facts.mayBeReplacedBy = row.facts.possibleReplacements.filter(passing.contains)
+            facts.mayRunIn = row.facts.callersOfItsBody.filter(passing.contains)
             facts.replacement = replacement(
                 row, hunks: hunks, claimedBy: claimedBy, linkage: linkage, except: withNewKnownIssue
             )
@@ -52,6 +56,14 @@ public enum CrossRowAnalysis {
             facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
             facts.escalations[.diagnosticHunksUnlinked] = unlinked(facts.diagnosticHunks ?? [], among: linkedByEdited)
             return facts
+        }
+    }
+
+    /// N3: why `hunks`, which no row that shows a change links, raise it.
+    private static func unclaimed(_ hunks: [HunkID]) -> String? {
+        hunks.first.map { first in
+            "links \(first)" + (hunks.count > 1 ? " and \(hunks.count - 1) more" : "")
+                + ", which no N1/N6/M3/M5/M10 row links"
         }
     }
 
