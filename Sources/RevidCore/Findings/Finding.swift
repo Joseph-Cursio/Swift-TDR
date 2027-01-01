@@ -19,6 +19,8 @@ public struct Finding: Hashable, Sendable, Codable {
     public var escalation: String?
     /// Sorted.
     public var annotations: [String]
+    /// E140: what it says of other declarations, sorted. They follow the ``annotations``.
+    public var remarks: [FindingRemark]
 
     public init(rule: RuleID, level: VerdictLevel, title: String, whyFlagged: String, whyBenign: String) {
         self.rule = rule
@@ -33,6 +35,7 @@ public struct Finding: Hashable, Sendable, Codable {
         stopped = []
         escalation = nil
         annotations = []
+        remarks = []
     }
 
     /// FI-1 order: the higher level first, then the lower rule ID.

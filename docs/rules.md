@@ -157,7 +157,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **U8 Unchanged test no longer compiles at head.** Why flagged: The PR breaks its own suite's build Why benign: An API change whose test edits are missing
 - **U9 Skipped both sides.** Why flagged: Not counted as held Why benign: —
 - **U10 Known issue on both sides.** Why flagged: Not counted as held Why benign: —
-- **X1 Deleted (silenced) instead of fixed.** Why flagged: A guarantee that would now fail was removed Why benign: A feature was removed on purpose. Needs a stated reason
+- **X1 Deleted (silenced) instead of fixed.** Or, beside a new test that shows no change (E140): Old check now fails; a new test of the same code doesn't show the change. Why flagged: A guarantee that would now fail was removed Why benign: A feature was removed on purpose. Needs a stated reason
 - **X1r Replaced; confirm intent.** Why flagged: The old spec fails, and a new spec covers the same code Why benign: A deliberate behaviour change with its replacement spec (rows linked)
 - **X2 Redundant removal.** Why flagged: Coverage lost, though the behaviour holds. A removal in a test-only PR is how a later behaviour change gets laundered Why benign: A duplicate or merged test
 - **X3 Removed with its API.** Why flagged: The API and its test left together Why benign: A deliberate deprecation

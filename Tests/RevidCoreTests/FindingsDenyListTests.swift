@@ -220,6 +220,7 @@ struct FindingsDenyListTests {
                     texts.formUnion(verdict.annotations)
                     for finding in verdict.findings {
                         texts.formUnion([finding.label, finding.longLabel, finding.title] + finding.annotations)
+                        texts.formUnion(finding.remarks.map(\.text))
                         texts.formUnion([finding.escalation, finding.reason].compactMap(\.self))
                     }
                 }

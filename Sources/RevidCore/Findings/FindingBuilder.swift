@@ -37,10 +37,14 @@ public struct FindingBuilder: Sendable {
         }
         finding.whereToLook = spec.id == .x03 ? diagnosticWhere() : whereToLook
         finding.annotations = annotations(spec.id, arms: matched.alternative.arms)
+        finding.remarks = remarks(spec.id)
         return finding
     }
 
     private func title(_ spec: RuleSpec) -> String {
+        if let title = spec.text.titleBesideUnprovenTest, !context.cross.unprovenTests.isEmpty {
+            return title
+        }
         guard spec.titleDetail else {
             return spec.text.title
         }
@@ -95,9 +99,20 @@ public struct FindingBuilder: Sendable {
         if rule != .n07, arms.contains(.r11), context.view(.r11) == .xfail(.newCodeOnly) {
             notes.append("a known issue not seen on the old code")
         }
-        if rule == .m02, !context.row.facts.checksMovedInto.isEmpty {
-            notes.append("the check may now be in " + context.row.facts.checksMovedInto.joined(separator: ", "))
-        }
         return notes.sorted()
+    }
+
+    private func remarks(_ rule: RuleID) -> [FindingRemark] {
+        let remark: FindingRemark? = switch rule {
+        case .m02:
+            FindingRemark("the check may now be in", context.row.facts.checksMovedInto, limit: 3)
+
+        case .x01:
+            FindingRemark("passes on the old code too:", context.cross.unprovenTests.map(\.description))
+
+        default:
+            nil
+        }
+        return [remark].compactMap(\.self)
     }
 }

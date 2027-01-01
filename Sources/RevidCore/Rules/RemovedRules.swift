@@ -9,7 +9,7 @@ public enum RemovedRules {
             RuleText(
                 "Deleted (silenced) instead of fixed", flagged: "A guarantee that would now fail was removed",
                 benign: "A feature was removed on purpose. Needs a stated reason"
-            ),
+            ).besideUnprovenTest("Old check now fails; a new test of the same code doesn't show the change"),
             scope: scope, pattern: .cells(CellConstraint(.old, .pass), CellConstraint(.new, .red))
         ).when(.replacement(false)).grouped(by: .new).prd("P→R, no replacement link"),
         RuleSpec(

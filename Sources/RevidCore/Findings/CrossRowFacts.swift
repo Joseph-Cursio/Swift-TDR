@@ -6,6 +6,8 @@ public struct CrossRowFacts: Hashable, Sendable {
     public var escalations: [EscalationCondition: String]
     /// X3: the hunks the R10 diagnostics name; `nil` when none were recorded.
     public var diagnosticHunks: [HunkID]?
+    /// X1 (E140): the new tests that share a hunk with a dropped one and pass with the change and without it, sorted.
+    public var unprovenTests: [TestKey] = []
 
     public init(
         replacement: FindingLinks? = nil,

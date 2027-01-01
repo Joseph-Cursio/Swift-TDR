@@ -45,8 +45,11 @@ public enum FindingClusterer {
             return nil
         }
         let finding = verdict.primaryFinding
+        let otherTitle = table.spec(finding.rule)?.text.titleBesideUnprovenTest
         let make = { (kind: String, text: String) in
-            ClusterKey(rule: finding.rule, level: finding.level, kind: kind, text: text)
+            var key = ClusterKey(rule: finding.rule, level: finding.level, kind: kind, text: text)
+            key.title = otherTitle == finding.title ? otherTitle : nil
+            return key
         }
         if finding.rule.isGateType {
             return make("reason", reasonKind(finding.reason ?? finding.title))

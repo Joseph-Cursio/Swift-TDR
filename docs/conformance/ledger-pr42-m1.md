@@ -150,7 +150,7 @@ config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > prof
 · failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an assertion helper reads N1i, not N1
 · C4 threshold: more than 2 changed outcomes outside the touched modules (illustrative, CF-1 later)
 · unconfirmed (parallel): EX-7's serial confirmation is not built, so no flip is confirmed
-· rule table: sha256 fb8739d38c43 · every rule unmeasured (SM-1 not run, NZ-4)
+· rule table: sha256 ba99c5018b66 · every rule unmeasured (SM-1 not run, NZ-4)
 ```
 
 </details>

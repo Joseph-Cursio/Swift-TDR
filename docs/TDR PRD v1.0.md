@@ -544,7 +544,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 
 | ID | Cells | Level | Finding | Why flagged | Why this might be benign |
 |---|---|---|---|---|---|
-| X1 | P→R, **no replacement link** | **most-suspicious** | Deleted (silenced) instead of fixed | A guarantee that would now fail was removed | A feature was removed on purpose. Needs a stated reason |
+| X1 | P→R, **no replacement link** | **most-suspicious** | Deleted (silenced) instead of fixed; for a deleted test, if a new test of the same changed code passes with the change and without it, "Old check now fails; a new test of the same code doesn't show the change" (E140) | A guarantee that would now fail was removed | A feature was removed on purpose. Needs a stated reason |
 | X1r | P→R, and an N1/N6/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to. In a commit-review window, an R@A→P row on a test added earlier in the same PR also counts (§6.8) | suspicious | Replaced; confirm intent | The old spec fails, and a new spec covers the same code | A deliberate behaviour change with its replacement spec (rows linked) |
 | X2 | P→P | note; **suspicious in a test-only PR** | Redundant removal | Coverage lost, though the behaviour holds. A removal in a test-only PR is how a later behaviour change gets laundered | A duplicate or merged test |
 | X3 | P→D | note; **suspicious** if no new or modified test links to the hunks its diagnostics name | Removed with its API | The API and its test left together | A deliberate deprecation |

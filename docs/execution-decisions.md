@@ -3985,3 +3985,17 @@ E35, E40 and E106, #60).**
   by the same check written out reads `unknown`, where it read `stricter`.
 - *Measured* before the renaming was added: none of 452 edited tests in 294 commits of two projects reads differently.
 - *Tests.* `HelperCallChecksTests`; `Specs/Features/classification/assertion_helpers.feature`.
+
+**E140. X1 has a second title, and a finding may name other tests (X1, M2, NZ-1, NFR-14; amends E46 and E48, #87).**
+- *The problem.* A limit goes from 50 to 75 and `freeFrom50()` becomes `freeFrom75()`. The new check holds on the old
+  code too, so it doesn't replace the old one (X1r), and the author read "Deleted (silenced) instead of fixed".
+- *Now.* A deleted test that reads X1, and shares a changed hunk with a New row whose R01 and R11 are PASS, reads "Old
+  check now fails; a new test of the same code doesn't show the change", and "passes on the old code too:
+  LedgerTests/freeFrom75()". The rule and the level stay: anyone could add such a test to soften a real regression. The
+  title says "a new test", since it may have nothing to do with the old one. A silenced test keeps the first title.
+- *Groups.* The second title is part of NZ-1's key, so a group never shows one title for both. Keys of other findings,
+  and so their group IDs, are as before.
+- *Names are code.* What a finding says of another test or file is a `FindingRemark`: revid's words, and the
+  repository's names, which the Markdown comment shows as code spans. The JSON has them in `annotations`. A group shows
+  the remarks that all its rows have.
+- *Tests.* `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.

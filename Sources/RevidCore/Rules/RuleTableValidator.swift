@@ -48,7 +48,7 @@ public enum RuleTableValidator {
     /// Invariants 1, 2, 5, 6, 7, 9 and 10 for one spec.
     static func checkSpec(_ spec: RuleSpec) throws(RuleTableError) {
         let id = spec.id.rawValue
-        for text in [spec.text.title, spec.text.whyFlagged, spec.text.whyBenign] {
+        for text in spec.text.all {
             guard !text.isEmpty else {
                 throw RuleTableError("\(id) has an empty text (FI-6)")
             }

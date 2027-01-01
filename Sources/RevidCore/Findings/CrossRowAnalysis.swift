@@ -38,6 +38,9 @@ public enum CrossRowAnalysis {
             facts.replacement = replacement(
                 row, hunks: hunks, claimedBy: claimedBy, linkage: linkage, except: withNewKnownIssue
             )
+            if row.changeClass == .dropped {
+                facts.unprovenTests = unprovenTests(rows, hunks: Set(hunks), linkage: linkage)
+            }
             if diff.testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
                     + (context.outsidePaths.isEmpty ? "" : " in this package")
@@ -76,6 +79,16 @@ public enum CrossRowAnalysis {
         }
         let links = FindingLinks(replacement: replacements, split: partners.map(\.target))
         return links.isEmpty ? nil : links
+    }
+
+    /// E140: the New rows that link one of `hunks` and pass on the old code (R01) and on the new (R11).
+    private static func unprovenTests(_ rows: [MatrixRow], hunks: Set<HunkID>, linkage: LinkageReport) -> [TestKey] {
+        rows.filter { row in
+            row.changeClass == .new && row.outcome(.r01) == .pass && row.outcome(.r11) == .pass
+                && linkage.links(of: row.identity, changeClass: .new).contains { hunks.contains($0.hunk) }
+        }
+        .map(\.key)
+        .sorted()
     }
 
     /// Whether `entry` is a New row that `split` names, by its lines where both sides give them.

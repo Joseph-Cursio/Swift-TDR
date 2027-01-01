@@ -9,8 +9,7 @@ public enum RuleCatalogue {
             let escalation = spec.escalation.map { " → \($0.level.rawValue) if \($0.condition.rawValue)" } ?? ""
             let pending = spec.pendingInCommitReview
             lines.append("\(spec.id.rawValue)|\(spec.level.rawValue)\(escalation)|pending:\(pending)")
-            let text = spec.text
-            lines.append("  text|\(text.title)|\(text.whyFlagged)|\(text.whyBenign)|detail:\(spec.titleDetail)")
+            lines.append("  text|\(spec.text.all.joined(separator: "|"))|detail:\(spec.titleDetail)")
             lines.append("  scope|\(RuleDocument.scope(spec.scope))|bucket:\(spec.bucket?.rawValue ?? "-")")
             lines.append("  requires|" + spec.requires.map(\.rawValue).joined(separator: ","))
             lines.append("  facts|" + spec.facts.map(factText).joined(separator: ","))

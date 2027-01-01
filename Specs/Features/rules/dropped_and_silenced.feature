@@ -55,6 +55,43 @@ Feature: A test the pull request removed or silenced
       And its cells are R00 PASS and R10 FAIL@A
       When the row is judged
       Then the primary finding is X1 at level most-suspicious
+      And it reads "X1 Old check now fails; a new test of the same code doesn't show the change"
+
+    # A test renamed for a new limit, whose new check would hold for the old limit too. The report names it, so that
+    # its author knows what to add: a price that only the new limit turns away.
+    Scenario: A test is renamed for a new limit, and its new check holds on the old code too
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func isShippingFree(_ cents: Int) -> Bool { cents >= 5000 }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func isShippingFree(_ cents: Int) -> Bool { cents >= 7500 }
+        """
+      And Tests/LedgerTests/ShippingTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func freeFrom50() { #expect(isShippingFree(5000)) }
+        """
+      And Tests/LedgerTests/ShippingTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func freeFrom75() { #expect(isShippingFree(7500)) }
+        """
+      And the tests give:
+        | test                     | R00  | R01  | R10    | R11  |
+        | LedgerTests/freeFrom50() | PASS |      | FAIL@A |      |
+        | LedgerTests/freeFrom75() |      | PASS |        | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                     | finding                                                                       | level           |
+        | LedgerTests/freeFrom50() | X1 Old check now fails; a new test of the same code doesn't show the change | most-suspicious |
+        | LedgerTests/freeFrom75() | N3 Does not discriminate                                                      | suspicious      |
+      And the report mentions "passes on the old code too: LedgerTests/freeFrom75()"
 
     # revid can't tell which copy the test became, so it pairs it with neither: the test is dropped and the copies
     # are new (D2). They fail too, so they demonstrate nothing, but the guarantee is still there.

@@ -86,11 +86,10 @@ enum MarkdownFindingTable {
         var test = MarkdownText.code(row.key.description)
         var finding = ""
         if let verdict = row.verdict {
-            if case .group(let group, _, _) = entry {
+            if case let .group(group, _, shared) = entry {
                 test += " +\(group.count - 1) more"
                 finding = groupText(
-                    group, verdict: verdict, supportPaths: row.facts.supportPaths, emphasis: emphasis,
-                    shortPath: shortPath
+                    group, lead: row, remarks: shared.remarks, emphasis: emphasis, shortPath: shortPath
                 )
             } else {
                 finding = findingText(verdict, emphasis: emphasis)
@@ -157,15 +156,23 @@ enum MarkdownFindingTable {
         } else if let split = primary.links.split.first {
             head += " (split: \(MarkdownText.code(split.name)))"
         }
-        let notes = (verdict.shownAnnotations + primary.annotations).map(MarkdownText.prose)
-        return ([head] + notes).joined(separator: " · ")
+        return ([head] + notes(verdict, remarks: primary.remarks)).joined(separator: " · ")
+    }
+
+    /// The annotations as prose, and the remarks with their names as code spans (NFR-14).
+    private static func notes(_ verdict: RowVerdict, remarks: [FindingRemark]) -> [String] {
+        (verdict.shownAnnotations + verdict.primaryFinding.annotations).map(MarkdownText.prose)
+            + remarks.map { $0.text(name: MarkdownText.code) }
     }
 
     /// NZ-1, as the terminal's group text: `U2 ×5 Regression · <hunks> · <annotations>`, or `×n`
     /// and the reason for an Indeterminate group. A message or reason key is a code span.
     static func groupText(
-        _ group: FindingGroup, verdict: RowVerdict, supportPaths: [String], emphasis: Bool, shortPath: ShortPather
+        _ group: FindingGroup, lead: MatrixRow, remarks: [FindingRemark], emphasis: Bool, shortPath: ShortPather
     ) -> String {
+        guard let verdict = lead.verdict else {
+            return ""
+        }
         let primary = verdict.primaryFinding
         guard !primary.rule.isGateType else {
             return "×\(group.count) " + findingText(verdict, emphasis: emphasis)
@@ -176,7 +183,7 @@ enum MarkdownFindingTable {
                 .joined(separator: ", ")
 
         case "support":
-            supportPaths.map { MarkdownText.code(shortPath($0)) }.joined(separator: ", ")
+            lead.facts.supportPaths.map { MarkdownText.code(shortPath($0)) }.joined(separator: ", ")
 
         default:
             MarkdownText.code(group.keyText)
@@ -184,8 +191,7 @@ enum MarkdownFindingTable {
         let raised = primary.escalation.map { " (\(MarkdownText.code($0)))" } ?? ""
         let title = MarkdownText.prose("\(primary.rule.rawValue) ×\(group.count) \(primary.title)")
         let head = (emphasis ? "**\(title)**" : title) + raised + " · " + key
-        let notes = (verdict.shownAnnotations + primary.annotations).map(MarkdownText.prose)
-        return ([head] + notes).joined(separator: " · ")
+        return ([head] + notes(verdict, remarks: remarks)).joined(separator: " · ")
     }
 
     /// The entry's places, paths as code spans, then `+n more`.

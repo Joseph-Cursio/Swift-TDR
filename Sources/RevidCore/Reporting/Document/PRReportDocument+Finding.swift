@@ -29,7 +29,7 @@ public extension PRReportDocument {
             reason = finding.reason
             stopped = finding.stopped
             escalation = finding.escalation
-            annotations = finding.annotations
+            annotations = finding.annotations + finding.remarks.map(\.text)
         }
     }
 }

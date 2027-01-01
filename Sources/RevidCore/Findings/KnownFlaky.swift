@@ -89,6 +89,7 @@ struct KnownFlaky {
         note.links = finding.links
         note.whereToLook = finding.whereToLook
         note.annotations = finding.annotations
+        note.remarks = finding.remarks
         return note
     }
 }
