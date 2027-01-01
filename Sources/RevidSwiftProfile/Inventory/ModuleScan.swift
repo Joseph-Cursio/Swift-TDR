@@ -19,6 +19,7 @@ struct ModuleScan {
     /// D6: the `test*` methods of types that hold no tests, for ``RenamedClassScan``.
     private(set) var plainTestMethods: [UndiscoveredFunction] = []
     private var inherited: [(entry: InventoryEntry, function: FunctionDeclSyntax)] = []
+    private let files: [(path: String, tree: SourceFileSyntax)]
 
     /// Every test, before ID-3's tie-breakers.
     var tests: [InventoryEntry] { declared + inherited.map(\.entry) }
@@ -59,6 +60,7 @@ struct ModuleScan {
         plainSuperclasses: Set<String> = []
     ) {
         self.module = module
+        self.files = files
         var typeIndex = ModuleTypeIndexer.index(files)
         if !plainSuperclasses.isEmpty {
             typeIndex.setPlainSuperclasses(plainSuperclasses)
@@ -131,9 +133,11 @@ struct ModuleScan {
     /// helper refers to, and the helper is neither a support item (no D9 cause) nor a context
     /// declaration (SW-14). With no helpers it is ID-1's inventory. `suites` are the types that hold tests at the
     /// other revision (``LexicalReach``), `outsideNames` base's, and `surroundings` what is around the target when a
-    /// test moved.
+    /// test moved. With `readingHelperCalls`, for classification, calls of other functions that hold an assertion are
+    /// assertions too (E139).
     func inventory(
         folding folded: [AssertionHelperCandidate] = [],
+        readingHelperCalls: Bool = false,
         suites: Set<String> = [],
         outsideNames: Set<String> = [],
         surroundings: TargetSurroundings = TargetSurroundings()
@@ -155,17 +159,20 @@ struct ModuleScan {
         }
         var context = TestContextBuilder(declarations: kept, index: index, lexical: reach(kept))
         let lexical = byName.isEmpty ? nil : reach(declarations)
+        let asserting = AssertingFunctions(files: readingHelperCalls ? files : [])
         func entry(_ original: InventoryEntry, function: FunctionDeclSyntax, references: ContextReferences)
             -> InventoryEntry {
             let called = references.names.sorted().compactMap { byName[$0] }
             guard let body = function.body, !called.isEmpty else {
-                return context.applying(to: original, references: references)
+                let checks = asserting.named(in: references.names, except: byName.keys)
+                let applied = context.applying(to: original, references: references)
+                return AssertionHelperFolding.readingCalls(applied, function: function, asserting: checks)
             }
-            var reached = references
-            for helper in called {
-                reached.formUnion(helper.declaration.references)
-            }
-            let foldedEntry = AssertionHelperFolding.folded(original, function: function, body: body, helpers: called)
+            let reached = called.reduce(into: references) { $0.formUnion($1.declaration.references) }
+            let foldedEntry = AssertionHelperFolding.folded(
+                original, function: function, body: body, helpers: called,
+                asserting: asserting.named(in: reached.names, except: byName.keys)
+            )
             var applied = context.applying(to: foldedEntry, references: reached)
             // #42: with the folded helpers, for a test whose old and new suite don't both fold one.
             applied.reachedSupport = lexical?.reached(by: original, references: references) ?? []

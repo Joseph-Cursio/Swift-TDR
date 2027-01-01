@@ -11,6 +11,9 @@ public struct AssertionFold: Hashable, Sendable, Codable {
     public var body: BodyFacts
     /// The helpers' silence markers (D4), which ``InventoryEntry/silenceMarkers`` holds beside the test's own.
     public var silenceMarkers: [String]
+    /// E139: the other functions of the test target that hold an assertion and that the test names. A statement that
+    /// calls one is an assertion in ``body``.
+    public var assertingFunctions: [String: AssertingFunction] = [:]
 
     public init(helpers: [FoldedHelper], hash: String, body: BodyFacts, silenceMarkers: [String] = []) {
         self.helpers = helpers.sorted { $0.name < $1.name }

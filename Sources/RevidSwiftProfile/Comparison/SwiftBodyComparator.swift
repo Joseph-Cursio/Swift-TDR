@@ -53,12 +53,17 @@ public struct SwiftBodyComparator: BodyComparator {
             literalReads: (baseBody.literalReads, headBody.literalReads),
             declarations: declarations
         )
+        let names = RenamedFunctions(base: base, head: head)
         let findings = Self.assertionFindings(
             base: baseBody.assertions.map { pairing.compared($0, side: .base) },
-            head: headBody.assertions.map { pairing.compared($0, side: .head) }
+            head: headBody.assertions.map { pairing.compared(names.restored($0), side: .head) }
         ) + Self.weakeningFindings(base: baseBody, head: headBody)
         if let direction = Self.combine(findings.map(\.direction)) {
-            return BodyComparison(kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason)))
+            var comparison = BodyComparison(
+                kind: .assertive, direction: direction, reasons: Self.unique(findings.map(\.reason))
+            )
+            comparison.movedInto = Self.unique(findings.compactMap(\.movedInto))
+            return comparison
         }
         var inputReasons: [String] = []
         if pairing.changesLiteralReads || pairing.rewriteInputs(baseBody.inputLiterals, side: .base)
@@ -99,7 +104,7 @@ public struct SwiftBodyComparator: BodyComparator {
             findings += AssertionPairComparison.compare(removed[index], added[index])
         }
         findings += removed.dropFirst(pairCount).map(\.fact).map(AssertionPairComparison.removed)
-        findings += added.dropFirst(pairCount).map(\.fact).map(AssertionPairComparison.added)
+        findings += added.dropFirst(pairCount).map(\.fact).compactMap(AssertionPairComparison.added)
         return findings
     }
 

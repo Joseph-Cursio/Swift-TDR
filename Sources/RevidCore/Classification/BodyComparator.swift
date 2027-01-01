@@ -15,6 +15,8 @@ public struct BodyComparison: Hashable, Sendable, Codable {
     public var direction: AssertionDirection?
     /// Human-readable reasons, e.g. `#require → #expect`, `new try?`. Shown in reports.
     public var reasons: [String]
+    /// E139: the functions whose calls took the place of assertions, so the checks may be in them now.
+    public var movedInto: [String] = []
 
     public init(kind: Kind, direction: AssertionDirection?, reasons: [String]) {
         self.kind = kind

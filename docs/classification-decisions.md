@@ -380,6 +380,8 @@ class cause.
 - Unrecognised assertion-like calls (a name starting with `assert`, `expect`, `verify`, or
   `check` that is not a known form) are opaque: any change to their text is `unknown`. A body
   with syntax errors on either side is `unknown`. `unknown` means assertive (CL-3).
+- A statement that calls a function of the test target that holds an assertion (`priceIs(total(a), 150)`) is compared
+  like an opaque one, by its text with locals as placeholders, but an added one gives no direction (E139).
 - A `catch` that records the failure (`Issue.record`, `XCTFail`, an assertion, or a
   `throw`) is not swallowing. `try #require(try? f())` is the safe form from SW-1, so
   `try?` inside an assertion's own arguments is not counted.

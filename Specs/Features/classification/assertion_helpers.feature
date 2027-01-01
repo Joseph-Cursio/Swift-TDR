@@ -305,3 +305,83 @@ Feature: Assertion helpers
       Then the change classes are:
         | test                            | class              | direction | flags | cause                                      |
         | LedgerTests.LedgerTests/total() | modified-assertive | unknown   |       | helper Tests/LedgerTests/LedgerTests.swift |
+
+  Rule: A call of any other helper that holds an assertion counts as a check, but revid doesn't read what it checks
+
+    Such a helper is shared by several suites, stands outside them, or is there in only one of the two commits. Its name
+    doesn't matter. It stays test support: when only the helper changes, the tests are support-affected.
+
+    Background:
+      Given the file "Tests/LedgerTests/Prices.swift" at base:
+        """swift
+        import Testing
+        func priceIs(_ actual: Int, _ expected: Int) { #expect(actual == expected) }
+        """
+      And the file "Tests/LedgerTests/Prices.swift" at head:
+        """swift
+        import Testing
+        func priceIs(_ actual: Int, _ expected: Int) { #expect(actual == expected) }
+        """
+
+    Scenario Outline: <what>
+      Given the test file at base:
+        """swift
+        @Test func price() { <base> }
+        """
+      And the test file at head:
+        """swift
+        @Test func price() { <head> }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class   | direction   |
+        | LedgerTests/price() | <class> | <direction> |
+
+      Examples: The check went, or is another one
+        | what                                    | base                                       | head                     | class              | direction |
+        | One of two calls goes                   | priceIs(total(a), x); priceIs(total(b), x) | priceIs(total(a), x)     | modified-assertive | looser    |
+        | A check that never fails takes its place | priceIs(total(a), x)                      | #expect(Bool(true))      | modified-assertive | unknown   |
+        | It checks another value                 | priceIs(total(a), x)                       | priceIs(count(a), x)     | modified-assertive | unknown   |
+
+      Examples: Nothing went
+        | what                 | base                             | head                                       | class               | direction |
+        | A local is renamed   | let a = total(1); priceIs(a, x)  | let b = total(1); priceIs(b, x)            | modified-structural |           |
+        | A call is added      | priceIs(total(a), x)             | priceIs(total(a), x); priceIs(total(b), x) | modified-structural |           |
+
+  Rule: When a check gives way to a call of a helper that holds one, the report names the helper
+
+    The helper may check the same or less. revid can't tell, so the test still reads as possibly weakened.
+
+    Scenario: The check moves into a new helper
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func discounted(_ price: Int) -> Int { price * 3 / 4 }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func discounted(_ price: Int) -> Int { price - price / 4 }
+        """
+      And Tests/LedgerTests/DiscountTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func quarterOff() { #expect(discounted(200) == 150) }
+        """
+      And Tests/LedgerTests/DiscountTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func quarterOff() { priceIs(discounted(200), 150) }
+
+        func priceIs(_ actual: Int, _ expected: Int) { #expect(actual == expected) }
+        """
+      And the tests give:
+        | test                     | R00  | R01  | R10  | R11  |
+        | LedgerTests/quarterOff() | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                     | finding                        | level      |
+        | LedgerTests/quarterOff() | M2 Possibly weakened (unknown) | suspicious |
+      And the report mentions "the check may now be in priceIs (DiscountTests.swift)"

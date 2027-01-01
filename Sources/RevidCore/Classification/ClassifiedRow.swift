@@ -33,6 +33,9 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
     /// E125: the row's support causes are only what the moved test reaches now (#42), and no support changed. Set by
     /// classification and never encoded.
     public var isSupportReachedByMove = false
+    /// E139: the functions, each with its file, that calls in place of the test's assertions lead to. Set by
+    /// classification and never encoded.
+    public var checksMovedInto: [String] = []
 
     public init(
         key: TestKey,

@@ -22,19 +22,22 @@ import SwiftSyntax
 enum AssertionHelperFolding {
     /// `entry` with ``InventoryEntry/fold`` set for `helpers` (non-empty) and the flags and markers
     /// they bring. `function` and `body` are the test's declaration (for an inherited XCTest
-    /// identity, the declaring method's).
+    /// identity, the declaring method's). `asserting` are the other functions that hold an assertion and that the test
+    /// or a helper names (E139).
     static func folded(
         _ entry: InventoryEntry,
         function: FunctionDeclSyntax,
         body: CodeBlockSyntax,
-        helpers unsorted: [AssertionHelperCandidate]
+        helpers unsorted: [AssertionHelperCandidate],
+        asserting: [String: AssertingFunction] = [:]
     ) -> InventoryEntry {
         let helpers = unsorted.sorted { $0.id < $1.id }
         let composite = compositeBody(of: body, helpers: helpers)
         let extracted = BodyFactsExtractor.extract(
             from: composite.block,
             hasSyntaxErrors: function.hasError || helpers.map(\.declaration.function).contains(where: \.hasError),
-            bindingLabels: composite.labels
+            bindingLabels: composite.labels,
+            assertingFunctions: Set(asserting.keys)
         )
         let markers = helpers.flatMap { $0.silenceMarkers.map(\.rawValue) }
         var updated = entry
@@ -57,6 +60,24 @@ enum AssertionHelperFolding {
             body: extracted.facts,
             silenceMarkers: markers
         )
+        updated.fold?.assertingFunctions = asserting
+        return updated
+    }
+
+    /// E139: `entry` with the calls of `asserting` read as assertions, and no helper folded. Its hash stays the test's
+    /// own, since an edit of such a function is one of test support (D9).
+    static func readingCalls(
+        _ entry: InventoryEntry, function: FunctionDeclSyntax, asserting: [String: AssertingFunction]
+    ) -> InventoryEntry {
+        guard let body = function.body, !asserting.isEmpty else {
+            return entry
+        }
+        let extracted = BodyFactsExtractor.extract(
+            from: body, hasSyntaxErrors: function.hasError, assertingFunctions: Set(asserting.keys)
+        )
+        var updated = entry
+        updated.fold = AssertionFold(helpers: [], hash: entry.bodyHash, body: extracted.facts)
+        updated.fold?.assertingFunctions = asserting
         return updated
     }
 

@@ -4,6 +4,8 @@ import RevidCore
 struct DirectionFinding: Hashable {
     var direction: AssertionDirection
     var reason: String
+    /// E139: an assertion revid read went, and this call stands where it was: the check may be in that function now.
+    var movedInto: String?
 }
 
 /// D12: compares one removed assertion with the added assertion paired with it, and
@@ -11,6 +13,13 @@ struct DirectionFinding: Hashable {
 enum AssertionPairComparison {
     /// The relation the profile gives unrecognised assertion-like calls (D12).
     static let opaqueRelation = "opaque"
+    /// E139: a call of a test-code function that holds an assertion.
+    static let helperCallRelation = "helper-call"
+
+    /// Whether only the text of `fact` says what it checks.
+    static func isUnread(_ fact: AssertionFact) -> Bool {
+        fact.relation == opaqueRelation || fact.relation == helperCallRelation
+    }
 
     /// D12: `==` → `<=`/`>=`, `<` → `<=` and `>` → `>=` are looser; the reverses stricter.
     private static let looserRelations: Set<[String]> = [["==", "<="], ["==", ">="], ["<", "<="], [">", ">="]]
@@ -20,9 +29,11 @@ enum AssertionPairComparison {
     /// pair involving an opaque assertion is `unknown`.
     static func compare(_ baseAssertion: ComparedAssertion, _ headAssertion: ComparedAssertion) -> [DirectionFinding] {
         let (base, head) = (baseAssertion.fact, headAssertion.fact)
-        if base.relation == opaqueRelation || head.relation == opaqueRelation {
+        if isUnread(base) || isUnread(head) {
             let kinds = base.kind == head.kind ? base.kind : "\(base.kind) → \(head.kind)"
-            return [DirectionFinding(direction: .unknown, reason: "opaque assertion changed: \(kinds)")]
+            var finding = DirectionFinding(direction: .unknown, reason: "opaque assertion changed: \(kinds)")
+            finding.movedInto = isUnread(base) ? nil : head.kind
+            return [finding]
         }
         var findings: [DirectionFinding] = []
         if base.strength != head.strength {
@@ -74,9 +85,13 @@ enum AssertionPairComparison {
         DirectionFinding(direction: .looser, reason: "assertion removed: \(describe(fact))")
     }
 
-    /// D12: an unpaired added assertion is stricter.
-    static func added(_ fact: AssertionFact) -> DirectionFinding {
-        DirectionFinding(direction: .stricter, reason: "assertion added: \(describe(fact))")
+    /// D12: an unpaired added assertion is stricter. An added call of a function that holds one gives no finding
+    /// (E139): revid doesn't read what it checks, and `stricter` could make an edit beside it read as harmless.
+    static func added(_ fact: AssertionFact) -> DirectionFinding? {
+        guard fact.relation != helperCallRelation else {
+            return nil
+        }
+        return DirectionFinding(direction: .stricter, reason: "assertion added: \(describe(fact))")
     }
 
     /// `#expect ==`, `#require`, `XCTAssertEqual`, `assertSnapshot`.

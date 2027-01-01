@@ -95,6 +95,9 @@ public struct FindingBuilder: Sendable {
         if rule != .n07, arms.contains(.r11), context.view(.r11) == .xfail(.newCodeOnly) {
             notes.append("a known issue not seen on the old code")
         }
+        if rule == .m02, !context.row.facts.checksMovedInto.isEmpty {
+            notes.append("the check may now be in " + context.row.facts.checksMovedInto.joined(separator: ", "))
+        }
         return notes.sorted()
     }
 }

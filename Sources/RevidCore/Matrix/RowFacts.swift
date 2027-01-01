@@ -18,6 +18,8 @@ public struct RowFacts: Hashable, Sendable, Codable {
     public var changedHelperFiles: [String] = []
     /// E125: the support causes are only what a moved test reaches now (#42), and no support changed. Never encoded.
     public var isSupportReachedByMove = false
+    /// E139: the functions that the test's checks may be in now. Never encoded: M2's finding names them.
+    public var checksMovedInto: [String] = []
 
     private enum CodingKeys: String, CodingKey {
         case direction, flags, links, supportCauses, trialBudgets, silenceMarkers
@@ -53,6 +55,7 @@ public struct RowFacts: Hashable, Sendable, Codable {
             changedHelperFiles: row.changedHelperFiles
         )
         isSupportReachedByMove = row.isSupportReachedByMove
+        checksMovedInto = row.checksMovedInto
     }
 
     /// The files of ``supportCauses``, once each and sorted, as NZ-1's support key lists them.

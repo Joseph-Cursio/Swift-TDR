@@ -154,6 +154,7 @@ public struct ChangeClassifier: Sendable {
             )
             apply(comparison, to: &row)
             row.reasons += Self.foldReasons(base: base, head: head)
+            row.checksMovedInto = Self.places(of: comparison.movedInto, in: head)
         } else {
             row.changeClass = row.supportCauses.isEmpty ? .unchanged : .supportAffected
             return row
@@ -178,6 +179,17 @@ public struct ChangeClassifier: Sendable {
             row.direction = comparison.direction == .stricter ? .stricter : nil
         }
         row.reasons = comparison.reasons
+    }
+
+    /// E139: `priceIs (PriceTests.swift)` for each of `functions` that the head test's target declares with an
+    /// assertion; without the file when several declare one.
+    private static func places(of functions: [String], in head: InventoryEntry) -> [String] {
+        functions.sorted().compactMap { name in
+            guard let files = head.fold?.assertingFunctions[name]?.files, let file = files.first else {
+                return nil
+            }
+            return files.count == 1 ? "\(name) (\(file.split(separator: "/").last ?? ""))" : name
+        }
     }
 
     /// E106: one reason per assertion helper both versions fold whose declaration changed, by

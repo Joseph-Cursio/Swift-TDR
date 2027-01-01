@@ -89,7 +89,7 @@ extension SwiftTestInventory {
         ) -> [ModuleInventory] {
             scans.map { scan in
                 scan.inventory(
-                    folding: folded, suites: suites[scan.module] ?? [],
+                    folding: folded, readingHelperCalls: true, suites: suites[scan.module] ?? [],
                     outsideNames: outsideNames[scan.module] ?? AssertionRecognizer.xctestFunctions,
                     surroundings: around[scan.module] ?? TargetSurroundings()
                 )

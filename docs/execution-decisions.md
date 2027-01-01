@@ -3962,3 +3962,26 @@ E35, E40 and E106, #60).**
   a test that nobody edited. Ranges, sums of lists, named lists and three lists can't be compared and stay M2. A changed
   literal in the body beside an added assertion is still M2s.
 - *Tests.* `AddedCasesTests`; `Specs/Features/classification/test_cases.feature`.
+
+**E139. A call of a helper that holds an assertion is a check (CL-3, M2; amends D12, #87).**
+- *The problem.* E106 reads a helper into a test's body only if it belongs to the test's own suite at both commits. Of
+  any other, revid saw no check in the call unless its name starts with `assert`, `check`, `expect` or `verify`. So
+  deleting one of two `priceIs(…)` calls, or checking something else with it, read as a refactor, and putting
+  `#expect(Bool(true))` in its place as tightening.
+- *Now.* A statement `priceIs(…)`, also with `self.`, `Self.`, `try` or `await`, is an assertion that revid can't read
+  (D12), when a function of that name in the test target holds one it can (`AssertingFunctions`). Dropping it is
+  `looser`, and any other change of it `unknown`. An added one gives no direction: `stricter` could make an edit
+  beside it read as harmless. A function that only got another name is the same check (`RenamedFunctions`).
+- *The report names the helper* when a call takes the place of an assertion: "the check may now be in priceIs
+  (PriceTests.swift)". The level stays.
+- *Refused.* Reading a helper that is new at head into the test, so that an equal one reads as a refactor. In a trial
+  version, a call that Swift resolves to an empty function of the production code was taken for the one in the tests,
+  three times, and the lost check read as a refactor. A safe rule covers only self-contained helpers of the test's own
+  suite, and not the real pull request behind the issue (SwiftIdempotency 14), whose helper returns a value, has
+  default arguments and was declared under that name before.
+- *Limits.* Functions go by name: one of another type that a test doesn't call counts when a production function has its
+  name, which can only raise a finding. A helper in a test-support target, one called on another value
+  (`checker.price(…)`), one whose value is used, and one that only calls another helper don't count. Replacing a call
+  by the same check written out reads `unknown`, where it read `stricter`.
+- *Measured* before the renaming was added: none of 452 edited tests in 294 commits of two projects reads differently.
+- *Tests.* `HelperCallChecksTests`; `Specs/Features/classification/assertion_helpers.feature`.
