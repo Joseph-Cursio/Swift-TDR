@@ -111,6 +111,45 @@ Feature: The change class of a test
         | test                | class              | direction |
         | LedgerTests/total() | modified-assertive | changed   |
 
+    Scenario Outline: The compared value comes from <another source> now
+      Given the test file at base:
+        """swift
+        @Test func total() {
+            let opening = ledger.opening
+            let closing = ledger.closing
+            #expect(opening.count <= closing.count)
+            #expect(<before> == 3)
+        }
+        """
+      And the test file at head:
+        """swift
+        @Test func total() {
+            let opening = ledger.opening
+            let closing = ledger.closing
+            #expect(opening.count <= closing.count)
+            #expect(<after> == 3)
+        }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at base:
+        """swift
+        func total(_ entries: [Entry]) -> Int { entries.reduce(0) { $0 + $1.amount } }
+        func checkedTotal(_ entries: [Entry]) -> Int { max(0, total(entries)) }
+        """
+      And the file "Tests/LedgerTests/Helpers.swift" at head:
+        """swift
+        func total(_ entries: [Entry]) -> Int { entries.reduce(0) { $0 + $1.amount } }
+        func checkedTotal(_ entries: [Entry]) -> Int { max(0, total(entries)) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class              | direction |
+        | LedgerTests/total() | modified-assertive | changed   |
+
+      Examples:
+        | another source   | before         | after                 |
+        | another function | total(entries) | checkedTotal(entries) |
+        | another local    | total(opening) | total(closing)        |
+
     Scenario: The local two others are combined in has them the other way round
       Given the test file at base:
         """swift

@@ -19,7 +19,35 @@ extension LocalBindingPairing {
                   let oldNames = baseNames[baseID], let newNames = headNames[headID] else {
                 return false
             }
-            return declarations.haveBoth(oldNames.subtracting(newNames), newNames.subtracting(oldNames))
+            return replacement(of: oldNames, by: newNames, declarations: declarations) != nil
+        }
+    }
+
+    /// What was replaced when a value that named `old` names `new`: a function, member or type by another, or a
+    /// property of the suite or a global by another (``PackageDeclarations/replacement(of:by:)``).
+    func replacement(
+        of old: CalledNames, by new: CalledNames, declarations: PackageDeclarations
+    ) -> NameReplacement? {
+        let (removed, added) = (old.subtracting(new), new.subtracting(old))
+        return declarations.replacement(
+            of: removed.called(except: allParameters), by: added.called(except: allParameters)
+        )
+            ?? declarations.replacement(
+                of: removed.values(except: allParameters), by: added.values(except: allParameters)
+            )
+    }
+
+    /// The pairs of one name whose values are one expression of other locals: `f(a)` → `f(b)`, with both `a` and `b`
+    /// in both versions.
+    func otherVariables(in pairs: [Int: Int]) -> [Int: Int] {
+        pairs.filter { baseID, headID in
+            guard let old = base[baseID], let new = head[headID], old.name == new.name,
+                  Self.isComputed(old), Self.isComputed(new),
+                  let before = rewrittenDefinition(of: old, side: .base),
+                  let after = rewrittenDefinition(of: new, side: .head) else {
+                return false
+            }
+            return variableReplacement(from: before, to: after) != nil
         }
     }
 

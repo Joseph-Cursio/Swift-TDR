@@ -128,8 +128,9 @@ What a rule needs from the package's other files (moved tests' surroundings, ren
 targets, `OutsideSuperclassScan`, files that left their target, `FilesOutsideTargets`) it asks `PackageSwiftFiles`, made
 once per `analyze`: linked files under their one name, each revision listed and each text read once (#48).
 `SwiftBodyComparator` pairs the two versions' locals (`LocalBindingPairing`, D12) and tells a renamed helper from
-another function by what the package declares (`PackageDeclarations`, #48), read only when some local's value names
-other functions than it did.
+another function by what the package declares (`PackageDeclarations`, #48), read only when a local's value, or what an
+assertion compares with a fixed value (`SubjectComparison`, #119), names other functions, properties or globals than it
+did. `AssertionMatching` decides which assertion is which.
 `docs/classification-decisions.md` (D1–D26) is binding for classification behaviour.
 
 Execution readers (`Sources/TDReviewSwiftProfile/Execution/`, model in `Sources/TDReviewCore/Execution/`)

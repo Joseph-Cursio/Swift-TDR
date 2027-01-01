@@ -7,4 +7,6 @@ struct ComparedAssertion {
     /// ``LocalBindingPairing/repointedReferents(in:side:depth:)`` of a comparison with an expected
     /// literal, each once; empty for every other relation, whose subject joins the signature.
     var repointed: [String]
+    /// ``AssertionFact/subjectDefinition`` as extracted: its placeholders are not rewritten.
+    var definition: String
 }

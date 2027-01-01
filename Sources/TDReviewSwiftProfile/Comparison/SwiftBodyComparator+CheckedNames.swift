@@ -17,6 +17,6 @@ public extension SwiftBodyComparator {
         }
         let names = CalledNames.all(in: texts)
         let checked = body.assertions.indices.compactMap { names[firstID + $0] }
-        return checked.reduce(into: []) { $0.formUnion(declarations.productionMembers(in: $1)) }
+        return checked.reduce(into: []) { $0.formUnion(declarations.productionMembers(in: $1.called())) }
     }
 }

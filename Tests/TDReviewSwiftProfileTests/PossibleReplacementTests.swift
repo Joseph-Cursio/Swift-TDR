@@ -8,6 +8,7 @@ struct PossibleReplacementTests {
     private static let path = "Tests/KioskTests/KioskTests.swift"
     private static let source = """
     public func total(_ prices: [Int]) -> Int { prices.reduce(0, +) }
+    public let limit = 5
     public struct Ledger { public var count = 0; public func sum(of prices: [Int]) -> Int { 0 } }
     """
 
@@ -28,6 +29,15 @@ struct PossibleReplacementTests {
     private static func replacements(_ base: String, _ head: String) -> [String: [String]] {
         let dropped = rows(base, head).filter { $0.changeClass == .dropped }
         return Dictionary(uniqueKeysWithValues: dropped.map { ($0.key.name, $0.possibleReplacements.map(\.name)) })
+    }
+
+    @Test("A word in a string that is also a global's name is nothing a test checks")
+    func wordInString() {
+        let found = Self.replacements(
+            "@Test func old() { #expect(total(read(\"over limit\")) == 1) }",
+            "@Test func new() { #expect(total(read(\"over\")) == 1) }"
+        )
+        #expect(found == ["old()": ["new()"]])
     }
 
     @Test("Two tests merged into one with two cases")

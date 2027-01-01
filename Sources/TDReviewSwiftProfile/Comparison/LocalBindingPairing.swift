@@ -72,6 +72,8 @@ struct LocalBindingPairing {
     /// Base id → pair index; head id → pair index.
     private var baseLabels: [Int: Int] = [:]
     private var headLabels: [Int: Int] = [:]
+    /// The pairs in the order of their indices.
+    private var labelled: [(base: Int, head: Int)] = []
     /// D12: the bindings of each side that a re-pointed name touches (``NamePairs/repointed``) or whose pair was
     /// split.
     private(set) var baseRepointed: Set<Int> = []
@@ -82,6 +84,10 @@ struct LocalBindingPairing {
     private(set) var changesLiteralReads = false
     /// E148: so it does, and not only because lists gained elements.
     private(set) var swapsLiteralReads = false
+    /// The test's own parameters, by the names that both versions have.
+    let parameters: Set<String>
+    /// Those of either version.
+    let allParameters: Set<String>
 
     /// `declarations` are the package's, for names that call another function (D12); `nil` when they aren't known.
     /// `literalReads` are each side's ``BodyFacts/literalReads``.
@@ -89,8 +95,11 @@ struct LocalBindingPairing {
         base: [LocalBindingFact],
         head: [LocalBindingFact],
         literalReads: (base: [Int], head: [Int]) = ([], []),
+        parameters: (base: Set<String>, head: Set<String>) = ([], []),
         declarations: PackageDeclarations? = nil
     ) {
+        self.parameters = parameters.base.intersection(parameters.head)
+        allParameters = parameters.base.union(parameters.head)
         self.base = Dictionary(base.map { ($0.id, $0) }) { first, _ in first }
         self.head = Dictionary(head.map { ($0.id, $0) }) { first, _ in first }
         let baseCandidates = base.sorted { $0.id < $1.id }
@@ -108,7 +117,8 @@ struct LocalBindingPairing {
             var pairs = named.pairs.filter { !split.contains(base: $0.key) }
             pairByDefinition(&pairs, base: baseCandidates, head: headCandidates)
             markRepointed(pairs, names: named.repointed)
-            followed = otherValues(in: named.pairs.filter { !split.contains(base: $0.key) })
+            let unsplit = named.pairs.filter { !split.contains(base: $0.key) }
+            followed = otherValues(in: unsplit).merging(otherVariables(in: unsplit)) { first, _ in first }
         } while !followed.isEmpty
     }
 
@@ -119,6 +129,7 @@ struct LocalBindingPairing {
     func compared(_ fact: AssertionFact, side: Side) -> ComparedAssertion {
         var rewritten = promotingLiteralOperands(readingComparisonLocal(fact, side: side), side: side)
         var repointed: [String] = []
+        let definition = rewritten.subjectDefinition
         if !AssertionSignature.subjectIsOracle(rewritten) {
             for referent in repointedReferents(in: rewritten.subject, side: side) where !repointed.contains(referent) {
                 repointed.append(referent)
@@ -129,7 +140,7 @@ struct LocalBindingPairing {
         rewritten.tolerance = rewritten.tolerance.map { tolerance in
             literalForm(ofOperand: tolerance, side: side) ?? rewrite(tolerance, side: side)
         }
-        return ComparedAssertion(fact: rewritten, repointed: repointed)
+        return ComparedAssertion(fact: rewritten, repointed: repointed, definition: definition)
     }
 
     /// `text` with every placeholder `⟨id⟩` of `side` rewritten.
@@ -170,6 +181,32 @@ struct LocalBindingPairing {
             }
             return repointedReferents(in: inlineForm, side: side, depth: depth + 1)
         }
+    }
+
+    /// The pairing definition of `binding` under the pairs found.
+    func rewrittenDefinition(of binding: LocalBindingFact, side: Side) -> String? {
+        binding.definition.map { rewrite($0, side: side, depth: 1, form: .definition) }
+    }
+
+    /// The bindings of the pair that `⟨Pk⟩` stands for.
+    func pair(labelled label: Int) -> (base: LocalBindingFact, head: LocalBindingFact)? {
+        guard labelled.indices.contains(label), let old = base[labelled[label].base],
+              let new = head[labelled[label].head] else {
+            return nil
+        }
+        return (old, new)
+    }
+
+    /// Whether the base's local `old` and the head's `new` are one pair.
+    func isPaired(_ old: Int, _ new: Int) -> Bool {
+        baseLabels[old].map { $0 == headLabels[new] } ?? false
+    }
+
+    /// The value of `binding` with every other local inlined, whatever is paired.
+    func value(of binding: LocalBindingFact, side: Side) -> String? {
+        var unpaired = self
+        (unpaired.baseLabels, unpaired.headLabels, unpaired.split) = ([:], [:], SplitPairs())
+        return unpaired.unpairedText(of: binding, side: side, masked: false)
     }
 
     /// `text` as compared before any binding is paired: every local reads as its form.
@@ -231,6 +268,7 @@ struct LocalBindingPairing {
     private mutating func setLabels(_ pairs: [Int: Int]) {
         baseLabels = [:]
         headLabels = [:]
+        labelled = pairs.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
         for (index, baseID) in pairs.keys.sorted().enumerated() {
             baseLabels[baseID] = index
             if let headID = pairs[baseID] {

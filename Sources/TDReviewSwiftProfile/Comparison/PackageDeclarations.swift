@@ -84,24 +84,29 @@ final class PackageDeclarations: Sendable {
     /// package declares, each removed one is still declared at head and each added one already was at base. A name it
     /// doesn't declare proves nothing, nor does a constructor replaced by a helper that returns its type, or the
     /// reverse; and with none on either side nothing was replaced.
-    func haveBoth(_ removed: CalledNames, _ added: CalledNames) -> Bool {
+    ///
+    /// - Returns: the names replaced and the ones in their place, or `nil` when it calls no other function.
+    func replacement(of removed: CalledNames, by added: CalledNames) -> NameReplacement? {
         guard !removed.uses.isEmpty, !added.uses.isEmpty else {
-            return false
+            return nil
         }
         return state.withLock { state in
-            func standings(_ names: CalledNames, atBase isBase: Bool) -> [Standing] {
+            func standings(_ names: CalledNames, atBase isBase: Bool) -> [(name: String, standing: Standing)] {
                 names.uses.sorted { $0.key < $1.key }
-                    .map { standing(of: Question(name: $0.key, uses: $0.value), state: &state) }
-                    .filter { $0.isDeclared(atBase: isBase) }
+                    .map { ($0.key, standing(of: Question(name: $0.key, uses: $0.value), state: &state)) }
+                    .filter { $0.standing.isDeclared(atBase: isBase) }
             }
             let new = standings(added, atBase: false)
-            guard !new.isEmpty, new.allSatisfy(\.isOld) else {
-                return false
+            guard !new.isEmpty, new.allSatisfy(\.standing.isOld) else {
+                return nil
             }
             let old = standings(removed, atBase: true)
-            return old.allSatisfy(\.isKept)
-                && old.contains { name in !new.contains(where: name.makesSame) }
-                && new.contains { name in !old.contains(where: name.makesSame) }
+            guard old.allSatisfy(\.standing.isKept) else {
+                return nil
+            }
+            let gone = old.filter { name in !new.contains { name.standing.makesSame(as: $0.standing) } }
+            let came = new.filter { name in !old.contains { name.standing.makesSame(as: $0.standing) } }
+            return gone.isEmpty || came.isEmpty ? nil : NameReplacement(old: gone.map(\.name), new: came.map(\.name))
         }
     }
 

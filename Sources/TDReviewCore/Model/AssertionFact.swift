@@ -25,6 +25,9 @@ public struct AssertionFact: Hashable, Sendable, Codable {
     /// ``BodyFacts/bindings``. Part of the comparison signature only when there is no
     /// expected literal (D12).
     public var subject: String
+    /// D12: ``subject`` with its literals masked, as a local's ``LocalBindingFact/definition`` has them. Read only by
+    /// the comparator, never encoded.
+    public var subjectDefinition = ""
     /// `accuracy:` or equivalent, as normalised text.
     public var tolerance: String?
     /// Inside at least one condition within the test body (SW-16a, D12): `conditionDepth > 0`.
@@ -38,6 +41,11 @@ public struct AssertionFact: Hashable, Sendable, Codable {
     public var isSwallowed: Bool
     /// Inside the body of a `withKnownIssue`, where a failure doesn't fail the test (D12, E127).
     public var isInKnownIssue: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case kind, strength, relation, expected, subject, tolerance, isConditional, conditionDepth, isSwallowed
+        case isInKnownIssue
+    }
 
     public init(
         kind: String,

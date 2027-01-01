@@ -302,7 +302,7 @@ enum AssertionRecognizer {
         tolerance: String?,
         locals: LocalBindingTable?
     ) -> AssertionFact {
-        AssertionFact(
+        var fact = AssertionFact(
             kind: kind,
             strength: strength,
             relation: shape.relation,
@@ -312,5 +312,7 @@ enum AssertionRecognizer {
             isConditional: false,
             isSwallowed: false
         )
+        fact.subjectDefinition = CanonicalText.subject(shape.subject, locals: locals, abstractsLiterals: true)
+        return fact
     }
 }
