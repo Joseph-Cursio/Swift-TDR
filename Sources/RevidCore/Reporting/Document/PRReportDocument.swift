@@ -10,10 +10,11 @@ import Foundation
 /// breaking changes does not cover. 1.5 adds E106's `folded-helper` row flag.
 /// 1.6 adds the where-to-look kind `helper-file` (E106). 1.7 adds the rules U10, N6 and N7 (E127).
 /// 1.8 adds the rule S5 (E133). 1.9 adds a row's `line` and its facts' `reasons` (E143).
-/// 1.10 adds the rule S6 (E144). 1.11 adds a repair round's `left_out` (E145).
+/// 1.10 adds the rule S6 (E144). 1.11 adds a repair round's `left_out` (E145). 1.12 adds the support cause
+/// `imports` (E146).
 public struct PRReportDocument: Hashable, Sendable, Encodable {
     /// The schema version this document follows.
-    public static let currentSchemaVersion = "1.11"
+    public static let currentSchemaVersion = "1.12"
 
     public var schemaVersion: String
     public var header: Header

@@ -2022,6 +2022,7 @@
               "kind" : {
                 "enum" : [
                   "helper",
+                  "imports",
                   "manifest",
                   "resource",
                   "trait"
@@ -2705,7 +2706,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.11",
+  "$id" : "urn:revid:schema:pr-report:1.12",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2751,7 +2752,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.11"
+        "1.12"
       ],
       "type" : "string"
     },

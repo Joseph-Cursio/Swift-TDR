@@ -56,7 +56,11 @@ public struct ChangeClassifier: Sendable {
             base: base, head: head, pairs: matching.pairs, changedPaths: changedPaths, scope: supportScope
         )
         let baseTexts = DeclaredTexts(base)
-        var rows = matching.pairs.map { row(for: $0, support: support, baseTexts: baseTexts) }
+        let imports = ImportChanges(base: base, head: head)
+        var rows = matching.pairs.map { pair in
+            let changed = imports.causes(base: pair.base, head: pair.head)
+            return row(for: pair, support: support, imports: changed, baseTexts: baseTexts)
+        }
         rows += matching.noLongerDiscoverable.map { test in
             var row = Self.noLongerDiscoverableRow(test.entry, support: support)
             row.callersOfItsBody = test.function.map { function in
@@ -129,14 +133,14 @@ public struct ChangeClassifier: Sendable {
 
     /// A test present at both revisions (D3, D4, D7, D8, CL-3).
     private func row(
-        for matched: TestMatcher.Pair, support: SupportAnalysis, baseTexts: DeclaredTexts
+        for matched: TestMatcher.Pair, support: SupportAnalysis, imports: [SupportCause], baseTexts: DeclaredTexts
     ) -> ClassifiedRow {
         let pair = Self.comparable(matched)
         let (base, head) = (pair.base, pair.head)
         let rowSupport = support.causes(
             module: head.key.module,
             members: Set(base.contextMembers + head.contextMembers),
-            trait: SupportAnalysis.traitCause(base: base, head: head),
+            own: imports + [SupportAnalysis.traitCause(base: base, head: head)].compactMap(\.self),
             reach: SupportReachChange.causes(base: base, head: head, isUnfolded: pair.isUnfolded)
         )
         var row = ClassifiedRow(

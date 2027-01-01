@@ -125,7 +125,7 @@ or not. An edit that only adds cases has the direction `stricter` (E138).
 
 **D9. Non-test code in test files is test support (amended by E106: an assertion helper of a suite that only its own tests call, folded at both revisions, is part of their bodies instead).** For each test target, the profile
 reports *support items*: every declaration in a test-target file that is not a test
-function, an import, or a bare type shell. That covers helpers, stored properties,
+function, an import, or a bare type shell (amended by E146: swapped imports are a cause of their own). That covers helpers, stored properties,
 `setUp` / `tearDown`, `init`, file-scope functions and globals, and suite attributes.
 If the multiset of support items differs between base and head, every test in the
 target is Support-affected, with the changed files as causes (NZ-1 needs the file).

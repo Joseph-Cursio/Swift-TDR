@@ -11,6 +11,8 @@ struct ModuleInventory {
     var entries: [InventoryEntry] = []
     var undiscovered: [UndiscoveredFunction] = []
     var supportItems: [SupportItem] = []
+    /// E146: what each of its files imports.
+    var imports: [String: [FileImport]] = [:]
     /// D21: XCTest classes accepted only by the superclass-outside-the-target assumption.
     var assumedClassCount = 0
     /// E106: the assertion helpers counted in their callers' bodies (0 for ID-1's inventory).

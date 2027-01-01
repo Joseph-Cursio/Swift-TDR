@@ -41,9 +41,9 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
     /// E141: the source alone shows that the test never runs: a `.disabled` with no condition, a literal condition, or
     /// code that is never compiled. ``silenceMarkers`` doesn't tell those from a real condition. Never encoded.
     public var isSwitchedOff = false
-    /// E138: the imports of the file that declares the test, as written and sorted. Read only by classification, and
-    /// never encoded.
-    public var imports: [String] = []
+    /// E138: the imports of the file that declares the test, sorted by text. Read only by classification, and never
+    /// encoded.
+    public var imports: [FileImport] = []
 
     /// Whether the test is parameterised; v1 gives it one row (ID-4).
     public var isParameterized: Bool { arguments != nil }

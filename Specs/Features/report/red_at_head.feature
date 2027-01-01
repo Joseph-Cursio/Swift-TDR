@@ -87,7 +87,7 @@ Feature: Tests that fail on the new code
         Test support changed: prices.csv (1 test may use it)
         """
       And the report mentions "S2 Support-dependent outcome · 3 runs agree  prices.csv [support], Ledger.swift:1-1 [static]"
-      And the report mentions "[support] = a changed helper or data file that the test may use"
+      And the report mentions "[support] = a changed helper, import or data file that the test may use"
       And the comment mentions "1 test fails on the new code: `LedgerTests/priceList()`"
       And the JSON mentions "prices.csv"
 

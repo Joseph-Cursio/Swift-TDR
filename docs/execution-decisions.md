@@ -3551,8 +3551,8 @@ run with no results is halved like a stopped one; tests that hang only together 
   that a few fixtures never hide a helper, then most tests first. Every row's `support_causes` in the JSON has them all,
   so the schema doesn't change.
 - *What it is.* A fact, not a finding: no rule, level or count changes, and it doesn't say that the file is weaker.
-- *Which files.* Those behind the `helper` and `resource` causes (CL-2) of the tests present at both revisions. "May
-  use" is CL-2's over-approximation: a changed file marks every test of its target, also when what changed in it is
+- *Which files.* Those behind the `helper` and `resource` causes, and since E146 `imports` (CL-2), of the tests present
+  at both revisions. "May use" is CL-2's over-approximation: a changed file marks every test of its target, also when what changed in it is
   `private`, and `--support-scope callgraph` narrows the count as it narrows the rows. Not named: `Package.swift`, which
   is no test code and would mark every test in each pull request that updates a dependency; a test's own traits, which
   nothing shares; and what a moved test merely reaches now, where no support changed (#42; `isSupportReachedByMove`, never
@@ -4136,3 +4136,38 @@ E35, E40 and E106, #60).**
   file although it need not.
 - *Tests.* `TestRemovalTests`, `LeftOutTestEndToEndTests` (real builds), `RepairDiagnosticsRegressionTests`;
   `Specs/Features/rules/does_not_compile.feature`; the planted `n1-beside-new-api`.
+
+**E146. A test file that swaps an import is changed test support (CL-2, RP-2; amends D9 and E125, #108).**
+- *The problem.* `import Kiosk` became `import Kit`, where `Kit` has a `total` of its own that always gives the expected
+  answer. The test checks nothing of the product any more, and it read unchanged and "held", with no line that said that
+  anything had changed. revid compares a test's body, traits and the declarations around it, and an import is none.
+- *Now.* The file is a cause of its own kind, `imports`. Its tests are support-affected, so all four cells run, and the
+  first lines say "Test support changed: imports of PriceTests.swift (1 test may use it)". If the code broke in the same
+  pull request, the old import catches it (R10) and the new one doesn't, which is S3,
+  "Regression masked by a support change".
+- *What counts.* An edit by which a name can change its meaning while the file still compiles: one module's import went
+  and another's came, also when an `#if` around them decides; or the import of a single declaration (`import func
+  Kit.total`) came or went, as it wins over the same name elsewhere.
+- *What doesn't.* A whole module that is only added, or only removed: a name that two modules declare alike is mostly an
+  error (see the limits). `@testable`, the order, one `#if` that came, went or changed around all the imports it holds
+  (a scoped one still counts, as the file compiles without it), an `#if canImport(Kiosk)` around `import Kiosk`,
+  `import Foundation` for `import struct Foundation.URL`, and the test framework, which goes or comes when a file is
+  split or migrated.
+- *Helpers.* A helper's file with such an edit marks the tests that may use the helper, as an edit of the helper would
+  (D9, SW-14), and so does a helper that moved to another file of its target with such a difference: a `helper` cause
+  with the new file, whose own imports needn't have changed. A `private` helper doesn't, since only its own file's tests
+  use it. An assertion helper that is read as part of its suite's tests (E106) marks those tests.
+- *Exports.* Every file of a target sees what an `@_exported import` in any of them imports. So those are compared for
+  the target as a whole, a swap marks all of it, and they count as imports of each file whose own imports changed.
+- *Moves.* A renamed file is the same file. A test that moved to another file of its target, with such a difference,
+  reaches other code now (E125). For another target the names it reaches are compared instead, since its files import
+  other modules anyway.
+- *Limits.* revid doesn't look up what the two modules declare, so replacing `Foundation` by `FoundationEssentials` marks
+  the file too, and so does an `#if` that picks one of two modules, such as `Glibc` and `Musl`, when its conditions
+  change. Nobody is accused: the tests read Held, and the line states a fact. What revid doesn't see, all of it rare (#117):
+  an added module that declares a better match for the same arguments, a name of the standard library, or a type with the
+  name of a module; an overload that `@testable` shows or hides; a member that an extension in a module adds, which Swift
+  finds from every file once one file of the target imports the module; and a fixture without any code of its own
+  (`struct Item: Priced {}`) whose protocol or superclass comes from the other module, as D9 doesn't compare those.
+- *Schema.* 1.12: the cause `imports`.
+- *Tests.* `ImportChangeTests`; `Specs/Features/rules/shared_test_code.feature`; the planted `s3-swapped-import`.

@@ -95,7 +95,7 @@ edited in each edited test it shows, such as `expected 150 → 0`, with the test
 kind of finding was made and why it may be harmless. The evidence follows, then a legend with only the labels this report uses,
 and a shortened provenance block: the commits, the tools, the limits every reader needs, and what was
 unusual about the run. `--provenance` prints all of it, and the full timing (E136).
-`--format json` writes a versioned document (`schema_version` 1.11) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.12) whose JSON Schema is
 [docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Every format ends with a timing block (the terminal's has only the total without `--provenance`): per arm, the wall seconds of writing the workspace,
