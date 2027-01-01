@@ -13,6 +13,9 @@ public struct MatrixReport: Hashable, Sendable, Codable {
     /// RP-1 disclosure lines: the classification's, then the run's.
     public var disclosures: [String]
     public var warnings: [String]
+    /// E134: that the base isn't where the branch started, so others' changes read as its own. It changes how to read
+    /// every finding, so the report opens with it; the JSON lists it first among the warnings.
+    public var baseWarnings: [String]
     /// The findings engine's report (§7.6–§7.8, TQ-1); `nil` when it did not run.
     public var findings: FindingsReport?
     /// CL-7's hunks and WL-1's links; `nil` when the findings engine did not run.
@@ -38,7 +41,8 @@ public struct MatrixReport: Hashable, Sendable, Codable {
         controls: [DeterminismControl],
         changedPaths: [ChangedPath],
         disclosures: [String],
-        warnings: [String]
+        warnings: [String],
+        baseWarnings: [String] = []
     ) {
         self.header = header
         self.tier = tier
@@ -50,6 +54,7 @@ public struct MatrixReport: Hashable, Sendable, Codable {
         self.changedPaths = changedPaths
         self.disclosures = disclosures
         self.warnings = warnings
+        self.baseWarnings = baseWarnings
         findings = nil
         linkage = nil
         config = nil

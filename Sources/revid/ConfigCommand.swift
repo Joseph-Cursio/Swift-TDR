@@ -66,6 +66,8 @@ struct ConfigCommand: ParsableCommand {
             throw Self.failure(error.description)
         } catch let error as InvalidRevisionError {
             throw Self.failure(error.description)
+        } catch let error as MissingBaseError {
+            throw Self.failure(error.description)
         } catch let error as ConfigError {
             throw Self.failure(error.description)
         }

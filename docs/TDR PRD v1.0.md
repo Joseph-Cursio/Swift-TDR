@@ -389,7 +389,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
-| IN-1 | `--base` / `--head`. `--base` defaults to `merge-base(head, default branch)`, printed in the header | P0 | On a branch forked from an advanced `main`, the base used is `git merge-base main HEAD` |
+| IN-1 | `--base` / `--head`. `--base` defaults to `merge-base(head, default branch)`, printed in the header. A warning says when the base has commits the head lacks, or when another main that revid knows of is newer than the default branch | P0 | On a branch forked from an advanced `main`, the base used is `git merge-base main HEAD` |
 | IN-2 | Each arm's key is a **synthetic tree hash**: a hash over the sorted `(path, blob SHA)` pairs of the paths IN-6 classifies as production (or as test), plus the toolchain and environment fingerprint (EX-10) and the tool version. SHAs are recorded but are not identities | P0 | A rebase that leaves both partitions unchanged (a reword, or a reorder with the same end state) gives identical keys. A rebase onto an advanced `main` changes the base key and the header says so |
 | IN-3 | Refuse a dirty working tree unless `--include-worktree` is given | P0 | Exits non-zero and names the dirty paths |
 | IN-4 | Hosted-PR reference (`revid pr 123`) | P1 | Same arms as the explicit `--base`/`--head` |

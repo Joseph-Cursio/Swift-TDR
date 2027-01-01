@@ -137,6 +137,8 @@ struct PRCommand: ParsableCommand {
             throw Self.usageError(error.description)
         } catch let error as InvalidRevisionError {
             throw Self.usageError(error.description)
+        } catch let error as MissingBaseError {
+            throw Self.usageError(error.description)
         } catch let error as UnsupportedToolchainError {
             throw Self.usageError(error.localizedDescription)
         } catch let error as ConfigError {
@@ -171,6 +173,8 @@ struct PRCommand: ParsableCommand {
             }
         }
         let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
+        // E134: before the builds, as a run with the wrong base is best stopped at once.
+        selection.baseWarnings.forEach { FileHandle.standardError.write(Data("warning: \($0)\n".utf8)) }
         let (resolved, loaded) = try RunConfiguration.resolve(
             repository: repository, selection: selection, packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
             explicitPath: config, commandLine: ResolvedConfig.CommandLine(

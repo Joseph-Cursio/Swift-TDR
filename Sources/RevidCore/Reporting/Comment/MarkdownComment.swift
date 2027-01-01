@@ -8,6 +8,8 @@ public enum MarkdownComment {
     /// The comment for `report`: GitHub-flavoured Markdown, ending in a newline.
     public static func render(_ report: MatrixReport) -> String {
         var blocks: [[String]] = [[headingLine(report.header)]]
+        // E134: branch names are in backticks and have none of their own, so they come out as code (NFR-14).
+        blocks += report.baseWarnings.map { ["**Warning:** \(MarkdownText.ruleText($0))"] }
         if let findings = report.findings {
             blocks.append(MarkdownHeadline.lines(findings, baseBroken: report.headline.baseBroken))
             blocks += findingsBlocks(report, findings: findings)
