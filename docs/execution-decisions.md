@@ -4278,3 +4278,27 @@ E35, E40 and E106, #60).**
   is IN-4, not built.
 - *Not done.* A Homebrew formula and a release to download.
 - *Tests.* `CLIExitCodeTests`; `Specs/Features/command/exit_codes.feature`.
+
+**E152. The report and the comment show what a failed check got (NO-2, #57).** They printed the runner's message,
+`Expectation failed: total(…) == 4`. swift-testing 6.4 writes what `total(…)` gave on lines of its own, and only the JSON
+had them.
+- *What is shown*, below the message and its place: the author's own text, then the values, `total([2, 2]) → 5`. XCTest
+  has the values in its message, and its further lines are the rest of the message. They count as text. What the test
+  prints or logs after the message follows it without a mark in XCTest's output. So a message that ends in a value ends
+  there, and no line that NSLog wrote is part of one: it differs in every run (NFR-1). The JSON has the same lines.
+- *What is left out.* The line that repeats the whole check as `false`; parts that were not evaluated or have no value;
+  and the members of a structured value (`first → 22`), which the line above already has. A member is told from a part of
+  the check by the check's own text: a part is in it as an expression of its own, not in a text, as a label, as a member
+  or within a longer name. A variable with the name of a member of a value above it isn't shown either, as its line can't
+  be told from the member's. The JSON keeps every line of Swift Testing's.
+- *Limits.* Of a longer text the first three lines and the last two are shown, and of the values the first five, with how
+  many are missing. A line has 200 characters, 80 of them for the expression, and a message 500, its start and its end.
+  Two long values start where they begin to differ. A value keeps one line, with `\n` and `\r` for its line breaks. A
+  control character makes the line quoted (D22). In the comment each line is code (NFR-14).
+- *A text* of the author's with ` → ` in it stays whole, as it comes before the check's own line.
+- *The example.* Appendix A's report had `(Money(-2.5).rounded() → -3) == -2` as a message, a form that 6.4 doesn't
+  write. Its input is now what a run gives.
+- *Known limits.* swift-testing 6.4 gives no values for a check with `try`, `await` or a closure; taking the value into a
+  `let` before the check shows it. For a parameterised test the arguments of the case that failed aren't among the lines.
+  What a test prints with `print` after an XCTest message that ends in the author's text is shown as part of it.
+- *Tests.* `IssueDetailLinesTests`, `XCTestMessageTests`, `LedgerGoldenTests`; `Specs/Features/report/evidence.feature`.

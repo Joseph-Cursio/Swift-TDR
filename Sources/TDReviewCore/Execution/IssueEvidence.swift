@@ -1,5 +1,8 @@
 /// One recorded failure behind a red, declared or XPASS cell (NO-2).
 public struct IssueEvidence: Hashable, Sendable, Codable {
+    /// How a detail line begins that says ``location`` is the test's declaration, as the runner gave none (NO-2, E77).
+    public static let declarationNote = "location: the test's declaration; "
+
     /// Where the runner says the issue happened, else the test's declaration for a red issue (NO-2,
     /// E77); `nil` when neither is known.
     public var location: IssueLocation?

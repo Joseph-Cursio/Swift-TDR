@@ -177,30 +177,6 @@ public enum MatrixRenderer {
         }
     }
 
-    /// NO-2 evidence of the shown rows' cells that have issues.
-    static func evidenceLines(_ rows: [MatrixRow]) -> [String] {
-        rows.flatMap { row in
-            row.cells.flatMap { armCell in
-                armCell.cell.issues.prefix(3).flatMap { issue in
-                    let place = issue.location.map { " (\($0.description))" } ?? ""
-                    let line = "  \(row.key.description) \(armCell.arm.rawValue) \(armCell.cell.outcome.label): "
-                        + "\(issue.message)\(place)"
-                    return [line] + compilerLines(issue, of: armCell.cell).map { "    \($0)" }
-                }
-            }
-        }
-    }
-
-    /// E145: the compiler's messages behind a cell that did not compile, each `path:line: message`: the first three,
-    /// and how many more there are.
-    static func compilerLines(_ issue: IssueEvidence, of cell: CellResult) -> [String] {
-        guard [.dncUnit, .dncCollateral].contains(cell.outcome) else {
-            return []
-        }
-        let more = issue.details.count - 3
-        return Array(issue.details.prefix(3)) + (more > 0 ? ["and \(more) more"] : [])
-    }
-
     /// RP-1: the versions, commits and their IN-2 partition hashes, and package; tier, arm status and
     /// key; each arm's fingerprint and channels; the repetition protocol; the pinned controls; the
     /// disclosures; the cache hits; the integrity limit.

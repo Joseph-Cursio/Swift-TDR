@@ -67,27 +67,28 @@ enum LedgerFixture {
     static let converts = key("ExchangeTests", "convertsWithRate(rate:)")
     static let roundsNegative = key("MoneyTests", "roundsNegativeHalfAwayFromZero()")
 
-    /// NO-2: a FAIL@A cell's evidence. A.5 gives the dropped test's (`LegacyTests.swift:27`); the
-    /// other two are this fixture's own, in the same form.
-    static func failure(_ suite: String, line: Int, _ message: String) -> IssueEvidence {
+    /// NO-2, E152: a FAIL@A cell's evidence, as swift-testing 6.4 writes a check that two values are equal. A.5 gives
+    /// the dropped test's (`LegacyTests.swift:27`); the other two are this fixture's own.
+    static func failure(_ suite: String, line: Int, _ given: String, gave value: String, not expected: String)
+        -> IssueEvidence {
         IssueEvidence(
-            location: IssueLocation(path: "Tests/LedgerTests/\(suite).swift", line: line), message: message,
-            site: .assertion
+            location: IssueLocation(path: "Tests/LedgerTests/\(suite).swift", line: line),
+            message: "Expectation failed: \(given) == \(expected)",
+            details: ["\(given) == \(expected) → false", "\(given) → \(value)"], site: .assertion
         )
     }
 
     static var rows: [MatrixRow] {
         let failA = Outcome.fail(site: .assertion)
-        let roundedHalf = "(Money(-2.5).rounded()"
-        let zeroAmount = #"Expectation failed: (formatAmount(0) → "0") == "0.00""#
+        let rounded = "Money(-2.5).rounded()"
         let flagged = [
             row(
                 truncates, .dropped, [.r00: .pass, .r10: failA],
-                evidence: [.r10: failure("LegacyTests", line: 27, "Expectation failed: \(roundedHalf) → -3) == -2")]
+                evidence: [.r10: failure("LegacyTests", line: 27, rounded, gave: "-3", not: "-2")]
             ),
             row(
                 formats, .unchanged, [.r00: .pass, .r11: failA],
-                evidence: [.r11: failure("FormatterTests", line: 14, zeroAmount)]
+                evidence: [.r11: failure("FormatterTests", line: 14, "formatAmount(0)", gave: #""0""#, not: #""0.00""#)]
             ),
             row(
                 totalOfEmpty, .modifiedAssertive, [.r00: .pass, .r10: .pass, .r01: .pass, .r11: .pass],
@@ -98,7 +99,7 @@ enum LedgerFixture {
             row(converts, .new, [.r01: .dncUnit, .r11: .pass]),
             row(
                 roundsNegative, .new, [.r01: failA, .r11: .pass],
-                evidence: [.r01: failure("MoneyTests", line: 52, "Expectation failed: \(roundedHalf) → -2) == -3")]
+                evidence: [.r01: failure("MoneyTests", line: 52, rounded, gave: "-2", not: "-3")]
             ),
         ]
         let held = (1...208).map { index in

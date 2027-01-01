@@ -22,7 +22,7 @@ public struct XCTestResultReader: Sendable {
     /// What a process that ended without a test result gets as its crash message.
     static let endedWithoutResult = "the test's process ended without a test result"
     /// NO-2: the detail line of a failure located at the test's declaration.
-    static let declarationDetail = "location: the test's declaration; the console gave none (E9)"
+    static let declarationDetail = IssueEvidence.declarationNote + "the console gave none (E9)"
     /// NO-2: the message of an xUnit failure whose `message` attribute is empty.
     static let unexplainedMessage = "xUnit reported a failure without a message, and the console gave none"
 
@@ -197,7 +197,7 @@ public struct XCTestResultReader: Sendable {
     }
 
     private func evidence(_ issue: ConsoleIndex.Issue, key: TestKey, site: FailureSite?) -> IssueEvidence {
-        var details = issue.continuation
+        var details = XCTestMessage.rest(of: issue)
         while details.last?.isEmpty == true {
             details.removeLast()
         }

@@ -87,9 +87,9 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 ## 6. I understand what a finding says, and can check it myself
 
 - **Features:** [the evidence for a finding](Features/report/evidence.feature).
-- **Works:** for an edited test the report says [what was edited and where](Features/report/evidence.feature), such as `expected 150 → 0`. The failure behind a finding is quoted with its file and line. When the report puts several tests into one entry, only the first one's is, even if the others failed with another message. The report in the terminal gives a reason for each kind of finding, why it may be harmless, and a short legend with the labels it uses. Its account of the run is short unless you ask for all of it. The comment for GitHub has the legend too, and the reasons for the first five suspicious entries.
-- **Mismatch:** for a failed Swift Testing check, the report [leaves out the value that the code gave](https://github.com/Joseph-Cursio/Swift-TDR/issues/57), though the design document and the example report have it.
+- **Works:** for an edited test the report says [what was edited and where](Features/report/evidence.feature), such as `expected 150 → 0`. The failure behind a finding is quoted with its file and line, and with the values that Swift Testing or XCTest gave. When the report puts several tests into one entry, only the first one's is, even if the others failed with another message. The report in the terminal gives a reason for each kind of finding, why it may be harmless, and a short legend with the labels it uses. Its account of the run is short unless you ask for all of it. The comment for GitHub has the legend too, and the reasons for the first five suspicious entries.
 - **Not met:**
+  - for a test that runs with a list of cases, the values are shown, but not which case failed.
   - some edits are named without their values: a changed condition, a changed input in the test's body, or a list of cases that isn't written out. The report then has only the file and line on which the test starts.
 - **Met when:** someone who has never seen TD-Review can explain a finding from the report alone. Not measured.
 

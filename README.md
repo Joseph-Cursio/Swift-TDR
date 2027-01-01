@@ -189,7 +189,7 @@ production hunk with the tests linked to it, their levels and their old → new 
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise
 the hunk view does, and the `lead:` line says why. Below the table stands what was
 edited in each edited test it shows, such as `expected 150 → 0`, with the test's file and line (E143), then why each
-kind of finding was made and why it may be harmless. The evidence follows, then a legend with only the labels this report uses,
+kind of finding was made and why it may be harmless. The evidence follows: each failure's message and place, with the author's text and the values the framework gave below it (E152). Then come a legend with only the labels this report uses,
 and a shortened provenance block: the commits, the tools, the limits every reader needs, and what was
 unusual about the run. `--provenance` prints all of it, and the full timing (E136).
 `--format json` writes a versioned document (`schema_version` 1.12) whose JSON Schema is

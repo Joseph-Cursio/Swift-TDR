@@ -450,7 +450,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
 | NO-1 | Map every native result to §6.5. An unknown outcome → `INFRA`, with `outcome.raw` kept | P0 | No native string appears outside `outcome.raw` |
-| NO-2 | Evidence on every red, declared or DNC cell:<br>• failure location and message;<br>• **stack frames** (if the profile supports them);<br>• expression values (if available);<br>• bounded log for CRASH, TIMEOUT and INFRA;<br>• diagnostics for DNC | P0 | Every FAIL cell has `evidence.location` and `evidence.message` |
+| NO-2 | Evidence on every red, declared or DNC cell:<br>• failure location and message;<br>• **stack frames** (if the profile supports them);<br>• expression values (if available), shown with the message (E152);<br>• bounded log for CRASH, TIMEOUT and INFRA;<br>• diagnostics for DNC | P0 | Every FAIL cell has `evidence.location` and `evidence.message` |
 | NO-3 | Failure site relative to the test body: `assertion`, `setup`, or `outside` | P0 | Red in setup on old code gives N1i, not N1 |
 | NO-4 | **A lossy channel suppresses rules; it never makes them guess.** Capability flags disable the dependent rules and are listed in the header | P0 | A channel without skips lists U6/U9/N5/X5 as disabled |
 | NO-5 | `provenance` on every cell and evidence item. In v1 the matrix emits only `author` | P0 | Schema: `provenance` is required |
@@ -1459,7 +1459,8 @@ c0 is the structure step: no outcome moved, and its support line shows how far t
       "R00": {"outcome": "PASS", "runs": "1/1", "provenance": "author"},
       "R10": {"outcome": "FAIL", "runs": "3/3", "site": "assertion", "provenance": "author",
               "evidence": {"location": "Tests/LedgerTests/LegacyTests.swift:27",
-                           "message": "Expectation failed: (Money(-2.5).rounded() → -3) == -2"}}
+                           "message": "Expectation failed: Money(-2.5).rounded() == -2",
+                           "details": ["Money(-2.5).rounded() == -2 → false", "Money(-2.5).rounded() → -3"]}}
     },
     "findings": [{
       "rule": "X1r", "level": "suspicious", "title": "Replaced; confirm intent",
