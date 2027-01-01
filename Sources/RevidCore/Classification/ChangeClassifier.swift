@@ -148,7 +148,11 @@ public struct ChangeClassifier: Sendable {
         } else if base.bodyHash != head.bodyHash || base.foldedBodyHash != head.foldedBodyHash
             || base.arguments?.text != head.arguments?.text {
             // E106: a folded assertion helper's edit is an edit of its callers' bodies.
-            apply(comparator.compare(base: base, head: head), to: &row)
+            let comparison = ArgumentsEdit.read(
+                comparator.compare(base: base, head: head), base: base, head: head, delta: row.caseDelta,
+                supportMayDiffer: support.hasUnreadCause(row.supportCauses)
+            )
+            apply(comparison, to: &row)
             row.reasons += Self.foldReasons(base: base, head: head)
         } else {
             row.changeClass = row.supportCauses.isEmpty ? .unchanged : .supportAffected
@@ -159,7 +163,7 @@ public struct ChangeClassifier: Sendable {
     }
 
     /// CL-3, D12, D13: the comparator's kind picks the modified class; an assertive
-    /// result without a direction reads `unknown`.
+    /// result without a direction reads `unknown`. An input edit has one only when it just adds cases (E138).
     private func apply(_ comparison: BodyComparison, to row: inout ClassifiedRow) {
         switch comparison.kind {
         case .structural:
@@ -171,6 +175,7 @@ public struct ChangeClassifier: Sendable {
 
         case .input:
             row.changeClass = .modifiedInput
+            row.direction = comparison.direction == .stricter ? .stricter : nil
         }
         row.reasons = comparison.reasons
     }

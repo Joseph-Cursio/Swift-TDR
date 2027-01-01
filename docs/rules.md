@@ -69,8 +69,8 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | CR1 | note | run: unreproduced-crash | A process crash that no isolated rerun reproduces | — | — | — | on |
 | H1 | indeterminate | every row | An arm is HARNESS-INCOMPATIBLE or INFRA | — | — | — | on |
 | M1 | neutral | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; structural | — | pass-on-both | — | on |
-| M2 | suspicious | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or input | — | pass-on-both | — | on |
-| M2s | neutral | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive `stricter` | — | pass-on-both | — | on |
+| M2 | suspicious | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or other input | — | pass-on-both | — | on |
+| M2s | neutral | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; P→P; assertive `stricter`, or input that only gains cases | — | pass-on-both | — | on |
 | M3 | verify | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→R; R→P | — | discriminate | R10 | on |
 | M4 | suspicious | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→R; P→P | — | loosened-to-pass | R10 | on |
 | M5 | expected | modified-structural, modified-assertive, modified-input, expectation-rerecorded | P→P; R→P | — | discriminate | R01 | on |
@@ -167,7 +167,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 
 ## FI-5 enumeration
 
-231528 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
+231546 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
 
 ### Z1 set
 

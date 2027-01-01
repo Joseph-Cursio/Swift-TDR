@@ -75,7 +75,47 @@ enum TestAttributeReader {
         } else if collections.count == 1, let zipped = zipCount(collections[0]) {
             caseCount = zipped
         }
-        return ArgumentsFacts(text: text, caseCount: caseCount, caseValues: caseValues)
+        return ArgumentsFacts(
+            text: text, caseCount: caseCount, caseValues: caseValues, cases: cases(collections, count: caseCount)
+        )
+    }
+
+    /// The most cases that are listed one by one; two long lists make more pairs than anyone writes out.
+    private static let maximumCases = 10_000
+
+    /// E138: each case by its tokens. Not by canonical text, which takes `1` for `1.0`: a parameter can tell them
+    /// apart. Every value of the first list runs with every value of the second; `zip` takes them side by side.
+    private static func cases(_ collections: [ExprSyntax], count: Int?) -> [String]? {
+        guard let count, count <= maximumCases else {
+            return nil
+        }
+        if let zipped = collections.first?.as(FunctionCallExprSyntax.self) {
+            let lists = zipped.arguments.compactMap { elementTokens($0.expression) }
+            return lists.count == 2 ? zip(lists[0], lists[1]).map(pair) : nil
+        }
+        let lists = collections.compactMap(elementTokens)
+        guard lists.count == collections.count else {
+            return nil
+        }
+        switch lists.count {
+        case 1:
+            return lists[0]
+
+        case 2:
+            return lists[0].flatMap { first in lists[1].map { pair(first, $0) } }
+
+        default:
+            return nil
+        }
+    }
+
+    private static func elementTokens(_ expression: ExprSyntax) -> [String]? {
+        expression.as(ArrayExprSyntax.self)?.elements.map { BodyHasher.normalisedText($0.expression) }
+    }
+
+    /// As a tuple is written, since a list of tuples gives a test the same cases.
+    private static func pair(_ first: String, _ second: String) -> String {
+        "( \(first) , \(second) )"
     }
 
     /// The product of `counts`, or `nil` when it overflows `Int`.

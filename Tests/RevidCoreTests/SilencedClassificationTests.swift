@@ -96,13 +96,13 @@ struct SilencedClassificationTests {
         #expect(result.row("r(x:)")?.caseDelta == .counted(added: 2, removed: 2))
     }
 
-    @Test("Counts on both sides without element lists give the count difference")
+    @Test("E138: counts on both sides without the cases are not static: their difference would hide exchanged cases")
     func caseDeltaFromCounts() {
         let result = Fixture.classifyPair(
             base: Fixture.entry("r(x:y:)", arguments: ArgumentsFacts(text: "a", caseCount: 6, caseValues: nil)),
             head: Fixture.entry("r(x:y:)", arguments: ArgumentsFacts(text: "b", caseCount: 4, caseValues: nil))
         )
-        #expect(result.row("r(x:y:)")?.caseDelta == .counted(added: 0, removed: 2))
+        #expect(result.row("r(x:y:)")?.caseDelta == .notStatic)
     }
 
     @Test("A side without a static count gives not static")

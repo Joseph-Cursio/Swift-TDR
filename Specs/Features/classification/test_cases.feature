@@ -53,11 +53,29 @@ Feature: The cases of a test with arguments
         | list    | count                  |
         | 50...99 | case delta: not static |
 
-    # More cases can't weaken a test, and the report itself says that none was removed. Still an author who only adds
-    # cases is told "Possibly weakened". Should added cases read like a stricter assertion, "Tightened, not exercised"?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/58
-    @undecided
-    Scenario: A test that only gains cases reads as possibly weakened
+  Rule: When every old case is still there and nothing else about the test changed, added cases tighten it
+
+    Every old case runs with the same value, the same body, the same traits and the same test code, so the test checks at
+    least what it did. revid compares lists that are written out case by case: one list, two lists, or `zip` of two.
+
+    Background:
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func isFree(_ order: Int) -> Bool { order >= 50 }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func isFree(_ order: Int) -> Bool { !(order < 50) }
+        """
+      And Tests/LedgerTests/ShippingTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [50, 51, 99]) func freeShipping(order: Int) { #expect(isFree(order)) }
+        """
+
+    Scenario: A test that only gains cases reads as tightened
       Given Tests/LedgerTests/ShippingTests.swift at head is:
         """swift
         import Testing
@@ -70,9 +88,74 @@ Feature: The cases of a test with arguments
         | LedgerTests/freeShipping(order:) | PASS | PASS | PASS | PASS |
       When the pull request is judged
       Then the tests' findings are:
-        | test                             | finding                      | level      |
-        | LedgerTests/freeShipping(order:) | M2 Possibly weakened (input) | suspicious |
-      And the report mentions "M2 Possibly weakened (input) · 2 cases added (static)"
+        | test                             | finding                      | level   |
+        | LedgerTests/freeShipping(order:) | M2s Tightened, not exercised | neutral |
+      And the report mentions "M2s Tightened, not exercised · 2 cases added (static)"
+
+    Scenario: The same cases in another order are a refactor
+      Given Tests/LedgerTests/ShippingTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [99, 50, 51]) func freeShipping(order: Int) { #expect(isFree(order)) }
+        """
+      And the tests give:
+        | test                             | R00  | R01  | R10  | R11  |
+        | LedgerTests/freeShipping(order:) | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                             | finding          | level   |
+        | LedgerTests/freeShipping(order:) | M1 Test refactor | neutral |
+
+    # Each of these can make a test that gained a case check nothing.
+    Scenario Outline: A case is added, and <what>, so the test still reads as possibly weakened
+      Given Tests/LedgerTests/ShippingTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        <test>
+        """
+      And the tests give:
+        | test                             | R00  | R01  | R10  | R11  |
+        | LedgerTests/freeShipping(order:) | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                             | finding                         | level      |
+        | LedgerTests/freeShipping(order:) | M2 Possibly weakened (<detail>) | suspicious |
+
+      Examples:
+        | what                          | detail  | test                                                                                                   |
+        | its parameter has another type | input   | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Order) { #expect(isFree(order)) }          |
+        | the test has a new trait      | input   | @Test(.skips, arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order)) }    |
+        | the test checks something else | changed | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order + 50)) }       |
+
+  Rule: An added assertion doesn't make up for cases that went
+
+    Scenario: Two of three cases go, and an assertion is added
+      Given Tests/LedgerTests/ShippingTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [50, 51, 99]) func freeShipping(order: Int) { #expect(isFree(order)) }
+        """
+      And Tests/LedgerTests/ShippingTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [99]) func freeShipping(order: Int) { #expect(isFree(order)); #expect(Bool(true)) }
+        """
+      And the tests give:
+        | test                             | R00  | R01  | R10  | R11  |
+        | LedgerTests/freeShipping(order:) | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                             | finding                        | level      |
+        | LedgerTests/freeShipping(order:) | M2 Possibly weakened (changed) | suspicious |
+      And the report mentions "M2 Possibly weakened (changed) · 2 cases removed (static)"
 
   Rule: When the old and the new list give different results, the results decide
 

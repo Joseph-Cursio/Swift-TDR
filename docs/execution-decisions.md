@@ -525,7 +525,7 @@ down by primary level. Held is the rows whose primary is U1; the level counts ar
 primary level (flagged levels); neutral primaries other than U1 are counted as "other neutral".
 Run-level findings never count. `MatrixRow.changesOutcome` stays the pre-gate input to EX-5.
 
-**E42. Red kind, edit kinds, CL-8 (amended by E117).** The red kind is FAIL, ERROR, CRASH or TIMEOUT; a FAIL's
+**E42. Red kind, edit kinds, CL-8 (amended by E117 and E138).** The red kind is FAIL, ERROR, CRASH or TIMEOUT; a FAIL's
 site is not part of it, so FAIL@A → FAIL(setup) is U4. U5 reads single runs (EX-5 reruns P/R
 differences only). M1/M2/M2s read the edit kind from class and direction: a missing or
 `equivalent` direction reads `unknown`; Modified-input and Expectation-rerecorded read M2 with
@@ -613,7 +613,8 @@ facts, requirements, bucket and resolved alternatives per class).
   modified test that does not compile at head is Indeterminate today)? Should Unchanged XFAIL →
   XFAIL be neutral like U9 (every `withKnownIssue` test read Indeterminate on every PR)? Yes: E127.
   Should U7 fire on XPASS → XPASS? §6.6 promises Tier 1 shows whether modified tests
-  discriminate, but every M-rule except M9 reads R10. An `arguments:`-only change (D8) fires M2.
+  discriminate, but every M-rule except M9 reads R10. An `arguments:`-only change (D8) fires M2; one that
+  only adds cases no longer does (E138).
   A deleted test target's dropped tests read HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, not an
   X-rule, judges them. `docs/rules.md` lists every such family.
 
@@ -3940,3 +3941,24 @@ E35, E40 and E106, #60).**
 - *Limits.* A file that the package reaches by a symbolic link is listed under the link's path and also named here. With
   the package at the repository's root nothing is outside, and files of packages nested in it are unclassified.
 - *Tests.* `OutsideChangesTests`; `Specs/Features/command/several_packages.feature`.
+
+**E138. Added cases tighten a test (ID-4, CL-3, M2, M2s; amends D8, D12, E42 and E50, #58).**
+- *The problem.* Any edit of `arguments:` read "Possibly weakened", so an author who only added cases was warned, while
+  the same row said "2 cases added". For two lists or a `zip` that count was the difference of two numbers, so four
+  cases exchanged for six others read "2 cases added" too. And `[1, 2, 3]` → `[1]` with `#expect(Bool(true))` added
+  read "Tightened, not exercised", since the comparator looks at the list only when the assertions are the same.
+- *Now.* `ArgumentsEdit` compares the cases one by one. The edit is `stricter`, so M2s, when no old case is missing, one
+  was added, and the parameter list, the body, the traits and the test code that the test reaches are as they were. The
+  same cases in another order are a refactor. A case that went, or can't be compared, beside a tightened assertion gives
+  `changed`.
+- *Why it is no filter (NZ-4).* Every old case still runs and is checked as before, so the test can't have become
+  weaker. More trials of a property test are read the same way (§11.2).
+- *Why everything else must be unchanged.* A trial version asked for less, and each of these went quiet: a new trait that
+  never runs the test; a parameter type that now ignores the literal; a `zip` in the test code that gives no pairs.
+  A changed resource, manifest or test-support target counts too, as revid doesn't read what they do to a test.
+- *By tokens, not by value.* D12 reads `1` and `1.0` as one value; a parameter can tell them apart. So an old case that
+  is only respelled beside a new one (`1_000` → `1000`) still reads M2.
+- *Limits.* A case that names a constant of the production code (`[limit]`) means something else when that changes, as in
+  a test that nobody edited. Ranges, sums of lists, named lists and three lists can't be compared and stay M2. A changed
+  literal in the body beside an added assertion is still M2s.
+- *Tests.* `AddedCasesTests`; `Specs/Features/classification/test_cases.feature`.

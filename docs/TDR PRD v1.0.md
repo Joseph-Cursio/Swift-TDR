@@ -417,7 +417,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 |---|---|---|---|
 | CL-1 | Every test gets exactly one class from §6.4, plus flags | P0 | Class counts sum to the number of distinct identities in base ∪ head |
 | CL-2 | **Support-affected over-approximates by default.** Any change to test support, resources, snapshots or the test build declaration marks every test in the dependent test targets. Narrowing by call graph is opt-in (`--support-scope callgraph`) and labelled `narrowed`. Missing a helper would hide S1/S3 | P0 | Changing one helper marks all tests in its target Support-affected by default. With narrowing on, only the tests that call it are marked, and the header shows `narrowed` |
-| CL-3 | Separate structural / assertive / input-changed by comparing assertion sets (expected values, operators, tolerances, requirement strength, count), literal inputs, and **control flow around assertions** (new error swallowing, an early exit before an assertion, an assertion moved under a condition). `unknown` ⇒ assertive. The direction is recorded (`stricter` / `looser` / `changed` / `unknown`). **Harness literals of a randomised test** (trial count or budget, generator range or alphabet, an added filter, a constant generator) are input or assertive with a recorded direction, never structural (profile rule: SW-16b, which adds two `looser` kinds: `budget-reduced` and `looser (domain)`) | P0 (harness literals: P1, gated on VA-9) | `== 3` → `<= 3` is assertive/looser. Renaming a local is structural. Wrapping an assertion in error swallowing is assertive/looser. Changing a literal argument is input. Raising a property test's trial count is assertive/`stricter` (M2s), not M2 |
+| CL-3 | Separate structural / assertive / input-changed by comparing assertion sets (expected values, operators, tolerances, requirement strength, count), literal inputs, and **control flow around assertions** (new error swallowing, an early exit before an assertion, an assertion moved under a condition). `unknown` ⇒ assertive. The direction is recorded (`stricter` / `looser` / `changed` / `unknown`). **Harness literals of a randomised test** (trial count or budget, generator range or alphabet, an added filter, a constant generator) are input or assertive with a recorded direction, never structural (profile rule: SW-16b, which adds two `looser` kinds: `budget-reduced` and `looser (domain)`) | P0 (harness literals: P1, gated on VA-9) | `== 3` → `<= 3` is assertive/looser. Renaming a local is structural. Wrapping an assertion in error swallowing is assertive/looser. Changing a literal argument is input. Adding cases to a written-out list of them, with nothing else changed, is input/`stricter` (M2s). Raising a property test's trial count is assertive/`stricter` (M2s), not M2 |
 | CL-4 | Expectation-rerecorded for configured snapshot globs | P1 | Changing only a snapshot marks the tests that reference it |
 | CL-5 | Silenced detection (profile markers, SW-15) | P0 | Adding a disable trait gives Silenced, and X-rules apply |
 | CL-6 | Config-dependent flag and the evaluated condition per arm | P1 | — |
@@ -528,8 +528,8 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | ID | Cells | Level | Finding | Why flagged | Why this might be benign |
 |---|---|---|---|---|---|
 | M1 | P→P; P→P; structural | neutral | Test refactor | — | — |
-| M2 | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or input | suspicious | Possibly weakened | The assertions or inputs changed, and neither code version tells them apart | Tightened in a direction neither version exercises. For a `looser (domain)` generator edit (SW-16b): a deliberately targeted generator (a narrow alphabet can reach collisions and boundaries a wide one misses) |
-| M2s | P→P; P→P; assertive `stricter` | neutral | Tightened, not exercised | — | — |
+| M2 | P→P; P→P; assertive (`looser` / `changed` / `unknown`) or other input | suspicious | Possibly weakened | The assertions or inputs changed, and neither code version tells them apart | Tightened in a direction neither version exercises. For a `looser (domain)` generator edit (SW-16b): a deliberately targeted generator (a narrow alphabet can reach collisions and boundaries a wide one misses) |
+| M2s | P→P; P→P; assertive `stricter`, or input that only gains cases | neutral | Tightened, not exercised | — | — |
 | M3 | P→R; R→P | verify | Intended behaviour change | The old spec breaks on purpose. Confirm the intent | — |
 | M4 | P→R; P→P | **suspicious** | Loosened to pass | Only the old spec catches the new code | The old test was over-specified |
 | M5 | P→P; R→P | **expected** | Strengthened | — | — |
@@ -884,7 +884,7 @@ The core holds identity matching, classification, rules, commit review, the tool
   - is absent at stable versions 6.3/6.4 **[V]**;
   - cannot be targeted by `--filter`, so isolated reruns cannot work per case.
 
-  v1 therefore gives one row per parameterised test, with the static case delta read from literal `arguments:` (ID-4).
+  v1 therefore gives one row per parameterised test, with the static case delta read from literal `arguments:`, case by case (ID-4).
 - **SW-7 (P0)** XCTest: `Module.Class/testMethod`. Inherited test methods produce one identity per subclass.
 
 ### 12.3 Building hybrid arms

@@ -101,12 +101,12 @@ struct ChangeClassifierTests {
             "rounds(value:)": BodyComparison(kind: .input, direction: nil, reasons: ["arguments changed"]),
         ])
         let result = Fixture.classifyPair(
-            base: Fixture.entry("rounds(value:)", arguments: Fixture.countedArguments("[1, 2]", count: 2)),
-            head: Fixture.entry("rounds(value:)", arguments: Fixture.countedArguments("[1, 2, 3]", count: 3)),
+            base: Fixture.entry("rounds(value:)", arguments: Fixture.arrayArguments(["1", "2"])),
+            head: Fixture.entry("rounds(value:)", arguments: Fixture.arrayArguments(["1", "3", "4"])),
             comparator: comparator
         )
         #expect(result.row("rounds(value:)")?.changeClass == .modifiedInput)
-        #expect(result.row("rounds(value:)")?.caseDelta == .counted(added: 1, removed: 0))
+        #expect(result.row("rounds(value:)")?.caseDelta == .counted(added: 2, removed: 1))
     }
 
     @Test("Same body and same arguments text never call the comparator, and give no case delta (D8)")

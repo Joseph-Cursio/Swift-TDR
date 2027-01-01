@@ -52,8 +52,11 @@ enum ClassificationFixture {
     }
 
     /// A single array-literal collection: static count and element list (D8).
-    static func arrayArguments(_ values: [String]) -> ArgumentsFacts {
-        ArgumentsFacts(text: "[" + values.joined(separator: ", ") + "]", caseCount: values.count, caseValues: values)
+    static func arrayArguments(_ values: [String], parameters: String = "( x : Int )") -> ArgumentsFacts {
+        ArgumentsFacts(
+            text: "[" + values.joined(separator: ", ") + "]", caseCount: values.count, caseValues: values,
+            cases: values, parameters: parameters
+        )
     }
 
     /// Collections whose static count is known (or not) without an element list (D8).

@@ -115,11 +115,11 @@ changes count as non-test code in the file and mark the target (D9). A display-n
 change is not a change.
 
 **D8. `arguments:` changes are Modified-input.** They are literal inputs to the code
-under test. The case delta is annotated statically when every collection is an array
-literal: the product of the counts for several collections, and the minimum for
-`zip(a, b)`. A single array literal also reports which elements were added and removed.
-Anything else reads "case delta: not static". When the `arguments:` text is unchanged there is no
-case delta at all (`nil`), static or not.
+under test. The case delta is annotated statically when the cases are written out: the elements of one
+array literal, the pairs of two, or those of `zip(a, b)`, compared one by one by their tokens (amended by E138: it
+was the difference of two counts for more than one list). Anything else reads "case delta: not static", three lists
+and more than 10,000 pairs too. When the `arguments:` text is unchanged there is no case delta at all (`nil`), static
+or not. An edit that only adds cases has the direction `stricter` (E138).
 
 **D9. Non-test code in test files is test support (amended by E106: an assertion helper of a suite that only its own tests call, folded at both revisions, is part of their bodies instead).** For each test target, the profile
 reports *support items*: every declaration in a test-target file that is not a test
@@ -375,7 +375,8 @@ class cause.
 - More `try?` outside assertions, or more early exits before the last assertion, is
   `looser` (SW-16a); fewer is `stricter`. A `try?` inside a `defer` is cleanup, not counted.
 - All directions combined: none → equivalent; any `unknown` → `unknown`; otherwise only looser →
-  `looser`; only stricter → `stricter`; any `changed`, or looser together with stricter → `changed`.
+  `looser`; only stricter → `stricter`; any `changed`, or looser together with stricter → `changed`. `stricter` beside
+  a list of cases that lost one, or that can't be compared, → `changed` (E138).
 - Unrecognised assertion-like calls (a name starting with `assert`, `expect`, `verify`, or
   `check` that is not a known form) are opaque: any change to their text is `unknown`. A body
   with syntax errors on either side is `unknown`. `unknown` means assertive (CL-3).

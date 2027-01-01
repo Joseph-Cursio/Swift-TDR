@@ -62,6 +62,8 @@ struct SupportAnalysis {
     private var narrowableByModule: [String: Set<NarrowableCause>] = [:]
     /// SW-14: per module, the `resource:` members of its tests at either revision.
     private let resourceMembers: [String: Set<String>]
+    /// SW-10: the changed files of test-support targets.
+    private let testSupportPaths: Set<String>
 
     init(
         base: InventorySnapshot,
@@ -78,6 +80,7 @@ struct SupportAnalysis {
             }
         }
         resourceMembers = readers
+        testSupportPaths = Set(changedPaths.filter { $0.pathClass == .testSupport }.map(\.path))
         addPathCauses(changedPaths, testModules: Set((base.entries + head.entries).map(\.key.module)))
         addSupportItemCauses(base: base, head: head, pairs: pairs)
         addManifestCauses(changedPaths, base: base, head: head)
@@ -106,6 +109,14 @@ struct SupportAnalysis {
             causes: (kept.isEmpty ? reach : kept).sorted(), narrowed: kept.count < all.count,
             isReachOnly: kept.isEmpty && !reach.isEmpty
         )
+    }
+
+    /// E138: whether one of a row's `causes` is a file that what the test reaches (``SupportReachChange``) doesn't
+    /// speak for when the test stayed in its target: a resource, the manifest or a test-support target's code.
+    func hasUnreadCause(_ causes: [SupportCause]) -> Bool {
+        causes.contains { cause in
+            cause.kind == .resource || cause.kind == .manifest || testSupportPaths.contains(cause.path)
+        }
     }
 
     /// D7: traits that differ between base and head make that one test Support-affected,

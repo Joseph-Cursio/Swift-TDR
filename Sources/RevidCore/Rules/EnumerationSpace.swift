@@ -22,8 +22,8 @@ public enum EnumerationSpace {
         public var full: Bool
     }
 
-    /// Every class once, Modified assertive once per direction; only Unchanged, Support-affected,
-    /// New, Dropped, Silenced and the `looser` edit enumerate every tuple (E50).
+    /// Every class once, Modified assertive once per direction and input also as `stricter` (E138); only Unchanged,
+    /// Support-affected, New, Dropped, Silenced and the `looser` edit enumerate every tuple (E50).
     public static let classes: [ClassVariant] = [
         ClassVariant(changeClass: .unchanged, direction: nil, full: true),
         ClassVariant(changeClass: .supportAffected, direction: nil, full: true),
@@ -34,6 +34,7 @@ public enum EnumerationSpace {
         ClassVariant(changeClass: .modifiedAssertive, direction: nil, full: false),
         ClassVariant(changeClass: .modifiedStructural, direction: nil, full: false),
         ClassVariant(changeClass: .modifiedInput, direction: nil, full: false),
+        ClassVariant(changeClass: .modifiedInput, direction: .stricter, full: false),
         ClassVariant(changeClass: .expectationRerecorded, direction: nil, full: false),
         ClassVariant(changeClass: .dropped, direction: nil, full: true),
         ClassVariant(changeClass: .silenced, direction: nil, full: true),

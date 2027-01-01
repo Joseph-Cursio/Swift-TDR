@@ -6,10 +6,23 @@ public struct ArgumentsFacts: Hashable, Sendable, Codable {
     public var caseCount: Int?
     /// Element texts of a single array-literal collection, else `nil`.
     public var caseValues: [String]?
+    /// E138: each case by its exact tokens: an element of the one written-out list, or a pair of two lists or of a
+    /// `zip`. `nil` when they aren't written out. Read only by classification and never encoded (ID-1).
+    public var cases: [String]?
+    /// E138: the tokens of the test's parameter list, which says what each value means. Never encoded either.
+    public var parameters: String?
 
-    public init(text: String, caseCount: Int?, caseValues: [String]?) {
+    public init(
+        text: String, caseCount: Int?, caseValues: [String]?, cases: [String]? = nil, parameters: String? = nil
+    ) {
         self.text = text
         self.caseCount = caseCount
         self.caseValues = caseValues
+        self.cases = cases
+        self.parameters = parameters
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case text, caseCount, caseValues
     }
 }
