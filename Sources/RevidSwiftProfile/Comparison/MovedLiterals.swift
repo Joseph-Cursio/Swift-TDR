@@ -9,6 +9,8 @@ struct MovedLiterals {
     private(set) var pairs: [Int: Int] = [:]
     /// A use reads another literal than it did.
     private(set) var changesReads = false
+    /// So it does, and not only because lists gained elements (E148).
+    private(set) var swapsReads = false
 
     /// `baseReads` and `headReads` are ``BodyFacts/literalReads``.
     init(base: [PairingCandidate], head: [PairingCandidate], baseReads: [Int], headReads: [Int]) {
@@ -21,6 +23,7 @@ struct MovedLiterals {
         let (oldReads, newReads) = (Self.values(baseReads, of: base), Self.values(headReads, of: head))
         guard Self.isWithin(oldReads, newReads) || Self.isWithin(newReads, oldReads) else {
             changesReads = true
+            swapsReads = !kept.allSatisfy { Self.isExtended($0.old.value, to: $0.new.value) }
             return
         }
         let lost = old.values.filter { new[$0.fact.name]?.value != $0.value }.sorted { $0.fact.id < $1.fact.id }
@@ -42,6 +45,15 @@ struct MovedLiterals {
         Dictionary(grouping: candidates, by: \.fact.name).compactMapValues { bindings in
             bindings.count == 1 && bindings[0].isLiteral ? bindings[0] : nil
         }
+    }
+
+    /// `[1, 2]` → `[1, 2, 3]`: a list that keeps its elements reads all that it did (E148).
+    private static func isExtended(_ old: String?, to new: String?) -> Bool {
+        guard let old, let new, old.hasPrefix("["), new.hasPrefix("[") else { return false }
+        func elements(_ list: String) -> [String] {
+            list.dropFirst().dropLast().split(separator: ",").map { $0.filter { $0 != " " } }
+        }
+        return isWithin(elements(old), elements(new))
     }
 
     private static func values(_ reads: [Int], of candidates: [PairingCandidate]) -> [String?] {

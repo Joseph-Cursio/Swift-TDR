@@ -9,6 +9,7 @@ extension LocalBindingPairing {
         var repointed: Set<String> = []
         /// D13: a use reads another literal than it did (``MovedLiterals/changesReads``).
         var changesLiteralReads = false
+        var swapsLiteralReads = false
     }
 
     /// D12: pairs by name. First, where a name is re-pointed or literals moved with their uses, the bindings
@@ -26,7 +27,10 @@ extension LocalBindingPairing {
             base: base, head: head, baseReads: literalReads.base, headReads: literalReads.head
         )
         var result = NamePairs(
-            pairs: literals.pairs, repointed: moved.repointedNames, changesLiteralReads: literals.changesReads
+            pairs: literals.pairs,
+            repointed: moved.repointedNames,
+            changesLiteralReads: literals.changesReads,
+            swapsLiteralReads: literals.swapsReads
         )
         let taken = Set(literals.pairs.values)
         head.removeAll { taken.contains($0.fact.id) }

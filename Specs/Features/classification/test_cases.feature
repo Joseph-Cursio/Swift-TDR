@@ -158,6 +158,29 @@ Feature: The cases of a test with arguments
         | LedgerTests/freeShipping(order:) | M2 Possibly weakened (changed) | suspicious |
       And the report mentions "M2 Possibly weakened (changed) · 2 cases removed (static)"
 
+    Scenario: The value in the test's body is replaced, and an assertion is added
+      Given Tests/LedgerTests/ShippingTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func freeShipping() { #expect(isFree(50)) }
+        """
+      And Tests/LedgerTests/ShippingTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func freeShipping() { #expect(isFree(900)); #expect(Bool(true)) }
+        """
+      And the tests give:
+        | test                       | R00  | R01  | R10  | R11  |
+        | LedgerTests/freeShipping() | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                       | finding                        | level      |
+        | LedgerTests/freeShipping() | M2 Possibly weakened (changed) | suspicious |
+
   Rule: When the old and the new list give different results, the results decide
 
     Background:

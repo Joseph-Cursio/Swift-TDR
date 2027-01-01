@@ -403,7 +403,8 @@ When neither list is the other with some left out, the row is Modified-input. Ot
 moved with their values, or one to have been added, dropped or written out: the locals pair by value (D12) if every
 such name's old value is now another name's and its new one was another's, and by name if not. So a use that stayed
 is missed when an added use reads the value it had: `load(b)` → `load(b); save(c)` in the example reads structural.
-A name that several blocks bind is not asked about. In M1, a property test's `count:` is an input literal, so a
+A name that several blocks bind is not asked about. When the assertions only got stricter, an input that is swapped
+makes the direction `changed` (E148). In M1, a property test's `count:` is an input literal, so a
 trial-count change is Modified-input and never structural. That matches the PRD's recommendation until SW-16b
 exists.
 

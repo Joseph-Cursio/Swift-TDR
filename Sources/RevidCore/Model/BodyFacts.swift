@@ -24,6 +24,11 @@ public struct BodyFacts: Hashable, Sendable, Codable {
     /// by the comparator, never encoded.
     public var earlyExitsBeforeCalls = 0
 
+    /// E148: where each of ``inputLiterals`` stands, by its index, and the range that it is a bound of, as `1...3` for
+    /// the 1 and the 3. Read only by the comparator, never encoded.
+    public var literalPlaces: [Int: LiteralPlace] = [:]
+    public var literalRanges: [Int: LiteralRange] = [:]
+
     private enum CodingKeys: String, CodingKey {
         case assertions, tryOptionalCount, earlyExitCount, inputLiterals, trialBudgets, hasSyntaxErrors, bindings
     }
