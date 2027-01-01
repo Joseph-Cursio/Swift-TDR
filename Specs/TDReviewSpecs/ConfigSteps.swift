@@ -49,6 +49,9 @@ enum ConfigSteps {
         try registry.define("main has since changed the .td-review.yml to:") { world, context in
             try world.config.setMainFile(try context.docString().content)
         }
+        try registry.define("a .revid.yml, as the file was called before:") { world, context in
+            try world.config.setFormerFile(try context.docString().content)
+        }
         try registry.define("an uncommitted {word}:") { world, context in
             try world.config.addUncommitted(context.arguments[0].text, try context.docString().content)
         }

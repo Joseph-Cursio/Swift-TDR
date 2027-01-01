@@ -21,6 +21,8 @@ struct ConfigFiles: Equatable {
     var main: Copy?
     /// Files in the checkout's package directory whose text is in no commit, by name.
     var uncommitted: [String: String] = [:]
+    /// The `.revid.yml` in every commit, as the file was called before (E150).
+    var former: String?
     /// The package's directory below the repository root; empty when it is the root.
     var package = ""
     /// The repository root's own `.td-review.yml`, in every commit, when the package is below the root.

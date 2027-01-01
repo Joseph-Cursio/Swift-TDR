@@ -87,17 +87,19 @@ struct ConfigRepository {
         try ThrowawayGit.run(["fast-import", "--quiet"], in: root, input: history)
         var checkout = files.uncommitted
         checkout[ConfigLoader.fileName] = checkout[ConfigLoader.fileName] ?? head?.text
+        checkout[ConfigLoader.formerFileName] = checkout[ConfigLoader.formerFileName] ?? files.former
         for (name, text) in checkout {
             try Data(text.utf8).write(to: package.appendingPathComponent(name))
         }
     }
 
-    /// One commit whose only files are its copies of `.td-review.yml`.
+    /// One commit whose only files are its copies of `.td-review.yml`, and of the one with the former name.
     private func commit(_ copy: ConfigFiles.Copy?, on branch: String, mark: Int, parent: Int? = nil) -> String {
-        let packageFile = files.package.isEmpty ? ConfigLoader.fileName : "\(files.package)/\(ConfigLoader.fileName)"
+        let directory = files.package.isEmpty ? "" : files.package + "/"
         var texts: [String: String] = [:]
         texts[ConfigLoader.fileName] = files.atRoot
-        texts[packageFile] = copy?.text
+        texts[directory + ConfigLoader.fileName] = copy?.text
+        texts[directory + ConfigLoader.formerFileName] = files.former
         return ThrowawayGit.commit(texts, on: "refs/heads/\(branch)", mark: mark, parent: parent)
     }
 }

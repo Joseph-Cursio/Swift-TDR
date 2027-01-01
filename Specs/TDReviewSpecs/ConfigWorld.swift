@@ -36,6 +36,12 @@ struct ConfigWorld {
         files.head = text.map(ConfigFiles.Copy.text) ?? .absent
     }
 
+    /// `And a .revid.yml, as the file was called before:`
+    mutating func setFormerFile(_ text: String) throws {
+        try expect(files.former == nil, "The scenario says twice what the .revid.yml is.")
+        files.former = text
+    }
+
     /// `And main has since changed the .td-review.yml to:`, in a commit the pull request's branch doesn't have.
     mutating func setMainFile(_ text: String) throws {
         try expect(files.main == nil, "The scenario says twice what main changed the .td-review.yml to.")

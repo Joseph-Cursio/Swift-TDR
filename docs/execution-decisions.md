@@ -4253,6 +4253,11 @@ E35, E40 and E106, #60).**
   the Swift Package Index, and no GitHub account is. Three unrelated GitHub repositories are, none with a star. A search of
   the US trademark register for "TD Review", "TDReview" and "TD Reviewer" found nothing. "TD" alone is in many
   software marks, among them a bank's, and `td` is Treasure Data's command. This was a search, not legal advice.
+- *The settings file's former name.* When the base commit has a `.revid.yml` and no `.td-review.yml`, TD-Review stops and
+  says what to rename (exit 2). Reading it would keep two names alive, and passing over it would change a run's
+  settings without a word. With both, only the new one counts. `--config` takes either name: `.td-review.yml` for the pull
+  request that renames the file, `.revid.yml` for a branch that still has the old one. A pull request that leaves
+  a `.revid.yml` and no `.td-review.yml` gets a warning that TD-Review will stop once it is merged.
 - *What keeps the former name.* Records: the M0 reports, everything in `Probes/` (its scripts build commits whose product
   is `revid`), and the corpus with its field names (`revid_commit`) and `docs/corpus/revid.yml`, whose SHA-256 is in
   every draw. So do the corpus tool's `.git/revid-corpus` in a clone and its virtual machine, which exist on disk.
@@ -4260,3 +4265,4 @@ E35, E40 and E106, #60).**
   `schema_version` stays. Values with the name in them change: `tool.name`, the settings file's name, and every arm's `key`
   (IN-2), so a key can't be compared with one from a `revid` report.
 - *Limit.* `td-review clean` doesn't see what a killed `revid` left in `revid-arms` in the temporary directory.
+- *Tests.* `ConfigLoaderTests`; `Specs/Features/config/td_review_yml.feature`.

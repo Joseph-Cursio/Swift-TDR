@@ -103,6 +103,39 @@ struct ConfigLoaderTests {
         }
     }
 
+    @Test("The file's former name stops the run at the base commit, and gets a warning where the PR leaves only it")
+    func formerName() throws {
+        let fixture = try GitFixture()
+        defer { fixture.remove() }
+        let base = try Self.basePackage(fixture, config: nil)
+        try fixture.write(".revid.yml", "tier: 1\n")
+        let former = try fixture.commit("former name")
+        func load(_ base: String, _ head: String) throws -> ConfigLoader.Loaded {
+            try ConfigLoader.load(
+                repository: fixture.repository, base: base, head: head, packagePrefix: "", explicitPath: nil
+            )
+        }
+        let added = try load(base, former)
+        #expect(added.config == TDReviewConfig())
+        #expect(added.warnings == [
+            "the PR leaves .revid.yml and no .td-review.yml: once it is merged, TD-Review stops until the file is "
+                + "renamed to .td-review.yml",
+        ])
+        let stop = #expect(throws: ConfigError.self) { try load(former, former) }
+        #expect(stop?.origin == ".revid.yml at base \(former.prefix(7))")
+        #expect(stop?.message.contains("is now .td-review.yml") == true)
+
+        try fixture.write(".td-review.yml", "tier: 0\n")
+        let both = try fixture.commit("both names")
+        #expect(try load(both, both).config.tier == 0)
+        #expect(throws: ConfigError.self) { try load(former, both) }
+        let back = try load(both, former)
+        #expect(back.config.tier == 0)
+        #expect(back.warnings.count == 2)
+        #expect(back.warnings.contains { $0.hasPrefix("the PR leaves .revid.yml and no .td-review.yml") })
+        #expect(try load(both, both).warnings.isEmpty)
+    }
+
     @Test("A file the PR adds or deletes: the base commit decides (none, or its values), with the warning")
     func addedOrDeleted() throws {
         let fixture = try GitFixture()

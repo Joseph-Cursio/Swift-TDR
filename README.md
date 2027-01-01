@@ -3,7 +3,8 @@
 Test-Driven Review (TDR): use the tests, and how their outcomes moved between
 old and new code, to decide where a review looks, as far as the tests deserve
 that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
-The tool was called `revid` until 2027-01-01 (E150 in [docs/execution-decisions.md](docs/execution-decisions.md)).
+The tool was called `revid` until 2027-01-01 (E150 in [docs/execution-decisions.md](docs/execution-decisions.md)):
+rename a `.revid.yml` to `.td-review.yml`.
 
 ## Layout
 

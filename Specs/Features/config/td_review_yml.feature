@@ -147,3 +147,57 @@ Feature: The .td-review.yml file
         """
       When the configuration is read
       Then TD-Review refuses it at line 2: "`pinned` cannot set TZ: TD-Review sets it in every test process (EX-11); reserved: CFFIXED_USER_HOME, DEVELOPER_DIR, HOME, LC_ALL, LOGNAME, PATH, SDKROOT, SWIFTLY_BIN_DIR, SWIFTLY_HOME_DIR, SWIFTLY_TOOLCHAINS_DIR, SWIFT_DETERMINISTIC_HASHING, TMPDIR, TOOLCHAINS, TZ, USER"
+
+  # The tool was called revid until it got its name (E150). A settings file that is passed over in silence would be
+  # worse than a stop.
+  Rule: With only the former name, .revid.yml, the file is never ignored without a word
+
+    Scenario: Only the former name is there
+      Given no .td-review.yml
+      And a .revid.yml, as the file was called before:
+        """yaml
+        tier: 1
+        """
+      When the configuration is read
+      Then TD-Review stops with ".revid.yml at base 3f1c2ab: TD-Review was called revid, and its settings file is now .td-review.yml. Rename it on the base branch and bring this branch up to date, or pass the file your checkout has with --config"
+
+    # For a branch that still has the old file. The pull request that renames it takes --config .td-review.yml.
+    Scenario: It is passed with --config
+      Given no .td-review.yml
+      And a .revid.yml, as the file was called before:
+        """yaml
+        tier: 1
+        """
+      And the command line has --config .revid.yml
+      When the configuration is read
+      Then the setting tier is "1", from "--config"
+
+    Scenario: Both are there
+      Given the .td-review.yml:
+        """yaml
+        tier: 0
+        """
+      And a .revid.yml, as the file was called before:
+        """yaml
+        tier: 1
+        """
+      When the configuration is read
+      Then the setting tier is "0", from ".td-review.yml at base 3f1c2ab"
+
+    Scenario: The pull request leaves only the former name
+      Given the .td-review.yml:
+        """yaml
+        tier: 0
+        """
+      And no .td-review.yml at head
+      And a .revid.yml, as the file was called before:
+        """yaml
+        tier: 1
+        """
+      When the configuration is read
+      Then the setting tier is "0", from ".td-review.yml at base 3f1c2ab"
+      And TD-Review gives the warnings:
+        """
+        the PR leaves .revid.yml and no .td-review.yml: once it is merged, TD-Review stops until the file is renamed to .td-review.yml
+        the PR changes .td-review.yml; TD-Review reads the base commit's (E57), so the change applies once it is merged, or now with --config
+        """

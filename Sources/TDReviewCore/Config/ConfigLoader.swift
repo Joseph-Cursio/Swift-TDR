@@ -7,6 +7,8 @@ import Foundation
 public enum ConfigLoader {
     /// CF-1's file name.
     public static let fileName = ".td-review.yml"
+    /// Its name while the tool was called revid (E150).
+    public static let formerFileName = ".revid.yml"
 
     /// A loaded configuration, where it came from and what the header should warn about.
     public struct Loaded: Sendable {
@@ -22,14 +24,18 @@ public enum ConfigLoader {
     /// The configuration for a run between `base` and `head` (full SHAs).
     ///
     /// - Parameter explicitPath: `--config`'s file, read from disk; `nil` reads the base commit's.
-    /// - Throws: ``ConfigError`` for a file TD-Review cannot use or cannot read; ``GitError``.
+    /// - Throws: ``ConfigError`` for a file TD-Review cannot use or cannot read, or that has the former name;
+    ///   ``GitError``.
     public static func load(
         repository: GitRepository, base: String, head: String, packagePrefix: String, explicitPath: String?
     ) throws -> Loaded {
         let prefix = ChangedPathDiff.normalisedPrefix(packagePrefix)
         let path = prefix.isEmpty ? fileName : "\(prefix)/\(fileName)"
-        let baseBlob = try repository.tree(at: base, under: prefix).blobs[path]
-        let headBlob = try repository.tree(at: head, under: prefix).blobs[path]
+        let formerPath = prefix.isEmpty ? formerFileName : "\(prefix)/\(formerFileName)"
+        let (baseBlobs, headBlobs) = (
+            try repository.tree(at: base, under: prefix).blobs, try repository.tree(at: head, under: prefix).blobs
+        )
+        let (baseBlob, headBlob) = (baseBlobs[path], headBlobs[path])
         if let explicitPath {
             let file = ConfigFile.explicit(path: explicitPath)
             guard let data = try? Data(contentsOf: URL(fileURLWithPath: explicitPath)) else {
@@ -38,6 +44,17 @@ public enum ConfigLoader {
             return Loaded(config: try parse(data, origin: file.label), file: file, warnings: [])
         }
         var warnings: [String] = []
+        if baseBlob == nil, baseBlobs[formerPath] != nil {
+            throw ConfigError(
+                origin: ConfigFile.base(path: formerPath, commit: base).label,
+                message: "TD-Review was called revid, and its settings file is now \(fileName). Rename it on the base "
+                    + "branch and bring this branch up to date, or pass the file your checkout has with --config"
+            )
+        }
+        if headBlob == nil, headBlobs[formerPath] != nil {
+            warnings.append("the PR leaves \(formerPath) and no \(fileName): once it is merged, TD-Review stops until "
+                + "the file is renamed to \(fileName)")
+        }
         if baseBlob != headBlob {
             warnings.append("the PR changes \(path); TD-Review reads the base commit's (E57), so the change applies "
                 + "once it is merged, or now with --config")

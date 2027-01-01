@@ -36,6 +36,7 @@ struct SwiftPathClassifierTests {
         ".swift-format",
         ".swiftformat",
         ".td-review.yml",
+        ".revid.yml",
         "Sources/Lib/.swiftlint.yml",
         "Tests/LibTests/.swiftformat",
     ])

@@ -69,7 +69,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
 
     /// Provider configuration files read only at the package root.
     private static let rootProviderConfigNames: Set<String> = [
-        ".swiftprojectlint.yml", ".td-review.yml",
+        ".swiftprojectlint.yml", ConfigLoader.fileName, ConfigLoader.formerFileName,
     ]
 
     /// Finding 19: SwiftPM's predefined source directories, plus `Plugins`.
@@ -244,7 +244,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     /// First match wins:
     /// - `Package.swift`, `Package@swift-*.swift`, `Package.resolved` at the root: `manifest`.
     /// - `.swiftlint.yml`, `.swift-format`, `.swiftformat` (any depth), `.swiftprojectlint.yml`,
-    ///   `.td-review.yml` (root) and anything under `.swiftlint/`: `provider config`.
+    ///   `.td-review.yml` and its former name (root), and anything under `.swiftlint/`: `provider config`.
     /// - Convention layout: a file under `Sources/**`, `Source/**`, `src/**`, `srcs/**`,
     ///   `Plugins/**` that SwiftPM builds or processes by its path alone (``SwiftPMFileRules``,
     ///   E99) is `production`, any other file there `other`; `Tests/<Target>/**.swift` is `test`
