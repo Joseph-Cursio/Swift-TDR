@@ -10,10 +10,15 @@ extension PRReportSchema {
                     Schema.string,
                     "R11's own build failed (R11 build-failed, E100): its status detail; absent otherwise."
                 )),
+                "nothing_compared": .optional(Schema.described(
+                    Schema.string,
+                    "No test could be compared, as a side gave no usable result (E153, 1.13): why; absent otherwise."
+                )),
                 "changed": .optional(Schema.described(
                     Schema.count,
-                    "FI-10's k after the gate (E41). Absent under B1 or when the head build failed (E100): read "
-                        + "base_broken and head_broken rather than inferring either from its absence (1.4)."
+                    "FI-10's k after the gate (E41). Absent under B1, when the head build failed (E100) or when "
+                        + "nothing was compared (E153): read base_broken, head_broken and nothing_compared rather than "
+                        + "inferring one from its absence (1.4)."
                 )),
                 "total": .required(Schema.count),
                 "changed_by_level": .required(levels),
@@ -33,6 +38,7 @@ extension PRReportSchema {
                 "flipped_rules": .required(rules),
                 "base_broken": .required(Schema.boolean),
                 "head_broken": .required(Schema.boolean),
+                "nothing_compared": .required(Schema.boolean),
             ]),
             "TestQuality": Schema.object("TQ-1's block: counts with their rules, never a score (TQ-5).", [
                 "population": .required(Schema.count),

@@ -703,6 +703,7 @@
       "U2"
     ],
     "head_broken" : false,
+    "nothing_compared" : false,
     "view" : "table"
   },
   "rows" : [
@@ -33747,7 +33748,7 @@
   "run_findings" : [
 
   ],
-  "schema_version" : "1.12",
+  "schema_version" : "1.13",
   "test_quality" : {
     "buckets" : [
       {

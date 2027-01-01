@@ -110,7 +110,8 @@ struct PullRequestRepository {
         try leaveCheckoutFiles()
     }
 
-    /// The commits: the base, main's later one if it has one, and the pull request's if it changes anything.
+    /// The commits: the base, main's later one if it has one, and the pull request's. That one is there even if no file
+    /// differs: a pull request has a commit, and `td-review pr` compares no commit with itself (E153).
     private func history() throws -> String {
         let (base, main, head) = (try files.base(), try files.main(), try files.head())
         let isFork = files.origin == .staleFork
@@ -122,13 +123,8 @@ struct PullRequestRepository {
             history += ThrowawayGit.reset("refs/specs/main", to: 2)
             parent = isFork ? 2 : 1
         }
-        var last = parent
-        if head != (isFork ? main : base) {
-            history += ThrowawayGit.commit(head, on: "refs/heads/\(Self.branch)", mark: 3, parent: parent)
-            last = 3
-        }
-        history += ThrowawayGit.reset("refs/heads/\(Self.branch)", to: last)
-        history += ThrowawayGit.reset("refs/specs/base", to: 1) + ThrowawayGit.reset("refs/specs/head", to: last)
+        history += ThrowawayGit.commit(head, on: "refs/heads/\(Self.branch)", mark: 3, parent: parent)
+        history += ThrowawayGit.reset("refs/specs/base", to: 1) + ThrowawayGit.reset("refs/specs/head", to: 3)
         if isFork {
             for ref in ["refs/remotes/origin/\(files.mainBranch)", "refs/heads/\(files.mainBranch)"] {
                 history += ThrowawayGit.reset(ref, to: 1)

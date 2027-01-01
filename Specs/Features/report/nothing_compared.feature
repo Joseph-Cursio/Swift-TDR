@@ -1,7 +1,7 @@
 Feature: When there is nothing to compare
 
   TD-Review runs the tests on the old code and on the new, and compares. Sometimes it can't: one of the two doesn't build,
-  too many tests failed before the pull request, or both are the same commit. Then no test counts as changed, and that
+  too many tests failed before the pull request, or a run was not possible. Then no test counts as changed, and that
   is no good news. It means that TD-Review doesn't know.
 
   Rule: If one of the two commits doesn't build, the report says so first
@@ -96,38 +96,13 @@ Feature: When there is nothing to compare
       And the report mentions "LedgerTests/fifth() +2 more  unchanged  PASS  ·    ·    PASS  ×3 1 of 3 tests are red"
       And the comment does not mention "half()"
 
-  Rule: If both sides are the same, or neither could be run, only a line further down says so
+  Rule: If neither commit could be run, or only one of them, the report says so first (E153)
 
-    # `td-review pr` on the default branch, before the pull request was checked out. It builds and runs everything, and
-    # opens as it does for a harmless change. The warning is below the list of what the run did. Should it come first?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/76
-    @undecided
-    Scenario: On the default branch, the report opens as for a harmless change
-      Given Sources/Ledger/Ledger.swift, the same at base and head, is:
-        """swift
-        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
-        """
-      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
-        """swift
-        import Ledger
-        import Testing
+    INFRA means that TD-Review got no result it can read, mostly through the machine or the set-up: a git submodule that
+    couldn't be fetched, say. The first line gives the reason in brackets when TD-Review knows it, and the command exits
+    with 3 when it couldn't run one of them (RP-8).
 
-        @Test func totals() { #expect(total([1, 2]) == 3) }
-        """
-      And the tests give:
-        | test                 | R00  | R11  |
-        | LedgerTests/totals() | PASS | PASS |
-      When the pull request is judged
-      Then the headline says "0 of 1 tests change outcome between old and new code."
-      And the headline does not mention "nothing was compared"
-      And in the report, "Provenance:" comes before "warning: base and head are the same commit"
-
-    # INFRA is a failure of the machine or the set-up, not of the code: a git submodule that couldn't be fetched, say.
-    # The command exits with 3 (RP-8), but the first line is the one of a harmless change. Should it say that nothing
-    # ran?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/76
-    @undecided
-    Scenario: If neither commit could be run, the report opens as for a harmless change
+    Scenario: If neither commit could be run, the report and the comment open with that
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
@@ -149,6 +124,32 @@ Feature: When there is nothing to compare
       When the pull request is judged
       Then the report has the lines:
         """
-        0 of 1 tests change outcome between old and new code.
+        Nothing was compared: neither the old nor the new code could be run
         1 indeterminate · held: 0; whether they execute the change: unknown
         """
+      And the report does not mention "change outcome"
+      And the comment mentions "**Nothing was compared:** neither the old nor the new code could be run"
+
+    # The test passes on the new code, and that alone says nothing about the change.
+    Scenario: If only the old code couldn't be run, there is nothing to compare the new code with
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(into: 0, +=) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Ledger
+        import Testing
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00   | R11  |
+        | LedgerTests/totals() | INFRA | PASS |
+      When the pull request is judged
+      Then the headline mentions "Nothing was compared: the old code could not be run"
+      And the report does not mention "change outcome"

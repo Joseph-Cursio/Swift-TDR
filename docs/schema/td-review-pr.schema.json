@@ -1143,7 +1143,7 @@
           "type" : "string"
         },
         "changed" : {
-          "description" : "FI-10's k after the gate (E41). Absent under B1 or when the head build failed (E100): read base_broken and head_broken rather than inferring either from its absence (1.4).",
+          "description" : "FI-10's k after the gate (E41). Absent under B1, when the head build failed (E100) or when nothing was compared (E153): read base_broken, head_broken and nothing_compared rather than inferring one from its absence (1.4).",
           "minimum" : 0,
           "type" : "integer"
         },
@@ -1174,6 +1174,10 @@
             "$ref" : "#/$defs/LevelCount"
           },
           "type" : "array"
+        },
+        "nothing_compared" : {
+          "description" : "No test could be compared, as a side gave no usable result (E153, 1.13): why; absent otherwise.",
+          "type" : "string"
         },
         "other_neutral" : {
           "minimum" : 0,
@@ -1581,6 +1585,9 @@
         "head_broken" : {
           "type" : "boolean"
         },
+        "nothing_compared" : {
+          "type" : "boolean"
+        },
         "view" : {
           "enum" : [
             "hunks",
@@ -1596,6 +1603,7 @@
         "flipped",
         "flipped_rules",
         "head_broken",
+        "nothing_compared",
         "view"
       ],
       "type" : "object"
@@ -2706,7 +2714,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:td-review:schema:pr-report:1.12",
+  "$id" : "urn:td-review:schema:pr-report:1.13",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "td-review pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2752,7 +2760,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.12"
+        "1.13"
       ],
       "type" : "string"
     },

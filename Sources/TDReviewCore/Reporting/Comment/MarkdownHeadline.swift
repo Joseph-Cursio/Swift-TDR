@@ -1,7 +1,7 @@
 import Foundation
 
-/// RP-2 items 1–5 in the comment (A.2, E56): B1, E100's failed head build, k in bold, the level counts
-/// in capitals, E126's tests that fail on the new code, E128's tests that the known-flaky
+/// RP-2 items 1–5 in the comment (A.2, E56): B1, E100's failed head build, that nothing was compared (E153), k in
+/// bold, the level counts in capitals, E126's tests that fail on the new code, E128's tests that the known-flaky
 /// list quiets, E129's deleted and silenced tests, E125's changed test support, the test-quality block on one line, the
 /// run-level findings and TQ-6's lead line.
 enum MarkdownHeadline {
@@ -11,7 +11,7 @@ enum MarkdownHeadline {
         if let baseBroken {
             lines.append("**Base broken (B1):** \(MarkdownText.code(baseBroken)); no change of outcome is counted")
         }
-        lines += headBrokenLines(findings.headBroken)
+        lines += headBrokenLines(findings.headBroken) + nothingComparedLines(findings.nothingCompared)
         if let changed = HeadlineRenderer.changedLine(findings) {
             lines.append("**\(MarkdownText.prose(changed))**")
         }
@@ -46,6 +46,17 @@ enum MarkdownHeadline {
         let line = "**\(MarkdownText.prose(failure.label)):** \(MarkdownText.code(failure.detail)); "
             + "no change of outcome is counted"
         return [line] + (failure.diagnosticLine.map { [MarkdownText.code($0)] } ?? [])
+    }
+
+    /// E153's line: the details can quote the repository, so they are code (NFR-14).
+    static func nothingComparedLines(_ nothing: NothingCompared?) -> [String] {
+        guard let nothing else {
+            return []
+        }
+        let reasons = nothing.reasons.map { reason in
+            reason.statement + (reason.detail.map { " (\(MarkdownText.code($0)))" } ?? "")
+        }
+        return ["**\(NothingCompared.label):** " + reasons.joined(separator: "; ")]
     }
 
     /// `SUSPICIOUS 3 · NOTE 1 · … · HELD 208; whether they execute the change: unknown` (A.2).

@@ -11,10 +11,11 @@ import Foundation
 /// 1.6 adds the where-to-look kind `helper-file` (E106). 1.7 adds the rules U10, N6 and N7 (E127).
 /// 1.8 adds the rule S5 (E133). 1.9 adds a row's `line` and its facts' `reasons` (E143).
 /// 1.10 adds the rule S6 (E144). 1.11 adds a repair round's `left_out` (E145). 1.12 adds the support cause
-/// `imports` (E146).
+/// `imports` (E146). 1.13 adds `headline.nothing_compared` and `lead.nothing_compared` (E153), a third cause
+/// of a missing `headline.changed`.
 public struct PRReportDocument: Hashable, Sendable, Encodable {
     /// The schema version this document follows.
-    public static let currentSchemaVersion = "1.12"
+    public static let currentSchemaVersion = "1.13"
 
     public var schemaVersion: String
     public var header: Header

@@ -13,7 +13,9 @@ struct HeadFailuresTests {
         _ rows: [MatrixRow], context: FindingsContext = Fixture.context()
     ) throws -> String? {
         let findings = try Fixture.evaluate(rows, context: context).report
-        return HeadlineRenderer.lines(findings, baseBroken: context.baseBroken).first { $0.contains("on the new code") }
+        return HeadlineRenderer.lines(findings, baseBroken: context.baseBroken).first { line in
+            line.contains("on the new code") && !line.hasPrefix(NothingCompared.label)
+        }
     }
 
     /// Enough passing tests that the fixture's red ones don't break the base (B1).

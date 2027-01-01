@@ -111,9 +111,10 @@ public enum MatrixRenderer {
     public static let cacheLine = "cache hits: none (no cache is built; every arm is built and run from scratch, "
         + "EX-15)"
 
-    /// RP-2 items 1, 2 and 4, with E100's head line after B1.
+    /// RP-2 items 1, 2 and 4, with E100's head line and E153's after B1.
     static func headline(_ headline: MatrixHeadline) -> [String] {
-        baseBrokenLines(headline) + HeadlineRenderer.headBrokenLines(headline.headBroken) + countLines(headline)
+        baseBrokenLines(headline) + HeadlineRenderer.headBrokenLines(headline.headBroken)
+            + HeadlineRenderer.nothingComparedLines(headline.nothingCompared) + countLines(headline)
     }
 
     /// RP-2 item 1: B1's line, when the base is broken.

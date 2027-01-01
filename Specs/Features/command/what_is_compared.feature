@@ -175,6 +175,20 @@ Feature: Which two commits are compared
         warning: base and head are the same commit, so nothing was compared (on the default branch? pass --base <rev>)
         """
 
+    # Before the pull request was checked out, or after it was merged. A build and a test run could only say that nothing
+    # changed.
+    Scenario: On the default branch, td-review pr stops before it builds anything (E153)
+      When the command is "td-review pr --head main"
+      Then it exits with 2
+      And it prints nothing but errors
+      And its errors have the lines:
+        """
+        error: base and head are the same commit, so there is nothing to compare
+        For a pull request, check it out first (gh pr checkout 12), then run td-review pr
+        If it is merged already, name the commit that merged it: td-review pr --base <commit>~1 --head <commit>
+        For your own work, commit it first, or name the commit it started from: td-review pr --base <commit>
+        """
+
     Scenario: There is no package in the folder
       When the command is "td-review classify --package-path Tests"
       Then it exits with 2
