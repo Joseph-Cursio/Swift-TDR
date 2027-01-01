@@ -230,7 +230,7 @@ class cause.
 - Assertions are compared as multisets of signatures `(strength, relation, expected
   literals, tolerance, conditional, swallowed, in a known issue)`. For a comparison with an expected literal, the
   *subject* operand text is not part of the signature: renaming a local is structural (CL-3
-  acceptance). For a relation with no expected literal (`truth`, `false`, `nil`, `not-nil`,
+  acceptance). What the subject is computed from is asked separately (*The compared value*, below). For a relation with no expected literal (`truth`, `false`, `nil`, `not-nil`,
   `throws`, `no-throw`, `identical`, a comparison of two non-literals) the subject *is* the
   oracle, so it joins the signature, with locals compared by **binding pairing**. The profile
   records each local binding with its kind (initializer, for-in, destructured, pattern / catch /
@@ -324,6 +324,26 @@ class cause.
   `lint(makeUser())`). The package's production, test-support and test files are read only when some pair names other
   things on both sides. Literals are masked, and nested functions, closure parameters and mutated locals are left as
   they were.
+- **The compared value is computed from something else** (#119). `#expect(f(a) > 0)` → `#expect(g(a) > 0)` and
+  `#expect(f(a) > 0)` → `#expect(f(b) > 0)` read structural, as the subject is not in the signature. Now, when two
+  comparisons with an expected literal and one signature have different subjects, TD-Review asks for two things, and
+  either makes the pair `changed`, with the reason `compared value uses g instead of f`:
+  - *Another function, member or type,* by the rule for a local (above), read from the subject and through its locals. A
+    property of the suite or a global that is named without a receiver, or after `self.`, counts too (`f(opening)` →
+    `f(closing)`), asked apart from the functions, so that one that is new doesn't hide another function. A parameter of
+    the test in either version is none of them, so a renamed one is the same.
+  - *Another variable.* The two subjects are one expression but for their variables, and each variable is in both
+    versions of the test: a paired local, or a parameter of the test that has the name in both. A local that only holds
+    another variable, or takes it out of an optional (`try #require(a)`, `try XCTUnwrap(a)`, `a!`), is that variable, and
+    so is one whose value is the same expression without a call (`book.first`); each call may give another value
+    (`gen.next()`). Two locals of one name are one variable. Where neither name is in both versions they are renamed.
+
+  Of the assertions with one signature, those with one subject match first, then those that name the same things, then as
+  many as can be paired without a finding, so order doesn't matter. In a pair that differs otherwise too it is asked only
+  when the rest is `stricter`: `validate(s).count >= 1` → `lint(s).count == 1` is `changed`. With more than two names on a side the reason is `compared value comes from other code`.
+  A local of one name whose value is one expression of other variables (`let r = f(a)` → `let r = f(b)`), or that names
+  another property or global, is split like one computed by another function, so an assertion on it is `changed`.
+  Another literal, `.member` or `Type.member` stays an input (D13).
 - **A local computed from re-pointed ones** (#48) is followed, through any number of locals: when its value mentions
   re-pointed locals (or split pairs) at both revisions and, once those are paired by value, not the same ones in the
   same order, its pair is split too. So with `a` and `b` swapped, `merge(a, b)` is `changed` and `merge(b, a)`
@@ -332,14 +352,19 @@ class cause.
   before) reads `changed`; so does moving between a constructor and a helper that is not declared to return that type
   (a protocol or `some` one, a type alias, a `Set<User>` or a `Result` of it) or a property (`fixture.user`); and so
   does a dependency's renamed member when types of the package happen to declare both names, unchanged and with those
-  labels. The reverse reads structural: a constructor or a case replaced by a function that returns the type but does
+  labels, or a renamed label of a tuple or member of a type declared in a test. So do the operands of `+` the other way
+  round (`a + b` → `b + a`), which for strings is another value. The reverse reads structural: a constructor or a case replaced by a function that returns the type but does
   more than make one (`Report(s)` → `audit(s)`); another function called in the same pull request that adds it, or
   that removes or renames any declaration of the old name, or its type; a static function called on a subclass or
   declared in a protocol's extension (`Checker.lint(s)`); a function called through its module's name
   (`Ledger.lint(s)`) or with several arguments for one variadic parameter; a function named without a call
   (`map(validate)`), called with explicit generic arguments (`load<Int>()`), or of a type D13 reads as a literal
-  (`Config.old`, an input change); and, in a comparison with an expected literal, a call written in the subject itself
-  (`#expect(lint(s).count == 2)`) or a mutated local, since neither subject is part of the signature.
+  (`Config.old`, an input change); a variable that is new to the test, or that only one version has; another variable
+  where the expression changed too (`f(a).count` → `f(b).total`), unless a name in it tells; another local of the same name, in another block; a local or a parameter replaced by a
+  property or a global, or the reverse; the same names the other way round (`f(s) - g(s)` → `g(s) - f(s)`); another
+  element of a tuple compared with a literal (`p.0 == 1` → `p.1 == 1`); two mutated locals that nothing else reads; and,
+  in a comparison with an
+  expected literal, a use of one local after other mutations than before.
 - Expected literals are canonical: trailing commas dropped in array and dictionary literals,
   integer and float literals compared by value (`1_000` = `1000`, `0xFF` = `255`,
   `5` = `5.0`), string
@@ -348,7 +373,9 @@ class cause.
 - Orientation is canonical: a literal on the left of an ordering relation is mirrored
   (`5 < x` is `x > 5`), so swapping operands shows as a relation change.
 - Unpaired removed assertions → `looser`; unpaired added → `stricter`. Removed and added
-  together are paired in source order and compared pair by pair.
+  together are paired and compared pair by pair: first those with one subject, then those whose subjects name the same
+  things, then those with one signature, and the rest in source order (#119). With an opaque one among them it is source
+  order for all, as a check may have moved into it (E139).
 - A pair: `#require` → `#expect` is `looser`, the reverse `stricter`. A larger numeric
   tolerance is `looser`, smaller `stricter`, a non-numeric change `changed`. Relation
   changes: `==` → `<=`/`>=` and `<` → `<=` / `>` → `>=` are `looser`, the reverses

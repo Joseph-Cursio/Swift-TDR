@@ -51,12 +51,16 @@ public struct SwiftBodyComparator: BodyComparator {
             base: baseBody.bindings,
             head: headBody.bindings,
             literalReads: (baseBody.literalReads, headBody.literalReads),
+            parameters: (
+                Set((base.arguments?.declared ?? []).map(\.name)), Set((head.arguments?.declared ?? []).map(\.name))
+            ),
             declarations: declarations
         )
         let names = RenamedFunctions(base: base, head: head)
         let assertionFindings = Self.assertionFindings(
             base: baseBody.assertions.map { pairing.compared($0, side: .base) },
-            head: headBody.assertions.map { pairing.compared(names.restored($0), side: .head) }
+            head: headBody.assertions.map { pairing.compared(names.restored($0), side: .head) },
+            subjects: SubjectComparison(pairing: pairing, declarations: declarations)
         )
         let findings = assertionFindings.map(names.named) + Self.weakeningFindings(base: baseBody, head: headBody)
         if let direction = Self.combine(findings.map(\.direction)) {
@@ -92,32 +96,24 @@ public struct SwiftBodyComparator: BodyComparator {
         SpelledValue.of(value)
     }
 
-    /// D12: assertions compared as multisets of signatures. Matching signatures cancel, then
-    /// those that read alike (``AssertionSignature/readAlike(_:_:)``); what is left is paired in
-    /// source order, and the surplus is removed (looser) or added (stricter).
-    static func assertionFindings(base: [ComparedAssertion], head: [ComparedAssertion]) -> [DirectionFinding] {
-        var unmatchedHead = Array(head.indices)
-        var removed: [ComparedAssertion] = []
-        for fact in base {
-            let signature = AssertionSignature(fact)
-            if let position = unmatchedHead.firstIndex(where: { AssertionSignature(head[$0]) == signature }) {
-                unmatchedHead.remove(at: position)
-            } else {
-                removed.append(fact)
+    /// D12: assertions compared as multisets of signatures (``AssertionMatching``): what differs, then the surplus,
+    /// removed (looser) or added (stricter). A pair whose subjects aren't the same thing is `changed`
+    /// (``SubjectComparison``).
+    static func assertionFindings(
+        base: [ComparedAssertion], head: [ComparedAssertion], subjects: SubjectComparison
+    ) -> [DirectionFinding] {
+        let matching = AssertionMatching(base: base, head: head, subjects: subjects)
+        var findings: [DirectionFinding] = []
+        for (old, new) in matching.pairs {
+            let found = AssertionPairComparison.compare(old, new)
+            findings += found
+            // Of a pair that differs otherwise, it matters only where the rest would read as harmless.
+            if found.allSatisfy({ $0.direction == .stricter }), let finding = subjects.finding(old, new) {
+                findings.append(finding)
             }
         }
-        removed.removeAll { fact in
-            let position = unmatchedHead.firstIndex { AssertionSignature.readAlike(fact, head[$0]) }
-            return position.map { unmatchedHead.remove(at: $0) } != nil
-        }
-        let added = unmatchedHead.map { head[$0] }
-        let pairCount = min(removed.count, added.count)
-        var findings: [DirectionFinding] = []
-        for index in 0..<pairCount {
-            findings += AssertionPairComparison.compare(removed[index], added[index])
-        }
-        findings += removed.dropFirst(pairCount).map(\.fact).map(AssertionPairComparison.removed)
-        findings += added.dropFirst(pairCount).map(\.fact).compactMap(AssertionPairComparison.added)
+        findings += matching.removed.map(\.fact).map(AssertionPairComparison.removed)
+        findings += matching.added.map(\.fact).compactMap(AssertionPairComparison.added)
         return findings
     }
 

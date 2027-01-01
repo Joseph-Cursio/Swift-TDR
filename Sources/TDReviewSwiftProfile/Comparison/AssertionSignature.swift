@@ -3,7 +3,8 @@ import TDReviewCore
 /// D12: what makes two assertions equivalent: strength, relation, expected literals,
 /// tolerance, condition depth, and whether the assertion is swallowed or in a known issue. For a comparison
 /// with an expected literal the subject operand is left out, so renaming a local is structural
-/// (CL-3). For a relation with no expected literal (`truth`, `nil`, `throws`, a comparison of
+/// (CL-3); ``SubjectComparison`` asks whether it is computed from something else.
+/// For a relation with no expected literal (`truth`, `nil`, `throws`, a comparison of
 /// two non-literals, …) the subject is the oracle and joins the signature, with its local
 /// placeholders already rewritten by D12's binding pairing (``LocalBindingPairing``): a paired
 /// local reads the same on both sides, an unpaired one as its definition. Expected values are

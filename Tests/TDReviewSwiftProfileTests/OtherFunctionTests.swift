@@ -228,17 +228,18 @@ struct OtherFunctionTests {
         #expect(try change(head, renamed) == .modifiedStructural)
     }
 
-    @Test("The package's files are not read when no local calls another function")
+    @Test("The package's files are not read when nothing checked names something else")
     func readsNothingWithoutACandidate() throws {
         let comparator = SwiftBodyComparator(declarations: PackageDeclarations {
             Issue.record("read the package")
             return ([], [])
         })
         for (base, head) in [
-            ("let e = validate(s)\n#expect(e.isEmpty)", "let e = validate(t)\n#expect(e.count == 1)"),
+            ("let e = validate(s)\n#expect(e.isEmpty)", "let e = validate(s)\n#expect(e.count == 1)"),
             ("let e = validate(s)\n#expect(e.isEmpty)", "let w = lint(s)\n#expect(w.isEmpty)"),
             ("let e = validate(s)\n#expect(e.isEmpty)", "let e = validate(s).sorted()\n#expect(e.isEmpty)"),
             ("#expect(validate(s).isEmpty)", "#expect(lint(s).isEmpty)"),
+            ("#expect(validate(s).count == 1)", "#expect(validate(s).sorted().count == 1)"),
         ] {
             _ = comparator.compare(base: try BodyFixture.swiftTesting(base), head: try BodyFixture.swiftTesting(head))
         }

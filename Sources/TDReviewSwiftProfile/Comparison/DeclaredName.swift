@@ -50,7 +50,7 @@ struct DeclaredName: Hashable {
         case let (.call(arguments), .function(labels)):
             return isBare && Self.isWithin(arguments, labels)
 
-        case (.call, .type), (.type, .type):
+        case (.call, .type), (.type, .type), (.value, .value):
             return isBare
 
         case let (.memberCall(arguments, receiver), .function(labels)):

@@ -33,15 +33,18 @@ enum CanonicalText {
     }
 
     /// D12: an assertion's subject: each operand's nodes canonical, with `try` / `await` left
-    /// out, literal values kept and locals as placeholders; operands joined by ` , `.
-    static func subject(_ operands: [[Syntax]], locals: LocalBindingTable?) -> String {
+    /// out, literal values kept (or masked, with `abstractsLiterals`) and locals as placeholders; operands joined by
+    /// ` , `.
+    static func subject(
+        _ operands: [[Syntax]], locals: LocalBindingTable?, abstractsLiterals: Bool = false
+    ) -> String {
         var all: [String] = []
         for (index, nodes) in operands.enumerated() {
             if index > 0 {
                 all.append(",")
             }
             for node in nodes {
-                all += pieces(node, locals: locals, dropsEffects: true, abstractsLiterals: false)
+                all += pieces(node, locals: locals, dropsEffects: true, abstractsLiterals: abstractsLiterals)
             }
         }
         return all.joined(separator: " ")
