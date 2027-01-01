@@ -132,6 +132,47 @@ Feature: The cases of a test with arguments
         | the test checks something else  | changed | Ledger      | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order + 50)) }    |
         | its file imports a fake instead | input   | LedgerFakes | @Test(arguments: [50, 51, 99, 75]) func freeShipping(order: Int) { #expect(isFree(order)) }         |
 
+  Rule: The same list means something else when the test's parameters change
+
+    Background:
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func left(of total: Int, after paid: Int) -> Int { total - paid }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func left(of total: Int, after paid: Int) -> Int { -(paid - total) }
+        """
+      And Tests/LedgerTests/PaymentTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [(9, 4)]) func pays(_ total: Int, _ paid: Int) { #expect(left(of: total, after: paid) != 0) }
+        """
+
+    Scenario Outline: With the parameters (<parameters>) and the body's names <names>, it reads <class>
+      Given Tests/LedgerTests/PaymentTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test(arguments: [(9, 4)]) func pays(<parameters>) { #expect(left(of: <names>) != 0) }
+        """
+      And the tests give:
+        | test                   | R00  | R01  | R10  | R11  |
+        | LedgerTests/pays(_:_:) | PASS | PASS | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                   | finding   | level   |
+        | LedgerTests/pays(_:_:) | <finding> | <level> |
+
+      Examples:
+        | parameters                 | names              | class            | finding                      | level      |
+        | _ paid: Int, _ total: Int  | total, after: paid | as another test  | M2 Possibly weakened (input) | suspicious |
+        | _ total: Int, _ paid: Int8 | total, after: paid | as another test  | M2 Possibly weakened (input) | suspicious |
+        | _ sum: Int, _ part: Int    | sum, after: part   | as the same test | M1 Test refactor             | neutral    |
+
   Rule: An added assertion doesn't make up for cases that went
 
     Scenario: Two of three cases go, and an assertion is added

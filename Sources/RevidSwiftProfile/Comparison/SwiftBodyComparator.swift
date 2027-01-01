@@ -84,6 +84,10 @@ public struct SwiftBodyComparator: BodyComparator {
         return BodyComparison(kind: .structural, direction: nil, reasons: [])
     }
 
+    public func isRenamedType(from old: String, to new: String) -> Bool {
+        declarations?.isRenamedType(from: old, to: new) ?? false
+    }
+
     public func spelled(_ value: String) -> String {
         SpelledValue.of(value)
     }

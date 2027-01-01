@@ -123,7 +123,8 @@ under test. The case delta is annotated statically when the cases are written ou
 array literal, the pairs of two, or those of `zip(a, b)`, compared one by one by their tokens (amended by E138: it
 was the difference of two counts for more than one list). Anything else reads "case delta: not static", three lists
 and more than 10,000 pairs too. When the `arguments:` text is unchanged there is no case delta at all (`nil`), static
-or not. An edit that only adds cases has the direction `stricter` (E138).
+or not. An edit that only adds cases has the direction `stricter` (E138). An edit of the test's parameters, which give
+the values their names and types, is Modified-input too (E149).
 
 **D9. Non-test code in test files is test support (amended by E106: an assertion helper of a suite that only its own tests call, folded at both revisions, is part of their bodies instead).** For each test target, the profile
 reports *support items*: every declaration in a test-target file that is not a test

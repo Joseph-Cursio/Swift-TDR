@@ -4221,3 +4221,23 @@ E35, E40 and E106, #60).**
   asked here (#64, TQ-2).
 - *Tests.* `SwappedInputTests`; `Specs/Features/classification/change_classes.feature`,
   `Specs/Features/classification/test_cases.feature`.
+
+**E149. The parameters of a test with `arguments:` say what its values mean, so an edit of them is an input edit (CL-3, M2; amends D8 and E138, #110).**
+- *The problem.* `adds(a: Int, b: Int)` became `adds(b: Int, a: Int)` with `arguments: [(1, 2)]` and the same body. Every
+  value now goes to the other name, and the test read renamed and "held": a test's body and its `arguments:` were
+  compared, and its parameters only when cases were added (E138). So too for `n: Int` → `n: Double` with `[300]`.
+- *Now.* It is Modified-input with the reason `parameters changed: (a: Int, b: Int) → (b: Int, a: Int)`. Beside an
+  assertion that is only stricter the direction is `changed`, and added cases don't make such an edit stricter.
+- *What counts.* A type that differs, by its tokens; or a name that the body uses and that stands for another value now.
+  Where the body was edited too, the latter is asked only of a name that both lists have.
+- *What doesn't.* An argument label. A name that the body doesn't use. `@Sendable`, `any`, `sending` and the like in a
+  type, which change no value. A type of the package that is renamed: the old name is gone and the new one came.
+- *Renamed parameters.* Each use is compared as the position of its parameter, unless the body declares that name again
+  (a local, a closure's parameter, a member of a type in the body): a use may mean that one then. So
+  `_ a, _ b` → `_ x, _ y` with all its uses reads restructured. That holds for `#expect(f(a) == b)` too, which read "condition changed" before.
+- *Overloads.* Tests of one name and one body are paired by their parameters first, so their order doesn't matter.
+- *Limits.* A type written another way (`[Int]`, `Array<Int>`) counts as another type, and so do names given to the parts
+  of a tuple, and a renamed type whose old name stays as a `typealias`, or is also the name of a type nested in another.
+  Where two types are renamed at once, revid doesn't ask which became which. Renaming a parameter and editing the body in
+  one pull request reads as it did before, or as an input edit when both lists have the name.
+- *Tests.* `ParametersEditTests`; `Specs/Features/classification/test_cases.feature`.

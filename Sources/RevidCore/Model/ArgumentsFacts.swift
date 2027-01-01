@@ -11,6 +11,10 @@ public struct ArgumentsFacts: Hashable, Sendable, Codable {
     public var cases: [String]?
     /// E138: the tokens of the test's parameter list, which says what each value means. Never encoded either.
     public var parameters: String?
+    /// E149: the test's parameters in order, and the hash of its body with each use of one written as its position, so
+    /// that a renamed parameter reads the same. Never encoded.
+    public var declared: [TestParameter] = []
+    public var positionalBody = ""
 
     public init(
         text: String, caseCount: Int?, caseValues: [String]?, cases: [String]? = nil, parameters: String? = nil
