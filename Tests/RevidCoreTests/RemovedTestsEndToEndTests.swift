@@ -13,7 +13,7 @@ struct RemovedTestsEndToEndTests {
     private static let source = "Sources/Ledger/Formatter.swift"
 
     /// Issue 86: a pull request silences a test that passes, and changes one comment, or the code, in the sources.
-    @Test("X2, E129: suspicious beside a changed comment, a note beside changed code, and named in both", arguments: [
+    @Test("X2, E129, E141: suspicious beside a changed comment and beside changed code, and named in both", arguments: [
         true, false,
     ])
     func silenced(onlyComment: Bool) throws {
@@ -32,7 +32,9 @@ struct RemovedTestsEndToEndTests {
         #expect(run.stdout.contains(
             "\n1 test deleted or silenced: LedgerTests/truncatesHalf() (silenced, X2 Redundant removal)\n"
         ))
-        #expect(run.stdout.contains(onlyComment ? "\n1 suspicious · held: " : "\n1 note · held: "))
+        #expect(run.stdout.contains("\n1 suspicious · held: "))
+        let reason = "X2 Redundant removal (switched off, though it passes on the new code)"
+        #expect(run.stdout.contains(reason) != onlyComment)
         #expect(run.stdout.contains(
             "\nRun: C3 Test-only PR (neutral): only comments or spacing change in 1 production file\n"
         ) == onlyComment)
