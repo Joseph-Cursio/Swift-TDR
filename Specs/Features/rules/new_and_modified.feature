@@ -140,7 +140,7 @@ Feature: A test the pull request added or edited
         | FAIL@A | FAIL@A | FAIL@A | ERROR  | M9   | suspicious | Modified test red at head |
 
     # M6 and M7 accept a new version that passed, failed or itself did not compile on the old code (FI-3). One left
-    # out of the build because a neighbour in its file doesn't compile did none of these.
+    # out of the build because other code in its file doesn't compile did none of these.
     Scenario: A new version left out of the build of the old code settles nothing
       Given a modified-assertive test
       And the edit to its assertions is changed

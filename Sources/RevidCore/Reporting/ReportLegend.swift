@@ -69,7 +69,7 @@ enum ReportLegend {
         "SKIPPED": "skipped or disabled, so nothing was checked",
         "XFAIL": "passed, and its known issue happened",
         "DNC": "doesn't compile there",
-        "DNC(collateral)": "not built, as another file of its target doesn't compile",
+        "DNC(collateral)": "not built, as other code in its file doesn't compile",
         "DNC(target)": "its test target doesn't build",
         "NOT-RUN": "gave no result",
         "UNATTRIBUTED": "something failed, and it isn't known in which test",

@@ -215,4 +215,14 @@ struct BuildEntryReaderTests {
             #expect(entry.causeBase == nil && entry.causeHead == nil)
         }
     }
+
+    @Test("A test that repair left out of its file counts its file as repaired (E145)")
+    func leftOutTest() throws {
+        let round = "{\"excluded\": [], \"left_out\": [{\"test\": \"T/a()\", \"file\": \"Tests/T/A.swift\"}]}"
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let json = Data("{\"rounds\": [\(round)], \"failed_targets\": []}".utf8)
+        let repair = try decoder.decode(RevidRepair.self, from: json)
+        #expect(repair.repaired && repair.excludedFiles == 1)
+    }
 }

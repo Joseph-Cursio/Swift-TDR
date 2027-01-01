@@ -181,13 +181,24 @@ public enum MatrixRenderer {
     static func evidenceLines(_ rows: [MatrixRow]) -> [String] {
         rows.flatMap { row in
             row.cells.flatMap { armCell in
-                armCell.cell.issues.prefix(3).map { issue in
+                armCell.cell.issues.prefix(3).flatMap { issue in
                     let place = issue.location.map { " (\($0.description))" } ?? ""
-                    return "  \(row.key.description) \(armCell.arm.rawValue) \(armCell.cell.outcome.label): "
+                    let line = "  \(row.key.description) \(armCell.arm.rawValue) \(armCell.cell.outcome.label): "
                         + "\(issue.message)\(place)"
+                    return [line] + compilerLines(issue, of: armCell.cell).map { "    \($0)" }
                 }
             }
         }
+    }
+
+    /// E145: the compiler's messages behind a cell that did not compile, each `path:line: message`: the first three,
+    /// and how many more there are.
+    static func compilerLines(_ issue: IssueEvidence, of cell: CellResult) -> [String] {
+        guard [.dncUnit, .dncCollateral].contains(cell.outcome) else {
+            return []
+        }
+        let more = issue.details.count - 3
+        return Array(issue.details.prefix(3)) + (more > 0 ? ["and \(more) more"] : [])
     }
 
     /// RP-1: the versions, commits and their IN-2 partition hashes, and package; tier, arm status and
@@ -281,8 +292,10 @@ public enum MatrixRenderer {
         }
         for round in arm.repair?.rounds ?? [] {
             let build = round.target.map { "\($0) alone" } ?? "whole build"
-            let excluded = round.excluded.joined(separator: ", ")
-            lines.append("    repair round \(round.number) (\(build)) excluded \(excluded) "
+            let tests = round.leftOut.map { "\($0.test) (\($0.file))" }.joined(separator: ", ")
+            let did = [("left out", tests), ("excluded", round.excluded.joined(separator: ", "))]
+                .filter { !$0.1.isEmpty }.map { "\($0) \($1)" }.joined(separator: "; ")
+            lines.append("    repair round \(round.number) (\(build)) \(did) "
                 + "(\(round.diagnostics) diagnostic(s), EX-4)")
         }
         lines += (arm.repair?.failedTargets ?? []).map { "    \($0.target): DNC(target) (\($0.reason))" }

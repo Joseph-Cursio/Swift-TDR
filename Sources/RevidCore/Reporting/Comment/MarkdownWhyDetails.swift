@@ -38,10 +38,11 @@ enum MarkdownWhyDetails {
         }
         var lines = ["Evidence: " + cells.joined(separator: " · ")]
         for cell in finding.evidence {
-            let issues = row.cells.first { $0.arm == cell.arm }?.cell.issues ?? []
-            lines += issues.prefix(issueCap).map { issue in
+            guard let shown = row.cells.first(where: { $0.arm == cell.arm })?.cell else { continue }
+            lines += shown.issues.prefix(issueCap).flatMap { issue in
                 let place = issue.location.map { " at \(MarkdownText.code($0.description))" } ?? ""
-                return "\(cell.arm.rawValue): \(MarkdownText.code(issue.message))\(place)"
+                return ["\(cell.arm.rawValue): \(MarkdownText.code(issue.message))\(place)"]
+                    + MatrixRenderer.compilerLines(issue, of: shown).map(MarkdownText.code)
             }
         }
         return lines

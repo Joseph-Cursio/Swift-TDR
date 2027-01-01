@@ -284,30 +284,11 @@ public enum SwiftMatrixPipeline {
         lines += HybridSelectionDisclosure.lines(arms, rows: rows)
         let libraryTargets = PropertyTestLibrary.causeTargets(base: analysis.base, head: analysis.head)
         lines += PropertyTestLibrary.disclosure(rows: rows, targets: libraryTargets).map { [$0] } ?? []
-        lines += repairDisclosures(arms)
+        lines += repairDisclosures(arms, rows: rows)
         let entries = analysis.base.snapshot.entries + analysis.head.snapshot.entries
         if entries.contains(where: { $0.framework == SwiftArmRunner.xctest }) {
             lines.append("XCTest rows are read from --parallel xUnit: an XCTSkip or an expected failure reads PASS "
                 + "(passed-or-skipped, SW-3)")
-        }
-        return lines
-    }
-
-    /// EX-4, NO-5: what repair does, and that swiftbuild reports failing files a few at a time.
-    static func repairDisclosures(_ arms: [ArmResult]) -> [String] {
-        let repairs = arms.compactMap(\.repair).filter(\.repaired)
-        guard !repairs.isEmpty else {
-            return []
-        }
-        var lines = [
-            "files that do not compile in an arm are emptied in its workspace and their tests read DNC; "
-                + "no test is edited, stubbed or generated (EX-4, NO-5)",
-        ]
-        lines.append("a file is emptied after the first build that names its errors, so a test whose own error "
-            + "the compiler had not yet reported reads DNC(collateral), not DNC(unit) (EX-4)")
-        if repairs.contains(where: { $0.rounds.count > 1 }) {
-            lines.append("Swift 6.4's build system reports a few failing files per build, and which ones varies "
-                + "between runs, so the rounds and their exclusions may differ between runs (EX-4)")
         }
         return lines
     }

@@ -1,11 +1,11 @@
 Feature: Tests that don't compile with the other commit's code
 
   To compare, revid also builds the new tests with the old code, and the old tests with the new code. Often some of them
-  can't compile there: a test of a new function has nothing to call on the old code. revid then empties the whole file
-  that doesn't compile and builds again (EX-4). The test at fault reads DNC(unit), "did not compile". The other tests of
-  its file read DNC(collateral), as they were left out with it.
+  can't compile there: a test of a new function has nothing to call on the old code. revid then leaves that test out and
+  builds again (EX-4, E145). It reads DNC(unit), "did not compile", and the other tests of its file run. Only when the
+  error is outside the tests, as in a helper, is the whole file left out. Its other tests then read DNC(collateral).
 
-  Rule: When one test of a file doesn't compile with a commit's code, the file's other tests have no result there either
+  Rule: A test that doesn't compile with a commit's code costs no other test its result
 
     Background:
       Given Sources/Ledger/Ledger.swift at base is:
@@ -27,12 +27,8 @@ Feature: Tests that don't compile with the other commit's code
         @Test func tens() { #expect(label(1250) == "12.50") }
         """
 
-    # The pull request fixes label(), which wrote 12.05 as 12.5, and has a test that proves it. The report calls that
-    # test Indeterminate and says that 0 tests change outcome, only because the test of isZero() is in the same file. It
-    # doesn't say that two files would settle it. Should revid leave out the one test instead, or at least say so?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/77
-    @undecided
-    Scenario: The test of a fix is Indeterminate when its file also tests a new function
+    # The pull request fixes label(), which wrote 12.05 as 12.5, and has a test that proves it.
+    Scenario: The test of a fix demonstrates it, though its file also tests a new function
       Given Tests/LedgerTests/LabelTests.swift at head is:
         """swift
         import Testing
@@ -43,17 +39,44 @@ Feature: Tests that don't compile with the other commit's code
         @Test func nothingIsZero() { #expect(isZero(0)) }
         """
       And the tests give:
-        | test                             | R00  | R01             | R11  |
-        | LedgerTests/centsHaveTwoDigits() |      | DNC(collateral) | PASS |
-        | LedgerTests/nothingIsZero()      |      | DNC(unit)       | PASS |
-        | LedgerTests/tens()               | PASS |                 | PASS |
+        | test                             | R00  | R01       | R11  |
+        | LedgerTests/centsHaveTwoDigits() |      | FAIL@A    | PASS |
+        | LedgerTests/nothingIsZero()      |      | DNC(unit) | PASS |
+        | LedgerTests/tens()               | PASS |           | PASS |
+      When the pull request is judged
+      Then the headline says "1 of 3 tests change outcome between old and new code (1 expected)."
+      And the tests' findings are:
+        | test                             | finding                | level         |
+        | LedgerTests/centsHaveTwoDigits() | N1 Demonstrates change | expected      |
+        | LedgerTests/nothingIsZero()      | N2 New API covered     | uninformative |
+        | LedgerTests/tens()               | U1 Held                | neutral       |
+
+    # The helper is the file's own, so it can't be left out without the tests that may need it. The report names the
+    # error, and says that a file of its own would settle it. A new helper may change what tens() checks, so its new
+    # version is run on the old code too (CL-2).
+    Scenario: The test of a fix is Indeterminate when a helper in its file calls the new function
+      Given Tests/LedgerTests/LabelTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func tens() { #expect(label(1250) == "12.50") }
+        @Test func centsHaveTwoDigits() { #expect(label(1205) == "12.05") }
+        func zero() -> Bool { isZero(0) }
+        @Test func nothingIsZero() { #expect(zero()) }
+        """
+      And the tests give:
+        | test                             | R00  | R01             | R10  | R11  |
+        | LedgerTests/centsHaveTwoDigits() |      | DNC(collateral) |      | PASS |
+        | LedgerTests/nothingIsZero()      |      | DNC(collateral) |      | PASS |
+        | LedgerTests/tens()               | PASS | DNC(collateral) | PASS | PASS |
       When the pull request is judged
       Then the headline says "0 of 3 tests change outcome between old and new code."
       And the tests' findings are:
         | test                             | finding                            | level         |
         | LedgerTests/centsHaveTwoDigits() | Indeterminate: R01 DNC(collateral) | indeterminate |
-        | LedgerTests/nothingIsZero()      | N2 New API covered                 | uninformative |
-        | LedgerTests/tens()               | U1 Held                            | neutral       |
+        | LedgerTests/nothingIsZero()      | Indeterminate: R01 DNC(collateral) | indeterminate |
+        | LedgerTests/tens()               | Indeterminate: R01 DNC(collateral) | indeterminate |
 
     Scenario: With the new function's test in another file, the test of the fix demonstrates it
       Given Tests/LedgerTests/LabelTests.swift at head is:

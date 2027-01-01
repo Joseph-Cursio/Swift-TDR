@@ -70,7 +70,11 @@ enum HybridOverlay {
     }
 
     static func truncate(_ path: String) {
-        FileManager.default.createFile(atPath: path, contents: Data())
+        write(Data(), to: path)
+    }
+
+    static func write(_ contents: Data, to path: String) {
+        FileManager.default.createFile(atPath: path, contents: contents)
     }
 
     /// Every `.swift` file under `directory`, sorted.

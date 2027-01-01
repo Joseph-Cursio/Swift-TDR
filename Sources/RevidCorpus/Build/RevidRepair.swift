@@ -3,9 +3,9 @@ struct RevidRepair: Decodable, Hashable, Sendable {
     var rounds: [RevidRepairRound]
     var failedTargets: [RevidTargetFailure]
 
-    /// The distinct files repair excluded.
+    /// The distinct files repair excluded, whole or a test of them.
     var excludedFiles: Int {
-        Set(rounds.flatMap(\.excluded)).count
+        Set(rounds.flatMap(\.files)).count
     }
 
     /// Whether repair changed anything: a file excluded or a target given up (SW-11).

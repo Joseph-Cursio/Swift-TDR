@@ -60,7 +60,7 @@ struct DiagnosticReferenceRegressionTests {
     private static func repairIssue(_ messages: [String], file: String = testFile) -> IssueEvidence {
         IssueEvidence(
             location: IssueLocation(path: file, line: 5),
-            message: "the file did not compile in this workspace and was excluded (EX-4)",
+            message: "the test did not compile in this workspace and was left out (EX-4)",
             details: messages.enumerated().map { "\(file):\(5 + $0.offset): \($0.element)" }
         )
     }

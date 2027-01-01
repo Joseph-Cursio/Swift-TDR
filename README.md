@@ -61,8 +61,8 @@ old tests) and R11 (new code, new tests). It writes each commit's tree to a scra
 pinned controls (deterministic hashing, UTC, POSIX locale, a fresh home per process; on macOS
 Foundation's temporary directory and UserDefaults are still shared) and a 120 s inactivity
 watchdog, which does not count the time the machine sleeps. The hybrid arms swap the other revision's test tree into the same workspace and
-rebuild incrementally; test files that do not compile against the other code are emptied and
-their tests read DNC(unit) or DNC(collateral), and targets whose manifest declarations differ
+rebuild incrementally; a test that does not compile against the other code is left out and reads
+DNC(unit), a file with such an error outside its tests is emptied and its other tests read DNC(collateral), and targets whose manifest declarations differ
 read HARNESS-INCOMPATIBLE. A hybrid runs only the rows meaningful in it, and its pure partner
 reruns the same selection so the two are compared like with like. Tests a crash or hang left
 without an outcome are rerun one per process (CRASH, TIMEOUT or UNATTRIBUTED), cells that flip
@@ -95,7 +95,7 @@ edited in each edited test it shows, such as `expected 150 → 0`, with the test
 kind of finding was made and why it may be harmless. The evidence follows, then a legend with only the labels this report uses,
 and a shortened provenance block: the commits, the tools, the limits every reader needs, and what was
 unusual about the run. `--provenance` prints all of it, and the full timing (E136).
-`--format json` writes a versioned document (`schema_version` 1.10) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.11) whose JSON Schema is
 [docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Every format ends with a timing block (the terminal's has only the total without `--provenance`): per arm, the wall seconds of writing the workspace,

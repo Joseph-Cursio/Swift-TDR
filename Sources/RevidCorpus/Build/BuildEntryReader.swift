@@ -131,11 +131,12 @@ enum BuildEntryReader {
         if let cutoff = BuildCauseClassifier.cutoffReading(disclosures) {
             return cutoff
         }
-        guard reading.evidence == nil, let file = repair.rounds.flatMap(\.excluded).min() else {
+        guard reading.evidence == nil, let file = repair.rounds.flatMap(\.files).min() else {
             return reading
         }
+        let verb = repair.rounds.contains { $0.excluded.contains(file) } ? "excluded" : "left a test out of"
         return BuildCauseReading(
-            cause: .compilerOrLanguage, evidence: EvidenceScrubber.scrub("compile repair excluded \(file) (EX-4)")
+            cause: .compilerOrLanguage, evidence: EvidenceScrubber.scrub("compile repair \(verb) \(file) (EX-4)")
         )
     }
 

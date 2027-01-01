@@ -1809,6 +1809,26 @@
                 },
                 "type" : "array"
               },
+              "left_out" : {
+                "items" : {
+                  "additionalProperties" : false,
+                  "description" : "A test left out of its file (E145).",
+                  "properties" : {
+                    "file" : {
+                      "type" : "string"
+                    },
+                    "test" : {
+                      "type" : "string"
+                    }
+                  },
+                  "required" : [
+                    "file",
+                    "test"
+                  ],
+                  "type" : "object"
+                },
+                "type" : "array"
+              },
               "number" : {
                 "minimum" : 0,
                 "type" : "integer"
@@ -1820,6 +1840,7 @@
             "required" : [
               "diagnostics",
               "excluded",
+              "left_out",
               "number"
             ],
             "type" : "object"
@@ -2684,7 +2705,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.10",
+  "$id" : "urn:revid:schema:pr-report:1.11",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2730,7 +2751,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.10"
+        "1.11"
       ],
       "type" : "string"
     },

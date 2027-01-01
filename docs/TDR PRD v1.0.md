@@ -315,7 +315,7 @@ The core maps every location onto diff hunks. Behavior-matrix findings are evide
 | Structural | `ABSENT` (`—`) | The test does not exist in this arm | n/a |
 | Structural | `not run` (`·`) | Not meaningful in this arm (for example, unchanged tests in hybrid arms) | n/a |
 
-A **load unit** is the smallest piece of a test build that a profile can exclude: a file in Swift, a module in Python. Granularity is a capability flag (§11.2).
+A **load unit** is the smallest piece of a test build that a profile can exclude: a test in Swift, or its file where the error is outside every test (E145); a module in Python. Granularity is a capability flag (§11.2).
 
 ### 6.6 Run matrix
 
@@ -431,7 +431,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | EX-1 | Build and run R00, R01, R10 and R11, selectable with `--tier 0/1/2`. Default is Tier 2 | P0 | `--tier 0` runs only R00/R11, and the header lists the disabled rules |
 | EX-2 | Hybrid arms run only the non-unchanged rows meaningful in them, unless `--hybrid-full` is given | P0 | 3 non-unchanged tests out of 1,000 → R01 and R10 each run at most those 3 (plus EX-5/6 runs) |
 | EX-3 | Hybrid workspaces come from the profile's `overlay(prod_tree, test_tree)`. A structural impossibility gives `HARNESS-INCOMPATIBLE(reason)`, never DNC | P0 | A test target absent from the base build declaration gives HARNESS-INCOMPATIBLE in R01 |
-| EX-4 | **Load-failure repair:**<br>• The profile reports per-unit diagnostics.<br>• The core excludes the failing units at the profile's `exclude_granularity` and retries, up to N rounds (default 5).<br>• A test with a diagnostic in its body or context gets `DNC(unit)`; its siblings get `DNC(collateral)`.<br>• A diagnostic with no location, a link error, or hitting the round limit gives `DNC(target)`.<br>• Excluded units are reported per round | P0 | Fixture: a **shared helper** uses a new API → the helper's unit and its callers end `DNC(unit)`, non-callers in the same unit `DNC(collateral)`, and other tests run. The header lists the exclusions per round |
+| EX-4 | **Load-failure repair:**<br>• The profile reports per-unit diagnostics.<br>• The core excludes the failing units at the profile's `exclude_granularity` and retries, up to N rounds (default 5).<br>• A test with a diagnostic in its body or context gets `DNC(unit)`; its siblings get `DNC(collateral)`, unless the profile can leave the test out alone: then they run (E145).<br>• A diagnostic with no location, a link error, or hitting the round limit gives `DNC(target)`.<br>• Excluded units are reported per round | P0 | Fixture: a **shared helper** uses a new API → the helper's unit and its callers end `DNC(unit)`, non-callers in the same unit `DNC(collateral)`, and other tests run. A **test** uses a new API → it ends `DNC(unit)`, and the others of its file run. The header lists the exclusions per round |
 | EX-5 | **Repetition protocol:**<br>• Phase 1: every arm runs once.<br>• Phase 2: for each row whose rule-relevant cells differ, or where a hybrid cell decides a non-neutral rule, those cells are rerun k−1 more times **in fresh processes** (default k = 3; separate `--repeat-hybrid`).<br>• Any disagreement → `FLAKY`.<br>• The header states the detection power ("a test failing 10% of runs passes 3/3 about 73% of the time") and that P→P on both sides is not rerun | P0 | On a 1,000-test fixture with 3 flips, exactly the flipped cells and the decisive hybrid cells are rerun |
 | EX-6 | **Compare like with like:** a hybrid (subset) cell is compared only with a pure-arm cell run on the **same selection** | P0 | An N-row's R01 subset is compared with an R11 run of the same subset, and the header shows it |
 | EX-7 | **Flip confirmation:** every verdict-bearing flip is confirmed by a serial run of the same selection in both arms. A flip that disappears is labelled `order-dependent` (on a randomised row, `not reproduced (inputs redrawn)`: NO-6, if built) and is not a transition. Until it is confirmed, the cell is `UNCONFIRMED` | P1 (M1: parallel-only flips that EX-5 repeated have the annotation `unconfirmed (parallel)` in the JSON; the other formats say once that no flip is confirmed) | A neighbour-dependent fixture is labelled order-dependent |
@@ -903,10 +903,10 @@ The core holds identity matching, classification, rules, commit review, the tool
 - **SW-10 (P0)** A regular target that only test targets depend on counts as test-support. Config can override this (OQ-2).
 - **SW-11 (P0) Compile repair.**
   - One file that does not compile breaks the whole test target **[V]**, but one build reports every failing file **[V]**.
-  - Parse `error:` lines and exclude those files, up to 5 rounds.
+  - Parse `error:` lines and leave out the tests that hold them, or the whole file when one is outside its tests (E145), up to 5 rounds.
   - Map diagnostics from macro-expansion buffers (`@Test`, `#expect`) back to the file and line of the expansion **[U mechanism]**.
   - Link errors, and errors with no location → `DNC(target)`.
-  - A test whose body or context contains a diagnostic → `DNC(unit)`. The other tests in an excluded file → `DNC(collateral)`.
+  - A test whose body or context contains a diagnostic → `DNC(unit)`. The other tests in a file excluded whole → `DNC(collateral)`.
   - **No API shims or stubs in v1** (NO-5).
 
 ### 12.4 Change detection with SwiftSyntax
@@ -1009,7 +1009,7 @@ Known flake sources: shared globals, `@MainActor` hops, `Date()`, `UUID()`, time
 
 | Limitation | Consequence | Shown when |
 |---|---|---|
-| DNC is per file | Siblings of a failing test are `DNC(collateral)` and Indeterminate | A row is `DNC(collateral)` |
+| DNC is per file where the error is outside every test | The file's other tests are `DNC(collateral)` and Indeterminate (E145) | A row is `DNC(collateral)` |
 | Per-case identity is unstable | One row per parameterised test in v1 | The report has a parameterised test row |
 | XCTest under SwiftPM loses skip and expected-failure | U6, U7, U9, U10, N5, N6, N7 and X5 disabled for XCTest rows; held reads "passed-or-skipped" | The report has XCTest rows (header `disabled:` line) |
 | Crash attribution needs isolated reruns | Cost grows with the number of tests that die. Concurrency crashes may be CR1 only | A test crashed or hung (CR1, `UNATTRIBUTED`) |

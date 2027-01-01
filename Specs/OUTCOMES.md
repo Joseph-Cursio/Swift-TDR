@@ -47,7 +47,7 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 - **Features:** [new and edited tests](Features/rules/new_and_modified.feature), [tests that don't compile with the other code](Features/rules/does_not_compile.feature) and [tests with a known issue](Features/rules/known_issues.feature).
 - **Works:** in 9 of the 16 real pull requests it named 31 tests that fail without the change and pass with it. Read against the diffs, none was wrong. A new test that passes without the feature it came with was called out, with the line it doesn't prove.
 - **Not met:**
-  - when one test in a file [can't compile with the old code](https://github.com/Joseph-Cursio/Swift-TDR/issues/77), no test in that file has a result there. A fix with a small addition then looks unproven. It cost results in 2 of the 16.
+  - when code outside the tests of a file, such as a helper in it, [can't compile with the old code](Features/rules/does_not_compile.feature), no test in that file has a result there. The report then names the error, and says that a file of its own would settle it.
   - a new test whose [known issue](Features/rules/known_issues.feature) happens only on the new code is suspicious if no other check of it fails on the old code, even if it honestly checks that a repaired helper reports a failure. The results can't tell it from a test that files away the pull request's own bug. With such a check it reads `verify`.
   - a new test that [checks nothing](https://github.com/Joseph-Cursio/Swift-TDR/issues/64) can read just like a good one, if it calls a new function. A check for this is planned.
   - revid doesn't measure which code a test runs, so for a held test it says "whether they execute the change: unknown". Coverage is planned.

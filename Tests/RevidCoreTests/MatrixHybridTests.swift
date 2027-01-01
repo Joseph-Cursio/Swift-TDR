@@ -1,4 +1,4 @@
-import RevidCore
+@testable import RevidCore
 import Testing
 
 /// §6.6, FI-10, EX-3, EX-5, EX-6: the matrix with the hybrid arms.
@@ -152,5 +152,34 @@ struct MatrixHybridTests {
         let repair = RepairReport(rounds: [round])
         let builder = MatrixBuilder(tier: .two, arms: [ArmResult(arm: .r00, status: .ran, repair: repair)])
         #expect(builder.baseBroken([])?.hasPrefix("the base tests needed compile repair") == true)
+    }
+
+    @Test("B1: a base test left out counts as repair, and a test of a file excluded later counts as the file (E145)")
+    func leftOutBase() {
+        let test = LeftOutTest(test: "M/a()", file: "Tests/M/S.swift")
+        let left = RepairRound(number: 1, target: nil, excluded: [], diagnostics: 1, leftOut: [test])
+        var repair = RepairReport(rounds: [left])
+        #expect(repair.repaired && repair.leftOut == [test])
+        let builder = MatrixBuilder(tier: .two, arms: [ArmResult(arm: .r00, status: .ran, repair: repair)])
+        #expect(builder.baseBroken([]) == "the base tests needed compile repair (EX-4): 1 test(s) left out, "
+            + "0 file(s) excluded, 0 target(s) not loaded")
+        repair.rounds.append(RepairRound(number: 2, target: "M", excluded: ["Tests/M/S.swift"], diagnostics: 1))
+        #expect(repair.leftOut.isEmpty && repair.excluded == ["Tests/M/S.swift"])
+        let lines = MatrixRenderer.armDetailLines(ArmResult(arm: .r01, status: .ran, repair: repair))
+        #expect(lines == [
+            "    repair round 1 (whole build) left out M/a() (Tests/M/S.swift) (1 diagnostic(s), EX-4)",
+            "    repair round 2 (M alone) excluded Tests/M/S.swift (1 diagnostic(s), EX-4)",
+        ])
+    }
+
+    @Test("A cell that did not compile shows the compiler's messages, three at most; no other cell does (E145)")
+    func compilerLines() {
+        let issue = IssueEvidence(location: nil, message: "left out", details: ["f:1: a", "f:2: b", "f:3: c", "f:4: d"])
+        let shown = { (outcome: Outcome) in
+            MatrixRenderer.compilerLines(issue, of: CellResult(outcome: outcome, issues: [issue]))
+        }
+        #expect(shown(.dncUnit) == ["f:1: a", "f:2: b", "f:3: c", "and 1 more"])
+        #expect(shown(.dncCollateral) == shown(.dncUnit))
+        #expect(shown(.fail(site: .assertion)).isEmpty)
     }
 }

@@ -82,7 +82,7 @@ struct PRCommandHybridEndToEndTests {
         output.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
     }
 
-    @Test("A shared helper using a new API: DNC(unit) and DNC(collateral) in R01; a new test tells old code from new")
+    @Test("A shared helper using a new API: DNC(unit) in R01, and the test beside it runs; a new test discriminates")
     func sharedHelperAndNewTest() throws {
         let fixture = try GitFixture()
         defer { fixture.remove() }
@@ -90,7 +90,7 @@ struct PRCommandHybridEndToEndTests {
         let head = try Self.sharedHelperHead(fixture)
 
         let run = try CLIRun.revid([
-            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+            "pr", "--provenance", "--all", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
         let rows = Self.rows(run.stdout)
@@ -99,21 +99,20 @@ struct PRCommandHybridEndToEndTests {
         #expect(row("expected CalcTests/halvesOddUp() new — FAIL@A — PASS N1 Demonstrates change"))
         // R01 D on a Support-affected row: no rule names it, so the row is Indeterminate (docs/rules.md).
         #expect(row("indeterminate CalcTests/usesHelper() support-affected PASS DNC PASS PASS R01 DNC(unit)"))
-        #expect(row(
-            "indeterminate CalcTests/neighbour() support-affected PASS DNC(collateral) PASS PASS R01 DNC(collateral)"
-        ))
+        // E145: the test beside it in the file is judged all the same.
+        #expect(row("neutral CalcTests/neighbour() support-affected PASS PASS PASS PASS U1 Held"))
         #expect(row("note CalcTests/dropped() dropped PASS — PASS — X2 Redundant removal"))
         #expect(row("indeterminate ExtraTests/extra() new — HARNESS-INCOMPATIBLE"))
         #expect(run.stdout.contains("repair round 1 (whole build) excluded Sources/CalcSupport/Fixtures.swift"))
-        #expect(run.stdout.contains("repair round 2 (CalcTests alone) excluded Tests/CalcTests/UsesHelper.swift"))
+        #expect(run.stdout.contains("repair round 2 (CalcTests alone) left out CalcTests/usesHelper() (Tests/"))
         #expect(run.stdout.contains("    HARNESS-INCOMPATIBLE: ExtraTests (target-missing)"))
         #expect(run.stdout.contains("R11 ran the same selection"))
         // EX-2: the manifest change makes every row Support-affected, New or Dropped, so the
-        // hybrids run the rows meaningful in them less the preassigned ones: R01 skips the two
-        // DNC rows and extra() (6 − 3), and says so (E92); the two New rows are not meaningful
+        // hybrids run the rows meaningful in them less the preassigned ones: R01 skips the
+        // DNC row and extra() (6 − 2), and says so (E92); the two New rows are not meaningful
         // in R10, which runs the other 5.
-        #expect(run.stdout.contains("R01 ran 3 of the 6 row(s) meaningful in it (EX-2); the other 3 were not run: "
-            + "2 read DNC after repair (EX-4) and 1 read HARNESS-INCOMPATIBLE from a gated target (SW-9); "
+        #expect(run.stdout.contains("R01 ran 4 of the 6 row(s) meaningful in it (EX-2); the other 2 were not run: "
+            + "1 read DNC after repair (EX-4) and 1 read HARNESS-INCOMPATIBLE from a gated target (SW-9); "
             + "R11 ran the same selection"))
         #expect(run.stdout.contains("R10 ran 5 test(s), the rows meaningful in it (EX-2)"))
         #expect(!run.stdout.contains("revid-arms/"))

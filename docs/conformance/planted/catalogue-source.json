@@ -61,6 +61,11 @@
           "readme_control": "The same new test passes on both versions (N3)"
         },
         {
+          "id": "n1-beside-new-api",
+          "readme_planted": "A test of a fix beside a test of a new API in one file: only the latter is left out on old code (N1, N2)",
+          "readme_control": "The new API is called in a helper of the file: the whole file is left out (Indeterminate)"
+        },
+        {
           "id": "n1i-setup-failure",
           "readme_planted": "A new suite's init fails on old code (N1i)",
           "readme_control": "Old code fails at the assertion, not in setup (N1)"

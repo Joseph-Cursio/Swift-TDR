@@ -307,7 +307,7 @@ four probes on Swift 6.4 (scratch packages, recorded below) and a judged panel o
 |---|---|---|
 | Workspaces | One per production revision, test trees swapped in place (SW-8) | Cached workspaces across runs |
 | Manifest drift | Static per-target and package-level comparison (SW-9, D19) | `dump-package` for non-static manifests |
-| Repair | File exclusion, whole build then per target, DNC(unit/collateral/target) (EX-4, SW-11) | A finer `exclude_granularity` |
+| Repair | File exclusion, whole build then per target, DNC(unit/collateral/target) (EX-4, SW-11) | (since E145: single tests) |
 | Selection | EX-2 selection, the partner run on the same patterns (EX-6), `--hybrid-full` | EX-7 serial confirmation (P1) |
 | Matrix | FI-10 pairs for every class, cell precedence, EX-5 requests per cell | The §7.7 rules and levels |
 
@@ -380,7 +380,8 @@ hybrid cells (since E86 an unchanged one that reads no files sets no package-lev
 targets are gated on the convention layout); the judged design proposed it as a fallback,
 deferred.
 
-**E28. Compile repair in every arm (EX-4, SW-11, `SwiftWorkspace.repair`).** Round 1 is one
+**E28. Compile repair in every arm (EX-4, SW-11, `SwiftWorkspace.repair`) (amended by E145: a test that holds the
+error is left out alone).** Round 1 is one
 `swift build --build-tests`. Then each test target in the repair scope (a pure arm: every test
 target; a hybrid: the swapped ones) builds alone (`--target T`) until it succeeds. A located
 error in a `.swift` file under a scope root empties that file (a unit) and counts a round for
@@ -396,7 +397,7 @@ summary lines skipped). Rounds and exclusions are reported per arm; since swiftb
 failing files a few at a time and not deterministically, the header says rounds may differ
 between runs (the PRD's "one build reports every failing file" is not true of swiftbuild).
 
-**E29. DNC kinds (EX-4).** A test in an emptied file is DNC(unit) when a diagnostic of any round
+**E29. DNC kinds (EX-4) (amended by E145).** A test in an emptied file is DNC(unit) when a diagnostic of any round
 falls in its declaration (attributes included) or its context, else DNC(collateral)
 (`DNCAssignment`). Context (`DNCContextFinder`) is the innermost enclosing type's header and
 attributes, stored instance properties (not computed or static ones), initialisers and XCTest
@@ -4097,3 +4098,41 @@ E35, E40 and E106, #60).**
 - *Schema.* 1.10: the new rule ID.
 - *Tests.* `OldSupportRuleCases`; `Specs/Features/rules/does_not_compile.feature`; the planted `s6-red-at-head`, whose
   control is the issue's example.
+
+**E145. A test that doesn't compile is left out alone (EX-4, SW-11, NO-5; amends E28, E29 and E97, #77).**
+- *The problem.* A pull request fixes a function, adds another, and tests both in one file. With the old code the test
+  of the new function can't compile. revid emptied the whole file, so the test that proves the fix had no result and
+  the headline said that no test changes outcome. In the M0 measurements 98 of 1,230 indeterminate rows had this cause,
+  in 10 of 41 pull requests. The report didn't say that two files would have settled it.
+- *Now.* When every error in a file is in a test, those tests are left out and the rest of the file is built. A left-out
+  test is its whole declaration with its attributes, replaced by blanks (`TestRemoval`), so every other line and column
+  stays. It reads DNC(unit), and the others run. An error anywhere else in the file empties it as before: in a helper,
+  an import, a suite's attribute or stored property.
+- *What can't be left out alone.* A test that overrides another, as the inherited one would run under its name. A test
+  that other code needs: a list of tests, a `#selector`, an override in a subclass, another test that calls it. revid
+  learns this from the next build, by an error that names the test, or that is in its file and outside the tests. It
+  then starts again with that file whole. Otherwise an error of revid's own making would count against healthy code: a
+  deleted test that caught a bug read X3, "Removed with its API". And a test in a file that two targets share through a
+  symbolic link, as it would be gone from both.
+- *No test is edited.* A test either runs as its author wrote it or doesn't run. Blanking a part of a test, or writing
+  a stand-in for the missing function, would be NO-5's "edited" and "generated"; leaving one out is neither. The
+  header's sentence says what is left out.
+- *Never fewer results than before.* Leaving tests out one by one can take more rounds, or end in a link error. When a
+  target is given up after a test was left out of it, or the last build fails, the files are written back and that
+  target, or all of them, is repaired again by whole files. The report has the rounds of the attempt that counts, and the
+  header says how many files were emptied for this, and why.
+- *Like with like.* A hybrid and its pure partner run the same selection (EX-6), without the left-out tests in both.
+- *B1.* A base test that is left out still counts as a base that needed repair (E29).
+- *What the report says.* A cell that didn't compile now has the compiler's messages below it, at most three, in the
+  terminal and the comment; the JSON had them for DNC(unit) only (E97). DNC(collateral)'s message names the test or the
+  code that holds the error, and a line in the header says that a file of its own would let the tests be judged, except
+  where the rest didn't build without the tests anyway. In the comment the messages of the less serious findings are in
+  a list below their collapsed table. A
+  repair round lists the tests it left out (`left_out`, schema 1.11).
+- *Limits.* A helper in the test's own file still takes the file with it, also when only one test uses it. Something in
+  the rest of the file can in theory mean something else when a test is gone, such as a call that the test's name hid.
+  What the left-out test would have set up for a later one is missing, in both arms.
+  A genuine error that happens to name a left-out test, as when a test is called what the new function is, empties the
+  file although it need not.
+- *Tests.* `TestRemovalTests`, `LeftOutTestEndToEndTests` (real builds), `RepairDiagnosticsRegressionTests`;
+  `Specs/Features/rules/does_not_compile.feature`; the planted `n1-beside-new-api`.
