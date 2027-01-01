@@ -87,6 +87,14 @@ struct SupervisedProcessTests {
         #expect(registry.beginInterrupt() == nil)
     }
 
+    @Test("After an interrupt a kept run's folder stays, and its commands end")
+    func interruptedKeptRun() {
+        let registry = CleanupRegistry()
+        registry.register(directory: "/kept", isKept: true)
+        registry.register(directory: "/other")
+        #expect(registry.beginInterrupt()?.directories == ["/other"])
+    }
+
     @Test("E132: the processes are listed again when ps was cut off, but not for ever")
     func processTableIsReadAgain() {
         let table = [ProcessSession.Member(pid: 7, parent: 1)]

@@ -28,9 +28,9 @@ public enum SwiftMatrixPipeline {
         let runName = UUID().uuidString
         let scratch = FilePath.join(request.settings.scratchRoot, runName)
         CleanupRegistry.shared.installSignalHandlers()
-        CleanupRegistry.shared.register(directory: scratch)
+        CleanupRegistry.shared.register(directory: scratch, isKept: request.settings.keepWorkspaces)
         CleanupRegistry.shared.register { removeLockFiles(ofRun: runName) }
-        try ScratchRuns.claim(scratch)
+        try ScratchRuns.claim(scratch, isKept: request.settings.keepWorkspaces)
         let locale = LocaleProbe.run(
             request.settings.localeProbe, directory: FilePath.join(scratch, "locale-probe"),
             configured: request.settings.testVariables

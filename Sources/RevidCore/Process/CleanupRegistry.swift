@@ -16,6 +16,8 @@ public final class CleanupRegistry: Sendable {
     private struct State {
         var sessions: Set<pid_t> = []
         var directories: Set<String> = []
+        /// Those of `directories` that stay after an interrupt.
+        var kept: Set<String> = []
         var sources: [any DispatchSourceSignal] = []
         var actions: [@Sendable () -> Void] = []
         var cancelled = false
@@ -41,6 +43,8 @@ public final class CleanupRegistry: Sendable {
             }
             let pid = try body()
             state.sessions.insert(pid)
+            // For `revid clean`, should this revid be killed and clean up nothing itself (E135).
+            state.directories.forEach { ScratchRuns.record(session: pid, in: $0) }
             return pid
         }
         guard let pid else {
@@ -67,12 +71,21 @@ public final class CleanupRegistry: Sendable {
         state.withLock { _ = $0.sessions.remove(session) }
     }
 
-    public func register(directory: String) {
-        state.withLock { _ = $0.directories.insert(directory) }
+    /// `directory` is removed on an interrupt, unless it `isKept` (`--keep-workspaces`, E135).
+    public func register(directory: String, isKept: Bool = false) {
+        state.withLock { state in
+            state.directories.insert(directory)
+            if isKept {
+                state.kept.insert(directory)
+            }
+        }
     }
 
     public func unregister(directory: String) {
-        state.withLock { _ = $0.directories.remove(directory) }
+        state.withLock { state in
+            state.directories.remove(directory)
+            state.kept.remove(directory)
+        }
     }
 
     /// Adds work an interrupt does after removing the directories (SwiftPM's lock files, say).
@@ -145,7 +158,9 @@ public final class CleanupRegistry: Sendable {
                 return nil
             }
             state.cancelled = true
-            return Remains(sessions: state.sessions, directories: state.directories, actions: state.actions)
+            return Remains(
+                sessions: state.sessions, directories: state.directories.subtracting(state.kept), actions: state.actions
+            )
         }
     }
 }

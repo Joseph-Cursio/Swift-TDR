@@ -1,3 +1,4 @@
+import Foundation
 import Gherkin
 import GherkinTesting
 import RevidCore
@@ -68,10 +69,6 @@ struct CommandStepsTests {
             steps: files + "    When the command is \"swift test\""
         ),
         GlueCase(
-            "revid clean", fails: "the command is \"revid clean\"", saying: "No scenario runs revid clean",
-            steps: files + "    When the command is \"revid clean\""
-        ),
-        GlueCase(
             "an unknown signal", fails: "the command \"revid pr\" is sent SIGKILL while it tests", saying: "is none of",
             steps: files + "    When the command \"revid pr\" is sent SIGKILL while it tests"
         ),
@@ -79,6 +76,11 @@ struct CommandStepsTests {
             "an unknown stage", fails: "the command \"revid pr\" is sent SIGINT while it sleeps",
             saying: "while it builds or tests", steps: files
                 + "    When the command \"revid pr\" is sent SIGINT while it sleeps"
+        ),
+        GlueCase(
+            "an unknown stage of an earlier run", fails: "the command \"revid pr\" was killed while it sleeps",
+            saying: "while it builds or tests", steps: files
+                + "    Given the command \"revid pr\" was killed while it sleeps"
         ),
         GlueCase(
             "a run that ends too soon", fails: "the command \"revid pr --tier 5\" is sent SIGINT while it tests",
@@ -143,6 +145,21 @@ struct CommandStepsTests {
     @Test("A scenario that can't mean what it says fails", arguments: badScenarios)
     func badScenario(_ glue: GlueCase) async throws {
         try await glue.expectFailure()
+    }
+
+    @Test("revid clean isn't run when it would work on other runs than the scenario's")
+    func cleanOnOtherRuns() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("revid-specs-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let revid = folder.appendingPathComponent("revid")
+        func check(root: String) throws {
+            try Data("#!/bin/sh\necho 'would remove 0 run directories from \(root)'\n".utf8).write(to: revid)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: revid.path)
+            try RevidCommand.requireOwnRuns(revid, [:], folder: folder)
+        }
+        try check(root: folder.path + "/revid-arms")
+        #expect(throws: StepFailure.self) { try check(root: "/var/folders/x/T/revid-arms") }
     }
 
     /// ``PullRequestJudge`` puts a report together as `revid pr` does. What stands above the provenance is all most

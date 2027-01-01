@@ -46,7 +46,7 @@ swift run revid pr --format markdown                  # the PR comment (GitHub-f
 swift run revid config --explain                      # the settings revid pr would use, and where each came from
 swift run revid rules                                 # the §7.7 rule table (docs/rules.md)
 swift run revid schema                                # the JSON Schema of revid pr --format json
-swift run revid clean                                 # removes what killed runs left; skips live runs
+swift run revid clean                                 # stops and removes what killed runs left; --dry-run only says what
 ```
 
 **`revid pr` runs the code of both commits on your machine without a sandbox** (manifests, plugins, macros and
@@ -67,7 +67,10 @@ read HARNESS-INCOMPATIBLE. A hybrid runs only the rows meaningful in it, and its
 reruns the same selection so the two are compared like with like. Tests a crash or hang left
 without an outcome are rerun one per process (CRASH, TIMEOUT or UNATTRIBUTED), cells that flip
 are repeated alone in fresh processes, and everything revid started is killed when it finishes
-or is interrupted.
+or is interrupted. If revid itself is killed (`kill -9`, a crash), its tests go on: `revid clean` then stops
+them and removes the run's files. It stops only commands that revid noted down when it started them, and names
+any other process that works in the run's folder. Runs made with `--keep-workspaces` stay until
+`revid clean --kept` (E135).
 
 Every row is then judged by the PRD's §7.7 rule table ([docs/rules.md](docs/rules.md)): each
 finding has a rule ID (U2 Regression, N1 Demonstrates change, X1 Deleted instead of fixed, …), a
