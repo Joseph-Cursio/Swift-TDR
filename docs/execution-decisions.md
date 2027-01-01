@@ -4045,3 +4045,14 @@ E35, E40 and E106, #60).**
   JSON has the remarks in `annotations`, and `revid classify` doesn't show them.
 - *Limits.* A test merged into one that was there before isn't named, nor is a duplicate that stays.
 - *Tests.* `PossibleReplacementTests`, `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.
+
+**E143. The report says what was edited in a test, and where it is (CL-3; amends E106, #83).**
+- *Values as written.* The comparator keeps a value as its tokens, so the reasons read `expected " a " → " ab "`, as if
+  the strings had spaces. `SpelledValue` writes literals, calls, tuples and lists as they usually are; operators keep
+  spaces around them. A value with an interpolated string, or with a quote in a regex, stays as tokens, as the end of
+  the string isn't plain. In a string, a character that can't be seen, such as a no-break space, is an escape.
+- *Cases.* When a written-out list changed, the reasons name the cases that went and came: `case (200, 25, 150) →
+  (200, 25, 195)`. As many that went as came, up to three, are paired in their order; else each list has its count and
+  at most three of its cases. An edit that only adds or reorders cases says just that.
+  `revid classify` shows both too.
+- *Tests.* `EditReasonsTests`.

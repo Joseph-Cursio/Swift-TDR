@@ -32,9 +32,15 @@ public protocol BodyComparator: Sendable {
 
     /// E142: the functions and properties of the package's production code whose values `test` checks, by name.
     func checkedNames(of test: InventoryEntry) -> Set<String>
+
+    /// E143: a value of the inventory, such as one of ``ArgumentsFacts/cases``, as a report shows it.
+    func spelled(_ value: String) -> String
 }
 
 public extension BodyComparator {
     /// None, for a profile that can't tell.
     func checkedNames(of _: InventoryEntry) -> Set<String> { [] }
+
+    /// As it is.
+    func spelled(_ value: String) -> String { value }
 }

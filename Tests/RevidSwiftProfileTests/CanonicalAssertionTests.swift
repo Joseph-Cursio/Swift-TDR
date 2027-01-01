@@ -116,7 +116,7 @@ struct CanonicalAssertionTests {
         BodyFixture.expectAssertive(
             try BodyFixture.compare("#expect(state() == Status.ok)", "#expect(state() == Status.failed)"),
             .changed,
-            reasons: ["expected Status . ok → Status . failed"]
+            reasons: ["expected Status.ok → Status.failed"]
         )
         let facts = try BodyFixture.facts(
             "#expect(a == Status.ok)\n#expect(b == Module.Kind.x)\n#expect(c == config.mode)"
@@ -141,7 +141,7 @@ struct CanonicalAssertionTests {
             base: try BodyFixture.xctest(#"XCTAssertEqual(error?.message, "a " + "b.", text)"#),
             head: try BodyFixture.xctest(#"XCTAssertEqual(error?.message, "a " + "b, " + "c.", text)"#)
         )
-        BodyFixture.expectAssertive(comparison, .changed, reasons: [#"expected " a b. " → " a b, c. ""#])
+        BodyFixture.expectAssertive(comparison, .changed, reasons: [#"expected "a b." → "a b, c.""#])
         #expect(try BodyFixture.facts(#"#expect(m == "a" + "b")"#).inputLiterals.isEmpty)
     }
 
