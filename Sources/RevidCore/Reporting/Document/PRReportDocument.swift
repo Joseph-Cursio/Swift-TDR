@@ -9,10 +9,10 @@ import Foundation
 /// `headline.changed` has two causes, B1 or a failed head build, a change of meaning E53's list of
 /// breaking changes does not cover. 1.5 adds E106's `folded-helper` row flag.
 /// 1.6 adds the where-to-look kind `helper-file` (E106). 1.7 adds the rules U10, N6 and N7 (E127).
-/// 1.8 adds the rule S5 (E133).
+/// 1.8 adds the rule S5 (E133). 1.9 adds a row's `line` and its facts' `reasons` (E143).
 public struct PRReportDocument: Hashable, Sendable, Encodable {
     /// The schema version this document follows.
-    public static let currentSchemaVersion = "1.8"
+    public static let currentSchemaVersion = "1.9"
 
     public var schemaVersion: String
     public var header: Header

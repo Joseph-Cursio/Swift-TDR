@@ -80,6 +80,10 @@ public struct SwiftBodyComparator: BodyComparator {
         return BodyComparison(kind: .structural, direction: nil, reasons: [])
     }
 
+    public func spelled(_ value: String) -> String {
+        SpelledValue.of(value)
+    }
+
     /// D12: assertions compared as multisets of signatures. Matching signatures cancel, then
     /// those that read alike (``AssertionSignature/readAlike(_:_:)``); what is left is paired in
     /// source order, and the surplus is removed (looser) or added (stricter).

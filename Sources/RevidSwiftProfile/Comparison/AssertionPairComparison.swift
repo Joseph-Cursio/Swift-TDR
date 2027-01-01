@@ -158,6 +158,6 @@ enum AssertionPairComparison {
     }
 
     private static func list(_ values: [String]) -> String {
-        values.isEmpty ? "none" : values.joined(separator: ", ")
+        values.isEmpty ? "none" : values.map(SpelledValue.of).joined(separator: ", ")
     }
 }

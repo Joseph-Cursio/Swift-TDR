@@ -113,22 +113,21 @@ Feature: What stands behind a finding
           LedgerTests/quarter() R10 FAIL@A: Expectation failed: reduced(200, by: 25) == 150 (Tests/LedgerTests/DiscountTests.swift:4:24)
         """
 
-    # The comment gives the failures of suspicious findings only. This one is at level "verify", in a folded table, and
-    # the line at the top says that the test discriminates. Should the comment show the two values as well?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/83
-    @undecided
-    Scenario: The comment shows neither the old nor the new expected value
-      Then the comment mentions "Test quality: new/modified tests: 1 of 1 discriminate (M3)"
-      And the comment mentions "M3 Intended behaviour change"
-      And the comment does not mention "== 150"
-      And the comment does not mention "== 195"
+    # The comment quotes the failures of suspicious findings only, and this one is at level "verify", in a folded table.
+    Scenario: The comment shows both values with the edited test
+      Then the comment mentions "M3 Intended behaviour change"
+      And the comment has the lines:
+        """
+        **Edited tests**
 
-  Rule: A test that never failed has no message, so the report shows neither the old assertion nor the new
+        - `LedgerTests/quarter()` (`Tests/LedgerTests/DiscountTests.swift:4`): `expected 150 → 195`
+        """
 
-    # The test still passes in all four runs, so the finding rests on the edit alone. revid knows what the edit was:
-    # `revid classify` prints the reason. Should the report give it, with the test's file and line?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/83
-    @undecided
+  Rule: The report says what was edited in a test, and where the test is (E143)
+
+    A finding such as "Possibly weakened" is a request to look at an edit. A test that passes in all four runs has no
+    failure message that would show it.
+
     Scenario: An assertion now accepts almost anything
       Given Sources/Ledger/Discount.swift, the same at base and head, is:
         """swift
@@ -156,8 +155,53 @@ Feature: What stands behind a finding
         | test                  | class              | reason                   |
         | LedgerTests/quarter() | modified-assertive | == → >; expected 150 → 0 |
       And the report mentions "M2 Possibly weakened (changed)  no changed symbol referenced"
-      And the report does not mention "150 → 0"
-      And the report does not mention "DiscountTests.swift"
+      And the report has the lines:
+        """
+        Edited tests:
+          LedgerTests/quarter() (Tests/LedgerTests/DiscountTests.swift:4): == → >; expected 150 → 0
+        """
+      And the comment has the lines:
+        """
+        **Edited tests**
+
+        - `LedgerTests/quarter()` (`Tests/LedgerTests/DiscountTests.swift:4`): `== → >`; `expected 150 → 0`
+        """
+      And the JSON mentions "expected 150 → 0"
+
+    Scenario: A case of a parameterised test expects another value
+      Given Sources/Ledger/Discount.swift at base is:
+        """swift
+        public func reduced(_ price: Int, by percent: Int) -> Int { price - price * percent / 100 }
+        """
+      And Sources/Ledger/Discount.swift at head is:
+        """swift
+        public func reduced(_ price: Int, by percent: Int) -> Int { price - price * percent / 1000 }
+        """
+      And Tests/LedgerTests/DiscountTests.swift at base is:
+        """swift
+        import Ledger
+        import Testing
+
+        @Test(arguments: [(200, 0, 200), (200, 25, 150)])
+        func prices(price: Int, percent: Int, expected: Int) { #expect(reduced(price, by: percent) == expected) }
+        """
+      And Tests/LedgerTests/DiscountTests.swift at head is:
+        """swift
+        import Ledger
+        import Testing
+
+        @Test(arguments: [(200, 0, 200), (200, 25, 195)])
+        func prices(price: Int, percent: Int, expected: Int) { #expect(reduced(price, by: percent) == expected) }
+        """
+      And the tests give:
+        | test                                         | R00  | R01    | R10    | R11  |
+        | LedgerTests/prices(price:percent:expected:) | PASS | FAIL@A | FAIL@A | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                                         | finding                      | level  |
+        | LedgerTests/prices(price:percent:expected:) | M3 Intended behaviour change | verify |
+      And the report mentions "arguments changed; case (200, 25, 150) → (200, 25, 195)"
+      And the comment mentions "`case (200, 25, 150) → (200, 25, 195)`"
 
   Rule: The report says why each finding was made, why it may be harmless, and what its labels mean (FI-6, E136)
 

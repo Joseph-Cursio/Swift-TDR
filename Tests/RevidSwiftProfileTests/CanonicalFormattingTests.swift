@@ -35,7 +35,7 @@ struct CanonicalFormattingTests {
         let result = RevisionPairFixture.classifyFile(Self.path, base: source("[1, 2]"), head: source("[1, 3,]"))
         let row = try RevisionPairFixture.row("AppTests/f(n:)", in: result)
         #expect(row.changeClass == .modifiedInput)
-        #expect(row.reasons == ["arguments changed"])
+        #expect(row.reasons == ["arguments changed", "case 2 → 3"])
     }
 
     @Test(

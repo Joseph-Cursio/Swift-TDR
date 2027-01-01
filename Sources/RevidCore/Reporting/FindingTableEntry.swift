@@ -9,8 +9,12 @@ enum FindingTableEntry {
         var helperFiles: [String]
         /// Those that every member has (E140).
         var remarks: [FindingRemark]
+        /// Every member, in the table's order.
+        var rows: [MatrixRow]
 
-        init(_ findings: [Finding]) {
+        init(_ rows: [MatrixRow]) {
+            self.rows = rows
+            let findings = rows.compactMap(\.verdict?.primaryFinding)
             helperFiles = Set(findings.flatMap(\.whereToLook).compactMap(\.helperFile)).sorted()
             remarks = (findings.first?.remarks ?? []).filter { remark in
                 findings.allSatisfy { $0.remarks.contains(remark) }
@@ -20,6 +24,17 @@ enum FindingTableEntry {
 
     /// At most this many changed helpers' or support files are named in one cell.
     static let helperFileCap = 3
+
+    /// At most this many edited tests of a group are described (E143).
+    static let editedRowCap = 3
+
+    /// The rows whose edits the report describes, if they were edited.
+    var editedRows: [MatrixRow] {
+        switch self {
+        case .row(let row): [row]
+        case .group(_, _, let shared): shared.rows
+        }
+    }
 
     var lead: MatrixRow {
         switch self {

@@ -1893,6 +1893,10 @@
         "id" : {
           "$ref" : "#/$defs/TestKey"
         },
+        "line" : {
+          "minimum" : 0,
+          "type" : "integer"
+        },
         "match" : {
           "$ref" : "#/$defs/TestMatch"
         },
@@ -1970,6 +1974,12 @@
           },
           "type" : "array"
         },
+        "reasons" : {
+          "items" : {
+            "type" : "string"
+          },
+          "type" : "array"
+        },
         "silence_markers" : {
           "items" : {
             "type" : "string"
@@ -2016,6 +2026,7 @@
       "required" : [
         "flags",
         "links",
+        "reasons",
         "silence_markers",
         "support_causes",
         "trial_budgets"
@@ -2663,7 +2674,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.8",
+  "$id" : "urn:revid:schema:pr-report:1.9",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2709,7 +2720,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.8"
+        "1.9"
       ],
       "type" : "string"
     },

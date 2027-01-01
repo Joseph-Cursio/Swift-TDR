@@ -60,6 +60,8 @@ enum MarkdownFindingTable {
             if !hidden.isEmpty {
                 body += ["", "… \(hidden.reduce(0) { $0 + $1.rowCount }) more: \(allHint)"]
             }
+            let edits = MarkdownEditedTests.lines(Array(shown))
+            body += edits.isEmpty ? [] : [""] + edits
             let name = level.rawValue.prefix(1).uppercased() + level.rawValue.dropFirst()
             return MarkdownComment.details(summary: "\(name) (\(rows))", body: body)
         }

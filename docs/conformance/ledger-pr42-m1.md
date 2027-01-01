@@ -13,6 +13,10 @@ Lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first
 | SUSPICIOUS | `LedgerTests.FormatterTests/formatsZeroAmount()` | unchanged | PASS | **FAIL@A** | **U2 Regression** | `Formatter.swift:88-95` [static] |
 | SUSPICIOUS | `LedgerTests.MoneyTests/totalOfEmptyIsZero()` | modified-assertive | PASS / PASS | PASS / PASS | **M2 Possibly weakened (looser)** | `Money.swift:12-19` [static] |
 
+**Edited tests**
+
+- `LedgerTests.MoneyTests/totalOfEmptyIsZero()` (`Tests/LedgerTests/MoneyTests.swift:31`): `== → <=`
+
 <details><summary>X1r · Replaced; confirm intent · <code>LedgerTests.LegacyTests/testTruncatesNegative()</code>: why flagged / why benign</summary>
 
 **Why flagged:** The old spec fails, and a new spec covers the same code\

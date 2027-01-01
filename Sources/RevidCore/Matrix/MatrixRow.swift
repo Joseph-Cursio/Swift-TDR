@@ -74,6 +74,11 @@ public struct MatrixRow: Hashable, Sendable, Codable {
         (arm.tests == .base ? baseTest : headTest) ?? key(in: arm).map { TestDeclaration(key: $0) }
     }
 
+    /// The line of ``file`` on which the test starts, its attributes included; `nil` when not known.
+    public var line: Int? {
+        (headTest ?? baseTest)?.span?.start
+    }
+
     /// Which row this is: rows can share a key (E119).
     public var identity: RowIdentity {
         RowIdentity(key: key, baseSpan: baseTest?.span, headSpan: headTest?.span)

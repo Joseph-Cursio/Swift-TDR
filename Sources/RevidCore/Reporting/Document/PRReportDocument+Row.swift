@@ -7,6 +7,8 @@ public extension PRReportDocument {
         public var `class`: ChangeClass
         public var framework: String
         public var file: String
+        /// E143: the line of `file` on which the test starts.
+        public var line: Int?
         public var changesOutcome: Bool
         public var repeated: Bool
         public var selectionDependent: Bool
@@ -28,6 +30,7 @@ public extension PRReportDocument {
             self.class = row.changeClass
             framework = row.framework
             file = row.file
+            line = row.line
             changesOutcome = row.changesOutcome
             repeated = row.repeated
             selectionDependent = row.selectionDependent

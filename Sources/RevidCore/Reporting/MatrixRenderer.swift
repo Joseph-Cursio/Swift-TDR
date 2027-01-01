@@ -32,7 +32,8 @@ public enum MatrixRenderer {
     }
 
     /// The report once the findings engine ran (RP-2, RP-3, E48, E49): the headline, then the
-    /// table with its reasons and the hunk view in TQ-6's order (E52), the evidence, the legend and the provenance.
+    /// table with the edits (E143), its reasons and the hunk view in TQ-6's order (E52), the evidence, the legend and
+    /// the provenance.
     static func findingsText(
         _ report: MatrixReport, findings: FindingsReport, all: Bool, fullProvenance: Bool
     ) -> String {
@@ -40,7 +41,9 @@ public enum MatrixRenderer {
         lines += HeadlineRenderer.lines(findings, baseBroken: report.headline.baseBroken)
         let table = ["Tests (\(report.rows.count)):"] + FindingTableRenderer.lines(report, all: all)
         let hunks = HunkViewRenderer.lines(report, all: all)
-        let tables = [table, WhyFlaggedRenderer.lines(report, all: all)]
+        let tables = [
+            table, EditedTestsRenderer.lines(report, all: all), WhyFlaggedRenderer.lines(report, all: all),
+        ]
         let sections = findings.lead.view == .table ? tables + [hunks] : [hunks] + tables
         for section in sections where !section.isEmpty {
             lines.append("")

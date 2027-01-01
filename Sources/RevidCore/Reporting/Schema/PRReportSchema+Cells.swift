@@ -39,6 +39,8 @@ extension PRReportSchema {
                 ]))),
                 "trial_budgets": .required(Schema.array(Schema.optionalCount)),
                 "silence_markers": .required(Schema.array(Schema.string)),
+                // CL-3, E143: what was edited, `expected 150 → 0`.
+                "reasons": .required(Schema.array(Schema.string)),
             ]),
             "TestMatch": Schema.object("ID-6: how the base test was matched to the head test (ID-5).", [
                 "method": .required(Schema.cases(TestMatch.Method.self)),
@@ -52,6 +54,8 @@ extension PRReportSchema {
                 "class": .required(Schema.cases(ChangeClass.self)),
                 "framework": .required(Schema.string),
                 "file": .required(Schema.string),
+                // E143: the line of `file` on which the test starts.
+                "line": .optional(Schema.count),
                 "changes_outcome": .required(Schema.boolean),
                 "repeated": .required(Schema.boolean),
                 "selection_dependent": .required(Schema.boolean),
