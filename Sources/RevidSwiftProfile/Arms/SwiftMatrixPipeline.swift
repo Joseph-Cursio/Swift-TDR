@@ -28,7 +28,7 @@ public enum SwiftMatrixPipeline {
         let runName = UUID().uuidString
         let scratch = FilePath.join(request.settings.scratchRoot, runName)
         CleanupRegistry.shared.installSignalHandlers()
-        CleanupRegistry.shared.register(directory: scratch)
+        CleanupRegistry.shared.register(directory: scratch, isKept: request.settings.keepWorkspaces)
         CleanupRegistry.shared.register { removeLockFiles(ofRun: runName) }
         try ScratchRuns.claim(scratch)
         let locale = LocaleProbe.run(

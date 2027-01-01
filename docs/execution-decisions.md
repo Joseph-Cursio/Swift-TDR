@@ -3805,6 +3805,7 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *How it was checked.* `revid pr` on a small package, in an interactive zsh and bash of its own on a pseudo-terminal
   that was closed during a test, five times each on macOS: no process and no folder left. Under `nohup` the run went
   on to its report. On Linux nothing was measured.
+- *Kept runs (#62).* An interrupt ends the commands of a run made with `--keep-workspaces`, but leaves its folder.
 - *Tests.* `Specs/Features/command/interruption.feature`, whose step sends SIGHUP to the process group again and again
   for some 20 ms, and fails without the second `ps`; `SupervisedProcessTests`.
 

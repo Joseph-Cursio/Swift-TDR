@@ -76,3 +76,9 @@ Feature: Stopping a run, and what it leaves behind
       When the command is "revid pr --tier 0 --keep-workspaces"
       Then it exits with 0
       And its folder in the temporary directory is still there
+
+    Scenario: It stays after Control-C too
+      When the command "revid pr --tier 0 --keep-workspaces" is sent SIGINT while it tests
+      Then it exits with 130
+      And nothing it started is still running
+      And its folder in the temporary directory is still there
