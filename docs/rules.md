@@ -2,7 +2,7 @@
 
 Generated from `Sources/RevidCore/Rules/` by `revid rules`. `RuleDocumentTests` checks that this file is
 current; rewrite it with `REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.
-Decisions E34–E50 and E127 in `docs/execution-decisions.md` explain the semantics.
+Decisions E34–E50, E127 and E133 in `docs/execution-decisions.md` explain the semantics.
 
 ## Cells each class reads (§7.7)
 
@@ -32,7 +32,9 @@ Decisions E34–E50 and E127 in `docs/execution-decisions.md` explain the semant
 - The primary is the highest level, then the lowest rule ID (natural order: prefix, number, suffix), unless a
   stopped rule could reach a strictly more severe level: then the row is Indeterminate (B1, H1 or `gate`); among
   those, a `gate` finding naming a cell of an arm whose head build failed comes after B1 and before H1.
-- A capability flag that is false, a randomised row (S4) or a missing run input removes the rules that need
+- A rule that yields to another is not recorded where the other one matches: U2 and S3 yield to S5 (E133).
+  Where the other one is stopped, it is left out and the gate finding doesn't name its cells.
+- A capability flag that is false, a randomised row (S4, S5) or a missing run input removes the rules that need
   it: they neither match nor stop (NO-4). Under B1, alternatives reading R00 or R01 are removed.
 
 ## Rules
@@ -72,10 +74,11 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | N7 | suspicious | new | {P, R (not @A), D}→XFAIL; XFAIL→XFAIL with an issue on the new code only | reports-expected-failure | red-or-silenced-at-head | R11 | on |
 | S1 | suspicious | support-affected | R00 R · R10 R · R01 P · R11 P | — | — | R10 | on |
 | S2 | note | support-affected | R10 ≠ R11, otherwise | — | — | R11 | on |
-| S3 | most-suspicious | support-affected | R00 P · R10 R · R11 P | — | — | R10 | on |
+| S3 | most-suspicious | support-affected | R00 P · R10 R · R11 P, unless S5 | — | — | R10 | on |
 | S4 | note | support-affected | R00 P · R10 P · R01 R · R11 P | not-randomised | — | R01 | on |
+| S5 | verify | support-affected | R00 P · R10 R · R01 R · R11 P | not-randomised | — | R10 | on |
 | U1 | neutral | unchanged, support-affected | P→P | — | — | — | on |
-| U2 | suspicious | unchanged, support-affected | P→R | — | — | R11 | on |
+| U2 | suspicious | unchanged, support-affected | P→R, unless S5 | — | — | R11 | on |
 | U3 | note | unchanged, support-affected | R→P | — | — | R00 | on |
 | U4 | neutral | unchanged, support-affected | R→R, same kind | — | — | R11 | on |
 | U5 | note | unchanged, support-affected | R→R, kind changed | — | — | R11 | on |
@@ -127,6 +130,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **S2 Support-dependent outcome.** Why flagged: The result depends on the support edit Why benign: A planned fixture migration
 - **S3 Regression masked by a support change.** Why flagged: The new code breaks the test, and the support edit hides that Why benign: A legitimate fixture migration that happens to coincide
 - **S4 Support discriminates.** Why flagged: A Support-affected test (body unchanged) fails on old code only with the new support. Determinate rows only: excluded on randomised rows while seeds are unpinned (§12.6). Stays `note` until SM-1 measures it; whether it counts in the FI-10 headline is OQ-20 Why benign: Strengthened support that now tells old code from new, or a fixture coupled to the new behaviour
+- **S5 Expected value changed outside the test.** Why flagged: The old support fails on the new code, and the new support fails on the old. Confirm the intent: a snapshot saved again with a bug in it, or a mock changed to fit one, gives the same results. Determinate rows only: a randomised row reads S3 while seeds are unpinned (§12.6) Why benign: An intended change whose expected value is in a snapshot, a list of cases, a helper or a mock
 - **U1 Held.** Why flagged: Counted with its denominator (FI-10) Why benign: Weak tests also hold
 - **U2 Regression.** Why flagged: Same spec, different result Why benign: An intended change whose test was not updated
 - **U3 Incidental fix.** Why flagged: Behaviour moved with no test written for it Why benign: A real fix the author did not mention
@@ -233,6 +237,7 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 - S4 + U1
 - S4 + U7
 - S4 + U10
+- S5 + U7
 - U1 + U7
 - U2 + U7
 - U3 + U7

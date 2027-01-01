@@ -135,7 +135,7 @@ Feature: Which finding a row is listed under
         | M9   | suspicious    |
         | gate | indeterminate |
 
-    # S1, S4 and one form of S2 read R01. All three need R11 to pass, so its failure already rules them out. The
+    # S1, S4, S5 and one form of S2 read R01. All four need R11 to pass, so its failure already rules them out. The
     # other form of S2, which matches here, doesn't read R01.
     Scenario: A rule that another cell already rules out is not stopped
       Given a support-affected test

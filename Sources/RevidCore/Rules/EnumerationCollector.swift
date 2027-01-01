@@ -101,7 +101,7 @@ struct EnumerationCollector: Sendable {
         var disabled: Set<RuleID> = []
         if setting.profile.framework == "lossy" { disabled.formUnion([.u06, .u07, .u09, .u10, .n05, .n06, .n07, .x05]) }
         if setting.profile.framework == "no-site" { disabled.formUnion([.n01, .n06]) }
-        if setting.randomised { disabled.insert(.s04) }
+        if setting.randomised { disabled.formUnion([.s04, .s05]) }
         return rules.filter(disabled.contains).map { "\($0.rawValue) matched while disabled" }
     }
 

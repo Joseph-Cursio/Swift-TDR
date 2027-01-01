@@ -7,7 +7,7 @@ private let failA = Outcome.fail(site: .assertion)
 private let failOutside = Outcome.fail(site: .outside)
 
 /// E106: what folding an assertion helper changes in the findings. swift-numerics 352's cells read
-/// M3 once its helpers fold (they read S3, most-suspicious, as support), and a helper loosened to
+/// M3 once its helpers fold (as support they read S5, and S3 before E133), and a helper loosened to
 /// mask a regression reads M4 (suspicious), one level below S3: the level drop E106 records.
 @Suite("Assertion helpers in the findings (E106)")
 struct FoldedHelperFindingsTests {
@@ -16,7 +16,7 @@ struct FoldedHelperFindingsTests {
         path: "Tests/ComplexTests/ElementaryFunctionTests.swift"
     )
 
-    @Test("352's cells: folded, the row reads M3 (verify); as support it read S3 (most-suspicious)")
+    @Test("352's cells: folded, the row reads M3; as support S5 (E133). Both are verify")
     func numerics352() throws {
         let folded = Fixture.row(
             .modifiedAssertive, [.r00: .pass, .r10: failA, .r01: failA, .r11: .pass],
@@ -31,8 +31,8 @@ struct FoldedHelperFindingsTests {
         #expect(foldedVerdict.level == .verify)
         #expect(!foldedVerdict.findings.contains { $0.rule == .s03 })
         let supportVerdict = try Fixture.verdict(support)
-        #expect(supportVerdict.primary == .s03)
-        #expect(supportVerdict.level == .mostSuspicious)
+        #expect(supportVerdict.primary == .s05)
+        #expect(supportVerdict.level == .verify)
     }
 
     @Test("A helper loosened to mask a regression: folded it reads M4 (suspicious), as support S3")

@@ -23,6 +23,7 @@ struct RuleCatalogueTests {
             $0.pattern.alternatives[0].requires = [.linkage]
         }),
         ("whether P takes a known issue", catalogue(replacing: .u02) { $0.knownIssueAsPass = false }),
+        ("the rule it yields to", catalogue(replacing: .s03) { $0.yieldsTo = nil }),
         ("U10's fact", catalogue(replacing: .u10) { $0.facts = [] }),
         ("a relation", catalogue(replacing: .u05) { $0.pattern.alternatives[0].relations = [] }),
         ("the group slot", catalogue(replacing: .x01) { $0.groupSlot = .old }),

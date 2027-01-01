@@ -189,6 +189,11 @@
           "id": "s4-support-discriminates",
           "readme_planted": "A tightened helper discriminates on old code (S4)",
           "readme_control": "The helper only renames a local (U1)"
+        },
+        {
+          "id": "s5-expected-value-outside",
+          "readme_planted": "An intended change with its expected value updated in the helper (S5)",
+          "readme_control": "The helper accepts the old value and the new (S3)"
         }
       ]
     },

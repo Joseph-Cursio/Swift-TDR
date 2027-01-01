@@ -15,6 +15,7 @@ public enum RuleCatalogue {
             lines.append("  requires|" + spec.requires.map(\.rawValue).joined(separator: ","))
             lines.append("  facts|" + spec.facts.map(factText).joined(separator: ","))
             lines.append("  known-issue-as-pass|\(spec.knownIssueAsPass)")
+            lines.append("  yields-to|\(spec.yieldsTo?.rawValue ?? "-")")
             for changeClass in spec.scope.classes {
                 let resolved = ResolvedRule.resolve(spec, for: changeClass)
                 lines.append("  \(changeClass.rawValue)|group:\(resolved.groupArm?.rawValue ?? "-")")

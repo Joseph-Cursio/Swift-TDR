@@ -18,6 +18,8 @@ public struct RuleSpec: Hashable, Sendable {
     public var titleDetail: Bool
     /// E127: P and `any` take a known issue that reads as a pass. False where another rule judges it.
     public var knownIssueAsPass: Bool
+    /// E133: this rule is not recorded on a row that the named rule matches.
+    public var yieldsTo: RuleID?
     /// §7.7's Cells (or Condition) text, verbatim, for the rule document.
     public var prdCells: String
 
@@ -35,6 +37,7 @@ public struct RuleSpec: Hashable, Sendable {
         groupSlot = nil
         titleDetail = false
         knownIssueAsPass = true
+        yieldsTo = nil
         prdCells = ""
     }
 
@@ -84,6 +87,13 @@ public struct RuleSpec: Hashable, Sendable {
     public func withoutKnownIssues() -> Self {
         var copy = self
         copy.knownIssueAsPass = false
+        return copy
+    }
+
+    /// E133: on a row that `rule` matches, `rule` is recorded in place of this one. A stopped `rule` is not recorded.
+    public func yielding(to rule: RuleID) -> Self {
+        var copy = self
+        copy.yieldsTo = rule
         return copy
     }
 

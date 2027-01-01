@@ -55,7 +55,7 @@ records beside it. Letters such as U and S are groups of rules in [docs/rules.md
 | [rules/headline](Features/rules/headline.feature) | What the report's first lines count: changed outcomes, held tests, what new tests show, and what to read first (RP-2) |
 | [rules/repeats](Features/rules/repeats.feature) | Which results revid runs again, and when one is `FLAKY` (EX-5) |
 | [rules/shared_test_code](Features/rules/shared_test_code.feature) | What becomes of tests when a helper, a mock or a trait they share is edited: the S rules on real code (CL-2) |
-| [rules/expected_values](Features/rules/expected_values.feature) | How a new expected value reads, depending on where the test keeps it: in its body, in a snapshot or in a list of cases |
+| [rules/expected_values](Features/rules/expected_values.feature) | How a new expected value reads, wherever the test keeps it: in its body, in a snapshot or in a list of cases |
 | [rules/known_issues](Features/rules/known_issues.feature) | What becomes of a test that expects a failure with `withKnownIssue` |
 | [rules/does_not_compile](Features/rules/does_not_compile.feature) | What becomes of tests whose file doesn't compile with the other commit's code (EX-4) |
 | [config/revid_yml](Features/config/revid_yml.feature) | The keys of `.revid.yml`, what wins over what, and what revid refuses |

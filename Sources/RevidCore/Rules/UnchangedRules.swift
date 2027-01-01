@@ -17,7 +17,7 @@ public enum UnchangedRules {
                 benign: "An intended change whose test was not updated"
             ),
             scope: classes, pattern: .cells(CellConstraint(.old, .pass), CellConstraint(.new, .red))
-        ).grouped(by: .new).prd("P→R"),
+        ).grouped(by: .new).yielding(to: .s05).prd("P→R, unless S5"),
         RuleSpec(
             .u03, .note,
             RuleText(

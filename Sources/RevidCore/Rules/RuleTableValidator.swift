@@ -18,7 +18,7 @@ public enum RuleTableValidator {
         .reportsExpectedFailure: [.u10, .n06, .n07],
         .reportsXPass: [.u07],
         .assertionSite: [.n01, .n06],
-        .notRandomised: [.s04],
+        .notRandomised: [.s04, .s05],
     ]
 
     /// FI-4: throws ``RuleTableError`` at the first invariant `specs` breaks.

@@ -6,7 +6,7 @@ public enum Requirement: String, Hashable, Sendable, Codable, Comparable {
     case reportsExpectedFailure = "reports-expected-failure"
     case reportsXPass = "reports-xpass"
     case assertionSite = "assertion-site"
-    /// The row draws no random inputs (S4, §12.6).
+    /// The row draws no random inputs (S4 and S5, §12.6).
     case notRandomised = "not-randomised"
     // Run inputs.
     case linkage

@@ -141,20 +141,34 @@ Feature: A test the pull request did not edit
       And it reads "<rule> <finding>"
 
       Examples:
-        | R00    | R10    | R01    | R11    | rule | level           | finding                               |
-        | FAIL@A | FAIL@A | PASS   | PASS   | S1   | suspicious      | Green by fixture                      |
-        | PASS   | PASS   | PASS   | FAIL@A | S2   | note            | Support-dependent outcome             |
-        | FAIL@A | FAIL@A | FAIL@A | PASS   | S2   | note            | Support-dependent outcome             |
-        | PASS   | FAIL@A | PASS   | PASS   | S3   | most-suspicious | Regression masked by a support change |
-        | PASS   | PASS   | FAIL@A | PASS   | S4   | note            | Support discriminates                 |
+        | R00    | R10    | R01    | R11    | rule | level           | finding                                 |
+        | FAIL@A | FAIL@A | PASS   | PASS   | S1   | suspicious      | Green by fixture                        |
+        | PASS   | PASS   | PASS   | FAIL@A | S2   | note            | Support-dependent outcome               |
+        | FAIL@A | FAIL@A | FAIL@A | PASS   | S2   | note            | Support-dependent outcome               |
+        | PASS   | FAIL@A | PASS   | PASS   | S3   | most-suspicious | Regression masked by a support change   |
+        | PASS   | FAIL@A | FAIL@A | PASS   | S5   | verify          | Expected value changed outside the test |
+        | PASS   | PASS   | FAIL@A | PASS   | S4   | note            | Support discriminates                   |
 
-      # The new support fails on the old code, so it expects something new. Should this be milder? See
-      # rules/expected_values.
-      # https://github.com/Joseph-Cursio/Swift-TDR/issues/60
-      @undecided
-      Examples: The new support fails on the old code, and the old support on the new
-        | R00  | R10    | R01    | R11  | rule | level           | finding                               |
-        | PASS | FAIL@A | FAIL@A | PASS | S3   | most-suspicious | Regression masked by a support change |
+    # S5 is milder than S3, so it needs a plain failure on the old code. A new helper that calls the pull request's own
+    # new function doesn't compile there, and so nothing shows that it still tells the old code from the new.
+    Scenario Outline: R01 <R01> leaves S3 as it is
+      Given a support-affected test
+      And its cells are R00 PASS, R10 FAIL@A, R01 <R01> and R11 PASS
+      When the row is judged
+      Then the primary finding is S3 at level most-suspicious
+
+      Examples:
+        | R01        |
+        | DNC(unit)  |
+        | FLAKY(2/3) |
+        | SKIPPED    |
+
+    Scenario: S5 is not read on a test whose inputs are random, and S3 stays
+      Given a support-affected test
+      And its inputs are random
+      And its cells are R00 PASS, R10 FAIL@A, R01 FAIL@A and R11 PASS
+      When the row is judged
+      Then the primary finding is S3 at level most-suspicious
 
     # Another run could draw other inputs, so one failure with the new support proves nothing (E40).
     Scenario: S4 is not read on a test whose inputs are random
