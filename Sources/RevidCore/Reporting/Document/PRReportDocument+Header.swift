@@ -39,7 +39,7 @@ public extension PRReportDocument {
             let findingLines = report.findings.map { FindingsProvenance.lines($0, linkage: report.linkage) } ?? []
             disclosures = report.disclosures + [MatrixRenderer.cacheLine, MatrixRenderer.integrityLimit]
                 + findingLines
-            warnings = report.warnings
+            warnings = report.baseWarnings + report.warnings
         }
     }
 }

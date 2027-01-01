@@ -87,7 +87,8 @@ struct PullRequestJudge {
             disclosures: analysis.result.disclosures.map { line in
                 line == ClassificationDisclosures.notBuilt ? ClassificationDisclosures.notBuiltForPR : line
             },
-            warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings
+            warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings,
+            baseWarnings: selection.baseWarnings
         )
     }
 

@@ -50,6 +50,18 @@ public struct GitRepository: Hashable, Sendable {
     /// else the first of `main`, `master`, `origin/main`, `origin/master` that exists.
     /// Throws ``GitError`` when none does.
     public func defaultBranch() throws -> String {
+        guard let branch = try defaultBranchIfAny() else {
+            throw GitError(
+                command: ["-C", root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"],
+                exitStatus: 1,
+                stderr: "no default branch: refs/remotes/origin/HEAD is not set and neither main nor master exists"
+            )
+        }
+        return branch
+    }
+
+    /// ``defaultBranch()``, or `nil` when there is none.
+    func defaultBranchIfAny() throws -> String? {
         let command = ["-C", root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]
         let originHead = try GitProcess.run(command)
         if originHead.exitStatus == 0 {
@@ -67,11 +79,7 @@ public struct GitRepository: Hashable, Sendable {
         for (name, ref) in candidates where try commitExists(ref) {
             return name
         }
-        throw GitError(
-            command: command,
-            exitStatus: originHead.exitStatus,
-            stderr: "no default branch: refs/remotes/origin/HEAD is not set and neither main nor master exists"
-        )
+        return nil
     }
 
     /// The best common ancestor of two revisions (`git merge-base`). Both are resolved first.

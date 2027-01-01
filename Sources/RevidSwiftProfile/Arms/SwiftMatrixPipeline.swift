@@ -149,8 +149,7 @@ public enum SwiftMatrixPipeline {
         let header = Self.header(request)
         let armWarnings = arms.flatMap { arm in arm.warnings.map { "\(arm.arm.rawValue): \($0)" } }
         return MatrixReport(
-            header: header,
-            tier: request.tier,
+            header: header, tier: request.tier,
             headline: builder.headline(rows),
             rows: rows,
             arms: arms,
@@ -174,7 +173,8 @@ public enum SwiftMatrixPipeline {
                         arms: arms.filter { $0.status == .buildFailed }.map(\.arm.rawValue)
                     ),
                 ]
-                .compactMap(\.self)
+                .compactMap(\.self),
+            baseWarnings: selection.baseWarnings
         )
     }
 

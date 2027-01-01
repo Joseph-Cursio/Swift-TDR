@@ -171,7 +171,10 @@ swift run revid classify --format json
 support-affected, modified-structural / -assertive / -input, new, dropped or silenced, and
 lists every changed path with its class (IN-6). `--head` defaults to `HEAD`; `--base` defaults
 to the merge-base of the head and the default branch, and the header says which was used
-(IN-1), with a warning when the two are the same commit. It reads committed trees only, so
+(IN-1), with a warning when the two are the same commit. With `--base main` the base is main's last
+commit, so what others changed there since your branch started reads as if you had undone it; a
+warning then says so and names a better base, as it does when a fork's main is out of date and
+there is an `upstream` remote, or the branch follows the project's main (E134). It reads committed trees only, so
 with the default head a working tree with uncommitted tracked changes is refused (exit 2, IN-3).
 Nothing is built or run.
 
@@ -199,5 +202,5 @@ listed, and never inventoried (D22). The text header starts with the tool and pr
 
 Exit codes (RP-8): 0 when the report was written, whatever it found; 2 for a usage error
 (including a `--base` / `--head` that is empty or names no commit; the message names the
-option), a git error, a dirty tree with the default head, or a package path with no
+option), no base to compare with (as in a copy made with `git clone --depth 1`), a git error, a dirty tree with the default head, or a package path with no
 `Package.swift` at either revision (D23). `--help` and `--version` exit 0.

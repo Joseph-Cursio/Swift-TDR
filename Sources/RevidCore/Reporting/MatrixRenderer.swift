@@ -8,7 +8,7 @@ public enum MatrixRenderer {
         if let findings = report.findings {
             return findingsText(report, findings: findings, all: all)
         }
-        var lines = headline(report.headline)
+        var lines = baseWarningLines(report) + headline(report.headline)
         lines.append("")
 
         let shown = all ? report.rows : report.rows.filter { !isHeld($0) }
@@ -33,7 +33,8 @@ public enum MatrixRenderer {
     /// The report once the findings engine ran (RP-2, RP-3, E48, E49): the headline, then the
     /// table and the hunk view in TQ-6's order (E52), the evidence and the provenance.
     static func findingsText(_ report: MatrixReport, findings: FindingsReport, all: Bool) -> String {
-        var lines = HeadlineRenderer.lines(findings, baseBroken: report.headline.baseBroken)
+        var lines = baseWarningLines(report)
+        lines += HeadlineRenderer.lines(findings, baseBroken: report.headline.baseBroken)
         let table = ["Tests (\(report.rows.count)):"] + FindingTableRenderer.lines(report, all: all)
         let hunks = HunkViewRenderer.lines(report, all: all)
         let sections = findings.lead.view == .table ? [table, hunks] : [hunks, table]
@@ -63,6 +64,11 @@ public enum MatrixRenderer {
                 $0, changedPaths: report.changedPaths, whereListed: ClassificationDisclosures.listedInJSON
             )
         }
+    }
+
+    /// E134: above the headline, as every finding below it can be about somebody else's change.
+    static func baseWarningLines(_ report: MatrixReport) -> [String] {
+        report.baseWarnings.map { "warning: \($0)" }
     }
 
     /// NFR-1 (E94): the timing block, after everything that is byte-identical across runs, behind a

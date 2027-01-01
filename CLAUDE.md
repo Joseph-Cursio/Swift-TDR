@@ -232,6 +232,9 @@ A test comparing two runs compares everything but the block (`TimingStrip` in th
 `RunClock` also reads `SuspendingClock` (`awake`); a run whose two clocks differ by more than 1 s records
 `RunTiming.suspendedSeconds` (the "asleep" line, JSON `suspended_seconds`, E95).
 
+`RevisionSelection` picks the base (IN-1); `BaseCheck` adds `baseWarnings` when it isn't where the branch started, and
+`MissingBaseError` says what to do without one (E134). The report opens with those warnings.
+
 Configuration (CF-1–CF-3, E57–E61) lives in `Sources/RevidCore/Config/`: `ConfigLoader` reads the **base**
 commit's `.revid.yml` (or `--config`'s file), `RevidConfig.parse` (Yams node tree, every error with its line)
 gives the file's values, and `ResolvedConfig` applies command line > file > profile default and records each

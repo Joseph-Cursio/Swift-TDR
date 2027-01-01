@@ -2,7 +2,9 @@ Feature: Which two commits are compared
 
   Without `--base`, revid compares the last commit of the branch you are on with the commit where the branch left the
   default branch (IN-1). So what other people changed on main since then doesn't count as yours. The first lines of
-  `revid classify`, and the provenance of `revid pr`, say which two commits were compared and why.
+  `revid classify`, and the provenance of `revid pr`, say which two commits were compared and why. With `--base`, it
+  compares with exactly the commit you name. A warning says when that shows other people's changes as the branch's, and
+  names a better base. It knows a main that is out of date by a newer one, such as upstream's (E134).
 
   Background:
     Given Sources/Ledger/Ledger.swift at base is:
@@ -41,19 +43,22 @@ Feature: Which two commits are compared
           production  modified  Sources/Ledger/Ledger.swift
         """
 
-  Rule: If the base isn't where the branch left the project's main, other people's changes can look like the branch's
+  Rule: If the base isn't where the branch left the project's main, a warning says that other people's changes are shown
 
-    # `--base main` means main's last commit. The colleague's new file then reads as one this branch removes. `git diff
-    # main...` and GitHub compare with the commit where the branch left main. Should revid do so too, or warn?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/90
-    @undecided
-    Scenario: With --base main, a colleague's new file reads as one the branch deletes
+    # `--base main` means main's last commit, so the colleague's new file reads as one this branch removes. `git diff
+    # main...` and GitHub compare with the commit where the branch left main.
+    Scenario: With --base main, a colleague's new file reads as one the branch deletes, and a warning says why
       Given Sources/Ledger/Rates.swift on main is now:
         """swift
         public let euro = 1.08
         """
       When the command is "revid classify --base main"
-      Then it prints the lines:
+      Then it exits with 0
+      And it prints the lines:
+        """
+        warning: `main` has 1 commit that `HEAD` doesn't have, and what changed there is shown here as if this branch had undone it. Leave out `--base` to compare with the commit where this branch left `main`
+        """
+      And it prints the lines:
         """
         Changed paths (2):
           production  modified  Sources/Ledger/Ledger.swift
@@ -61,11 +66,9 @@ Feature: Which two commits are compared
         """
 
     # The colleague's commit fixes a bug and adds a test for it. The branch has neither, so the test reads as one that
-    # this branch deleted to hide the bug: the harshest finding, for a change of one other line. Should revid warn that
-    # main has commits which the branch hasn't?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/90
-    @undecided
-    Scenario: With --base main, a colleague's new test reads as one you deleted
+    # this branch deleted to hide the bug: the harshest finding, for a change of one other line. So the report opens
+    # with the warning.
+    Scenario: With --base main, a colleague's new test reads as one you deleted, and the report opens with a warning
       Given Sources/Ledger/Rates.swift, the same at base and head, is:
         """swift
         public func euros(_ dollars: Double) -> Int { Int(dollars / 1.08) }
@@ -92,19 +95,24 @@ Feature: Which two commits are compared
         | LedgerTests/roundsToTheNearestEuro() | X1 Deleted (silenced) instead of fixed | most-suspicious |
         | LedgerTests/totals()                 | U1 Held                                | neutral         |
       And the report mentions "base: 9d04e6b (given: main)"
+      And in the report, "warning: `main` has 1 commit that `HEAD` doesn't have" comes before "1 most-suspicious"
+      And in the comment, "`main` has 1 commit that `HEAD` doesn't have" comes before "1 most"
 
     # revid takes the default branch from origin, which is the fork here. Its main is old, so the colleague's file reads
-    # as this branch's work. Git knows that the branch was made from upstream's main. Should revid use that?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/90
-    @undecided
-    Scenario: A fork whose main is behind
+    # as this branch's work.
+    Scenario: In a fork whose main is behind, a warning names the commit where the branch started
       Given Sources/Ledger/Rates.swift on main is now:
         """swift
         public let euro = 1.08
         """
       And origin is a fork that is behind, and the branch was made from upstream's main
       When the command is "revid classify"
-      Then it prints the lines:
+      Then it exits with 0
+      And it prints the lines:
+        """
+        warning: 1 commit of `upstream/main` that `origin/main` doesn't have can be shown here as this branch's work. Pass `--base 9d04e6b` to compare with the commit where this branch left `upstream/main`
+        """
+      And it prints the lines:
         """
         Changed paths (2):
           production  modified  Sources/Ledger/Ledger.swift
@@ -118,24 +126,34 @@ Feature: Which two commits are compared
         """
       And origin is a fork that is behind, and the branch was made from upstream's main
       When the command is "revid classify --base upstream/main"
-      Then it prints the lines:
+      Then it does not mention "warning"
+      And it prints the lines:
         """
         Changed paths (1):
           production  modified  Sources/Ledger/Ledger.swift
         """
 
-  Rule: Without a default branch to compare with, revid stops
+  Rule: Without a default branch to compare with, revid stops and says what to do
 
-    # An automatic check on a server usually starts with such a clone. The message names a git command that failed, and
-    # says neither to pass `--base` nor to fetch the rest of the history. What should revid tell the reader to do?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/90
-    @undecided
+    # An automatic check on a server usually starts with such a clone.
     Scenario: A clone with one commit only
       Given the checkout is a clone with one commit only
       When the command is "revid classify"
       Then it exits with 2
-      And it mentions "refs/remotes/origin/HEAD is not set and neither main nor master exists"
-      And it does not mention "--base"
+      And its errors have the lines:
+        """
+        error: no default branch to compare with: refs/remotes/origin/HEAD is not set and neither main nor master exists
+        This copy has only part of the history. Fetch the rest with `git fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*'` (in GitHub's checkout action: `fetch-depth: 0`). If the main branch isn't `origin/main` or `origin/master`, then name it with `--base`
+        """
+
+    Scenario: The main branch has a name of its own, and there is no remote
+      Given the main branch is called develop
+      When the command is "revid classify"
+      Then it exits with 2
+      And its errors have the lines:
+        """
+        Pass `--base <branch>` to name the branch to compare with
+        """
 
     Scenario: The main branch has a name of its own, so --base names it
       Given the main branch is called develop

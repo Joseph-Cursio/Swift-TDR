@@ -3832,3 +3832,32 @@ E35, E40 and E106, #60).**
 - *Schema.* 1.8: the new rule ID.
 - *Tests.* `ExpectedValueRuleCases`; `Specs/Features/rules/expected_values.feature` and `unchanged.feature`; the planted
   `s5-expected-value-outside`, whose control accepts both values and reads S3.
+
+**E134. A base that isn't where the branch started gets a warning (IN-1, #90).**
+- *The problem.* `--base main` takes main's last commit. What others changed there since the branch started then reads
+  as undone by the branch: a colleague's fix with its test read X1, `most-suspicious`. In a fork whose main is old, the
+  default base does the reverse: the project's commits read as the branch's. The only sign was the commit in the
+  provenance. A copy with one commit stopped with git's own error.
+- *Now.* `RevisionSelection` still compares with exactly the base it was given, or the merge-base with the default
+  branch. `BaseCheck` adds `baseWarnings`: how many commits are shown that aren't the branch's, and the base that leaves
+  them out. `revid pr` prints them before it builds anything and above the headline, in the comment too, as every
+  finding below can be about them. The JSON lists them first in `warnings`.
+- *Which base it names.* The newest commit at which the head left a main: the default branch, `upstream`'s or `origin`'s
+  of that name, or the branch that the checked-out one follows if it is called so too. Not the last commit in common with
+  the given base: a release branch left main before the topic did, and main's commits in between would read as the
+  topic's. Not every remote, nor a local branch: in the author's own fork, a colleague's, or a local main, there can be
+  the author's own commits.
+- *When it is silent.* If the head has the same text as the base wherever the base's extra commits changed something, as
+  after a squash merge, nothing is shown as undone. If the given base is an old commit, it may be meant; only one called
+  like the default branch is checked for a newer main.
+- *No base.* `MissingBaseError` says to pass `--base`, or in a shallow copy which fetch completes it: a plain
+  `--unshallow` leaves out main when the copy has one branch.
+- *Names.* A branch name can hold a backtick and control characters, which would leave the code in the comment or change
+  the terminal. In these warnings each becomes `?`.
+- *Refused.* Taking the merge-base when `--base` names a branch: then `--base` no longer means what it says, and two
+  releases couldn't be compared. Taking the newest merge-base by default: it changes a documented default on a guess.
+- *Limits.* An old main isn't noticed without an `upstream` remote once the branch follows the one it is pushed to
+  (`git push -u`). For a branch made from another topic branch, the base it names is where that one left main. An old
+  version of a rebased branch as `--base` gives no warning. `revid config` doesn't warn. Nothing was tried on a CI
+  service.
+- *Tests.* `BaseCheckTests`; `Specs/Features/command/what_is_compared.feature`.

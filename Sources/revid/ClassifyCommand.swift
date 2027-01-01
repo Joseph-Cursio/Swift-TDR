@@ -69,6 +69,9 @@ struct ClassifyCommand: ParsableCommand {
         } catch let error as InvalidRevisionError {
             Self.writeError("error: \(error.description)")
             throw ExitCode(ExitStatus.usageOrConfigError.rawValue)
+        } catch let error as MissingBaseError {
+            Self.writeError("error: \(error.description)")
+            throw ExitCode(ExitStatus.usageOrConfigError.rawValue)
         } catch let error as ConfigError {
             Self.writeError("error: \(error.description)")
             throw ExitCode(ExitStatus.usageOrConfigError.rawValue)
@@ -113,7 +116,8 @@ struct ClassifyCommand: ParsableCommand {
         let listed = KnownFlakyChangeRenderer.warnings(
             loaded.knownFlakyChange, classified: result.rows, isShort: format == .text
         )
-        result.warnings = ClassificationDisclosures.selectionWarnings(selection) + loaded.warnings + listed
+        result.warnings = selection.baseWarnings + ClassificationDisclosures.selectionWarnings(selection)
+            + loaded.warnings + listed
             + result.warnings
         let header = ClassificationHeader(
             selection: selection,

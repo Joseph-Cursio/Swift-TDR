@@ -32,6 +32,8 @@ public struct RevisionSelection: Hashable, Sendable {
     public var head: String
     /// How the head was chosen: `HEAD` by default, else `given: <rev>`.
     public var headSelection: String
+    /// E134: what to say when the base isn't the commit where the head's branch started. The report opens with it.
+    public var baseWarnings: [String] = []
 
     /// A selection that is already resolved.
     public init(base: String, baseSelection: String, head: String, headSelection: String) {
@@ -44,27 +46,32 @@ public struct RevisionSelection: Hashable, Sendable {
     /// IN-1: resolves `--head` (default `HEAD`) and `--base` (default
     /// `merge-base(head, default branch)`) to commit SHAs. A given value that does not name a
     /// commit throws ``InvalidRevisionError`` naming its option (D24); other git failures
-    /// throw ``GitError``.
+    /// throw ``GitError``. Without a base to compare with, it throws ``MissingBaseError`` (E134).
     public static func resolve(in repository: GitRepository, base: String?, head: String?) throws -> Self {
         let headRev = head ?? "HEAD"
         let headSHA = try commit(headRev, option: head == nil ? nil : "--head", in: repository)
         let headLabel = head.map { "given: \($0)" } ?? "HEAD"
 
+        let check = BaseCheck(repository: repository, headName: headRev, head: headSHA)
+
         if let givenBase = base {
-            return Self(
-                base: try commit(givenBase, option: "--base", in: repository),
-                baseSelection: "given: \(givenBase)",
-                head: headSHA,
-                headSelection: headLabel
+            let baseSHA = try commit(givenBase, option: "--base", in: repository)
+            var selection = Self(
+                base: baseSHA, baseSelection: "given: \(givenBase)", head: headSHA, headSelection: headLabel
             )
+            selection.baseWarnings = try check.warnings(givenBase: baseSHA, name: givenBase)
+            return selection
         }
-        let branch = try repository.defaultBranch()
-        return Self(
-            base: try repository.mergeBase(headSHA, branch),
-            baseSelection: "merge-base of \(headRev) and \(branch)",
-            head: headSHA,
+        guard let branch = try repository.defaultBranchIfAny() else {
+            throw try check.noDefaultBranch()
+        }
+        let start = try check.start(from: branch)
+        var selection = Self(
+            base: start, baseSelection: "merge-base of \(headRev) and \(branch)", head: headSHA,
             headSelection: headLabel
         )
+        selection.baseWarnings = try check.warnings(defaultBase: start, branch: branch)
+        return selection
     }
 
     /// The commit `revision` names. When it came from `option`, a git failure is rethrown as an
