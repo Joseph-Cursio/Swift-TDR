@@ -1,6 +1,6 @@
 Feature: The report as a pull request comment
 
-  `revid pr --format markdown` writes the report as a comment for GitHub (RP-4). It has the same findings as the report
+  `td-review pr --format markdown` writes the report as a comment for GitHub (RP-4). It has the same findings as the report
   in the terminal, with the long parts folded away. For the worst findings it also says why each was flagged and why it
   may be harmless.
 

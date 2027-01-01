@@ -1,8 +1,8 @@
 Feature: When there is nothing to compare
 
-  revid runs the tests on the old code and on the new, and compares. Sometimes it can't: one of the two doesn't build,
+  TD-Review runs the tests on the old code and on the new, and compares. Sometimes it can't: one of the two doesn't build,
   too many tests failed before the pull request, or both are the same commit. Then no test counts as changed, and that
-  is no good news. It means that revid doesn't know.
+  is no good news. It means that TD-Review doesn't know.
 
   Rule: If one of the two commits doesn't build, the report says so first
 
@@ -63,7 +63,7 @@ Feature: When there is nothing to compare
 
     In a package with three tests, one is enough (EX-13).
 
-    # half() is the one that fails, and it has to be put right before revid can say anything. Neither the report nor
+    # half() is the one that fails, and it has to be put right before TD-Review can say anything. Neither the report nor
     # the comment names it: all three tests are one entry, under the first test's name and with its results. Only --all
     # and the JSON have it. Should the first lines name the tests that fail?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/59
@@ -98,7 +98,7 @@ Feature: When there is nothing to compare
 
   Rule: If both sides are the same, or neither could be run, only a line further down says so
 
-    # `revid pr` on the default branch, before the pull request was checked out. It builds and runs everything, and
+    # `td-review pr` on the default branch, before the pull request was checked out. It builds and runs everything, and
     # opens as it does for a harmless change. The warning is below the list of what the run did. Should it come first?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/76
     @undecided

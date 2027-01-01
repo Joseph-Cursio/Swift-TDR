@@ -93,7 +93,7 @@ Feature: A test the pull request removed or silenced
         | LedgerTests/freeFrom75() | N3 Does not discriminate                                                      | suspicious      |
       And the report mentions "passes on the old code too: LedgerTests/freeFrom75()"
 
-    # revid can't tell which copy the test became, so it pairs it with neither: the test is dropped and the copies
+    # TD-Review can't tell which copy the test became, so it pairs it with neither: the test is dropped and the copies
     # are new (D2). They fail too, so they demonstrate nothing, but the guarantee is still there.
     Scenario: Two new tests are copies of it
       Given a dropped test
@@ -238,7 +238,7 @@ Feature: A test the pull request removed or silenced
 
   Rule: When another test may have taken over from a removed one that still passes, the report names it
 
-    Names are all that revid goes by: the new test checks the same functions and properties of the code. Its checks may
+    Names are all that TD-Review goes by: the new test checks the same functions and properties of the code. Its checks may
     be weaker, so no level changes, and the reviewer compares the two.
 
     Scenario Outline: Two tests become one, and the new check is <what>

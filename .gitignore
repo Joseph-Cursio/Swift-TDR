@@ -5,8 +5,8 @@
 DerivedData/
 xcuserdata/
 *.xcresult/
-# revid's own per-arm worktrees and artifacts (NFR-4, NFR-7)
-/.revid/
+# TD-Review's own per-arm worktrees and artifacts (NFR-4, NFR-7)
+/.td-review/
 
 # The M0 probe package builds in its own .build
 /Probes/*/.build

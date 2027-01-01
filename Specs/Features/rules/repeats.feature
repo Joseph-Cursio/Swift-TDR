@@ -1,10 +1,10 @@
 Feature: Which results are run again
 
-  A test that passes on the old code and fails on the new may only be flaky. So revid runs such a test again (EX-5),
+  A test that passes on the old code and fails on the new may only be flaky. So TD-Review runs such a test again (EX-5),
   each time alone in a process of its own, before it calls the difference a finding. Each of the
   two results then comes from three runs, unless `repeat` or `--repeat` says otherwise (`--repeat-hybrid` for R01 and
   R10 alone). This checks a difference that was seen. It doesn't look for flaky tests, and three equal results don't
-  prove that a test is stable, so the report says that no difference is confirmed: revid doesn't yet run the same tests
+  prove that a test is stable, so the report says that no difference is confirmed: TD-Review doesn't yet run the same tests
   again one after another (EX-7).
 
   Rule: A result is run again when the test passes on one code and fails on the other
@@ -181,7 +181,7 @@ Feature: Which results are run again
 
   Rule: No other result is run again to check it
 
-    After a crash revid also reruns tests to find the one that caused it. That is a separate matter (rules/whole_run).
+    After a crash TD-Review also reruns tests to find the one that caused it. That is a separate matter (rules/whole_run).
 
     Scenario Outline: An unchanged test gives <R00> and <R11>
       Given the pull request changes Sources/Ledger/Ledger.swift

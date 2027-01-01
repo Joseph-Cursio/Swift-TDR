@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCorpus
+import TDReviewCorpus
 
 /// `corpus ledger` (E107): the draws in creation order, with split, m, k, pull-request count and
 /// whether each was opened.

@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCore
+import TDReviewCore
 
 /// `corpus`: M0's random-sample arm (§13.3, §16): the frame, seeded draws, static screens,
 /// buildability and run sheets (E107). One file per subcommand; every refusal, missing input, git or
@@ -18,7 +18,7 @@ struct Corpus: ParsableCommand {
         ]
     )
 
-    /// RP-8's mapping, as `revid` has it: usage and validation errors exit 2
+    /// RP-8's mapping, as `td-review` has it: usage and validation errors exit 2
     /// (``ExitStatus/usageOrConfigError``), not ArgumentParser's 64; `--help` and `--version` exit 0,
     /// and an explicit `ExitCode` thrown by a command is kept.
     static func main() {

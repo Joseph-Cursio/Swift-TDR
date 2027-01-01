@@ -13,8 +13,8 @@ swift run corpus draw --name tuning-1 --split tuning --repos 40 --per-repo 3   #
 swift run corpus draw --name tuning-1 --replay                 # offline: recomputes draw.json, exit 1 if it differs
 swift run corpus fetch --draw tuning-1 --clones ~/corpus-clones   # network: full clones, pull refs, submodules
 swift run corpus screen --draw tuning-1 --clones ~/corpus-clones  # offline: screen.json, sheet.tsv
-swift build -c release                                         # revid from this same checkout, just before build
-swift run corpus build --draw tuning-1 --clones ~/corpus-clones --revid .build/release/revid   # runs third-party code
+swift build -c release                                         # TD-Review from this same checkout, just before build
+swift run corpus build --draw tuning-1 --clones ~/corpus-clones --td-review .build/release/td-review   # runs third-party code
 swift run corpus sheet --draw tuning-1                         # regenerates sheet.tsv, keeping the key columns
 swift run corpus ledger                                        # the draws: split, m, k, PRs, opened
 ```
@@ -51,13 +51,13 @@ swift run corpus ledger                                        # the draws: spli
    the clone's `.git/revid-corpus/`); with no clone, or with the merge commit or the pull ref absent and no
    answer, the PR reads `not-fetched` and is named: fetch, then screen again. A PR already built on another landed pair (a
    re-screen after the pull ref was fetched moved it) is printed as `stale-pair:`.
-5. **build**: `revid pr --tier 0` on each screened PR's landed pair, one at a time, with `--resolution-cutoff
+5. **build**: `td-review pr --tier 0` on each screened PR's landed pair, one at a time, with `--resolution-cutoff
    <merged_day>` and `--config docs/corpus/revid.yml`. Writes `build.json`, `build-timing.json` and
    `sheet.tsv` after each PR, so a stopped build resumes where it stopped. `--only owner/name#N,...` limits it
    to some PRs (and retries `infra` or `tool-error` ones); a PR it names with no clone or landed pair is
-   refused before anything runs. One draw is built by one toolchain line, one `revid --version`, one revid
-   binary and one `revid.yml` (both by SHA-256). Before the first PR runs, the binary's `revid rules` must
-   equal this checkout's rule table (build revid from the same checkout, just before), and an existing
+   refused before anything runs. One draw is built by one toolchain line, one `td-review --version`, one TD-Review
+   binary and one `revid.yml` (both by SHA-256). Before the first PR runs, the binary's `td-review rules` must
+   equal this checkout's rule table (build TD-Review from the same checkout, just before), and an existing
    `sheet.tsv` must read. Each entry records the landed pair it was built on: when the screen later names
    another, the sheet reads `stale-pair`, a tuning draw rebuilds it and an evaluation draw keeps it.
 6. **sheet**: fill in the key columns, commit, and regenerate with `corpus sheet` whenever needed: the key
@@ -94,8 +94,8 @@ evaluation draw it refuses unless
   sheet are committed first), and its `draw.json` is tracked.
 
 It then records `opened` in `ledger.json` before the first PR runs, with `opened_revid_commit` (`git rev-parse
-HEAD` of the checkout `corpus` runs in, not read from the binary: `revid --version` names no commit) and
-`opened_revid_binary` (the `--revid` binary's SHA-256). The binary is tied to that checkout only by its rule
+HEAD` of the checkout `corpus` runs in, not read from the binary: `td-review --version` names no commit) and
+`opened_revid_binary` (the `--td-review` binary's SHA-256). The binary is tied to that checkout only by its rule
 table, which must match; build it with `swift build -c release` from the same clean checkout right before. An opened
 draw is never redrawn, and a built PR of an evaluation draw is never rebuilt; a later `build` resumes the PRs
 not built yet (the build's own `build.json`, `build-timing.json` and `sheet.tsv` may then be uncommitted, but
@@ -113,7 +113,7 @@ is weaker: log in to it, since tests started in it with `sudo` can still act as 
 does this in a Tart macOS VM (default image `ghcr.io/cirruslabs/macos-golden-gate-xcode:27`): it builds
 this repository's committed `HEAD` in the guest from a git bundle, shares the clones read-only, hands the host's
 build records in (a record the host lacks is removed in the guest, so deleting a tuning draw's `build.json` and
-`build-timing.json` rebuilds it from scratch, as a new revid binary requires), and copies the guest's back only after checking each is a small regular file that parses and
+`build-timing.json` rebuilds it from scratch, as a new TD-Review binary requires), and copies the guest's back only after checking each is a small regular file that parses and
 that `ledger.json` changed only in the draw's opening. tuning-1 was built this way. `frame`, `draw`, `fetch` and `screen` run nothing from a
 corpus repository (`fetch` runs git with hooks disabled).
 
@@ -133,8 +133,11 @@ into the tuning split, matched case-insensitively.
 
 ### `revid.yml`
 
-The configuration every build passes to `revid pr --config`: comments only, so no corpus repository's own
-`.revid.yml` applies and every PR runs on the profile defaults.
+Named as the tool was until it became TD-Review (E150), like the `revid_…` fields of the records below: every draw
+records this file's SHA-256, so it is neither renamed nor edited.
+
+The configuration every build passes to `td-review pr --config`: comments only, so no corpus repository's own
+`.td-review.yml` applies and every PR runs on the profile defaults.
 
 ### `frame.json`
 
@@ -170,7 +173,7 @@ ordinary. Titles and bodies are never stored.
 
 `draws`, in creation order: `name`, `split`, `seed`, `repos` (m), `per_repo` (k), `as_of`, `frame_sha256`,
 `revid_commit`, `revid_dirty` (a draw's dirty flag is here, not in `draw.json`), `rule_table`, `opened`, and
-`opened_revid_commit` (the checkout's `HEAD` when opened) and `opened_revid_binary` (the `--revid` binary's
+`opened_revid_commit` (the checkout's `HEAD` when opened) and `opened_revid_binary` (the `--td-review` binary's
 SHA-256) once opened.
 
 ### `draws/<name>/draw.json`
@@ -215,21 +218,21 @@ branch's commit before the push) | `unknown`), `landed_base`, `landed_head`, `re
 ### `draws/<name>/build.json`
 
 `name`, `revid_commit` (`git rev-parse HEAD` of the checkout at the first batch, not of the binary),
-`revid_dirty`, `rule_table` (the checkout's, which the binary's `revid rules` was checked to match),
+`revid_dirty`, `rule_table` (the checkout's, which the binary's `td-review rules` was checked to match),
 `toolchain_line`, `revid_version`, `revid_binary_sha256`, `revid_config_sha256` (of `revid.yml`), and `prs` in
 draw order: `id`, `status` (`not-run` | `builds` | `builds-with-repair` | `base-broken` | `head-broken` |
 `both-broken` | `infra` | `tool-error`), `detail` (why a PR was not run), `landed_base` and `landed_head` (the
-pair revid ran on; absent when it did not run), `exit_code` (absent
-when revid was killed by a signal: `tool-error`, the evidence naming the signal), `cause_base` and
+pair TD-Review ran on; absent when it did not run), `exit_code` (absent
+when TD-Review was killed by a signal: `tool-error`, the evidence naming the signal), `cause_base` and
 `cause_head` (`compiler-or-language` | `dependency-resolution` | `cutoff-failed` | `platform` | `other`; a
-cutoff revid disclosed as "not applied" because SwiftPM refused the cutoff pins decides a broken side only when
+cutoff TD-Review disclosed as "not applied" because SwiftPM refused the cutoff pins decides a broken side only when
 no build line names a cause, since its failed resolve is a dependency failure the build's own error names; one
 not applied because the first, unbounded resolve failed decides nothing on a broken side, which then reads its
 build's cause or `other`),
 `evidence_base` and `evidence_head` (the deciding line, absolute paths scrubbed), `cutoff` (the merge day
-passed as `--resolution-cutoff`), `resolution_disclosures` (revid's header lines about the cutoff or a missing
+passed as `--resolution-cutoff`), `resolution_disclosures` (TD-Review's header lines about the cutoff or a missing
 `Package.resolved`, verbatim), `repaired_files_base/head` (integers: the distinct files EX-4's compile repair
-excluded, or left a test out of (E145), on that side; absent when revid reported no repair for the side, and 0 when repair ran but touched
+excluded, or left a test out of (E145), on that side; absent when TD-Review reported no repair for the side, and 0 when repair ran but touched
 no file, for example when it only gave up a target). A side whose cutoff could not be met, or was not applied
 for either reason, but that built records `cutoff-failed` with status `builds`, or `builds-with-repair` when no
 rule names a cause for the repair (E81).
@@ -238,7 +241,7 @@ rule names a cause for the repair (E81).
 
 Measurements only: `name`, `machine` (`model`, `cpu_count`, `os_build`), `batches` (`number`, `load_before`,
 `load_after`: load averages around each `corpus build` invocation), and `prs`: `id`, `batch`, `wall_seconds`,
-`suspended_seconds`, and revid's `timing` block verbatim.
+`suspended_seconds`, and TD-Review's `timing` block verbatim.
 
 ### `draws/<name>/sheet.tsv`
 
@@ -252,5 +255,5 @@ declarations are then not compared; otherwise `test-declaration` / `none` / `not
 no causes), `cause_base`, `cause_head`, and the key columns `va7_pr_type_labeller_1`,
 `va7_pr_type_labeller_2`, `va7_pr_type_adjudicated`, `notes`, which people fill in by
 [labelling-guide.md](labelling-guide.md), merged as [labelling-coordinator.md](labelling-coordinator.md) says.
-Tabs, carriage returns and line feeds in any field are replaced by a space, and a field holding a `"` is quoted (`"..."`, inner quotes doubled). No revid matrix output
+Tabs, carriage returns and line feeds in any field are replaced by a space, and a field holding a `"` is quoted (`"..."`, inner quotes doubled). No TD-Review matrix output
 (rows, cells, findings) ever appears here, so VA-7's labels stay independent of the matrix.

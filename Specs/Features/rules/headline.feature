@@ -114,7 +114,7 @@ Feature: What the report opens with
 
   Rule: A held test passed on both codes, and that is all it says
 
-    Whether it ran the changed code is unknown, because revid collects no coverage yet.
+    Whether it ran the changed code is unknown, because TD-Review collects no coverage yet.
 
     # Under XCTest a skipped test reads as a pass (E9), so the line says how many may have been skipped.
     Scenario: Some of the tests are XCTest tests

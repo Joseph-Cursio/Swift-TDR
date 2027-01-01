@@ -1,4 +1,4 @@
-### Review Evidence: `3f1c2ab` → `7a44e10`
+### TD-Review: `3f1c2ab` → `7a44e10`
 
 **3 of 215 tests change outcome between old and new code (2 suspicious · 1 expected).**\
 SUSPICIOUS 3 · NOTE 1 · INDETERMINATE 1 · UNINFORMATIVE 1 · EXPECTED 1 · HELD 208; whether they execute the change: unknown\
@@ -93,7 +93,7 @@ Money.swift:102-110  formatted(locale:)
 
 </details>
 
-208 held rows are not listed: `revid pr --all` and the JSON list them
+208 held rows are not listed: `td-review pr --all` and the JSON list them
 
 <details><summary>How to read this</summary>
 
@@ -101,14 +101,14 @@ Money.swift:102-110  formatted(locale:)
 - results: `—` the test doesn't exist there; `FAIL@A` a check in the test itself failed; `·` not run: not needed, or the finding says why; `FLAKY(2/3)` failed in 2 of 3 runs; `DNC` doesn't compile there
 - levels: `suspicious` the change or its tests may be wrong; `note` worth a glance; `indeterminate` can't be compared, for the reason given; `uninformative` fits the change, but can't tell new code from old; `expected` evidence for the change
 - tests: `modified-assertive` what it checks was edited; `dropped` deleted
-- words: `discriminates` a check in the test tells the old code from the new; `held` not edited, and passes on the old code and on the new; `[static]` linked by the names in the source, which can link too much; `X1r and the like` revid's rules, listed by revid rules
+- words: `discriminates` a check in the test tells the old code from the new; `held` not edited, and passes on the old code and on the new; `[static]` linked by the names in the source, which can link too much; `X1r and the like` TD-Review's rules, listed by td-review rules
 
 </details>
 
 <details><summary>Provenance</summary>
 
 ```text
-revid 0.1.0-dev · profile swift 0.1.0-dev
+td-review 0.1.0-dev · profile swift 0.1.0-dev
 base: 3f1c2ab (merge-base)
   trees (IN-2): production b3436cc48c1a, tests fac6cae14a89
 head: 7a44e10 (HEAD)
@@ -116,13 +116,13 @@ head: 7a44e10 (HEAD)
 package: .
 tier 2: R00, R01, R10, R11
 R00: ran, 212 tests read
-  key (IN-2): 4e1cbc89e8d4
+  key (IN-2): 5ae02f4cb394
 R01: ran, 4 tests read
-  key (IN-2): db0d646818ba
+  key (IN-2): 0fe17cfba750
 R10: ran, 2 tests read
-  key (IN-2): 785f6ee6f436
+  key (IN-2): d3960003b301
 R11: ran, 214 tests read
-  key (IN-2): 685b48f2e5e0
+  key (IN-2): 2b7385c4b316
 architecture: arm64
 os: macOS 27.3
 toolchain: Swift 6.4
@@ -135,7 +135,7 @@ pinned controls (EX-11):
   SWIFT_DETERMINISTIC_HASHING=1: may mask Set/Dictionary order bugs
   TZ=UTC: may mask time-zone-dependent bugs
   LC_ALL=en_US_POSIX: may mask locale-dependent formatting bugs
-config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > profile defaults
+config (CF-1, CF-3): no .td-review.yml at base 3f1c2ab; command line > config > profile defaults
   known_flaky: none (profile default)
   pinned: none (profile default)
   repeat: 3 (profile default)
@@ -144,7 +144,7 @@ config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > prof
   tier: 2 (profile default)
   watchdog: 120 (profile default)
 · cache hits: none (no cache is built; every arm is built and run from scratch, EX-15)
-· integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed, with the access of the account that ran revid (NFR-8, NFR-9, M5)
+· integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed, with the access of the account that ran TD-Review (NFR-8, NFR-9, M5)
 · coverage: none
 · disabled: C1a, C1b, C5: coverage not collected (M1)
 · disabled (coverage arm): C4: coverage not collected (M1)
@@ -159,4 +159,4 @@ config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > prof
 
 </details>
 
-<sub>base `3f1c2ab` → head `7a44e10` · revid 0.1.0-dev · profile swift 0.1.0-dev · tier 2 · flips run ×3, each in a fresh process · 3 pinned controls (EX-11) · every rule unmeasured (NZ-4) · evidence does not hold against code attacking the harness (NFR-11) · full report: `revid pr --format json`</sub>
+<sub>base `3f1c2ab` → head `7a44e10` · td-review 0.1.0-dev · profile swift 0.1.0-dev · tier 2 · flips run ×3, each in a fresh process · 3 pinned controls (EX-11) · every rule unmeasured (NZ-4) · evidence does not hold against code attacking the harness (NFR-11) · full report: `td-review pr --format json`</sub>

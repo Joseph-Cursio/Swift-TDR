@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "What revid asks for, one file per side (SW-30, TK-1).",
+  "description": "What TD-Review asks for, one file per side (SW-30, TK-1).",
   "properties": {
     "files": {
       "description": "Only files that exist on this side.",
@@ -45,6 +45,6 @@
     "format",
     "side"
   ],
-  "title": "revid metrics-provider request",
+  "title": "TD-Review metrics-provider request",
   "type": "object"
 }

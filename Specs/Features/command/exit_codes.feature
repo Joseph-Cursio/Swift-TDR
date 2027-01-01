@@ -29,7 +29,7 @@ Feature: Exit codes
       Given the tests give:
         | test                 | R00  | R11    |
         | LedgerTests/totals() | PASS | FAIL@A |
-      When the command is "revid pr"
+      When the command is "td-review pr"
       Then it exits with 0
       And it prints the lines:
         """
@@ -39,14 +39,14 @@ Feature: Exit codes
     # The step says that the build fails. The code above is only an example, and would build.
     Scenario: New code that doesn't build still gives exit code 0
       Given the head revision does not build
-      When the command is "revid pr"
+      When the command is "td-review pr"
       Then it exits with 0
       And it mentions "Head build failed (R10, R11 build-failed): Sources/Ledger/Ledger.swift does not build"
 
-  Rule: A command revid can't carry out exits with 2, says why on standard error and prints no report
+  Rule: A command TD-Review can't carry out exits with 2, says why on standard error and prints no report
 
     Scenario Outline: <what>
-      When the command is "revid <command>"
+      When the command is "td-review <command>"
       Then it exits with 2
       And it prints nothing but errors
       And its errors have the lines:
@@ -61,24 +61,24 @@ Feature: Exit codes
         | A file there isn't   | pr --config ci.yml | error: ci.yml (--config): cannot read the file |
 
     Scenario: An option there isn't is named, and the command exits with 2
-      When the command is "revid pr --fast"
+      When the command is "td-review pr --fast"
       Then it exits with 2
       And it prints nothing but errors
       And it mentions "Unknown option '--fast'"
 
-    Scenario: A key .revid.yml doesn't have
-      Given .revid.yml, the same at base and head, is:
+    Scenario: A key .td-review.yml doesn't have
+      Given .td-review.yml, the same at base and head, is:
         """yaml
         teir: 1
         """
-      When the command is "revid pr"
+      When the command is "td-review pr"
       Then it exits with 2
       And it prints nothing but errors
       And it mentions "unknown key `teir`"
 
   Rule: A script that should stop on a bad result reads the JSON report
 
-    # `revid pr --format json` gives each test the level of its finding.
+    # `td-review pr --format json` gives each test the level of its finding.
     Scenario: A test that starts to fail is suspicious there
       Given the tests give:
         | test                 | R00  | R11    |
@@ -88,8 +88,8 @@ Feature: Exit codes
 
     # Again only the step says that the new code doesn't build. The report says so first. No test could be judged, so
     # none is suspicious, and a script that looks only for suspicious tests lets this pull request through. It has to
-    # look for "head_broken" too, and for test files that revid left out because they don't compile. The README says
-    # neither. Should revid have an option that fails instead (OQ-8), or show such a script?
+    # look for "head_broken" too, and for test files that TD-Review left out because they don't compile. The README says
+    # neither. Should TD-Review have an option that fails instead (OQ-8), or show such a script?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/61
     @undecided
     Scenario: When the new code doesn't build, no test is suspicious

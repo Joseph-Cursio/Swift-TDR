@@ -1,20 +1,21 @@
-# Review Evidence (`revid`)
+# TD-Review
 
 Test-Driven Review (TDR): use the tests, and how their outcomes moved between
 old and new code, to decide where a review looks, as far as the tests deserve
 that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
-"Review Evidence" and `revid` are placeholder names (PRD §15.3, OQ-1).
+The tool was called `revid` until 2027-01-01 (E150 in [docs/execution-decisions.md](docs/execution-decisions.md)):
+rename a `.revid.yml` to `.td-review.yml`.
 
 ## Layout
 
 | Target | Role | PRD |
 |---|---|---|
-| `RevidCore` | Language-neutral model: outcomes, change classes, arms and tiers, verdict levels, test identity, per-run cell results and capability flags, the FI-9 deny-list | §6, §7, §9, §11.2 |
-| `RevidSwiftProfile` | The Swift profile: runner-ID parsing, the package layout read from `Package.swift`, the SwiftSyntax test inventory, and the readers that turn a `swift test` run into outcomes | §11, §12 |
-| `revid` | The CLI | §9 |
-| `RevidCorpus` | M0's random-sample corpus: the frame, seeded draws and the ledger, fetching, the static screens, buildability by cause and run sheets (E107; the Swift screen is `RevidSwiftProfile`'s `SwiftStaticScreen`) | §13.3, §16 M0 |
+| `TDReviewCore` | Language-neutral model: outcomes, change classes, arms and tiers, verdict levels, test identity, per-run cell results and capability flags, the FI-9 deny-list | §6, §7, §9, §11.2 |
+| `TDReviewSwiftProfile` | The Swift profile: runner-ID parsing, the package layout read from `Package.swift`, the SwiftSyntax test inventory, and the readers that turn a `swift test` run into outcomes | §11, §12 |
+| `td-review` | The CLI | §9 |
+| `TDReviewCorpus` | M0's random-sample corpus: the frame, seeded draws and the ledger, fetching, the static screens, buildability by cause and run sheets (E107; the Swift screen is `TDReviewSwiftProfile`'s `SwiftStaticScreen`) | §13.3, §16 M0 |
 | `corpus` | Its CLI: `frame`, `draw`, `fetch`, `screen`, `build`, `sheet`, `ledger` (`docs/corpus/README.md`) | §13.3 |
-| [`Specs`](Specs/README.md) | What revid does, as Gherkin scenarios that `swift test` runs: the rule table, `.revid.yml`, the change classes | §6, §7.7, §9 |
+| [`Specs`](Specs/README.md) | What TD-Review does, as Gherkin scenarios that `swift test` runs: the rule table, `.td-review.yml`, the change classes | §6, §7.7, §9 |
 | `Probes/StreamProbe` | The M0 probe package (not built by the root package) and what Swift 6.4 reported for it | §16 M0 |
 | `Probes/OwnTestingProbe` | What `swift test` writes for a package with a swift-testing release of its own, whose tests read INFRA (E124) | §12.1 |
 
@@ -32,30 +33,30 @@ reference in the PRD, the docs, the guides, the specs and the Swift sources name
 reads, its change-log allowlist and its check of quoted golden strings are E82, E83 and E122 in
 [docs/execution-decisions.md](docs/execution-decisions.md).
 
-[Specs](Specs/README.md) is the place to start reading about what revid concludes from a test's results: each
+[Specs](Specs/README.md) is the place to start reading about what TD-Review concludes from a test's results: each
 scenario in `Specs/Features` gives an example and its answer, and runs as a test
-(`swift test --filter '^RevidSpecs\.'`).
+(`swift test --filter '^TDReviewSpecs\.'`).
 
 ## Running the matrix
 
 ```bash
-swift run revid pr --package-path <pkg>               # base: merge-base of HEAD and the default branch
-swift run revid pr --base <rev> --head <rev> --all    # --all also lists held rows
-swift run revid pr --tier 0                           # only R00 and R11 (what CI already shows)
-swift run revid pr --format markdown                  # the PR comment (GitHub-flavoured Markdown)
-swift run revid config --explain                      # the settings revid pr would use, and where each came from
-swift run revid rules                                 # the §7.7 rule table (docs/rules.md)
-swift run revid schema                                # the JSON Schema of revid pr --format json
-swift run revid clean                                 # stops and removes what killed runs left; --dry-run only says what
+swift run td-review pr --package-path <pkg>               # base: merge-base of HEAD and the default branch
+swift run td-review pr --base <rev> --head <rev> --all    # --all also lists held rows
+swift run td-review pr --tier 0                           # only R00 and R11 (what CI already shows)
+swift run td-review pr --format markdown                  # the PR comment (GitHub-flavoured Markdown)
+swift run td-review config --explain                      # the settings td-review pr would use, and where each came from
+swift run td-review rules                                 # the §7.7 rule table (docs/rules.md)
+swift run td-review schema                                # the JSON Schema of td-review pr --format json
+swift run td-review clean                                 # stops and removes what killed runs left; --dry-run only says what
 ```
 
-**`revid pr` runs the code of both commits on your machine without a sandbox** (manifests, plugins, macros and
+**`td-review pr` runs the code of both commits on your machine without a sandbox** (manifests, plugins, macros and
 tests), so that code can read and change your files and use your network access. Run it only on code you would
 run yourself (NFR-9). Builds and dependency resolution get only the toolchain, path, network and language variables of your
 environment, and tests fewer, so an access token in your shell is not handed to them (NFR-13). A package whose build needs
 another variable gets it with `--pass-env NAME`, as do its tests; in the report its value reads `<NAME>`.
 
-`revid pr` runs four arms: R00 (old code, old tests), R01 (old code, new tests), R10 (new code,
+`td-review pr` runs four arms: R00 (old code, old tests), R01 (old code, new tests), R10 (new code,
 old tests) and R11 (new code, new tests). It writes each commit's tree to a scratch workspace
 (the checkout is never touched), builds it, and runs its Swift Testing and XCTest tests under
 pinned controls (deterministic hashing, UTC, POSIX locale, a fresh home per process; on macOS
@@ -66,11 +67,12 @@ DNC(unit), a file with such an error outside its tests is emptied and its other 
 read HARNESS-INCOMPATIBLE. A hybrid runs only the rows meaningful in it, and its pure partner
 reruns the same selection so the two are compared like with like. Tests a crash or hang left
 without an outcome are rerun one per process (CRASH, TIMEOUT or UNATTRIBUTED), cells that flip
-are repeated alone in fresh processes, and everything revid started is killed when it finishes
-or is interrupted. If revid itself is killed (`kill -9`, a crash), its tests go on: `revid clean` then stops
-them and removes the run's files. It stops only commands that revid noted down when it started them, and names
+are repeated alone in fresh processes, and everything TD-Review started is killed when it finishes
+or is interrupted. If TD-Review itself is killed (`kill -9`, a crash), its tests go on: `td-review clean` then stops
+them and removes the run's files. It stops only commands that TD-Review noted down when it started them, and names
 any other process that works in the run's folder. Runs made with `--keep-workspaces` stay until
-`revid clean --kept` (E135).
+`td-review clean --kept` (E135). It doesn't look at what a `revid` build left, which is in `revid-arms` in the
+temporary directory.
 
 Every row is then judged by the PRD's §7.7 rule table ([docs/rules.md](docs/rules.md)): each
 finding has a rule ID (U2 Regression, N1 Demonstrates change, X1 Deleted instead of fixed, …), a
@@ -96,7 +98,7 @@ kind of finding was made and why it may be harmless. The evidence follows, then 
 and a shortened provenance block: the commits, the tools, the limits every reader needs, and what was
 unusual about the run. `--provenance` prints all of it, and the full timing (E136).
 `--format json` writes a versioned document (`schema_version` 1.12) whose JSON Schema is
-[docs/schema/revid-pr.schema.json](docs/schema/revid-pr.schema.json) (`revid schema` prints it);
+[docs/schema/td-review-pr.schema.json](docs/schema/td-review-pr.schema.json) (`td-review schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Every format ends with a timing block (the terminal's has only the total without `--provenance`): per arm, the wall seconds of writing the workspace,
 dependency resolution, swapping test trees, the build (with its compile-repair rounds), each
@@ -114,14 +116,14 @@ code, so a test name cannot inject Markdown or HTML or mention anyone. Appendix 
 terminal report are [ledger-pr42-m1.md](docs/conformance/ledger-pr42-m1.md) and
 [ledger-pr42-m1.txt](docs/conformance/ledger-pr42-m1.txt).
 
-A `.revid.yml` at the package root sets the defaults. revid reads the base commit's copy, so a PR
+A `.td-review.yml` at the package root sets the defaults. TD-Review reads the base commit's copy, so a PR
 cannot change the settings it is judged by (`--config <file>` names another file):
 
 ```yaml
 tier: 2                      # arms to run (EX-1)
 repeat: 3                    # runs of each cell that flips (EX-5)
 watchdog: 120                # seconds a test run may print nothing (SW-20)
-test_support: [TestHelpers]  # targets that are test helpers whatever revid infers (SW-10)
+test_support: [TestHelpers]  # targets that are test helpers whatever TD-Review infers (SW-10)
 snapshots: ["**/__Snapshots__/**"]   # data the tests read; a change marks the tests support-affected
 known_flaky:                 # a flip in these tests reads as a note; the headline still names a break (CF-2)
   - AppTests.ClockTests/expiresAfterTimeout()
@@ -129,7 +131,7 @@ pinned:                      # extra variables set in every test process (EX-11)
   FEATURE_FLAGS: "off"
 ```
 
-Command-line options win over the file, and the file over revid's defaults; the report's
+Command-line options win over the file, and the file over TD-Review's defaults; the report's
 provenance shows where each value came from (the terminal's only those that were changed, unless `--provenance` is given). Unknown keys are an error.
 Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
 Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E98 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint; E84–E89: the real-repository run; E90–E95: its open defects, E94 the timing block, E95 the watchdog's sleep-proof clock; E96–E98: the planted fixtures and the two defects they exposed).
@@ -137,12 +139,12 @@ The M0 real-repository run (20 PRs of ten packages, cost, the §12 [U] probe res
 fixed as E84–E95): [docs/m0-real-repo-run.md](docs/m0-real-repo-run.md).
 The M0 [U] measurements in one place (coverage, mutation, shrink, crash-rerun and disk cost, the committed probes `Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe` and `CostStudy`): [docs/m0-measurements.md](docs/m0-measurements.md). The PRD's use cases
 (bug fix, refactor, behaviour change, suspicious PR) each run as a real PR in
-`REVID_E2E=1 swift test --filter UseCaseAcceptance`.
+`TD_REVIEW_E2E=1 swift test --filter UseCaseAcceptance`.
 The planted fixtures (§13.3: each rule's planted defect and its control, and the property-test
 fixtures) are in [docs/conformance/planted](docs/conformance/planted/README.md), with the complete
 list in `catalogue.json` (E96): `swift test --filter Planted` checks their answer keys, and
-`REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests` runs them through `revid pr`
-(`REVID_BIN=<path>` for a prebuilt binary; `REVID_NETWORK=1` only for fixtures that resolve a pinned
+`TD_REVIEW_E2E=1 TD_REVIEW_NETWORK=1 swift test --filter PlantedArmTests` runs them through `td-review pr`
+(`TD_REVIEW_BIN=<path>` for a prebuilt binary; `TD_REVIEW_NETWORK=1` only for fixtures that resolve a pinned
 package).
 
 ## Reading a test run
@@ -159,8 +161,8 @@ rerun. The mapping and the M0 findings behind it are in
 ## Try it
 
 ```bash
-swift run revid inventory --package-path ../SomePackage
-swift run revid inventory --format json
+swift run td-review inventory --package-path ../SomePackage
+swift run td-review inventory --format json
 ```
 
 `inventory` lists the tests a SwiftPM package declares, with their location-free keys
@@ -169,9 +171,9 @@ not, and finds the test targets in `Package.swift` without running it, as `class
 found them goes to standard error. No arm is built or run.
 
 ```bash
-swift run revid classify --package-path ../SomePackage
-swift run revid classify --base main~3 --head HEAD --all
-swift run revid classify --format json
+swift run td-review classify --package-path ../SomePackage
+swift run td-review classify --base main~3 --head HEAD --all
+swift run td-review classify --format json
 ```
 
 `classify` gives every test between two commits exactly one change class (§6.4): unchanged,

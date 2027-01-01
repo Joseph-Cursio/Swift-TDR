@@ -16,22 +16,22 @@ The rules and the procedure come first. The definitions are in parts A and B, an
 
 ## The rules
 
-Your labels are the reference against which a code-review tool, revid, is measured. If anything from that tool, or
+Your labels are the reference against which a code-review tool, TD-Review, is measured. If anything from that tool, or
 from each other, influenced your labels, the measurement would be circular. So:
 
 1. **Open only what this guide lists:** this guide, your forms, your diffs, and in phase 2 the PRs' GitHub pages.
-   You may search the web or read Swift's documentation to understand an API. **Don't open the revid repository or
+   You may search the web or read Swift's documentation to understand an API. **Don't open the TD-Review repository or
    any file in it**, even though it is public: it holds the tool's output about these very PRs.
 2. **Label alone.** Don't discuss a PR or a commit with the other labeller, or with anyone else, until the
    coordinator says that both of you have handed in both phases.
 3. **No assistant labels for you.** Neither an AI assistant nor any other tool may classify, summarise or explain a
-   diff for you. You must not be one of revid's authors, nor have seen revid's output about these PRs.
+   diff for you. You must not be one of TD-Review's authors, nor have seen TD-Review's output about these PRs.
 4. **Phase 1 sees no commit message.** A commit is marked from its diff alone. Until you have handed in your phase-1
    form, don't open any GitHub page of a repository you recognise in a diff: no PR page, commit list, blame, branch
    or code search. The diffs often show which repository they come from (paths, README badges, file headers). That
    is expected, and the rule is to not look further.
-5. **Say what you saw.** If you see a commit message, a PR page or anything from revid before you should, write
-   `message seen` or `revid seen` in that row's `notes` and carry on. A mark with that note can be set aside; a mark
+5. **Say what you saw.** If you see a commit message, a PR page or anything from TD-Review before you should, write
+   `message seen` or `td-review seen` in that row's `notes` and carry on. A mark with that note can be set aside; a mark
    that hides it cannot.
 6. **Run nothing.** Don't clone or build the repositories. Their code is untrusted, and nothing here needs it run.
 
@@ -284,4 +284,4 @@ You see commits without their messages; the messages are quoted here only to nam
 
 ## Change log
 
-- v0.1: first version, for the pilot. Written by the coordinator, a revid author.
+- v0.1: first version, for the pilot. Written by the coordinator, a TD-Review author.

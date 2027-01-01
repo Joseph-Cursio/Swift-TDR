@@ -11,8 +11,8 @@ Section map: §6 concepts, §7 behavior-matrix requirements and rule table (§7.
   `swift run doc-lint` (the M0 doc-lint, E82, E83) checks that every requirement, decision and §
   reference resolves, and that an acceptance string whose sentence names an Appendix A golden occurs in it
   (`GoldenQuoteLinter`, E122); `RepositoryDocLintTests` runs it in `swift test`.
-- `RevidCore` stays language-neutral: nothing Swift-specific (SwiftSyntax, SwiftPM, XCTest)
-  goes there. Swift mechanisms live in `RevidSwiftProfile`.
+- `TDReviewCore` stays language-neutral: nothing Swift-specific (SwiftSyntax, SwiftPM, XCTest)
+  goes there. Swift mechanisms live in `TDReviewSwiftProfile`.
 - Outputs must be byte-identical across runs (NFR-1): sort anything that comes from a
   `Set` or `Dictionary` before encoding or printing.
 - No bill-of-health wording in any output string (FI-9). `DenyList` enforces it; run new
@@ -32,42 +32,42 @@ Section map: §6 concepts, §7 behavior-matrix requirements and rule table (§7.
 swift build
 swift test
 swiftlint lint
-swift run revid inventory --package-path <pkg>
-swift run revid classify --package-path <pkg>             # base: merge-base of HEAD and the default branch
-swift run revid classify --base <rev> --head <rev> --all  # --all: text only (D24)
-swift run revid classify --base <rev> --head <rev> --format json  # JSON always has every row
-swift run revid classify --base <rev> --head <rev> --support-scope callgraph  # CL-2 narrowing (SW-14), header says narrowed
-swift run revid pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
-swift run revid pr --base <rev> --head <rev> --format markdown  # RP-4's PR comment
-swift run revid pr --base <rev> --head <rev> --resolution-cutoff 2025-03-14  # EX-10: no-lock-file cutoff (default: today, UTC)
-swift run revid pr --base <rev> --head <rev> --pass-env NAME  # NFR-13: pass this variable to builds and tests (E116)
-swift run revid config --explain                            # resolved .revid.yml values and their sources (CF-3)
-swift run revid rules                                       # prints the rule table (= docs/rules.md)
-swift run revid schema                                      # prints the PR JSON schema (= docs/schema/revid-pr.schema.json)
-swift run revid clean                                       # stops and removes what killed runs left (E135)
-swift test --filter '^RevidSpecs\.'                          # the feature files in Specs/Features and the tests of their steps
+swift run td-review inventory --package-path <pkg>
+swift run td-review classify --package-path <pkg>             # base: merge-base of HEAD and the default branch
+swift run td-review classify --base <rev> --head <rev> --all  # --all: text only (D24)
+swift run td-review classify --base <rev> --head <rev> --format json  # JSON always has every row
+swift run td-review classify --base <rev> --head <rev> --support-scope callgraph  # CL-2 narrowing (SW-14), header says narrowed
+swift run td-review pr --base <rev> --head <rev>                # Tier 2: R00, R01, R10, R11 (--tier 0/1)
+swift run td-review pr --base <rev> --head <rev> --format markdown  # RP-4's PR comment
+swift run td-review pr --base <rev> --head <rev> --resolution-cutoff 2025-03-14  # EX-10: no-lock-file cutoff (default: today, UTC)
+swift run td-review pr --base <rev> --head <rev> --pass-env NAME  # NFR-13: pass this variable to builds and tests (E116)
+swift run td-review config --explain                            # resolved .td-review.yml values and their sources (CF-3)
+swift run td-review rules                                       # prints the rule table (= docs/rules.md)
+swift run td-review schema                                      # prints the PR JSON schema (= docs/schema/td-review-pr.schema.json)
+swift run td-review clean                                       # stops and removes what killed runs left (E135)
+swift test --filter '^TDReviewSpecs\.'                          # the feature files in Specs/Features and the tests of their steps
 swift run doc-lint                                          # every requirement, decision and § reference resolves (E82)
-REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
-REVID_WRITE_SCHEMA=1 REVID_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
-REVID_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
-REVID_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
-REVID_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
-REVID_E2E=1 swift test --filter WatchdogActivityEndToEnd     # E110–E112: long targets go on, later helpers are not suspects, stopped XCTest reruns (~4 min)
+TD_REVIEW_WRITE_RULES_DOC=1 swift test --filter RuleDocument     # regenerates docs/rules.md
+TD_REVIEW_WRITE_SCHEMA=1 TD_REVIEW_WRITE_GOLDEN=1 swift test --filter "PRReportDocument|MarkdownComment|LedgerGolden"  # schema and goldens
+TD_REVIEW_WRITE_GOLDEN=1 swift test --filter InventoryGolden      # ID-1's frozen inventory (docs/conformance/inventory-fixture.json)
+TD_REVIEW_E2E=1 swift test --filter EndToEnd                     # the end-to-end runs (~3 min)
+TD_REVIEW_E2E=1 swift test --filter UseCaseAcceptance            # UC-1 to UC-4 on real PRs (~3.5 min, E62)
+TD_REVIEW_E2E=1 swift test --filter WatchdogActivityEndToEnd     # E110–E112: long targets go on, later helpers are not suspects, stopped XCTest reruns (~4 min)
 swift test --filter Planted                                  # planted fixtures: key format + catalogue (E96)
-REVID_E2E=1 REVID_NETWORK=1 swift test --filter PlantedArmTests  # every planted fixture through revid pr (~30 s per variant)
-REVID_E2E=1 REVID_BIN=.build/release/revid swift test --filter PlantedArmTests  # same, against a prebuilt binary
-REVID_E2E=1 REVID_PLANTED=x3-removed-with-api,n2-new-api swift test --filter PlantedArmTests  # only these fixtures
-REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue    # regenerates planted catalogue.json and its README tables
+TD_REVIEW_E2E=1 TD_REVIEW_NETWORK=1 swift test --filter PlantedArmTests  # every planted fixture through td-review pr (~30 s per variant)
+TD_REVIEW_E2E=1 TD_REVIEW_BIN=.build/release/td-review swift test --filter PlantedArmTests  # same, against a prebuilt binary
+TD_REVIEW_E2E=1 TD_REVIEW_PLANTED=x3-removed-with-api,n2-new-api swift test --filter PlantedArmTests  # only these fixtures
+TD_REVIEW_WRITE_PLANTED=1 swift test --filter PlantedCatalogue    # regenerates planted catalogue.json and its README tables
 swift run corpus frame --as-of YYYY-MM-DD [--packagelist <sha>]   # network (gh): docs/corpus/frame.json, frame-repos.jsonl
 swift run corpus draw --name <n> --split tuning|evaluation --repos <m> --per-repo <k> [--offline]
 swift run corpus draw --name <n> --replay                     # offline; exit 1 when draw.json's bytes differ
 swift run corpus fetch --draw <n> --clones <dir>               # network; clones outside this repository
 swift run corpus screen --draw <n> --clones <dir>              # offline static screens: screen.json, sheet.tsv
-swift run corpus build --draw <n> --clones <dir> --revid .build/release/revid [--open] [--only <id,...>]  # runs third-party code
+swift run corpus build --draw <n> --clones <dir> --td-review .build/release/td-review [--open] [--only <id,...>]  # runs third-party code
 swift run corpus sheet --draw <n>                             # regenerates sheet.tsv, keeping its key columns
 swift run corpus ledger                                       # every subcommand takes --corpus <dir> (default docs/corpus)
 python3 -I Probes/Labelling/pilot.py tuning-1 > docs/corpus/labelling/tuning-1/pilot.tsv   # labelling (E118): docs/corpus/labelling-coordinator.md
-swift test --filter RevidCorpusTests                          # the corpus tool's tests (no network)
+swift test --filter TDReviewCorpusTests                          # the corpus tool's tests (no network)
 ```
 
 `classify` reads committed trees only (`git ls-tree` / `cat-file`, NFR-4). With the default
@@ -87,7 +87,7 @@ filtered in `SupportItemReach`; a suite whose tests were matched across a rename
 its old self (`SuiteCounterparts`, #41), and an unedited test nothing else marks is compared by the declarations its
 names resolve to (`LexicalReach` over `LexicalLookup`, `InventoryEntry.reachedSupport`, never encoded;
 `SupportReachChange`, #42), with the resources and test-support helpers of the targets it moved between
-(`SurroundingsReader`, asked only when a body moved between targets, #48). `Revid.main()` maps
+(`SurroundingsReader`, asked only when a body moved between targets, #48). `TDReview.main()` maps
 ArgumentParser's usage exit (64) to 2; `--help` / `--version` still exit 0.
 
 Each revision's targets come from `SwiftPackageLayout.parse(manifest:paths:manifestName:)`, a
@@ -100,7 +100,7 @@ non-static manifest falls back to the SwiftPM convention with a header disclosur
 SwiftPM would not build by its path is `other`, `SwiftPMFileRules`, E99; target calls it spells with literals
 keep their roots and a `Tests/` file no read root holds is `other`, `LiteralTargetRoots`, D25). A target without `path:`
 is rooted by `PredefinedRoots`: its own folder, or all of `Sources/` / `Tests/` when it is the only one of its group
-and the tools version is 5.9 or later (D26). `revid inventory` reads the same layout from the files on disk
+and the tools version is 5.9 or later (D26). `td-review inventory` reads the same layout from the files on disk
 (`PackageCheckout`, listed by `CheckoutWalk` as a `TreeListing`).
 `SwiftClassification.layoutDisclosures(base:head:)` shows both sides' lines. Classify a path
 with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-only wrapper.
@@ -108,7 +108,7 @@ with `SwiftPackageLayout.classify(_:)`; `SwiftPathClassifier` is the convention-
 reaches by several paths one name, which `FileIDIndex` and `PackagePaths` read reported paths as) and spells non-UTF-8 paths with
 octal escapes (`PathSpelling`, D22).
 Each `InventoryEntry` carries SW-14's `contextMembers` / `contextHash` (`TestContextBuilder`, by-name call
-graph over the target's support declarations; member spelling is RevidCore's `ContextMember`). They are read only
+graph over the target's support declarations; member spelling is TDReviewCore's `ContextMember`). They are read only
 by `--support-scope callgraph` (CL-2, E79), where `SupportAnalysis` narrows named support items and literal-named
 resources to the rows that reach them and flags the rest `narrowed`; manifest, test-support-target and nameless
 causes stay target-wide.
@@ -121,7 +121,7 @@ suite's tests call directly (arguments that bind to its parameters, `CallLabelMa
 `InventoryEntry.fold` (`AssertionFold`: `FoldedHelper`s, the fold hash, the composite `BodyFacts`) is never encoded;
 `bodyHash` stays raw (ID-5, D6 pair on it); `ChangeClassifier` reads `foldedBodyHash`, the comparator `comparedBody`;
 the folded helper is no support item or context declaration; callers carry `folded-helper`; failures and diagnostics
-inside a folded helper read `assertion` / DNC(unit). `revid inventory` (`snapshot(of:layout:)`) never folds.
+inside a folded helper read `assertion` / DNC(unit). `td-review inventory` (`snapshot(of:layout:)`) never folds.
 A statement that calls any other test-target function holding an assertion (`AssertingFunctions`, E139) is an opaque
 assertion of the test, in a fold with no helpers; the function itself stays test support.
 What a rule needs from the package's other files (moved tests' surroundings, renamed helpers, superclasses of other
@@ -132,7 +132,7 @@ another function by what the package declares (`PackageDeclarations`, #48), read
 other functions than it did.
 `docs/classification-decisions.md` (D1–D26) is binding for classification behaviour.
 
-Execution readers (`Sources/RevidSwiftProfile/Execution/`, model in `Sources/RevidCore/Execution/`)
+Execution readers (`Sources/TDReviewSwiftProfile/Execution/`, model in `Sources/TDReviewCore/Execution/`)
 follow `docs/execution-decisions.md` (E1–E12): `SwiftTestingStreamReader` reads the event stream at
 the pinned versions 6.3 / 6.4 only (SW-2; no underscored field is decoded), one segment per test
 process (SW-19); a test target built with a swift-testing of its own, whose version is not read, reads INFRA with no rerun (`UnreadStream`, E124); `XCTestResultReader` reads `--parallel` xUnit plus the console (SW-3),
@@ -153,7 +153,7 @@ a probe, rerun `Probes/StreamProbe/run.sh` and commit the new captures (Linux's,
 (`Probes/CrashProbe`, `EnvProbe`, `ShrinkProbe`, `CostStudy`, `WidthProbe`) are not read by tests; their
 results are in `docs/m0-measurements.md` (`WidthProbe`'s, E101's in-flight count, in its README).
 
-`revid pr` (E13–E33) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, then one `SwiftWorkspace` per
+`td-review pr` (E13–E33) is `SwiftMatrixPipeline`: `SwiftClassification.analyze`, then one `SwiftWorkspace` per
 production revision written by `GitRepository.export` (never the checkout). Each hosts its pure arm, then
 its hybrid: `OverlayPlan`/`HybridOverlay` swap the other revision's test and test-support roots in (SW-8),
 `ManifestDrift` gates targets whose declarations differ (static, SW-9; an unchanged non-static manifest
@@ -169,17 +169,17 @@ are the tests its patterns select, E104; a skipped hybrid runs and swaps nothing
 together, at most 100 rerun processes per run, and after a stopped run or one with no results 300 more until
 10 are stopped (`RerunOvertime`, `XCTestOverflow`); tests that hang only together are searched for
 (`JointHang`, E121); CR1 needs every running test examined, recorded per run as `UnreproducedCrash`);
-`MatrixBuilder` (RevidCore) applies FI-10 pairs per class and EX-5 repeat
+`MatrixBuilder` (TDReviewCore) applies FI-10 pairs per class and EX-5 repeat
 requests; `MatrixRenderer` prints it, headline first. Every command runs under `SupervisedProcess`: its own
 session (`ProcessSession` kills descendants in
-other process groups and orphans), the signals revid handles at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`; a Swift Testing run's activity includes its targets' live streams under the
+other process groups and orphans), the signals TD-Review handles at their defaults and no blocked signals (E103), only descriptors 0–2 (E108; every `Pipe` capture uses `readToEndAndClose()`), an activity watchdog (`Watchdog`; a Swift Testing run's activity includes its targets' live streams under the
 process's `TMPDIR`, `ActivityDirectory`, since swiftbuild writes the channel file only at exit, E110; after it fires, a test process that started later is not running and its tests wait in the pool, `ProcessOutcome.stoppedAt`, E111; its deadlines on `SupervisionClock.awake`,
-`SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT, SIGTERM and, unless under `nohup`, SIGHUP (E132). It also notes the session of each command that `SupervisedProcess` starts (not git's) in the run's folder, by which `RunCleaner` (`revid clean`) finds what a killed revid left (E135). Test
+`SuspendingClock`, so machine sleep is not inactivity, E95), and `CleanupRegistry` for SIGINT, SIGTERM and, unless under `nohup`, SIGHUP (E132). It also notes the session of each command that `SupervisedProcess` starts (not git's) in the run's folder, by which `RunCleaner` (`td-review clean`) finds what a killed TD-Review left (E135). Test
 processes get only `SwiftDeterminismControls.testEnvironment` (`LC_ALL=C`, E105; on macOS their fresh home's own empty
 default keychain, `TestKeychain`, E109; macOS still shares Foundation's temp dir and
 UserDefaults; E15); builds and resolution get only `SwiftBuildEnvironment`'s list (E116, NFR-13; `--pass-env NAME` adds one to builds and tests, and its value reads `<NAME>` in reports),
-and `LocalRunWarning` goes to stderr before the first build (NFR-9). EX-10's locale is `LocaleProbe` (E102): `revid pr` runs its own hidden
-`revid locale-probe <file>` once per run under `testEnvironment` (`ArmSettings.localeProbe`, `.notConfigured` in
+and `LocalRunWarning` goes to stderr before the first build (NFR-9). EX-10's locale is `LocaleProbe` (E102): `td-review pr` runs its own hidden
+`td-review locale-probe <file>` once per run under `testEnvironment` (`ArmSettings.localeProbe`, `.notConfigured` in
 in-process tests), and `LocaleReading` gives the fingerprint's `locale` value. Report paths under the run's scratch
 directory read `<run>` and SwiftPM's `/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89), the
 machine's temporary-directory root `<tmp>` and the home directory `<home>` (`MachineRoots`, E93, E114); `PackagePaths` applies it before a log is
@@ -189,9 +189,9 @@ A production revision with no committed `Package.resolved` resolves under EX-10'
 Build-log captures for the parser tests are in `Probes/HybridProbe/Captures/swift-6.4/`.
 
 Findings (§7.6–§7.8, `docs/execution-decisions.md` E34–E50): the §7.7 rules are data in
-`Sources/RevidCore/Rules/` (six family enums, verbatim PRD texts, `RuleTableValidator` checks the
+`Sources/TDReviewCore/Rules/` (six family enums, verbatim PRD texts, `RuleTableValidator` checks the
 invariants at load); rule-ID cases are spelled `.u01`, `.m2s`, `.x1r` (raw values are the PRD IDs).
-`FindingsEngine` (RevidCore/Findings) runs CL-8, pass 1, `CrossRowAnalysis` (claimed hunks, X1r,
+`FindingsEngine` (TDReviewCore/Findings) runs CL-8, pass 1, `CrossRowAnalysis` (claimed hunks, X1r,
 N3/X2/X3 raises), pass 2, then run-level rules, NZ-1 groups, `FindingsHeadline` and TQ-1. Per row,
 `RowJudge` builds `CellView`s, `RowEvaluator` matches/mismatches/stops each alternative (mismatch
 beats stop; a matched rule's named D/declared cell clears the others; XFAIL reads as P where no read cell is
@@ -199,7 +199,7 @@ green, `MatrixRow.knownIssuePasses`, but for `RuleTableValidator.withoutKnownIss
 N7 judge; one not seen on the old code, `hasNewKnownIssue`, stops every rule milder than `verify`: E127), and `PrimarySelector`
 applies FI-1 with E37's ceiling (a stopped rule that could outrank the matches makes the row
 Indeterminate). FI-5's `RuleEnumeration` checks every combination and feeds `docs/rules.md`,
-which a test compares byte for byte. WL-1 linkage is `SwiftLinkage` (RevidSwiftProfile/Linkage:
+which a test compares byte for byte. WL-1 linkage is `SwiftLinkage` (TDReviewSwiftProfile/Linkage:
 in-process Myers diff, SwiftSyntax changed symbols and referenced names, helper index, the tests a test
 calls by Swift's lookup, `SwiftCalledTests` (E123), module reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks after the repeats and
 runs the engine. `FindingsReport.headFailures` (`HeadFailures`, E126, #66) is the headline's "n tests fail on the
@@ -220,7 +220,7 @@ the lead says why, and a gate naming its arms outranks H1. `--format json` write
 snake_case wire model with `schema_version` (1.8: E93's `build_log`, E94's `timing`, E100's `head_broken`, E106's
 `folded-helper` flag and `helper-file` place), separate
 from the internal Codable types. Its schema is
-built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema.json`, and checked
+built in code (`PRReportSchema`, E54), committed as `docs/schema/td-review-pr.schema.json`, and checked
 in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files
 regenerated. `docs/conformance/ledger-pr42-m1.json` is Appendix A's document (E55). `LedgerGoldenTests` holds Appendix A's
 M1-variant golden. `--format markdown` is `MarkdownComment` (RP-4, E56, `Reporting/Comment/`): it reuses the
@@ -230,7 +230,7 @@ it leaves out only what it knows to be the same in every ordinary run (`RoutineD
 `MarkdownText.code` / `htmlCode` / `fenced`, never `prose` (NFR-14; the hostile-input test enforces it).
 Appendix A's comment and terminal report are golden too (`ledger-pr42-m1.md`, `.txt`).
 
-Timing (NFR-1, NFR-15, SM-8, E94): `RunClock` (RevidCore/Timing, `MatrixRequest.clock`; tests inject a ticking
+Timing (NFR-1, NFR-15, SM-8, E94): `RunClock` (TDReviewCore/Timing, `MatrixRequest.clock`; tests inject a ticking
 one) times every `swift build` (`SwiftWorkspace.buildTime`), every `swift test` by channel and activity
 (`SwiftArmRunner.timing`, `TestProcessTiming`) and the pipeline's phases; `ArmContext.book` files each under the arm
 whose tree it served (`ArmTiming`: export, resolution, swap, build + repair rounds, rebuild, tests, selection tests,
@@ -244,8 +244,8 @@ A test comparing two runs compares everything but the block (`TimingStrip` in th
 `RevisionSelection` picks the base (IN-1); `BaseCheck` adds `baseWarnings` when it isn't where the branch started, and
 `MissingBaseError` says what to do without one (E134). The report opens with those warnings.
 
-Configuration (CF-1–CF-3, E57–E61) lives in `Sources/RevidCore/Config/`: `ConfigLoader` reads the **base**
-commit's `.revid.yml` (or `--config`'s file), `RevidConfig.parse` (Yams node tree, every error with its line)
+Configuration (CF-1–CF-3, E57–E61) lives in `Sources/TDReviewCore/Config/`: `ConfigLoader` reads the **base**
+commit's `.td-review.yml` (or `--config`'s file), `TDReviewConfig.parse` (Yams node tree, every error with its line)
 gives the file's values, and `ResolvedConfig` applies command line > file > profile default and records each
 key's source (`ConfigReport` in the header and the JSON). `test_support` and `snapshots` become
 `ClassificationDeclarations`, passed to `SwiftClassification.analyze` / `SwiftPackageLayout.parse`; the overlay
@@ -254,7 +254,7 @@ demotes after the verdicts (the `.knownFlaky` pseudo-rule, like `.gate`, is not 
 names what it demoted from suspicious or above; `KnownFlakyChange` is the PR's own edit to the list, which the
 warnings name (E128). `pinned`
 goes through `ArmSettings.pinned` into every test process, the fingerprint and the controls;
-`SwiftDeterminismControls.checkConfigured` refuses revid's own variables. A new key needs `RevidConfig.keys`,
+`SwiftDeterminismControls.checkConfigured` refuses TD-Review's own variables. A new key needs `TDReviewConfig.keys`,
 the parser, `ResolvedConfig.entries` and the schema regenerated.
 
 Planted fixtures (§13.3, E96) live in `docs/conformance/planted/`: per fixture a `base/` tree, a `head/` (and
@@ -276,7 +276,7 @@ draft contract with the metrics tool (SW-30, OQ-15) is `docs/metrics-provider-co
 `docs/schema/metrics-provider-*.schema.json`, its example `docs/conformance/metrics-provider/`, held to both by
 `MetricsProviderContractTests`.
 
-The corpus tool (§13.3's random-sample arm, §16 M0, E107) is `RevidCorpus` plus the `corpus` executable, one file
+The corpus tool (§13.3's random-sample arm, §16 M0, E107) is `TDReviewCorpus` plus the `corpus` executable, one file
 per subcommand; its files and workflow are in `docs/corpus/README.md`. The frame is SwiftPackageIndex/PackageList
 at a pinned commit screened through `gh` (`GitHubCLIHost`, behind the `CorpusHost` protocol the tests fake;
 `FrameBuilder`, `PullRequestEnumerator` with `OrdinaryRules`); the split and the draw are pure SHA-256 ranks
@@ -287,11 +287,11 @@ and configuration-injecting variables removed, the user's global and system conf
 merge method (`MergeMethodInference`: the landed pair is primary; a rebase is matched by author, author time and
 subject; a fast-forward lands on the default branch's commit before the push, never read as a squash); a
 remote command is retried on a transient failure, and only the remote's own answer (`RemoteFailure`, `FetchRecord`) makes a commit missing: anything
-else is `not-fetched` and `corpus fetch` exits 3 (#30); the Swift screen is `RevidSwiftProfile`'s public `SwiftStaticScreen` facade (empty
-declarations, never runs a manifest); `BuildRecorder` runs `revid pr --tier 0` serially and `BuildCauseClassifier`
+else is `not-fetched` and `corpus fetch` exits 3 (#30); the Swift screen is `TDReviewSwiftProfile`'s public `SwiftStaticScreen` facade (empty
+declarations, never runs a manifest); `BuildRecorder` runs `td-review pr --tier 0` serially and `BuildCauseClassifier`
 gives each side a cause (each entry records the landed pair it ran on; `revid_commit` is the checkout's `HEAD`, and
-the binary's `revid rules` must match the checkout's). `CorpusCoding` encodes every JSON and JSON Lines file (sorted
+the binary's `td-review rules` must match the checkout's). `CorpusCoding` encodes every JSON and JSON Lines file (sorted
 keys, snake_case; callers order arrays as `docs/corpus/README.md` states, and `merge_parents` keeps parent order,
 NFR-1); `RunSheet` writes and reads the TSV sheet (quoted cells as spreadsheets write them) and never carries matrix
 output. An evaluation draw is built only with `--open` from a clean checkout and a committed draw directory, which
-opens it in the ledger. Network code stays in `RevidCorpus`; nothing corpus-specific goes in RevidCore.
+opens it in the ledger. Network code stays in `TDReviewCorpus`; nothing corpus-specific goes in TDReviewCore.

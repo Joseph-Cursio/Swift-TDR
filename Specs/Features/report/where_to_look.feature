@@ -214,7 +214,7 @@ Feature: Where to look first
         """
 
     # Removing a test that would fail is less serious if a new test shows the same changed code at work: X1r "Replaced;
-    # confirm intent". Both tests here go through total(), and neither names the changed rounded(). So revid sees no tie
+    # confirm intent". Both tests here go through total(), and neither names the changed rounded(). So TD-Review sees no tie
     # between them, and the author who replaced a test properly gets the harshest finding. Should it say so with less
     # certainty?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/74

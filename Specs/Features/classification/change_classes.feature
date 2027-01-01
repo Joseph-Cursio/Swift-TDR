@@ -1,6 +1,6 @@
 Feature: The change class of a test
 
-  revid compares every test at base with the same test at head, without building or running anything, and
+  TD-Review compares every test at base with the same test at head, without building or running anything, and
   gives it one class (§6.4, CL-1). The class decides which cells and rules judge it. The code here is the
   file Tests/LedgerTests/LedgerTests.swift, and tests are named as the report names them.
 

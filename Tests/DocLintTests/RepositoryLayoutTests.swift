@@ -4,11 +4,11 @@ import Testing
 @Suite("Doc-lint file roles")
 struct RepositoryLayoutTests {
     @Test("Walked files get the role that decides what is read from them", arguments: [
-        ("Sources/RevidCore/Rules/RuleID.swift", "Sources", FileRole?.some(.swiftSource)),
+        ("Sources/TDReviewCore/Rules/RuleID.swift", "Sources", FileRole?.some(.swiftSource)),
         ("docs/conformance/inventory-fixture/Package.swift", "docs", .swiftSource),
         ("Probes/HybridProbe/README.md", "Probes", .projectGuide),
         ("Probes/StreamProbe/run.sh", "Probes", .shellScript),
-        ("Specs/RevidSpecs/RowSteps.swift", "Specs", .swiftSource),
+        ("Specs/TDReviewSpecs/RowSteps.swift", "Specs", .swiftSource),
         ("Specs/STEPS.md", "Specs", .projectGuide),
         ("Specs/Features/rules/unchanged.feature", "Specs", .feature),
         ("docs/conformance/ledger-pr42-m1.md", "docs", nil),

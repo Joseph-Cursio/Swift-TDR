@@ -1,8 +1,8 @@
 Feature: What stands behind a finding
 
   Under its tables the report lists what the test framework said of each failure, and where it was (NO-2). That is what
-  you need to agree with a finding, or to dismiss it. Some of what revid knows is only in the JSON or in what
-  `revid classify` prints.
+  you need to agree with a finding, or to dismiss it. Some of what TD-Review knows is only in the JSON or in what
+  `td-review classify` prints.
 
   Rule: A failure is shown with the framework's message and with the value the code gave
 
@@ -39,7 +39,7 @@ Feature: What stands behind a finding
           LedgerTests.DiscountTests/testQuarter R11 FAIL@A: XCTAssertEqual failed: ("195") is not equal to ("150") (Tests/LedgerTests/DiscountTests.swift:5)
         """
 
-    # Swift Testing writes the value the code gave on a line of its own. revid keeps that line in the JSON only. The
+    # Swift Testing writes the value the code gave on a line of its own. TD-Review keeps that line in the JSON only. The
     # report and the comment print "Expectation failed: reduced(200, by: 25) == 150", which doesn't say what the code
     # gave. To learn that it was 195, a reviewer has to run the test. NO-2 asks for the values if there are any.
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/57
@@ -295,7 +295,7 @@ Feature: What stands behind a finding
         """
 
     Scenario: The short one has the commits, the limits and what was unusual
-      When the command is "revid pr"
+      When the command is "td-review pr"
       Then it exits with 0
       And it mentions "Provenance: shortened (--provenance prints all of it)"
       And it mentions "integrity (NFR-11)"
@@ -303,12 +303,12 @@ Feature: What stands behind a finding
       And it does not mention "watchdog: 120"
 
     Scenario: A setting that was changed is named in the short one too
-      When the command is "revid pr --watchdog 60"
+      When the command is "td-review pr --watchdog 60"
       Then it mentions "watchdog: 60 (command line (--watchdog))"
       And it does not mention "known_flaky: none"
 
     Scenario: The full one
-      When the command is "revid pr --provenance"
+      When the command is "td-review pr --provenance"
       Then it exits with 0
       And it mentions "cache hits"
       And it mentions "watchdog: 120"

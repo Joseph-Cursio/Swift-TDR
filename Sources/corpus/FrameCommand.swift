@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCorpus
+import TDReviewCorpus
 
 /// `corpus frame` (network, E107): fetches SwiftPackageIndex/PackageList's `packages.json` at a
 /// pinned commit, screens every URL with GitHub's GraphQL API through `gh`, and writes `frame.json`

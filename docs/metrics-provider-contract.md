@@ -1,9 +1,9 @@
 # Contract with the metrics tool (SW-30, OQ-15)
 
-Status: **draft, for the owner to accept**. Nothing in revid reads it yet; the provider is M2 (§16).
+Status: **draft, for the owner to accept**. Nothing in TD-Review reads it yet; the provider is M2 (§16).
 
-revid gives the tool a tree and a list of files, once for each side. The tool writes one JSON file with the cyclomatic and
-cognitive complexity of every function in them. revid matches the functions, computes the deltas and decides what to show.
+TD-Review gives the tool a tree and a list of files, once for each side. The tool writes one JSON file with the cyclomatic and
+cognitive complexity of every function in them. TD-Review matches the functions, computes the deltas and decides what to show.
 
 **SwiftCodeMetrics can already fill it, with small workarounds.** A short trial over the library produced the committed example, including
 Appendix A.1's figures for `formatAmount(_:)`: cyclomatic 4 → 11, cognitive 3 → 14.
@@ -42,7 +42,7 @@ Schemas: [request](schema/metrics-provider-request.schema.json), [output](schema
 | `files[]` | `path`, `status` (`read` / `failed`), `message` |
 | `functions[].module`, `file` | Copied from the request |
 | `functions[].symbol` | Enclosing types, then the name with argument labels: `Formatter.formatAmount(_:)`. An accessor adds its kind (`Basket.total.get`). A nested function follows the function it is in (`Basket.steps(_:).step(_:)`) |
-| `functions[].key` | The tool's own identity, which tells overloads apart and is unique within a side. revid only tests it for equality |
+| `functions[].key` | The tool's own identity, which tells overloads apart and is unique within a side. TD-Review only tests it for equality |
 | `functions[].positional_key` | True when only position tells the key from another: two local functions of one signature in one function |
 | `functions[].kind` | `function`, `initializer`, `deinitializer`, `accessor`, `computed_getter`, `subscript_getter` |
 | `functions[].range` | The declaration without comments; for a `computed_getter`, only its braces. Lines and columns from 1, columns in UTF-8 bytes. The end is the last character itself, where SARIF's is one past it |
@@ -58,7 +58,7 @@ Schemas: [request](schema/metrics-provider-request.schema.json), [output](schema
   `main.swift` gets no delta.
 - **The tool does not judge.** It sends no threshold, severity or rating, and no combined score (TK-10).
 
-revid turns each record into two §8.2 items of kind `metric`, with `metric_id` `cyclomatic` and `cognitive`.
+TD-Review turns each record into two §8.2 items of kind `metric`, with `metric_id` `cyclomatic` and `cognitive`.
 
 ### What is counted
 
@@ -72,13 +72,13 @@ for decisions. The choices that most affect a score:
 
 A tool with other rules needs another `definition_version`, and will not reproduce the example's scores.
 
-## How revid matches functions
+## How TD-Review matches functions
 
 Each step takes the functions that the steps before it left, and pairs two only when each is the other's sole candidate:
 
 1. **The same `key`,** unless `positional_key` is true on either side. Adding a local function above another of the same
    signature moves the second one's key, so such a key does not identify a function.
-2. **The same kind and an identical normalised body.** This is a rename, as TK-5's acceptance asks. revid reads the body
+2. **The same kind and an identical normalised body.** This is a rename, as TK-5's acceptance asks. TD-Review reads the body
    itself from `range`, so the tool sends no hash. It comes before step 3 because a new overload can take a renamed
    function's old name.
 3. **The same module and symbol.** This is SW-5's key, and it keeps a function whose signature and body both changed:
@@ -104,7 +104,7 @@ Two pairings can be wrong, and the report cannot tell:
 [`docs/conformance/metrics-provider/`](conformance/metrics-provider) holds two small trees, their requests and the expected
 outputs. A provider meets this contract when it reproduces `base.json` and `head.json` except for `provider`,
 `provider_version` and the spelling of `key`, which must still be unique within a side and equal on both sides for the
-functions matched by key below. The deltas revid should then show:
+functions matched by key below. The deltas TD-Review should then show:
 
 | Function | Cyclomatic | Cognitive | Matched by |
 |---|---|---|---|
@@ -128,7 +128,7 @@ The other six functions are matched by key and unchanged.
 2. **OQ-16: SwiftLint's `cyclomatic_complexity` overlaps this.** Recommended: show both, each under its own instrument, and
    mention in the configuration guide that the SwiftLint rule can be disabled. They count differently: SwiftLint starts at
    0 and scores only `func` and `init`. Dropping one silently would hide a violation the project chose to enforce.
-3. **The display threshold.** Recommended: keep TK-5's |Δ| ≥ 1, in revid's configuration, until M2's pilot shows how many
+3. **The display threshold.** Recommended: keep TK-5's |Δ| ≥ 1, in TD-Review's configuration, until M2's pilot shows how many
    lines it adds.
 
 ## What the trial showed

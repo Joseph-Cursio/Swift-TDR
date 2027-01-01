@@ -1,6 +1,6 @@
 Feature: Your copy of the code
 
-  `revid pr` and `revid classify` read commits, not the files on disk (NFR-4). `revid pr` builds each commit in a
+  `td-review pr` and `td-review classify` read commits, not the files on disk (NFR-4). `td-review pr` builds each commit in a
   folder of its own. Both leave your checkout alone: its files, its index and its branches. An edit you haven't
   committed isn't checked, so they stop rather than let you think that it was (IN-3, D17).
 
@@ -17,14 +17,14 @@ Feature: Your copy of the code
       @Test func totals() { #expect(total([1, 2]) == 3) }
       """
 
-  Rule: A change to a file git tracks stops revid pr and revid classify, unless --head names the commit to check
+  Rule: A change to a file git tracks stops td-review pr and td-review classify, unless --head names the commit to check
 
-    Scenario Outline: revid <command>, with an edit that isn't committed
+    Scenario Outline: td-review <command>, with an edit that isn't committed
       Given the checkout has an edited Sources/Ledger/Ledger.swift:
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(1, +) }
         """
-      When the command is "revid <command>"
+      When the command is "td-review <command>"
       Then it exits with 2
       And it prints nothing but errors
       And its errors have the lines:
@@ -47,7 +47,7 @@ Feature: Your copy of the code
 
         @Test func refunds() { #expect(total([5, -5]) == 0) }
         """
-      When the command is "revid classify"
+      When the command is "td-review classify"
       Then it exits with 2
       And its errors have the lines:
         """
@@ -62,15 +62,15 @@ Feature: Your copy of the code
 
         @Test func empty() { #expect(total([]) == 0) }
         """
-      When the command is "revid classify --head pull-request --all"
+      When the command is "td-review classify --head pull-request --all"
       Then it exits with 0
       And it mentions "LedgerTests/totals()"
       And it does not mention "LedgerTests/empty()"
       And the checkout is as it was
 
-  Rule: revid pr and revid classify leave out a new file that was never added to git
+  Rule: td-review pr and td-review classify leave out a new file that was never added to git
 
-    # It is easy to forget "git add", and the report then says nothing of the new test. Should revid warn that it left
+    # It is easy to forget "git add", and the report then says nothing of the new test. Should TD-Review warn that it left
     # out a Swift file of the package?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/89
     @undecided
@@ -82,14 +82,14 @@ Feature: Your copy of the code
 
         @Test func refunds() { #expect(total([5, -5]) == 0) }
         """
-      When the command is "revid classify --all"
+      When the command is "td-review classify --all"
       Then it exits with 0
       And it mentions "LedgerTests/totals()"
       And it does not mention "refunds()"
       And it does not mention "RefundTests.swift"
 
-    # revid inventory compares nothing. It lists the tests of the files on disk (D26).
-    Scenario: revid inventory lists its tests all the same
+    # td-review inventory compares nothing. It lists the tests of the files on disk (D26).
+    Scenario: td-review inventory lists its tests all the same
       Given the checkout has an untracked Tests/LedgerTests/RefundTests.swift:
         """swift
         import Testing
@@ -97,7 +97,7 @@ Feature: Your copy of the code
 
         @Test func refunds() { #expect(total([5, -5]) == 0) }
         """
-      When the command is "revid inventory"
+      When the command is "td-review inventory"
       Then it exits with 0
       And it mentions "LedgerTests/refunds()"
       And the checkout is as it was
@@ -114,7 +114,7 @@ Feature: Your copy of the code
 
         @Test func empty() { #expect(total([]) == 0) }
         """
-      When the command is 'revid classify --head "$(git stash create)"'
+      When the command is 'td-review classify --head "$(git stash create)"'
       Then it exits with 0
       And it mentions "LedgerTests/empty()"
 
@@ -130,7 +130,7 @@ Feature: Your copy of the code
 
         @Test func empty() { #expect(total([]) == 0) }
         """
-      When the command is "revid classify --include-worktree"
+      When the command is "td-review classify --include-worktree"
       Then it exits with 0
       And it mentions "LedgerTests/empty()"
       And the checkout is as it was

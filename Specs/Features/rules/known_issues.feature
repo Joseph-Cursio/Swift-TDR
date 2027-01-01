@@ -1,12 +1,12 @@
 Feature: Tests that expect a failure
 
   In Swift Testing, `withKnownIssue { … }` says that the code inside is expected to fail. The test then counts as passed
-  as long as it does fail, and revid writes XFAIL. Teams use it for two things: to write down a bug that isn't fixed
+  as long as it does fail, and TD-Review writes XFAIL. Teams use it for two things: to write down a bug that isn't fixed
   yet, and to check that a test helper of their own reports a failure when it should.
 
-  So revid compares a known issue that happens as a pass (E127). There are two cases in which it doesn't. If the same
-  test also passes without its known issue on one side, revid can't tell what that means. And a known issue that the
-  old code's run didn't show may be the pull request's own bug, so revid doesn't let it pass for a plain success.
+  So TD-Review compares a known issue that happens as a pass (E127). There are two cases in which it doesn't. If the same
+  test also passes without its known issue on one side, TD-Review can't tell what that means. And a known issue that the
+  old code's run didn't show may be the pull request's own bug, so TD-Review doesn't let it pass for a plain success.
 
   Rule: A new test with a known issue is judged by what it did on the old code
 
@@ -251,7 +251,7 @@ Feature: Tests that expect a failure
     keeps its `withKnownIssue`, or if its new version doesn't compile with the old code.
 
     This is about a known issue that is always expected. When one marked `isIntermittent: true` doesn't happen, the test
-    simply passes, and revid can't tell what that means: R00 XFAIL and R11 PASS are Indeterminate.
+    simply passes, and TD-Review can't tell what that means: R00 XFAIL and R11 PASS are Indeterminate.
 
     # The issue still happens in the old test on the old code (R00), and no longer on the new code (R10). The new test
     # has no `withKnownIssue`, so it fails on the old code and passes on the new.

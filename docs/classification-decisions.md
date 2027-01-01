@@ -212,7 +212,7 @@ Not seen: what a value's member calls in turn; a member that one target alone de
 target nothing names; one that a type written at the call has from a protocol or a superclass, or under another name
 (`TimeInterval(rate()).isTen` with an `extension Double`: a library's typealias can't be told from a type of its own); a
 member that a test-support target gives a type from elsewhere, unless the suite inherits from that type; a test-support
-declaration where the other side's name is declared by nothing revid reads, or whose module is imported through another
+declaration where the other side's name is declared by nothing TD-Review reads, or whose module is imported through another
 (`@_exported`) or in part (`import struct`); what a test-support target's helper uses from another one; a resource one
 target alone has, one with several different files of its name in a target, or one read by path or by a computed name; a
 protocol adopted through a typealias; and a name that another production module declares differently.
@@ -400,7 +400,7 @@ equivalent and the input literal list differs, the row is Modified-input. So it 
 kept name has another value (#48): `let a = 1, b = 2` → `let b = 1, c = 2` with `load(b)` left as it was. A name
 bound once at each revision, to a single literal that differs, asks the question; the literals that the uses of
 literal locals read as inputs, in source order (neither in assertion messages nor as expected values), answer it.
-When neither list is the other with some left out, the row is Modified-input. Otherwise revid takes the uses to have
+When neither list is the other with some left out, the row is Modified-input. Otherwise TD-Review takes the uses to have
 moved with their values, or one to have been added, dropped or written out: the locals pair by value (D12) if every
 such name's old value is now another name's and its new one was another's, and by name if not. So a use that stayed
 is missed when an added use reads the value it had: `load(b)` → `load(b); save(c)` in the example reads structural.
@@ -423,7 +423,7 @@ literal). SwiftPropertyLaws sampling detection waits until its call shape is pin
 down; meanwhile, when a test body calls a `check…PropertyLaws(` function, the header says
 those checks are not recognised as randomised.
 
-**D17. `revid classify` and a dirty tree.** Classification reads committed trees only
+**D17. `td-review classify` and a dirty tree.** Classification reads committed trees only
 (`git ls-tree`, `git cat-file`), so it never touches the checkout (NFR-4). When `--head` is
 left at its default (`HEAD`) and tracked files have uncommitted changes, it exits 2 and
 names them (IN-3): the user would otherwise expect their edits to be included.
@@ -493,7 +493,7 @@ keeps its row. Two targets that reach one directory each compile it, and each ha
   resource path that changed is always listed and marks the target as any resource does, since a test can read the file by
   it. With `exclude: ["Data"]`, adding, removing or repointing the link `Data -> Sub` therefore lists the files under
   `Data/`. An edit to a file that the target reaches both ways is listed at both paths, whichever of them it compiles.
-- `revid pr` reads any of the paths in a runner's or compiler's location as the name (`LinkedFileNames`, E90). A log's
+- `td-review pr` reads any of the paths in a runner's or compiler's location as the name (`LinkedFileNames`, E90). A log's
   own text keeps the path the tool printed.
 - Every rule that reads more of a revision than the test targets' own files reads the names too (`PackageSwiftFiles`):
   a moved test's test-support helpers (D9), renamed helpers (D12), superclasses (D21) and files that left their target
@@ -524,7 +524,7 @@ another class that names it reads the same at both. When a class is found to be 
 its own file is the same at both, the tests it had are no support declarations there (`LookedUpClassItems`): the
 target's other tests get no cause from the unchanged file, neither as support items nor as something they reach (D9).
 The note counts the classes that are still assumed, one whose superclass turned out to be an XCTestCase included.
-Elsewhere, and in `revid inventory`, which reads the test targets only, the assumption is not checked. `NSObject` and
+Elsewhere, and in `td-review inventory`, which reads the test targets only, the assumption is not checked. `NSObject` and
 the common standard library protocols are known not to be `XCTestCase`; a class or typealias that `#if` clauses declare several times is judged by a
 declaration that may make it a test class, if there is one. `test*` methods in extensions of an XCTest
 class are tests, if XCTest runs them (E130).
@@ -625,7 +625,7 @@ literals, and reading them is still a syntactic read (NFR-8).
 **D26. A lone target takes the whole of `Sources/` or `Tests/` (IN-6, D19, SW-8; amends D19, D25).** A package
 can keep its files directly in `Sources/` and `Tests/`, with no `<Target>` folder and no `path:`. SwiftPM builds
 and tests it; D19 rooted the targets at `Sources/<Target>` and `Tests/<Target>`, so every file read `other` and no
-test was found, with only the IN-6 warning to show it. revid now follows SwiftPM's rule.
+test was found, with only the IN-6 warning to show it. TD-Review now follows SwiftPM's rule.
 - *The rule* is `findPath(for:)` in SwiftPM's `PackageBuilder.swift` (release/6.4.x), for a target without `path:`:
   1. The predefined directory is the first that exists: `Sources`, `Source`, `src`, `srcs`; for test targets `Tests`,
      then those four; `Plugins` for plugins.
@@ -638,7 +638,7 @@ test was found, with only the IN-6 warning to show it. revid now follows SwiftPM
      its files read `other` as before.
   `swift package describe` (Swift 6.4.4) gave these roots, or refused, on twelve small packages;
   `LayoutWholeDirectoryTests` has their layouts.
-- *Entries revid lists no file of.* A submodule, or a symbolic link revid does not follow (D20), counts in step 2, as
+- *Entries TD-Review lists no file of.* A submodule, or a symbolic link TD-Review does not follow (D20), counts in step 2, as
   SwiftPM sees it in the directory. A `Tests` that is a submodule counts in step 1.
 - *What follows.* A subfolder with any other name is inside the target: `Tests/Unit/T.swift` is a test of `KitTests`.
   The hybrid swaps the whole of `Tests/` (SW-8).
@@ -656,12 +656,12 @@ test was found, with only the IN-6 warning to show it. revid now follows SwiftPM
 - *Manifests that are not static.* The rule needs the number of targets, so it applies only to a complete read
   (D25). One name in both branches of an `#if` is one target; two names are two, and the convention stays. It stays
   too when a call gives the same name a literal `path:`, or when a literal `path:` puts another target in the
-  directory; the header then says `files under Tests/ whose target revid cannot tell from Package.swift read other: …
+  directory; the header then says `files under Tests/ whose target TD-Review cannot tell from Package.swift read other: …
   (D26)` in place of D25's line. The lone test target takes `Tests/`, which the header says (`except: KitTests, the only test target in
   Package.swift, has no directory of its own in Tests/, so every file there is its (D26)`). The lone source target
   gives its name to the files of the directory, which already read `production`; before, a file directly in it had no
   module, and one in `Sources/Models/` had the module `Models`.
-- *`revid inventory`* (ID-1) read each folder of `Tests/` as a target and never the manifest. It now finds the test
+- *`td-review inventory`* (ID-1) read each folder of `Tests/` as a target and never the manifest. It now finds the test
   targets as classification does (`PackageCheckout`): D19's manifest and `path:` / `exclude:` / `resources:`, D25's
   fallback, this rule, and D20's links. It reads the files on disk, committed or not, so it differs in three ways:
   - an empty folder counts in steps 1 and 2, as SwiftPM has it; no commit can hold one;
@@ -671,9 +671,9 @@ test was found, with only the IN-6 warning to show it. revid now follows SwiftPM
   The layout's lines (`note:`) and what was left out (`warning:`: links not followed, files that are not UTF-8) go to
   standard error, so the JSON stays the entries alone. A directory without `Package.swift` is still read by folder; one
   without `Tests/` either is an error (exit 2), and so is a folder a test target may use that can't be read.
-- *Limits.* Two targets that both take `Sources/`, each excluding the other's files, build in SwiftPM; revid reads
+- *Limits.* Two targets that both take `Sources/`, each excluding the other's files, build in SwiftPM; TD-Review reads
   the test files there as `other`. Names are compared by case, as on Linux, so a folder `Tests/kitTests` that SwiftPM
   accepts on macOS (step 4), or `tests/` for `Tests/`, reads `other`, as before this decision. Folders that link to
   one another are read by every path of up to eight links (D20), so seven that all link to each other take minutes.
 - *tuning-1* keeps its records, made before this decision. A new screen would change Ramiz69/CameraButton #1 and #2,
-  whose `Sources/*.swift` files now read `production` (`revid classify` on both).
+  whose `Sources/*.swift` files now read `production` (`td-review classify` on both).

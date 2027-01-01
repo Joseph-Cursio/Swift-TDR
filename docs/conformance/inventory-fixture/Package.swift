@@ -1,5 +1,5 @@
 // swift-tools-version:6.0
-// ID-1's conformance fixture: `revid inventory --package-path docs/conformance/inventory-fixture
+// ID-1's conformance fixture: `td-review inventory --package-path docs/conformance/inventory-fixture
 // --format json` must equal docs/conformance/inventory-fixture.json (InventoryGoldenTests).
 import PackageDescription
 

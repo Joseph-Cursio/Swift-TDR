@@ -1,7 +1,7 @@
 import ArgumentParser
 import Foundation
-import RevidCore
-import RevidCorpus
+import TDReviewCore
+import TDReviewCorpus
 
 /// What the subcommands share: RP-8's exit mapping (every refusal, missing input, git or host error
 /// exits 2 with one `error:` line on standard error), the tool identity, and printing.
@@ -19,7 +19,7 @@ enum CommandSupport {
         }
     }
 
-    /// The identity of the revid repository holding the current directory (E107), with the
+    /// The identity of the TD-Review repository holding the current directory (E107), with the
     /// toolchain line when `toolchain`; tracked changes to the files the corpus commands write
     /// (`store`'s outputs) do not make it dirty, an edited `revid.yml` or `contamination.json` does.
     static func identity(toolchain: Bool, store: CorpusStore) throws -> ToolIdentity {

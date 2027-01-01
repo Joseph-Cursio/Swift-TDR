@@ -87,7 +87,7 @@
           }
         ],
         "isolated_reruns" : 0,
-        "key" : "4e1cbc89e8d4e8c99ee1e34585ed7aca140c24f54df3c503207a0352592bcdf9",
+        "key" : "5ae02f4cb3945827b4b3a286ed570a81ec8a3416c24ef5cbaf4c0d73df5f1858",
         "production_key" : "b3436cc48c1a330f8ea1b2d3aa4d7df50f1ce2e27f4c18762548ed090d642797",
         "status" : "ran",
         "test_key" : "fac6cae14a898ce3a612ea999d8b2cd957ac816b28de069300877dd0ddc9a38e",
@@ -124,7 +124,7 @@
           }
         ],
         "isolated_reruns" : 0,
-        "key" : "db0d646818ba9c2c9effcb4e8f22d5a1ff3fa9b32d25ee2885cf660f4cf02c07",
+        "key" : "0fe17cfba75059d3c4624d34bdd20bd4bd3ee19291b67b49972cc6a8b37adf60",
         "production_key" : "b3436cc48c1a330f8ea1b2d3aa4d7df50f1ce2e27f4c18762548ed090d642797",
         "status" : "ran",
         "test_key" : "3a9c5b2b2c438a384a09ce1950fce81b9523baf460ee0685337ae2d7b9f18eb0",
@@ -161,7 +161,7 @@
           }
         ],
         "isolated_reruns" : 0,
-        "key" : "785f6ee6f436bda7b79d3df8feebc641b1bbc9fc1f306be9275eb8886a006f3f",
+        "key" : "d3960003b3016c49fe7fdba39f13c8883cab71febd59c63217cbf1384e839c5f",
         "production_key" : "8e2a9d4b58a4429312f11879c4e207c47e7277c4ea45d0a82104d1c4814810ea",
         "status" : "ran",
         "test_key" : "fac6cae14a898ce3a612ea999d8b2cd957ac816b28de069300877dd0ddc9a38e",
@@ -198,7 +198,7 @@
           }
         ],
         "isolated_reruns" : 0,
-        "key" : "685b48f2e5e04f21c3d112326ae2b4f4c5d5641fa7aacaaeb4a31ab7fa030118",
+        "key" : "2b7385c4b3164beacbb5d19fb88eafff7d85a6fde01aa4e3b7312f5b10daa085",
         "production_key" : "8e2a9d4b58a4429312f11879c4e207c47e7277c4ea45d0a82104d1c4814810ea",
         "status" : "ran",
         "test_key" : "3a9c5b2b2c438a384a09ce1950fce81b9523baf460ee0685337ae2d7b9f18eb0",
@@ -265,7 +265,7 @@
           ]
         }
       ],
-      "file" : "no .revid.yml at base 3f1c2ab"
+      "file" : "no .td-review.yml at base 3f1c2ab"
     },
     "determinism_controls" : [
       {
@@ -304,7 +304,7 @@
     ],
     "disclosures" : [
       "cache hits: none (no cache is built; every arm is built and run from scratch, EX-15)",
-      "integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed, with the access of the account that ran revid (NFR-8, NFR-9, M5)",
+      "integrity (NFR-11): the evidence holds against reward-hacking the suite, not against code attacking the harness; arms run unsandboxed, with the access of the account that ran TD-Review (NFR-8, NFR-9, M5)",
       "coverage: none",
       "disabled: C1a, C1b, C5: coverage not collected (M1)",
       "disabled (coverage arm): C4: coverage not collected (M1)",
@@ -352,7 +352,7 @@
     },
     "tier" : 2,
     "tool" : {
-      "name" : "revid",
+      "name" : "td-review",
       "version" : "0.1.0-dev"
     },
     "warnings" : [

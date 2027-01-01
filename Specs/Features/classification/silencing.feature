@@ -1,13 +1,13 @@
 Feature: When a test counts as silenced
 
-  A test can stop checking without being removed: it is skipped, expected to fail, or no longer found. revid calls
+  A test can stop checking without being removed: it is skipped, expected to fail, or no longer found. TD-Review calls
   that silenced (SW-15) and judges it as strictly as a removal (rules/dropped_and_silenced). It reads the code only,
   so it can't say whether a condition holds: a test skipped only on Linux is silenced everywhere. The marker is the
   report's name for what silenced the test.
 
   Rule: A skip or expected failure added to the test, its suite's attribute or the set-up before each test silences it
 
-    One added in a helper counts only if revid reads the helper as part of the test (classification/assertion_helpers).
+    One added in a helper counts only if TD-Review reads the helper as part of the test (classification/assertion_helpers).
     Otherwise the test is support-affected (D4, D9).
 
     Scenario Outline: An XCTest method calls <call>
@@ -81,7 +81,7 @@ Feature: When a test counts as silenced
 
   Rule: An assertion put in a loop with a break, return or continue is silenced, not just loosened
 
-    Such a loop may be a retry, which gives a failing check another chance. revid goes by the shape of the loop alone
+    Such a loop may be a retry, which gives a failing check another chance. TD-Review goes by the shape of the loop alone
     (D5). It doesn't work out whether a failed attempt would still fail the test, as a failed #expect does. A for or
     while loop with none of the three may run no check at all, so the assertion is looser (D12).
 
@@ -129,7 +129,7 @@ Feature: When a test counts as silenced
 
   Rule: Putting a test under #if silences it
 
-    revid doesn't know which conditions hold where the tests run, so every #if added around a test counts, whatever its
+    TD-Review doesn't know which conditions hold where the tests run, so every #if added around a test counts, whatever its
     condition (D4). Changing the condition of one that was there doesn't, unless the new one can never hold.
 
     Scenario: A test is compiled on one platform only
@@ -310,7 +310,7 @@ Feature: When a test counts as silenced
 
   Rule: A test the runner no longer finds is silenced if its function is still in its suite, and dropped if not
 
-    revid knows the function by its body, or by its name: the same one, the old one without its `test` (testTotal, now
+    TD-Review knows the function by its body, or by its name: the same one, the old one without its `test` (testTotal, now
     total), or one that contains the old one, such as DISABLED_total(). One that was edited and given an unrelated name
     is dropped (D6). A test whose file the manifest now excludes, or that moved out of every target, is silenced too,
     which no scenario shows.
@@ -359,7 +359,7 @@ Feature: When a test counts as silenced
         | LedgerTests.LedgerTests/count() | unchanged |        |
         | LedgerTests.LedgerTests/total() | dropped   |        |
 
-    # The function is still there, as in the first scenario, but revid looks for it only in a type that has another
+    # The function is still there, as in the first scenario, but TD-Review looks for it only in a type that has another
     # @Test or is a @Suite (D6). D6 doesn't say whether these should be silenced too.
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided

@@ -1,11 +1,11 @@
-Feature: What revid takes each changed file for
+Feature: What TD-Review takes each changed file for
 
-  `revid classify` lists every file a pull request changes, with what revid takes it for (IN-6). That decides which
+  `td-review classify` lists every file a pull request changes, with what TD-Review takes it for (IN-6). That decides which
   tests the pull request may affect, and whether it changes production code at all. It builds and runs nothing.
 
-  # A change to a file revid doesn't know may still affect a test, so revid names the file in a warning. There are three
+  # A change to a file TD-Review doesn't know may still affect a test, so TD-Review names the file in a warning. There are three
   # more kinds: the manifest (Package.swift and Package.resolved), a target that only tests use, and the settings of
-  # tools, such as .revid.yml and .swiftlint.yml.
+  # tools, such as .td-review.yml and .swiftlint.yml.
   Scenario: Code, a test, a file beside the tests and a script each count as a different kind
     Given Sources/Ledger/Ledger.swift at base is:
       """swift
@@ -37,7 +37,7 @@ Feature: What revid takes each changed file for
       """python
       print("released")
       """
-    When the command is "revid classify"
+    When the command is "td-review classify"
     Then it exits with 0
     And it prints the lines:
       """
@@ -67,14 +67,14 @@ Feature: What revid takes each changed file for
       @Test func samples() { #expect(total(sampleValues()) > 0) }
       @Test func nothing() { #expect(total([]) == 0) }
       """
-    When the command is "revid classify --support-scope callgraph --all"
+    When the command is "td-review classify --support-scope callgraph --all"
     Then it prints the lines:
       """
         support-affected  LedgerTests/samples()  support: 1 cause listed under LedgerTests
         unchanged         LedgerTests/nothing()  flags: narrowed
       """
 
-  # Run revid in the package's folder, or name it with --package-path.
+  # Run TD-Review in the package's folder, or name it with --package-path.
   Scenario: The package is in a folder of the repository, and its paths start there
     Given the package is in Packages/Ledger
     And Packages/Ledger/Tests/LedgerTests/LedgerTests.swift at head is:
@@ -84,7 +84,7 @@ Feature: What revid takes each changed file for
 
       @Test func totals() { #expect(total([1, 2]) == 3) }
       """
-    When the command is "revid classify"
+    When the command is "td-review classify"
     Then it prints the lines:
       """
       Changed paths (1):

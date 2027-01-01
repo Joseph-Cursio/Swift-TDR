@@ -173,7 +173,7 @@ durations and the order of parallel events, not in outcomes. The probe package i
 not part of the root package; the tests read its sources (for the inventory and setup spans)
 and its captures.
 
-## Tier 0: running R00 and R11 (`revid pr`)
+## Tier 0: running R00 and R11 (`td-review pr`)
 
 The second increment runs the pure arms and joins them with the classification (EX-1 at
 `--tier 0`, EX-5, EX-9, EX-10, EX-11, EX-12, EX-13, NFR-4, NFR-5, NFR-7, SW-20, SW-21).
@@ -195,11 +195,11 @@ Paths that differ only in case are all written, the last winning on a case-insen
 system, and the header names them. A submodule is written from its own repository in the
 checkout when that repository has the recorded commit; otherwise it is left empty, the header
 says so, and a failed build of that arm reads INFRA, not build-failed, since the failure says
-nothing of the revision. Workspaces live under `$TMPDIR/revid-arms/<run>/<arm>/`; the run
+nothing of the revision. Workspaces live under `$TMPDIR/td-review-arms/<run>/<arm>/`; the run
 directory holds an `owner.pid`. They are removed after the run and on SIGINT, SIGTERM and SIGHUP (E132)
 (`CleanupRegistry`), together with the lock files SwiftPM writes for them in the system
-temporary directory; `revid clean` stops and removes what a killed run left and skips runs whose owner is
-a running revid (NFR-7). `--keep-workspaces` keeps them for inspection, until `revid clean --kept` (E135).
+temporary directory; `td-review clean` stops and removes what a killed run left and skips runs whose owner is
+a running TD-Review (NFR-7). `--keep-workspaces` keeps them for inspection, until `td-review clean --kept` (E135).
 
 **E14. Two invocations per arm (EX-12).** Swift Testing runs with `--disable-xctest` and the
 event stream; XCTest runs with `--parallel --disable-swift-testing` and xUnit, in every arm, so
@@ -208,9 +208,9 @@ tests of that framework.
 
 **E15. Every test process gets the pinned controls and nothing else (EX-11, NFR-5) (amended by
 E102: the fingerprint reads the effective Locale.current; by E105: `LC_ALL=C`; by E116: a build gets a list too).** The environment is `PATH`, `DEVELOPER_DIR`, `TOOLCHAINS`, `SDKROOT`, `USER` and `LOGNAME` from
-revid's own, `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`, `LC_ALL=C` (`en_US_POSIX` until E105), and a new `HOME`,
+TD-Review's own, `SWIFT_DETERMINISTIC_HASHING=1`, `TZ=UTC`, `LC_ALL=C` (`en_US_POSIX` until E105), and a new `HOME`,
 `CFFIXED_USER_HOME` and `TMPDIR` for every process, reruns included. Nothing else is passed, so
-no credential reaches a test. The build runs with revid's environment: it needs the developer's
+no credential reaches a test. The build runs with TD-Review's environment: it needs the developer's
 package caches and credentials, and it is not a test run (superseded by E116: the developer's home and a list of variables). **Not isolated on macOS:**
 Foundation's temporary directory comes from `confstr(_CS_DARWIN_USER_TEMP_DIR)`, not `TMPDIR`,
 and `UserDefaults` suites go through `cfprefsd` to the developer's own `~/Library/Preferences`
@@ -225,10 +225,10 @@ that it is not set, beside `LC_ALL`, since `Locale.current` follows it, not `LC_
 E103: every command starts with SIGINT and SIGTERM at their defaults and no blocked signals; and by E110:
 under swiftbuild the event-stream file is written only at the end, so each test target's live stream is
 watched instead; and by E132: a closed terminal ends a run like Control-C).**
-Every command revid runs is spawned as the leader of a new session (`POSIX_SPAWN_SETSID`).
+Every command TD-Review runs is spawned as the leader of a new session (`POSIX_SPAWN_SETSID`).
 SwiftPM gives each test process a process group of its own, and a test's background child is
 reparented to launchd when its parent exits, but both stay in the session, so the session is
-what revid kills (`ProcessSession`, found with `ps` and `getsid`). The watchdog fires after
+what TD-Review kills (`ProcessSession`, found with `ps` and `getsid`). The watchdog fires after
 `--watchdog` seconds (default 120) with no activity. `swift test` buffers its console when it
 writes to a file, so the console alone is not activity. Activity is any of: the log grows, the
 event-stream file grows (SwiftPM writes it as tests end), or the session's set of processes
@@ -239,7 +239,7 @@ the whole session is killed after a 30 s grace period. Members whose parent left
 test's `sleep &`) are killed as they are found, since they hold SwiftPM's output pipe open. When
 the command exits, whatever is left in its session is killed. On SIGINT / SIGTERM / SIGHUP (E132) nothing new is
 spawned, every registered session is killed, the directories and lock files are removed, and
-revid exits 128 + the signal. The main thread is parked from then on, so it cannot read a
+TD-Review exits 128 + the signal. The main thread is parked from then on, so it cannot read a
 refused spawn as a result and finish first.
 
 **E17. EX-9 reruns (amended by E101 and E124).** Swift Testing tests a dead or stopped process left
@@ -280,7 +280,7 @@ the protocol as run and the detection power, or that nothing was rerun with `--r
 its R00 cells that ran are red; the headline says so first, no row changes outcome (each is
 Indeterminate(base broken): `changesOutcome` is false in the JSON), and nothing is repeated.
 EX-10: arms whose fingerprints (OS, architecture, toolchain, locale, time zone, pinned variables)
-differ are not compared: the later arm's cells read INFRA and revid exits 3 (RP-8's partial).
+differ are not compared: the later arm's cells read INFRA and TD-Review exits 3 (RP-8's partial).
 The channels are recorded per arm and may differ (an arm without XCTest tests runs one channel).
 A revision without a committed `Package.resolved` resolves under EX-10's date cutoff (amended
 by E81; it first resolved to the newest allowed versions with a "not built" line).
@@ -446,7 +446,7 @@ went past one) that rounds may differ between runs. RP-3's collapse now needs ev
 to be PASS, so a support-affected row with a DNC hybrid cell stays in the table. (Superseded by
 E48 once the findings engine runs: a row collapses when its primary finding is neutral.)
 
-## Rules and findings: the §7.7 table (`revid pr`, `revid rules`)
+## Rules and findings: the §7.7 table (`td-review pr`, `td-review rules`)
 
 The fourth increment adds the findings engine (§7.6–§7.8, TQ-1, TQ-4, WL-1). The design came
 from a judged panel of three designs and a spec-gap analysis of §7.7.
@@ -454,7 +454,7 @@ from a judged panel of three designs and a spec-gap analysis of §7.7.
 | Area | Built | Deferred |
 |---|---|---|
 | Rules | Every §7.7 rule as data, validated at load; gate, wildcards, primary (FI-1–FI-6) | FI-7 overrides, FI-8 suppressions (P1) |
-| Exhaustiveness | FI-5 enumeration, committed Z1 set (empty), generated `docs/rules.md`, `revid rules` | — |
+| Exhaustiveness | FI-5 enumeration, committed Z1 set (empty), generated `docs/rules.md`, `td-review rules` | — |
 | Linkage | CL-7 production hunks, WL-1 `[static]` links, X3's diagnostic hunks | `[stack]` (no stack frames, E4); WL-2 coverage |
 | Report | Headline by level, level counts, TQ-1, TQ-4's not-run line, RP-3 columns, NZ-1 groups, NZ-2 cap | WL-4 hunk view, TQ-6 lead line, RP-4 Markdown, RP-5 schema |
 | Run-level | C2, C3, C4 (static arm), CR1 | C1a, C1b, C5, C4's coverage arm (coverage, M3) |
@@ -600,8 +600,8 @@ the list complete against `Outcome`), crossed with tiers 0–2, three capability
 randomised flag, Modified edit kinds and the cross-row facts (about 220,000 evaluations, run in
 parallel and merged in setting order). It checks the invariants on every combination; the Z1 set
 is empty and committed. `docs/rules.md` is generated from it, checked byte for byte by a test
-(`REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument` rewrites it) and printed by
-`revid rules`; it publishes the D or declared cells no rule names, for PRD review. Every rule is
+(`TD_REVIEW_WRITE_RULES_DOC=1 swift test --filter RuleDocument` rewrites it) and printed by
+`td-review rules`; it publishes the D or declared cells no rule names, for PRD review. Every rule is
 unmeasured until SM-1 runs (NZ-4); the header fingerprints the table (every rule's levels, texts,
 facts, requirements, bucket and resolved alternatives per class).
 
@@ -628,13 +628,13 @@ linkage had not run; C4's disabled reason was wrong when linkage failed; the fin
 patterns and facts; group entries lost their title, escalation and badge and Evidence ignored the
 groups and the cap; a pure deletion's hunk ID could equal another hunk's; a D2 collision's rows
 shared one link set; subscripts never linked; an NFC → NFD edit gave no hunk; the normaliser was
-Swift-specific; the deleted-test-target line was missing; and `revid pr` still said CL-7 and CL-8
+Swift-specific; the deleted-test-target line was missing; and `td-review pr` still said CL-7 and CL-8
 were not built.
 
 
 ## Hunk view and lead order (WL-4, TQ-6)
 
-The fifth increment adds the hunk-centric view and the evidence-driven lead order to `revid pr`'s
+The fifth increment adds the hunk-centric view and the evidence-driven lead order to `td-review pr`'s
 terminal report. Appendix A's golden now covers A.1's M1 variant in full, down to the hunk view.
 RP-4's Markdown comment and RP-5's schema are still to come; both will reuse the model below.
 
@@ -706,7 +706,7 @@ back makes its test fail.
 
 ## The PR report document and its schema (RP-5)
 
-The sixth increment makes `revid pr --format json` a versioned document with a published JSON
+The sixth increment makes `td-review pr --format json` a versioned document with a published JSON
 Schema, and commits Appendix A's document as the first conformance golden (§11.4).
 
 ### Decisions
@@ -744,8 +744,8 @@ report; the internal types keep their own Codable forms.
 
 **E54. The schema (RP-5).** `PRReportSchema` builds the JSON Schema in code, so every enum is
 the Swift cases (`CaseIterable`, `Outcome.kinds`, `WhereToLook.kinds`,
-`FindingClusterer.keyKinds`). `docs/schema/revid-pr.schema.json` is that output, checked byte
-for byte (`REVID_WRITE_SCHEMA=1 swift test --filter PRReportDocument` rewrites it); `revid
+`FindingClusterer.keyKinds`). `docs/schema/td-review-pr.schema.json` is that output, checked byte
+for byte (`TD_REVIEW_WRITE_SCHEMA=1 swift test --filter PRReportDocument` rewrites it); `td-review
 schema` prints it.
 - It uses a small subset of draft 2020-12: `type`, `properties`, `required`,
   `additionalProperties: false`, `items`, `enum`, `minimum`, `$ref`, `$defs`. Every object is
@@ -769,7 +769,7 @@ schema` prints it.
 
 **E55. The conformance golden (§11.4).** `docs/conformance/ledger-pr42-m1.json` is Appendix A's
 document in its M1 variant, with A.1's RP-1 header (four arms that ran, the pinned controls, the
-changed paths behind its hunks), checked byte for byte (`REVID_WRITE_GOLDEN=1 swift test --filter
+changed paths behind its hunks), checked byte for byte (`TD_REVIEW_WRITE_GOLDEN=1 swift test --filter
 PRReportDocument` rewrites it). It is large (about 600 KB) because every one of its 215 rows
 carries its findings' texts, as FI-6 asks.
 
@@ -796,14 +796,14 @@ and runner results with no row (rows come from the inventory, E53).
 
 ## The Markdown PR comment (RP-4)
 
-The seventh increment adds `revid pr --format markdown`, the comment a CI step would post (M5
+The seventh increment adds `td-review pr --format markdown`, the comment a CI step would post (M5
 posts it). It is built from the same entries, hunk view and provenance lines as the terminal
 report, and Appendix A's comment and terminal report are committed as golden files (§11.4).
 
 ### Decisions
 
 **E56. The PR comment (RP-4).** `MarkdownComment` renders GitHub-flavoured Markdown.
-- *Order (RP-2, A.2):* `### Review Evidence: <base> → <head>` (the CLI knows no PR number);
+- *Order (RP-2, A.2):* `### TD-Review: <base> → <head>` (the CLI knows no PR number);
   the headline paragraph (B1, k in bold, the level counts in A.2's capitals, the test-quality
   block on one line, the run-level findings, TQ-6's `Lead:` line), joined by hard breaks; the
   findings table and the hunk view in TQ-6's order; the lower levels; the collapsed-row count;
@@ -837,7 +837,7 @@ report, and Appendix A's comment and terminal report are committed as golden fil
   group keys) is written only as a code span whose fence outruns the backticks inside, a
   `<code>` element with entities, or a fenced block whose fence outruns any backtick run inside.
   Line breaks read as spaces and a `|` in a table cell is escaped. GitHub does not autolink
-  `@mentions` or `#refs` inside code, which backslash-escaping would not prevent. revid's own
+  `@mentions` or `#refs` inside code, which backslash-escaping would not prevent. TD-Review's own
   texts are backslash-escaped prose.
 - *Not in M1:* RP-4's 60 KB limit and lowest-level-first truncation are M5 (P1); until then the
   caps bound the comment. `--all` changes the terminal only.
@@ -871,12 +871,12 @@ and the hunk view's `(--all)` hints (they name the terminal flag that lists the 
 
 ## The configuration file (CF-1, CF-2, CF-3)
 
-The eighth increment adds `.revid.yml` with CF-1's core keys, the known-flaky list (CF-2), the
-precedence and its disclosure (CF-3), and `revid config --explain`.
+The eighth increment adds `.td-review.yml` with CF-1's core keys, the known-flaky list (CF-2), the
+precedence and its disclosure (CF-3), and `td-review config --explain`.
 
 ### Decisions
 
-**E57. The file (CF-1).** `.revid.yml` at the package root, parsed with Yams (the project's
+**E57. The file (CF-1).** `.td-review.yml` at the package root, parsed with Yams (the project's
 first non-Apple dependency, chosen for full YAML) as a node tree, so every error names the line.
 - *Which revision:* the base commit's committed file (NFR-4), never the head's or the checkout's.
   A PR therefore cannot loosen the evidence about itself (most plainly: list its own regressing
@@ -890,19 +890,19 @@ first non-Apple dependency, chosen for full YAML) as a node tree, so every error
 - *Errors (RP-8: exit 2):* an unknown key (the message lists the keys), a wrong type, a value out
   of range, a key set twice, YAML that does not parse, a file that is not UTF-8 or cannot be read.
   An empty file, one of comments only, a bare `---` or a null sets nothing; YAML aliases read as
-  what they name. A duplicate key is caught by Yams, which marks its first use; revid reports
+  what they name. A duplicate key is caught by Yams, which marks its first use; TD-Review reports
   the line of the repeat, found by renaming the earlier uses in a copy of the text (`RepeatedKey`). It
   keeps the first use's line when the key is written with escapes, an anchor or a tag, or sits in a
   mapping no key takes.
 
-**E58. Precedence and disclosure (CF-3).** Command line > `.revid.yml` > the profile's default,
+**E58. Precedence and disclosure (CF-3).** Command line > `.td-review.yml` > the profile's default,
 per key (`ResolvedConfig`). `--tier`, `--repeat` and `--watchdog` have no built-in default on the
-command line any more, so revid can tell a typed value from a default. The provenance block opens
-with `config (CF-1, CF-3): .revid.yml at base 3f1c2ab; …`, then every key, its value and its source
+command line any more, so TD-Review can tell a typed value from a default. The provenance block opens
+with `config (CF-1, CF-3): .td-review.yml at base 3f1c2ab; …`, then every key, its value and its source
 (`command line (--tier)`, the file, `--config`, or `profile default`). The JSON header carries the
 same as `config: {file, entries: [{key, values, source}]}`; with the new rule ID below, the schema
-is 1.1 (additions only). `revid config` prints the resolved values; `--explain` prints the header's
-lines. `revid classify` reads only the two declaration keys and names them in its header.
+is 1.1 (additions only). `td-review config` prints the resolved values; `--explain` prints the header's
+lines. `td-review classify` reads only the two declaration keys and names them in its header.
 
 **E59. Declarations (IN-6 "profile + CF-1", SW-10, OQ-2, CL-2).**
 - *`test_support`:* each named `.target` or `.systemLibrary` is test support whatever SW-10
@@ -940,7 +940,7 @@ or moved the test (ID-5), its base key, since the list is the base commit's. Lis
 **E61. Pinned variables (EX-11, EX-10).** `pinned:` variables are set in every test process of
 every arm and rerun, beside the profile's own pins; they join the fingerprint's `pinned` field, so
 arms that disagree are never compared, and they are disclosed as one more control ("configured
-variables (CF-1)": what they can mask is not assessed by revid). They may not set what revid sets
+variables (CF-1)": what they can mask is not assessed by TD-Review). They may not set what TD-Review sets
 itself: its pins (`SWIFT_DETERMINISTIC_HASHING`, `TZ`, `LC_ALL`), the variables passed through to
 find the toolchain, or the fresh home (`HOME`, `CFFIXED_USER_HOME`, `TMPDIR`); that is an error
 with the variable's line, the first one's when the file sets several.
@@ -949,7 +949,7 @@ with the variable's line, the first one's when the file sets several.
 
 - CF-1 names the keys "k" and "timeout"; the file uses `repeat` and `watchdog`, the CLI flags'
   names.
-- Should `pinned` be allowed to override revid's own pins (a project that tests under
+- Should `pinned` be allowed to override TD-Review's own pins (a project that tests under
   `LC_ALL=de_DE`, say)? M1 refuses, so every run of a repository pins the same way.
 - CF-2 does not say whether a known-flaky flip counts in FI-10's k. E60 leaves it out, since the
   list says the flip is not evidence, and the provenance counts it.
@@ -963,9 +963,9 @@ a demoted M3 still counted as discriminating in TQ-1, the headline and the lead;
 only `---` or a null was rejected; the provenance said rows read as notes when a kept primary did
 not (the rule is now uniform: every listed change of outcome is a note); declared snapshots lacked
 the CL-4 disclosure; a duplicate key's error had no line. Test gaps: nothing drove the list or the
-declarations through `revid pr`'s pipeline (now `SwiftMatrixPipeline.analysis` and
+declarations through `td-review pr`'s pipeline (now `SwiftMatrixPipeline.analysis` and
 `findingsContext` are tested, and the tier-0 end-to-end run reads `known_flaky`, `tier` and
-`pinned` from a committed `.revid.yml`); a file added or deleted by the PR and an unreadable
+`pinned` from a committed `.td-review.yml`); a file added or deleted by the PR and an unreadable
 `--config` were untested; the snapshot classification was tested with one test target only; the
 convention layout's declared support was never built into `PackageTargets`. Rejected: a demoted
 row's hunk claims for X1r and N3 (cross-row analysis runs on the verdicts before the list applies,
@@ -976,8 +976,8 @@ repeated in a known-flaky group's title.
 ## Use-case acceptance (UC-1 to UC-4)
 
 The ninth increment adds M1's use-case acceptance: one small package per use case, its PR
-committed into a temporary repository and taken through the real `revid pr` binary at tier 2
-(`UseCaseAcceptanceTests`, `REVID_E2E=1`, about 3½ minutes). All four passed on the first run.
+committed into a temporary repository and taken through the real `td-review pr` binary at tier 2
+(`UseCaseAcceptanceTests`, `TD_REVIEW_E2E=1`, about 3½ minutes). All four passed on the first run.
 
 ### Decisions
 
@@ -1031,11 +1031,11 @@ allows exactly `TestMatch.score`, a single matcher's figure for one row (the PRD
 aggregate of evidence. Appendix A's fixture gives its 211 rows present on both sides a `key` match, as
 the matcher would. Schema 1.2.
 
-**E65. The static case delta reaches `revid pr` (ID-4).** `MatrixRow.caseDelta` is copied from the
+**E65. The static case delta reaches `td-review pr` (ID-4).** `MatrixRow.caseDelta` is copied from the
 classified row; the document writes its annotation as `case_delta` (`1 case added (static)`), the
 terminal and comment tables append it to the finding column (the plain table, without the findings
 engine, after the class), and a row carrying it no longer collapses as neutral, since it is a row
-annotation (RP-3). The annotation is revid's own template with a count, so the comment writes it as
+annotation (RP-3). The annotation is TD-Review's own template with a count, so the comment writes it as
 prose (NFR-14 covers supplied text). The exact acceptance string is asserted on a SwiftSyntax fixture
 (`[1, 2]` → `[0, 1, 2]`: one row) in the classify text and the PR document.
 
@@ -1054,12 +1054,12 @@ goldens; the comment's table shows only cells that ran, so it does not change. N
 each side's package-relative `(path, blob SHA)` pairs into two partitions (`PartitionHashes`,
 `path NUL sha LF` lines in byte order, SHA-256). The test partition is what a hybrid swaps in
 (§6.6): test, test-support and resource/snapshot paths. Every other path (production, manifest,
-provider config, unclassified) keys the production partition, so a change revid cannot place still
+provider config, unclassified) keys the production partition, so a change TD-Review cannot place still
 changes a key. A submodule's gitlink adds its `(path, recorded commit SHA)` pair, placed by its path
 like a file (production for vendored code): the arm's export builds the submodule at that commit
 (E13), so a pointer-only change changes the key. `ArmKey` hashes the production revision's production partition, the test revision's
 test partition, the EX-10 fingerprint without `channels` (what was read follows from the keyed test
-tree and toolchain, as in the comparability check) and the header's version line (revid and
+tree and toolchain, as in the comparability check) and the header's version line (TD-Review and
 profile). The pipeline keys every arm after comparability. The document's `Arm` requires `key`,
 `production_key` and `test_key` (whole hashes). Provenance prints `trees (IN-2): production …,
 tests …` under each SHA, where a head partition equal to the base's reads `(same as base)`, and a
@@ -1072,7 +1072,7 @@ and emptying are not keyed; they follow from the two partitions and the manifest
 **E69. Randomised rows disclose unpinned seeds (§12.10, §12.6, OQ-19).** When any row carries
 `randomised-inputs`, `ClassificationDisclosures.seedsUnpinned` is the first property line, before
 SW-15's: an outcome difference on a randomised row may come from redrawn inputs, not the code. It is
-a classification disclosure, so `classify` and all three `revid pr` formats carry it; Appendix A has
+a classification disclosure, so `classify` and all three `td-review pr` formats carry it; Appendix A has
 no randomised row, so no golden changes.
 
 **E70. The dropped-throw note is disclosed from the resolved pin (SW-1, §12.10).** `PropertyBasedPin`
@@ -1082,7 +1082,7 @@ against, even when nothing is committed. A pin is matched by identity `swift-pro
 registry identity ending in it, or a format-1 URL). 1.0.0 through 2.0.1 is affected, and so is a
 pin with no version (a branch or bare revision: the defect is open upstream); a later version is
 not. When a row is randomised, the toolchain is Swift 6.2 or later and either workspace resolved an
-affected pin, `revid pr` adds one header line after the run lines, naming each affected pin with its
+affected pin, `td-review pr` adds one header line after the run lines, naming each affected pin with its
 revisions (base, then head). A workspace with no `Package.resolved` resolved no remote package, and
 one whose export failed ran nothing, so neither adds the line. A vendored copy reached through
 `.package(path:)` is not pinned and is not recognised. Not a schema change (a disclosure string).
@@ -1136,7 +1136,7 @@ console did not explain (E9, amended) takes the inventory's span start
 else the one file declaring it, and gives none when several do); in Swift Testing, an unlocated
 red issue takes the stream's test record, else the inventory. The site is read from the runner's own
 location first, so a substitute never makes a failure `assertion`. An xUnit failure with an empty
-`message` gets revid's `xUnit reported a failure without a message, and the console gave none`.
+`message` gets TD-Review's `xUnit reported a failure without a message, and the console gave none`.
 Without an inventory (and, in Swift Testing, a test record) the location stays absent; the schema
 keeps `location` optional, since a declared or ERROR cell may lack one. Appendix A's fixture gives
 its three FAIL@A cells evidence: A.5's for the dropped test (`LegacyTests.swift:27`), and two of its
@@ -1145,10 +1145,10 @@ the invariant over the committed captures (`stream-6.4`, `crash-6.4`, `xctest-pa
 `xctest-crash`) and Appendix A's committed document.
 
 **E78. The context hash and its members (SW-14, ID-1).** `InventoryEntry` carries `contextMembers`
-(sorted, spelled by RevidCore's `ContextMember`: `decl:<Suite.Path>.<name>`, `attributes:<Suite.Path>`,
+(sorted, spelled by TDReviewCore's `ContextMember`: `decl:<Suite.Path>.<name>`, `attributes:<Suite.Path>`,
 `trait:<text>`, `resource:<name.ext>`) and `contextHash`, SHA-256 over the sorted `member<TAB>text`
 lines, the text being the trivia-stripped declaration (the D9 support-item text), so formatting is not
-a change. `TestContextBuilder` (RevidSwiftProfile) builds them per test target after the declaration
+a change. `TestContextBuilder` (TDReviewSwiftProfile) builds them per test target after the declaration
 walk: the suite's setUp/tearDown (sync or async, and XCTest's class-level `class func setUp()` /
 `tearDown()`, which run around every test of the class and which no test names), `invokeTest`,
 init/deinit and stored instance properties, in any file, plus an XCTest class's ancestors'; the attribute lists of the suite and its
@@ -1174,21 +1174,21 @@ module, so one literal reader cannot hide a reader that goes through a helper ta
 that declare no name (top-level code, macro expansions) mark the whole target, so a missed helper
 cannot hide S1/S3. A row that lost a cause this way is flagged `narrowed` (a new `RowFlag`, in the
 schema), and the header's support-scope line reads "support scope: callgraph (narrowed, CL-2, SW-14):
-…" in place of the target line. The scope is not a `.revid.yml` key in M1 (CF-1's key list has none).
+…" in place of the target line. The scope is not a `.td-review.yml` key in M1 (CF-1's key list has none).
 
 **E80. A frozen conformance inventory (ID-1).** `docs/conformance/inventory-fixture/` is a small
 package (a Swift Testing suite with init, a stored property and suite traits, an XCTest case with
 setUp, helpers, a resource literal, a parameterised, a silenced, a config-dependent and an
-`XCTSkipIf` test), and `docs/conformance/inventory-fixture.json` is what `revid inventory --format json`
+`XCTSkipIf` test), and `docs/conformance/inventory-fixture.json` is what `td-review inventory --format json`
 prints for it (`InventoryRenderer.json`). `InventoryGoldenTests` compares the library's output byte for
-byte and rewrites it with `REVID_WRITE_GOLDEN=1`; `InventoryCLITests` compares the built binary's
+byte and rewrites it with `TD_REVIEW_WRITE_GOLDEN=1`; `InventoryCLITests` compares the built binary's
 output with the same file.
 
-**E81. The resolution cutoff (EX-10, SW-9; amends E21).** `revid pr --resolution-cutoff YYYY-MM-DD`
-(`ResolutionCutoff`, RevidCore) sets the day; a value that is not a real calendar day exits 2. The
+**E81. The resolution cutoff (EX-10, SW-9; amends E21).** `td-review pr --resolution-cutoff YYYY-MM-DD`
+(`ResolutionCutoff`, TDReviewCore) sets the day; a value that is not a real calendar day exits 2. The
 default is the run date in UTC; the corpus passes the PR's merge date, and one value applies to both
 revisions. Only a production revision whose exported workspace has no `Package.resolved` is touched,
-and only in that workspace: `CutoffResolution` (RevidSwiftProfile/Resolution) runs `swift package
+and only in that workspace: `CutoffResolution` (TDReviewSwiftProfile/Resolution) runs `swift package
 resolve` (the unbounded graph, transitive packages and a mirror of each repository under
 `.build/repositories`), lists each mirror's tags with `git for-each-ref` (`creatordate`: the tagger's
 date for an annotated tag, the commit's for a light one), and moves every pin dated after the cutoff
@@ -1207,7 +1207,7 @@ pins sorted by identity; each arm whose production revision was resolved this wa
 `resolution_cutoff` in RP-5's document (schema 1.2, optional). A revision with a committed lock file
 records no cutoff, so two runs on different days still print the same bytes. Recording resolved
 versions per arm and the test-dependency differs line stay P1. `CutoffResolutionTests` covers the
-pick, `ResolutionCutoffEndToEndTests` (REVID_E2E) a file:// dependency tagged 1.0.0 and 1.1.0 under
+pick, `ResolutionCutoffEndToEndTests` (TD_REVIEW_E2E) a file:// dependency tagged 1.0.0 and 1.1.0 under
 different `GIT_COMMITTER_DATE`s.
 
 ## Doc-lint (M0)
@@ -1270,7 +1270,7 @@ to name A.4.
 
 ## Real-repository run (M0)
 
-`revid pr` was run on 20 merged PRs of ten public SwiftPM packages (apple/swift-algorithms,
+`td-review pr` was run on 20 merged PRs of ten public SwiftPM packages (apple/swift-algorithms,
 swift-argument-parser, swift-numerics, swift-system, swift-async-algorithms, swift-log,
 swift-http-types, swift-server/swift-service-lifecycle, pointfreeco/swift-custom-dump and
 swift-case-paths). Fourteen of the eighteen runs that reached the hybrids had R01 and R10 gated
@@ -1287,7 +1287,7 @@ v ≤ 6.4 and reads it only when its declared `swift-tools-version` is above `Pa
 candidate named below 4.0, and a `Package.swift` with no specification, count as 3.1) or when
 `Package.swift`'s is unsupported (below 4.0 or above 6.4); otherwise, equal versions included, it
 reads `Package.swift`. swift-async-algorithms (`Package.swift` 6.2 beside `Package@swift-5.8.swift`)
-and swift-case-paths (6.0 beside 5.9) read `Package.swift` under Swift 6.4, and revid had read the
+and swift-case-paths (6.0 beside 5.9) read `Package.swift` under Swift 6.4, and TD-Review had read the
 older file, losing a test target. `ManifestToolsVersion` reads a specification as SwiftPM's
 `ToolsVersionParser` does: the first non-whitespace line, label in any case, `<major>.<minor>[.<patch>]`
 with optional `-`/`+` suffixes up to `;` or the line's end; below 5.4 only line feeds before it, one
@@ -1296,8 +1296,8 @@ well-formed later line counts when it declares 6.0 or later (below 6.0 is an err
 `ManifestSelection.manifestName(among:text:)` reads the exact-key manifest, or `Package.swift` and the
 candidate (both sides in the one `cat-file --batch` call). Where SwiftPM stops with an error (a
 malformed specification in either file, or none in the candidate), the package does not load, and
-revid keeps the candidate. Among candidates of equal version (`5` and `5.0`) SwiftPM keeps whichever
-its directory listing gives last; revid takes the longer spelling, then the name. Amends D19's
+TD-Review keeps the candidate. Among candidates of equal version (`5` and `5.0`) SwiftPM keeps whichever
+its directory listing gives last; TD-Review takes the longer spelling, then the name. Amends D19's
 selection sentence.
 
 **E85. Settings loops and top-level appends keep a manifest static (D19).** Most Apple and SSWG
@@ -1329,7 +1329,7 @@ package-level reason and runs its per-target gates on the
 convention layout both sides share (`PackageTargets`), so a `Tests/<T>` directory at one revision
 only is still `target-missing`; reading the environment (`ProcessInfo`, `Context`) is the same for
 every arm of a run. The overlay swaps the convention test roots and every file under `Tests/`, and a
-`.revid.yml` support target (E59) is swapped too: under the fallback, production roots are the
+`.td-review.yml` support target (E59) is swapped too: under the fallback, production roots are the
 convention `<source dir>/<Name>` directories other than declared support ones, so a support root
 no longer reads as overlapping production. No manifest says which test targets depend on a declared
 support target, so every convention test target does, as in the classification (D19's convention,
@@ -1400,7 +1400,7 @@ the path is not itself a test file's package path, and exactly one Swift file of
 name; the test's declaring file is read the same way. Anything else keeps its spelling: relative and
 absolute paths go through the package root as before, another module's file ID (a test-support target,
 production) is not the test's file. Swift compiles no module that holds two files of one name, so where
-revid sees two in a target (`Tests/T/A.swift`, `Tests/T/Nested/A.swift`), SwiftPM leaves one out, for
+TD-Review sees two in a target (`Tests/T/A.swift`, `Tests/T/Nested/A.swift`), SwiftPM leaves one out, for
 instance by a computed `exclude:` in a manifest that is not static (D19; a literal one is read, D25). The name then
 means the file that is known to be compiled, since the test ran (#38, #48): the one that declares the test, when
 exactly one file does, or the one that declares an assertion helper that test folds (E106). Otherwise the name stays
@@ -1427,7 +1427,7 @@ A manifest is now static exactly when `ManifestReader` reads its targets (D19, E
 layout and its header line, the overlay (`PackageTargets`, built from the layout) and `ManifestDrift`
 share one answer; the identifier test is gone. Reading the environment (`ProcessInfo`, `Context`)
 changes neither whether the targets were read nor whether they can be compared: every arm of a run
-builds with revid's own environment (since E116, the same list of it) and runs its tests with `SwiftDeterminismControls.testEnvironment`,
+builds with TD-Review's own environment (since E116, the same list of it) and runs its tests with `SwiftDeterminismControls.testEnvironment`,
 and a workspace is an export with no `.git` (`Context.gitInformation` is nil in every arm), so the
 manifest computes the same from them in every arm. A file-scope `if` (on the environment or anything
 else) keeps the targets read when its branches leave `.targets` alone apart from E85's settings loop;
@@ -1507,7 +1507,7 @@ for those rows come from its full run: "R11 ran the same selection, but R01 is i
 read INFRA in R01 and R11's full-run cells, not its selection cells (EX-6)", and a not-rebuilt partner's
 clause ends the same way after a semicolon; with both marked, "…, but both arms are infra (EX-10), so those
 rows read INFRA in both (EX-6)". `PartnerClauseFingerprintTests` runs `comparability` and `MatrixBuilder` and
-checks each clause against the row's R11 cell. The partner's own entry reads the same answer: `SelectionRerun` (RevidCore/Matrix) reads a pure arm's result
+checks each clause against the row's R11 cell. The partner's own entry reads the same answer: `SelectionRerun` (TDReviewCore/Matrix) reads a pure arm's result
 as `ran` (a selection recorded, its cells from a run), `notRebuilt` (a selection recorded, every cell the
 swap-back INFRA `SelectionRerun.swapBackFailure` writes) or `noSelection` (no selection: the hybrid skipped or ran
 nothing, the partner not run, build-failed or INFRA before it), and the header's partner clause, the
@@ -1563,7 +1563,7 @@ that SwiftPM's temporary directories lived there, were byte-identical (`cmp`).
 
 **E94. Per-arm timings in a separate block (NFR-1, NFR-15, SM-8; gap 8 of the real-repository run).**
 The report had no timings, so NFR-15 (Tier 2 wall-clock against a cold head `build + test`), SM-8's cost
-multiplier and the M0 cost study could only be read from a driver script's `date +%s`. `revid pr` now
+multiplier and the M0 cost study could only be read from a driver script's `date +%s`. `td-review pr` now
 times its phases with a monotonic clock (`RunClock.monotonic`, `ContinuousClock`, which keeps counting
 while the machine sleeps; `MatrixRequest.clock`, so tests inject a ticking one). `SwiftWorkspace` times
 each `swift build` process, `SwiftArmRunner` each `swift test` process by channel and by what it was
@@ -1584,7 +1584,7 @@ selection runs, re-entry builds and repeats are left out, since a plain `build` 
 none of them. It is absent when R11 did not build and run its tests (its status after its own run:
 EX-10's later comparability check changes nothing it cost). The multiplier is the total ÷ head
 build+test, the total running from the start of the run to the finished report, classification and
-findings included (NFR-15 compares the whole `revid pr` wall-clock), the workspaces' removal and the
+findings included (NFR-15 compares the whole `td-review pr` wall-clock), the workspaces' removal and the
 rendering excluded. No static provider (NFR-20) and no coverage (SM-8's instrumented figures) exists
 yet, so it is SM-8's figure without coverage.
 NFR-1 puts timing in a separate block, so `RunTiming` lives only in `MatrixReport.timing`: nothing in
@@ -1602,7 +1602,7 @@ goldens are unchanged. Two runs of the same commits are compared on everything e
 'del(.timing)'`; the text up to the blank line before the heading; the comment up to the timing
 `<details>`), as the tests do (`TimingStrip`). The addition joins E93's schema 1.3 (both land in the same
 increment, before any 1.3 document was published); the property is optional, so a 1.3 reader that does
-not know it loses nothing else. On swift-log #522 (Tier 2, a debug build of revid) the block read R00
+not know it loses nothing else. On swift-log #522 (Tier 2, a debug build of TD-Review) the block read R00
 13.3 s, R01 12.6 s, R10 nothing ran (skipped, E88), R11 20.8 s, findings 23.0 s (the debug build's
 linkage), total 79.3 s, head build+test 12.8 s, multiplier 6.19×: one observation, not a corpus figure.
 
@@ -1614,7 +1614,7 @@ nothing" for the length of the sleep: swift-argument-parser #933's first v3 run 
 R11 cells NOT-RUN and one FLAKY(1/3) after 65 EX-9 reruns, and a swift-async-algorithms #451 text run
 booked 1,031.6 s to R00's rebuild after the swap back, killed it and read its selection INFRA; awake
 reruns read none of that. Every deadline in process supervision is now read from a `SupervisionClock`
-(RevidCore/Process), by default `.awake`, Swift's `SuspendingClock`, and kept by `Watchdog`, a value
+(TDReviewCore/Process), by default `.awake`, Swift's `SuspendingClock`, and kept by `Watchdog`, a value
 type that takes the clock's readings (the scan, the timeout that kills the descendants, the grace
 period that kills the session), so it is tested with an injected clock: `WatchdogTests` stalls the
 supervision clock for 2.5 s of a command's 3 s of silence under a 1.5 s timeout and the command is not
@@ -1643,7 +1643,7 @@ block prints it after the total, "asleep 723.5 s of the total: the machine slept
 phases running then count it; the watchdog does not (SW-20, E95)", the Markdown comment's `<details>`
 the same line, and the JSON's `timing` object an optional `suspended_seconds` (to the millisecond),
 absent for a run that did not sleep. Like E94's block this joins schema 1.3, unpublished when both
-landed, as an optional property; `docs/schema/revid-pr.schema.json` is regenerated and Appendix A's
+landed, as an optional property; `docs/schema/td-review-pr.schema.json` is regenerated and Appendix A's
 goldens, which carry no timing, are byte-identical. The sleep is not attributed to a phase: a phase
 sees only the continuous clock, and the line says the phases running then count it.
 
@@ -1687,13 +1687,13 @@ rows each must show; three are built end to end so far (`n1-new-test-file`,
   `catalogue-source.json`, which holds only what a key cannot (the family and fixture order, notes,
   planned entries with their whole entry, the unreachable and expected-disabled rules, and the
   README's two short phrases per fixture). `PlantedCatalogueDocumentTests` compares both with the
-  committed files byte for byte, and `REVID_WRITE_PLANTED=1 swift test --filter PlantedCatalogue`
+  committed files byte for byte, and `TD_REVIEW_WRITE_PLANTED=1 swift test --filter PlantedCatalogue`
   rewrites them, as the other goldens are rewritten; the README's block lies between `generated`
   markers. A known gap's mismatch lines are copied from the mismatch lines a run of the harness reports.
-- *Harness.* `PlantedArmTests` (`REVID_E2E=1`) takes every variant of every fixture, sorted, commits
-  it into a temporary repository (`GitFixture`), runs the real `revid pr --format json` (`CLIRun`; the
-  binary built next to the test bundle, or `REVID_BIN`) and compares the report with the key
-  (`PlantedCheck`, whose comparison `PlantedCheckTests` falsifies in turn). `REVID_PLANTED` limits a
+- *Harness.* `PlantedArmTests` (`TD_REVIEW_E2E=1`) takes every variant of every fixture, sorted, commits
+  it into a temporary repository (`GitFixture`), runs the real `td-review pr --format json` (`CLIRun`; the
+  binary built next to the test bundle, or `TD_REVIEW_BIN`) and compares the report with the key
+  (`PlantedCheck`, whose comparison `PlantedCheckTests` falsifies in turn). `TD_REVIEW_PLANTED` limits a
   run to the fixtures it names (comma-separated ids).
 - *Known gaps.* Where the PRD's behaviour is not built (SW-16b's directions and NO-6's labels, both
   gated on VA-9; SW-15's P1 property markers; TQ-2's checks), the key still states the PRD's
@@ -1706,7 +1706,7 @@ rows each must show; three are built end to end so far (`n1-new-test-file`,
 - *Property fixtures.* They pin swift-property-based with `exact: "2.0.1"` and commit its
   `Package.resolved` (revision `7d405e7`); 2.0.1 is the last release in SW-1's affected range, so the
   thrown-error fixture reads PASS on purpose, with §12.10's disclosure. Resolution fetches the pin, so
-  these fixtures carry the `network` gate and also need `REVID_NETWORK=1`. `#expect(try f() == x)`
+  these fixtures carry the `network` gate and also need `TD_REVIEW_NETWORK=1`. `#expect(try f() == x)`
   inside a `propertyCheck` closure compiles only when the closure is written `number throws in`:
   the closure's throwing is not inferred from a `try` inside the macro's argument (Swift 6.4).
 - *What the first runs showed.* All three fixtures matched on their first run, with the debug and the
@@ -1790,7 +1790,7 @@ macOS, E26). A path is production when it is:
   `xcdatamodeld`, `xcdatamodel`, `xcmappingmodel`, `metal`, `xcprivacy`), or any file in a `.lproj`
   directory;
 - inside a directory with one of those resource extensions (an opaque resource);
-- a textual include, `inc`, `inl`, `tcc` or `tpp` (`.c.inc`, `.cc.inc`): revid's addition beyond
+- a textual include, `inc`, `inl`, `tcc` or `tpp` (`.c.inc`, `.cc.inc`): TD-Review's addition beyond
   SwiftPM's table, which calls them unhandled, because a C-family source compiles them through
   `#include`.
 
@@ -1823,8 +1823,8 @@ triple-dependent rule. A test pins the table, so a SwiftPM change to it is a del
   whatever is declared (dot components, `xcodeproj`, `playground`, `xcworkspace`, `docc`) are not applied
   under a static manifest; that is left for a later decision. When C5 is built (M3), its list of changed
   non-code inputs must read changed `other` and manifest paths, not only production hunks.
-- *The warning in `revid pr` (amends D24).* D24's shortened IN-6 warning applied only to `revid classify`.
-  A fallback PR touching a `.docc` catalog now lists every changed file there, so `revid pr`'s text and
+- *The warning in `td-review pr` (amends D24).* D24's shortened IN-6 warning applied only to `td-review classify`.
+  A fallback PR touching a `.docc` catalog now lists every changed file there, so `td-review pr`'s text and
   its Markdown comment also name the first three paths and count the rest
   (`ClassificationDisclosures.shownWarning`): `… (N more, listed as other in --format json's
   changed_paths)`, since `pr` prints no changed-path list. The JSON keeps the whole warning, as D24 does.
@@ -1843,7 +1843,7 @@ discriminating or flipped tests", and the one NZ-1 group was keyed on R01's HARN
 because E37 ranks H1 before the `gate` finding that named R11. §7.7 has no rule for this (B1 is EX-13's
 broken base, defined on R00, and the table is closed data, FI-5, NZ-4), so the head's failure is a
 headline statement, not a finding.
-- *The line.* `HeadBuildFailure` (RevidCore) holds R11's status detail, its deciding diagnostic and the
+- *The line.* `HeadBuildFailure` (TDReviewCore) holds R11's status detail, its deciding diagnostic and the
   build-failed arms on head code (R10 too when it was blocked, sharing R11's workspace). It exists only
   when R11 is `build-failed`: a hybrid whose own whole build fails stays HARNESS-INCOMPATIBLE (EX-3) and
   H1 names it in each row, and R00 is B1's. The headline prints it after B1 and before everything else,
@@ -1862,7 +1862,7 @@ headline statement, not a finding.
   without findings.
 - *The deciding diagnostic.* The profile marks it: where repair records the first located error outside
   the repair scope as the failure ("<path> does not build"), `BuildDiagnostics` puts that error first, so
-  RevidCore takes entry 0 and stays language-neutral. Before, an excludable test-file error the log
+  TDReviewCore takes entry 0 and stays language-neutral. Before, an excludable test-file error the log
   printed first stood under a detail naming a production file, and with more than ten errors before it
   the deciding one was cut.
 - *No k (amends E41; departs from FI-10 and RP-2 item 2).* Every FI-10 pair's new-code cell is R10 or R11,
@@ -2003,7 +2003,7 @@ halved past the budget; amended by E124: tests that another swift-testing leaves
   claims a running test that was not rerun (#21), and those processes get the warning. An earlier
   process whose running tests all ran alone without crashing is examined even when they end
   UNATTRIBUTED, as CR1's pair is: its record names them. Unexplained, examined processes form the run's record,
-  `UnreproducedCrash` (RevidCore): the process count, the union of their running tests
+  `UnreproducedCrash` (TDReviewCore): the process count, the union of their running tests
   (`suspects`, sorted and unique by key, file and line, #39) and those rerun alone (`rerunAlone`). `ArmResult.unreproducedCrashes`
   holds one record per run: the arm's own and, for a pure arm, its run of a hybrid's selection
   (`rerunFor`, EX-6), merged per run by `UnreproducedCrash.merged`; before, the selection run's flag
@@ -2043,8 +2043,8 @@ halved past the budget; amended by E124: tests that another swift-testing leaves
   each chunk's patterns are joined into one `--filter` of at most `SwiftTestFilter.batchLimit` bytes
   (the arms' M0 finding: a 1.2 MB argument list fails before `swift` runs), and results are matched through an index built once per run
   (`SwiftTestRun.matcher`, the same fallbacks as `match(_:in:)`), not `first(where:)` per test.
-- *Types.* New: `UnreproducedCrash` (RevidCore/Matrix), `TogetherRun`, `AttributionGroup`,
-  `AttributionHold`, `CrashedProcess`, `RerunBudget`, `AttributionState` (RevidSwiftProfile/Arms). `PendingTest` gains `running`, `id`, `asRunning()` and
+- *Types.* New: `UnreproducedCrash` (TDReviewCore/Matrix), `TogetherRun`, `AttributionGroup`,
+  `AttributionHold`, `CrashedProcess`, `RerunBudget`, `AttributionState` (TDReviewSwiftProfile/Arms). `PendingTest` gains `running`, `id`, `asRunning()` and
   `precedes`; `ChannelPhase` gains `rerunProcesses` and holds an optional record instead of a flag;
   `ArmSettings.isolatedRerunLimit` is renamed `rerunProcessLimit` and `rerunSplitAbove` (8) is added.
   `isolate`, `isolateSwiftTesting` and `unreproducedCrash(crashedProcess:isolated:)` are removed.
@@ -2079,7 +2079,7 @@ halved past the budget; amended by E124: tests that another swift-testing leaves
   alone and then had no cell, an earlier process recorded beside it, a held test whose other suspect
   was never run alone, and a later batch's spent budget; `CrashAttributionBudgetTests` through the kept
   process running suspects never run alone (passing, and crashing together) and halving that counts
-  chunks; `CrashRerunEndToEndTests` (`REVID_E2E=1`) runs a sync crowd with a limit of 16 rerun
+  chunks; `CrashRerunEndToEndTests` (`TD_REVIEW_E2E=1`) runs a sync crowd with a limit of 16 rerun
   processes and an async crowd with a limit of 20 through the pipeline, where the free trap must read CRASH with N4, its neighbours PASS, no
   CR1 and no UNATTRIBUTED warning.
 
@@ -2116,13 +2116,13 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: it
   `Locale.current`.
 - *Evidence* (`Probes/EnvProbe`, captures at commit 227c27c). 13 of 13 test processes without a locale
   argument read the account's en_US, under `LC_ALL=en_US_POSIX` and under a redirected home whose global
-  preferences set en_US_POSIX. Only the argument domain changed it (3 of 3 route processes), and revid
+  preferences set en_US_POSIX. Only the argument domain changed it (3 of 3 route processes), and TD-Review
   passes none.
-- *The probe.* `revid pr` starts its own executable as `revid locale-probe <file>` (hidden from
+- *The probe.* `td-review pr` starts its own executable as `td-review locale-probe <file>` (hidden from
   `--help`) once per run, before the first arm: under `SwiftDeterminismControls.testEnvironment` plus
-  `.revid.yml`'s pinned variables, with a home and temporary directory it creates under the run's
+  `.td-review.yml`'s pinned variables, with a home and temporary directory it creates under the run's
   scratch directory, and under `SupervisedProcess` with a 10 s inactivity limit (a hang costs at most
-  about 40 s with the 30 s grace period). A self-exec costs about 10 ms. When revid cannot find its own
+  about 40 s with the 30 s grace period). A self-exec costs about 10 ms. When TD-Review cannot find its own
   executable (`Bundle.main.executablePath`, else `arguments[0]` made absolute when it names a path) the
   probe is not run and the run warns.
 - *What it writes.* `Locale.current.identifier`, 1234.5 from a default decimal `NumberFormatter`, and
@@ -2147,14 +2147,14 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: it
   - a failure: `Locale.current not read (<reason>); LC_ALL=C`, where the reason is one of
     "the probe could not be started", "the probe showed no progress for 10 s and was stopped", "the
     probe exited with status N", "the probe was stopped by signal N", "the probe's output could not be
-    read" and "revid's own executable could not be found". The report's warnings then add "the locale
+    read" and "TD-Review's own executable could not be found". The report's warnings then add "the locale
     probe failed (<reason>), so the fingerprint's locale gives only LC_ALL, which Foundation's
     Locale.current does not follow on macOS (EX-10, E102)". A failure is never replaced by an
     in-process read, which would change the provenance silently.
-- *Why not in revid's own process.* Pinned variables would not reach the reader, and off macOS
-  Foundation follows LANG / LC_ALL, so revid's own environment would give the wrong answer.
+- *Why not in TD-Review's own process.* Pinned variables would not reach the reader, and off macOS
+  Foundation follows LANG / LC_ALL, so TD-Review's own environment would give the wrong answer.
 - *Why not a probe package through `swift test`.* A package build per run (seconds to tens of seconds
-  while NFR-15 is open), a build failure mode and a cache revid does not keep. Its gains over this probe
+  while NFR-15 is open), a build failure mode and a cache TD-Review does not keep. Its gains over this probe
   are SwiftPM's DYLD variables, which do not affect `Locale.current`, and the runner's process name,
   which the explicit domain read covers.
 - *A run-level fact.* Like the toolchain line, every arm of a run shares the one reading, so EX-10
@@ -2165,8 +2165,8 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: it
 - *Limits.* User formatting overrides that do not change the identifier (24-hour time, date formats)
   are not captured, and no date sample is taken (time zone has its own field, and a date sample would
   churn every key on each OS / ICU update). Argument-domain values a runner might get are not seen. The
-  runner domain names are SwiftPM 6.4's. On Linux the probe is revid's Foundation, not the tested
-  toolchain's, and it may fail to start when revid needs `LD_LIBRARY_PATH`, which the test environment
+  runner domain names are SwiftPM 6.4's. On Linux the probe is TD-Review's Foundation, not the tested
+  toolchain's, and it may fail to start when TD-Review needs `LD_LIBRARY_PATH`, which the test environment
   does not pass; that shows as a warning, never as a wrong value. In-process callers read "not read (no
   probe command)".
 - *§12.6's [U]* ("may not follow LC_ALL") is answered by #15 (4): it does not.
@@ -2179,7 +2179,7 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: it
   `SkippedHybridDisclosureTests` (a skipped hybrid's
   fingerprint gives the run's reading and spawns nothing); `LocaleProbeCLITests` (the hidden
   subcommand writes its file, prints nothing, and is not in `--help`); `LocaleFingerprintEndToEndTests`
-  (`REVID_E2E=1`: on both channels and both arms of a tier-0 run, the test process's `Locale.current`
+  (`TD_REVIEW_E2E=1`: on both channels and both arms of a tier-0 run, the test process's `Locale.current`
   and 1234.5 sample are the fingerprint's, and both arms' values are equal). A Swift Testing
   `Issue.record` comment is the issue's `details` in the report (its `message` reads "Issue recorded"),
   an `XCTFail` text its `message`, so the end-to-end test reads both.
@@ -2189,7 +2189,7 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: it
   Once any `SwiftMatrixPipeline.run` in the process has installed the handlers (other suites in the
   same `swift test` process do), every supervised child starts with SIGINT and SIGTERM ignored: the
   probe, whose `kill -TERM $$` then exits 0 and reads "the probe's output could not be read", and every
-  test process under `revid pr`, which a direct `swift test` does not do (EX-11, E15). The cause is not
+  test process under `td-review pr`, which a direct `swift test` does not do (EX-11, E15). The cause is not
   `sh`: a `posix_spawn`ed `sh -c 'kill -TERM $$'` ends by signal 15 under a default parent and exits 0
   under one that ignores SIGTERM. This predates E102 and was an open defect, not changed here (the
   measurements' defects table). Fixed by E103, which also resets the signal mask; the signal case sends
@@ -2205,7 +2205,7 @@ once per run (EX-10, §12.6, NFR-1, IN-2, FI-9; amends E15) (amended by E105: it
   Does this probe's reading meet §12.6's "effective locale"?
 - §12.6's **[U]** "may not follow LC_ALL" is measured (#15 (4)): it does not. Can it become **[V]**?
 - The `LC_ALL=en_US_POSIX` pin does nothing on macOS (EX-11): there is no `en_US_POSIX` C locale under
-  `/usr/share/locale`, and every capture under revid's environment has a null C-library locale. Keep it,
+  `/usr/share/locale`, and every capture under TD-Review's environment has a null C-library locale. Keep it,
   change it to `en_US.UTF-8` or `C`, or disclose it? Recorded, not changed here (answered by E105: `C`).
 - The AppleLocale pin question (#15 (4)) is unchanged.
 
@@ -2217,7 +2217,7 @@ Two defects in the arms' process handling: #24, found by E102's tests (`docs/m0-
 ### Decisions
 
 **E103. Every supervised command starts with SIGINT and SIGTERM at their defaults and no blocked signals
-(EX-11, E15, NFR-7; amends E16; E132 adds SIGHUP to the two, unless revid was started with it ignored).**
+(EX-11, E15, NFR-7; amends E16; E132 adds SIGHUP to the two, unless TD-Review was started with it ignored).**
 - *The problem.* `CleanupRegistry.installSignalHandlers` sets SIGINT and SIGTERM to `SIG_IGN` (its
   dispatch sources read them), and `SupervisedProcess.spawn` set only `POSIX_SPAWN_SETSID`. An ignored
   disposition survives `posix_spawn` and `exec`, so once a pipeline had installed the handlers every
@@ -2225,23 +2225,23 @@ Two defects in the arms' process handling: #24, found by E102's tests (`docs/m0-
   its children SIGTERM or SIGINT kept running, which a direct `swift test` does not do (#24, E102's note).
 - *The fix.* `spawn` resets `CleanupRegistry.handledSignals` (SIGINT, SIGTERM and, since E132, SIGHUP: the one list both use) to
   `SIG_DFL` with `posix_spawnattr_setsigdefault` and `POSIX_SPAWN_SETSIGDEF`, and sets an empty signal mask
-  with `posix_spawnattr_setsigmask` and `POSIX_SPAWN_SETSIGMASK`. Only the signals revid itself changes
-  are reset: a disposition revid inherited (a `nohup`'s SIGHUP, say) passes through, as it would to a
+  with `posix_spawnattr_setsigmask` and `POSIX_SPAWN_SETSIGMASK`. Only the signals TD-Review itself changes
+  are reset: a disposition TD-Review inherited (a `nohup`'s SIGHUP, say) passes through, as it would to a
   direct `swift test` started from the same shell.
 - *Why the mask too* (measured on macOS 27.3, a `posix_spawn`ed `perl` reading its own mask): a thread of
   libdispatch's pool or of Swift concurrency's cooperative pool blocks 20 signals (1, 2, 3, 6, 14, 15, 16,
   18–26, 28–31: SIGINT and SIGTERM among them), and a spawned child inherits the spawning thread's mask;
-  the main thread and a plain `Thread` block none. `revid`'s commands run synchronously on the main thread,
-  so its own children inherited the mask revid was started with (empty from an ordinary shell); but a
+  the main thread and a plain `Thread` block none. `td-review`'s commands run synchronously on the main thread,
+  so its own children inherited the mask TD-Review was started with (empty from an ordinary shell); but a
   caller in-process (Swift Testing runs tests on the cooperative pool, so `LocaleProbeTests` and every
   pipeline test) spawned with SIGINT and SIGTERM blocked, and there resetting the disposition alone is not
   enough: `sh -c 'kill -TERM $$'` still exits normally, the signal left pending.
 - *The mask is emptied, not passed through.* A shell passes on the mask it inherited (a parent blocking
-  SIGUSR1 that execs `sh`, `zsh` or `bash -c` gives their `perl` child SIGUSR1 blocked), so when revid
+  SIGUSR1 that execs `sh`, `zsh` or `bash -c` gives their `perl` child SIGUSR1 blocked), so when TD-Review
   itself starts with signals blocked, its children now differ from a direct `swift test` started from the
-  same place. revid cannot tell an inherited mask from one its own pool threads added on another caller's
+  same place. TD-Review cannot tell an inherited mask from one its own pool threads added on another caller's
   thread, and a test process that cannot receive SIGINT or SIGTERM is the defect, so every child starts
-  with nothing blocked. Dispositions are different: revid knows which ones it changed, so only those are
+  with nothing blocked. Dispositions are different: TD-Review knows which ones it changed, so only those are
   reset.
 - *Foundation's `Process`* (git, `ps`, the toolchain query, `clean`) already resets them: its child of a
   parent ignoring both ends by SIGTERM and by SIGINT. Only `SupervisedProcess` spawns with `posix_spawn`.
@@ -2299,7 +2299,7 @@ questions for the PRD): §12.6's `LC_ALL=en_US_POSIX` pins nothing on macOS.
 **E105. Every test process gets `LC_ALL=C` (EX-11, §12.6, EX-10, NFR-1; amends E15 and E102).**
 - *The problem.* `en_US_POSIX` is a Foundation (ICU) locale identifier, not a C-library locale name:
   macOS has no `/usr/share/locale/en_US_POSIX`, so `setlocale(LC_ALL, "")` fails and the C library stays
-  in "C" (#15 (4): every capture under revid's environment has a null C-library locale), and Foundation's
+  in "C" (#15 (4): every capture under TD-Review's environment has a null C-library locale), and Foundation's
   `Locale.current` does not follow `LC_ALL` on macOS at all (E102). So the header's "TZ=UTC,
   LC_ALL=en_US_POSIX" and the fingerprint's `; LC_ALL=en_US_POSIX` named a pin that did not exist (#26).
 - *Measured* (macOS 27.3, a C program calling `setlocale(LC_ALL, "")` under `env -i`): under `en_US_POSIX`
@@ -2313,7 +2313,7 @@ questions for the PRD): §12.6's `LC_ALL=en_US_POSIX` pins nothing on macOS.
   functions) and may be missing on Linux (glibc builds in only `C` and `POSIX`; since 2.35 it ships
   `C.UTF-8`'s source, which must still be installed); keeping `en_US_POSIX` with a disclosure keeps a value no C
   library accepts; dropping `LC_ALL` behaves like `C` today but only while nothing else passes `LANG`
-  or `LC_*` through. revid's own git commands already run under `LC_ALL=C` (`GitProcess`).
+  or `LC_*` through. TD-Review's own git commands already run under `LC_ALL=C` (`GitProcess`).
 - *What changes.* `SwiftDeterminismControls.pinned["LC_ALL"]` and the control's setting read `C`: the
   header's controls line says `TZ=UTC, LC_ALL=C`, the fingerprint's `locale` ends `; LC_ALL=C`, and its
   `pinned` field (built from the same table, shown only in the JSON's arms, and part of every arm key)
@@ -2323,7 +2323,7 @@ questions for the PRD): §12.6's `LC_ALL=en_US_POSIX` pins nothing on macOS.
   account's AppleLocale, E102), and the control's "may mask" text already says it does not follow
   `LC_ALL` on macOS.
 - *Unchanged.* Appendix A's ledger fixture and goldens (`LedgerFixture`, `docs/conformance/ledger-pr42-m1.*`)
-  keep §12.6's `en_US_POSIX`: they are the PRD's document, not revid's controls. The M0 probes'
+  keep §12.6's `en_US_POSIX`: they are the PRD's document, not TD-Review's controls. The M0 probes'
   scripts (`Probes/EnvProbe/run.sh`, `Probes/CrashProbe/run.sh`, `Probes/CostStudy/coverage/lib.sh`) keep
   the value their committed captures and results were taken under (the EnvProbe and coverage READMEs
   and `docs/m0-measurements.md` say so; CrashProbe's README names no locale); macOS's C library reads both as "C".
@@ -2334,7 +2334,7 @@ questions for the PRD): §12.6's `LC_ALL=en_US_POSIX` pins nothing on macOS.
 
 ### Departures and questions for the PRD
 
-- §12.6's controls table and Appendix A's header pin `LC_ALL=en_US_POSIX`; revid pins `LC_ALL=C`. Should
+- §12.6's controls table and Appendix A's header pin `LC_ALL=en_US_POSIX`; TD-Review pins `LC_ALL=C`. Should
   the PRD's table say `C` (or name a UTF-8 locale and accept that it changes how tests run and may be
   missing on Linux)?
 
@@ -2394,12 +2394,12 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   When they differ, a silence marker of a helper that folds at head still makes the row Silenced (D4), and a row
   whose arguments changed too, so that it is Modified-input, still names the helper's file as a cause. When a helper
   of one name folds on both sides and differs, the folds stand and the row is compared as folded.
-- *Mechanics.* `revid inventory` does not fold: ID-1, SW-13 and `docs/conformance/inventory-fixture.json`
+- *Mechanics.* `td-review inventory` does not fold: ID-1, SW-13 and `docs/conformance/inventory-fixture.json`
   are byte for byte unchanged. Classification reads both revisions at once
   (`SwiftTestInventory.snapshots(base:head:package:)`, from `SwiftClassification.analyze`,
   before `ChangeClassifier`); each target is scanned once (`ModuleScan`, which keeps the syntax), and the
   folded snapshots are the ones `SwiftRevisionAnalysis` stores, so failure sites, DNC assignment and every
-  later step see the agreed fold. RevidCore gains `InventoryEntry.fold` (`AssertionFold`: the
+  later step see the agreed fold. TDReviewCore gains `InventoryEntry.fold` (`AssertionFold`: the
   `FoldedHelper`s, each with its `Suite.Path.name`, file, span and the hash of its full declaration text
   with its `#if` chain; the fold hash, SHA-256 over the raw body hash and each helper's spelled name and
   declaration text in sorted order, so a changed default argument or constraint is seen; and the composite
@@ -2455,14 +2455,14 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   folding: a corrected expectation reads changed with the reason, an added assertion stricter, a widened
   tolerance looser, a helper literal input, a renamed parameter structural, an inlined helper still
   Modified, `withKnownIssue` Silenced, `#if` and `@available` config-dependent, non-callers Unchanged with
-  their entries identical to `revid inventory`'s; the d13-2 early-exit and shadowing regressions, which
+  their entries identical to `td-review inventory`'s; the d13-2 early-exit and shadowing regressions, which
   fail when the helpers are appended instead; ID-5's rename); `AssertionHelperFactsTests` (an early return
   added in a helper reads looser, a late one or one in a closure does not; extracting an assertion into an
   agreed helper adds no depth, a conditional assertion replaced by the call reads stricter; a caller's
   local function named like a helper's reference keeps it support, one nested in a closure does not;
   helpers named `wait` or `measure` never qualify, even when they overload the inherited method by type;
   calls through defaults, variadics and trailing closures bind (a trailing closure skipping a defaulted
-  closure parameter), a wrong label, an extra argument or a closure for an `Int` parameter does not); `AssertionHelperFoldingDisclosureTests` (`revid inventory` not folding;
+  closure parameter), a wrong label, an extra argument or a closure for an `Int` parameter does not); `AssertionHelperFoldingDisclosureTests` (`td-review inventory` not folding;
   the note and reason wording; NFR-1 across runs, file order and declaration order); `FoldedHelperSiteTests` (a helper line
   reads assertion for its caller and outside for another test or a support-kept helper; DNC(unit) for a
   diagnostic in a folded helper in the same file or another); `RealRepositoryRegressionTests`' "E106:
@@ -2474,7 +2474,7 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   S3 does not), `m4-loosened-to-pass/suite-helper` (M4 fires, S3 does not: the level drop as tested
   behaviour) and the control `m4-loosened-to-pass/shared-helper` (the helper also called from another
   suite stays support: S3, not M4).
-- *Unchanged.* `revid inventory` and its fixture, the raw `bodyHash`, ID-5 and D6 pairing, file-scope
+- *Unchanged.* `td-review inventory` and its fixture, the raw `bodyHash`, ID-5 and D6 pairing, file-scope
   helpers (D9 support as before), helpers called by helpers, `SupportAnalysis` and `SupportItemReach`, the
   rule table and `docs/rules.md`.
 - *Departures from the request's design.* The D6 exclusion applies to XCTest D6 candidates only: D6 makes
@@ -2558,10 +2558,10 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
     commit before the push (see *The static screen*). The reviewed pair (head `headRefOid`, base its merge-base with the landed base) is
     recorded too when `refs/pull/N/head` was fetched. The landed pair is on the default branch, a plain clone
     has it, and the M0 real-repository run used it (`docs/m0-real-repo-run.md`).
-  - *Swift, in this package*: a language-neutral `RevidCorpus` library target, a `corpus` executable
-    (ArgumentParser) and `RevidCorpusTests`. The Swift screen is a public facade in `RevidSwiftProfile`
-    (`SwiftStaticScreen`); RevidCore gains nothing, and no network code enters RevidCore or
-    `RevidSwiftProfile`. It runs under `swift test`, SwiftLint and doc-lint like the rest.
+  - *Swift, in this package*: a language-neutral `TDReviewCorpus` library target, a `corpus` executable
+    (ArgumentParser) and `TDReviewCorpusTests`. The Swift screen is a public facade in `TDReviewSwiftProfile`
+    (`SwiftStaticScreen`); TDReviewCore gains nothing, and no network code enters TDReviewCore or
+    `TDReviewSwiftProfile`. It runs under `swift test`, SwiftLint and doc-lint like the rest.
 - *The frame.* SwiftPackageIndex/PackageList's `packages.json` at a commit SHA (`--packagelist`, or the
   current `main` resolved and recorded), its bytes' SHA-256 recorded: an enumeration someone else curates and
   versions, so the frame can be rebuilt byte for byte. Each URL is screened with aliased GraphQL queries
@@ -2646,22 +2646,22 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   PRs not built yet. Once opened, the build's own `build.json`, `build-timing.json` and `sheet.tsv` are not
   counted as uncommitted (a deleted one is), so a resume does not need the partial results committed first.
   An opened draw whose `build.json` is missing, or says `not-run` for a PR that `build-timing.json` records as
-  run, is refused before revid runs, so a deleted or rolled-back record cannot make a built PR build again;
+  run, is refused before TD-Review runs, so a deleted or rolled-back record cannot make a built PR build again;
   and `--only` naming a PR with no clone or landed pair is refused before anything is written, so a missing
   clone never turns a recorded result back into `not-run`.
-- *Comparability.* Every screen and build ignores the corpus repository's own `.revid.yml`: the screen passes
+- *Comparability.* Every screen and build ignores the corpus repository's own `.td-review.yml`: the screen passes
   empty classification declarations, the build passes `--config docs/corpus/revid.yml` (comments only, no
   keys). Each side records whether the repository had one (`revid_yml_base/head`).
-- *Tool identity.* Every frame, draw, screen and build records revid's commit (`git rev-parse HEAD` of the
+- *Tool identity.* Every frame, draw, screen and build records TD-Review's commit (`git rev-parse HEAD` of the
   repository holding the current directory). The frame, screen and build also record whether its tracked tree
   was dirty (`revid_dirty`); a draw's dirty flag is in its ledger entry, not in `draw.json`. The draw, screen
   and build also record the rule table's fingerprint (SHA-256 prefix 12 of the rule catalogue text, as
   `FindingsEngine` computes it), because §13.3 reads a rule changed after a draw only on the next draw; a
   frame does not depend on the rules and carries none. Screens and builds add `swift --version`'s first line.
-  The commit is the checkout's, never read from the `--revid` binary: `revid --version` names no commit
+  The commit is the checkout's, never read from the `--td-review` binary: `td-review --version` names no commit
   (`0.1.0-dev` on every commit), so the build establishes no more than this: it refuses a binary whose
-  `revid rules` output differs from this checkout's rule document (so `rule_table` describes the binary too),
-  and it refuses to resume a draw under a different toolchain line, `revid --version`, revid binary (its
+  `td-review rules` output differs from this checkout's rule document (so `rule_table` describes the binary too),
+  and it refuses to resume a draw under a different toolchain line, `td-review --version`, TD-Review binary (its
   SHA-256, `revid_binary_sha256` in `build.json`; an opened draw's ledger entry records it as
   `opened_revid_binary`) or `revid.yml` (its SHA-256, `revid_config_sha256`). `revid_commit` and
   `opened_revid_commit` name the binary's source only when it was built from that clean checkout, which the
@@ -2741,15 +2741,15 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   deleted `foo` it still has, a new `foo/bar`) still gets each PR's ref and commits by name. A `not-fetched`
   screen names no pair, so it makes no build entry stale.
 - *Buildability* (`corpus build`, §16 M0, EX-10): serially, one PR at a time (two arms never overlap on one
-  machine, the owner decision in the v0.6 revision notes), `revid pr --tier 0 --format json
+  machine, the owner decision in the v0.6 revision notes), `td-review pr --tier 0 --format json
   --resolution-cutoff <merged_day> --config <corpus>/revid.yml` on the landed pair (E81: the merge day, one
   value for both revisions). Exit 2 reads `tool-error` (standard error's `error:` line the evidence, E116), and so does
-  revid killed by a signal (no exit code; the evidence names the signal); exit 3 or an `infra` arm reads
+  TD-Review killed by a signal (no exit code; the evidence names the signal); exit 3 or an `infra` arm reads
   `infra`; otherwise R00 and R11 decide `base-broken`, `head-broken` or `both-broken`, and
   both built reads `builds`, or `builds-with-repair` when EX-4's compile repair excluded a file or gave up a
   target (the repaired side keeps a cause, as the real-repository run counted it). `BuildCauseClassifier`
   gives each broken or repaired side one cause by ordered patterns, first match wins: `cutoff-failed` from
-  revid's own disclosure that the cutoff "could not be met" (E81), `dependency-resolution` from SwiftPM
+  TD-Review's own disclosure that the cutoff "could not be met" (E81), `dependency-resolution` from SwiftPM
   resolution and fetch errors (a binary target's archive that does not download among them), `platform` from
   unavailable modules (SwiftPM's `no such module` and the Swift Build system's `unable to resolve module
   dependency`), a known UIKit type named outside a platform condition (a fixed list, case-sensitive, so a
@@ -2775,8 +2775,8 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   pattern names them, and an `other` side's evidence falls back to them. The deciding line is kept as evidence, scrubbed of absolute paths
   and escapes and capped at 300 characters. `build.json`, `build-timing.json` and `sheet.tsv` are written
   after each PR, so a stopped build resumes; an existing sheet is read (and refused when it does not read)
-  before the first PR runs, so an unreadable sheet stops a build before revid, not after each PR. Each entry
-  records the landed pair revid ran on (`landed_base`, `landed_head`): a re-screen may move a PR's pair (the
+  before the first PR runs, so an unreadable sheet stops a build before TD-Review, not after each PR. Each entry
+  records the landed pair TD-Review ran on (`landed_base`, `landed_head`): a re-screen may move a PR's pair (the
   pull ref fetched later turns `unknown` into `rebase`), and an entry whose pair the screen no longer names
   reads `stale-pair` in the sheet with no causes, is printed by `screen` and `build`, is rebuilt on a tuning
   draw, and is kept on an evaluation draw, whose recorded pair is the one its status counts for.
@@ -2787,7 +2787,7 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   the order its format states (sorted unless stated otherwise; `merge_parents` stays in parent order, since
   the first parent is the landed base; draw.json `repos` by rank; screen and build `prs` in draw order;
   `ledger.json` `draws` in creation order), absent values omitted rather than `null`; timing lives only in `build-timing.json` (NFR-1, as E94 keeps
-  revid's). The sheet is one row per drawn PR in draw order with the screen and build columns and the empty
+  TD-Review's). The sheet is one row per drawn PR in draw order with the screen and build columns and the empty
   key columns `va7_pr_type_labeller_1`, `va7_pr_type_labeller_2`, `va7_pr_type_adjudicated` (E118), `notes`; every field has tabs, CR and LF
   replaced by a space (NFR-14's spirit), and a field holding a `"` is quoted as spreadsheets quote it.
   `test_declaration_diff` puts SW-9's two screen fields in one word: `inherited-field` when
@@ -2798,16 +2798,16 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   (they become spaces) and `""` reads as `"`; a quoted cell left open, or a data row whose first field is not
   a PR id, is refused, so a cell a spreadsheet split across lines is never cut to its first line.
   Regeneration refuses key columns for a PR the draw does not have.
-  No revid row, cell or finding ever reaches it, so VA-7's labels stay
+  No TD-Review row, cell or finding ever reaches it, so VA-7's labels stay
   independent of the matrix. Draw, screen, build and `corpus sheet` regenerate it, keeping the key columns
   already filled in, by PR id. `--corpus` overrides the default `docs/corpus` of the repository holding the
   current directory (`CorpusLocation`). Every refusal, missing input, git or host error exits 2 with one
-  `error:` line (RP-8's mapping, usage exit 64 read as 2, as `revid` does), and `corpus ledger` refuses a
+  `error:` line (RP-8's mapping, usage exit 64 read as 2, as `td-review` does), and `corpus ledger` refuses a
   `--corpus` directory that does not exist rather than reading it as an empty ledger; a replay mismatch
   exits 1, and a fetch that could not get everything fetches the rest and exits 3. Every
   fixed output string passes the deny list (FI-9).
 - *Safety.* `corpus build` runs third-party manifests, build plugins, macros and tests as the current user
-  (§10.3, NFR-8, NFR-9; NFR-10's mechanism, a throwaway VM, is not built into revid), so `docs/corpus/README.md` says to run it
+  (§10.3, NFR-8, NFR-9; NFR-10's mechanism, a throwaway VM, is not built into TD-Review), so `docs/corpus/README.md` says to run it
   in a VM without credentials, clipboard sharing off (a separate macOS account is weaker). Frame, draw, fetch and screen run nothing from a
   corpus repository.
 - *Tests.* `SplitAssignerTests` (determinism, the share, contamination forced to tuning),
@@ -2833,15 +2833,15 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   submodule whose connection drops, through a runner that fails chosen git commands; the retries; an unknown message; git's messages), `FetchDrawTests` and `ScreenDrawTests` (local origins: pull refs, missing commits, submodules,
   refusal inside this or another work tree, the https-only transport, a symlinked submodule path, VA-7's
   no-test-change; a rerun byte-identical), `BuildCauseClassifierTests` (each cause on canned lines, precedence,
-  unlocated diagnostics, a cutoff not applied yielding to a named cause, scrubbing), `BuildEntryReaderTests` (status mapping from hand-written revid JSON with
-  the real wire names, unlocated diagnostics, a signal), `BuildRecorderTests` (the exact revid arguments,
+  unlocated diagnostics, a cutoff not applied yielding to a named cause, scrubbing), `BuildEntryReaderTests` (status mapping from hand-written TD-Review JSON with
+  the real wire names, unlocated diagnostics, a signal), `BuildRecorderTests` (the exact TD-Review arguments,
   resume, toolchain, binary, configuration and rule-table refusals, the evaluation refusals without `--open`,
   from a dirty checkout and with a dirty or untracked draw directory, opening, a missing or rolled-back record,
-  `--only` without a clone, an unreadable sheet before revid, the landed pair recorded and a stale pair rebuilt
+  `--only` without a clone, an unreadable sheet before TD-Review, the landed pair recorded and a stale pair rebuilt
   on tuning and kept on evaluation, key columns kept across regeneration), `CommandSummaryTests` (the
   subcommands' lines, the default corpus location, a missing corpus directory) and
   `CorpusDenyListTests` (every string literal of the corpus sources). No test touches the network or a real
-  revid binary.
+  TD-Review binary.
 
 ### Departures and questions for the PRD
 
@@ -2879,7 +2879,7 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
 leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
 - *The problem.* Every Foundation `Process` capture (`ProcessSession`'s `ps` scan, `GitProcess`,
   `ScratchRuns`, the toolchain query, the corpus's `ProcessCommandRunner`) read its `Pipe` to the end and
-  dropped it. Foundation leaves the read handle in an autorelease pool that revid's threads never drain, so
+  dropped it. Foundation leaves the read handle in an autorelease pool that TD-Review's threads never drain, so
   its descriptor stayed open for the rest of the run: one per git call, and one per second while any
   supervised command ran, since `SupervisedProcess` scans the session each second. `spawn` set no
   close-on-exec default, so every later command inherited them all. Measured on macOS 27.3: 13 descriptors
@@ -2890,11 +2890,11 @@ leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
   EX-9 reruns for 1,500–2,700 s, and R11's `swift build` started with thousands of inherited descriptors.
   Every fetch failed within 14–66 ms with `Failed to connect to github.com port 443 ... Couldn't connect to
   server` while a monitor in the same VM reached GitHub every 15 s throughout: the network was up, but
-  the processes revid started could not open a socket. No other tuning-1 PR supervised R00 for more than
+  the processes TD-Review started could not open a socket. No other tuning-1 PR supervised R00 for more than
   513 s, and every other unbuilt side has a platform, compiler or manifest cause that needs no fetch.
-- *The fix.* `Pipe.readToEndAndClose()` (RevidCore) reads to the end and closes the read end; every
+- *The fix.* `Pipe.readToEndAndClose()` (TDReviewCore) reads to the end and closes the read end; every
   capture uses it. `spawn` adds `POSIX_SPAWN_CLOEXEC_DEFAULT` on Darwin, so a command gets descriptors 0, 1
-  and 2 (the file actions' `/dev/null` and log) and nothing else revid holds, close-on-exec or not: a
+  and 2 (the file actions' `/dev/null` and log) and nothing else TD-Review holds, close-on-exec or not: a
   descriptor some other library leaks cannot reach a build or a test process either. Linux has no such
   flag; there the leak fix alone applies (M3).
 - *Tests.* `SupervisedProcessTests` gives the test process a descriptor at 200 without close-on-exec and
@@ -2903,7 +2903,7 @@ leaves no descriptor open (NFR-7, EX-9, SW-20; amends E16 and E103).**
   open after them. Without the fix each reports 60 left open, and the command sees descriptor 200. Until #37
   they ran beside the other suites, whose own descriptors (up to about 60 at a moment, none left open) could
   fail the check or hide a leak.
-- *The record.* tuning-1 was first built by the leaking binary, and a draw is built by one revid
+- *The record.* tuning-1 was first built by the leaking binary, and a draw is built by one TD-Review
   (checkPins), so it was rebuilt whole with the fixed one, not `--only` the three PRs. The three PRs now
   read `builds`, and no other PR's status or cause changed: 100 builds, 4 builds-with-repair, 26
   both-broken, 2 head-broken, 2 base-broken (was 97, 4, 26, 5, 2).
@@ -2925,15 +2925,15 @@ EX-11, NFR-5, SW-20; extends E15).**
   the file-based keychain, no interaction flag) did that in R00 and R11.
 - *Measured* (the Tart VM, macOS 27.0, `Probes/EnvProbe/Keychain/`): splint's `CredentialTests` under
   environments that differ from a plain `swift test` one way at a time, each capped at 60 s. They pass plainly
-  (2.6 s of wall clock), and in 1.1–1.2 s with only `CFFIXED_USER_HOME` redirected, with revid's stripped
+  (2.6 s of wall clock), and in 1.1–1.2 s with only `CFFIXED_USER_HOME` redirected, with TD-Review's stripped
   environment and the real home, and in a new session (the suite itself under 0.05 s). They block until the cap with only `HOME` redirected, with `HOME` and
-  `CFFIXED_USER_HOME`, and with revid's whole environment, with or without `CFFIXED_USER_HOME`. So the
+  `CFFIXED_USER_HOME`, and with TD-Review's whole environment, with or without `CFFIXED_USER_HOME`. So the
   cause is `HOME`, not E15's stripped environment or E16's session. An item already in the login keychain
   reads -25300 (not found) under the redirect and 0 plainly: the developer's items are out of reach by name
   (the default and the search list), and reads do not block; a test that names the login keychain's path
   still reads them (#20, from inside a test process under E109), so this is no isolation (NFR-10).
 - *The choice.* Before each test process (`SwiftArmRunner.swiftTest`) `TestKeychain` creates
-  `Library/Keychains/revid-test.keychain-db` in its home with an empty password, sets no lock timeout and
+  `Library/Keychains/td-review-test.keychain-db` in its home with an empty password, sets no lock timeout and
   no lock on sleep (so a long run cannot meet a locked keychain and its unlock prompt), unlocks it, and
   makes it the home's only user search-list entry and its default: five `/usr/bin/security` commands under
   the test process's own environment, run in order by one supervised `/bin/sh` script that stops at the first
@@ -2954,7 +2954,7 @@ EX-11, NFR-5, SW-20; extends E15).**
   repeats ("repeats: …"). Other platforms do nothing. The locale probe (E102) reads no
   keychain and gets none.
 - *Alternatives.* Keeping the developer's `HOME` would let tests read and write the login keychain by
-  default, which §12.6's fresh home exists to prevent (a test that names its path still reaches it, #20). Turning user interaction off is a process setting revid cannot make
+  default, which §12.6's fresh home exists to prevent (a test that names its path still reaches it, #20). Turning user interaction off is a process setting TD-Review cannot make
   for the test process, and it would turn the hang into a -25308 failure. A keychain named
   `login.keychain-db` is found with no preferences file, but `unlock-keychain` rejected its empty password
   in the VM, so the explicit default is used.
@@ -2973,7 +2973,7 @@ EX-11, NFR-5, SW-20; extends E15).**
 
 The NFR-15 study left apple/swift-homomorphic-encryption #291 bounded, its Tier 2 run read as passing tests
 stopped by the 120 s watchdog. The follow-up (`docs/m0-measurements.md`, "SW-20's watchdog on a real
-package") kept the report and found, besides six slow tests, that revid's watchdog saw no Swift Testing
+package") kept the report and found, besides six slow tests, that TD-Review's watchdog saw no Swift Testing
 progress at all (E110) and, in the rerun with E110, that tests of the test processes SwiftPM starts after the
 watchdog fires read as running (E111).
 
@@ -2983,11 +2983,11 @@ watchdog fires read as running (E111).
 `TMPDIR` (SW-20, EX-9, NFR-7; amends E16).**
 - *The problem.* E16 counts as activity the log growing, the event-stream file growing ("SwiftPM writes it
   as tests end"), and the session's processes changing. Under `--build-system swiftbuild`, the build system
-  revid passes (`SwiftWorkspace.buildSystem`) and SwiftPM 6.4's default, that is not so: the
+  TD-Review passes (`SwiftWorkspace.buildSystem`) and SwiftPM 6.4's default, that is not so: the
   `--event-stream-output-path` file does not exist until `swift test` exits, and the console log stays empty
   until then. Each test target runs in a testing helper of its own, one after another, and writes its events
   to `$TMPDIR/swiftpm-test-output-.XXXXXX/event-stream-N-<target>.jsonl`, which SwiftPM merges into the
-  channel file at the end. So the only activity revid saw during a Swift Testing run was a helper starting
+  channel file at the end. So the only activity TD-Review saw during a Swift Testing run was a helper starting
   or exiting, and the watchdog bounded each test target's whole run at 120 s rather than a silence between
   test events. EX-9 asks for a per-test watchdog. XCTest under `--parallel` was not affected: each test
   is a process.
@@ -2997,8 +2997,8 @@ watchdog fires read as running (E111).
   study's bounded PR, `docs/m0-measurements.md`, "SW-20's watchdog on a real package") each pure arm's first
   run was stopped at about 133 s and 53–60 tests then ran alone, with 32 and 34 UNATTRIBUTED cells. Rerun with
   E110 (same protocol and VM): the first runs went on to 411 and 512 s, 32 and 35 tests ran alone, 18 and 13 cells
-  were UNATTRIBUTED, and `revid pr` took 6,722 s rather than 6,106 s.
-- *The choice.* `ProcessRequest.activityDirectories` (RevidCore, language-neutral): each `ActivityDirectory`
+  were UNATTRIBUTED, and `td-review pr` took 6,722 s rather than 6,106 s.
+- *The choice.* `ProcessRequest.activityDirectories` (TDReviewCore, language-neutral): each `ActivityDirectory`
   names a root and a subdirectory prefix, and `ActivityWatch` counts as activity any change in the set or the
   sizes of the entries (files and directories) under the root's matching subdirectories, at any depth, checked at every poll
   (0.2 s) with the fixed paths. `SwiftArmRunner.swiftTest` passes the test process's own `TMPDIR` (E15 makes
@@ -3014,7 +3014,7 @@ watchdog fires read as running (E111).
   E111 (`docs/m0-measurements.md`, "Defects and PRD questions found").
 - *Alternatives.* Watching the whole `TMPDIR` would count SwiftPM's lock files and the tests' own temporary
   files, so a hung test that keeps writing a scratch file would never be stopped. Running the tests under SwiftPM's
-  native build system is deprecated in SwiftPM 6.4 and would differ from the builds revid makes (whether it
+  native build system is deprecated in SwiftPM 6.4 and would differ from the builds TD-Review makes (whether it
   writes the channel file as it goes was not measured). Raising the default watchdog would also lengthen every real hang.
 - *What changes.* The fingerprint, the keys, the JSON schema and every report string are unchanged. On a
   Swift Testing target that runs longer than the watchdog the first run and the together reruns now go on while
@@ -3023,7 +3023,7 @@ watchdog fires read as running (E111).
   four EX-5 repeat runs per arm, two each for the two borderline tests).
 - *Tests.* `SupervisedProcessTests` runs one long-lived process (so the session's processes do not change)
   that appends to a file every 0.5 s under a 1.5 s watchdog: under a matching subdirectory it is not stopped,
-  under another it is. `WatchdogActivityEndToEndTests` (`REVID_E2E=1`) runs tier 0 on a package with a target
+  under another it is. `WatchdogActivityEndToEndTests` (`TD_REVIEW_E2E=1`) runs tier 0 on a package with a target
   of six serialized 2 s tests and one with a test silent for 8 s, under a 5 s watchdog: the six pass, the
   silent test reads TIMEOUT, nothing is UNATTRIBUTED, and at most 2 tests run alone in each arm (4 without
   E110).
@@ -3038,7 +3038,7 @@ pool (SW-20, EX-9, SW-19, NFR-1; amends E101; amended by E121).**
   had already run alone was set aside, UNATTRIBUTED. A helper killed before it listed its tests left them out of
   the reading altogether, and the first run, which takes as pending only the tests its reading lists, never
   reran them: NOT-RUN.
-- *Measured.* A probe package through revid's own pipeline (tier 0, a 5 s watchdog): a target of two serialized
+- *Measured.* A probe package through TD-Review's own pipeline (tier 0, a 5 s watchdog): a target of two serialized
   tests silent for 8 s, which SwiftPM runs first (it ran its targets in reverse order of name), and a target of four
   1 s tests. The four read UNATTRIBUTED in both arms, with 6 tests run alone rather than 2. E110's own end-to-end
   package read its six 2 s tests NOT-RUN in R11 in 2 of 5 runs with the reader change alone: the later helper had
@@ -3047,9 +3047,9 @@ pool (SW-20, EX-9, SW-19, NFR-1; amends E101; amended by E121).**
   targets SwiftPM runs after the slow ones. Rerun with E111 at 34272a0 (where a stopped first run made every unread
   candidate pending; it differs from the module rule below only for an entry compiled out of a module listed in full,
   and #291 has none: no entry read NOT-RUN in round 1 or with E110, nor UNATTRIBUTED here), none is UNATTRIBUTED and those tests all pass, tests run
-  alone fall from 32 and 35 to 6 and 5, rerun processes from 34 and 37 to 9 and 8, and `revid pr` from 6,722 to
+  alone fall from 32 and 35 to 6 and 5, rerun processes from 34 and 37 to 9 and 8, and `td-review pr` from 6,722 to
   5,331 s (`docs/m0-measurements.md`, "SW-20's watchdog on a real package").
-- *The choice.* `ProcessOutcome.stoppedAt` (RevidCore) records the wall-clock time the watchdog fired, read just
+- *The choice.* `ProcessOutcome.stoppedAt` (TDReviewCore) records the wall-clock time the watchdog fired, read just
   before the kill. `SwiftTestingStreamReader.read(_:stoppedAt:)` keeps each segment's `runStarted` time (the
   event's `instant.since1970`, `StreamInstant`), and in a segment that started after the stop a started test reads
   `notStartedWhenProcessDied`, so E101 puts it in the pool and the next together run gives it an outcome. In the first
@@ -3076,7 +3076,7 @@ pool (SW-20, EX-9, SW-19, NFR-1; amends E101; amended by E121).**
   with one module listed in full, one listed by a process that died while listing and one not listed, the second's
   unread candidates and the third's are pending, not running, in key order. `SupervisedProcessTests` checks the stop
   time lies between the watchdog's timeout and the command's exit, and is `nil` without a stop.
-  `WatchdogActivityEndToEndTests` (`REVID_E2E=1`) runs the probe package above: the four quick tests pass in both
+  `WatchdogActivityEndToEndTests` (`TD_REVIEW_E2E=1`) runs the probe package above: the four quick tests pass in both
   arms, the two silent ones read TIMEOUT, nothing is UNATTRIBUTED, and exactly 2 tests run alone (without E111 the
   quick tests read UNATTRIBUTED, or NOT-RUN when their helper is killed before it lists them).
 
@@ -3156,12 +3156,12 @@ crash read FAIL(outside) "failure".
   of printed text after the `Fatal error:` line would push it out. A trap in `class func setUp` or `tearDown` keeps its report too.
 - *A cut-off xUnit file.* Linux's `XMLParser` accepts a file that ends inside an element, so its missing tests would have
   vanished from the reading. `XUnitParser` counts the open elements and rejects such a file, as macOS's parser already did.
-- *revid on Linux.* It did not compile: glibc's header hides `POSIX_SPAWN_SETSID`, so `SupervisedProcess` spells its value there. With that,
-  6.4.4 on Ubuntu 24.04 (arm64) builds revid, its test suite runs, and `revid pr` at Tier 2 reads a package of two XCTest
+- *TD-Review on Linux.* It did not compile: glibc's header hides `POSIX_SPAWN_SETSID`, so `SupervisedProcess` spells its value there. With that,
+  6.4.4 on Ubuntu 24.04 (arm64) builds TD-Review, its test suite runs, and `td-review pr` at Tier 2 reads a package of two XCTest
   targets with the same class and method names as intended (`docs/m0-measurements.md`).
 - *What Linux itself loses.* No reader can recover these: a failure in `class func setUp` or `tearDown` is not
   reported (the test reads PASS); an `XCTestCase` subclass that declares no test of its own runs none of the tests it
-  inherits (NOT-RUN); no subclass runs those of a base class in another module, which revid's inventory does not list on
+  inherits (NOT-RUN); no subclass runs those of a base class in another module, which TD-Review's inventory does not list on
   either platform (D21), so no row shows it; and a nested `XCTestCase` class stops the test build. `stack_frames` stays false (SW-3): the frames are evidence in a log.
 - *Open on macOS.* `Asynchronous wait failed: …` beside a thrown error reads ERROR there, since E9 takes any
   issue that is not an assertion's for an exception when the unexpected count is above 0. On Linux it reads FAIL@A.
@@ -3170,7 +3170,7 @@ crash read FAIL(outside) "failure".
   errors, the printed lookalikes and the crash logs. `LinuxStreamProbeTests` reads StreamProbe's Linux captures to macOS's
   outcomes. `CorelibsConsoleTests`, `CorelibsOwnersTests`, `CorelibsOutputEndTests`, `CorelibsInterleavingTests`,
   `CorelibsEvidenceTests` and `CorelibsMisleadingLinesTests` (the reviews' findings) and `SwiftBacktraceTrimmerTests` cover the lines, the order, the missing output, and the joined and out-of-order lines of real runs;
-  `StoppedXCTestRunTests` and `WatchdogActivityEndToEndTests` (REVID_E2E=1) cover the reruns.
+  `StoppedXCTestRunTests` and `WatchdogActivityEndToEndTests` (TD_REVIEW_E2E=1) cover the reruns.
 
 **E113. On macOS XCTest's lines are found after text a test left unfinished, and a running test is believed only about itself
 (SW-3, NO-2, NO-3; amends E9).**
@@ -3269,7 +3269,7 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
 - *Reruns (#39).* A test waits for EX-9's reruns unless it has a cell itself, by key, file and line (`PlacedTest`): by key alone, a test whose namesake in another file was DNC was left out and read NOT-RUN. CR1's suspects are
   placed in the same way, so two that share a key count as two, and its members are their rows' keys. A run-level finding lists one key per row, so rows that share a key repeat it.
 - *Found by* the Linux corpus run (SW-26): IOS-BLE-Library 25, swift-chess-neo 2, 7 and 8; the findings' part by a probe package (#34).
-- *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`REVID_E2E=1`) runs both kinds through `revid pr`, and `TestModuleNamesTests` then compares every character with the installed SwiftPM's.
+- *Tests.* `TestModuleNamesTests`, `SharedKeyReadingTests`, `TwinDeclarationTests`, `SharedKeyLinkageTests`, `SharedKeyFindingsTests`; `ResultJoinEndToEndTests` (`TD_REVIEW_E2E=1`) runs both kinds through `td-review pr`, and `TestModuleNamesTests` then compares every character with the installed SwiftPM's.
 
 **E123. A test links what the tests it calls reach (WL-1; amends E45 and E119, #40).**
 - *The problem.* E45 follows names to helpers, and no test is a helper. So a test that reaches changed code only by calling another test linked nothing, and when it failed the report said
@@ -3294,7 +3294,7 @@ Found by the run of 20 real PRs on Linux and macOS (`docs/m0-measurements.md`, "
 **E124. A test target built with another swift-testing than the toolchain's reads INFRA and is not rerun (SW-2, NO-1, EX-9; amends E4, E5, E17, E18 and
 E101).**
 - *The problem.* A package can depend on a swift-testing release, and its test targets are then built with that one. Asked for version 6.4, an old release
-  writes version 0, which revid does not read (E4). The read failed, the run counted as one without results, and every test was rerun alone (E101, E121). On
+  writes version 0, which TD-Review does not read (E4). The read failed, the run counted as one without results, and every test was rerun alone (E101, E121). On
   LiveAudioServer #5 (swift-testing 0.99.0) that was 672 rerun processes and about 32 minutes for 112 tests, all UNATTRIBUTED. Nothing had crashed, and a rerun
   writes the same version again.
 - *What the releases do,* on Swift 6.4.4 (`Probes/OwnTestingProbe`):
@@ -3314,7 +3314,7 @@ E101).**
   stream name no module: then it is every test of a module that no readable process listed, but after a stop none, since such a module may not have started.
 - *A crash or a hang in such a target* is not looked for, since a rerun's result could not be read either. When a process of another version did not end its run, the reason adds that it died, or that the watchdog
   stopped the run. A process that died while it listed its tests, before another such process, is not seen.
-- *Why INFRA.* Either the test ran and revid cannot read what the library wrote, or the library refused to run it (6.3.2). Both are §6.5's environment or tool failure. UNATTRIBUTED says that
+- *Why INFRA.* Either the test ran and TD-Review cannot read what the library wrote, or the library refused to run it (6.3.2). Both are §6.5's environment or tool failure. UNATTRIBUTED says that
   a crash could not be placed and CRASH that one happened, and NOT-RUN gives no reason.
 - *Other targets are read as ever.* SwiftPM appends every test process's stream to one file, so records of version 6.4 can stand beside others. A
   test that was running when its process died is still rerun, and so are the tests of a target that wrote nothing when no process wrote version 6.4 and the run failed. Such a
@@ -3325,18 +3325,18 @@ E101).**
 - *No log on the cells.* NO-2 asks for a bounded log on INFRA. The console belongs to the whole run and would repeat in every row, so the reason stands instead, as for E18's and E119's INFRA.
 - *Refused: reading version 0's outcomes.* It is unstable (SW-2), and its issues have neither `isFailure` nor `severity`.
 - *Limits.* A target with 0.10 or older beside any target that writes a stream still reads NOT-RUN with no reason: nothing in the run tells it from tests that were compiled out. After a stopped run it is rerun once and reads UNATTRIBUTED. So does, as in any package, a readable target that dies before it lists when a rerun also holds an empty run at 6.4. Alone, such a
-  target is still rerun when its run fails, and a test that fails then reads CRASH, since its process ends with an error and no result. After a stop, a run in which nothing was read and only the refusal shows names no target, so each such test may be rerun alone, within E101's budget. With 6.3, revid could ask for version 6.3, which it reads; it does not try. A readable process that dies while it lists its tests, before another readable one, is read as one run with it (E5): the tests it listed read INFRA as never run. Beside a refusal, a
+  target is still rerun when its run fails, and a test that fails then reads CRASH, since its process ends with an error and no result. After a stop, a run in which nothing was read and only the refusal shows names no target, so each such test may be rerun alone, within E101's budget. With 6.3, TD-Review could ask for version 6.3, which it reads; it does not try. A readable process that dies while it lists its tests, before another readable one, is read as one run with it (E5): the tests it listed read INFRA as never run. Beside a refusal, a
   readable target that listed no test, because its process died first or its tests were compiled out, reads INFRA too. When only some test targets declare the package's swift-testing, SwiftPM 6.4.4 cannot rebuild
   the others once it is built (`unable to resolve module dependency: '_TestingInternals'`, with plain `swift build` too), so both hybrid arms read HARNESS-INCOMPATIBLE. LiveAudioServer #5's ran.
-- *Tests.* `OwnTestingLibraryTests`, `OwnTestingEvidenceTests`, `OwnTestingRerunTests` and `UnreadRecordScanTests`, on the probe's captures. Three packages (0.99.0, 6.3.2 and 0.10.0) through `revid pr` on macOS: one Swift Testing process per arm and none for reruns.
+- *Tests.* `OwnTestingLibraryTests`, `OwnTestingEvidenceTests`, `OwnTestingRerunTests` and `UnreadRecordScanTests`, on the probe's captures. Three packages (0.99.0, 6.3.2 and 0.10.0) through `td-review pr` on macOS: one Swift Testing process per arm and none for reruns.
 
 ## What the code under test can reach (NFR-9, NFR-13)
 
-NFR-8 to NFR-14 are M5's. These two parts come earlier, since M1's users run revid in their own account. Nothing here is a sandbox: both commits' code still runs
+NFR-8 to NFR-14 are M5's. These two parts come earlier, since M1's users run TD-Review in their own account. Nothing here is a sandbox: both commits' code still runs
 with that account's access to files, the network and other processes.
 
-**E116. A build gets a list of revid's environment, and `revid pr` warns before it builds (NFR-9, NFR-13; amends E15 and E107).**
-- *The problem.* E15 gave a test process a list of variables and a build revid's whole environment. A build runs the manifest, build plugins and macros of both
+**E116. A build gets a list of TD-Review's environment, and `td-review pr` warns before it builds (NFR-9, NFR-13; amends E15 and E107).**
+- *The problem.* E15 gave a test process a list of variables and a build TD-Review's whole environment. A build runs the manifest, build plugins and macros of both
   commits, so an access token in the shell reached them, and SwiftPM's own sandbox does not hide a variable. Nothing said that the code runs with the user's access.
 - *The list.* `SwiftBuildEnvironment` names what `swift build` and `swift package resolve` get, and the `git` commands of EX-10's resolution: what finds the
   toolchain (a test process's variables, `HOME`, `TMPDIR`), the search paths of compilers and `pkg-config`, the cache and settings directories,
@@ -3346,10 +3346,10 @@ with that account's access to files, the network and other processes.
   toolchain from a fresh home.
 - *Withheld and named.* A proxy with a user part (`http://user:password@host`), a `GIT_SSH_COMMAND` with `sshpass`, and the variables SwiftPM and git take a login from are not passed. The header names
   each one that is set (`SwiftBuildEnvironment.credentials`). A program that asks for a password (`GIT_ASKPASS`) is withheld without a line, since an editor's terminal sets it for every shell.
-- *`--pass-env NAME`* passes one more to builds and tests, and may be repeated. It is an option and not a `.revid.yml` key: the variable is in the user's shell, so the user
+- *`--pass-env NAME`* passes one more to builds and tests, and may be repeated. It is an option and not a `.td-review.yml` key: the variable is in the user's shell, so the user
   decides and not the repository. Tests get it too, since `swift test` reads the manifest again: with the variable in the build alone, a manifest that needs it stopped `swift test`, and every test read CRASH. It wins over `pinned`
   (E61); the controls line (EX-11) and the fingerprint (EX-10) then say `NAME=<NAME>`, never the value, so a future cache (EX-15) must not reuse such an arm. `GIT_CONFIG_COUNT` brings the numbered
-  keys and values it counts, without which git stops. A name revid sets in every test process (`TZ`, `HOME`) is refused, as in `.revid.yml`. A name that is not set is a usage error (exit 2) that does not repeat the argument,
+  keys and values it counts, without which git stops. A name TD-Review sets in every test process (`TZ`, `HOME`) is refused, as in `.td-review.yml`. A name that is not set is a usage error (exit 2) that does not repeat the argument,
   since after `--pass-env $TOKEN` the argument is the token.
 - *In the report.* SwiftPM prints the address of a dependency it cannot clone, and a manifest may have put a token in it. So the value of a variable `--pass-env` names reads `<NAME>` in every log, message,
   detail and header line, before NO-2's bound (`Redaction`, `Redactor`). Each character matches as itself, with a backslash, or as `%XX`, since URL encoders differ in what they encode; each line of a longer
@@ -3357,14 +3357,14 @@ with that account's access to files, the network and other processes.
   characters stays: replacing `1` or `debug` would garble the text. A value that the code prints in another form (base64, in pieces) stays too.
 - *A build that fails.* When an arm does not build, a warning says that builds do not get every variable and names the option. A manifest that stops itself
   (`Invalid manifest`) now shows the first line of its own message, which often names the variable.
-- *The warning.* `revid pr` writes `LocalRunWarning` to standard error after the commits are resolved and before any of their code runs: both commits' code runs without a sandbox and can
+- *The warning.* `td-review pr` writes `LocalRunWarning` to standard error after the commits are resolved and before any of their code runs: both commits' code runs without a sandbox and can
   read and change the user's files. Standard output does not change (NFR-1). `--help` says it too, and RP-1's integrity line says whose access the arms had. So standard error's first line is
   no longer the error: `BuildEntryReader` (E107) takes the first `error:` line, else the first that is no `warning:`.
-- *Hooks.* revid's own `git` runs no hook of the repository (`core.hooksPath=/dev/null`). With `core.hooksPath` in the tree, writing a workspace ran the checkout's
-  `post-index-change` with revid's whole environment.
-- *Limits.* Files are not covered: `~/.netrc`, `~/.ssh` and SwiftPM's registry logins are readable, and a process can read the environment of another of the same user, revid's
+- *Hooks.* TD-Review's own `git` runs no hook of the repository (`core.hooksPath=/dev/null`). With `core.hooksPath` in the tree, writing a workspace ran the checkout's
+  `post-index-change` with TD-Review's whole environment.
+- *Limits.* Files are not covered: `~/.netrc`, `~/.ssh` and SwiftPM's registry logins are readable, and a process can read the environment of another of the same user, TD-Review's
   included. Those need the isolation NFR-10 asks for. A manifest that reads a listed variable tests do not get (`PKG_CONFIG_PATH`, `HTTPS_PROXY`) still sees it in the build and not in `swift test`.
-- *Tests.* `SwiftBuildEnvironmentTests`, `LocalRunWarningTests`, `CLIExitCodeTests`, `GitExportTests`, `BuildEntryReaderTests`. `BuildEnvironmentEndToEndTests` (`REVID_E2E=1`) puts a recording `swift` first on
+- *Tests.* `SwiftBuildEnvironmentTests`, `LocalRunWarningTests`, `CLIExitCodeTests`, `GitExportTests`, `BuildEntryReaderTests`. `BuildEnvironmentEndToEndTests` (`TD_REVIEW_E2E=1`) puts a recording `swift` first on
   `PATH` and reads what each command of a real run got and whether the warning stood before it, and looks for a passed value in a failed build's three formats.
 
 ## Labelling the random-sample corpus (VA-7, VA-8)
@@ -3377,10 +3377,10 @@ labellers and an adjudicated value (VA-7, VA-8, §13.1; amends E107).**
   adjudication; SM-4's agreement reporting is the model here), and says nothing about who may label. E107's run sheet
   had two free-text type columns and `notes`, and no file held commit marks.
 - *Two documents.* `docs/corpus/labelling-guide.md` is the labellers' and the adjudicator's, handed out as a single
-  file that links nothing in this repository, since the repository holds revid's output about the drawn PRs.
+  file that links nothing in this repository, since the repository holds TD-Review's output about the drawn PRs.
   `docs/corpus/labelling-coordinator.md` is the coordinator's: roles, blindness, the pilot, the commands and how the
   keys are read. The guide is versioned (v0.1 for the pilot, then v1.0, fixed for the main round) and binding for the
-  keys; its revisions are decided by the labellers and the adjudicator, not by the coordinator, who may be a revid
+  keys; its revisions are decided by the labellers and the adjudicator, not by the coordinator, who may be a TD-Review
   author.
 - *PR types* are a closed list: `bug-fix`, `feature`, `behaviour-change`, `refactor`, `tests`, `maintenance`, `docs`,
   `unclear`. Any change to what production code does decides among the first three, so VA-7's denominator never
@@ -3395,8 +3395,8 @@ labellers and an adjudicated value (VA-7, VA-8, §13.1; amends E107).**
   is read as excluding metadata, not context. A PR is curated when every own commit has an adjudicated mark and at
   most k (CM-3's, illustratively 1) are `tangled` or `unclear`; VA-8's figure is curated ÷ PRs with at least 2
   buildable commits.
-- *Who.* Two labellers and an adjudicator who are not revid's authors and have not seen revid's output for the draw.
-  §13.1 says this of adjudicators, and the guide extends it to labellers. No AI assistant labels. A revid author may
+- *Who.* Two labellers and an adjudicator who are not TD-Review's authors and have not seen TD-Review's output for the draw.
+  §13.1 says this of adjudicators, and the guide extends it to labellers. No AI assistant labels. A TD-Review author may
   coordinate and wrote the worked examples, which come from the M0 real-repository run; `packets.py` leaves those
   PRs out. The pilot's people do not label the pilot's PRs in the main round (`packets.py --exclude`); where no one else
   can, `merge.py --exposed` marks them `pilot-exposed` and figures are given with and without them (`summarize.py`
@@ -3407,7 +3407,7 @@ labellers and an adjudicated value (VA-7, VA-8, §13.1; amends E107).**
   says is no evidence. Phase 1 is the commit-marks form and the diffs; the PR-type form, whose links show the
   messages, is handed out only once a labeller's marks are back, and the adjudicator decides the marks first, from
   the diffs. Packet names are `p` and 9 hex digits of a salted hash, so a spreadsheet keeps them as text. Every PR
-  with at least 2 own commits gets a packet (`--commits all`), so which PRs have one says nothing about revid's
+  with at least 2 own commits gets a packet (`--commits all`), so which PRs have one says nothing about TD-Review's
   builds. Merge steps `history.py` did not see as base advances are printed for the coordinator, who leaves out
   CM-4's with `--base-advance`; a PR with a fixup is refused, as CM-5's folding is not implemented, and a revert is
   marked by its own diff, unpaired.
@@ -3423,7 +3423,7 @@ labellers and an adjudicated value (VA-7, VA-8, §13.1; amends E107).**
 - *The pilot.* `Probes/Labelling/pilot.py` picks 10 PRs of a draw by a SHA-256 walk with its own purpose: cells by
   test change, buildability and commit count, quotas, one PR per repository, and no PR with more than 10 own commits.
   It lists the same walk's next two PRs per cell as replacements. The committed `pilot.tsv` holds no cell: those are
-  revid output and go to standard error. Pilot labels are never data.
+  TD-Review output and go to standard error. Pilot labels are never data.
 - *Order.* The keys are committed before any §7.7 rule is scored on the draw (VA-7). An evaluation draw's keys come
   before `--open` (E107). SM-14 reuses part B with decoy commits; its mapping of the marks to "behaviour-preserving"
   and how decoys are shown are fixed before its draw opens.
@@ -3500,7 +3500,7 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *Tests that hang only together.* When both halves of a stopped group end, and every test has its outcome, the group is
   rerun whole, with the tests of its modules that had ended in the stopped process: a test can leave behind what stops
   the others, and end long before the watchdog fires. If that ends, the warning says the hang did not come back. If it
-  hangs, revid looks for the shortest prefix that still hangs: its last test belongs to the set. It keeps that test,
+  hangs, TD-Review looks for the shortest prefix that still hangs: its last test belongs to the set. It keeps that test,
   looks again, and stops when the tests it kept hang by themselves. A prefix grows by an eighth of what is left, from
   the side that ends, so each round costs one stop: a pair takes at most 9 stops up to 1,000 running tests, the
   group's own included, and 10 beside ended ones. The overtime pays for these reruns, those of all groups together, so
@@ -3527,7 +3527,7 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *Warnings.* The limit reads `limit 100 rerun processes, and <n> more after a run that was stopped or wrote no results`
   when overtime ran. XCTest's reads `<n> XCTest tests left without an outcome got none from EX-9's reruns (<limit>):
   UNATTRIBUTED`. Warnings of XCTest's reruns together are kept, as `rerun: <warning>`.
-- *Measured.* Three packages through `revid pr --tier 1` with an 8 s watchdog, R11 before and after this decision. 150
+- *Measured.* Three packages through `td-review pr --tier 1` with an 8 s watchdog, R11 before and after this decision. 150
   quick main-actor tests and a hang sorting before and after them: 54 of the quick tests UNATTRIBUTED before, none
   after, and both hangs TIMEOUT in each. 152 tests, of which one hangs only once another has begun: all PASS and an
   unspecific warning before; after, the one that hangs UNATTRIBUTED and the warning naming both. 20 hanging XCTest
@@ -3536,7 +3536,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   each once while it ran alone. For the same reason the runs' times, 672, 172 and 2,678 s before and 1,959, 495 and
   3,139 s after, do not measure what the reruns cost.
 - *Tests.* `CrashAttributionOvertimeTests`, `CrashAttributionJointHangTests` and `XCTestOverflowTests` in the simulator;
-  `HungGroupEndToEndTests` (`REVID_E2E=1`) through the pipeline.
+  `HungGroupEndToEndTests` (`TD_REVIEW_E2E=1`) through the pipeline.
 - *Question for the PRD.* CR1 is for crashes. Should a hang that needs several tests have a run-level finding too?
 
 **E125. The headline names the shared test code and test data that changed (RP-2, RP-3, RP-4, CL-2, WL-1; amends E48, E49 and E56, #81).**
@@ -3585,10 +3585,10 @@ run with no results is halved like a stopped one; tests that hang only together 
   didn't happen. FLAKY doesn't, since the test passed too, and neither do results that say nothing about the test, such
   as SKIPPED, DNC and INFRA. A silenced test has no R11 cell (§6.6), but `withKnownIssue`, a condition or an active `#if`
   can let it run and fail, so the line reads it from R11's own run.
-- *Where `swift test` can differ.* It has no watchdog (SW-20), so a test that revid stopped as hung might pass there after
-  a long wait. And the line doesn't count a failing XCTest result that revid can't match to a declaration, which no part
+- *Where `swift test` can differ.* It has no watchdog (SW-20), so a test that TD-Review stopped as hung might pass there after
+  a long wait. And the line doesn't count a failing XCTest result that TD-Review can't match to a declaration, which no part
   of the report shows (#33).
-- *No line when none fails.* FI-9: that revid saw no failure doesn't mean that every test ran.
+- *No line when none fails.* FI-9: that TD-Review saw no failure doesn't mean that every test ran.
 - *C2 stays as it is.* It says that a test-only change moved outcomes and not which; the new line names the test when it
   now fails, and the table when it now passes (S1).
 - *Refused.* Splitting S2, so that a test which its support breaks is suspicious, as an edited one is (M9). S2's harmless
@@ -3660,30 +3660,30 @@ run with no results is halved like a stopped one; tests that hang only together 
 
 **E128. The report says what the known-flaky list hides (CF-2, RP-2, RP-4; amends E49, E56, E57, E60 and E126, #75).**
 - *The problem.* A pull request could put a test that passes every time on the list, and the report said only that
-  `.revid.yml` changes. From then on a regression in that test, however steady, was a note, and "0 of n tests change
+  `.td-review.yml` changes. From then on a regression in that test, however steady, was a note, and "0 of n tests change
   outcome" stood above it. E126's line names the test, but not that the list is why it isn't counted.
 - *When the pull request changes the list.* A warning names the tests it puts on it, and another those it takes off,
   each with what it did on the old code and on the new: `LedgerTests/totals() (PASS → PASS)`. A new test is read in R01
   and R11, a dropped or silenced one in R00 and R10, every other in R00 and R11. A test that does something else in the
-  full run (EX-6) says so, as in the table, and so do a deleted test and a name for which revid finds no test. `revid
-  classify` and `revid config` run no test, so they give no results.
+  full run (EX-6) says so, as in the table, and so do a deleted test and a name for which TD-Review finds no test. `td-review
+  classify` and `td-review config` run no test, so they give no results.
 - *Whose change.* The pull request's own: from the commit it branched off to its head, without what the base already
   has. With `--base main` E57's warning also comes when only main changed the file (#54), but these don't. When git
   finds no common commit (a shallow clone) or several with different lists (each branch was merged into the other), or
-  the list the pull request started from can't be read, revid compares with the base's list and says so. A renamed test
-  that is listed by its old name is on the list already (E60), so its new name isn't named; `revid config` reads no
+  the list the pull request started from can't be read, TD-Review compares with the base's list and says so. A renamed test
+  that is listed by its old name is on the list already (E60), so its new name isn't named; `td-review config` reads no
   tests and names both.
 - *What a person reads.* The terminal and the comment name ten and count the rest; the JSON of `pr` and `classify`
   names all. Names that no test has come last, so that they can't push a test out of the ten. A name is cut after 200
   characters, and is in quotes when it holds a space, a comma or an arrow, so it can't read as another test with a
   result (NFR-14).
-- *A file revid can't use.* If the pull request's `.revid.yml` has a mistake, a warning says so, with the line, and
-  that revid stops at the file once it is merged as it is. It says the second only if the base still has the file the
+- *A file TD-Review can't use.* If the pull request's `.td-review.yml` has a mistake, a warning says so, with the line, and
+  that TD-Review stops at the file once it is merged as it is. It says the second only if the base still has the file the
   pull request started from: else git merges the two, and the mistake may not survive. That answers a question of #54.
   A variable that `pinned` may not set (E61) isn't checked here.
-- *A file revid doesn't read.* Before, only a merged file was parsed. The pull request's can be made to cost the parser
+- *A file TD-Review doesn't read.* Before, only a merged file was parsed. The pull request's can be made to cost the parser
   minutes, by aliases that name aliases, or by keys that hold keys, 500 deep, since Yams hashes each with all that is
-  inside it. So revid leaves a file unread, and says why, if it is larger than 64 KiB, may use an anchor, or has more
+  inside it. So TD-Review leaves a file unread, and says why, if it is larger than 64 KiB, may use an anchor, or has more
   than 100 of `[`, `{` and `? ` (`PullRequestConfig`). It counts them in the bytes, comments and quotes included: that
   can refuse a file that is harmless, but no file gets past it. The line of a repeated key is searched for five times,
   not a hundred. The base's file and `--config`'s have no such limits.
@@ -3702,7 +3702,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   transition is a note, and a test can fail for a lasting reason that isn't the pull request's, such as a service that
   is down. #75 has that as a third option.
 - *Tests.* `KnownFlakyChangeTests`, `KnownFlakyChangeSourceTests`, `KnownFlakyRendererTests`, `ConfigLoaderTests`,
-  `KnownFlakyListEndToEndTests` (`REVID_E2E=1`); `Specs/Features/rules/known_flaky.feature`,
+  `KnownFlakyListEndToEndTests` (`TD_REVIEW_E2E=1`); `Specs/Features/rules/known_flaky.feature`,
   `Specs/Features/config/which_file.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E126's and E125's.
 
@@ -3719,7 +3719,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   comment is a space, or a line break if it holds one. After an opening bracket, before a closing one and around `,`
   and `;` it can't matter, so there it doesn't count. A string literal is compared byte for byte.
 - *What still counts as a change.* An added or deleted file, a file that isn't Swift, the manifest (its first comment
-  sets the tools version) and every file revid can't place (E47). So do a Swift file that a target ships as a
+  sets the tools version) and every file TD-Review can't place (E47). So do a Swift file that a target ships as a
   resource, one with a syntax error on either side and one that isn't UTF-8, and everything when the linkage wasn't
   built.
 - *Comments alone.* A pull request that changes comments in the sources and nothing else isn't test-only: C2 and C3 ask
@@ -3727,8 +3727,8 @@ run with no results is halved like a stopped one; tests that hang only together 
 - *What it can get wrong.* A comment can matter: to a macro or a build plugin that reads it, to `#line`, and to a test
   that reads the sources. This only ever raises a level: the tests run as before, and an outcome that such a comment
   moves is reported by C2.
-- *What it misses.* A source file that is also reached through a linked directory has a second changed path, which revid
-  can't place, so the pull request isn't test-only. And where the manifest isn't static, revid doesn't know the
+- *What it misses.* A source file that is also reached through a linked directory has a second changed path, which TD-Review
+  can't place, so the pull request isn't test-only. And where the manifest isn't static, TD-Review doesn't know the
   resources, so a changed comment in a Swift file among them doesn't count as a change.
 - *The hunks stay.* A changed comment is still in the hunk view, linked to no test (E87, #74).
 - *The line.* After E128's: `1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)`, in the
@@ -3737,12 +3737,12 @@ run with no results is halved like a stopped one; tests that hang only together 
   without the reason, which the table has.
 - *What it is.* A fact, as E126's line is: no rule changes, and the JSON's schema stays, as every row has its class.
 - *Left open, and settled in E141.* Whether switching off a test that passes should always be suspicious.
-- *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`REVID_E2E=1`);
+- *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`TD_REVIEW_E2E=1`);
   `Specs/Features/rules/dropped_and_silenced.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E128's and E125's.
 
 **E130. A `test*` method that XCTest doesn't run is no test (SW-12, D6, CL-5; amends D6 and D21, #95).**
-- *The problem.* revid took every instance method of a test class that is named `test*` and has no parameters for a
+- *The problem.* TD-Review took every instance method of a test class that is named `test*` and has no parameters for a
   test. XCTest finds methods through the Objective-C runtime, and a `private` one isn't there. So a pull request that
   made a test `private` switched it off, and its row said `unchanged`, Indeterminate, `R11 NOT-RUN`, with no X1 or X2.
 - *What XCTest runs*, measured on Swift 6.4.4 and macOS (`XCTestDiscovery`). Not a method that is
@@ -3768,19 +3768,19 @@ run with no results is halved like a stopped one; tests that hang only together 
   Silenced, like one whose step has another name; its finding then names that test (E142). An assertion helper that such a method calls is no longer
   folded (E106), so a weakened check in it is a line under "Test support changed" and no M2 for the tests that call it
   too.
-- *Tests.* `XCTestDiscoveryTests`, which with `REVID_E2E=1` compares the rule with the installed XCTest's own list;
+- *Tests.* `XCTestDiscoveryTests`, which with `TD_REVIEW_E2E=1` compares the rule with the installed XCTest's own list;
   `Specs/Features/classification/silencing.feature`.
 
 **E131. A changed README, CHANGELOG or LICENSE is no production change (X2, C2, C3; amends E47, #86).**
-- *The problem.* E47 counts a path that revid can't place as a possible production change. So one line in the README
+- *The problem.* E47 counts a path that TD-Review can't place as a possible production change. So one line in the README
   made a test that was switched off a note instead of suspicious, like the changed comment of E129.
 - *Which files.* `README`, `CHANGELOG` and `LICENSE` at the package root, in any letter case and with any extension
   but `.swift`, if no target holds them. Such a file describes the package. How often tests read one wasn't measured.
   Whether it is added, edited or deleted makes no difference. Such files alone, or beside production files that keep
   their code, are not test-only.
-- *What still counts.* Every other path revid can't place, such as `docs/rules.md` or a `.feature` file: tests do read
+- *What still counts.* Every other path TD-Review can't place, such as `docs/rules.md` or a `.feature` file: tests do read
   those (#79).
-- *It says so.* C3 and X2 carry `a change to README isn't counted`, in revid's words and not the file's own name,
+- *It says so.* C3 and X2 carry `a change to README isn't counted`, in TD-Review's words and not the file's own name,
   which could mention someone in the comment (NFR-14), since a test can read it, as this repository's own do. If the
   edit moves such a test, C2 blames the tests for it. A finding on a removed test only ever rises.
 - *Refused.* Asking first whether a Swift file names it. A manifest's `exclude: ["README.md"]` would match, and a test
@@ -3789,22 +3789,22 @@ run with no results is halved like a stopped one; tests that hang only together 
   `Specs/Features/rules/dropped_and_silenced.feature`.
 
 **E132. A closed terminal ends a run like Control-C (NFR-7; amends E13, E16 and E103, #67).**
-- *The problem.* Closing the terminal's window sends SIGHUP, which revid didn't handle. It ended at once; the pull
+- *The problem.* Closing the terminal's window sends SIGHUP, which TD-Review didn't handle. It ended at once; the pull
   request's tests went on without the watchdog, and the run's folder stayed.
-- *Now.* SIGHUP is one of `CleanupRegistry.handledSignals`: revid ends every session it started, removes its folder
+- *Now.* SIGHUP is one of `CleanupRegistry.handledSignals`: TD-Review ends every session it started, removes its folder
   and exits 129. A second signal during that, such as a window closed after Control-C, waits for the first one's exit.
-- *`nohup`.* A run that was started with SIGHUP ignored goes on, as `nohup` promises. revid reads this once, before
+- *`nohup`.* A run that was started with SIGHUP ignored goes on, as `nohup` promises. TD-Review reads this once, before
   it changes any signal, and then leaves SIGHUP as it was for the builds and tests it starts too (E103). On macOS,
   Foundation's `Process` gives git and `ps` the default all the same.
-- *`ps` is asked again.* The system signals revid's process group when the window closes, and then the shell does so
-  again. A command that `Process` starts gets a group of its own, but is still in revid's for a moment. In zsh the
+- *`ps` is asked again.* The system signals TD-Review's process group when the window closes, and then the shell does so
+  again. A command that `Process` starts gets a group of its own, but is still in TD-Review's for a moment. In zsh the
   second signal ended the `ps` that finds what to kill, every time in four runs; the empty answer read as "nothing
   runs", so the folder went and the tests stayed. bash didn't show it. `ProcessSession.processTable` now asks up to 10
   times, 50 ms apart, unless `ps` ended well or there is none.
-- *Not handled.* SIGQUIT (Control-\) still ends revid at once, by the code, and leaves what a `kill -9` leaves (#62).
-  A `git` that revid starts under `nohup` in the moment the window closes can be ended by the second signal, and the
+- *Not handled.* SIGQUIT (Control-\) still ends TD-Review at once, by the code, and leaves what a `kill -9` leaves (#62).
+  A `git` that TD-Review starts under `nohup` in the moment the window closes can be ended by the second signal, and the
   run then stops with an error; not seen.
-- *How it was checked.* `revid pr` on a small package, in an interactive zsh and bash of its own on a pseudo-terminal
+- *How it was checked.* `td-review pr` on a small package, in an interactive zsh and bash of its own on a pseudo-terminal
   that was closed during a test, five times each on macOS: no process and no folder left. Under `nohup` the run went
   on to its report. On Linux nothing was measured.
 - *Kept runs (#62).* An interrupt ends the commands of a run made with `--keep-workspaces`, but leaves its folder.
@@ -3843,7 +3843,7 @@ E35, E40 and E106, #60).**
   provenance. A copy with one commit stopped with git's own error.
 - *Now.* `RevisionSelection` still compares with exactly the base it was given, or the merge-base with the default
   branch. `BaseCheck` adds `baseWarnings`: how many commits are shown that aren't the branch's, and the base that leaves
-  them out. `revid pr` prints them before it builds anything and above the headline, in the comment too, as every
+  them out. `td-review pr` prints them before it builds anything and above the headline, in the comment too, as every
   finding below can be about them. The JSON lists them first in `warnings`.
 - *Which base it names.* The newest commit at which the head left a main: the default branch, `upstream`'s or `origin`'s
   of that name, or the branch that the checked-out one follows if it is called so too. Not the last commit in common with
@@ -3861,28 +3861,29 @@ E35, E40 and E106, #60).**
   releases couldn't be compared. Taking the newest merge-base by default: it changes a documented default on a guess.
 - *Limits.* An old main isn't noticed without an `upstream` remote once the branch follows the one it is pushed to
   (`git push -u`). For a branch made from another topic branch, the base it names is where that one left main. An old
-  version of a rebased branch as `--base` gives no warning. `revid config` doesn't warn. Nothing was tried on a CI
+  version of a rebased branch as `--base` gives no warning. `td-review config` doesn't warn. Nothing was tried on a CI
   service.
 - *Tests.* `BaseCheckTests`; `Specs/Features/command/what_is_compared.feature`.
 
-**E135. `revid clean` stops what a killed run left running, and leaves kept runs alone (NFR-7; amends E13, #62).**
-- *The problem.* After a `kill -9` or a crash of revid the pull request's tests go on, without the watchdog. `clean`
+**E135. `td-review clean` stops what a killed run left running, and leaves kept runs alone (NFR-7; amends E13, #62).**
+- *The problem.* After a `kill -9` or a crash of TD-Review the pull request's tests go on, without the watchdog. `clean`
   removed the run's files and never looked at processes. It also removed runs made with `--keep-workspaces`.
-- *How it knows them.* revid notes the session of each command in the run's `sessions` file, right after it starts it
+- *How it knows them.* TD-Review notes the session of each command in the run's `sessions` file, right after it starts it
   (`CleanupRegistry.spawn`), with the time the system says it started. `clean` stops every process of a session whose
   leader is still that very process. A number that was given to another process since, also after a restart of the
   machine, has another time.
 - *When the command has ended by itself* and left something behind, only the number is left to go by. The system gives
   it to nobody else while the session lives, but may afterwards, so these must work in the run's folder too.
-- *A live run* is one whose revid still runs: `owner.pid` also has the time it started, so its name doesn't matter.
-  Before, a copy of revid under another name was taken for dead, and now its tests would have been killed too.
+- *A live run* is one whose TD-Review still runs: `owner.pid` also has the time it started, so its name doesn't matter.
+  Before, a copy of TD-Review under another name was taken for dead, and now its tests would have been killed too.
 - *Only folders of the user's own.* A link, or a folder of another user's, is left alone, and so is everything if
-  `revid-arms` itself is one. The `sessions` file is written without following a link or waiting for a pipe's reader,
+  `td-review-arms` itself is one. The `sessions` file is written without following a link or waiting for a pipe's reader,
   as the tested code can put either there.
 - *Nothing on a guess.* Any other process that works in the folder is named and not stopped: a shell, an editor or a
   `screen` opened there looks the same as a server that a test started and that detached itself (#63).
-- *Kept runs.* `--keep-workspaces` leaves a `kept` file. `clean` stops what such a run left running, if its revid was
-  killed, but keeps its folder unless `--kept` is given. Runs kept by an older revid have no such file, and are removed.
+- *Kept runs.* `--keep-workspaces` leaves a `kept` file. `clean` stops what such a run left running, if its TD-Review was
+  killed, but keeps its folder unless `--kept` is given. Older runs have no such file, and are in `revid-arms`, which
+  `clean` doesn't read (E150).
 - *What can't be removed.* Folders that a test made read-only are made writable first. What still can't be removed is
   named with the system's reason.
 - *Sizes* are what the files take on the disk: a build makes files that claim many gigabytes.
@@ -3891,15 +3892,15 @@ E35, E40 and E106, #60).**
   request's code can choose them.
 - *Refused.* Finding the sessions without a note, by a Swift command that works in the folder (the issue's proposal): a
   `swift test` that someone runs by hand in a kept run would match, and what an ended command left wouldn't.
-- *Limits.* A revid killed in the instant between starting a command and noting it leaves that one unnoted, and so does a
-  run of an older revid. git and `swift --version`, which revid starts without a session of their own, aren't noted
+- *Limits.* A TD-Review killed in the instant between starting a command and noting it leaves that one unnoted.
+  git and `swift --version`, which TD-Review starts without a session of their own, aren't noted
   either: a git that is still writing the old or new code into the run's folder can bring that back after `clean` (#104). A
   program that detached itself is named only if it works in the run's folder (#63). On Linux nothing was measured.
 - *Tests.* `RunCleanerTests`, with real processes; `Specs/Features/command/interruption.feature`.
 
 **E136. The report can be read without the design document (RP-1, RP-3, FI-6, EX-7; amends E23, E48 and E94, #65).**
 - *The problem.* The terminal's report explained none of its labels and gave no reasons, and two thirds of its lines were
-  about versions, settings and unfinished parts of revid, so the answer scrolled off the screen.
+  about versions, settings and unfinished parts of TD-Review, so the answer scrolled off the screen.
 - *Reasons.* Below the table: each rule that made a finding above neutral, with the rule table's reason and why it may be
   harmless. Once for each rule and not below each row, as every row of a rule has the same. Nothing for a rule without a
   reason (N1, M5), or for an Indeterminate row, whose own reason is in the table. Printed for the first time here, two
@@ -3922,7 +3923,7 @@ E35, E40 and E106, #60).**
 - *Tests.* `ReportLegendTests`, `ShortProvenanceTests`, `RoutineDisclosuresTests`; `Specs/Features/report/evidence.feature`.
 
 **E137. The report names the changed files outside the package (IN-6, C2, C3, C4, X2, WL-4; amends E47 and E49, #84).**
-- *The problem.* revid builds the whole repository at each commit, so a package can use the one next to it, but it listed
+- *The problem.* TD-Review builds the whole repository at each commit, so a package can use the one next to it, but it listed
   and judged only the package's own files. When the one next to it broke a test, nothing seemed to have changed: "no
   production hunks", "same trees", and with a new test in the package "Test-only PR".
 - *What it says now.* A warning counts the changed files outside the package and names three of them, Swift files first;
@@ -3935,7 +3936,7 @@ E35, E40 and E106, #60).**
   manifest, and a test can read any file. In a repository with many packages the warning is therefore common.
 - *Submodules* outside the package count as one file each, also one that `.gitmodules` tells git to ignore: it is built
   all the same. A file whose mode alone changed doesn't count, as in the package, but one that became a link does.
-- *Warnings are quoted* in `revid pr` too when a path in them has a control character (D22), as `classify` did.
+- *Warnings are quoted* in `td-review pr` too when a path in them has a control character (D22), as `classify` did.
 - *Refused for now.* Reading `.package(path:)` to hash the other package, list its hunks and link tests to them: that is
   a good part of IN-8. Until then an arm's key (IN-2) leaves these files out, so a cache (EX-15) can't go by it alone.
 - *Limits.* A file that the package reaches by a symbolic link is listed under the link's path and also named here. With
@@ -3967,10 +3968,10 @@ E35, E40 and E106, #60).**
 
 **E139. A call of a helper that holds an assertion is a check (CL-3, M2; amends D12, #87).**
 - *The problem.* E106 reads a helper into a test's body only if it belongs to the test's own suite at both commits. Of
-  any other, revid saw no check in the call unless its name starts with `assert`, `check`, `expect` or `verify`. So
+  any other, TD-Review saw no check in the call unless its name starts with `assert`, `check`, `expect` or `verify`. So
   deleting one of two `priceIs(…)` calls, or checking something else with it, read as a refactor, and putting
   `#expect(Bool(true))` in its place as tightening.
-- *Now.* A statement `priceIs(…)`, also with `self.`, `Self.`, `try` or `await`, is an assertion that revid can't read
+- *Now.* A statement `priceIs(…)`, also with `self.`, `Self.`, `try` or `await`, is an assertion that TD-Review can't read
   (D12), when a function of that name in the test target holds one it can (`AssertingFunctions`). Dropping it is
   `looser`, and any other change of it `unknown`. An added one gives no direction: `stricter` could make an edit
   beside it read as harmless. For the same reason an early return counts when it comes before such a call, and one less
@@ -3999,7 +4000,7 @@ E35, E40 and E106, #60).**
   title says "a new test", since it may have nothing to do with the old one. A silenced test keeps the first title.
 - *Groups.* The second title is part of NZ-1's key, so a group never shows one title for both. Keys of other findings,
   and so their group IDs, are as before.
-- *Names are code.* What a finding says of another test or file is a `FindingRemark`: revid's words, and the
+- *Names are code.* What a finding says of another test or file is a `FindingRemark`: TD-Review's words, and the
   repository's names, which the Markdown comment shows as code spans. The JSON has them in `annotations`. A group shows
   the remarks that all its rows have.
 - *Tests.* `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.
@@ -4011,7 +4012,7 @@ E35, E40 and E106, #60).**
   each that can be compiled. The report says "switched off, though it passes on the new code". That pass shows that the
   change is no reason to switch it off; a flaky or slow test deserves one question from the reviewer. Until now X2 was a note whenever code changed too.
 - *Unchanged.* A deleted test, since merging and moving tests is normal in a refactor. A real condition, `XCTSkip`, a
-  known issue or a retry loop, since the test may still check something. And "no longer discoverable", which revid also
+  known issue or a retry loop, since the test may still check something. And "no longer discoverable", which TD-Review also
   reads from a related name alone.
 - *How it is known.* `InventoryEntry.isSwitchedOff`, not encoded. A marker of its own for `.disabled(if:)` was refused:
   a test that goes from `.disabled()` to `.disabled(if: isCI)`, so partly back on, would read as newly silenced.
@@ -4041,16 +4042,16 @@ E35, E40 and E106, #60).**
 - *No level changes.* The issue asked to leave N3 a note when a removed test names the same code. But two exact checks
   swapped for `total([1]) >= 0` name the same code, and then nothing above a note would be left. Comparing the checks
   was tried too. Equal statements are not enough: an import swapped for a fake, a widened golden file and a weaker
-  helper in a test kit all passed as "the same checks". So revid says "may", and the reviewer compares.
+  helper in a test kit all passed as "the same checks". So TD-Review says "may", and the reviewer compares.
 - *No link.* These are no `RowLink`s (D14): X1r reads those, and a weaker test must not count as a replacement. The
-  JSON has the remarks in `annotations`, and `revid classify` doesn't show them.
+  JSON has the remarks in `annotations`, and `td-review classify` doesn't show them.
 - *Limits.* A test merged into one that was there before isn't named, nor is a duplicate that stays.
 - *Tests.* `PossibleReplacementTests`, `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.
 
 **E143. The report says what was edited in a test, and where it is (RP-3, RP-4, RP-5, CL-3; amends E48, E53, E56 and E106, #83).**
-- *The problem.* "Possibly weakened" asks the reader to look at an edit, but `revid pr` named neither the edit nor the
+- *The problem.* "Possibly weakened" asks the reader to look at an edit, but `td-review pr` named neither the edit nor the
   file when the test passes in all four runs, as it takes places from failure messages. The classifier had the reasons
-  (`== → >`, `expected 150 → 0`), and only `revid classify` printed them. For M3 the old and the new value are the best
+  (`== → >`, `expected 150 → 0`), and only `td-review classify` printed them. For M3 the old and the new value are the best
   clue that a test was edited to fit a bug, and the comment had neither.
 - *Now.* Below the table, a line for each edited test in it: its name, the file and the line on which it starts, and the
   reasons. In the comment it is a list below each table, so the suspicious ones are outside any folded part, and those
@@ -4068,7 +4069,7 @@ E35, E40 and E106, #60).**
 - *Cases.* When a written-out list changed, the reasons name the cases that went and came: `case (200, 25, 150) →
   (200, 25, 195)`. As many that went as came, up to three, are paired in their order; else each list has its count and
   at most three of its cases. An edit that only adds or reorders cases says just that.
-  `revid classify` shows both too.
+  `td-review classify` shows both too.
 - *NFR-14.* Names, places and reasons are code spans in the comment. In the terminal, a text with a control character is
   quoted (D22). A test's strings are free text, so two gaps in the comment's quoting are closed, for every text in it: a
   backtick with a combining mark counts as a backtick, and a bidirectional control is written as an escape.
@@ -4079,7 +4080,7 @@ E35, E40 and E106, #60).**
 
 **E144. A test that compiles at the head is never said not to (§7.7; amends E34, E35 and E39, #69).**
 - *The problem.* A pull request gave an initialiser a parameter and updated the helper that calls it. All its tests
-  passed, and revid called each test that uses the helper suspicious: "Unchanged test no longer compiles at head". On a
+  passed, and TD-Review called each test that uses the helper suspicious: "Unchanged test no longer compiles at head". On a
   Support-affected row U8 read R10, the old tests with the new code. There it was the old helper that didn't compile.
 - *Now.* U8 needs D in R11 too. A test that passes at the head is Indeterminate, with "R01 DNC(unit) · R10 DNC(unit)",
   like M8 for an edited test. A helper that the pull request forgot isn't a support change, so that row is unchanged
@@ -4101,7 +4102,7 @@ E35, E40 and E106, #60).**
 
 **E145. A test that doesn't compile is left out alone (EX-4, SW-11, NO-5; amends E28, E29 and E97, #77).**
 - *The problem.* A pull request fixes a function, adds another, and tests both in one file. With the old code the test
-  of the new function can't compile. revid emptied the whole file, so the test that proves the fix had no result and
+  of the new function can't compile. TD-Review emptied the whole file, so the test that proves the fix had no result and
   the headline said that no test changes outcome. In the M0 measurements 98 of 1,230 indeterminate rows had this cause,
   in 10 of 41 pull requests. The report didn't say that two files would have settled it.
 - *Now.* When every error in a file is in a test, those tests are left out and the rest of the file is built. A left-out
@@ -4109,9 +4110,9 @@ E35, E40 and E106, #60).**
   stays. It reads DNC(unit), and the others run. An error anywhere else in the file empties it as before: in a helper,
   an import, a suite's attribute or stored property.
 - *What can't be left out alone.* A test that overrides another, as the inherited one would run under its name. A test
-  that other code needs: a list of tests, a `#selector`, an override in a subclass, another test that calls it. revid
+  that other code needs: a list of tests, a `#selector`, an override in a subclass, another test that calls it. TD-Review
   learns this from the next build, by an error that names the test, or that is in its file and outside the tests. It
-  then starts again with that file whole. Otherwise an error of revid's own making would count against healthy code: a
+  then starts again with that file whole. Otherwise an error of TD-Review's own making would count against healthy code: a
   deleted test that caught a bug read X3, "Removed with its API". And a test in a file that two targets share through a
   symbolic link, as it would be gone from both.
 - *No test is edited.* A test either runs as its author wrote it or doesn't run. Blanking a part of a test, or writing
@@ -4140,7 +4141,7 @@ E35, E40 and E106, #60).**
 **E146. A test file that swaps an import is changed test support (CL-2, RP-2; amends D9 and E125, #108).**
 - *The problem.* `import Kiosk` became `import Kit`, where `Kit` has a `total` of its own that always gives the expected
   answer. The test checks nothing of the product any more, and it read unchanged and "held", with no line that said that
-  anything had changed. revid compares a test's body, traits and the declarations around it, and an import is none.
+  anything had changed. TD-Review compares a test's body, traits and the declarations around it, and an import is none.
 - *Now.* The file is a cause of its own kind, `imports`. Its tests are support-affected, so all four cells run, and the
   first lines say "Test support changed: imports of PriceTests.swift (1 test may use it)". If the code broke in the same
   pull request, the old import catches it (R10) and the new one doesn't, which is S3,
@@ -4162,9 +4163,9 @@ E35, E40 and E106, #60).**
 - *Moves.* A renamed file is the same file. A test that moved to another file of its target, with such a difference,
   reaches other code now (E125). For another target the names it reaches are compared instead, since its files import
   other modules anyway.
-- *Limits.* revid doesn't look up what the two modules declare, so replacing `Foundation` by `FoundationEssentials` marks
+- *Limits.* TD-Review doesn't look up what the two modules declare, so replacing `Foundation` by `FoundationEssentials` marks
   the file too, and so does an `#if` that picks one of two modules, such as `Glibc` and `Musl`, when its conditions
-  change. Nobody is accused: the tests read Held, and the line states a fact. What revid doesn't see, all of it rare (#117):
+  change. Nobody is accused: the tests read Held, and the line states a fact. What TD-Review doesn't see, all of it rare (#117):
   an added module that declares a better match for the same arguments, a name of the standard library, or a type with the
   name of a module; an overload that `@testable` shows or hides; a member that an extension in a module adds, which Swift
   finds from every file once one file of the target imports the module; and a fixture without any code of its own
@@ -4196,7 +4197,7 @@ E35, E40 and E106, #60).**
 - *The problem.* `#expect(make(5) <= 500)` became `#expect(make(600) <= 500); #expect(Bool(true))`. The comparator looked at
   input literals only when no assertion had changed, so the added check hid the swapped input: the row read "stricter;
   assertion added" and M2s called it tightened, neutral. Without the added check the same swap reads Modified-input.
-- *Now.* Where all directions are stricter, revid also asks whether the test tries another value in place of one that it
+- *Now.* Where all directions are stricter, TD-Review also asks whether the test tries another value in place of one that it
   did. If so the direction is `changed`, which M2 reads, and the reasons end with "literal input changed". An edit that
   is `looser`, `changed` or `unknown` already is as loud as it gets, and stays as it was.
 - *Swapped.* A value of the old test is nowhere in the new one, and the new one has a value that the old one hadn't, in a
@@ -4238,6 +4239,30 @@ E35, E40 and E106, #60).**
 - *Overloads.* Tests of one name and one body are paired by their parameters first, so their order doesn't matter.
 - *Limits.* A type written another way (`[Int]`, `Array<Int>`) counts as another type, and so do names given to the parts
   of a tuple, and a renamed type whose old name stays as a `typealias`, or is also the name of a type nested in another.
-  Where two types are renamed at once, revid doesn't ask which became which. Renaming a parameter and editing the body in
+  Where two types are renamed at once, TD-Review doesn't ask which became which. Renaming a parameter and editing the body in
   one pull request reads as it did before, or as an input edit when both lists have the name.
 - *Tests.* `ParametersEditTests`; `Specs/Features/classification/test_cases.feature`.
+
+**E150. The tool is called TD-Review, and its command `td-review` (PRD §15.3, OQ-1, CF-1).**
+- *The names.* The product is TD-Review, the command `td-review` and the settings file `.td-review.yml`. The Swift modules
+  are `TDReviewCore`, `TDReviewSwiftProfile` and `TDReviewCorpus`, and environment variables start with `TD_REVIEW_`. The
+  repository stays Swift-TDR. Until now the product was "Review Evidence" and all the rest `revid`, both placeholders.
+- *Why.* TD-Review stands for Test-Driven Review, the method (§15.1). "TD-Reviewer" was considered: it sounds like
+  someone who approves changes, and the tool prepares a review without giving a verdict on the change (FI-9).
+- *The check (2027-01-01).* No package is called `td-review` or `tdreview` on npm, PyPI, Homebrew, RubyGems, crates.io or
+  the Swift Package Index, and no GitHub account is. Three unrelated GitHub repositories are, none with a star. A search of
+  the US trademark register for "TD Review", "TDReview" and "TD Reviewer" found nothing. "TD" alone is in many
+  software marks, among them a bank's, and `td` is Treasure Data's command. This was a search, not legal advice.
+- *The settings file's former name.* When the base commit has a `.revid.yml` and no `.td-review.yml`, TD-Review stops and
+  says what to rename (exit 2). Reading it would keep two names alive, and passing over it would change a run's
+  settings without a word. With both, only the new one counts. `--config` takes either name: `.td-review.yml` for the pull
+  request that renames the file, `.revid.yml` for a branch that still has the old one. A pull request that leaves
+  a `.revid.yml` and no `.td-review.yml` gets a warning that TD-Review will stop once it is merged.
+- *What keeps the former name.* Records: the M0 reports, everything in `Probes/` (its scripts build commits whose product
+  is `revid`), and the corpus with its field names (`revid_commit`) and `docs/corpus/revid.yml`, whose SHA-256 is in
+  every draw. So do the corpus tool's `.git/revid-corpus` in a clone and its virtual machine, which exist on disk.
+- *The JSON report.* Its schema's `$id` starts with `urn:td-review:`. No field is added, removed or retyped, so
+  `schema_version` stays. Values with the name in them change: `tool.name`, the settings file's name, and every arm's `key`
+  (IN-2), so a key can't be compared with one from a `revid` report.
+- *Limit.* `td-review clean` doesn't see what a killed `revid` left in `revid-arms` in the temporary directory.
+- *Tests.* `ConfigLoaderTests`; `Specs/Features/config/td_review_yml.feature`.

@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCorpus
+import TDReviewCorpus
 
 /// `corpus screen` (offline, E107): per drawn pull request, the merge method and the landed pair
 /// from the clone, then the static screen (`SwiftStaticScreen`, which never runs a manifest);

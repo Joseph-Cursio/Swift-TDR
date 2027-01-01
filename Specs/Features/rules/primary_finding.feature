@@ -1,6 +1,6 @@
 Feature: Which finding a row is listed under
 
-  A row can match several rules. revid records every match, and lists the row under one, its primary
+  A row can match several rules. TD-Review records every match, and lists the row under one, its primary
   finding (FI-1). In order of severity the levels are most-suspicious, suspicious, verify, note,
   indeterminate, uninformative, expected and neutral (§6.7). The recorded findings below are in that order
   too, and at the same level by rule ID.

@@ -1,12 +1,12 @@
 Feature: The cases of a test with arguments
 
-  A test with `arguments:` runs once for each value in its list, and each run is a case. revid gives all cases of a test
+  A test with `arguments:` runs once for each value in its list, and each run is a case. TD-Review gives all cases of a test
   one row. An edit to a list that is written out in `arguments:` is an edit to the test's input, and the report says how
   many cases came or went (ID-4). It counts them by reading the list, so it can't say how a single case fared. A list
   that the test only names, such as a `static let`, counts as test support instead (rules/expected_values). While every
   test still passes, the report names the file of such a list, but not that cases came or went (rules/shared_test_code).
 
-  Rule: When both lists pass on both codes, an edit that takes a case away, or that revid can't count, is suspicious
+  Rule: When both lists pass on both codes, an edit that takes a case away, or that TD-Review can't count, is suspicious
 
     No result shows whether the test still checks as much as it did.
 
@@ -49,14 +49,14 @@ Feature: The cases of a test with arguments
         | [51, 99]     | 1 case removed (static)          |
         | [51, 60, 99] | 1 case added, 1 removed (static) |
 
-      Examples: The new list is not written out, so revid can't count
+      Examples: The new list is not written out, so TD-Review can't count
         | list    | count                  |
         | 50...99 | case delta: not static |
 
   Rule: When every old case is still there and nothing else about the test changed, added cases tighten it
 
     Every old case runs with the same value, the same body, the same traits and the same test code, so the test checks at
-    least what it did. revid compares lists that are written out case by case: one list, two lists, or `zip` of two.
+    least what it did. TD-Review compares lists that are written out case by case: one list, two lists, or `zip` of two.
 
     Background:
       Given Sources/Ledger/Ledger.swift at base is:

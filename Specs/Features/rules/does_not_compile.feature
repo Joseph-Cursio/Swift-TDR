@@ -1,7 +1,7 @@
 Feature: Tests that don't compile with the other commit's code
 
-  To compare, revid also builds the new tests with the old code, and the old tests with the new code. Often some of them
-  can't compile there: a test of a new function has nothing to call on the old code. revid then leaves that test out and
+  To compare, TD-Review also builds the new tests with the old code, and the old tests with the new code. Often some of them
+  can't compile there: a test of a new function has nothing to call on the old code. TD-Review then leaves that test out and
   builds again (EX-4, E145). It reads DNC(unit), "did not compile", and the other tests of its file run. Only when the
   error is outside the tests, as in a helper, is the whole file left out. Its other tests then read DNC(collateral).
 

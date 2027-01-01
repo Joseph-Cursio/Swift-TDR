@@ -1,6 +1,6 @@
 Feature: A repository with several packages
 
-  revid judges one package at a time: the one in the folder you run it in, or the one `--package-path` names. It writes
+  TD-Review judges one package at a time: the one in the folder you run it in, or the one `--package-path` names. It writes
   out the whole repository, so a package can use the one next to it, as Ledger uses Money here. The report judges only
   the files in the package's own folder, and names the changed files outside it.
 
@@ -57,15 +57,15 @@ Feature: A repository with several packages
         """swift
         public func written(cents: Int) -> String { "\(cents / 100),\(cents % 100)" }
         """
-      When the command is "revid classify --package-path ../Money"
+      When the command is "td-review classify --package-path ../Money"
       Then it prints the lines:
         """
         Changed paths (1):
           production  modified  Sources/Money/Money.swift
         """
 
-    # revid looks for edits in the whole repository (IN-3): a package may use files outside its own folder, as here.
-    Scenario: An edit elsewhere in the repository that isn't committed stops revid too
+    # TD-Review looks for edits in the whole repository (IN-3): a package may use files outside its own folder, as here.
+    Scenario: An edit elsewhere in the repository that isn't committed stops TD-Review too
       Given Packages/Money/Sources/Money/Money.swift, the same at base and head, is:
         """swift
         public func written(cents: Int) -> String { "\(cents / 100).\(cents % 100)" }
@@ -74,7 +74,7 @@ Feature: A repository with several packages
         """swift
         public func written(cents: Int) -> String { "\(cents / 100),\(cents % 100)" }
         """
-      When the command is "revid classify"
+      When the command is "td-review classify"
       Then it exits with 2
       And its errors have the lines:
         """
@@ -142,7 +142,7 @@ Feature: A repository with several packages
         """swift
         public func written(cents: Int) -> String { "\(cents / 100),\(cents % 100)" }
         """
-      When the command is "revid classify"
+      When the command is "td-review classify"
       Then it prints the lines:
         """
         warning: 1 changed file is outside this package, whose tests may run it; only the package's own are judged (IN-6): Packages/Money/Sources/Money/Money.swift

@@ -1,8 +1,8 @@
 Feature: Which test at head is which test at base
 
-  Before a test can be compared, revid has to find it in the other commit. It goes by name first, and then by body
+  Before a test can be compared, TD-Review has to find it in the other commit. It goes by name first, and then by body
   (§6.3, ID-5). A test it can't find there is new or dropped (or silenced, see classification/silencing), and a dropped
-  test is judged much more strictly than an edited one. When several tests could be the one, revid matches none of
+  test is judged much more strictly than an edited one. When several tests could be the one, TD-Review matches none of
   them and links them. A test both renamed and edited isn't matched. The report joins the two only when the
   old one would fail on the new code and the new one demonstrates the same change (X1r, rules/dropped_and_silenced).
 
@@ -160,7 +160,7 @@ Feature: Which test at head is which test at base
 
   Rule: A test whose name changed, and whose body was edited too, is a dropped test and a new one
 
-    # Only an identical body matches until revid can measure how alike two bodies are (SW-18). To have an edit judged
+    # Only an identical body matches until TD-Review can measure how alike two bodies are (SW-18). To have an edit judged
     # as an edit, keep the name.
     Scenario Outline: A test is <change> and edited
       Given the test file at base:
@@ -182,7 +182,7 @@ Feature: Which test at head is which test at base
         | renamed            | @Test func openingBalance() { #expect(ledger.total == 4) }                       | LedgerTests/openingBalance()     |
         | moved into a suite | @Suite struct BalanceTests { @Test func total() { #expect(ledger.total == 4) } } | LedgerTests.BalanceTests/total() |
 
-  Rule: When several tests have the same body, revid matches none of them and says which it might be
+  Rule: When several tests have the same body, TD-Review matches none of them and says which it might be
 
     # Picking one could hide that a test was removed (D2). The report calls the link a possible split.
     Scenario: A test is copied under two new names

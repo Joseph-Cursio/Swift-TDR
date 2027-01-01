@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCorpus
+import TDReviewCorpus
 
 /// `corpus sheet` (E107): rewrites a draw's `sheet.tsv` from its `draw.json`, `screen.json` and
 /// `build.json`, keeping the key columns the existing sheet holds.

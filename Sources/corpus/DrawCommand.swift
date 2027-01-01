@@ -1,6 +1,6 @@
 import ArgumentParser
 import Foundation
-import RevidCorpus
+import TDReviewCorpus
 
 /// `corpus draw` (E107): selects m repositories of a split by seeded hash rank, fetches their
 /// missing pull-request files (network, unless `--offline`), selects up to k ordinary pull requests
