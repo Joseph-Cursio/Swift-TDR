@@ -2,7 +2,7 @@
 public enum SupportRules {
     static let scope: RuleScope = .rows([.supportAffected])
 
-    /// E35: S1–S4.
+    /// E35, E133: S1–S5.
     public static let specs: [RuleSpec] = [
         RuleSpec(
             .s01, .suspicious,
@@ -43,7 +43,7 @@ public enum SupportRules {
             pattern: .cells(
                 CellConstraint(.arm(.r00), .pass), CellConstraint(.arm(.r10), .red), CellConstraint(.arm(.r11), .pass)
             )
-        ).grouped(by: .arm(.r10)).prd("R00 P · R10 R · R11 P"),
+        ).grouped(by: .arm(.r10)).yielding(to: .s05).prd("R00 P · R10 R · R11 P, unless S5"),
         RuleSpec(
             .s04, .note,
             RuleText(
@@ -60,5 +60,21 @@ public enum SupportRules {
                 CellConstraint(.arm(.r01), .red), CellConstraint(.arm(.r11), .pass)
             )
         ).requiring(.notRandomised).grouped(by: .arm(.r01)).prd("R00 P · R10 P · R01 R · R11 P"),
+        // E133: M3's four cells. The new support still tells old code from new, so S3 and U2 yield.
+        RuleSpec(
+            .s05, .verify,
+            RuleText(
+                "Expected value changed outside the test",
+                flagged: "The old support fails on the new code, and the new support fails on the old. Confirm the "
+                    + "intent: a snapshot saved again with a bug in it, or a mock changed to fit one, gives the same "
+                    + "results. Determinate rows only: a randomised row reads S3 while seeds are unpinned (§12.6)",
+                benign: "An intended change whose expected value is in a snapshot, a list of cases, a helper or a mock"
+            ),
+            scope: scope,
+            pattern: .cells(
+                CellConstraint(.arm(.r00), .pass), CellConstraint(.arm(.r10), .red),
+                CellConstraint(.arm(.r01), .red), CellConstraint(.arm(.r11), .pass)
+            )
+        ).requiring(.notRandomised).grouped(by: .arm(.r10)).prd("R00 P · R10 R · R01 R · R11 P"),
     ]
 }

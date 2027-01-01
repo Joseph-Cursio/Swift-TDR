@@ -3,7 +3,9 @@
 /// A constraint matches, mismatches or stops. In one alternative a failed fact, then a mismatch,
 /// beats a stop. A D or declared cell that a matched rule names reads as a mismatch for the
 /// other rules ("clearing"). Rules whose requirements the row does not meet are removed
-/// before evaluation: they neither match nor stop (NO-4).
+/// before evaluation: they neither match nor stop (NO-4). A matched rule that yields to another matched one
+/// is dropped (U2 and S3 to S5, E133). Where the other one is only stopped, the yielding rule stands alone: the cell
+/// that stopped the other is not a reason to call the row Indeterminate.
 public enum RowEvaluator {
     /// FI-1, FI-2: the rules of `rules` the row matches, and those its cells stop.
     public static func evaluate(_ rules: [ResolvedRule], context: RowContext) -> RowEvaluation {
@@ -33,6 +35,10 @@ public enum RowEvaluator {
                 break
             }
         }
+        let matchedRules = Set(matched.map(\.rule.id))
+        let yielding = matched.compactMap(\.rule.spec.yieldsTo) + stopped.compactMap(\.rule.spec.yieldsTo)
+        matched.removeAll { $0.rule.spec.yieldsTo.map(matchedRules.contains) ?? false }
+        stopped.removeAll { yielding.contains($0.rule.id) }
         return RowEvaluation(matched: matched, stopped: stopped)
     }
 

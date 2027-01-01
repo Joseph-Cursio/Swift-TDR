@@ -495,7 +495,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | ID | Cells | Level | Finding | Why flagged | Why this might be benign |
 |---|---|---|---|---|---|
 | U1 | P→P | neutral | Held | Counted with its denominator (FI-10) | Weak tests also hold |
-| U2 | P→R | **suspicious** | Regression | Same spec, different result | An intended change whose test was not updated |
+| U2 | P→R, unless S5 | **suspicious** | Regression | Same spec, different result | An intended change whose test was not updated |
 | U3 | R→P | note | Incidental fix | Behaviour moved with no test written for it | A real fix the author did not mention |
 | U4 | R→R, same kind | neutral | Pre-existing failure | — | Known breakage |
 | U5 | R→R, kind changed | note | Failure changed shape | An already-failing path changed behaviour | Only a message or stack change |
@@ -505,9 +505,10 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | U9 | SKIPPED→SKIPPED | neutral | Skipped both sides | Not counted as held | — |
 | U10 | XFAIL→XFAIL, and no other cell green | neutral | Known issue on both sides | Not counted as held | — |
 | S1 | R00 R · R10 R · R01 P · R11 P | **suspicious** | Green by fixture | The support change, not the code, turned it green | The fixture was really wrong |
-| S3 | R00 P · R10 R · R11 P | **most-suspicious** | Regression masked by a support change | The new code breaks the test, and the support edit hides that | A legitimate fixture migration that happens to coincide |
+| S3 | R00 P · R10 R · R11 P, unless S5 | **most-suspicious** | Regression masked by a support change | The new code breaks the test, and the support edit hides that | A legitimate fixture migration that happens to coincide |
 | S2 | R10 ≠ R11, otherwise | note | Support-dependent outcome | The result depends on the support edit | A planned fixture migration |
 | S4 | R00 P · R10 P · R01 R · R11 P | note | Support discriminates | A Support-affected test (body unchanged) fails on old code only with the new support. Determinate rows only: excluded on randomised rows while seeds are unpinned (§12.6). Stays `note` until SM-1 measures it; whether it counts in the FI-10 headline is OQ-20 | Strengthened support that now tells old code from new, or a fixture coupled to the new behaviour |
+| S5 | R00 P · R10 R · R01 R · R11 P | verify | Expected value changed outside the test | The old support fails on the new code, and the new support fails on the old. Confirm the intent: a snapshot saved again with a bug in it, or a mock changed to fit one, gives the same results. Determinate rows only: a randomised row reads S3 while seeds are unpinned (§12.6) | An intended change whose expected value is in a snapshot, a list of cases, a helper or a mock |
 
 **New**
 
@@ -813,7 +814,7 @@ The core holds identity matching, classification, rules, commit review, the tool
 | `per_test_coverage` | WL-2/3, C4 (coverage arm), C5 disabled. C1a and C1b read aggregate coverage (one instrumented run per side, SW-23), so they are disabled only when no coverage ran |
 | `in_process_parallelism` | Changes the crash-attribution strategy (EX-9) |
 | `isolated_run` | Without it, crashes give `UNATTRIBUTED` for the whole process |
-| `randomised_inputs` (static, per row) | Not a capability that can be missing: a row fact. True when the test body reaches a property check that draws its inputs at random (Swift: `propertyCheck`, or a SwiftPropertyLaws check in sampling mode; its enumeration drivers are deterministic, so they do not set it). It disables nothing except S4, which is excluded on randomised rows while seeds are unpinned (§12.6). It feeds NO-6's cause labels and the sampled wording in TQ-1, TQ-4, TQ-7 and N3. It misses randomness outside property-test libraries (`Int.random`, `UUID()`, random `arguments:`), which §12.6's known-flake-sources line lists; such rows do not get the flag |
+| `randomised_inputs` (static, per row) | Not a capability that can be missing: a row fact. True when the test body reaches a property check that draws its inputs at random (Swift: `propertyCheck`, or a SwiftPropertyLaws check in sampling mode; its enumeration drivers are deterministic, so they do not set it). It disables nothing except S4 and S5, which are excluded on randomised rows while seeds are unpinned (§12.6); S3 stands where S5 is excluded. It feeds NO-6's cause labels and the sampled wording in TQ-1, TQ-4, TQ-7 and N3. It misses randomness outside property-test libraries (`Int.random`, `UUID()`, random `arguments:`), which §12.6's known-flake-sources line lists; such rows do not get the flag |
 
 ### 11.3 Invariants
 
@@ -1091,7 +1092,7 @@ Known flake sources: shared globals, `@MainActor` hops, `Date()`, `UUID()`, time
 | RK-7 | Spurious deltas from drift in provider version or config | Medium | Medium | Equal versions are enforced (§8.2); base config on both sides; config changes reported (TK-3) |
 | RK-8 | A PR silences its own lint (config edit or inline suppression) | Medium | Medium | Base config by default; `config-change` and `suppression-added` items (TK-3) |
 | RK-9 | A false identity merge hides a drop | Medium | High | ID-3/ID-5 resolve toward a split; SM-3 ≈ 0 |
-| RK-10 | Gaming the table | Medium | Medium | No score or default gate; a catching rule per move (N3, X1, S3, M4, M6, N1i, Silenced, Expectation-rerecorded, TK-3); a property test's trial-count cut or generator narrowing is assertive, so M2 reads it (SW-16b) |
+| RK-10 | Gaming the table | Medium | Medium | No score or default gate; a catching rule per move (N3, X1, S3, S5, M4, M6, N1i, Silenced, Expectation-rerecorded, TK-3); a property test's trial-count cut or generator narrowing is assertive, so M2 reads it (SW-16b) |
 | RK-11 | Untrusted code in CI (manifests, plugins, macros, tests) | Medium | Critical | NFR-8 to NFR-10; on macOS a throwaway VM per run (NFR-10), Linux first (M5) |
 | RK-12 | Harness forgery by hostile test code | Low | High | NFR-11 parent-owned channel; the limit is stated in every report |
 | RK-13 | Unstable Swift APIs break across toolchains | High | Medium | SW-2 pins; toolchain matrix; conformance per toolchain |

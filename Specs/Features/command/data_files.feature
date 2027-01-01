@@ -137,8 +137,8 @@ Feature: Data files that tests read
       And the report mentions "warning: 1 changed path(s) not classified (IN-6): Specs/shipping.csv"
 
     # The document and the test's list both get a new name. revid runs the new list with the old document and the old
-    # list with the new document, so both fail. That reads as a test edited to hide a bug, at the harshest level, though
-    # nothing is wrong. With the setting above the test passes in all four cells. Should revid see that the test reads
+    # list with the new document, so both fail. That reads as an expected value to confirm, though no behaviour changed.
+    # With the setting above the test passes in all four cells. Should revid see that the test reads
     # the document, or is the setting enough?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/79
     @undecided
@@ -175,5 +175,5 @@ Feature: Data files that tests read
         | LedgerTests/everyColumnIsListed() | PASS | FAIL@A | FAIL@A | PASS |
       When the pull request is judged
       Then the tests' findings are:
-        | test                              | finding                                  | level           |
-        | LedgerTests/everyColumnIsListed() | S3 Regression masked by a support change | most-suspicious |
+        | test                              | finding                                    | level  |
+        | LedgerTests/everyColumnIsListed() | S5 Expected value changed outside the test | verify |

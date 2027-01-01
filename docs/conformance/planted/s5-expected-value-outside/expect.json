@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "s5-expected-value-outside",
+  "family": "S",
+  "rules": ["S5"],
+  "requirements": ["SW-8", "SW-10", "CL-2"],
+  "summary": "The PR changes Price.discounted on purpose (the discount now rounds half up, so 999 at 10% off is 899, not 900) and updates the price the test expects, which is in Fixtures.expectedTotals in the ShopFixtures support target (SW-10). The unchanged basketTotal() test fails on the new code with the old value (R10) and on the old code with the new value (R01): S5 fires at verify, in place of S3 and U2. The control makes the same code change, but the list accepts both prices, so the new support no longer tells the old code from the new (R01 passes): S3 fires at most-suspicious, and S5 does not.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "Price.discounted rounds the discount half up; Fixtures.expectedTotals holds 899 in place of 900.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S5",
+          "level": "verify",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "FAIL@A", "R11": "PASS" },
+          "fires": ["S5"],
+          "must_not_fire": ["U2", "S1", "S2", "S3", "S4", "H1"]
+        }
+      ],
+      "must_not_fire": ["H1", "B1"]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "The same rounding change; Fixtures.expectedTotals holds 899 and 900.",
+      "row_count": 1,
+      "rows": [
+        {
+          "test": "ShopTests/basketTotal()",
+          "class": "support-affected",
+          "primary": "S3",
+          "level": "most-suspicious",
+          "cells": { "R00": "PASS", "R10": "FAIL@A", "R01": "PASS", "R11": "PASS" },
+          "fires": ["S3", "U2"],
+          "must_not_fire": ["S5"]
+        }
+      ],
+      "must_not_fire": ["S5", "H1", "B1"]
+    }
+  ]
+}

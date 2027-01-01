@@ -816,6 +816,28 @@
             "ShopTests/basketTotal(): support-affected · U1 neutral · R00 PASS, R01 PASS, R10 PASS, R11 PASS; fires U1; must not fire S4",
             "must not fire anywhere: S4, H1, B1"
           ]
+        },
+        {
+          "id": "s5-expected-value-outside",
+          "rules": [
+            "S5"
+          ],
+          "status": "implemented",
+          "requirements": [
+            "SW-8",
+            "SW-10",
+            "CL-2"
+          ],
+          "planted": "Price.discounted rounds the discount half up; Fixtures.expectedTotals holds 899 in place of 900.",
+          "control": "The same rounding change; Fixtures.expectedTotals holds 899 and 900.",
+          "planted_rows": [
+            "ShopTests/basketTotal(): support-affected · S5 verify · R00 PASS, R01 FAIL@A, R10 FAIL@A, R11 PASS; fires S5; must not fire U2, S1, S2, S3, S4, H1",
+            "must not fire anywhere: H1, B1"
+          ],
+          "control_rows": [
+            "ShopTests/basketTotal(): support-affected · S3 most-suspicious · R00 PASS, R01 PASS, R10 FAIL@A, R11 PASS; fires S3, U2; must not fire S5",
+            "must not fire anywhere: S5, H1, B1"
+          ]
         }
       ]
     },

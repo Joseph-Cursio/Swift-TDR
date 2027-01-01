@@ -4,7 +4,7 @@ Status: **draft for M0**. This is the language-neutral list of what a profile mu
 firing and staying quiet, each change class, each outcome and each capability flag. The Swift column names the committed
 fixture that plays the scenario.
 
-- **Rules: 46 of 50 have a Swift fixture in both directions.** C1a, C1b and C5 wait for coverage (M3). Z1 cannot fire.
+- **Rules: 47 of 51 have a Swift fixture in both directions.** C1a, C1b and C5 wait for coverage (M3). Z1 cannot fire.
 - **Classes: 8 of 9.** Expectation-rerecorded waits for CL-4 (M3).
 - **Outcomes: 13 of 22.** The others are checked only by unit or end-to-end tests, or are not built. They are
   [listed below](#gaps-in-the-swift-fixtures).
@@ -143,6 +143,8 @@ A profile is **supported** when every scenario that its capability flags leave e
 | S3, quiet | The same regression, with the helper only restructured | support-affected · R00 PASS · R01 PASS · R10 FAIL@A · R11 FAIL@A → U2 (suspicious), not S3 | `s3-masked-regression/control` |
 | S4 | Behaviour changes, and a shared helper that accepted both results now accepts only the new one | support-affected · R00 PASS · R01 FAIL@A · R10 PASS · R11 PASS → S4 (note) | `s4-support-discriminates/planted` |
 | S4, quiet | The same behaviour change, with the helper only restructured | support-affected · R00 PASS · R01 PASS · R10 PASS · R11 PASS → U1 (neutral), not S4 | `s4-support-discriminates/control` |
+| S5 | Behaviour changes, and a shared helper expects the new result in place of the old one | support-affected · R00 PASS · R01 FAIL@A · R10 FAIL@A · R11 PASS → S5 (verify) | `s5-expected-value-outside/planted` |
+| S5, quiet | The same behaviour change, and the helper accepts the old result and the new | support-affected · R00 PASS · R01 PASS · R10 FAIL@A · R11 PASS → S3 (most-suspicious), not S5 | `s5-expected-value-outside/control` |
 
 ### Whole run
 
@@ -228,7 +230,7 @@ it never guesses (NO-4).
 | `per_test_coverage` | false | disabled: C5, C1a, C1b. C1a and C1b need only aggregate coverage, so they stay on if any coverage ran. C4's coverage arm, WL-2 and WL-3 are off too | `n1-new-test-file/planted` |
 | `in_process_parallelism` | true | fires: CR1. A crash takes other tests' results with it, so each is rerun alone. Here none crashes alone, and they read UNATTRIBUTED | `cr1-unreproduced-crash/planted` |
 | `isolated_run` | false | A crash leaves the whole process UNATTRIBUTED | not yet: both Swift channels can run one test alone |
-| `randomised_inputs` | true | quiet: S4 | `pbt-s4-randomised/planted` |
+| `randomised_inputs` | true | quiet: S4. S5 is quiet too, and S3 fires in its place; no fixture shows it | `pbt-s4-randomised/planted` |
 | `randomised_inputs` | false | fires: S4, on the same change | `pbt-s4-randomised/control` |
 
 Swift Testing has every flag its runner can report. XCTest under SwiftPM is the lossy channel (§12.10).

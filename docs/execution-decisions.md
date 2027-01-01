@@ -516,7 +516,7 @@ R00 alternative reads R00 alone.
 framework (`SwiftChannelCapabilities.byFramework`); an unknown framework is read as lossy. XCTest
 rows lose U6, U7, U9, N5 and X5; with no failure site N1 is removed and N1i matches, annotated.
 A randomised Support-affected row excludes S4 and carries `S4 excluded: randomised inputs, seeds
-unpinned (§12.6)` when its cells read S4's pattern; U1 stands. P findings on a lossy channel
+unpinned (§12.6)` when its cells read S4's pattern; U1 stands. It excludes S5 too, and S3 stands (E133). P findings on a lossy channel
 carry `passed-or-skipped (xctest)`.
 
 **E41. FI-10 after the gate.** A row counts in k when FI-10's pairs differ (`changesOutcome`),
@@ -2466,7 +2466,7 @@ CL-2, D9, NO-3, SW-11, E8; amends D9 and E8).**
   swift-numerics 352's generic helpers" (trimmed base and head: `testFloat`, `testDouble`, `testFloat80`
   read Modified-assertive with `folded-helper`, no helper cause and both helpers named, `testFloat80` also
   config-dependent, the class's other test Unchanged; it fails with the fold disabled);
-  `FoldedHelperFindingsTests` (352's cells read M3 folded and S3 as support; a helper loosened to mask a
+  `FoldedHelperFindingsTests` (352's cells read M3 folded, and as support S3 before E133 and S5 since; a helper loosened to mask a
   regression reads M4 folded, S3 as support); planted variants `m3-intended-change/suite-helper` (M3 fires,
   S3 does not), `m4-loosened-to-pass/suite-helper` (M4 fires, S3 does not: the level drop as tested
   behaviour) and the control `m4-loosened-to-pass/shared-helper` (the helper also called from another
@@ -3807,3 +3807,28 @@ run with no results is halved like a stopped one; tests that hang only together 
   on to its report. On Linux nothing was measured.
 - *Tests.* `Specs/Features/command/interruption.feature`, whose step sends SIGHUP to the process group again and again
   for some 20 ms, and fails without the second `ps`; `SupervisedProcessTests`.
+
+**E133. An expected value that changed outside the test is to be confirmed, not a masked regression (§7.7; amends
+E35, E40 and E106, #60).**
+- *The problem.* S3 didn't read R01. An honest change with its snapshot, or with a list of cases that `arguments:` names,
+  read "Regression masked by a support change" at `most-suspicious`; the same edit in the test's body is M3, `verify`.
+  In the trials on 38 good pull requests all three findings at that level were this one.
+- *Now.* S5, `verify`: R00 P, R10 R, R01 R, R11 P, M3's cells. The new support fails on the old code, so the test still
+  tells the old code from the new. A loosened helper or mock passes there, and stays S3: so did all six tests in the
+  trials' five bad pull requests that had one.
+- *S3 and U2 yield.* Both patterns match these cells too, and both are more severe, so FI-1 would never show S5. Where
+  S5 matches they are not recorded (`RuleSpec.yieldsTo`). The row still counts in k (FI-10). Where a
+  cell stops S5, S3 matches or is stopped too, so S5 is left out, and an Indeterminate row names the same cells as
+  before.
+- *In doubt, S3.* S5 needs a red R01. Where the new support doesn't compile on the old code, or R01 is flaky or skipped,
+  nothing shows that it tells the two apart, so S3 stands, unlike M10 for an edited test. So it does on a randomised
+  row, where one failure can be chance (E40).
+- *What it gives up.* A snapshot saved again with a bug in it, or a mock refitted to new wrong behaviour, has the same
+  four results and drops to `verify`, where such an edit in the test's body already is. The owner chose this on
+  2026-12-31. One bad pull request in the trials was of this kind.
+- *Refused.* `suspicious`: still a false alarm for every honest change. NZ-4 bars filters that help a rule meet its bar;
+  this reads a cell that tells two cases apart, and the row is still reported.
+- *Not built.* CL-4, which would make a configured snapshot an edited assertion (M3).
+- *Schema.* 1.8: the new rule ID.
+- *Tests.* `ExpectedValueRuleCases`; `Specs/Features/rules/expected_values.feature` and `unchanged.feature`; the planted
+  `s5-expected-value-outside`, whose control accepts both values and reads S3.
