@@ -2,7 +2,7 @@ import Foundation
 @testable import TDReviewCore
 import Testing
 
-/// E108: capturing a command's output leaves no descriptor open in revid.
+/// E108: capturing a command's output leaves no descriptor open in TD-Review.
 ///
 /// Each check runs in a process of its own (an exit test). The suites that run in parallel in this one hold dozens
 /// of descriptors for a moment, which can look like a leak or hide one (#37).

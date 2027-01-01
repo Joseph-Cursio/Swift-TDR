@@ -7,7 +7,7 @@ import Glibc
 
 /// The processes that a dead run left, and those that only look like it (E135).
 ///
-/// revid notes the session of each command it starts in the run's folder (``ScratchRuns/record(session:in:)``). A
+/// TD-Review notes the session of each command it starts in the run's folder (``ScratchRuns/record(session:in:)``). A
 /// session whose leader is still that very process is the run's, with everything in it. Nothing else is stopped on a
 /// guess: a shell, an editor or a `screen` that someone opened on the run's files works in the folder too.
 struct RunProcesses {

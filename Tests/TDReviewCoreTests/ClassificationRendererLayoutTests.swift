@@ -3,7 +3,7 @@ import TDReviewCore
 import Testing
 
 /// D24: the text report's row layout, the shortened IN-6 warning and the same-commit warning.
-@Suite("revid classify report: rows by class, support-affected collapsed per target (D24)")
+@Suite("td-review classify report: rows by class, support-affected collapsed per target (D24)")
 struct ClassificationRendererLayoutTests {
     private static let header = ClassificationHeader(
         base: String(repeating: "a", count: 40),
@@ -225,7 +225,7 @@ struct ClassificationRendererLayoutTests {
         let empty = ClassificationResult(rows: [], changedPaths: [], disclosures: [], warnings: [])
         let text = ClassificationRenderer.text(result: empty, header: Self.header, all: false)
         #expect(text == """
-            revid 0.1.0-dev · profile swift 0.2.0-test
+            td-review 0.1.0-dev · profile swift 0.2.0-test
             base: \(Self.header.base) (merge-base of HEAD and main)
             head: \(Self.header.head) (HEAD)
             package: .

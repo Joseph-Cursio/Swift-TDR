@@ -1,7 +1,7 @@
 import Foundation
 
 /// A planted fixture's `expect.json` (§13.3, E96): what it falsifies and, per variant, the answer
-/// key `revid pr --format json` is checked against.
+/// key `td-review pr --format json` is checked against.
 struct PlantedExpectation: Decodable, Sendable {
     /// The format version; 1 is the only one.
     var format: Int
@@ -16,7 +16,7 @@ struct PlantedExpectation: Decodable, Sendable {
     var summary: String
     /// Extra gates beyond `TD_REVIEW_E2E=1`: `network` needs `TD_REVIEW_NETWORK=1`.
     var gates: [String]?
-    /// Extra `revid pr` arguments (for example `--tier`, `1`).
+    /// Extra `td-review pr` arguments (for example `--tier`, `1`).
     var arguments: [String]?
     var variants: [PlantedVariant]
 

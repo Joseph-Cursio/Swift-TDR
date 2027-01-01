@@ -15,7 +15,7 @@ struct KnownFlakyStepsTests {
 
     /// Two tests start to fail, and the first is on the known-flaky list.
     private static let listed = """
-            Given the .revid.yml:
+            Given the .td-review.yml:
               \"\"\"yaml
               known_flaky: [LedgerTests/add()]
               \"\"\"
@@ -87,7 +87,7 @@ struct KnownFlakyStepsTests {
         GlueCase(
             "a setting that judging doesn't read", fails: "the run is judged", saying: "sets tier",
             steps: quiet + """
-                    And the .revid.yml:
+                    And the .td-review.yml:
                       \"\"\"yaml
                       tier: 1
                       \"\"\"
@@ -95,16 +95,16 @@ struct KnownFlakyStepsTests {
                 """
         ),
         GlueCase(
-            "a command line, and no file", fails: "the run is judged", saying: "doesn't say what the .revid.yml is",
+            "a command line, and no file", fails: "the run is judged", saying: "doesn't say what the .td-review.yml is",
             steps: quiet + """
                     And the command line has --tier 0
                     When the run is judged
                 """
         ),
         GlueCase(
-            "a file revid refuses", fails: "the run is judged", saying: "revid refuses the file",
+            "a file TD-Review refuses", fails: "the run is judged", saying: "TD-Review refuses the file",
             steps: quiet + """
-                    And the .revid.yml:
+                    And the .td-review.yml:
                       \"\"\"yaml
                       known_flaky: LedgerTests/total()
                       \"\"\"

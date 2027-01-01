@@ -85,7 +85,7 @@ struct AddedCasesTests {
         Version(arguments: "[1, 2, 3]", imports: "import FakeApp"),
         Version(arguments: "[1, 2, 3]", imports: "import App\nimport func FakeApp.half"),
         Version(arguments: "[1, 2, 3]", imports: "#if DEBUG\nimport App\n#endif"),
-        // Nothing the test names: revid can't tell that it doesn't matter.
+        // Nothing the test names: TD-Review can't tell that it doesn't matter.
         Version(arguments: "[1, 2, 3]", support: "func == (a: Price, b: Price) -> Bool { true }"),
     ])
     func somethingElseChanged(head: Version) throws {
@@ -142,7 +142,7 @@ struct AddedCasesTests {
         #expect(row.direction == direction)
     }
 
-    @Test("revid inventory says nothing of the cases one by one: its format stays")
+    @Test("td-review inventory says nothing of the cases one by one: its format stays")
     func inventoryStays() throws {
         let file = SourceFile(path: Self.path, contents: Version(arguments: "[1, 2]").source)
         let entry = try #require(SwiftTestInventory.snapshot(of: [file]).entries.first)

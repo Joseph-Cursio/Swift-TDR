@@ -23,7 +23,7 @@ public extension PRReportDocument {
         public var warnings: [String]
 
         init(_ report: MatrixReport) {
-            tool = NamedVersion(name: "revid", version: report.header.toolVersion)
+            tool = NamedVersion(name: "td-review", version: report.header.toolVersion)
             profile = report.header.profile.map { NamedVersion(name: $0, version: report.header.profileVersion) }
             base = Commit(sha: report.header.base, selection: report.header.baseSelection)
             head = Commit(sha: report.header.head, selection: report.header.headSelection)

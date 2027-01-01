@@ -139,7 +139,7 @@ struct LayoutWholeDirectoryTests {
         #expect(excluding.classify("Sources/Core/A.swift") == Self.reads(.production))
     }
 
-    @Test("A folder SwiftPM sees but revid lists no file of, a submodule or an unfollowed link, is an entry too")
+    @Test("A folder SwiftPM sees but TD-Review lists no file of, a submodule or an unfollowed link, is an entry too")
     func unlistedEntries() throws {
         let layout = SwiftPackageLayout.parse(
             manifest: Self.manifest(Self.pair),
@@ -150,7 +150,7 @@ struct LayoutWholeDirectoryTests {
         #expect(layout.classify("Tests/Loose.swift") == Self.reads(.other))
     }
 
-    @Test("A submodule at Tests/KitTests is an entry revid lists no file of")
+    @Test("A submodule at Tests/KitTests is an entry TD-Review lists no file of")
     func submodule() throws {
         let tree = TreeListing(
             blobs: ["Package.swift": "", "Sources/A.swift": "a", "Tests/Loose.swift": "b"],
@@ -274,7 +274,7 @@ struct LayoutWholeDirectoryTests {
         #expect(layout.classify("Tests/T.swift") == Self.reads(.other))
         #expect(layout.classify("Tests/Unit/U.swift") == Self.reads(.other))
         #expect(!layout.disclosures.contains(Self.wholeLine))
-        let line = "files under Tests/ whose target revid cannot tell from Package.swift read other: "
+        let line = "files under Tests/ whose target TD-Review cannot tell from Package.swift read other: "
         #expect(layout.disclosures.contains { $0.hasPrefix(line) && $0.hasSuffix("Tests/Unit (D26)") })
         #expect(!layout.disclosures.contains { $0.contains("can hold") })
         #expect(layout.disclosures.allSatisfy { DenyList.violations(in: $0).isEmpty })

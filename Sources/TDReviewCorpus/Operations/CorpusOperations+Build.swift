@@ -9,12 +9,12 @@ public extension CorpusOperations {
         clones: URL,
         store: CorpusStore,
         identity: ToolIdentity,
-        revid: TDReviewRunner,
+        tdReview: TDReviewRunner,
         machine: MachineReader = MachineReader(),
         git: CorpusGit = CorpusGit()
     ) throws -> BuildDocument {
         let recorder = BuildRecorder(
-            store: store, identity: identity, revid: revid, clones: clones, machine: machine, git: git
+            store: store, identity: identity, tdReview: tdReview, clones: clones, machine: machine, git: git
         )
         return try recorder.build(request)
     }

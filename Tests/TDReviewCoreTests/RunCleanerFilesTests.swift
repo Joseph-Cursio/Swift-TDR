@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 /// E135: the folders and lock files, where ``RunCleanerTests`` has the processes.
-@Suite("revid clean: a dead run's files go, whatever a test did to them, and nobody else's")
+@Suite("td-review clean: a dead run's files go, whatever a test did to them, and nobody else's")
 struct RunCleanerFilesTests {
     private typealias Place = CleanerPlace
 
@@ -111,7 +111,7 @@ struct RunCleanerFilesTests {
         #expect(said == outcome.lines)
         #expect(said.first?.hasSuffix("; could not be removed: Operation not permitted (fixed)") == true, "\(said)")
         #expect(said.dropFirst().first
-            == "x_revid-arms_KILLED_R00_workspace_1.lock: could not be removed: Operation not permitted")
+            == "x_td-review-arms_KILLED_R00_workspace_1.lock: could not be removed: Operation not permitted")
         #expect(said.last == "removed 0 run directories from \(place.root); 1 could not be removed")
     }
     #endif

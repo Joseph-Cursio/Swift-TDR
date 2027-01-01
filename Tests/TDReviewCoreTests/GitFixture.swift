@@ -35,7 +35,7 @@ struct GitFixture {
     /// A new repository; `directorySuffix` is appended to the directory name (e.g. a trailing space).
     init(initialBranch: String = "main", directorySuffix: String = "") throws {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-git-tests-\(UUID().uuidString)\(directorySuffix)", isDirectory: true)
+            .appendingPathComponent("td-review-git-tests-\(UUID().uuidString)\(directorySuffix)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try git("init", "--quiet", "-b", initialBranch)
     }
@@ -51,7 +51,7 @@ struct GitFixture {
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         process.arguments = [
             "git", "-C", root.path,
-            "-c", "user.name=TDReview Tests", "-c", "user.email=revid-tests@example.invalid",
+            "-c", "user.name=TDReview Tests", "-c", "user.email=td-review-tests@example.invalid",
             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
         ] + arguments
         var environment = ProcessInfo.processInfo.environment

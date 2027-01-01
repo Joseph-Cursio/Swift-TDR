@@ -26,7 +26,7 @@ extension StandInSwift {
             close $file;
         }
 
-        # Starts a process that holds none of revid's output, as a server a test starts would.
+        # Starts a process that holds none of TD-Review's output, as a server a test starts would.
         sub start {
             my ($detaches) = @_;
             my $pid = fork;
@@ -87,7 +87,7 @@ extension StandInSwift {
 
         my ($stream) = $line =~ /--event-stream-output-path (\S+)/ or die "no event stream is asked for";
         my ($arm) = $stream =~ m{/(R[01][01])/} or die "no arm in $stream";
-        # A scenario fails when the stand-in does: revid would take this for a crash of the package's tests.
+        # A scenario fails when the stand-in does: TD-Review would take this for a crash of the package's tests.
         $SIG{__DIE__} = sub { note('problems', $_[0]) };
         my @filters = map { $ARGV[$_ - 1] eq '--filter' ? $ARGV[$_] : () } 1 .. $#ARGV;
 

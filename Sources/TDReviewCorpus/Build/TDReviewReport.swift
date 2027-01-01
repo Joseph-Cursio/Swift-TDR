@@ -1,6 +1,6 @@
 import Foundation
 
-/// The part of `revid pr --format json`'s document (RP-5, `PRReportDocument`) buildability reads:
+/// The part of `td-review pr --format json`'s document (RP-5, `PRReportDocument`) buildability reads:
 /// the arms, the header's disclosure lines, the headline's broken base and head, the rows' cells for
 /// repair evidence, and the timing block kept verbatim. Unknown fields are ignored, so a later
 /// schema minor version still reads.

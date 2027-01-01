@@ -1,13 +1,13 @@
 Feature: Tests on the known-flaky list
 
   Some tests fail now and then whatever the code does. A repository can name them under `known_flaky` in its
-  `.revid.yml` (CF-2). revid still runs them, but a change in what one of them does is a note, and isn't counted
-  as a changed outcome. revid reads the list and never adds to it. These scenarios start after the tests have run.
+  `.td-review.yml` (CF-2). TD-Review still runs them, but a change in what one of them does is a note, and isn't counted
+  as a changed outcome. TD-Review reads the list and never adds to it. These scenarios start after the tests have run.
 
   Rule: When a listed test's outcome changes, its finding becomes a note
 
     Scenario: Two tests start to fail, and one is listed
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - LedgerTests/add()
@@ -31,7 +31,7 @@ Feature: Tests on the known-flaky list
       And the provenance says "known-flaky list (CF-2): 1 test(s) listed; 1 change(s) of outcome read as notes and are not counted in k"
 
     Scenario: A listed test is fixed
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - LedgerTests/add()
@@ -59,7 +59,7 @@ Feature: Tests on the known-flaky list
     # The finding it would have had stays on record, so the JSON report has both. A real regression in a listed test
     # reads this way too, for as long as the test is listed (CF-2).
     Scenario Outline: A listed <class> test that would read <finding>
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - LedgerTests/add()
@@ -93,7 +93,7 @@ Feature: Tests on the known-flaky list
 
     # A result that settles nothing, such as SKIPPED, is no change of outcome (FI-10), so the test's own finding stands.
     Scenario Outline: R00 <R00> and R11 <R11>
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - LedgerTests/add()
@@ -117,7 +117,7 @@ Feature: Tests on the known-flaky list
   Rule: A change in a listed test is no evidence about the run
 
     Scenario: A listed test moves in a test-only pull request
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - LedgerTests/add()
@@ -134,7 +134,7 @@ Feature: Tests on the known-flaky list
 
     # Without the list these three would be a wide blast radius (C4).
     Scenario: One of three tests outside the changed modules is listed
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - InvoiceTests/print()
@@ -154,7 +154,7 @@ Feature: Tests on the known-flaky list
     # A test that fails on the old code and passes on the new one demonstrates the change (N1). This one may have
     # done so by chance.
     Scenario: The only new test is listed
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - LedgerTests/add()
@@ -175,7 +175,7 @@ Feature: Tests on the known-flaky list
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
     Scenario: A listed test's failure on the base counts towards a broken base
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - LedgerTests/add()
@@ -196,7 +196,7 @@ Feature: Tests on the known-flaky list
 
     # The list is the base commit's (E57), so it has the name the test had there. Listing the new name works too.
     Scenario Outline: The pull request renames a test, and the list has <listed>
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - <listed>
@@ -221,7 +221,7 @@ Feature: Tests on the known-flaky list
     # A name must match whole. One that matches no test may be a slip, or a test removed long ago, so the report
     # names it.
     Scenario Outline: The list has <listed>, which no test is called
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         known_flaky:
           - <listed>
@@ -246,7 +246,7 @@ Feature: Tests on the known-flaky list
         | LedgerTests       |
 
     Scenario: Nothing is listed
-      Given no .revid.yml
+      Given no .td-review.yml
       And the pull request changes Sources/Ledger/Ledger.swift
       And the tests are:
         | test                | class     | R00  | R11  |
@@ -268,7 +268,7 @@ Feature: Tests on the known-flaky list
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(into: 0) { $0 += $1 } }
         """
-      And .revid.yml at head is:
+      And .td-review.yml at head is:
         """yaml
         known_flaky:
           - LedgerTests/totals()
@@ -286,7 +286,7 @@ Feature: Tests on the known-flaky list
       When the pull request is judged
       Then the report has the lines:
         """
-        warning: the PR changes .revid.yml; revid reads the base commit's (E57), so the change applies once it is merged, or now with --config
+        warning: the PR changes .td-review.yml; TD-Review reads the base commit's (E57), so the change applies once it is merged, or now with --config
         warning: the PR puts 1 test on the known-flaky list, so once it is merged a regression there is only a note (CF-2); here, old code → new code: LedgerTests/totals() (PASS → PASS)
         """
       And the tests' findings are:
@@ -303,12 +303,12 @@ Feature: Tests on the known-flaky list
         """swift
         public func total(_ values: [Int]) -> Int { values.reduce(1, +) }
         """
-      And .revid.yml at base is:
+      And .td-review.yml at base is:
         """yaml
         known_flaky:
           - LedgerTests/totals()
         """
-      And .revid.yml at head is:
+      And .td-review.yml at head is:
         """yaml
         known_flaky: []
         """

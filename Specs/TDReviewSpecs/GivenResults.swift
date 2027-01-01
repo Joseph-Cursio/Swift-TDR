@@ -2,8 +2,8 @@ import Gherkin
 import TDReviewCore
 import TDReviewSwiftProfile
 
-/// What each test of a pull request gave in each arm, as the scenario says it: `revid pr` would have to build and run
-/// the package four times to find out.
+/// What each test of a pull request gave in each arm, as the scenario says it: `td-review pr` would have to build and
+/// run the package four times to find out.
 struct GivenResults {
     /// The columns `Given the tests give:` can have.
     enum CellColumn: String, CaseIterable {
@@ -159,7 +159,7 @@ struct GivenResults {
         }
     }
 
-    /// `row` with the compiler's error for each cell whose code doesn't build, as `revid pr` gives it.
+    /// `row` with the compiler's error for each cell whose code doesn't build, as `td-review pr` gives it.
     static func addBuildError(in file: String, to row: MatrixRow, of buildFailed: Set<Revision>) -> MatrixRow {
         var told = row
         for index in told.cells.indices where buildFailed.contains(told.cells[index].arm.production) {

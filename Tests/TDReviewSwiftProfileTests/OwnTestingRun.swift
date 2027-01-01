@@ -12,7 +12,7 @@ enum OwnTestingRun {
     }
 
     static let anotherVersion = "a test target is built with another swift-testing than the toolchain's, which "
-        + "wrote event stream version 0 (revid asked for 6.4)"
+        + "wrote event stream version 0 (TD-Review asked for 6.4)"
     static let refused = "a test target is built with another swift-testing than the toolchain's, which does "
         + "not write event stream version 6.4"
     static let silent = "the test run succeeded and wrote no event stream, as a swift-testing too old to write "
@@ -41,6 +41,6 @@ enum OwnTestingRun {
     }
 
     static func warning(_ count: String, _ reason: String) -> String {
-        "\(count) no result revid can read, so they read INFRA: \(reason)"
+        "\(count) no result TD-Review can read, so they read INFRA: \(reason)"
     }
 }

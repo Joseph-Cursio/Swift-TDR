@@ -26,7 +26,7 @@ struct ClassificationWorld {
         files[revision]?[path] = text
     }
 
-    /// `When the tests are classified`: the inventories, changed paths and classifier `revid classify` uses,
+    /// `When the tests are classified`: the inventories, changed paths and classifier `td-review classify` uses,
     /// with the files in memory instead of two commits.
     mutating func classify() throws {
         let base = files[.base] ?? [:]

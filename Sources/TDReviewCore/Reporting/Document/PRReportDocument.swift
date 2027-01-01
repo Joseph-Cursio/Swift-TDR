@@ -1,7 +1,7 @@
 import Foundation
 
-/// RP-5 (E53): the JSON document `revid pr --format json` writes, published as
-/// `docs/schema/revid-pr.schema.json`. It holds the header, the headline, TQ-6's lead decision,
+/// RP-5 (E53): the JSON document `td-review pr --format json` writes, published as
+/// `docs/schema/td-review-pr.schema.json`. It holds the header, the headline, TQ-6's lead decision,
 /// TQ-1's block, the run-level findings, NZ-1's groups, every row with its cells, evidence and
 /// findings, the hunks with their evidence items, and the changed paths; and, when the run was
 /// timed, NFR-1's separate timing block (E94). Breaking changes bump the major version; additions

@@ -30,8 +30,8 @@ struct CommandStepsTests {
               | LedgerTests/totals() | PASS | FAIL@A |
 
         """
-    private static let version = "    When the command is \"revid --version\"\n"
-    private static let refused = "    When the command is \"revid pr --tier 5\"\n"
+    private static let version = "    When the command is \"td-review --version\"\n"
+    private static let refused = "    When the command is \"td-review pr --tier 5\"\n"
 
     static let wrongResults: [GlueCase] = [
         wrong("another exit code", refused, "it exits with 0", saying: "It exits with 2"),
@@ -45,16 +45,17 @@ struct CommandStepsTests {
         wrong("an error it does print", refused, "it does not mention \"--tier\"", saying: "mentions \"--tier\""),
         wrong(
             "a file in the checkout that wasn't there",
-            "    When the command is \"revid --version && touch notes.txt\"\n", "the checkout is as it was",
+            "    When the command is \"td-review --version && touch notes.txt\"\n", "the checkout is as it was",
             saying: "notes.txt"
         ),
         // The shell starts the stand-in itself here, so nobody ends the process it leaves in the background.
         wrong(
-            "a process left behind", "    When the command is \"revid --version; swift test\"\n",
+            "a process left behind", "    When the command is \"td-review --version; swift test\"\n",
             "nothing it started is still running", saying: "still run: 1"
         ),
         wrong(
-            "a folder left behind", "    When the command is \"revid --version && mkdir -p $TMPDIR/revid-arms/1\"\n",
+            "a folder left behind",
+            "    When the command is \"td-review --version && mkdir -p $TMPDIR/td-review-arms/1\"\n",
             "its folder in the temporary directory is gone", saying: "still there: 1"
         ),
         wrong(
@@ -65,71 +66,74 @@ struct CommandStepsTests {
 
     static let badScenarios: [GlueCase] = [
         GlueCase(
-            "a command of others", fails: "the command is \"swift test\"", saying: "no command of revid's",
+            "a command of others", fails: "the command is \"swift test\"", saying: "no command of TD-Review's",
             steps: files + "    When the command is \"swift test\""
         ),
         GlueCase(
-            "an unknown signal", fails: "the command \"revid pr\" is sent SIGKILL while it tests", saying: "is none of",
-            steps: files + "    When the command \"revid pr\" is sent SIGKILL while it tests"
+            "an unknown signal", fails: "the command \"td-review pr\" is sent SIGKILL while it tests",
+            saying: "is none of",
+            steps: files + "    When the command \"td-review pr\" is sent SIGKILL while it tests"
         ),
         GlueCase(
-            "an unknown stage", fails: "the command \"revid pr\" is sent SIGINT while it sleeps",
+            "an unknown stage", fails: "the command \"td-review pr\" is sent SIGINT while it sleeps",
             saying: "while it builds or tests", steps: files
-                + "    When the command \"revid pr\" is sent SIGINT while it sleeps"
+                + "    When the command \"td-review pr\" is sent SIGINT while it sleeps"
         ),
         GlueCase(
-            "an unknown stage of an earlier run", fails: "the command \"revid pr\" was killed while it sleeps",
+            "an unknown stage of an earlier run", fails: "the command \"td-review pr\" was killed while it sleeps",
             saying: "while it builds or tests", steps: files
-                + "    Given the command \"revid pr\" was killed while it sleeps"
+                + "    Given the command \"td-review pr\" was killed while it sleeps"
         ),
         GlueCase(
-            "a run that ends too soon", fails: "the command \"revid pr --tier 5\" is sent SIGINT while it tests",
+            "a run that ends too soon", fails: "the command \"td-review pr --tier 5\" is sent SIGINT while it tests",
             saying: "ended before it got to the tests", steps: files
-                + "    When the command \"revid pr --tier 5\" is sent SIGINT while it tests"
+                + "    When the command \"td-review pr --tier 5\" is sent SIGINT while it tests"
         ),
         GlueCase(
-            "an option outside the command", fails: "the command is \"revid pr\"", saying: "in the command itself",
-            steps: files + "    Given the command line has --tier 0\n    When the command is \"revid pr\""
+            "an option outside the command", fails: "the command is \"td-review pr\"", saying: "in the command itself",
+            steps: files + "    Given the command line has --tier 0\n    When the command is \"td-review pr\""
         ),
         GlueCase(
-            "an edit that changes nothing", fails: "the command is \"revid classify\"", saying: "isn't edited",
+            "an edit that changes nothing", fails: "the command is \"td-review classify\"", saying: "isn't edited",
             steps: files + """
                     Given the checkout has an edited Sources/Ledger/Ledger.swift:
                       \"""
                       public func total() -> Int { 4 }
                       \"""
-                    When the command is "revid classify"
+                    When the command is "td-review classify"
                 """
         ),
         GlueCase(
-            "an untracked file git tracks", fails: "the command is \"revid classify\"", saying: "so git tracks it",
+            "an untracked file git tracks", fails: "the command is \"td-review classify\"", saying: "so git tracks it",
             steps: files + """
                     Given the checkout has an untracked Sources/Ledger/Ledger.swift:
                       \"""
                       public func total() -> Int { 5 }
                       \"""
-                    When the command is "revid classify"
+                    When the command is "td-review classify"
                 """
         ),
         GlueCase(
-            "a fork that isn't behind", fails: "the command is \"revid classify\"",
+            "a fork that isn't behind", fails: "the command is \"td-review classify\"",
             saying: "Say what upstream's main has", steps: files + """
                     Given origin is a fork that is behind, and the branch was made from upstream's main
-                    When the command is "revid classify"
+                    When the command is "td-review classify"
                 """
         ),
         GlueCase(
-            "a result the stand-in can't give", fails: "the command is \"revid pr\"", saying: "PASS and FAIL@A only",
-            steps: files + results.replacing("FAIL@A", with: "CRASH ") + "    When the command is \"revid pr\""
+            "a result the stand-in can't give", fails: "the command is \"td-review pr\"",
+            saying: "PASS and FAIL@A only",
+            steps: files + results.replacing("FAIL@A", with: "CRASH ") + "    When the command is \"td-review pr\""
         ),
         GlueCase(
-            "a result of no test there is", fails: "the command is \"revid pr\"", saying: "a test there isn't",
-            steps: files + results.replacing("totals()", with: "total() ") + "    When the command is \"revid pr\""
+            "a result of no test there is", fails: "the command is \"td-review pr\"", saying: "a test there isn't",
+            steps: files + results.replacing("totals()", with: "total() ") + "    When the command is \"td-review pr\""
         ),
         GlueCase(
-            "a test the stand-in can't read", fails: "the command is \"revid pr\"", saying: "the stand-in can't read",
+            "a test the stand-in can't read", fails: "the command is \"td-review pr\"",
+            saying: "the stand-in can't read",
             steps: files.replacing("@Test func", with: "@Test(\"Sum\") func")
-                + "    When the command is \"revid pr\""
+                + "    When the command is \"td-review pr\""
         ),
         GlueCase(
             "a run that never started", fails: "nothing it started is still running", saying: "never started a build",
@@ -147,22 +151,23 @@ struct CommandStepsTests {
         try await glue.expectFailure()
     }
 
-    @Test("revid clean isn't run when it would work on other runs than the scenario's")
+    @Test("td-review clean isn't run when it would work on other runs than the scenario's")
     func cleanOnOtherRuns() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("revid-specs-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-specs-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let revid = folder.appendingPathComponent("revid")
+        let tdReview = folder.appendingPathComponent("td-review")
         func check(root: String) throws {
-            try Data("#!/bin/sh\necho 'would remove 0 run directories from \(root)'\n".utf8).write(to: revid)
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: revid.path)
-            try TDReviewCommand.requireOwnRuns(revid, [:], folder: folder)
+            try Data("#!/bin/sh\necho 'would remove 0 run directories from \(root)'\n".utf8).write(to: tdReview)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tdReview.path)
+            try TDReviewCommand.requireOwnRuns(tdReview, [:], folder: folder)
         }
-        try check(root: folder.path + "/revid-arms")
-        #expect(throws: StepFailure.self) { try check(root: "/var/folders/x/T/revid-arms") }
+        try check(root: folder.path + "/td-review-arms")
+        #expect(throws: StepFailure.self) { try check(root: "/var/folders/x/T/td-review-arms") }
     }
 
-    /// ``PullRequestJudge`` puts a report together as `revid pr` does. What stands above the provenance is all most
+    /// ``PullRequestJudge`` puts a report together as `td-review pr` does. What stands above the provenance is all most
     /// reviewers read, and it depends on neither the machine nor the time.
     @Test("The judged pull request has the report the command prints", arguments: [
         // The stand-in fails a test at its first `#expect`, and the judged pull request is told where that is.
@@ -201,7 +206,7 @@ struct CommandStepsTests {
     ])
     func judgedReportIsTheCommands(steps: String, judgedToo: String) async throws {
         let judged = try await run(steps + judgedToo + "    When the pull request is judged")
-        let ran = try await run(steps + "    When the command is \"revid pr\"")
+        let ran = try await run(steps + "    When the command is \"td-review pr\"")
         let expected = try ran.command.requireResult().output.split(separator: "Provenance:").first
         let actual = try judged.review.text(of: .report).split(separator: "Provenance:").first
         #expect(actual == expected)

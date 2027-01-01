@@ -82,7 +82,8 @@ struct HungGroupEndToEndTests {
             try fixture.write(path, contents)
         }
         let head = try fixture.commit("head")
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("revid-e121-\(UUID().uuidString)")
+        let scratch = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-e121-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
         let request = MatrixRequest(

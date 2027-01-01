@@ -53,7 +53,7 @@ extension SwiftMatrixPipeline {
         let subject = swapped.count > 1 ? "the hybrids swap" : swapped.map(\.rawValue).joined() + " swaps"
         return "the manifest is not static but is the same at both revisions, so no target declaration differs "
             + "(SW-9); \(subject) the test roots found by SwiftPM convention, and test-support targets outside "
-            + "Tests/ stay at the production revision unless .revid.yml declares them (D19)"
+            + "Tests/ stay at the production revision unless .td-review.yml declares them (D19)"
     }
 
     /// E86's line when both hybrids swapped.

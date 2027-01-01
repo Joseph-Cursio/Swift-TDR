@@ -5,8 +5,8 @@ import Testing
 /// E128: whose change to the known-flaky list it is, in real repositories, and the commands that name the tests.
 @Suite("CF-2: the pull request's own change to the known-flaky list")
 struct KnownFlakyChangeSourceTests {
-    private static let changes = "the PR changes .revid.yml; revid reads the base commit's (E57), so the change "
-        + "applies once it is merged, or now with --config"
+    private static let changes = "the PR changes .td-review.yml; TD-Review reads the base commit's (E57), so the "
+        + "change applies once it is merged, or now with --config"
 
     /// The base has `fork`; the pull request makes it `head` (`nil`: leaves it), and main has since made it `main`.
     private static func load(fork: String?, head: String?, main: String?) throws -> ConfigLoader.Loaded {
@@ -18,13 +18,13 @@ struct KnownFlakyChangeSourceTests {
         try fixture.git("checkout", "-q", "-b", "feature")
         try fixture.write("Sources/Lib/New.swift", "public func two() -> Int { 2 }\n")
         if let head {
-            try fixture.write(".revid.yml", head)
+            try fixture.write(".td-review.yml", head)
         }
         let tip = try fixture.commit("feature")
         var base = start
         if let main {
             try fixture.git("checkout", "-q", mainName)
-            try fixture.write(".revid.yml", main)
+            try fixture.write(".td-review.yml", main)
             base = try fixture.commit("main")
         }
         return try ConfigLoader.load(
@@ -66,7 +66,7 @@ struct KnownFlakyChangeSourceTests {
         defer { fixture.remove() }
         let base = try ConfigLoaderTests.basePackage(fixture, config: nil)
         try fixture.git("checkout", "-q", "--orphan", "other")
-        try fixture.write(".revid.yml", "known_flaky: [p]\n")
+        try fixture.write(".td-review.yml", "known_flaky: [p]\n")
         let head = try fixture.commit("other")
         let loaded = try ConfigLoader.load(
             repository: fixture.repository, base: base, head: head, packagePrefix: "", explicitPath: nil
@@ -91,7 +91,7 @@ struct KnownFlakyChangeSourceTests {
     func limits(_ reason: String) throws {
         let loaded = try Self.load(fork: nil, head: Self.slowFiles[reason], main: nil)
         #expect(loaded.warnings.last
-            == "revid doesn't say which tests the PR lists as known flaky: .revid.yml at head \(reason)")
+            == "TD-Review doesn't say which tests the PR lists as known flaky: .td-review.yml at head \(reason)")
         #expect(loaded.knownFlakyChange.isEmpty)
     }
 
@@ -129,10 +129,10 @@ struct KnownFlakyChangeSourceTests {
         let fork = "known_flaky: [a]\nbogus: 1\n"
         let head = "known_flaky: [a, p]\nbogus: 1\n"
         let corrected = try #require(try Self.load(fork: fork, head: head, main: "known_flaky: [a]\n").warnings.last)
-        #expect(corrected.contains("so it can't say which tests the PR lists as known flaky: .revid.yml at head"))
+        #expect(corrected.contains("so it can't say which tests the PR lists as known flaky: .td-review.yml at head"))
         #expect(!corrected.contains("once it is merged"))
         let own = try #require(try Self.load(fork: "tier: 1\n", head: head, main: nil).warnings.last)
-        #expect(own.contains("once it is merged as it is, revid stops at this file"))
+        #expect(own.contains("once it is merged as it is, TD-Review stops at this file"))
     }
 
     /// A branch and main that were each merged into the other, so there are two best common ancestors, whose lists are
@@ -143,13 +143,13 @@ struct KnownFlakyChangeSourceTests {
         _ = try ConfigLoaderTests.basePackage(fixture, config: nil)
         func commit(_ list: String, on branch: String) throws -> String {
             try fixture.git("checkout", "-q", branch)
-            try fixture.write(".revid.yml", "known_flaky: [\(list)]\n")
+            try fixture.write(".td-review.yml", "known_flaky: [\(list)]\n")
             return try fixture.commit("\(branch) lists \(list)")
         }
         func merge(_ other: String, into branch: String) throws {
             try fixture.git("checkout", "-q", branch)
             try fixture.git("merge", "-q", "--no-commit", "-s", "ours", other)
-            try fixture.write(".revid.yml", "known_flaky: [m, p]\n")
+            try fixture.write(".td-review.yml", "known_flaky: [m, p]\n")
             _ = try fixture.commit("merge into \(branch)")
         }
         try fixture.git("branch", "feature")
@@ -180,36 +180,37 @@ struct KnownFlakyChangeSourceTests {
     func longMistake() throws {
         let loaded = try Self.load(fork: nil, head: String(repeating: "k", count: 50_000) + ": 1\n", main: nil)
         let warning = try #require(loaded.warnings.last)
-        #expect(warning.contains("once it is merged as it is, revid stops at this file: \".revid.yml at head: "))
+        let stop = "once it is merged as it is, TD-Review stops at this file: \".td-review.yml at head: "
+        #expect(warning.contains(stop))
         #expect(warning.count < 600)
         let bell = try Self.load(fork: nil, head: "\"b\\ad\": 1\n", main: nil)
         #expect(bell.warnings.last?.contains("\\a") == true)
         #expect(bell.warnings.last?.contains("\u{7}") == false)
     }
 
-    @Test("revid config and revid classify name the tests; the terminal names ten, classify's JSON all")
+    @Test("td-review config and td-review classify name the tests; the terminal names ten, classify's JSON all")
     func commands() throws {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         let base = try ConfigLoaderTests.basePackage(fixture, config: "known_flaky: [OtherTests/stillOne()]\n")
         let invented = (10..<22).map { "AAA/t\($0)()" }.joined(separator: ", ")
-        try fixture.write(".revid.yml", "known_flaky: [\(invented), LibTests/isOne()]\n")
+        try fixture.write(".td-review.yml", "known_flaky: [\(invented), LibTests/isOne()]\n")
         try fixture.delete("Tests/OtherTests/O.swift")
         let head = try fixture.commit("lists")
         let arguments = ["--package-path", fixture.root.path, "--base", base, "--head", head]
-        let config = try CLIRun.revid(["config"] + arguments).stderr
+        let config = try CLIRun.tdReview(["config"] + arguments).stderr
         #expect(config.contains("the PR puts 13 tests on the known-flaky list"))
         #expect(config.contains("AAA/t19() +3 more\n"))
         #expect(config.contains("the PR takes 1 test off the known-flaky list"))
-        let text = try CLIRun.revid(["classify"] + arguments).stdout
-        #expect(text.contains("(CF-2): LibTests/isOne(), AAA/t10() (revid finds no such test), "))
+        let text = try CLIRun.tdReview(["classify"] + arguments).stdout
+        #expect(text.contains("(CF-2): LibTests/isOne(), AAA/t10() (TD-Review finds no such test), "))
         #expect(text.contains(" +3 more (listed in --format json)\n"))
         #expect(text.contains("(CF-2): OtherTests/stillOne() (deleted by the PR)\n"))
-        let json = try CLIRun.revid(["classify", "--format", "json"] + arguments).stdout
+        let json = try CLIRun.tdReview(["classify", "--format", "json"] + arguments).stdout
         #expect(json.contains("t21()") && !json.contains("more (listed in"))
     }
 
-    @Test("revid classify knows a renamed test by both names")
+    @Test("td-review classify knows a renamed test by both names")
     func classifyRenamed() throws {
         let fixture = try GitFixture()
         defer { fixture.remove() }
@@ -217,38 +218,41 @@ struct KnownFlakyChangeSourceTests {
         let path = fixture.root.appendingPathComponent("Tests/LibTests/T.swift")
         let source = try String(contentsOf: path, encoding: .utf8)
         try fixture.write("Tests/LibTests/T.swift", source.replacingOccurrences(of: "isOne", with: "isStillOne"))
-        try fixture.write(".revid.yml", "known_flaky: [LibTests/isStillOne()]\n")
+        try fixture.write(".td-review.yml", "known_flaky: [LibTests/isStillOne()]\n")
         let moved = try fixture.commit("rename both")
-        try fixture.write(".revid.yml", "known_flaky: []\n")
+        try fixture.write(".td-review.yml", "known_flaky: []\n")
         let off = try fixture.commit("take it off")
         func classify(_ head: String) throws -> String {
-            try CLIRun.revid(["classify", "--package-path", fixture.root.path, "--base", base, "--head", head]).stdout
+            try CLIRun.tdReview(
+                ["classify", "--package-path", fixture.root.path, "--base", base, "--head", head]
+            )
+            .stdout
         }
         #expect(try !classify(moved).contains("known-flaky list, so"))
         #expect(try classify(off).contains("again (CF-2): LibTests/isOne()\n"))
     }
 
-    @Test("revid classify quotes a name or a mistake once, as revid config does")
+    @Test("td-review classify quotes a name or a mistake once, as td-review config does")
     func quotedOnce() throws {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         let base = try ConfigLoaderTests.basePackage(fixture, config: nil)
         func warning(_ command: String, _ config: String) throws -> String {
-            try fixture.write(".revid.yml", config)
+            try fixture.write(".td-review.yml", config)
             let head = try fixture.commit("config")
-            let run = try CLIRun.revid(
+            let run = try CLIRun.tdReview(
                 [command, "--package-path", fixture.root.path, "--base", base, "--head", head]
             )
             let lines = (run.stdout + run.stderr).split(separator: "\n").filter { $0.hasPrefix("warning: ") }
             return String(try #require(lines.first { $0.contains("known flaky") || $0.contains("known-flaky") }))
         }
         let names = try warning("classify", #"known_flaky: ["T/`adds one, always`()", "bad\nname"]"#)
-        #expect(names.hasSuffix(#"(CF-2): "T/`adds one, always`()" (revid finds no such test), "bad\nname" "#
-            + "(revid finds no such test)"))
+        #expect(names.hasSuffix(#"(CF-2): "T/`adds one, always`()" (TD-Review finds no such test), "bad\nname" "#
+            + "(TD-Review finds no such test)"))
         #expect(names.hasPrefix("warning: the PR puts 2 tests"))
         let mistake = #""b\"ad": 1"#
         let classified = try warning("classify", mistake)
         #expect(try classified == warning("config", mistake + "\n"))
-        #expect(classified.hasPrefix("warning: revid can't use the PR's .revid.yml"))
+        #expect(classified.hasPrefix("warning: TD-Review can't use the PR's .td-review.yml"))
     }
 }

@@ -7,14 +7,14 @@ decisions behind it are E118 in [../execution-decisions.md](../execution-decisio
 The judgements are VA-7's PR type, for every drawn PR, and VA-8's commit marks, for every PR with at least 2 own
 commits. For `tuning-1` (134 PRs) that is 134 PR types and 69 commit packets of 373 commits. 50 of those PRs (226
 commits) have at least 2 buildable commits, and only they count for VA-8's curated share. The others are marked
-too, so that which PRs get a packet says nothing about revid's builds.
+too, so that which PRs get a packet says nothing about TD-Review's builds.
 
 ## Who
 
 | Role | Who | Gets |
 |---|---|---|
-| Coordinator | anyone, a revid author included | everything. Makes the packets, merges the forms, labels nothing, decides no definition |
-| Labeller 1, labeller 2 | two people who are not revid authors and have not seen revid output for the draw | `labelling-guide.md`; `<L>/marks/`; once its form is back, `<L>/types/` |
+| Coordinator | anyone, a TD-Review author included | everything. Makes the packets, merges the forms, labels nothing, decides no definition |
+| Labeller 1, labeller 2 | two people who are not TD-Review authors and have not seen TD-Review output for the draw | `labelling-guide.md`; `<L>/marks/`; once its form is back, `<L>/types/` |
 | Adjudicator | a third such person | `labelling-guide.md` and `adjudicator/marks/`; once its form is back, `adjudicator/types/` |
 
 No AI assistant labels or adjudicates (§13.1 keeps tool authors out of adjudication; the guide applies it to
@@ -33,7 +33,7 @@ too, `merge.py --exposed` writes `pilot-exposed` in their notes, and every figur
 What keeps the labellers blind, and what does not:
 
 - The guide is handed out as a single file (`packets.py` copies it into the packet directory). It links nothing in
-  this repository and tells labellers to open no file in it: the repository holds revid's output about these PRs
+  this repository and tells labellers to open no file in it: the repository holds TD-Review's output about these PRs
   (`sheet.tsv`, `build.json`, `screen.json`, the sweep's history and record, `docs/m0-measurements.md`,
   `docs/execution-decisions.md`).
 - **Two phases.** `<L>/marks/` holds the commit-marks form and the diffs. `<L>/types/` holds the PR-type form, whose
@@ -47,7 +47,7 @@ What keeps the labellers blind, and what does not:
 - Packet names are `p` and 9 hex digits of a salted hash (a spreadsheet never reads one as a number); each labeller's
   rows are in their own order.
 - `pilot.tsv` is committed with only `pr`, `role`, `position` and `rank`. The cells it was drawn by (test change,
-  build status, commit count) are revid output; `pilot.py` prints them to standard error only.
+  build status, commit count) are TD-Review output; `pilot.py` prints them to standard error only.
 - The worked examples' PRs (from the M0 real-repository run) are left out by `packets.py`, so no draw's keys hold
   them.
 
@@ -55,7 +55,7 @@ What keeps the labellers blind, and what does not:
 
 `Probes/Labelling/pilot.py` takes 10 PRs of the draw by a SHA-256 walk with its own purpose (`<seed>|pilot|<repository
 database id>|<number>`), with quotas over 8 cells: test change or not (the classification strata), builds or not
-(`revid pr --tier 0`), one own commit or more. One PR per repository, and none with more than 10 own commits; it
+(`td-review pr --tier 0`), one own commit or more. One PR per repository, and none with more than 10 own commits; it
 holds no revert. So it covers the main kinds of PR but not long histories, and the main round's time is best sized
 per commit. The same walk's next two PRs per cell are the replacements, and a second pilot if a revision changes a
 definition in parts A or B.

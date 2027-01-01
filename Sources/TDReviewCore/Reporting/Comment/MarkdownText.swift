@@ -1,7 +1,7 @@
 import Foundation
 
 /// NFR-14 (E56): what a test, runner or repository supplies reaches the comment only inside a code
-/// span, a `<code>` element or a fenced block, never as Markdown or HTML; revid's own texts are
+/// span, a `<code>` element or a fenced block, never as Markdown or HTML; TD-Review's own texts are
 /// escaped as prose.
 enum MarkdownText {
     /// A code span that holds `text` literally: its fence is one backtick longer than the longest
@@ -20,7 +20,7 @@ enum MarkdownText {
         return fence + pad + flat + pad + fence
     }
 
-    /// revid's own text as prose: ASCII punctuation Markdown or HTML would act on is
+    /// TD-Review's own text as prose: ASCII punctuation Markdown or HTML would act on is
     /// backslash-escaped. A `|` is left to ``cell(_:)``, which escapes it where it matters.
     static func prose(_ text: String) -> String {
         var escaped = ""
@@ -33,7 +33,7 @@ enum MarkdownText {
         return escaped
     }
 
-    /// A rule text (§7.7's verbatim wording, revid's own): its backtick-quoted parts as code spans,
+    /// A rule text (§7.7's verbatim wording, TD-Review's own): its backtick-quoted parts as code spans,
     /// the rest as prose. An unpaired backtick reads as prose.
     static func ruleText(_ text: String) -> String {
         let parts = text.split(separator: "`", omittingEmptySubsequences: false).map(String.init)

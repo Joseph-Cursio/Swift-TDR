@@ -1,4 +1,4 @@
-/// The JSON document `revid classify --format json` writes:
+/// The JSON document `td-review classify --format json` writes:
 /// `{"schema_version": "0.1", "header": ..., "result": ...}`.
 public struct ClassificationReport: Hashable, Sendable, Codable {
     /// The current schema version of this document.

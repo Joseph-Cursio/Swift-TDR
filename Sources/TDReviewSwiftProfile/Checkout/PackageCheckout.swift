@@ -3,7 +3,7 @@ import TDReviewCore
 
 /// A package directory on disk with its targets read from the manifest, as classification reads a commit's: the
 /// manifest SwiftPM selects (E84), parsed and never run (D19, NFR-8), the convention where it is not static (D25), and
-/// a lone target's whole directory (D26). For `revid inventory` (ID-1).
+/// a lone target's whole directory (D26). For `td-review inventory` (ID-1).
 ///
 /// A directory without `Package.swift` is read by the `Tests/<Target>/` convention.
 public struct PackageCheckout {

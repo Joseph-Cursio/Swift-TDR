@@ -1,6 +1,6 @@
 import TDReviewCore
 
-/// How `revid pr` runs arms (SW-20, SW-21, EX-5, EX-9, EX-10).
+/// How `td-review pr` runs arms (SW-20, SW-21, EX-5, EX-9, EX-10).
 public struct ArmSettings: Hashable, Sendable {
     /// SW-20: seconds a command may show no activity (E16, E110) before the watchdog fires (default 120).
     public var watchdog: Double
@@ -29,14 +29,15 @@ public struct ArmSettings: Hashable, Sendable {
     public var repairRounds: Int
     /// EX-2: `--hybrid-full` runs the hybrids on the whole test tree.
     public var hybridFull: Bool
-    /// EX-11, CF-1 (E61): variables `.revid.yml` pins in every test process, beside the profile's.
+    /// EX-11, CF-1 (E61): variables `.td-review.yml` pins in every test process, beside the profile's.
     public var pinned: [String: String]
-    /// NFR-13 (E116): `--pass-env`, the names of the variables every build and test process gets beside revid's lists.
+    /// NFR-13 (E116): `--pass-env`, the names of the variables every build and test process gets beside TD-Review's
+    /// lists.
     public var passedVariables: [String]
     /// EX-10, SW-9: `--resolution-cutoff`, the day a revision with no committed `Package.resolved`
     /// resolves under (default: the run date, UTC).
     public var resolutionCutoff: ResolutionCutoff
-    /// EX-10, E102: how revid pr starts the locale probe; .notConfigured in in-process callers.
+    /// EX-10, E102: how td-review pr starts the locale probe; .notConfigured in in-process callers.
     public var localeProbe: LocaleProbeLaunch
 
     public init(
@@ -78,7 +79,7 @@ public struct ArmSettings: Hashable, Sendable {
     /// E121: the overtime one ``SwiftArmRunner/run(selection:preassigned:)`` call starts with.
     var overtime: RerunOvertime { RerunOvertime(processes: overtimeProcessLimit, stops: overtimeStopLimit) }
 
-    /// CF-1, NFR-13: what every test process gets beside revid's own variables.
+    /// CF-1, NFR-13: what every test process gets beside TD-Review's own variables.
     var testVariables: [String: String] {
         SwiftBuildEnvironment.testVariables(pinned: pinned, requested: passedVariables)
     }

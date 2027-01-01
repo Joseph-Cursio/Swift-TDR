@@ -34,7 +34,7 @@ struct PullRequestRepository {
         // is named by a suffix that can't have one.
         _ = removedOldFolders
         let place = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-specs-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-specs-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: place) }
         var repository = Self(files: files, folder: place)
         try repository.create()
@@ -52,7 +52,7 @@ struct PullRequestRepository {
         let folders = try? FileManager.default.contentsOfDirectory(
             at: FileManager.default.temporaryDirectory, includingPropertiesForKeys: [.contentModificationDateKey]
         )
-        for left in folders ?? [] where left.lastPathComponent.hasPrefix("revid-specs-") {
+        for left in folders ?? [] where left.lastPathComponent.hasPrefix("td-review-specs-") {
             let changed = try? left.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
             if let changed, changed < old {
                 try? FileManager.default.removeItem(at: left)
@@ -149,7 +149,7 @@ struct PullRequestRepository {
 
     /// The settings a real checkout has: who commits, and for a fork its remotes and the branch's.
     private func configure() throws {
-        var settings = "[user]\n\tname = TDReview Specs\n\temail = revid-specs@example.invalid\n"
+        var settings = "[user]\n\tname = TDReview Specs\n\temail = td-review-specs@example.invalid\n"
         if files.origin == .staleFork {
             for (remote, owner) in [("origin", "contributor"), ("upstream", "ledger")] {
                 settings += "[remote \"\(remote)\"]\n\turl = https://git.example.invalid/\(owner)/ledger.git\n"

@@ -1,12 +1,12 @@
-Feature: The .revid.yml file
+Feature: The .td-review.yml file
 
-  A `.revid.yml` at the package root sets a run's defaults (CF-1). Its values come from the base commit's
+  A `.td-review.yml` at the package root sets a run's defaults (CF-1). Its values come from the base commit's
   copy, here 3f1c2ab, so a pull request can't change the settings it is judged by.
 
   Rule: The file sets any of seven keys
 
     Scenario: Every key set
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         tier: 1
         repeat: 5
@@ -20,17 +20,17 @@ Feature: The .revid.yml file
         """
       When the configuration is read
       Then the settings are:
-        | setting      | value                                     | source                     |
-        | known_flaky  | AppTests.ClockTests/expiresAfterTimeout() | .revid.yml at base 3f1c2ab |
-        | pinned       | FEATURE_FLAGS=off                         | .revid.yml at base 3f1c2ab |
-        | repeat       | 5                                         | .revid.yml at base 3f1c2ab |
-        | snapshots    | **/__Snapshots__/**                       | .revid.yml at base 3f1c2ab |
-        | test_support | TestHelpers, Fixtures                     | .revid.yml at base 3f1c2ab |
-        | tier         | 1                                         | .revid.yml at base 3f1c2ab |
-        | watchdog     | 90.5                                      | .revid.yml at base 3f1c2ab |
+        | setting      | value                                     | source                         |
+        | known_flaky  | AppTests.ClockTests/expiresAfterTimeout() | .td-review.yml at base 3f1c2ab |
+        | pinned       | FEATURE_FLAGS=off                         | .td-review.yml at base 3f1c2ab |
+        | repeat       | 5                                         | .td-review.yml at base 3f1c2ab |
+        | snapshots    | **/__Snapshots__/**                       | .td-review.yml at base 3f1c2ab |
+        | test_support | TestHelpers, Fixtures                     | .td-review.yml at base 3f1c2ab |
+        | tier         | 1                                         | .td-review.yml at base 3f1c2ab |
+        | watchdog     | 90.5                                      | .td-review.yml at base 3f1c2ab |
 
     Scenario: No file
-      Given no .revid.yml
+      Given no .td-review.yml
       When the configuration is read
       Then the settings are:
         | setting      | value | source          |
@@ -43,7 +43,7 @@ Feature: The .revid.yml file
         | watchdog     | 120   | profile default |
 
     Scenario: A file that sets nothing
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         # Nothing yet.
         """
@@ -51,18 +51,18 @@ Feature: The .revid.yml file
       Then the setting tier is "2", from "profile default"
 
     Scenario: A YAML alias reads as what it names
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         test_support: &helpers [TestHelpers]
         known_flaky: *helpers
         """
       When the configuration is read
-      Then the setting known_flaky is "TestHelpers", from ".revid.yml at base 3f1c2ab"
+      Then the setting known_flaky is "TestHelpers", from ".td-review.yml at base 3f1c2ab"
 
   Rule: The command line wins over the file, and the file over the defaults
 
     Scenario Outline: <key> in the file and on the command line
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         <key>: <file>
         """
@@ -77,7 +77,7 @@ Feature: The .revid.yml file
         | watchdog | 30   | --watchdog | 45    |
 
     Scenario: Each setting is decided on its own
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         tier: 1
         repeat: 5
@@ -85,39 +85,39 @@ Feature: The .revid.yml file
       And the command line has --tier 0
       When the configuration is read
       Then the setting tier is "0", from "command line (--tier)"
-      And the setting repeat is "5", from ".revid.yml at base 3f1c2ab"
+      And the setting repeat is "5", from ".td-review.yml at base 3f1c2ab"
       And the setting watchdog is "120", from "profile default"
 
-  Rule: A file revid can't use is an error that says what is wrong and where
+  Rule: A file TD-Review can't use is an error that says what is wrong and where
 
     Scenario: An unknown key
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         tier: 1
         repeats: 4
         """
       When the configuration is read
-      Then revid refuses it at line 2: "unknown key `repeats`; the keys are `known_flaky`, `pinned`, `repeat`, `snapshots`, `test_support`, `tier`, `watchdog` (CF-1)"
+      Then TD-Review refuses it at line 2: "unknown key `repeats`; the keys are `known_flaky`, `pinned`, `repeat`, `snapshots`, `test_support`, `tier`, `watchdog` (CF-1)"
 
     # The line is the repeated key's, which is where a reader would look for the mistake (E57).
     Scenario: A key set twice
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         repeat: 3
         tier: 1
         tier: 2
         """
       When the configuration is read
-      Then revid refuses it at line 3: "`tier` is set twice"
+      Then TD-Review refuses it at line 3: "`tier` is set twice"
 
     Scenario Outline: A wrong value: <setting>
-      Given the .revid.yml:
+      Given the .td-review.yml:
         """yaml
         # A comment, so the line at fault is not the first.
         <setting>
         """
       When the configuration is read
-      Then revid refuses it at line 2: "<error>"
+      Then TD-Review refuses it at line 2: "<error>"
 
       Examples: Numbers
         | setting      | error                                           |
@@ -138,12 +138,12 @@ Feature: The .revid.yml file
         | pinned: {1BAD: x}      | `1BAD` is not a variable name (letters, digits and `_`, not first a digit) |
         | - tier                 | the file must be a mapping of keys to values                               |
 
-    # revid sets these variables itself in every test process (EX-11, E61).
-    Scenario: A variable revid sets itself
-      Given the .revid.yml:
+    # TD-Review sets these variables itself in every test process (EX-11, E61).
+    Scenario: A variable TD-Review sets itself
+      Given the .td-review.yml:
         """yaml
         pinned:
           TZ: Europe/Paris
         """
       When the configuration is read
-      Then revid refuses it at line 2: "`pinned` cannot set TZ: revid sets it in every test process (EX-11); reserved: CFFIXED_USER_HOME, DEVELOPER_DIR, HOME, LC_ALL, LOGNAME, PATH, SDKROOT, SWIFTLY_BIN_DIR, SWIFTLY_HOME_DIR, SWIFTLY_TOOLCHAINS_DIR, SWIFT_DETERMINISTIC_HASHING, TMPDIR, TOOLCHAINS, TZ, USER"
+      Then TD-Review refuses it at line 2: "`pinned` cannot set TZ: TD-Review sets it in every test process (EX-11); reserved: CFFIXED_USER_HOME, DEVELOPER_DIR, HOME, LC_ALL, LOGNAME, PATH, SDKROOT, SWIFTLY_BIN_DIR, SWIFTLY_HOME_DIR, SWIFTLY_TOOLCHAINS_DIR, SWIFT_DETERMINISTIC_HASHING, TMPDIR, TOOLCHAINS, TZ, USER"

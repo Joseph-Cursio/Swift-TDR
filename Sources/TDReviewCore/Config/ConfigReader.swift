@@ -1,7 +1,7 @@
 import Foundation
 import Yams
 
-/// Typed reads of `.revid.yml` nodes, each failing with the node's line.
+/// Typed reads of `.td-review.yml` nodes, each failing with the node's line.
 struct ConfigReader {
     let origin: String
 

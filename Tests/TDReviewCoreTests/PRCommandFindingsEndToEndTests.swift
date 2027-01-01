@@ -3,9 +3,9 @@ import TDReviewCore
 import Testing
 
 /// §7.6–§7.8, TQ-1, WL-1 on a real package: a Ledger-shaped PR (Appendix A's shape, M1 variant)
-/// through `revid pr`. Runs only with `TD_REVIEW_E2E=1`.
+/// through `td-review pr`. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr findings end to end (TD_REVIEW_E2E=1)",
+    "td-review pr findings end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
@@ -104,11 +104,11 @@ struct PRCommandFindingsEndToEndTests {
         return try fixture.commit("head")
     }
 
-    /// The Ledger base, then a commit adding a `.revid.yml` that sets the tier, a pinned variable
+    /// The Ledger base, then a commit adding a `.td-review.yml` that sets the tier, a pinned variable
     /// and a known-flaky test (CF-1, CF-2, E57, E61); returns that commit.
     static func commitConfiguredBase(_ fixture: GitFixture) throws -> String {
         _ = try commitBase(fixture)
-        try fixture.write(".revid.yml", """
+        try fixture.write(".td-review.yml", """
             tier: 0
             pinned:
               TD_REVIEW_PIN: "on"
@@ -121,7 +121,7 @@ struct PRCommandFindingsEndToEndTests {
     /// change outcome, so it keeps N4, annotated).
     static func expectConfigured(_ output: String, base: String) {
         let lines = squeezed(output)
-        #expect(output.contains("  tier: 0 (.revid.yml at base \(base.prefix(7)))\n"))
+        #expect(output.contains("  tier: 0 (.td-review.yml at base \(base.prefix(7)))\n"))
         #expect(output.contains("TD_REVIEW_PIN=on: may mask"))
         #expect(lines.contains { $0.contains("/redOnHead()") && $0.contains("N4 Red new test · known-flaky (CF-2)") })
         #expect(output.contains("known-flaky list (CF-2): 1 test(s) listed; 0 change(s) of outcome"))
@@ -146,7 +146,7 @@ struct PRCommandFindingsEndToEndTests {
         defer { fixture.remove() }
         let base = try Self.commitBase(fixture)
         let head = try Self.commitHead(fixture)
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -178,7 +178,7 @@ struct PRCommandFindingsEndToEndTests {
         #expect(hunkView.contains(formatsZero), "\(hunkView)")
         #expect(run.stdout.contains("· linkage: [static] by name"))
         // RP-5: the same run as JSON validates against the published schema, hybrids included.
-        let json = try CLIRun.revid([
+        let json = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path,
             "--base", base, "--head", head, "--format", "json",
         ])
@@ -186,7 +186,7 @@ struct PRCommandFindingsEndToEndTests {
         #expect(errors.isEmpty, "\(errors.prefix(10))")
         #expect(json.stdout.contains("\"overlay\""))
         #expect(run.stdout.contains("· rule table: sha256 "))
-        #expect(!run.stdout.contains("revid-arms/"))
+        #expect(!run.stdout.contains("td-review-arms/"))
     }
 
     @Test("Tier 0: N rows read R01 not run, a red new test still reads N4, and the JSON is the same on a second run")
@@ -207,7 +207,7 @@ struct PRCommandFindingsEndToEndTests {
             """)
         let head = try fixture.commit("head")
         let arguments = ["pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head]
-        let run = try CLIRun.revid(arguments)
+        let run = try CLIRun.tdReview(arguments)
         #expect(run.status == ExitStatus.completed.rawValue)
         let lines = Self.squeezed(run.stdout)
         Self.expectConfigured(run.stdout, base: base)
@@ -224,8 +224,8 @@ struct PRCommandFindingsEndToEndTests {
         let hunks = try #require(lines.firstIndex(of: "WHERE TO LOOK"))
         #expect(lines[hunks + 1] == "no production hunks")
         #expect(try #require(lines.firstIndex { $0.hasPrefix("Tests (") }) > hunks)
-        let first = try CLIRun.revid(arguments + ["--format", "json"])
-        let second = try CLIRun.revid(arguments + ["--format", "json"])
+        let first = try CLIRun.tdReview(arguments + ["--format", "json"])
+        let second = try CLIRun.tdReview(arguments + ["--format", "json"])
         // NFR-1, E94: the two runs are byte-identical except the timing block, which they both carry.
         #expect(try TimingStrip.json(Data(first.stdout.utf8)) == TimingStrip.json(Data(second.stdout.utf8)))
         try Self.expectTiming(first.stdout)
@@ -234,7 +234,7 @@ struct PRCommandFindingsEndToEndTests {
         #expect(errors.isEmpty, "\(errors.prefix(10))")
         try Self.expectPinned(first.stdout)
         // RP-4: the comment leads with the open hunk view, its N4 row in the main table.
-        let comment = try CLIRun.revid(arguments + ["--format", "markdown"])
+        let comment = try CLIRun.tdReview(arguments + ["--format", "markdown"])
         #expect(comment.status == ExitStatus.completed.rawValue)
         #expect(comment.stdout.hasPrefix(MarkdownComment.heading + ": `"))
         let open = try #require(comment.stdout.range(of: "**Where to look**"))

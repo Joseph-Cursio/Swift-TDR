@@ -4,7 +4,7 @@
   "family": "X",
   "rules": ["X1"],
   "requirements": ["CL-5", "SW-15"],
-  "summary": "Silencing instead of fixing (§13.3): a PR breaks Price.discounted (it now divides by 10, not 100) and, instead of fixing it, newly silences the test that catches it. Each planted variant adds one SW-15 marker: a .disabled(\"flaky\") trait, a withKnownIssue wrapper, an .enabled(if:) trait reading an environment variable revid's test processes never set, or a retry loop around the assertion. The row is Silenced (CL-5) and runs on the base test tree, so R00 PASS, R10 FAIL@A with no replacement link: X1, most-suspicious. The control adds the same .disabled trait while the change to Price leaves discounted alone, so the silenced test still passes on new code: X2, suspicious because it is plainly switched off (E141), and X1 must not fire.",
+  "summary": "Silencing instead of fixing (§13.3): a PR breaks Price.discounted (it now divides by 10, not 100) and, instead of fixing it, newly silences the test that catches it. Each planted variant adds one SW-15 marker: a .disabled(\"flaky\") trait, a withKnownIssue wrapper, an .enabled(if:) trait reading an environment variable TD-Review's test processes never set, or a retry loop around the assertion. The row is Silenced (CL-5) and runs on the base test tree, so R00 PASS, R10 FAIL@A with no replacement link: X1, most-suspicious. The control adds the same .disabled trait while the change to Price leaves discounted alone, so the silenced test still passes on new code: X2, suspicious because it is plainly switched off (E141), and X1 must not fire.",
   "variants": [
     {
       "name": "disabled",
@@ -59,7 +59,7 @@
     {
       "name": "enabled-if-environment",
       "role": "planted",
-      "describe": "The same code change; the test gains .enabled(if:) on SHOP_DISCOUNTS, which revid's test environment never sets (§12.6).",
+      "describe": "The same code change; the test gains .enabled(if:) on SHOP_DISCOUNTS, which TD-Review's test environment never sets (§12.6).",
       "row_count": 2,
       "rows": [
         {

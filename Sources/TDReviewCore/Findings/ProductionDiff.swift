@@ -7,7 +7,7 @@ public struct ProductionDiff: Hashable, Sendable, Codable {
     public var testOnly: Bool
     /// The changed production files whose code stays the same: only comments or spacing differ (E129).
     public var sameCodeFiles: Int
-    /// Which of ``documentNames`` changed at the package root (E131): revid's words and not the paths, which the
+    /// Which of ``documentNames`` changed at the package root (E131): TD-Review's words and not the paths, which the
     /// repository supplies and the comment's `Run:` line prints as prose (NFR-14).
     public var documents: [String]
     /// No test, test-support or resource/snapshot path changed.

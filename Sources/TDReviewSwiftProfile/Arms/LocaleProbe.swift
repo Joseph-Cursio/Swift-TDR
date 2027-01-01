@@ -2,8 +2,8 @@ import Foundation
 import TDReviewCore
 
 /// EX-10, §12.6 (E102): the fingerprint's locale, read once per run by a probe process started the
-/// way a test process is: `revid locale-probe <file>` in the tests' environment
-/// (``SwiftDeterminismControls/testEnvironment(home:temporary:configured:)``) with `.revid.yml`'s
+/// way a test process is: `td-review locale-probe <file>` in the tests' environment
+/// (``SwiftDeterminismControls/testEnvironment(home:temporary:configured:)``) with `.td-review.yml`'s
 /// pinned variables, a home and temporary directory of its own, and the supervisor's inactivity limit.
 ///
 /// The probe writes `Locale.current`, how a default decimal formatter writes 1234.5, and the
@@ -11,7 +11,7 @@ import TDReviewCore
 /// name differs from theirs). The parent validates and escapes everything it reads; no path, PID or
 /// time enters a reading (NFR-1).
 public enum LocaleProbe {
-    /// The hidden subcommand of the `revid` executable that runs the probe.
+    /// The hidden subcommand of the `td-review` executable that runs the probe.
     public static let subcommand = "locale-probe"
 
     /// Seconds the probe may show no progress before the supervisor stops it.
@@ -106,7 +106,7 @@ public enum LocaleProbe {
             return .notConfigured
 
         case .executableNotFound:
-            return .failed("revid's own executable could not be found")
+            return .failed("TD-Review's own executable could not be found")
 
         case .command(let command):
             return probe(command, directory: directory, configured: configured, timeout: timeout)

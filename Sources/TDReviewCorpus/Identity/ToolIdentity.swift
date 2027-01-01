@@ -1,16 +1,16 @@
 import Foundation
 import TDReviewCore
 
-/// The tool a frame, draw, screen or build was made with: revid's git commit and whether its tracked
+/// The tool a frame, draw, screen or build was made with: TD-Review's git commit and whether its tracked
 /// tree was dirty, the rule table's fingerprint (as ``FindingsEngine`` computes it), and for screens
 /// and builds the toolchain's `swift --version` line. §13.3 reads a rule changed after a draw only on
 /// the next draw, so each draw records the table it was drawn under.
 public struct ToolIdentity: Codable, Hashable, Sendable {
-    /// `git rev-parse HEAD` of the revid checkout the corpus tool runs in (never read from a revid
+    /// `git rev-parse HEAD` of the TD-Review checkout the corpus tool runs in (never read from a TD-Review
     /// binary, whose `--version` names no commit).
     public var revidCommit: String
     /// Whether that repository had tracked changes other than to the files the corpus commands write
-    /// themselves (``CorpusStore/outputPaths``, which say nothing about revid's code). An edited
+    /// themselves (``CorpusStore/outputPaths``, which say nothing about TD-Review's code). An edited
     /// `revid.yml` or `contamination.json` makes it dirty: they are inputs.
     public var revidDirty: Bool
     /// The rule table's fingerprint: the first 12 hex digits of SHA-256 of the rule catalogue text.
@@ -26,7 +26,7 @@ public struct ToolIdentity: Codable, Hashable, Sendable {
         self.toolchainLine = toolchainLine
     }
 
-    /// The identity of the revid repository containing `path`, with the toolchain line when `toolchain`.
+    /// The identity of the TD-Review repository containing `path`, with the toolchain line when `toolchain`.
     /// Tracked changes to the files or under the directories `excluded` names (the corpus outputs) do
     /// not make it dirty.
     public static func current(

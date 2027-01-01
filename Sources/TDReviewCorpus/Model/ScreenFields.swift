@@ -1,7 +1,7 @@
 import TDReviewSwiftProfile
 
 /// The static screen's values for a screened pull request, written flat into its
-/// `screen.json` entry. Read from committed objects only, with no `.revid.yml` declarations; no
+/// `screen.json` entry. Read from committed objects only, with no `.td-review.yml` declarations; no
 /// manifest is run (D19, NFR-8).
 public struct ScreenFields: Codable, Hashable, Sendable {
     /// Manifest files at the base's package root, sorted.
@@ -20,9 +20,9 @@ public struct ScreenFields: Codable, Hashable, Sendable {
     public var packageResolvedBase: Bool
     /// Whether the head commits `Package.resolved`.
     public var packageResolvedHead: Bool
-    /// Whether the base commits `.revid.yml` (never read: every PR is screened alike).
+    /// Whether the base commits `.td-review.yml` (never read: every PR is screened alike).
     public var revidYmlBase: Bool
-    /// Whether the head commits `.revid.yml`.
+    /// Whether the head commits `.td-review.yml`.
     public var revidYmlHead: Bool
     /// Test targets at the base.
     public var testTargetsBase: Int
@@ -75,8 +75,8 @@ public struct ScreenFields: Codable, Hashable, Sendable {
         toolsVersionHead = result.head.toolsVersion
         packageResolvedBase = result.base.packageResolved
         packageResolvedHead = result.head.packageResolved
-        revidYmlBase = result.base.revidConfig
-        revidYmlHead = result.head.revidConfig
+        revidYmlBase = result.base.tdReviewConfig
+        revidYmlHead = result.head.tdReviewConfig
         testTargetsBase = result.base.testTargets.count
         testTargetsHead = result.head.testTargets.count
         layoutStaticBase = result.base.layoutStatic

@@ -1,8 +1,8 @@
 Feature: Data files that tests read
 
   A test may read a table or a document from disk. The old tests should then see the old file, and the new tests the
-  new one, just as with a helper in Swift. revid does that for every file in a test target's folder. It can't know that
-  a test reads a file from another folder, so `snapshots` in `.revid.yml` has to name that one.
+  new one, just as with a helper in Swift. TD-Review does that for every file in a test target's folder. It can't know that
+  a test reads a file from another folder, so `snapshots` in `.td-review.yml` has to name that one.
 
   In the first three examples a pull request makes shipping free from 50 on, no longer only above 50. The test compares
   the code with every row of a table, and the pull request adds the row for 50.
@@ -17,7 +17,7 @@ Feature: Data files that tests read
       public func shipping(for total: Int) -> Int { total >= 50 ? 0 : 5 }
       """
 
-  Rule: A file revid knows as test data goes with the tests
+  Rule: A file TD-Review knows as test data goes with the tests
 
     # The new table fails on the old code (R01) and passes on the new (R11). The table changed and the test didn't, so
     # the finding is one about support.
@@ -82,7 +82,7 @@ Feature: Data files that tests read
         50,0
         51,0
         """
-      And .revid.yml, the same at base and head, is:
+      And .td-review.yml, the same at base and head, is:
         """yaml
         snapshots: ["Specs/**"]
         """
@@ -96,9 +96,9 @@ Feature: Data files that tests read
 
   Rule: Without the setting, a file outside the test targets stays with the code
 
-    # revid sees no changed test, so it never runs the new table on the old code, and the report counts the test as one
+    # TD-Review sees no changed test, so it never runs the new table on the old code, and the report counts the test as one
     # that shows nothing. The warning doesn't say that a test may read the file, or that there is a setting for it.
-    # Should it, or should revid look for the file's name in the tests?
+    # Should it, or should TD-Review look for the file's name in the tests?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/79
     @undecided
     Scenario: The same table shows nothing when the setting is missing
@@ -136,9 +136,9 @@ Feature: Data files that tests read
         | LedgerTests/everyRowHolds() | U1 Held | neutral |
       And the report mentions "warning: 1 changed path(s) not classified (IN-6): Specs/shipping.csv"
 
-    # The document and the test's list both get a new name. revid runs the new list with the old document and the old
+    # The document and the test's list both get a new name. TD-Review runs the new list with the old document and the old
     # list with the new document, so both fail. That reads as an expected value to confirm, though no behaviour changed.
-    # With the setting above the test passes in all four cells. Should revid see that the test reads
+    # With the setting above the test passes in all four cells. Should TD-Review see that the test reads
     # the document, or is the setting enough?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/79
     @undecided

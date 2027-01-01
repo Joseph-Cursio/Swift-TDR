@@ -335,7 +335,7 @@ struct GitRepositoryObjectTests {
 
     @Test("contents of no SHAs is empty and runs nothing")
     func contentsEmpty() throws {
-        let repository = GitRepository(root: "/nonexistent-revid-path")
+        let repository = GitRepository(root: "/nonexistent-td-review-path")
         #expect(try repository.contents(ofBlobs: []).isEmpty)
     }
 

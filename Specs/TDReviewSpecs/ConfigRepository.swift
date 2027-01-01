@@ -1,7 +1,7 @@
 import Foundation
 import TDReviewCore
 
-/// A throwaway git repository with the copies of `.revid.yml` a scenario describes, read as every revid command
+/// A throwaway git repository with the copies of `.td-review.yml` a scenario describes, read as every TD-Review command
 /// reads them: `RevisionSelection` finds the base commit and `ConfigLoader` picks the file (E57).
 struct ConfigRepository {
     /// The pull request's branch. Its base is where it left main (IN-1).
@@ -19,14 +19,14 @@ struct ConfigRepository {
         files.package.isEmpty ? root : root.appendingPathComponent(files.package, isDirectory: true)
     }
 
-    /// The configuration revid reads from a repository with `files`, given `--base` and `--config` if they are not
+    /// The configuration TD-Review reads from a repository with `files`, given `--base` and `--config` if they are not
     /// nil. The head is named, as with `--head`, so the checkout may have uncommitted changes (D17). The commit the
     /// branch left main at reads 3f1c2ab, a later one on main 9d04e6b, and a file in the package directory its name.
     ///
-    /// - Throws: `ConfigError` for a file revid refuses; `GitError` when the repository can't be made or read.
+    /// - Throws: `ConfigError` for a file TD-Review refuses; `GitError` when the repository can't be made or read.
     static func load(_ files: ConfigFiles, base: String?, config: String?) throws -> ConfigLoader.Loaded {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-specs-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-specs-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let repository = Self(files: files, root: directory)
         try repository.create()
@@ -49,7 +49,7 @@ struct ConfigRepository {
         }
     }
 
-    /// What each commit a scenario can name is called there, by the seven characters revid prints of it.
+    /// What each commit a scenario can name is called there, by the seven characters TD-Review prints of it.
     private func shownNames(in repository: GitRepository) throws -> [String: String] {
         var names: [String: String] = [:]
         for (revision, name) in Self.shownNames where revision != "main" || files.main != nil {
@@ -67,7 +67,7 @@ struct ConfigRepository {
     }
 
     /// `text` with the commits' names and the package directory's path as the scenarios write them. Any other
-    /// commit, such as the pull request's, keeps its real name, so a scenario fails if revid names one.
+    /// commit, such as the pull request's, keeps its real name, so a scenario fails if TD-Review names one.
     private func shown(_ text: String, _ names: [String: String]) -> String {
         names.reduce(text.replacingOccurrences(of: package.path + "/", with: "")) { result, name in
             result.replacingOccurrences(of: name.key, with: name.value)
@@ -92,7 +92,7 @@ struct ConfigRepository {
         }
     }
 
-    /// One commit whose only files are its copies of `.revid.yml`.
+    /// One commit whose only files are its copies of `.td-review.yml`.
     private func commit(_ copy: ConfigFiles.Copy?, on branch: String, mark: Int, parent: Int? = nil) -> String {
         let packageFile = files.package.isEmpty ? ConfigLoader.fileName : "\(files.package)/\(ConfigLoader.fileName)"
         var texts: [String: String] = [:]

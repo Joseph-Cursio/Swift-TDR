@@ -57,9 +57,9 @@ done
 head=$(git -C "$repo" rev-parse HEAD)
 command -v tart >/dev/null || { echo "error: tart is not installed" >&2; exit 2; }
 
-lock="${TMPDIR:-/tmp}/revid-vm-$VM.lock"
+lock="${TMPDIR:-/tmp}/td-review-vm-$VM.lock"
 mkdir "$lock" 2>/dev/null || { echo "error: another run holds $lock" >&2; exit 2; }
-stage=$(mktemp -d "${TMPDIR:-/tmp}/revid-vm-stage.XXXXXX")
+stage=$(mktemp -d "${TMPDIR:-/tmp}/td-review-vm-stage.XXXXXX")
 started=0
 vm_pid=
 cleanup() {
@@ -82,7 +82,7 @@ sys.exit(0 if any(vm.get("Name") == name and vm.get("State") == "running" for vm
 fi
 
 mkdir "$stage/in" "$stage/out"
-git -C "$repo" bundle create "$stage/in/revid.bundle" HEAD 2>/dev/null
+git -C "$repo" bundle create "$stage/in/td-review.bundle" HEAD 2>/dev/null
 for file in build.json build-timing.json sheet.tsv; do
     [[ -f $draws/$file ]] && cp "$draws/$file" "$stage/in/$file"
 done
@@ -99,10 +99,10 @@ work="$HOME/revid"
 records="docs/corpus/draws/$draw"
 mkdir -p "$work"
 if [[ ! -d $work/Swift-TDR/.git ]]; then
-    git -c advice.detachedHead=false clone -q "$in/revid.bundle" "$work/Swift-TDR"
+    git -c advice.detachedHead=false clone -q "$in/td-review.bundle" "$work/Swift-TDR"
 fi
 cd "$work/Swift-TDR"
-git fetch -q "$in/revid.bundle" HEAD
+git fetch -q "$in/td-review.bundle" HEAD
 git checkout -q -f --detach "$head"
 git clean -q -f -d -x -- docs/corpus
 for file in build.json build-timing.json sheet.tsv; do
@@ -113,7 +113,7 @@ echo "guest: macOS $(sw_vers -productVersion), $(xcodebuild -version | head -1),
 rsync -a --delete "/Volumes/My Shared Files/clones/" "$work/clones/"
 swift build -c release 2>&1 | tail -1
 status=0
-.build/release/corpus build --draw "$draw" --clones "$work/clones" --revid .build/release/revid "$@" || status=$?
+.build/release/corpus build --draw "$draw" --clones "$work/clones" --td-review .build/release/td-review "$@" || status=$?
 for file in build.json build-timing.json sheet.tsv; do
     if [[ -f $records/$file ]]; then cp "$records/$file" "$out/$file"; fi
 done

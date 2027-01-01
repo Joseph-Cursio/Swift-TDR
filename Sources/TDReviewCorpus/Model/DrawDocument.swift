@@ -18,7 +18,7 @@ public struct DrawDocument: Codable, Hashable, Sendable {
     public var packagelistCommit: String
     /// The digest of the frame it was drawn from (``CorpusFrame/digest()``).
     public var frameSha256: String
-    /// The revid commit that drew it.
+    /// The TD-Review commit that drew it.
     public var revidCommit: String
     /// The rule table's fingerprint at draw time.
     public var ruleTable: String

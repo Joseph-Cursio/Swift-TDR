@@ -4,7 +4,7 @@
   "family": "property",
   "rules": ["N1"],
   "requirements": ["NO-6", "VA-9", "EX-5", "CF-1", "FI-2", "§11.4", "§12.6"],
-  "summary": "A new property test that discriminates with q < 1 (NO-6): Parity.flip is wrong only for 1 on old code, and the property takes one trial per process from 0...1, so on old code it fails about half the time. The base .revid.yml sets repeat: 10. The draws are scripted, one per test process taken in turn from [1, 0], as §11.4 asks of fixture flakes: the first R01 run fails (so E32 repeats the cell; a passing first run would read P to P, which is never repeated) and the ten runs read exactly 5 of 10 red. NO-6 then labels the cell FLAKY(5/10; sampled), the row is Indeterminate (FI-2) and N1 does not fire. The control draws from Gen.int(in: 1...1), so q = 1 and the row is N1.",
+  "summary": "A new property test that discriminates with q < 1 (NO-6): Parity.flip is wrong only for 1 on old code, and the property takes one trial per process from 0...1, so on old code it fails about half the time. The base .td-review.yml sets repeat: 10. The draws are scripted, one per test process taken in turn from [1, 0], as §11.4 asks of fixture flakes: the first R01 run fails (so E32 repeats the cell; a passing first run would read P to P, which is never repeated) and the ten runs read exactly 5 of 10 red. NO-6 then labels the cell FLAKY(5/10; sampled), the row is Indeterminate (FI-2) and N1 does not fire. The control draws from Gen.int(in: 1...1), so q = 1 and the row is N1.",
   "gates": ["network"],
   "variants": [
     {

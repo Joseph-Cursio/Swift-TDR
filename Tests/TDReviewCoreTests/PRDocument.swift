@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// What the acceptance tests read from `revid pr --format json` (RP-5's document): the headline
+/// What the acceptance tests read from `td-review pr --format json` (RP-5's document): the headline
 /// counts and, per row, its verdict, cells and links.
 struct PRDocument {
     var rows: [PRDocumentRow]

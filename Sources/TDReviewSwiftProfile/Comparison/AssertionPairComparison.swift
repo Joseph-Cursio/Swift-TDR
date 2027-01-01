@@ -4,7 +4,8 @@ import TDReviewCore
 struct DirectionFinding: Hashable {
     var direction: AssertionDirection
     var reason: String
-    /// E139: an assertion revid read went, and this call stands where it was: the check may be in that function now.
+    /// E139: an assertion TD-Review read went, and this call stands where it was: the check may be in that function
+    /// now.
     var movedInto: String?
 }
 
@@ -86,7 +87,7 @@ enum AssertionPairComparison {
     }
 
     /// D12: an unpaired added assertion is stricter. An added call of a function that holds one gives no finding
-    /// (E139): revid doesn't read what it checks, and `stricter` could make an edit beside it read as harmless.
+    /// (E139): TD-Review doesn't read what it checks, and `stricter` could make an edit beside it read as harmless.
     static func added(_ fact: AssertionFact) -> DirectionFinding? {
         guard fact.relation != helperCallRelation else {
             return nil

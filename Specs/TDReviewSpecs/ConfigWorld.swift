@@ -2,7 +2,7 @@ import Gherkin
 import TDReviewCore
 import TDReviewSwiftProfile
 
-/// A `.revid.yml`, in whichever commits the scenario puts it, and a command line, and what they resolve to
+/// A `.td-review.yml`, in whichever commits the scenario puts it, and a command line, and what they resolve to
 /// (CF-1, CF-3, E57).
 struct ConfigWorld {
     /// What the steps put on the command line.
@@ -14,7 +14,7 @@ struct ConfigWorld {
         var values = ResolvedConfig.CommandLine()
     }
 
-    /// What reading the file gave: the values, or why revid cannot use it.
+    /// What reading the file gave: the values, or why TD-Review cannot use it.
     private var outcome: Result<ResolvedConfig, ConfigError>?
     private var warnings: [String] = []
     private var files = ConfigFiles()
@@ -24,21 +24,21 @@ struct ConfigWorld {
     private var configOption: String?
     private var commandLine = ResolvedConfig.CommandLine()
 
-    /// `Given the .revid.yml:` (its text) or `Given no .revid.yml` (nil): the base commit's.
+    /// `Given the .td-review.yml:` (its text) or `Given no .td-review.yml` (nil): the base commit's.
     mutating func setFile(_ text: String?) throws {
-        try expect(files.base == nil, "The scenario says twice what the .revid.yml is.")
+        try expect(files.base == nil, "The scenario says twice what the .td-review.yml is.")
         files.base = text.map(ConfigFiles.Copy.text) ?? .absent
     }
 
-    /// `And the .revid.yml at head:` or `And no .revid.yml at head` (nil).
+    /// `And the .td-review.yml at head:` or `And no .td-review.yml at head` (nil).
     mutating func setHeadFile(_ text: String?) throws {
-        try expect(files.head == nil, "The scenario says twice what the .revid.yml at head is.")
+        try expect(files.head == nil, "The scenario says twice what the .td-review.yml at head is.")
         files.head = text.map(ConfigFiles.Copy.text) ?? .absent
     }
 
-    /// `And main has since changed the .revid.yml to:`, in a commit the pull request's branch doesn't have.
+    /// `And main has since changed the .td-review.yml to:`, in a commit the pull request's branch doesn't have.
     mutating func setMainFile(_ text: String) throws {
-        try expect(files.main == nil, "The scenario says twice what main changed the .revid.yml to.")
+        try expect(files.main == nil, "The scenario says twice what main changed the .td-review.yml to.")
         files.main = .text(text)
     }
 
@@ -49,7 +49,7 @@ struct ConfigWorld {
         files.uncommitted[name] = text
     }
 
-    /// `And the package is in Packages/Ledger, and the repository root has its own .revid.yml:`.
+    /// `And the package is in Packages/Ledger, and the repository root has its own .td-review.yml:`.
     mutating func setPackage(_ directory: String, rootFile text: String) throws {
         try expect(files.package.isEmpty, "The scenario says twice where the package is.")
         files.package = ChangedPathDiff.normalisedPrefix(directory)
@@ -57,7 +57,7 @@ struct ConfigWorld {
         files.atRoot = text
     }
 
-    /// `And the command line has --tier 0`. A value `revid pr` refuses fails, as no run would have it.
+    /// `And the command line has --tier 0`. A value `td-review pr` refuses fails, as no run would have it.
     mutating func addOption(_ option: String, _ value: String) throws {
         let number = Double(value)
         let whole = Int(value)
@@ -76,11 +76,11 @@ struct ConfigWorld {
         }
     }
 
-    /// `When the configuration is read`: as every revid command does it once it knows the head (find the base
+    /// `When the configuration is read`: as every TD-Review command does it once it knows the head (find the base
     /// commit, load its file or `--config`'s, refuse reserved variables, then resolve against the command line and
     /// the defaults).
     mutating func read() throws {
-        try expect(files.base != nil, "The scenario doesn't say what the .revid.yml is.")
+        try expect(files.base != nil, "The scenario doesn't say what the .td-review.yml is.")
         do {
             let loaded = try ConfigRepository.load(files, base: baseOption, config: configOption)
             try SwiftDeterminismControls.checkConfigured(loaded.config, origin: loaded.file.label)
@@ -108,15 +108,16 @@ struct ConfigWorld {
     }
 
     /// `When the pull request is judged`: the options the scenario gives. Its files are the pull request's, so a
-    /// `.revid.yml` given by the steps of config/ would be ignored, and fails instead.
+    /// `.td-review.yml` given by the steps of config/ would be ignored, and fails instead.
     func requireOptionsAlone() throws -> Options {
         try expect(
-            files == ConfigFiles(), "Give the .revid.yml as a file of the pull request: \".revid.yml at base is:\"."
+            files == ConfigFiles(),
+            "Give the .td-review.yml as a file of the pull request: \".td-review.yml at base is:\"."
         )
         return Options(base: baseOption, file: configOption, values: commandLine)
     }
 
-    /// Every setting with its value and source, as `revid config --explain` lists them. The values a run uses are
+    /// Every setting with its value and source, as `td-review config --explain` lists them. The values a run uses are
     /// kept apart from that list, so one that differs fails.
     func requireSettings() throws -> [ConfigEntry] {
         let config = try requireConfig()
@@ -124,7 +125,7 @@ struct ConfigWorld {
         for entry in config.entries {
             try expect(
                 used[entry.key] == entry.values,
-                "revid lists \(entry.values) for \(entry.key), and a run would use \(used[entry.key] ?? [])."
+                "TD-Review lists \(entry.values) for \(entry.key), and a run would use \(used[entry.key] ?? [])."
             )
         }
         return config.entries
@@ -135,13 +136,13 @@ struct ConfigWorld {
         try requireConfig().report.file
     }
 
-    /// What revid warns of on reading the file.
+    /// What TD-Review warns of on reading the file.
     func requireWarnings() throws -> [String] {
         _ = try requireConfig()
         return warnings
     }
 
-    /// The values `revid pr` and `revid classify` read, by the setting's name.
+    /// The values `td-review pr` and `td-review classify` read, by the setting's name.
     private static func usedValues(_ config: ResolvedConfig) -> [String: [String]] {
         let seconds = config.watchdog
         return [
@@ -157,7 +158,7 @@ struct ConfigWorld {
 
     func requireError() throws -> ConfigError {
         switch try requireOutcome() {
-        case .success: throw StepFailure("revid accepts the file.")
+        case .success: throw StepFailure("TD-Review accepts the file.")
         case .failure(let error): return error
         }
     }
@@ -165,7 +166,7 @@ struct ConfigWorld {
     private func requireConfig() throws -> ResolvedConfig {
         switch try requireOutcome() {
         case .success(let config): return config
-        case .failure(let error): throw StepFailure("revid refuses the file: \(error)")
+        case .failure(let error): throw StepFailure("TD-Review refuses the file: \(error)")
         }
     }
 

@@ -2,7 +2,7 @@ import Foundation
 import TDReviewCore
 import Testing
 
-/// ID-6 (E64): `revid classify --format json` shows every match's `method`, `score` and
+/// ID-6 (E64): `td-review classify --format json` shows every match's `method`, `score` and
 /// `threshold`; New and Dropped rows have no match.
 @Suite("ID-6: the classify JSON shows each match's method, score and threshold")
 struct ClassificationMatchJSONTests {

@@ -3,9 +3,9 @@ import TDReviewCore
 @testable import TDReviewSwiftProfile
 import Testing
 
-/// ID-1, D19, D20, D25, D26: `revid inventory` reads a directory's test targets from its manifest. Each layout is also
-/// committed, and classification's inventory of that commit must list the same tests.
-@Suite("revid inventory finds a package's tests as classification does (ID-1, D19, D26)")
+/// ID-1, D19, D20, D25, D26: `td-review inventory` reads a directory's test targets from its manifest. Each layout is
+/// also committed, and classification's inventory of that commit must list the same tests.
+@Suite("td-review inventory finds a package's tests as classification does (ID-1, D19, D26)")
 struct PackageCheckoutTests {
     private typealias Layouts = LayoutWholeDirectoryTests
 
@@ -192,7 +192,7 @@ struct PackageCheckoutTests {
     @Test("A package path that is itself a link lists the same tests")
     func linkedRoot() throws {
         let fixture = try PackageRepositoryFixture()
-        let link = FileManager.default.temporaryDirectory.appendingPathComponent("revid-link-\(UUID().uuidString)")
+        let link = FileManager.default.temporaryDirectory.appendingPathComponent("td-review-link-\(UUID().uuidString)")
         defer {
             fixture.remove()
             try? FileManager.default.removeItem(at: link)

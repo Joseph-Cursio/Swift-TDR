@@ -17,7 +17,7 @@ struct FetchFailureTests {
             origin = try CorpusGitFixture()
             corpus = try CorpusTemporaryDirectory()
             clones = FileManager.default.temporaryDirectory
-                .appendingPathComponent("revid-corpus-failures-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("td-review-corpus-failures-\(UUID().uuidString)", isDirectory: true)
             try origin.write("Package.swift", ScreenFixtures.manifest)
             try origin.write("Sources/Lib/Lib.swift", ScreenFixtures.library)
             try origin.write("Tests/LibTests/MathTests.swift", ScreenFixtures.baseTests)
@@ -104,7 +104,7 @@ struct FetchFailureTests {
         let runner = FailingRemoteRunner { _, _ in nil }
         let report = try CorpusOperations.fetchDraw(
             "d1", clones: setup.clones, store: setup.corpus.store, git: runner.git
-        ) { _ in "/nonexistent/revid-corpus-gone" }
+        ) { _ in "/nonexistent/td-review-corpus-gone" }
         #expect(report.repositories.map(\.action) == [.failed])
         #expect(report.exitStatus == .partial)
         #expect(runner.pauses.isEmpty)

@@ -1,7 +1,7 @@
 import Foundation
 import Gherkin
 
-/// Text that revid prints, and what a Then step can say of it. A failure shows all of it.
+/// Text that TD-Review prints, and what a Then step can say of it. A failure shows all of it.
 struct PrintedText {
     /// What the text is, as a sentence starts with it.
     let what: String

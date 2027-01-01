@@ -30,7 +30,7 @@ struct LocaleProbeTests {
     }
 
     static func temporaryDirectory() throws -> String {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("revid-e102-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("td-review-e102-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url.path
     }
@@ -57,7 +57,7 @@ struct LocaleProbeTests {
         "the probe exited with status 3",
         "the probe was stopped by signal 9",
         "the probe's output could not be read",
-        "revid's own executable could not be found",
+        "TD-Review's own executable could not be found",
     ]
 
     @Test("A default formatter's sample follows its locale")
@@ -177,14 +177,14 @@ struct LocaleProbeTests {
         let cases: [(LocaleProbeLaunch, String)] = [
             (Self.script("exit 3"), "the probe exited with status 3"),
             // SIGTERM reaches the probe even after a pipeline in this process installed `CleanupRegistry`'s
-            // handlers, which ignore it in revid (E103).
+            // handlers, which ignore it in TD-Review (E103).
             (Self.script("kill -TERM $$"), "the probe was stopped by signal 15"),
             (Self.script("true"), unreadable),
             (Self.writing("not json"), unreadable),
             (Self.writing(#"{"identifier":"","runnerSettings":[],"sample":"1"}"#), unreadable),
             (Self.writing(#"{"identifier":"en_US","runnerSettings":[],"sample":"\#(long)"}"#), unreadable),
-            (.command(["/nonexistent/revid", LocaleProbe.subcommand]), "the probe could not be started"),
-            (.executableNotFound, "revid's own executable could not be found"),
+            (.command(["/nonexistent/td-review", LocaleProbe.subcommand]), "the probe could not be started"),
+            (.executableNotFound, "TD-Review's own executable could not be found"),
         ]
         for (launch, reason) in cases {
             let reading = try Self.reading(launch)

@@ -20,7 +20,8 @@ struct GitExportTests {
         #expect(FileManager.default.fileExists(atPath: ran.path), "git itself runs the hook")
         try FileManager.default.removeItem(at: ran)
 
-        let target = FileManager.default.temporaryDirectory.appendingPathComponent("revid-hook-\(UUID().uuidString)")
+        let target = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-hook-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: target) }
         _ = try GitRepository.discover(containing: fixture.root.path).export(commit, to: target.path)
         #expect(!FileManager.default.fileExists(atPath: ran.path))
@@ -39,14 +40,15 @@ struct GitExportTests {
         try fixture.write("Package.swift", "// uncommitted")
         let indexBefore = try Data(contentsOf: fixture.root.appendingPathComponent(".git/index"))
 
-        let target = FileManager.default.temporaryDirectory.appendingPathComponent("revid-export-\(UUID().uuidString)")
+        let target = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-export-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: target) }
         try fixture.repository.export(base, to: target.path)
 
         #expect(try String(contentsOf: target.appendingPathComponent("Package.swift"), encoding: .utf8) == "// base")
         // export-ignore is honoured by `git archive`, not by the export: the build may need the file.
         #expect(FileManager.default.fileExists(atPath: target.appendingPathComponent("Sources/A.swift").path))
-        #expect(!FileManager.default.fileExists(atPath: target.path + ".revid-index"))
+        #expect(!FileManager.default.fileExists(atPath: target.path + ".td-review-index"))
         #expect(try Data(contentsOf: fixture.root.appendingPathComponent(".git/index")) == indexBefore)
         let checkout = try String(contentsOf: fixture.root.appendingPathComponent("Package.swift"), encoding: .utf8)
         #expect(checkout == "// uncommitted")
@@ -62,21 +64,22 @@ struct GitExportTests {
     }
 
     private static func target() -> URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("revid-export-\(UUID().uuidString)")
+        FileManager.default.temporaryDirectory.appendingPathComponent("td-review-export-\(UUID().uuidString)")
     }
 
     @Test("The private index lives beside the target, so a committed file of any name is written as is")
     func indexOutsideTarget() throws {
         let fixture = try GitFixture()
         defer { fixture.remove() }
-        try fixture.write(".revid-export-index", "mine")
-        try fixture.write(".revid-index", "mine too")
+        try fixture.write(".td-review-export-index", "mine")
+        try fixture.write(".td-review-index", "mine too")
         let commit = try fixture.commit("names")
         let target = Self.target()
         defer { try? FileManager.default.removeItem(at: target) }
         try fixture.repository.export(commit, to: target.path)
-        #expect(try String(contentsOf: target.appendingPathComponent(".revid-export-index"), encoding: .utf8) == "mine")
-        #expect(try String(contentsOf: target.appendingPathComponent(".revid-index"), encoding: .utf8) == "mine too")
+        for (name, text) in [(".td-review-export-index", "mine"), (".td-review-index", "mine too")] {
+            #expect(try String(contentsOf: target.appendingPathComponent(name), encoding: .utf8) == text)
+        }
     }
 
     @Test("Paths that differ only in case are written and reported, not an error")
@@ -129,7 +132,8 @@ struct GitExportTests {
         let gitlink = "160000,\(String(repeating: "2", count: 40)),Tests/T/Sub"
         try fixture.git("update-index", "--add", "--cacheinfo", gitlink)
         let commit = try fixture.commitIndex("gitlink")
-        let target = FileManager.default.temporaryDirectory.appendingPathComponent("revid-paths-\(UUID().uuidString)")
+        let target = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-paths-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: target) }
         let before = Date().addingTimeInterval(-1)
         let result = try fixture.repository.export(commit, to: target.path, paths: ["Tests/T"])

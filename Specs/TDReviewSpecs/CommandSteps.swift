@@ -2,7 +2,7 @@ import Foundation
 import Gherkin
 import TDReviewCore
 
-/// The steps of Features/command: the built `revid`, run in a repository with the pull request's files.
+/// The steps of Features/command: the built `td-review`, run in a repository with the pull request's files.
 enum CommandSteps {
     private static let signals = ["SIGINT": SIGINT, "SIGTERM": SIGTERM, "SIGHUP": SIGHUP]
 
@@ -17,7 +17,7 @@ enum CommandSteps {
         try registry.define("the command {string} has run") { world, context in
             world.command.earlier.append((context.arguments[0].text, nil))
         }
-        try registry.define("revid's folder in the temporary directory is a link to the package") { world, _ in
+        try registry.define("TD-Review's folder in the temporary directory is a link to the package") { world, _ in
             world.command.hasLinkedRuns = true
         }
         try registry.define("the command is {string}") { world, context in

@@ -7,7 +7,7 @@ struct PlantedFixtureLintTests {
     /// A fixture directory named `bad` holding `key` and a one-file base tree, in a temporary root.
     static func fixture(_ key: String) throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-planted-lint-\(UUID().uuidString)")
+            .appendingPathComponent("td-review-planted-lint-\(UUID().uuidString)")
             .appendingPathComponent("bad", isDirectory: true)
         let base = directory.appendingPathComponent("base/Sources/Lib")
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)

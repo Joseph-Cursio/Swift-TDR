@@ -6,7 +6,7 @@ import TDReviewCore
 /// On macOS a test process whose `HOME` is a new, empty directory has no default keychain, and a
 /// file-based Keychain call with user interaction allowed then blocks (presumably on a "keychain not found"
 /// prompt nobody can answer) until the watchdog stops it (splint #32 in the NFR-15 study: three
-/// `CredentialTests` read TIMEOUT). Before each test process revid creates an empty keychain with an
+/// `CredentialTests` read TIMEOUT). Before each test process TD-Review creates an empty keychain with an
 /// empty password in that home, unlocked and with no lock timeout, and makes it the home's default and
 /// only user search-list entry. A test's items land there and go with the arm's workspace, and the
 /// developer's own keychains are not on the search list. Elsewhere it does nothing.
@@ -14,13 +14,13 @@ import TDReviewCore
 /// The commands run in one supervised shell: each supervised process costs about 0.7 s of polling and
 /// process listings, and every test process pays for this setup (#29).
 enum TestKeychain {
-    static let fileName = "revid-test.keychain-db"
+    static let fileName = "td-review-test.keychain-db"
     static let logName = "keychain.txt"
     /// Seconds one `security` command may take before the supervisor stops it: the script's line before each
     /// command is output, so every command gets the whole time.
     static let inactivityTimeout = 30.0
     /// Starts the line the script writes before each command; the command's name follows.
-    static let stepMarker = "revid-step: "
+    static let stepMarker = "td-review-step: "
 
     /// The keychain's path in `home`.
     static func path(home: String) -> String {

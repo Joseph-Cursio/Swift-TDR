@@ -3,7 +3,7 @@ import Foundation
 import TDReviewCore
 import TDReviewSwiftProfile
 
-/// `revid classify`: one change class per test between two commits (CL-1, §6.4), with
+/// `td-review classify`: one change class per test between two commits (CL-1, §6.4), with
 /// every changed path and its IN-6 class.
 ///
 /// Reads committed trees only, so the checkout is never touched (NFR-4, D17). Each revision's

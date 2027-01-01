@@ -24,10 +24,10 @@ struct LedgerGoldenTests {
         )
         report.findings = outcome.report
         report.linkage = LedgerFixture.linkage
-        // CF-3: the fixture has no .revid.yml, so every value is the profile's default.
+        // CF-3: the fixture has no .td-review.yml, so every value is the profile's default.
         report.config = ResolvedConfig(
             commandLine: ResolvedConfig.CommandLine(), config: TDReviewConfig(),
-            file: .none(path: ".revid.yml", commit: "3f1c2ab")
+            file: .none(path: ".td-review.yml", commit: "3f1c2ab")
         ).report
         return report
     }

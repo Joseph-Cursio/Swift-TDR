@@ -4,7 +4,7 @@ import TDReviewCore
 import Testing
 
 /// D20's rules for the links ``CheckoutWalk`` meets on disk, each beside what classification reads at a commit.
-@Suite("revid inventory follows links as classification does (ID-1, D20)")
+@Suite("td-review inventory follows links as classification does (ID-1, D20)")
 struct PackageCheckoutLinkTests {
     private typealias Layouts = LayoutWholeDirectoryTests
 

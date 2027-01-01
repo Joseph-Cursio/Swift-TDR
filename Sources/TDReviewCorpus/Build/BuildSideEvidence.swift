@@ -1,17 +1,17 @@
 import Foundation
 
-/// What revid's report says about one side's build: revid's own disclosure lines for the side, the
-/// compiler diagnostics revid located, its unlocated build errors, the status details and the build
+/// What TD-Review's report says about one side's build: TD-Review's own disclosure lines for the side, the
+/// compiler diagnostics TD-Review located, its unlocated build errors, the status details and the build
 /// log's lines. ``BuildCauseRule`` reads located diagnostics, then unlocated errors, the log and the
 /// details.
 public struct BuildSideEvidence: Hashable, Sendable {
     /// The header's disclosure lines about this side (EX-10's cutoff lines among them).
     public var disclosures: [String]
-    /// Compiler errors revid located: the arm's `build_diagnostics` that carry a location, or a
+    /// Compiler errors TD-Review located: the arm's `build_diagnostics` that carry a location, or a
     /// repaired side's DNC details.
     public var diagnostics: [String]
     /// The arm's `build_diagnostics` without a location, as messages: SwiftPM and clang `error:`
-    /// lines, and revid's "the link failed".
+    /// lines, and TD-Review's "the link failed".
     public var unlocated: [String]
     /// The arm's status detail, E100's head line, failed-target reasons.
     public var details: [String]

@@ -1,7 +1,7 @@
 import Foundation
 
-/// E128: the limits on a pull request's own `.revid.yml`. Nobody has reviewed it yet, and revid reads it only to say
-/// what it does to the known-flaky list, so a file that could take the YAML parser minutes is left unread.
+/// E128: the limits on a pull request's own `.td-review.yml`. Nobody has reviewed it yet, and TD-Review reads it only
+/// to say what it does to the known-flaky list, so a file that could take the YAML parser minutes is left unread.
 ///
 /// Yams hashes each key with all that is inside it, once per level of nesting, so the time grows with the size times
 /// the depth, and with what an alias stands for. The checks read bytes, not YAML: each counts at least what the parser

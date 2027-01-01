@@ -3,7 +3,7 @@ import TDReviewCore
 import Testing
 
 /// §4's use cases at MVP acceptance (M1 exit): UC-1 to UC-4, each a small package whose PR goes
-/// through the real `revid pr` at tier 2. Runs only with `TD_REVIEW_E2E=1`.
+/// through the real `td-review pr` at tier 2. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
     "UC-1 to UC-4: use-case acceptance on real PRs (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
@@ -40,9 +40,9 @@ struct UseCaseAcceptanceTests {
         return try fixture.commit(message)
     }
 
-    /// `revid pr` between `base` and `head` in `format`.
+    /// `td-review pr` between `base` and `head` in `format`.
     static func pr(_ fixture: GitFixture, _ base: String, _ head: String, format: String) throws -> CLIRun {
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--format", format,
         ])
         #expect(run.status == ExitStatus.completed.rawValue, "\(run.stderr)")

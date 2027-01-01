@@ -59,7 +59,7 @@ public enum ClassificationDisclosures {
     public static let notBuilt =
         "not built: classifier contradiction (CL-8, needs outcomes), manual matching (ID-7), "
             + "commit chaining (ID-8), production diff summary (CL-7)"
-    /// `revid pr`'s version of ``notBuilt``: the findings engine applies CL-8 and builds CL-7's
+    /// `td-review pr`'s version of ``notBuilt``: the findings engine applies CL-8 and builds CL-7's
     /// hunks, so only ID-7 and ID-8 are still deferred.
     public static let notBuiltForPR = "not built: manual matching (ID-7), commit chaining (ID-8)"
 
@@ -118,10 +118,10 @@ public enum ClassificationDisclosures {
         changedPaths.filter { $0.pathClass == .other }.map(\.path).sorted()
     }
 
-    /// D24: where `revid classify`'s text report lists the paths a shortened IN-6 warning counts.
+    /// D24: where `td-review classify`'s text report lists the paths a shortened IN-6 warning counts.
     public static let listedUnderChangedPaths = "listed as other under Changed paths"
 
-    /// E99: where `revid pr`'s text report and Markdown comment send the reader for the paths a
+    /// E99: where `td-review pr`'s text report and Markdown comment send the reader for the paths a
     /// shortened IN-6 warning counts: only the JSON document lists the changed paths.
     public static let listedInJSON = "listed as other in --format json's changed_paths"
 

@@ -81,7 +81,7 @@ enum MarkdownFindingTable {
         return ["\(held) held\(other) rows are not listed: \(allHint)"]
     }
 
-    static let allHint = "\(MarkdownText.code("revid pr --all")) and the JSON list them"
+    static let allHint = "\(MarkdownText.code("td-review pr --all")) and the JSON list them"
 
     /// One table row. `emphasis` (the main table) bolds the finding and, in a row counted in k,
     /// the new code's cells; the words carry the meaning either way (RP-9).
@@ -100,7 +100,7 @@ enum MarkdownFindingTable {
             }
         }
         if case .row = entry {
-            // ID-4: revid's own template with a count, so prose (NFR-14 covers supplied text).
+            // ID-4: TD-Review's own template with a count, so prose (NFR-14 covers supplied text).
             let notes = [FindingTableRenderer.repeats(row)].compactMap(\.self) + FindingTableRenderer.rowNotes(row)
             finding = ([finding] + notes.map(MarkdownText.prose))
                 .filter { !$0.isEmpty }.joined(separator: " · ")

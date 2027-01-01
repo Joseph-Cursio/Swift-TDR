@@ -1,7 +1,7 @@
 import Foundation
 import TDReviewCore
 
-/// NFR-1: replaces the run's scratch directory (`$TMPDIR/revid-arms/<uuid>`, in either of
+/// NFR-1: replaces the run's scratch directory (`$TMPDIR/td-review-arms/<uuid>`, in either of
 /// macOS's spellings) with `<run>` in everything the report carries, so two runs of the same
 /// commits print the same bytes. E89: a SwiftPM temporary directory's random suffix
 /// (`TemporaryDirectory.1dGFzO`) reads `TemporaryDirectory.<tmp>` (``temporaryDirectories(in:)``).

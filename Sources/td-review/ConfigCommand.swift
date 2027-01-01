@@ -3,20 +3,23 @@ import Foundation
 import TDReviewCore
 import TDReviewSwiftProfile
 
-/// `revid config`: the configuration `revid pr` would run with (CF-1). `--explain` adds where
-/// each value came from: the command line, `.revid.yml` at the base commit, or the profile's
+/// `td-review config`: the configuration `td-review pr` would run with (CF-1). `--explain` adds where
+/// each value came from: the command line, `.td-review.yml` at the base commit, or the profile's
 /// default (CF-3, E58). Reads committed trees only, and never builds or runs anything. A file
-/// revid cannot use exits 2 with the line at fault (RP-8).
+/// TD-Review cannot use exits 2 with the line at fault (RP-8).
 struct ConfigCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "config",
-        abstract: "Show the configuration revid pr would use; --explain says where each value came from."
+        abstract: "Show the configuration td-review pr would use; --explain says where each value came from."
     )
 
     @Flag(name: .long, help: "Show where each value came from (CF-3).")
     var explain = false
 
-    @Option(name: .long, help: "Base revision whose .revid.yml is read. Default: merge-base with the default branch.")
+    @Option(
+        name: .long,
+        help: "Base revision whose .td-review.yml is read. Default: merge-base with the default branch."
+    )
     var base: String?
 
     @Option(name: .long, help: "Head revision. Default: HEAD.")
@@ -28,13 +31,13 @@ struct ConfigCommand: ParsableCommand {
     @Option(name: .long, help: ArgumentHelp(RunConfiguration.configHelp))
     var config: String?
 
-    @Option(name: .long, help: "As revid pr's --tier, to see what it overrides.")
+    @Option(name: .long, help: "As td-review pr's --tier, to see what it overrides.")
     var tier: Int?
 
-    @Option(name: .long, help: "As revid pr's --repeat.")
+    @Option(name: .long, help: "As td-review pr's --repeat.")
     var `repeat`: Int?
 
-    @Option(name: .long, help: "As revid pr's --watchdog.")
+    @Option(name: .long, help: "As td-review pr's --watchdog.")
     var watchdog: Double?
 
     func validate() throws {

@@ -2,15 +2,16 @@ import ArgumentParser
 import Foundation
 import TDReviewCore
 
-/// `revid clean` (NFR-7, E135): stops what killed runs left running and removes their folders, and SwiftPM's lock files
-/// for them. A run whose owning revid process is still running is left alone, as is one that was kept on purpose.
+/// `td-review clean` (NFR-7, E135): stops what killed runs left running and removes their folders, and SwiftPM's lock
+/// files for them. A run whose owning TD-Review process is still running is left alone, as is one that was kept on
+/// purpose.
 struct CleanCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "clean",
-        abstract: "Stop what killed runs of revid pr left running, and remove their files.",
+        abstract: "Stop what killed runs of td-review pr left running, and remove their files.",
         discussion: """
             The files are the arm workspaces, logs and homes in the temporary directory. Runs made with \
-            --keep-workspaces stay, and so do those of a revid that is still running.
+            --keep-workspaces stay, and so do those of a TD-Review that is still running.
             """
     )
 
@@ -20,9 +21,9 @@ struct CleanCommand: ParsableCommand {
     @Flag(name: .long, help: "Also remove the runs made with --keep-workspaces.")
     var kept = false
 
-    /// Where `revid pr` puts each run's scratch directory.
+    /// Where `td-review pr` puts each run's scratch directory.
     static var scratchRoot: String {
-        FileManager.default.temporaryDirectory.appendingPathComponent("revid-arms", isDirectory: true).path
+        FileManager.default.temporaryDirectory.appendingPathComponent("td-review-arms", isDirectory: true).path
     }
 
     func run() throws {

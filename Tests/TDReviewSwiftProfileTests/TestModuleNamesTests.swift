@@ -36,7 +36,7 @@ struct TestModuleNamesTests {
         .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1")
     )
     func everyCharacter() throws {
-        let root = FileManager.default.temporaryDirectory.appending(path: "revid-c99-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appending(path: "td-review-c99-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root.appending(path: "T"), withIntermediateDirectories: true)
         try Data("import Testing\n".utf8).write(to: root.appending(path: "T/T.swift"))

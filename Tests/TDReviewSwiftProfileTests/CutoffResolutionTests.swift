@@ -145,7 +145,7 @@ struct CutoffResolutionTests {
     @Test("A rewritten Package.resolved keeps SwiftPM's other fields and changes only the moved pin's state")
     func rewritesResolvedFile() throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-cutoff-\(UUID().uuidString)")
+            .appendingPathComponent("td-review-cutoff-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let path = directory.appendingPathComponent("Package.resolved").path

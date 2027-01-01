@@ -3,7 +3,7 @@ import TDReviewCore
 
 /// ``CommandRunner`` on Foundation `Process`. Standard input comes from a temporary file, standard
 /// error goes to one and standard output is read to the end before `waitUntilExit`, so no pipe can
-/// fill up and deadlock (the same shape as revid's git runner).
+/// fill up and deadlock (the same shape as TD-Review's git runner).
 public struct ProcessCommandRunner: CommandRunner, Sendable {
     /// Inherited variables left out of every child's environment.
     public var removedVariables: [String]
@@ -38,8 +38,8 @@ public struct ProcessCommandRunner: CommandRunner, Sendable {
         process.environment = childEnvironment(inherited: ProcessInfo.processInfo.environment, environment: environment)
 
         let scratch = FileManager.default.temporaryDirectory
-        let stderrURL = scratch.appendingPathComponent("revid-corpus-stderr-\(UUID().uuidString)")
-        let stdinURL = scratch.appendingPathComponent("revid-corpus-stdin-\(UUID().uuidString)")
+        let stderrURL = scratch.appendingPathComponent("td-review-corpus-stderr-\(UUID().uuidString)")
+        let stdinURL = scratch.appendingPathComponent("td-review-corpus-stdin-\(UUID().uuidString)")
         defer {
             try? FileManager.default.removeItem(at: stderrURL)
             try? FileManager.default.removeItem(at: stdinURL)

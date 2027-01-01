@@ -11,8 +11,8 @@ struct EnvironmentStepsTests {
             And the shell has the variable LEDGER_MODE with the value "practice"
 
         """
-    // The shell starts the stand-in itself, so no build and no run of the tests has revid's list of variables.
-    private static let swift = "    When the command is \"revid --version; swift build --build-tests"
+    // The shell starts the stand-in itself, so no build and no run of the tests has TD-Review's list of variables.
+    private static let swift = "    When the command is \"td-review --version; swift build --build-tests"
 
     static let wrongResults: [GlueCase] = [
         GlueCase(
@@ -31,13 +31,13 @@ struct EnvironmentStepsTests {
         GlueCase(
             "a command that builds nothing", fails: "neither the builds nor the tests get LEDGER_MODE",
             saying: "The command started nothing that builds", steps: files
-                + "    When the command is \"revid --version\"\n"
+                + "    When the command is \"td-review --version\"\n"
                 + "    Then neither the builds nor the tests get LEDGER_MODE"
         ),
         GlueCase(
             "a variable the shell doesn't have", fails: "neither the builds nor the tests get LEDGER_MOOD",
             saying: "The scenario's shell has no variable LEDGER_MOOD", steps: files
-                + "    When the command is \"revid --version\"\n"
+                + "    When the command is \"td-review --version\"\n"
                 + "    Then neither the builds nor the tests get LEDGER_MOOD"
         ),
         GlueCase(

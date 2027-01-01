@@ -7,7 +7,7 @@ public enum TreePartition: String, CaseIterable, Hashable, Sendable, Codable {
     /// IN-2, §6.6: test, test-support and resource/snapshot paths make the test tree, the part a
     /// hybrid swaps in. Every other path (production, manifest, provider config, unclassified)
     /// stays with the production revision's export, so it keys the production partition: a
-    /// change revid cannot place still changes a key.
+    /// change TD-Review cannot place still changes a key.
     public init(_ pathClass: PathClass) {
         switch pathClass {
         case .test, .testSupport, .resourceOrSnapshot:

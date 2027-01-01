@@ -2,11 +2,11 @@ import Foundation
 import Gherkin
 import TDReviewCore
 
-/// A stand-in for the `swift` command, first on the PATH of the `revid` a scenario runs.
+/// A stand-in for the `swift` command, first on the PATH of the `td-review` a scenario runs.
 ///
 /// It builds nothing and runs no test. It answers `swift --version`, says that a build worked, and for `swift test`
 /// writes the event stream of the tests it finds in the workspace, with the results the scenario gives them. So
-/// everything revid does itself is real, and a run takes a second. It can also wait in the middle of a build or of
+/// everything TD-Review does itself is real, and a run takes a second. It can also wait in the middle of a build or of
 /// the tests, for the scenarios that stop a run.
 struct StandInSwift {
     /// Where a run is when it waits to be stopped.

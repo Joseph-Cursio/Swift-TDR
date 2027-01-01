@@ -22,9 +22,9 @@ public extension Ledger {
         return Self(draws: draws + [entry])
     }
 
-    /// The ledger with `name` opened by `revidCommit` and the revid binary of SHA-256 `revidBinary`; a
+    /// The ledger with `name` opened by `revidCommit` and the TD-Review binary of SHA-256 `tdReviewBinary`; a
     /// draw already opened keeps its first commit and binary.
-    func opening(_ name: String, revidCommit: String, revidBinary: String? = nil) throws -> Self {
+    func opening(_ name: String, revidCommit: String, tdReviewBinary: String? = nil) throws -> Self {
         guard let index = draws.firstIndex(where: { $0.name == name }) else {
             throw CorpusError.missingInput("the ledger has no draw named \(name)")
         }
@@ -32,7 +32,7 @@ public extension Ledger {
         if !ledger.draws[index].opened {
             ledger.draws[index].opened = true
             ledger.draws[index].openedRevidCommit = revidCommit
-            ledger.draws[index].openedRevidBinary = revidBinary
+            ledger.draws[index].openedRevidBinary = tdReviewBinary
         }
         return ledger
     }

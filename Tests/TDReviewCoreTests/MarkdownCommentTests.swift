@@ -82,10 +82,10 @@ struct MarkdownCommentTests {
         }
         // A rule text's quoted code stays code.
         #expect(text.contains("For a `looser (domain)` generator edit"))
-        #expect(text.contains("208 held rows are not listed: `revid pr --all` and the JSON list them"))
+        #expect(text.contains("208 held rows are not listed: `td-review pr --all` and the JSON list them"))
         #expect(text.contains("  behavior  suspicious     U2 LedgerTests.FormatterTests/formatsZeroAmount()"))
-        #expect(lines.dropLast().last?.hasPrefix("<sub>base `3f1c2ab` → head `7a44e10` · revid 0.1.0-dev") == true)
-        #expect(lines.dropLast().last?.hasSuffix("full report: `revid pr --format json`</sub>") == true)
+        #expect(lines.dropLast().last?.hasPrefix("<sub>base `3f1c2ab` → head `7a44e10` · td-review 0.1.0-dev") == true)
+        #expect(lines.dropLast().last?.hasSuffix("full report: `td-review pr --format json`</sub>") == true)
         #expect(text.hasSuffix("</sub>\n"))
     }
 
@@ -116,7 +116,7 @@ struct MarkdownCommentTests {
         let body = Inspect.bodyRows(text)
         #expect(body.count == 5)
         #expect(body.allSatisfy { Inspect.firstCell($0) == "SUSPICIOUS" })
-        #expect(text.contains("… 35 more suspicious-or-above: `revid pr --all` and the JSON list them"))
+        #expect(text.contains("… 35 more suspicious-or-above: `td-review pr --all` and the JSON list them"))
         #expect(Self.summaries(text).count { $0.hasSuffix("why flagged / why benign") } == 5)
     }
 
@@ -137,7 +137,7 @@ struct MarkdownCommentTests {
         let body = Inspect.bodyRows(text)
         #expect(body.count == 5)
         #expect(body.allSatisfy { $0.contains("` +2 more |") && $0.contains("**U2 ×3 Regression**") })
-        #expect(text.contains("… 2 more suspicious-or-above (6 rows): `revid pr --all` and the JSON list them"))
+        #expect(text.contains("… 2 more suspicious-or-above (6 rows): `td-review pr --all` and the JSON list them"))
     }
 
     @Test("RP-2 and RP-3 branches: a full-run cell, the Run line, other neutral rows and passed-or-skipped")
@@ -195,7 +195,7 @@ struct MarkdownCommentTests {
         let text = MarkdownComment.render(report)
         #expect(Self.summaries(text).contains("Expected (60)"))
         #expect(Inspect.bodyRows(text).count == 50)
-        #expect(text.contains("… 10 more: `revid pr --all` and the JSON list them"))
+        #expect(text.contains("… 10 more: `td-review pr --all` and the JSON list them"))
     }
 
     @Test("NZ-1: a group shows once in the main table, with ×n, its short hunk and its why-flagged section")

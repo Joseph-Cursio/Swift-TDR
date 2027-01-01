@@ -45,7 +45,8 @@ struct WatchdogTests {
 
     @Test("E95: a silent command is not killed while the supervision clock stalls, as when the machine sleeps")
     func suspensionIsNotInactivity() throws {
-        let log = FileManager.default.temporaryDirectory.appendingPathComponent("revid-e95-\(UUID().uuidString).log")
+        let log = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-e95-\(UUID().uuidString).log")
         defer { try? FileManager.default.removeItem(at: log) }
         let request = ProcessRequest(
             executable: "/bin/sh", arguments: ["-c", "/bin/sleep 3; echo after"],

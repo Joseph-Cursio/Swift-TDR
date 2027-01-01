@@ -9,7 +9,7 @@ struct CorpusTemporaryDirectory {
 
     init(contamination: [String] = []) throws {
         url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-corpus-tests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-corpus-tests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         try store.writeJSON(ContaminationList(repositories: contamination), to: store.contaminationURL)
     }

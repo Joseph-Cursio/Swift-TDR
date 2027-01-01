@@ -2,7 +2,7 @@ import TDReviewCore
 @testable import TDReviewSwiftProfile
 import Testing
 
-@Suite("A build gets a short list of revid's environment, never an unlisted variable (NFR-13, E116)")
+@Suite("A build gets a short list of TD-Review's environment, never an unlisted variable (NFR-13, E116)")
 struct SwiftBuildEnvironmentTests {
     static let shell = [
         "PATH": "/opt/swift/bin:/usr/bin", "HOME": "/Users/sam", "TMPDIR": "/t/", "DEVELOPER_DIR": "/X.app",
@@ -73,7 +73,7 @@ struct SwiftBuildEnvironmentTests {
         #expect(SwiftBuildEnvironment.environment(requested: [], inherited: plain)["GIT_SSH_COMMAND"] != nil)
     }
 
-    @Test("A test process gets the named variable over the file's, and never in place of revid's own")
+    @Test("A test process gets the named variable over the file's, and never in place of TD-Review's own")
     func testProcess() {
         let variables = SwiftBuildEnvironment.testVariables(
             pinned: ["MODE": "file", "KEPT": "file"], requested: ["MODE", "HOME", "TZ"],
@@ -166,9 +166,9 @@ struct SwiftBuildEnvironmentTests {
             requested: ["RUNNER_TEMP"], inherited: ["RUNNER_TEMP": "/var/runner/T"]
         )
         let scrubber = RunPathScrubber(
-            scratch: "/var/runner/T/revid-arms/ABC", machineRoots: MachineRoots(), redactions: redactions
+            scratch: "/var/runner/T/td-review-arms/ABC", machineRoots: MachineRoots(), redactions: redactions
         )
-        #expect(scrubber.scrub("/private/var/runner/T/revid-arms/ABC/r00/a /var/runner/T/b")
+        #expect(scrubber.scrub("/private/var/runner/T/td-review-arms/ABC/r00/a /var/runner/T/b")
             == "<run>/r00/a <RUNNER_TEMP>/b")
     }
 
@@ -206,10 +206,11 @@ struct SwiftBuildEnvironmentTests {
         #expect(SwiftBuildEnvironment.completed(["CI"], inherited: counted) == ["CI"])
     }
 
-    @Test("A variable revid sets itself is refused, since tests would not get it", arguments: ["TZ", "HOME", "PATH"])
+    @Test("A variable TD-Review sets itself is refused, as tests would not get it", arguments: ["TZ", "HOME", "PATH"])
     func reserved(name: String) {
         let problem = SwiftBuildEnvironment.problem(with: [name], inherited: [name: "x"])
-        #expect(problem?.hasPrefix("--pass-env cannot pass \(name): revid sets what every test process gets") == true)
+        let start = "--pass-env cannot pass \(name): TD-Review sets what every test process gets"
+        #expect(problem?.hasPrefix(start) == true)
     }
 
     @Test("Scrubbing twice changes nothing more, also where a placeholder's name holds another value")

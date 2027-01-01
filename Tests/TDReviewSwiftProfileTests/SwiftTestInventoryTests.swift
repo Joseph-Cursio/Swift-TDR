@@ -126,7 +126,7 @@ struct SwiftTestInventoryTests {
     @Test("A package walk maps Tests/<Target> to modules and flags collisions (SW-5a)")
     func packageWalk() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-inventory-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-inventory-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
 
         let target = root.appendingPathComponent("Tests/LedgerTests", isDirectory: true)

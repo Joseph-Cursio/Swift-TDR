@@ -8,7 +8,7 @@ struct ScreenDrawTests {
     @Test("Screening a draw writes screen.json and the sheet's screen columns, byte-identical on a rerun")
     func screenDraw() throws {
         let clones = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-corpus-clones-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-corpus-clones-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: clones) }
         let fixture = try CorpusGitFixture(
             at: clones.appendingPathComponent(String(ScreenFixtures.databaseId), isDirectory: true)

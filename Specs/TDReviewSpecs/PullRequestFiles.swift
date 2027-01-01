@@ -55,8 +55,8 @@ struct PullRequestFiles {
     private(set) var origin = Origin.local
     private(set) var mainBranch = "main"
 
-    /// `Given <path> at base is:`. Swift that doesn't parse fails the step, as revid would read a repaired version of
-    /// it and not what the scenario shows.
+    /// `Given <path> at base is:`. Swift that doesn't parse fails the step, as TD-Review would read a repaired version
+    /// of it and not what the scenario shows.
     mutating func write(_ text: String, to path: String, at revision: Revision) throws {
         try expect(texts[revision]?[path] == nil, "The scenario gives \(path) at \(revision.rawValue) twice.")
         try Self.check(text, at: path)

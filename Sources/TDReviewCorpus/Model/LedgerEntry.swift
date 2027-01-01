@@ -16,7 +16,7 @@ public struct LedgerEntry: Codable, Hashable, Sendable {
     /// The digest of the frame it was drawn from (``CorpusFrame/digest()``); every draw of one ledger
     /// records the same one, since the frame is frozen once a draw exists.
     public var frameSha256: String
-    /// The revid commit that drew it.
+    /// The TD-Review commit that drew it.
     public var revidCommit: String
     /// Whether that commit's tracked tree was dirty.
     public var revidDirty: Bool
@@ -27,6 +27,6 @@ public struct LedgerEntry: Codable, Hashable, Sendable {
     /// `git rev-parse HEAD` of the checkout the corpus tool ran from when a build opened it; not read
     /// from the binary (``openedRevidBinary`` names that).
     public var openedRevidCommit: String?
-    /// The SHA-256 of the revid binary that opened it.
+    /// The SHA-256 of the TD-Review binary that opened it.
     public var openedRevidBinary: String?
 }

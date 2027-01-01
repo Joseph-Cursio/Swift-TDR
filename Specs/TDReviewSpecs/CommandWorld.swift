@@ -2,7 +2,7 @@ import Foundation
 import Gherkin
 import TDReviewCore
 
-/// The built `revid` command, typed in the package's folder of a scenario's repository, and what it left.
+/// The built `td-review` command, typed in the package's folder of a scenario's repository, and what it left.
 struct CommandWorld {
     /// Each run of the tests starts a process that leaves its session, as a server does that puts itself in the
     /// background.
@@ -34,7 +34,8 @@ struct CommandWorld {
         result = try PullRequestRepository.with(files) { repository in
             if hasLinkedRuns {
                 try FileManager.default.createSymbolicLink(
-                    at: repository.folder.appendingPathComponent("revid-arms"), withDestinationURL: repository.package
+                    at: repository.folder.appendingPathComponent("td-review-arms"),
+                    withDestinationURL: repository.package
                 )
             }
             for before in earlier {

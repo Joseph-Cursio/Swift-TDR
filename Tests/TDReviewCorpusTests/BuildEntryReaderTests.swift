@@ -2,7 +2,7 @@ import Foundation
 @testable import TDReviewCorpus
 import Testing
 
-@Suite("corpus build: status and causes from hand-written revid pr --tier 0 documents (RP-5 wire names)")
+@Suite("corpus build: status and causes from hand-written td-review pr --tier 0 documents (RP-5 wire names)")
 struct BuildEntryReaderTests {
     private typealias Fixture = TDReviewReportFixtures
 
@@ -11,15 +11,15 @@ struct BuildEntryReaderTests {
         return BuildEntryReader.entry(id: "owner/repo#7", cutoff: "2025-03-14", result: result)
     }
 
-    @Test("NFR-9, E116: revid's own warning is never the evidence; its error line is")
+    @Test("NFR-9, E116: TD-Review's own warning is never the evidence; its error line is")
     func warningIsNotEvidence() {
-        let warning = "warning: revid pr builds and runs the code of both commits (base a, head b)\n"
+        let warning = "warning: td-review pr builds and runs the code of both commits (base a, head b)\n"
         let error = "error: no Package.swift at . in base or head (D23)"
         let failed = Self.entry(Data(), exit: 2, stderr: warning + error + "\n")
         #expect(failed.evidenceBase == error)
         #expect(failed.evidenceHead == failed.evidenceBase)
         #expect(Self.entry(Data(), exit: 1, stderr: warning).evidenceBase
-            == "revid exited 1 and its JSON report did not read")
+            == "TD-Review exited 1 and its JSON report did not read")
         let trapped = Self.entry(Data(), exit: 1, stderr: warning + "Illegal instruction\n")
         #expect(trapped.evidenceBase == "Illegal instruction")
     }
@@ -166,10 +166,10 @@ struct BuildEntryReaderTests {
     func toolErrors() {
         let garbage = Self.entry(Data("{".utf8))
         #expect(garbage.status == .toolError)
-        #expect(garbage.evidenceBase == "revid exited 0 and its JSON report did not read")
+        #expect(garbage.evidenceBase == "TD-Review exited 0 and its JSON report did not read")
         let killed = Self.entry(Fixture.builds, exit: 137)
         #expect(killed.status == .toolError)
-        #expect(killed.evidenceBase == "revid exited 137")
+        #expect(killed.evidenceBase == "TD-Review exited 137")
         let missing = Self.entry(Fixture.document(arms: [Fixture.arm("R00")]))
         #expect(missing.status == .toolError)
         #expect(missing.evidenceHead == "the report has no arm R11")
@@ -203,7 +203,7 @@ struct BuildEntryReaderTests {
         #expect(located.1 == "Sources/A/A.swift:3:5: error: cannot find 'f' in scope")
     }
 
-    @Test("A revid killed by a signal is tool-error with no exit code, never RP-8's 2 or 3")
+    @Test("A TD-Review killed by a signal is tool-error with no exit code, never RP-8's 2 or 3")
     func signals() {
         for signal: Int32 in [2, 3, 11] {
             var result = Fixture.result(Fixture.builds, exit: signal, stderr: "")
@@ -211,7 +211,7 @@ struct BuildEntryReaderTests {
             let entry = BuildEntryReader.entry(id: "owner/repo#7", cutoff: "2025-03-14", result: result)
             #expect(entry.status == .toolError, "\(signal)")
             #expect(entry.exitCode == nil)
-            #expect(entry.evidenceBase == "revid was killed by signal \(signal)")
+            #expect(entry.evidenceBase == "TD-Review was killed by signal \(signal)")
             #expect(entry.causeBase == nil && entry.causeHead == nil)
         }
     }

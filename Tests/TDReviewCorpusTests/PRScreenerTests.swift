@@ -12,7 +12,7 @@ struct PRScreenerTests {
 
         init() throws {
             directory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("revid-corpus-clones-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("td-review-corpus-clones-\(UUID().uuidString)", isDirectory: true)
             fixture = try CorpusGitFixture(
                 at: directory.appendingPathComponent(String(ScreenFixtures.databaseId), isDirectory: true)
             )

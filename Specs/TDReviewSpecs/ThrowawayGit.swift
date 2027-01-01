@@ -42,7 +42,7 @@ enum ThrowawayGit {
     static func commit(_ files: [String: String], on ref: String, mark: Int, parent: Int? = nil) -> String {
         var lines = [
             "commit \(ref)", "mark :\(mark)",
-            "committer TDReview Specs <revid-specs@example.invalid> \(mark) +0000", "data 0",
+            "committer TDReview Specs <td-review-specs@example.invalid> \(mark) +0000", "data 0",
         ]
         if let parent {
             lines.append("from :\(parent)")

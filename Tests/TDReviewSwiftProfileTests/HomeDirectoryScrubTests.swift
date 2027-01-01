@@ -51,7 +51,7 @@ struct HomeDirectoryScrubTests {
 
     @Test("E114: the run's scratch and the package root are replaced before the home directory holding them")
     func order() {
-        let scratch = "/Users/sam/s/revid-arms/A"
+        let scratch = "/Users/sam/s/td-review-arms/A"
         let run = RunPathScrubber(scratch: scratch, machineRoots: Self.roots)
         let paths = PackagePaths(root: scratch + "/base/workspace", run: run)
         let text = "\(scratch)/base/workspace/Sources/A.swift \(scratch)/home /Users/sam/c"
@@ -66,7 +66,7 @@ struct HomeDirectoryScrubTests {
 
     @Test("E114, NO-2: a cell and an arm's evidence name no home directory, in a location either")
     func evidence() {
-        let scrubber = RunPathScrubber(scratch: "/var/T/revid-arms/A", machineRoots: Self.roots)
+        let scrubber = RunPathScrubber(scratch: "/var/T/td-review-arms/A", machineRoots: Self.roots)
         let issue = IssueEvidence(
             location: IssueLocation(path: "\(Self.developer)/S.swiftinterface", line: 3, column: 1),
             message: "in \(Self.developer)", details: ["\(Self.developer)/S.swiftinterface:3:1: note: here"],
@@ -99,7 +99,7 @@ struct HomeDirectoryScrubTests {
     @Test("E114: a home directory that is a symbolic link reads <home> through the link and its target")
     func symbolicLink() throws {
         let manager = FileManager.default
-        let directory = manager.temporaryDirectory.appending(path: "revid-home-\(UUID().uuidString)")
+        let directory = manager.temporaryDirectory.appending(path: "td-review-home-\(UUID().uuidString)")
         let target = directory.appending(path: "target"), link = directory.appending(path: "link")
         try manager.createDirectory(at: target, withIntermediateDirectories: true)
         defer { try? manager.removeItem(at: directory) }
@@ -112,19 +112,19 @@ struct HomeDirectoryScrubTests {
     @Test("E114: a package-relative location keeps its spelling, whatever its directories are named")
     func relativeLocation() {
         let linux = MachineRoots(temporary: ["/tmp"], home: ["/root"])
-        let scrubber = RunPathScrubber(scratch: "/w/revid-arms/A", machineRoots: linux)
+        let scrubber = RunPathScrubber(scratch: "/w/td-review-arms/A", machineRoots: linux)
         let location = IssueLocation(path: "Tests/App (iOS)/root/ATests.swift", line: 1)
         #expect(scrubber.scrub(IssueEvidence(location: location, message: "")).location == location)
     }
 
     @Test("E114, WL-1: why the linkage was not built names no home directory, though git's message does")
     func linkageReason() throws {
-        let home = FileManager.default.temporaryDirectory.appending(path: "revid-home-\(UUID().uuidString)")
+        let home = FileManager.default.temporaryDirectory.appending(path: "td-review-home-\(UUID().uuidString)")
             .path(percentEncoded: false)
         try FileManager.default.createDirectory(atPath: home + "/checkout", withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(atPath: home) }
         let context = PipelineTimingTests.context(root: home + "/checkout", clock: RunClock { 0 })
-        let scrubber = RunPathScrubber(scratch: "/w/revid-arms/A", machineRoots: MachineRoots(home: [home]))
+        let scrubber = RunPathScrubber(scratch: "/w/td-review-arms/A", machineRoots: MachineRoots(home: [home]))
         let linkage = SwiftMatrixPipeline.linkage(context.request, analysis: context.analysis, scrubber: scrubber)
         guard case .notBuilt(let reason) = linkage.state else {
             Issue.record("the linkage was built from a directory that is no repository")
@@ -135,7 +135,7 @@ struct HomeDirectoryScrubTests {
 
     @Test("NFR-1, E114: a scrubbed cell's issues are sorted by what they read")
     func sortedAfterScrub() {
-        let scrubber = RunPathScrubber(scratch: "/w/revid-arms/A", machineRoots: Self.roots)
+        let scrubber = RunPathScrubber(scratch: "/w/td-review-arms/A", machineRoots: Self.roots)
         let issues = ["/Users/sam/a.swift", "/opt/b.swift", "Tests/c.swift"].map {
             IssueEvidence(location: IssueLocation(path: $0, line: 1), message: "m")
         }

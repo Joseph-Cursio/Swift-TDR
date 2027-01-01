@@ -11,7 +11,7 @@
 /// opaque resource directories. Tools-version gates are not applied. Extensions compare
 /// case-sensitively, as SwiftPM's do (`S` and `H` are not `s` and `h`; `X.SWIFT` is not built).
 ///
-/// revid adds the textual-include extensions `inc`, `inl`, `tcc` and `tpp` (`.c.inc`, `.cc.inc`):
+/// TD-Review adds the textual-include extensions `inc`, `inl`, `tcc` and `tpp` (`.c.inc`, `.cc.inc`):
 /// SwiftPM calls them unhandled, but a C-family source compiles them through `#include`.
 enum SwiftPMFileRules {
     /// `builtinRules`: the `swift`, `clang` and `asm` compile rules.
@@ -29,7 +29,7 @@ enum SwiftPMFileRules {
         "metal", "xcprivacy",
     ]
 
-    /// E99: revid's addition beyond SwiftPM's table, files a C-family source `#include`s.
+    /// E99: TD-Review's addition beyond SwiftPM's table, files a C-family source `#include`s.
     static let textualIncludeExtensions: Set<String> = ["inc", "inl", "tcc", "tpp"]
 
     /// `computeContents`' ignored directory extensions, and the `docc` rule (ignored).
@@ -46,7 +46,7 @@ enum SwiftPMFileRules {
     /// everything inside it, hidden files included. The target directory gets the dot and ignored
     /// checks but is never opaque. Then a file in a `.lproj` directory is a localized resource, and
     /// any other file is built when its extension is a source, header or resource extension, or one
-    /// of revid's textual includes.
+    /// of TD-Review's textual includes.
     static func isBuilt(_ components: ArraySlice<String>) -> Bool {
         guard let file = components.last else {
             return false

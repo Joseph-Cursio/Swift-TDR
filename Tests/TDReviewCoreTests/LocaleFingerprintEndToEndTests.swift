@@ -6,7 +6,7 @@ import Testing
 /// sample its own test process sees, and both arms' fingerprints must give the same values, read by
 /// the run's one locale probe. Builds and runs two arms, so it runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr fingerprint locale end to end (TD_REVIEW_E2E=1)",
+    "td-review pr fingerprint locale end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
@@ -87,7 +87,7 @@ struct LocaleFingerprintEndToEndTests {
         try fixture.write("Sources/Loc/Loc.swift", "// a production comment\n" + Self.code)
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0",
             "--format", "json",
         ])

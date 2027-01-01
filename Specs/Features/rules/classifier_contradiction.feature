@@ -1,14 +1,14 @@
 Feature: An edit that looked structural and wasn't
 
-  revid gives a test its change class before it runs anything. An edit that touches neither the assertions nor the
+  TD-Review gives a test its change class before it runs anything. An edit that touches neither the assertions nor the
   inputs is structural, so the old and new versions should say the same of the same code. When the results show that
-  they don't, the class was wrong, and revid corrects it (CL-8). R00 and R01 are the old and new versions on the old
+  they don't, the class was wrong, and TD-Review corrects it (CL-8). R00 and R01 are the old and new versions on the old
   code, R10 and R11 the same two on the new code.
 
   Rule: When the two versions disagree on the same code, the edit counts as a change to the assertions
 
     It isn't known which way they changed, so the direction is unknown. The flag tells a reader of the JSON report
-    why this class isn't the one `revid classify` gives.
+    why this class isn't the one `td-review classify` gives.
 
     Scenario Outline: They disagree on <where>: R00 <R00>, R10 <R10>, R01 <R01>, R11 <R11>
       Given a modified-structural test

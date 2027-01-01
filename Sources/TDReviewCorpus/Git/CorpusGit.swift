@@ -1,7 +1,7 @@
 import Foundation
 import TDReviewCore
 
-/// The git commands of `corpus fetch` and `corpus screen`, in the corpus clones (never in the revid
+/// The git commands of `corpus fetch` and `corpus screen`, in the corpus clones (never in the TD-Review
 /// repository): clone, fetch, history queries and gitlinks. `GitRepository` stays read-only
 /// (NFR-4), so the writing commands live here.
 ///

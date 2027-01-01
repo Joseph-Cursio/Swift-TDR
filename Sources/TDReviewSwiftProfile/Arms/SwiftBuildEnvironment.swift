@@ -1,6 +1,6 @@
 import Foundation
 
-/// NFR-13 (E116): what `swift build` and `swift package resolve` get of revid's own environment.
+/// NFR-13 (E116): what `swift build` and `swift package resolve` get of TD-Review's own environment.
 ///
 /// A build runs the pull request's manifest, plugins and macros, so an access token in the developer's
 /// shell would reach them. Only what a build is known to need goes through, by name.
@@ -47,7 +47,7 @@ public enum SwiftBuildEnvironment {
         return environment
     }
 
-    /// What every test process gets beside revid's own variables: the ones `.revid.yml` pins and the
+    /// What every test process gets beside TD-Review's own variables: the ones `.td-review.yml` pins and the
     /// ones `--pass-env` names, which win over the file. `swift test` reads the manifest again, so a
     /// variable the manifest needs must reach it too.
     static func testVariables(
@@ -66,7 +66,7 @@ public enum SwiftBuildEnvironment {
         inherited: [String: String] = ProcessInfo.processInfo.environment
     ) -> [String] {
         var line = "builds and dependency resolution get only the toolchain, path, network and language variables of "
-            + "revid's environment, and tests only the toolchain's, so code that reads another finds it unset; "
+            + "TD-Review's environment, and tests only the toolchain's, so code that reads another finds it unset; "
         line += requested.isEmpty
             ? "--pass-env NAME passes one"
             : "--pass-env passed " + Set(requested).sorted().joined(separator: ", ") + " to builds and tests"
@@ -80,7 +80,7 @@ public enum SwiftBuildEnvironment {
         }
     }
 
-    /// The warning beside a build that failed, which a variable revid withheld may have caused.
+    /// The warning beside a build that failed, which a variable TD-Review withheld may have caused.
     static func failureHint(arms: [String]) -> String? {
         guard !arms.isEmpty else {
             return nil
@@ -89,7 +89,7 @@ public enum SwiftBuildEnvironment {
             + "the commit builds there, pass the variable it needs with --pass-env NAME (NFR-13)"
     }
 
-    /// What the report says of the variables a test process gets beside revid's own (EX-10, EX-11): the
+    /// What the report says of the variables a test process gets beside TD-Review's own (EX-10, EX-11): the
     /// file's values, and `<NAME>` for a passed one, whose value no report may repeat.
     static func describedVariables(pinned: [String: String], requested: [String]) -> [String: String] {
         pinned.merging(requested.map { ($0, "<\($0)>") }) { _, passed in passed }
@@ -110,8 +110,8 @@ public enum SwiftBuildEnvironment {
         return names + counted.filter { !names.contains($0) }.sorted()
     }
 
-    /// Why `--pass-env` cannot take `names`, or `nil`: a name revid sets itself would not reach the
-    /// tests (E61 refuses it in `.revid.yml` too), and a name that is not set is a typo to report, not a
+    /// Why `--pass-env` cannot take `names`, or `nil`: a name TD-Review sets itself would not reach the
+    /// tests (E61 refuses it in `.td-review.yml` too), and a name that is not set is a typo to report, not a
     /// build to run without it. That text never repeats the argument: `--pass-env $TOKEN` is an easy slip,
     /// and the shell has then put the token itself there.
     public static func problem(
@@ -119,7 +119,7 @@ public enum SwiftBuildEnvironment {
     ) -> String? {
         let reserved = SwiftDeterminismControls.reservedNames
         if let name = names.first(where: reserved.contains) {
-            return "--pass-env cannot pass \(name): revid sets what every test process gets for it (EX-11); "
+            return "--pass-env cannot pass \(name): TD-Review sets what every test process gets for it (EX-11); "
                 + "reserved: \(reserved.joined(separator: ", "))"
         }
         guard let index = names.firstIndex(where: { inherited[$0] == nil }) else {

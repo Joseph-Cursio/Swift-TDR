@@ -1,4 +1,4 @@
-/// CF-1's core keys as one `.revid.yml` sets them (E57). Every key is optional; what the file
+/// CF-1's core keys as one `.td-review.yml` sets them (E57). Every key is optional; what the file
 /// leaves out falls to the profile's default (CF-3).
 public struct TDReviewConfig: Hashable, Sendable {
     /// Target names that are test support whatever SW-10 infers (OQ-2).

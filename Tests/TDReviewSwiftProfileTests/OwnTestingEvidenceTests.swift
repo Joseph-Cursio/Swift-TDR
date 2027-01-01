@@ -76,7 +76,7 @@ struct OwnTestingEvidenceTests {
             return try OwnTestingCaptures.invocation(stream: stream + more, console: "", exit: 1, in: directory)
         }
         #expect(two.warnings.count == 1 && two.warnings[0].contains("wrote event stream version 0, 6.3.0 ("))
-        let one = "1 Swift Testing test has no result revid can read, so it reads INFRA: r"
+        let one = "1 Swift Testing test has no result TD-Review can read, so it reads INFRA: r"
         #expect(UnreadStream.warning(1, reason: "r") == one)
         let plain = try OwnTestingRun.capture("mixed-6.3.2", ["PlainTests"])
         #expect(plain.cells == ["plain()": .pass])

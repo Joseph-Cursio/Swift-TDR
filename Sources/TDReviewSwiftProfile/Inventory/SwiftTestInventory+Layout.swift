@@ -13,7 +13,7 @@ public extension SwiftTestInventory {
     /// (D19), with the assertion helpers both revisions agree on folded into their callers. It knows
     /// the test targets' files only; classification reads the rest of the package too, for superclasses
     /// (D21) and moved tests (D9): ``SwiftTestSources/snapshots(package:)``. ``snapshot(of:layout:)``
-    /// (ID-1, `revid inventory`) never folds.
+    /// (ID-1, `td-review inventory`) never folds.
     /// `unbuiltBase` and `unbuiltHead` are ``SwiftTestSources``' files of those names, D6's evidence only.
     static func snapshots(
         base: [SourceFile],

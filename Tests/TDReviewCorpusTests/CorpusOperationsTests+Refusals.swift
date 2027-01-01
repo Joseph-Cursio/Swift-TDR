@@ -124,7 +124,7 @@ extension CorpusOperationsTests {
         let ledger = try store.read(store.ledgerURL)
         let blocked = store.drawDirectory("m2")
         try FileManager.default.createSymbolicLink(
-            atPath: blocked.path, withDestinationPath: "/nonexistent/revid-corpus-blocked"
+            atPath: blocked.path, withDestinationPath: "/nonexistent/td-review-corpus-blocked"
         )
         #expect(throws: (any Error).self) {
             try CorpusOperations.makeDraw(
@@ -267,7 +267,7 @@ extension CorpusOperationsTests {
             host: host, store: store, identity: CorpusFixtures.identity
         )
         let openDuringFetch: () throws -> Data = {
-            let opened = try store.readLedger().opening("e1", revidCommit: "abc", revidBinary: "def")
+            let opened = try store.readLedger().opening("e1", revidCommit: "abc", tdReviewBinary: "def")
             try store.writeLedger(opened)
             return try Self.pullRequestPage(for: Self.coordinates("gamma/three"))
         }

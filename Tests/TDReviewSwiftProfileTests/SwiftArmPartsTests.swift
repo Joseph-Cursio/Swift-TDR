@@ -46,7 +46,8 @@ struct SwiftArmPartsTests {
 
     @Test("E105: the pinned LC_ALL is a locale the C library accepts in the test environment")
     func localePinTakes() throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("revid-lc-\(UUID().uuidString)")
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-lc-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let log = directory.appendingPathComponent("log").path

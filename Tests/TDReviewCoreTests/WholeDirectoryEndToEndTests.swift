@@ -3,7 +3,7 @@ import TDReviewCore
 import Testing
 
 /// D26 on a real package whose lone targets keep their files directly in `Sources/` and `Tests/`. `classify` builds
-/// nothing; the `revid pr` runs build both commits and swap the whole of `Tests/`, so they need `TD_REVIEW_E2E=1`.
+/// nothing; the `td-review pr` runs build both commits and swap the whole of `Tests/`, so they need `TD_REVIEW_E2E=1`.
 @Suite("D26: a package with its files directly in Sources/ and Tests/", .serialized)
 struct WholeDirectoryEndToEndTests {
     /// `dynamic`: the manifest is not static, so its targets come from the fallback (D25).
@@ -58,7 +58,7 @@ struct WholeDirectoryEndToEndTests {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         let (base, head) = try Self.commits(fixture, dynamic: dynamic)
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "classify", "--package-path", fixture.root.path, "--base", base, "--head", head, "--all",
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -84,7 +84,7 @@ struct WholeDirectoryEndToEndTests {
         try fixture.write("Tests/HalfTests.swift", "import Testing\n@Test func edited() {}\n")
         try fixture.git("commit", "-q", "-m", "edit a test", "Tests/HalfTests.swift")
         let edited = try fixture.git("rev-parse", "HEAD").trimmingCharacters(in: .whitespacesAndNewlines)
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "classify", "--package-path", fixture.root.path, "--base", base, "--head", edited, "--all",
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -94,7 +94,7 @@ struct WholeDirectoryEndToEndTests {
     }
 
     @Test(
-        "revid pr runs every arm: the new test fails on the old code, and R01 swaps the whole of Tests/",
+        "td-review pr runs every arm: the new test fails on the old code, and R01 swaps the whole of Tests/",
         .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
         arguments: [false, true]
     )
@@ -102,7 +102,7 @@ struct WholeDirectoryEndToEndTests {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         let (base, head) = try Self.commits(fixture, dynamic: dynamic)
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -114,7 +114,7 @@ struct WholeDirectoryEndToEndTests {
     }
 
     @Test(
-        "revid pr runs the hybrids when the head moves the tests into Tests/CalcTests (D26, SW-8)",
+        "td-review pr runs the hybrids when the head moves the tests into Tests/CalcTests (D26, SW-8)",
         .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
         arguments: [false, true]
     )
@@ -129,7 +129,7 @@ struct WholeDirectoryEndToEndTests {
             try fixture.git("mv", "Tests/\(path)", "Tests/CalcTests/\(path)")
         }
         let head = try fixture.commit("move the tests")
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)

@@ -16,7 +16,7 @@ extension GitRepository {
         try rejectOptionLike(commit, in: ["read-tree", commit])
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         let trimmed = directory.hasSuffix("/") ? String(directory.dropLast()) : directory
-        let index = trimmed + ".revid-index"
+        let index = trimmed + ".td-review-index"
         defer { try? FileManager.default.removeItem(atPath: index) }
         _ = try GitProcess.checked(["-C", root, "read-tree", "--end-of-options", commit], indexFile: index)
         _ = try GitProcess.checked(
@@ -51,8 +51,8 @@ extension GitRepository {
         try rejectOptionLike(commit, in: ["read-tree", commit])
         try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         let trimmed = directory.hasSuffix("/") ? String(directory.dropLast()) : directory
-        let index = trimmed + ".revid-paths-index"
-        let list = trimmed + ".revid-paths-list"
+        let index = trimmed + ".td-review-paths-index"
+        let list = trimmed + ".td-review-paths-list"
         defer {
             try? FileManager.default.removeItem(atPath: index)
             try? FileManager.default.removeItem(atPath: list)

@@ -24,7 +24,7 @@ struct ProductionDiffTests {
         }
     }
 
-    @Test("Any other file that revid can't place is", arguments: [
+    @Test("Any other file that TD-Review can't place is", arguments: [
         "docs/README.md", "docs/rules.md", "README.swift", "READMEs.md", "LICENSE-3RD.txt", ".readme", "Makefile",
         "README.assets/logo.svg", "LICENSE.d/MIT.txt",
     ])

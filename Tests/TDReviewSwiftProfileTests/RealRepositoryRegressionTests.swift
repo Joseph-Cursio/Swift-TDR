@@ -139,7 +139,7 @@ struct RealRepositoryRegressionTests {
 
     @Test("NFR-1, E89: a SwiftPM temporary directory's random suffix is scrubbed everywhere the report carries")
     func temporaryDirectoryScrub() {
-        let scrubber = RunPathScrubber(scratch: "/var/T/revid-arms/ABC")
+        let scrubber = RunPathScrubber(scratch: "/var/T/td-review-arms/ABC")
         let first = scrubber.scrub("at /var/folders/wg/x/T/TemporaryDirectory.1dGFzO/vfs.yaml")
         let second = scrubber.scrub("at /var/folders/wg/x/T/TemporaryDirectory.6RdFv9/vfs.yaml")
         #expect(first == "at /var/folders/wg/x/T/TemporaryDirectory.<tmp>/vfs.yaml")

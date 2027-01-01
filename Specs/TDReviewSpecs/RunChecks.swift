@@ -1,12 +1,12 @@
 import Gherkin
 import TDReviewCore
 
-/// What no run of `revid pr` can give, so a scenario that says it is wrong.
+/// What no run of `td-review pr` can give, so a scenario that says it is wrong.
 enum RunChecks {
     private static let notCompiled: Set<Outcome> = [.dncUnit, .dncCollateral, .dncTarget]
 
-    /// R01 and R10 run only the tests whose class reads them there and that could be built (EX-2). Without one, revid
-    /// starts no test process.
+    /// R01 and R10 run only the tests whose class reads them there and that could be built (EX-2). Without one,
+    /// TD-Review starts no test process.
     static func ranTests(_ arm: Arm, in arms: [ArmResult], rows: [MatrixRow]) throws {
         let hasTests = !arm.isHybrid || rows.contains { row in
             guard MatrixBuilder.meaningful(row.changeClass, in: arm), let outcome = row.outcome(arm) else {
@@ -27,7 +27,7 @@ enum RunChecks {
     static func flakyCells(_ rows: [MatrixRow], isRunAgain: Bool) throws {
         try expect(
             isRunAgain || !rows.contains { row in row.cells.contains { $0.cell.outcome.group == .indeterminate } },
-            "revid runs no test again when the base is broken or the head doesn't build (EX-5), so no cell is FLAKY."
+            "TD-Review runs no test again when the base is broken or the head doesn't build (EX-5), so none is FLAKY."
         )
     }
 
@@ -39,7 +39,7 @@ enum RunChecks {
         )
     }
 
-    /// revid empties a Swift test file that doesn't compile (EX-4), so changing only those can't break the build of
+    /// TD-Review empties a Swift test file that doesn't compile (EX-4), so changing only those can't break the build of
     /// one commit and not the other's.
     static func brokenBuilds(_ count: Int, changedPaths: [ChangedPath]) throws {
         let onlySwiftTests = changedPaths.allSatisfy { file in

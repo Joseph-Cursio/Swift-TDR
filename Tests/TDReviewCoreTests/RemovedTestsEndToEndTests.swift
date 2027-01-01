@@ -2,7 +2,7 @@ import Foundation
 import TDReviewCore
 import Testing
 
-/// E129 on a real package, through `revid pr`. Runs only with `TD_REVIEW_E2E=1`.
+/// E129 on a real package, through `td-review pr`. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
     "Silenced tests end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
@@ -25,7 +25,7 @@ struct RemovedTestsEndToEndTests {
         let code = try String(contentsOf: fixture.root.appendingPathComponent(Self.source), encoding: .utf8)
         try fixture.write(Self.source, code + "\n" + (onlyComment ? "// The end.\n" : "func unused() {}\n"))
         let head = try fixture.commit("head")
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)

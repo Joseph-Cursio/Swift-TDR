@@ -90,7 +90,7 @@ struct HybridReviewRegressionTests {
 
     @Test("A swap never deletes through a symbolic link: the link itself is swapped")
     func links() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("revid-links-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("td-review-links-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         for directory in ["Data", "Tests"] {
             try FileManager.default.createDirectory(
@@ -128,8 +128,8 @@ struct HybridReviewRegressionTests {
 
     @Test("NFR-1, EX-6: the scrub keeps a cell's selection run and full-run cell and scrubs selection results")
     func scrubKeepsSelection() {
-        let scrubber = RunPathScrubber(scratch: "/var/T/revid-arms/ABC")
-        let full = CellResult(outcome: .fail(site: .assertion), log: "/var/T/revid-arms/ABC/x")
+        let scrubber = RunPathScrubber(scratch: "/var/T/td-review-arms/ABC")
+        let full = CellResult(outcome: .fail(site: .assertion), log: "/var/T/td-review-arms/ABC/x")
         let row = MatrixRow(
             key: TestKey(module: "M", suitePath: [], name: "t()"), baseKey: nil, headKey: nil, changeClass: .new,
             framework: "swift-testing", file: "f",
@@ -142,7 +142,7 @@ struct HybridReviewRegressionTests {
         let arm = ArmResult(arm: .r11, status: .ran, selectionTests: [
             TestRunResult(
                 key: key, runnerID: "M.t()", file: nil,
-                cell: CellResult(outcome: .crash, log: "/var/T/revid-arms/ABC/y")
+                cell: CellResult(outcome: .crash, log: "/var/T/td-review-arms/ABC/y")
             ),
         ])
         #expect(scrubber.scrub(arm).selectionTests.first?.cell?.log == "<run>/y")

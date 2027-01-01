@@ -6,7 +6,7 @@ import Testing
 /// C99 lacks (#35), and tests declared in both branches of an `#if`. Each builds and runs four arms, so they run only
 /// with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr joins results to rows end to end (TD_REVIEW_E2E=1)",
+    "td-review pr joins results to rows end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
@@ -75,7 +75,7 @@ struct ResultJoinEndToEndTests {
     static func report(
         _ fixture: GitFixture, base: String, head: String
     ) throws -> (stdout: String, rows: [[String: Any]]) {
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path,
             "--base", base, "--head", head, "--format", "json",
         ])

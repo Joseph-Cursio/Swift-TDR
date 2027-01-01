@@ -5,8 +5,8 @@ import Darwin
 import Glibc
 #endif
 
-/// `revid clean` (NFR-7, E135): stops what killed runs left running, and removes their folders and lock files. It
-/// leaves a run alone while its revid runs, and the folder of one kept with `--keep-workspaces` unless asked.
+/// `td-review clean` (NFR-7, E135): stops what killed runs left running, and removes their folders and lock files. It
+/// leaves a run alone while its TD-Review runs, and the folder of one kept with `--keep-workspaces` unless asked.
 public struct RunCleaner {
     /// What it did, a line for each run and a last one for all.
     public struct Outcome {
@@ -74,7 +74,7 @@ public struct RunCleaner {
             switch state {
             case .live:
                 live.insert(name)
-                say("\(ClassificationTextQuoting.quoted(name)): a running revid owns it")
+                say("\(ClassificationTextQuoting.quoted(name)): a running TD-Review owns it")
 
             case .foreign:
                 // One that ended by itself since the folder was read is gone.
@@ -240,7 +240,7 @@ public struct RunCleaner {
             text += "; \(notRemoved) could not be removed"
         }
         if let live = counts[.live] {
-            text += "; left \(live) that a running revid owns"
+            text += "; left \(live) that a running TD-Review owns"
         }
         if let kept = counts[.kept] {
             text += "; left \(kept) kept with --keep-workspaces"

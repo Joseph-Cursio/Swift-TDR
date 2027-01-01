@@ -21,7 +21,7 @@ struct GitRepositoryTests {
     @Test("discover outside a repository, or of a missing path, throws GitError")
     func discoverOutside() throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-not-a-repo-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-not-a-repo-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
 

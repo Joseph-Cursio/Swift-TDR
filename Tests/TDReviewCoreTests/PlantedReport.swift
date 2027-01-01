@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the planted harness reads from `revid pr --format json` (RP-5's document, E96): the rows,
+/// What the planted harness reads from `td-review pr --format json` (RP-5's document, E96): the rows,
 /// the run findings, the header's disclosures and its disabled rules.
 struct PlantedReport {
     var rows: [PlantedReportRow]

@@ -1,6 +1,6 @@
 import Foundation
 
-/// EX-10: the `Package.resolved` at a package root, read and rewritten in place. Fields revid
+/// EX-10: the `Package.resolved` at a package root, read and rewritten in place. Fields TD-Review
 /// does not change (`originHash`, `kind`, `location`, the format version) are kept as SwiftPM
 /// wrote them.
 struct ResolvedFile {

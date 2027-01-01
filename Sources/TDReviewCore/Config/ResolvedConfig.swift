@@ -33,9 +33,9 @@ public struct ResolvedConfig: Hashable, Sendable {
     public var declarations: ClassificationDeclarations
     public var knownFlaky: [String]
     public var pinned: [String: String]
-    /// The file the values came from (`.revid.yml at base 3f1c2ab`), or why there is none.
+    /// The file the values came from (`.td-review.yml at base 3f1c2ab`), or why there is none.
     public var file: ConfigFile
-    /// Every key with its value and source, in key order (`revid config --explain`, RP-1).
+    /// Every key with its value and source, in key order (`td-review config --explain`, RP-1).
     public var entries: [ConfigEntry]
 
     /// CF-3: the command line over `config` over `defaults`.
@@ -80,7 +80,7 @@ public struct ResolvedConfig: Hashable, Sendable {
         value.rounded() == value && abs(value) < 1e15 ? String(Int(value)) : String(value)
     }
 
-    /// `revid classify`'s header line (IN-6 "profile + CF-1"): the file and the two keys the
+    /// `td-review classify`'s header line (IN-6 "profile + CF-1"): the file and the two keys the
     /// classification reads.
     public var declarationLine: String {
         let list = { (values: [String]) in values.isEmpty ? "none" : values.joined(separator: ", ") }

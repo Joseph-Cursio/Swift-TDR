@@ -44,7 +44,7 @@ public enum KnownFlakyChangeRenderer {
         lines(change, rows: rows, length: .whole)
     }
 
-    /// For `revid classify`, which runs no test but knows them; `isShort` in the terminal.
+    /// For `td-review classify`, which runs no test but knows them; `isShort` in the terminal.
     public static func warnings(
         _ change: KnownFlakyChange, classified rows: [ClassifiedRow], isShort: Bool
     ) -> [String] {
@@ -64,7 +64,7 @@ public enum KnownFlakyChangeRenderer {
         ].compactMap(\.self)
     }
 
-    /// For `revid config`, which reads no test, so a renamed one is named by both names.
+    /// For `td-review config`, which reads no test, so a renamed one is named by both names.
     public static func warnings(_ change: KnownFlakyChange) -> [String] {
         [
             line(change.added.map { Entry(name: $0) }, of: .added, length: .short(rest: "")),
@@ -85,7 +85,7 @@ public enum KnownFlakyChangeRenderer {
     }
 
     /// Not that there is none: an XCTest method inherited from another module runs, and has no row.
-    private static let noSuchTest = "revid finds no such test"
+    private static let noSuchTest = "TD-Review finds no such test"
     private static let deleted = "deleted by the PR"
 
     private static func lines(_ change: KnownFlakyChange, rows: [MatrixRow], length: Length) -> [String] {

@@ -207,7 +207,7 @@ public struct GitRepository: Hashable, Sendable {
         }
 
         let inputURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-git-stdin-\(UUID().uuidString)")
+            .appendingPathComponent("td-review-git-stdin-\(UUID().uuidString)")
         try Data(unique.map { $0 + "\n" }.joined().utf8).write(to: inputURL)
         defer { try? FileManager.default.removeItem(at: inputURL) }
 

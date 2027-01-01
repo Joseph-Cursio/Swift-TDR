@@ -35,7 +35,7 @@ struct KnownFlakyChangeTests {
         #expect(KnownFlakyChangeRenderer.warnings(change, rows: rows) == [
             "the PR puts 3 tests on the known-flaky list, \(Self.added); here, old code → new code: "
                 + "LibTests.S/new() (FAIL@A → PASS), LibTests.S/steady() (PASS → PASS), "
-                + "Typo/x() (revid finds no such test)",
+                + "Typo/x() (TD-Review finds no such test)",
             "the PR takes 1 test off the known-flaky list, \(Self.removed); here, old code → new code: "
                 + "LibTests.S/gone() (PASS → FAIL@A, deleted by the PR)",
         ])
@@ -96,7 +96,7 @@ struct KnownFlakyChangeTests {
         report.add(loaded)
         #expect(report.warnings.first == "first" && report.warnings.last == "last" && report.warnings.count == 3)
         let shown = MatrixRenderer.shownWarnings(report)[1]
-        #expect(shown.contains("new code: LibTests.S/real() (PASS → PASS), A/t10() (revid finds no such test)"))
+        #expect(shown.contains("new code: LibTests.S/real() (PASS → PASS), A/t10() (TD-Review finds no such test)"))
         #expect(shown.hasSuffix(" +6 more (listed in --format json)"))
     }
 
@@ -109,7 +109,7 @@ struct KnownFlakyChangeTests {
         report.warnings = KnownFlakyChangeRenderer.warnings(change, rows: report.rows) + ["another"]
         #expect(report.warnings.first?.contains("t21()") == true)
         for text in [MatrixRenderer.text(report, all: false), MarkdownComment.render(report)] {
-            #expect(text.contains("t19() (revid finds no such test) +2 more (listed in --format json)\n"))
+            #expect(text.contains("t19() (TD-Review finds no such test) +2 more (listed in --format json)\n"))
             #expect(!text.contains("t20()"))
             #expect(text.contains("another"))
         }
@@ -121,7 +121,7 @@ struct KnownFlakyChangeTests {
         #expect(broken?.hasSuffix(#": "a\nwarning: b""#) == true)
         let forged = "A/c() (FLAKY(1/3) → PASS), A/d()"
         let line = KnownFlakyChangeRenderer.warnings(KnownFlakyChange(added: [forged]), rows: []).first
-        #expect(line?.hasSuffix(": \"\(forged)\" (revid finds no such test)") == true)
+        #expect(line?.hasSuffix(": \"\(forged)\" (TD-Review finds no such test)") == true)
     }
 
     @Test("A long name is cut where a person reads it, by scalars, and whole in the JSON")

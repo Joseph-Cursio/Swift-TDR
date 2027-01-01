@@ -5,7 +5,7 @@ import Testing
 /// EX-2–EX-4, EX-6, SW-8, SW-9, SW-11 on a real package: the hybrid arms. Builds both commits
 /// and swaps test trees, so each test takes about a minute; runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr hybrid arms end to end (TD_REVIEW_E2E=1)",
+    "td-review pr hybrid arms end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
@@ -89,7 +89,7 @@ struct PRCommandHybridEndToEndTests {
         let base = try Self.base(fixture)
         let head = try Self.sharedHelperHead(fixture)
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--all", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -115,7 +115,7 @@ struct PRCommandHybridEndToEndTests {
             + "1 read DNC after repair (EX-4) and 1 read HARNESS-INCOMPATIBLE from a gated target (SW-9); "
             + "R11 ran the same selection"))
         #expect(run.stdout.contains("R10 ran 5 test(s), the rows meaningful in it (EX-2)"))
-        #expect(!run.stdout.contains("revid-arms/"))
+        #expect(!run.stdout.contains("td-review-arms/"))
     }
 
     @Test("SW-11: a target still failing at --repair-rounds is DNC(target), with the round limit as reason")
@@ -125,7 +125,7 @@ struct PRCommandHybridEndToEndTests {
         let base = try Self.base(fixture)
         let head = try Self.sharedHelperHead(fixture)
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path,
             "--base", base, "--head", head, "--repair-rounds", "1",
         ])
@@ -170,7 +170,7 @@ struct PRCommandHybridEndToEndTests {
         try fixture.write("Tests/CalcTests/Later.swift", "import Testing\n@Test func later() {}\n")
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -205,7 +205,7 @@ struct PRCommandHybridEndToEndTests {
             """)
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -229,7 +229,7 @@ struct PRCommandHybridEndToEndTests {
         try fixture.write("Sources/Calc/Calc.swift", sameHalf)
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)

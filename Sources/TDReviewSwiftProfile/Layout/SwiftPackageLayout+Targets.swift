@@ -13,7 +13,7 @@ extension SwiftPackageLayout {
 
     /// D26: the header line in place of D25's when the lone test target may hold the files in `directories`.
     static func unclearTestsDisclosure(_ directories: [String], manifestName: String) -> String {
-        "files under Tests/ whose target revid cannot tell from \(manifestName) read other: "
+        "files under Tests/ whose target TD-Review cannot tell from \(manifestName) read other: "
             + "\(listed(directories)) (D26)"
     }
 

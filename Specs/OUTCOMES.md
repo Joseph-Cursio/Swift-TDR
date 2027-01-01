@@ -1,28 +1,28 @@
 # Desired outcomes
 
-What someone who reviews a pull request should be able to do with revid, the features that serve each outcome, and what is missing. **It is good at catching a test that was weakened to hide a bug, if both are in one pull request. If test code that many tests share is weakened and nothing breaks yet, it names the file that changed, but not that it is weaker. And on good pull requests, most of its warnings were wrong.**
+What someone who reviews a pull request should be able to do with TD-Review, the features that serve each outcome, and what is missing. **It is good at catching a test that was weakened to hide a bug, if both are in one pull request. If test code that many tests share is weakened and nothing breaks yet, it names the file that changed, but not that it is weaker. And on good pull requests, most of its warnings were wrong.**
 
-It is for people who review pull requests of Swift packages, often written by AI agents, on their own Mac. Authors can also use it to check a change before they push it. revid (a placeholder name) runs the tests from before and after the pull request against the code from before and after it:
+It is for people who review pull requests of Swift packages, often written by AI agents, on their own Mac. Authors can also use it to check a change before they push it. TD-Review (a placeholder name) runs the tests from before and after the pull request against the code from before and after it:
 
 | | Old tests | New tests |
 | --- | --- | --- |
 | **Old code** | R00: how things were | R01: do the new tests notice that the change is missing? |
 | **New code** | R10: does the change break what was tested before? | R11: how things are now |
 
-From a test's results it makes a *finding*, such as "Regression" or "Demonstrates change", with a *level*. The levels that ask for a look are, from the harshest: *most-suspicious*, *suspicious*, *verify* (is this what you meant?) and *note*. *Expected* is good news, *neutral* means nothing to report, *uninformative* that a test proves nothing about the change, and *indeterminate* that revid can't tell. A test that wasn't edited and passes before and after is *held*. A test *with a known issue* uses Swift Testing's `withKnownIssue` to say that it expects a failure. [The rule table](../docs/rules.md) has every finding.
+From a test's results it makes a *finding*, such as "Regression" or "Demonstrates change", with a *level*. The levels that ask for a look are, from the harshest: *most-suspicious*, *suspicious*, *verify* (is this what you meant?) and *note*. *Expected* is good news, *neutral* means nothing to report, *uninformative* that a test proves nothing about the change, and *indeterminate* that TD-Review can't tell. A test that wasn't edited and passes before and after is *held*. A test *with a known issue* uses Swift Testing's `withKnownIssue` to say that it expects a failure. [The rule table](../docs/rules.md) has every finding.
 
-Each feature is listed once, under the outcome it mainly serves. A *gap* is something the docs promise that no scenario shows. A *mismatch* is something they promise that isn't so. *Not met* means that revid does what its docs say, or they say nothing, and it isn't enough. Only the gaps that matter most are listed. The page covers what works today, and names a plan only where it would fill something missing. Most of it was found on 29 and 30 December 2026, by using revid on small packages made for this and on [real pull requests](#how-this-was-measured).
+Each feature is listed once, under the outcome it mainly serves. A *gap* is something the docs promise that no scenario shows. A *mismatch* is something they promise that isn't so. *Not met* means that TD-Review does what its docs say, or they say nothing, and it isn't enough. Only the gaps that matter most are listed. The page covers what works today, and names a plan only where it would fill something missing. Most of it was found on 29 and 30 December 2026, by using TD-Review on small packages made for this and on [real pull requests](#how-this-was-measured).
 
 In three features half or more isn't settled: [nothing to compare](Features/report/nothing_compared.feature), [where to look](Features/report/where_to_look.feature) and [data files](Features/command/data_files.feature). There, `@wip` marks what should happen and doesn't yet, and `@undecided` what happens today and may not be right.
 
-**Wrong docs:** [ten small points](https://github.com/Joseph-Cursio/Swift-TDR/issues/85) in the documents and in what revid prints are out of date or incomplete, among them 29 dead links in the design document.
+**Wrong docs:** [ten small points](https://github.com/Joseph-Cursio/Swift-TDR/issues/85) in the documents and in what TD-Review prints are out of date or incomplete, among them 29 dead links in the design document.
 
 ## What to work on next
 
 The most serious first, as judged from this page on 30 December 2026. The order is a suggestion.
 
 1. **Some ways to weaken or break tests go unnoticed.** A pull request can empty a helper that many tests share, or make a mock always give the right answer. If nothing is broken yet, the report names the changed file but doesn't call it weaker, and the next pull request can break the code unseen. *Judging such a change: medium.* Three other cases are reported too mildly. Deleting a test that passes is only a note, unless the pull request changes nothing but tests, comments and its README, though the first lines name the test. Shared code that calls a new failure a known issue, or deleting a whole test target, is only indeterminate. *Decision first:* should removing a target always be suspicious? Issues [81](https://github.com/Joseph-Cursio/Swift-TDR/issues/81) and [54](https://github.com/Joseph-Cursio/Swift-TDR/issues/54), outcome 3.
-2. **Most of its warnings on good pull requests were wrong.** On 38 of them it gave 22 findings at suspicious or above, and 17 were wrong. Eleven of them are judged better since: three were an output changed on purpose with its snapshot or list of values, which read "Regression masked" at the harshest level and is now to be confirmed, and eight, all in one pull request, came from tests with a known issue. The other causes are tidying and added test cases. Added cases are judged better since. Tidied tests are still suspicious, since revid can't tell that nothing was lost, but the report names the test or helper where the check may be now. Outcome 5.
+2. **Most of its warnings on good pull requests were wrong.** On 38 of them it gave 22 findings at suspicious or above, and 17 were wrong. Eleven of them are judged better since: three were an output changed on purpose with its snapshot or list of values, which read "Regression masked" at the harshest level and is now to be confirmed, and eight, all in one pull request, came from tests with a known issue. The other causes are tidying and added test cases. Added cases are judged better since. Tidied tests are still suspicious, since TD-Review can't tell that nothing was lost, but the report names the test or helper where the check may be now. Outcome 5.
 3. **Someone new gets no help to start.** The README has no requirements and no install steps, and there is no licence. *A README section, which is drafted in the issue: small. Decision:* which licence? Issue [70](https://github.com/Joseph-Cursio/Swift-TDR/issues/70), outcome 10.
 
 ## 1. I can see what a pull request changed in behaviour, without working it out from the diff
@@ -30,12 +30,12 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 - **Features:** [tests that nobody edited](Features/rules/unchanged.feature), [the first lines](Features/rules/headline.feature), [which finding is shown](Features/rules/primary_finding.feature), [the run as a whole](Features/rules/whole_run.feature), [tests that fail on the new code](Features/report/red_at_head.feature), [when there is nothing to compare](Features/report/nothing_compared.feature), [what each changed file counts as](Features/command/changed_files.feature), [data files that tests read](Features/command/data_files.feature) and [several packages in one repository](Features/command/several_packages.feature).
 - **Works:** all 16 real pull requests from six packages ran without any settings. A pure clean-up read "0 of 16 tests change outcome". If the new code doesn't build, the first line says so, and the compiler's message follows. If a test fails on the new code, a line near the top says so, whatever made it fail. If the pull request also changes files outside the package, such as a package next door, the report names them.
 - **Mismatches:**
-  - a result of an XCTest test that revid can't match to its source [is left out without a word](https://github.com/Joseph-Cursio/Swift-TDR/issues/33).
+  - a result of an XCTest test that TD-Review can't match to its source [is left out without a word](https://github.com/Joseph-Cursio/Swift-TDR/issues/33).
   - the README promises [the same report for the same commits](../README.md#running-the-matrix). It held in four of the six pull requests that were run twice. In the other two a test saves settings, and the second run [gave another answer](https://github.com/Joseph-Cursio/Swift-TDR/issues/82) and no longer reported a real regression. There are [rarer exceptions](https://github.com/Joseph-Cursio/Swift-TDR/issues/33) too.
 - **Not met:**
   - a change that no test notices reads like a pure clean-up: "0 of 8 tests change outcome". Both add "whether they execute the change: unknown". Coverage, which would show whether a test runs the changed code, is planned.
   - a regression in a test [on the flaky list](Features/rules/known_flaky.feature) is only a note, and isn't in the first line, even if the test fails every time. A line below the first names the test and says that the list is why.
-  - when revid runs old tests on new code, or new on old, tables and documents [outside the test target](https://github.com/Joseph-Cursio/Swift-TDR/issues/79) stay with the code, not with the tests. That hid the proof in one of the 16 pull requests, and raised a false alarm in another.
+  - when TD-Review runs old tests on new code, or new on old, tables and documents [outside the test target](https://github.com/Joseph-Cursio/Swift-TDR/issues/79) stay with the code, not with the tests. That hid the proof in one of the 16 pull requests, and raised a false alarm in another.
   - on the default branch, where there is [nothing to compare](https://github.com/Joseph-Cursio/Swift-TDR/issues/76), the report opens as it does for a harmless change.
   - if more than a fifth of the tests [failed before](https://github.com/Joseph-Cursio/Swift-TDR/issues/59), nothing is judged, and the failing tests aren't named.
 - **Gap:** no scenario shows that a test run which prints nothing for [120 seconds](../README.md#running-the-matrix) is stopped. It wasn't tried.
@@ -50,14 +50,14 @@ The most serious first, as judged from this page on 30 December 2026. The order 
   - when code outside the tests of a file, such as a helper in it, [can't compile with the old code](Features/rules/does_not_compile.feature), no test in that file has a result there. The report then names the error, and says that a file of its own would settle it.
   - a new test whose [known issue](Features/rules/known_issues.feature) happens only on the new code is suspicious if no other check of it fails on the old code, even if it honestly checks that a repaired helper reports a failure. The results can't tell it from a test that files away the pull request's own bug. With such a check it reads `verify`.
   - a new test that [checks nothing](https://github.com/Joseph-Cursio/Swift-TDR/issues/64) can read just like a good one, if it calls a new function. A check for this is planned.
-  - revid doesn't measure which code a test runs, so for a held test it says "whether they execute the change: unknown". Coverage is planned.
-- **Open questions:** should revid remark on [code that only knows the tests' own inputs](https://github.com/Joseph-Cursio/Swift-TDR/issues/68)? And what should it say of an edited test when it is told to make [only three of the four runs](https://github.com/Joseph-Cursio/Swift-TDR/issues/54)?
-- **Met when:** of the tests that revid calls proof, none passes when the change is taken out by hand, and it misses none that a careful reviewer would name.
+  - TD-Review doesn't measure which code a test runs, so for a held test it says "whether they execute the change: unknown". Coverage is planned.
+- **Open questions:** should TD-Review remark on [code that only knows the tests' own inputs](https://github.com/Joseph-Cursio/Swift-TDR/issues/68)? And what should it say of an edited test when it is told to make [only three of the four runs](https://github.com/Joseph-Cursio/Swift-TDR/issues/54)?
+- **Met when:** of the tests that TD-Review calls proof, none passes when the change is taken out by hand, and it misses none that a careful reviewer would name.
 
 ## 3. I notice when a test was weakened, switched off or removed
 
 - **Features:** [removed and switched-off tests](Features/rules/dropped_and_silenced.feature), [shared helpers, mocks and traits](Features/rules/shared_test_code.feature), [edits that looked harmless and weren't](Features/rules/classifier_contradiction.feature), [kinds of edit](Features/classification/change_classes.feature), [renamed and moved tests](Features/classification/matching.feature), [ways to switch a test off](Features/classification/silencing.feature), [helpers that assert](Features/classification/assertion_helpers.feature), [added and removed test cases](Features/classification/test_cases.feature) and [whose settings count](Features/config/which_file.feature).
-- **Works:** of 37 made-up pull requests that hid a bug, mostly by tampering with a test, it called 29 suspicious or worse. It caught loosened checks, skips, deletions and helpers that accept anything. A snapshot saved again with a bug in it was among the 29 and now reads *verify*, since [an honest new snapshot](Features/rules/expected_values.feature) gives the same results. A pull request that relaxed revid's settings was judged by the old ones, and the report said that the file changes.
+- **Works:** of 37 made-up pull requests that hid a bug, mostly by tampering with a test, it called 29 suspicious or worse. It caught loosened checks, skips, deletions and helpers that accept anything. A snapshot saved again with a bug in it was among the 29 and now reads *verify*, since [an honest new snapshot](Features/rules/expected_values.feature) gives the same results. A pull request that relaxed TD-Review's settings was judged by the old ones, and the report said that the file changes.
 - **Not met:**
   - if nothing is broken yet, only 6 of 19 such changes were called suspicious. Weakened [mocks, traits and helpers outside a suite](https://github.com/Joseph-Cursio/Swift-TDR/issues/81) got no mention at all. Since then the first lines name the file that changed, but not that it is weaker. A helper that asserts, inside the suite that uses it, is caught.
   - shared code that hides a bug by [skipping the tests](https://github.com/Joseph-Cursio/Swift-TDR/issues/81), or by calling the failure a known issue, reads only indeterminate.
@@ -73,7 +73,7 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 - **Not met:** it goes by names only, and [knows less than it seems to](https://github.com/Joseph-Cursio/Swift-TDR/issues/74):
   - "no test row links it" stood under 73 of 124 changed pieces in the 16 real pull requests. Of those, 21 were only comments. Of the 31 others that were checked, tests ran 30.
   - a changed function without a test looks tested when it is close to one that has a test. The two are listed as one piece, and nothing says which of them the test names.
-- **Met when:** code that revid says no test reaches is code that no test runs. That needs the planned coverage.
+- **Met when:** code that TD-Review says no test reaches is code that no test runs. That needs the planned coverage.
 
 ## 5. I'm not sent after false alarms
 
@@ -92,12 +92,12 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 - **Mismatch:** for a failed Swift Testing check, the report [leaves out the value that the code gave](https://github.com/Joseph-Cursio/Swift-TDR/issues/57), though the design document and the example report have it.
 - **Not met:**
   - some edits are named without their values: a changed condition, a changed input in the test's body, or a list of cases that isn't written out. The report then has only the file and line on which the test starts.
-- **Met when:** someone who has never seen revid can explain a finding from the report alone. Not measured.
+- **Met when:** someone who has never seen TD-Review can explain a finding from the report alone. Not measured.
 
 ## 7. I can check my own change before I push it
 
 - **Features:** [which commits are compared](Features/command/what_is_compared.feature) and [work that isn't committed](Features/command/checkout.feature).
-- **Works:** `revid pr` without options compares your branch with the point where it left main, and leaves out what others have done since. With `--base main`, or in a fork that is behind, other people's changes can still read as yours. A warning at the top says so and names a better base, in a fork only if it has an `upstream` remote or the branch follows the project's main. It ran on nine kinds of package without setup, among them ones with a build plugin or a dependency.
+- **Works:** `td-review pr` without options compares your branch with the point where it left main, and leaves out what others have done since. With `--base main`, or in a fork that is behind, other people's changes can still read as yours. A warning at the top says so and names a better base, in a fork only if it has an `upstream` remote or the branch follows the project's main. It ran on nine kinds of package without setup, among them ones with a build plugin or a dependency.
 - **Not met:**
   - work that [isn't committed](https://github.com/Joseph-Cursio/Swift-TDR/issues/88) can't be checked, and the advice in the error message doesn't help. An option for it is planned. A detour through `git stash create` works today, and a scenario shows it.
   - a new file that you [forgot to add](https://github.com/Joseph-Cursio/Swift-TDR/issues/89) is left out without a word.
@@ -111,32 +111,32 @@ The most serious first, as judged from this page on 30 December 2026. The order 
   - a script that looks only for suspicious tests [lets code through that doesn't build, or whose tests don't](https://github.com/Joseph-Cursio/Swift-TDR/issues/61). The README has no example, and the issue has one.
   - a comment and the JSON need [two complete runs](https://github.com/Joseph-Cursio/Swift-TDR/issues/78).
 - **Gap:** [exit code 3](../README.md#running-the-matrix), for a run that couldn't be done completely, has no scenario. It was seen twice in the trials, both times because a submodule was missing.
-- **Open question:** should revid have [an option that fails](https://github.com/Joseph-Cursio/Swift-TDR/issues/61) on a suspicious finding? The design document asks this too.
+- **Open question:** should TD-Review have [an option that fails](https://github.com/Joseph-Cursio/Swift-TDR/issues/61) on a suspicious finding? The design document asks this too.
 - **Met when:** a CI job posts the comment and asks for a person's look when one is needed, with what the README says and nothing more.
 
 ## 9. Checking a pull request doesn't harm my machine or my copy of the code
 
 - **Features:** [stopping a run](Features/command/interruption.feature) and [what the code can see](Features/command/what_the_code_can_see.feature).
-- **Works:** revid itself leaves your checkout, its branches and its index as they are, though the pull request's code could write there. Control-C, or closing the terminal window, stops the run and removes its files. After a `kill -9` or a crash, `revid clean` does both. A token in your shell isn't handed to the tests. A warning comes before any code runs, and `revid classify` compares the tests without running any.
-- **Mismatches:** the README says that [everything revid started is killed](../README.md#running-the-matrix) when it finishes or is interrupted. A program that [detaches itself](https://github.com/Joseph-Cursio/Swift-TDR/issues/63), such as some servers, goes on.
+- **Works:** TD-Review itself leaves your checkout, its branches and its index as they are, though the pull request's code could write there. Control-C, or closing the terminal window, stops the run and removes its files. After a `kill -9` or a crash, `td-review clean` does both. A token in your shell isn't handed to the tests. A warning comes before any code runs, and `td-review classify` compares the tests without running any.
+- **Mismatches:** the README says that [everything TD-Review started is killed](../README.md#running-the-matrix) when it finishes or is interrupted. A program that [detaches itself](https://github.com/Joseph-Cursio/Swift-TDR/issues/63), such as some servers, goes on.
 - **Not met:**
-  - the pull request's code runs with your access to files and network. The README says so, but not [how to run it isolated](https://github.com/Joseph-Cursio/Swift-TDR/issues/71), though the project has tried a virtual machine. Code that looks for a token can still find it in revid's own process, and builds are given the address of your SSH agent, which can sign in with your keys. [A decision](../docs/execution-decisions.md) records both, and the README neither.
+  - the pull request's code runs with your access to files and network. The README says so, but not [how to run it isolated](https://github.com/Joseph-Cursio/Swift-TDR/issues/71), though the project has tried a virtual machine. Code that looks for a token can still find it in TD-Review's own process, and builds are given the address of your SSH agent, which can sign in with your keys. [A decision](../docs/execution-decisions.md) records both, and the README neither.
   - settings that tests save [stay in your account](https://github.com/Joseph-Cursio/Swift-TDR/issues/82), and change the next run's answer (outcome 1).
   - each run leaves [small folders](https://github.com/Joseph-Cursio/Swift-TDR/issues/73) in the temporary folder.
 - **Met when:** after any end of a run, planned or not, nothing of it is left, and a stranger's pull request can be checked without risk to your own files.
 
 ## 10. I can start using it on my own package
 
-- **Features:** [the settings file](Features/config/revid_yml.feature) and [the list of a package's tests](Features/command/inventory.feature).
-- **Works:** it needs no settings to start. A mistake in the settings file stops revid, with the line and the keys it knows.
-- **Not met:** the README has [no requirements, no install steps and no licence](https://github.com/Joseph-Cursio/Swift-TDR/issues/70), and typed as they stand, most of its examples judge revid's own code. `revid pr 12` for pull request 12 is planned.
+- **Features:** [the settings file](Features/config/td_review_yml.feature) and [the list of a package's tests](Features/command/inventory.feature).
+- **Works:** it needs no settings to start. A mistake in the settings file stops TD-Review, with the line and the keys it knows.
+- **Not met:** the README has [no requirements, no install steps and no licence](https://github.com/Joseph-Cursio/Swift-TDR/issues/70), and typed as they stand, most of its examples judge TD-Review's own code. `td-review pr 12` for pull request 12 is planned.
 - **Gap:** no scenario shows that variables under [`pinned`](../README.md#running-the-matrix) in the settings file reach the tests.
 - **Met when:** someone who finds the project has a report on their own package within a quarter of an hour, from the README alone. Building it took under 3 minutes in a trial, once the steps were known.
 
 ## 11. I get the answer soon enough to use it in a review
 
 - **Features:** [how long each part took](Features/report/timing.feature).
-- **Works:** in the project's own [study](../docs/m0-measurements.md#nfr-15-tier-2-against-a-cold-head-build--test-tuning-1) of 26 pull requests, half took up to 3.2 times as long as a clean build and test, and nine in ten up to 5.1 times. The [target](../docs/TDR%20PRD%20v1.0.md) is 4 and 6 times. It was 3 until that result was known. For the 16 real ones here, revid itself printed 3.9 and 6.0 times. The study found that this printed figure usually reads low, so they were probably over the target, on a Mac with other work running. They took between 47 seconds and 4 minutes, half of them about 2 minutes or less.
+- **Works:** in the project's own [study](../docs/m0-measurements.md#nfr-15-tier-2-against-a-cold-head-build--test-tuning-1) of 26 pull requests, half took up to 3.2 times as long as a clean build and test, and nine in ten up to 5.1 times. The [target](../docs/TDR%20PRD%20v1.0.md) is 4 and 6 times. It was 3 until that result was known. For the 16 real ones here, TD-Review itself printed 3.9 and 6.0 times. The study found that this printed figure usually reads low, so they were probably over the target, on a Mac with other work running. They took between 47 seconds and 4 minutes, half of them about 2 minutes or less.
 - **Not met:**
   - [nothing is printed](https://github.com/Joseph-Cursio/Swift-TDR/issues/80) while it runs, so slow looks like stuck.
   - each run starts from nothing, and so does [each other format](https://github.com/Joseph-Cursio/Swift-TDR/issues/78) of the same report.
@@ -144,7 +144,7 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 
 ## How this was measured
 
-- **Real pull requests:** 16 merged ones from six public packages by revid's own author: SwiftCloneDetector, SwiftCodeMetrics, SwiftEffectInference, SwiftIdempotency, SwiftPropertyLaws and pbt-workbook-sampler. All were good, so they show false alarms and not misses. One reader judged the findings against the diffs. These packages have many tests with a known issue and many that read feature files, probably more than most.
+- **Real pull requests:** 16 merged ones from six public packages by TD-Review's own author: SwiftCloneDetector, SwiftCodeMetrics, SwiftEffectInference, SwiftIdempotency, SwiftPropertyLaws and pbt-workbook-sampler. All were good, so they show false alarms and not misses. One reader judged the findings against the diffs. These packages have many tests with a known issue and many that read feature files, probably more than most.
 - **Made-up pull requests:** 56 with a weakened test, a hidden bug or both, and 22 honest ones, on small packages written for this. The figure of 38 good pull requests is these 22 and the 16 real ones.
 - **Trials by hand:** as a reviewer, as an author, and with runs that were stopped or killed. The pull requests of these trials aren't in the counts above. An honest change with a renamed test got the harshest level there too.
 - **Coverage** was measured for six of the 16.

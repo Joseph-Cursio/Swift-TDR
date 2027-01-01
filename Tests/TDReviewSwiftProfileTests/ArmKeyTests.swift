@@ -18,7 +18,7 @@ struct ArmKeyTests {
         "os": "macOS 27.3", "toolchain": "Swift 6.4", "locale": "LC_ALL=en_US_POSIX", "channels": "stream",
     ])
 
-    static let tool = "revid 0.1.0 · profile swift 0.1.0-dev"
+    static let tool = "td-review 0.1.0 · profile swift 0.1.0-dev"
 
     /// The four arms' keys between `base` and `head`, keyed as the pipeline keys them.
     static func keys(_ fixture: PackageRepositoryFixture, _ base: String, _ head: String) throws -> [Arm: ArmKey] {
@@ -179,7 +179,8 @@ struct ArmKeyTests {
             arm: .r00, base: base, head: base, fingerprint: EnvironmentFingerprint(channels), tool: Self.tool
         )
         let otherTool = ArmKey(
-            arm: .r00, base: base, head: base, fingerprint: Self.fingerprint, tool: "revid 0.2.0 · profile swift 0.1.0"
+            arm: .r00, base: base, head: base, fingerprint: Self.fingerprint,
+            tool: "td-review 0.2.0 · profile swift 0.1.0"
         )
         #expect(otherToolchain.key != key.key)
         #expect(otherToolchain.production == key.production && otherToolchain.test == key.test)

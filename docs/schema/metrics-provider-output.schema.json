@@ -47,7 +47,7 @@
           "type": "boolean"
         },
         "key": {
-          "description": "The tool's own identity, overloads told apart. revid only tests it for equality.",
+          "description": "The tool's own identity, overloads told apart. TD-Review only tests it for equality.",
           "type": "string"
         },
         "kind": {
@@ -171,6 +171,6 @@
     "provider_version",
     "side"
   ],
-  "title": "revid metrics-provider output",
+  "title": "TD-Review metrics-provider output",
   "type": "object"
 }

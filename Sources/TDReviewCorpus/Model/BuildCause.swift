@@ -5,7 +5,7 @@ public enum BuildCause: String, CaseIterable, Codable, Hashable, Sendable {
     /// SwiftPM could not resolve or fetch a dependency.
     case dependencyResolution = "dependency-resolution"
     /// EX-10's cutoff could not be met, or, with no `Package.resolved`, was not applied because SwiftPM
-    /// refused the cutoff pins (revid's own disclosures). E81: the run may still build, and M0 counts the
+    /// refused the cutoff pins (TD-Review's own disclosures). E81: the run may still build, and M0 counts the
     /// case as a cause; a side that built also counts a cutoff not applied because the first, unbounded
     /// resolve failed. A side that did not build reads its build's more specific cause instead, and
     /// never this one for a failed first resolve (no pin was read).

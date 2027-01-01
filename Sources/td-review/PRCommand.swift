@@ -3,7 +3,7 @@ import Foundation
 import TDReviewCore
 import TDReviewSwiftProfile
 
-/// `revid pr`: the behavior matrix for one package between two commits (EX-1, RP-1–RP-5).
+/// `td-review pr`: the behavior matrix for one package between two commits (EX-1, RP-1–RP-5).
 ///
 /// Each arm is built and run in a scratch workspace written from the commit, never in the
 /// checkout (NFR-4), and removed afterwards (NFR-7). Only Tier 0 (R00 + R11) is built so far.
@@ -36,18 +36,21 @@ struct PRCommand: ParsableCommand {
         name: .long,
         help: ArgumentHelp(
             "Arms to run: 0 = R00 + R11; 1 adds R01 (new tests on old code); 2 adds R10 (old tests on new code). "
-                + "Default: .revid.yml's tier, else 2."
+                + "Default: .td-review.yml's tier, else 2."
         )
     )
     var tier: Int?
 
     @Option(
         name: .long,
-        help: "Seconds a test run may print nothing before it is stopped (SW-20). Default: .revid.yml's, else 120."
+        help: "Seconds a test run may print nothing before it is stopped (SW-20). Default: .td-review.yml's, else 120."
     )
     var watchdog: Double?
 
-    @Option(name: .long, help: "Runs of each cell that flips, the first included (EX-5). Default: .revid.yml's, or 3.")
+    @Option(
+        name: .long,
+        help: "Runs of each cell that flips, the first included (EX-5). Default: .td-review.yml's, or 3."
+    )
     var `repeat`: Int?
 
     @Option(name: .long, help: ArgumentHelp(RunConfiguration.configHelp))
@@ -201,7 +204,7 @@ struct PRCommand: ParsableCommand {
             localeProbe: LocaleProbeCommand.launch
         )
         if keepWorkspaces {
-            let line = "workspaces are kept under \(CleanCommand.scratchRoot) until `revid clean --kept`\n"
+            let line = "workspaces are kept under \(CleanCommand.scratchRoot) until `td-review clean --kept`\n"
             FileHandle.standardError.write(Data(line.utf8))
         }
         var request = MatrixRequest(

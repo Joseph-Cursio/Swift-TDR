@@ -9,7 +9,7 @@ import Glibc
 /// NFR-7, E13: what an interrupted run must remove: the sessions of running commands, scratch
 /// directories and whatever registered actions remove. On SIGINT, SIGTERM or SIGHUP (E132) nothing
 /// new is spawned, every process of every registered session is killed, the directories are
-/// removed and the actions run before revid exits.
+/// removed and the actions run before TD-Review exits.
 public final class CleanupRegistry: Sendable {
     public static let shared = CleanupRegistry()
 
@@ -43,7 +43,7 @@ public final class CleanupRegistry: Sendable {
             }
             let pid = try body()
             state.sessions.insert(pid)
-            // For `revid clean`, should this revid be killed and clean up nothing itself (E135).
+            // For `td-review clean`, should this TD-Review be killed and clean up nothing itself (E135).
             state.directories.forEach { ScratchRuns.record(session: pid, in: $0) }
             return pid
         }
@@ -53,7 +53,7 @@ public final class CleanupRegistry: Sendable {
         return pid
     }
 
-    /// Parks the calling thread if an interrupt is under way, so revid exits with the
+    /// Parks the calling thread if an interrupt is under way, so TD-Review exits with the
     /// interrupt's status rather than finishing the run (call before printing a report).
     public func waitIfInterrupted() {
         if state.withLock({ $0.cancelled }) {
@@ -93,12 +93,12 @@ public final class CleanupRegistry: Sendable {
         state.withLock { $0.actions.append(action) }
     }
 
-    /// The signals revid handles itself. Their handlers set them to `SIG_IGN`, which a spawned
+    /// The signals TD-Review handles itself. Their handlers set them to `SIG_IGN`, which a spawned
     /// command would inherit; `SupervisedProcess` resets them to the default in every child (E103).
     ///
-    /// E132: SIGHUP, which a closed terminal sends, is one of them unless revid was started with it
+    /// E132: SIGHUP, which a closed terminal sends, is one of them unless TD-Review was started with it
     /// ignored. That is how `nohup` asks a command to go on, and its children then inherit it as it was.
-    /// Read once, before revid changes any of them: both readers come here first.
+    /// Read once, before TD-Review changes any of them: both readers come here first.
     static let handledSignals = isIgnored(SIGHUP) ? [SIGINT, SIGTERM] : [SIGINT, SIGTERM, SIGHUP]
 
     private static func isIgnored(_ signalNumber: Int32) -> Bool {

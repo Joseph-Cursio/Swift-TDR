@@ -2,7 +2,7 @@
 import PackageDescription
 
 // Layout follows the PRD's split (§11): a language-neutral core, one language
-// profile per ecosystem, and the `revid` CLI on top. The profile is linked in
+// profile per ecosystem, and the `td-review` CLI on top. The profile is linked in
 // as a library for now; §11 asks for a separate executable speaking a versioned
 // JSON protocol, which comes once the operations it carries are settled.
 //
@@ -20,7 +20,7 @@ let package = Package(
         .macOS(.v15)
     ],
     products: [
-        .executable(name: "revid", targets: ["revid"]),
+        .executable(name: "td-review", targets: ["td-review"]),
         .executable(name: "doc-lint", targets: ["doc-lint"]),
         .executable(name: "corpus", targets: ["corpus"]),
         .library(name: "TDReviewCore", targets: ["TDReviewCore"]),
@@ -33,7 +33,7 @@ let package = Package(
         // SHA-256 for body hashes (SW-13) and synthetic tree keys (IN-2);
         // forwards to CryptoKit on Apple platforms and keeps Linux (M3) open.
         .package(url: "https://github.com/apple/swift-crypto.git", from: "3.0.0"),
-        // CF-1: `.revid.yml`. Composed as a node tree, so errors name the line (E57).
+        // CF-1: `.td-review.yml`. Composed as a node tree, so errors name the line (E57).
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.2.0"),
         // Runs Specs/Features as tests. Only the TDReviewSpecs test target uses it, and it has no
         // dependencies of its own.
@@ -58,7 +58,7 @@ let package = Package(
             swiftSettings: swiftSettings
         ),
         .executableTarget(
-            name: "revid",
+            name: "td-review",
             dependencies: [
                 "TDReviewCore",
                 "TDReviewSwiftProfile",
@@ -118,7 +118,7 @@ let package = Package(
             name: "TDReviewSpecs",
             dependencies: [
                 // Specs/Features/command runs it.
-                "revid",
+                "td-review",
                 "TDReviewCore",
                 "TDReviewSwiftProfile",
                 .product(name: "Gherkin", package: "SwiftGherkin"),

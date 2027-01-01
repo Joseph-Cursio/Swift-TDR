@@ -9,7 +9,7 @@ import Testing
 struct RunPathScrubberTests {
     /// No temporary-directory root (E93), so the expectations do not depend on the machine's `TMPDIR`.
     private static let noRoot = MachineRoots()
-    private static let scrubber = RunPathScrubber(scratch: "/var/T/revid-arms/ABC", machineRoots: noRoot)
+    private static let scrubber = RunPathScrubber(scratch: "/var/T/td-review-arms/ABC", machineRoots: noRoot)
 
     @Test("E89: a file, a type or a member named TemporaryDirectory keeps its spelling", arguments: [
         "Tests/FooTests/Support/TemporaryDirectory.swift:20: error: XCTAssertTrue failed",
@@ -47,11 +47,11 @@ struct RunPathScrubberTests {
     @Test("NO-2, E89: a workspace's failure log is scrubbed before it is bounded, so a cut leaves no per-run fragment")
     func workspaceLogScrubbedBeforeBound() {
         let logs = [("11111111-AAAA", "1dGFzO"), ("22222222-BBBB", "6RdFv9")].map { run, suffix in
-            let scratch = "/var/T/revid-arms/\(run)"
+            let scratch = "/var/T/td-review-arms/\(run)"
             let workspace = SwiftWorkspace(
                 production: .base, workspaceRoot: scratch + "/base/workspace",
                 packageRoot: scratch + "/base/workspace", logDirectory: scratch + "/base",
-                settings: ArmSettings(scratchRoot: "/var/T/revid-arms"), scrubber: RunPathScrubber(scratch: scratch)
+                settings: ArmSettings(scratchRoot: "/var/T/td-review-arms"), scrubber: RunPathScrubber(scratch: scratch)
             )
             let log = Self.manifestLog(scratch: scratch, suffix: suffix)
             return CellResult.boundedLog(workspace.paths.scrub(log))
@@ -66,7 +66,7 @@ struct RunPathScrubberTests {
         let xunit = #"<testsuites><testsuite><testcase classname="T.A" name="testTraps">"#
             + #"<failure message="crashed"/></testcase></testsuite></testsuites>"#
         let logs = try ["11111111-AAAA", "22222222-BBBB"].map { run in
-            let scratch = "/var/T/revid-arms/\(run)"
+            let scratch = "/var/T/td-review-arms/\(run)"
             // Sized so a cut of the raw text lands four characters into the run component.
             let printed = String(repeating: "e", count: 500) + " cache at \(scratch)/r00/home "
                 + String(repeating: "p", count: 3_963)

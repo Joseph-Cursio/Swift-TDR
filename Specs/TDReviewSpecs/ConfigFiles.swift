@@ -1,6 +1,6 @@
-/// The copies of `.revid.yml` a scenario describes, and the other files `--config` can name (E57).
+/// The copies of `.td-review.yml` a scenario describes, and the other files `--config` can name (E57).
 struct ConfigFiles: Equatable {
-    /// One commit's `.revid.yml`: its text, or that the commit has none.
+    /// One commit's `.td-review.yml`: its text, or that the commit has none.
     enum Copy: Equatable {
         case text(String)
         case absent
@@ -23,6 +23,6 @@ struct ConfigFiles: Equatable {
     var uncommitted: [String: String] = [:]
     /// The package's directory below the repository root; empty when it is the root.
     var package = ""
-    /// The repository root's own `.revid.yml`, in every commit, when the package is below the root.
+    /// The repository root's own `.td-review.yml`, in every commit, when the package is below the root.
     var atRoot: String?
 }

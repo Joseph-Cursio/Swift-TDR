@@ -3,15 +3,15 @@ import Gherkin
 import TDReviewCore
 import TDReviewSwiftProfile
 
-/// Judges a pull request as `revid pr` does it, with the scenario's results in place of the runs. Everything else is
-/// revid's: which test got which kind of edit, which changed code it names, the findings and the headline.
+/// Judges a pull request as `td-review pr` does it, with the scenario's results in place of the runs. Everything else
+/// is TD-Review's: which test got which kind of edit, which changed code it names, the findings and the headline.
 ///
 /// `CommandStepsTests` compares the report with the one the command prints.
 struct PullRequestJudge {
     let repository: PullRequestRepository
     let results: GivenResults
     let options: ConfigWorld.Options
-    /// The tier when neither the command line nor `.revid.yml` has one.
+    /// The tier when neither the command line nor `.td-review.yml` has one.
     let tier: Tier
     let buildFailed: Set<Revision>
 

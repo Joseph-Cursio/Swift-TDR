@@ -3,7 +3,7 @@ import TDReviewCore
 /// The Swift profile's linkage (CL-7, WL-1, X3; E44–E46): production hunks with their changed
 /// symbols, each row's `[static]` links, the module reach C4 reads, and X3's diagnostic hunks.
 ///
-/// Call contract for `revid pr` (``SwiftMatrixPipeline``):
+/// Call contract for `td-review pr` (``SwiftMatrixPipeline``):
 /// 1. after ``SwiftClassification/analyze(repository:base:head:packagePrefix:)``, call
 ///    ``build(_:)`` with the same repository, commits, prefix and the analysis. It reads only
 ///    committed objects (NFR-4), runs nothing (NFR-8) and needs no arm. A thrown ``GitError``

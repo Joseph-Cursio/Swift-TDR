@@ -1,6 +1,6 @@
 import TDReviewCore
 
-/// What `revid pr` asks the pipeline for.
+/// What `td-review pr` asks the pipeline for.
 public struct MatrixRequest: Sendable {
     public var repository: GitRepository
     public var selection: RevisionSelection

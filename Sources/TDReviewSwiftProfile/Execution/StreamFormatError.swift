@@ -5,7 +5,7 @@ import TDReviewCore
 /// targets it names read INFRA (NO-1, E124); after a malformed record, which a process killed while it wrote can leave,
 /// they are rerun (E101).
 public enum StreamFormatError: Error, Equatable, LocalizedError {
-    /// The requested version is not one revid reads (SW-2).
+    /// The requested version is not one TD-Review reads (SW-2).
     case unsupportedVersion(String)
     /// Every record was written by another stream version than the one requested; `line` is the first.
     case versionMismatch(expected: String, found: UnreadRecords, line: Int)

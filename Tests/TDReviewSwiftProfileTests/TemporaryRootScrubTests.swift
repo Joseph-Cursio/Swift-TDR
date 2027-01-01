@@ -88,9 +88,11 @@ struct TemporaryRootScrubTests {
     @Test("E93: the run scrub replaces the scratch directory first, then the root, then SwiftPM's suffix")
     func runScrubOrder() {
         let root = "/var/folders/wg/j61t3zdj5xqcgkjyqph7td2h0000gn/T"
-        let scrubber = RunPathScrubber(scratch: root + "/revid-arms/ABC", machineRoots: Self.macRoot)
-        let text = "\(root)/revid-arms/ABC/R11/home \(root)/TemporaryDirectory.1dGFzO/vfs.yaml \(root)/revid-arms/OLD"
-        #expect(scrubber.scrub(text) == "<run>/R11/home <tmp>/TemporaryDirectory.<tmp>/vfs.yaml <tmp>/revid-arms/OLD")
+        let scrubber = RunPathScrubber(scratch: root + "/td-review-arms/ABC", machineRoots: Self.macRoot)
+        let text = "\(root)/td-review-arms/ABC/R11/home \(root)/TemporaryDirectory.1dGFzO/vfs.yaml "
+            + "\(root)/td-review-arms/OLD"
+        let scrubbed = "<run>/R11/home <tmp>/TemporaryDirectory.<tmp>/vfs.yaml <tmp>/td-review-arms/OLD"
+        #expect(scrubber.scrub(text) == scrubbed)
         #expect(PackagePaths(root: "/w", machineRoots: Self.macRoot).scrub("\(root)/x") == "<tmp>/x")
         #expect(PackagePaths(root: "/w", run: scrubber).scrub("/w/Package.swift \(root)/x") == "Package.swift <tmp>/x")
     }
@@ -119,11 +121,11 @@ struct TemporaryRootScrubTests {
         ]
         let logs = machines.map { root, run in
             let temporary = MachineRoots(temporary: [root + "/"])
-            let scratch = "\(root)/revid-arms/\(run)"
+            let scratch = "\(root)/td-review-arms/\(run)"
             let workspace = SwiftWorkspace(
                 production: .base, workspaceRoot: scratch + "/base/workspace",
                 packageRoot: scratch + "/base/workspace", logDirectory: scratch + "/base",
-                settings: ArmSettings(scratchRoot: root + "/revid-arms"),
+                settings: ArmSettings(scratchRoot: root + "/td-review-arms"),
                 scrubber: RunPathScrubber(scratch: scratch, machineRoots: temporary)
             )
             return CellResult.boundedLog(workspace.paths.scrub(Self.manifestLog(root: root, scratch: scratch)))

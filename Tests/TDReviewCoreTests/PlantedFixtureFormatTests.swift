@@ -2,7 +2,7 @@ import Foundation
 import TDReviewCore
 import Testing
 
-/// The planted fixtures' format, without running `revid` (§13.3, E96): every committed answer key
+/// The planted fixtures' format, without running `td-review` (§13.3, E96): every committed answer key
 /// is well formed and falsifying, the catalogue covers the whole §7.7 table, and the two agree.
 @Suite("Planted fixtures: answer-key format and catalogue (§13.3, E96)")
 struct PlantedFixtureFormatTests {

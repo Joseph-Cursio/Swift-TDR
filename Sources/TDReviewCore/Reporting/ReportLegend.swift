@@ -155,7 +155,9 @@ enum ReportLegend {
         items += links(entries)
         let rules = entries.compactMap { $0.lead.verdict?.primaryFinding.rule }
         if let rule = rules.first(where: { !$0.isGateType && $0 != .knownFlaky }) {
-            items.append(Item(label: "\(rule.rawValue) and the like", meaning: "revid's rules, listed by revid rules"))
+            items.append(
+                Item(label: "\(rule.rawValue) and the like", meaning: "TD-Review's rules, listed by td-review rules")
+            )
         }
         return items
     }

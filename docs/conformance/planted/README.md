@@ -43,7 +43,7 @@ under `docs/` (E82), so any requirement a fixture source names must exist. Keep 
 | `requirements` | PRD requirements and sections exercised |
 | `summary` | prose |
 | `gates` | `["network"]`: the fixture resolves a pinned package, so it also needs `TD_REVIEW_NETWORK=1` |
-| `arguments` | extra `revid pr` arguments |
+| `arguments` | extra `td-review pr` arguments |
 | `variants[]` | `name`, `role` (`planted` or `control`), `describe`, `delete_at_head`, `row_count`, `rows[]`, `run_fires`, `must_not_fire`, `disclosures`, `absent_disclosures`, `disabled`, `known_gap` |
 | `rows[]` | `test` (`Module/Suite/name()`), `class`, `primary`, `level`, `direction`, `cells` (arm to label; a trailing `*` matches a prefix), `fires`, `must_not_fire`, `flags`, `annotations`, `absent_annotations`, `why_benign`, `escalation`, `framework` |
 | `known_gap` | `requirement`, `reason`, `mismatches` (the exact problem lines this build produces) |
@@ -73,10 +73,10 @@ gap is removed from the key. A gap therefore cannot hide a regression it does no
 ## Running
 
 ```bash
-swift test --filter Planted                                      # format checks only (no revid run)
+swift test --filter Planted                                      # format checks only (no TD-Review run)
 TD_REVIEW_E2E=1 swift test --filter PlantedArm                        # every fixture without a gate
 TD_REVIEW_E2E=1 TD_REVIEW_NETWORK=1 swift test --filter PlantedArm        # plus the property fixtures
-TD_REVIEW_E2E=1 TD_REVIEW_BIN=/path/to/revid swift test --filter PlantedArm  # a prebuilt binary
+TD_REVIEW_E2E=1 TD_REVIEW_BIN=/path/to/td-review swift test --filter PlantedArm  # a prebuilt binary
 ```
 
 Each variant takes about 30 to 60 s. A complete run with the network gate (127 variants) took 79
@@ -85,7 +85,7 @@ minutes with the debug binary. `TD_REVIEW_PLANTED` limits a run to the fixtures 
 
 ```bash
 TD_REVIEW_E2E=1 TD_REVIEW_PLANTED=x3-removed-with-api swift test --filter PlantedArm
-TD_REVIEW_E2E=1 TD_REVIEW_BIN=.build/release/revid TD_REVIEW_PLANTED=n2-new-api,x1r-replaced swift test --skip-build --filter PlantedArm
+TD_REVIEW_E2E=1 TD_REVIEW_BIN=.build/release/td-review TD_REVIEW_PLANTED=n2-new-api,x1r-replaced swift test --skip-build --filter PlantedArm
 ```
 
 ## Regenerating

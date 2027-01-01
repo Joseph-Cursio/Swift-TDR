@@ -1,6 +1,6 @@
 import Foundation
 
-/// E13: revid's workspace writes a submodule from the checkout's own repository at
+/// E13: TD-Review's workspace writes a submodule from the checkout's own repository at
 /// `<root>/<path>`, and only when that repository has the recorded commit; otherwise the
 /// submodule is left empty and a failed build reads as infrastructure. So `corpus fetch` makes
 /// every gitlink of the commits a pull request's pairs use present there: the submodule is

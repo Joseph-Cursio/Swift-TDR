@@ -54,7 +54,7 @@ struct WatchdogActivityEndToEndTests {
         try fixture.write(headNote, "// head\n")
         let head = try fixture.commit("head")
         let scratch = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-watchdog-\(UUID().uuidString)")
+            .appendingPathComponent("td-review-watchdog-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
         let request = MatrixRequest(

@@ -69,7 +69,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
 
     /// Provider configuration files read only at the package root.
     private static let rootProviderConfigNames: Set<String> = [
-        ".swiftprojectlint.yml", ".revid.yml",
+        ".swiftprojectlint.yml", ".td-review.yml",
     ]
 
     /// Finding 19: SwiftPM's predefined source directories, plus `Plugins`.
@@ -79,7 +79,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     public var targets: [Target]?
     /// Header lines describing how the layout was obtained (D19), in a fixed order.
     public var disclosures: [String]
-    /// CF-1 (E59): the test-support targets and snapshot globs `.revid.yml` declares.
+    /// CF-1 (E59): the test-support targets and snapshot globs `.td-review.yml` declares.
     public var declarations: ClassificationDeclarations
     /// The convention layout's test targets (`Tests/<Name>/` holding Swift files, D25's read test
     /// targets holding one), sorted: what a declared snapshot or declared support target marks when no
@@ -120,7 +120,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     ///
     /// `unlisted` are the entries of the tree that are in no path (D26): submodules and links that are not followed.
     ///
-    /// `declarations` (CF-1, E59) adds `.revid.yml`'s test-support targets and snapshot globs.
+    /// `declarations` (CF-1, E59) adds `.td-review.yml`'s test-support targets and snapshot globs.
     public static func parse(
         manifest: String?,
         paths: [String] = [],
@@ -216,7 +216,8 @@ public struct SwiftPackageLayout: Hashable, Sendable {
             return []
         }
         let names = Set(declarations.testSupport).sorted().joined(separator: ", ")
-        return ["test support declared in .revid.yml (CF-1): \(names); by convention, so each marks every test target"]
+        let scope = "by convention, so each marks every test target"
+        return ["test support declared in .td-review.yml (CF-1): \(names); \(scope)"]
     }
 
     /// The test target module for a Swift file, or `nil` when the file is not in a test
@@ -243,7 +244,7 @@ public struct SwiftPackageLayout: Hashable, Sendable {
     /// First match wins:
     /// - `Package.swift`, `Package@swift-*.swift`, `Package.resolved` at the root: `manifest`.
     /// - `.swiftlint.yml`, `.swift-format`, `.swiftformat` (any depth), `.swiftprojectlint.yml`,
-    ///   `.revid.yml` (root) and anything under `.swiftlint/`: `provider config`.
+    ///   `.td-review.yml` (root) and anything under `.swiftlint/`: `provider config`.
     /// - Convention layout: a file under `Sources/**`, `Source/**`, `src/**`, `srcs/**`,
     ///   `Plugins/**` that SwiftPM builds or processes by its path alone (``SwiftPMFileRules``,
     ///   E99) is `production`, any other file there `other`; `Tests/<Target>/**.swift` is `test`

@@ -1,4 +1,4 @@
-/// The header of a `revid classify` report (RP-1): which commits were compared, how each
+/// The header of a `td-review classify` report (RP-1): which commits were compared, how each
 /// was chosen (IN-1), which package, and the tool and profile versions.
 public struct ClassificationHeader: Hashable, Sendable, Codable {
     /// Full SHA of the base commit.
@@ -11,7 +11,7 @@ public struct ClassificationHeader: Hashable, Sendable, Codable {
     public var headSelection: String
     /// The package directory relative to the repository root; `.` for the root.
     public var packagePath: String
-    /// The revid version that wrote the report.
+    /// The TD-Review version that wrote the report.
     public var toolVersion: String
     /// The language profile that read the package, e.g. `swift` (RP-1); absent when unknown.
     public var profile: String?
@@ -59,9 +59,9 @@ public struct ClassificationHeader: Hashable, Sendable, Codable {
         )
     }
 
-    /// RP-1: `revid <toolVersion> · profile <profile> <profileVersion>`, leaving out what is unknown.
+    /// RP-1: `td-review <toolVersion> · profile <profile> <profileVersion>`, leaving out what is unknown.
     public var versionLine: String {
-        var line = "revid \(toolVersion)"
+        var line = "td-review \(toolVersion)"
         if let profile {
             line += " · profile \(profile)" + (profileVersion.map { " \($0)" } ?? "")
         } else if let profileVersion {

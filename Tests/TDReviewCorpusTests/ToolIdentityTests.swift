@@ -61,7 +61,8 @@ struct ToolIdentityTests {
 
     @Test("The excluded prefix is the directory relative to the root; the root itself or outside it is none")
     func relativePrefix() {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("revid-prefix-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-prefix-\(UUID().uuidString)")
         #expect(ToolIdentity.relativePrefix(of: root.appendingPathComponent("docs/corpus"), under: root.path)
             == "docs/corpus")
         #expect(ToolIdentity.relativePrefix(of: root, under: root.path) == nil)

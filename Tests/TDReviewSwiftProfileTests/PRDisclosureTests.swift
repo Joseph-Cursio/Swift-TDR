@@ -2,8 +2,8 @@ import TDReviewCore
 @testable import TDReviewSwiftProfile
 import Testing
 
-/// RP-1: `revid pr` names only what is still not built; CL-8 and CL-7 run in the findings engine.
-@Suite("revid pr disclosures (RP-1, CL-7, CL-8)")
+/// RP-1: `td-review pr` names only what is still not built; CL-8 and CL-7 run in the findings engine.
+@Suite("td-review pr disclosures (RP-1, CL-7, CL-8)")
 struct PRDisclosureTests {
     @Test("The classify not-built line becomes the pr one; other lines are kept")
     func notBuiltForPR() {

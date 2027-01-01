@@ -13,7 +13,7 @@ public enum ScratchRuns {
 
     /// The file that says that the run's folder was kept on purpose, with `--keep-workspaces` (E135).
     private static let keptFile = "kept"
-    /// The file with a line for each command revid started: its session and when it started (E135).
+    /// The file with a line for each command TD-Review started: its session and when it started (E135).
     private static let sessionsFile = "sessions"
 
     /// Records the current process as the owner of the run directory `directory`, and whether the run is to be kept.
@@ -31,9 +31,9 @@ public enum ScratchRuns {
         FileManager.default.fileExists(atPath: directory + "/" + keptFile)
     }
 
-    /// Notes the session of a command that was just started, for `revid clean` if this revid is killed (E135). Where
-    /// it can't be written, `clean` stops nothing of it. The tested code can put anything in the file's place: a link
-    /// isn't followed, and a pipe that nobody reads doesn't block.
+    /// Notes the session of a command that was just started, for `td-review clean` if this TD-Review is killed (E135).
+    /// Where it can't be written, `clean` stops nothing of it. The tested code can put anything in the file's place: a
+    /// link isn't followed, and a pipe that nobody reads doesn't block.
     static func record(session leader: pid_t, in directory: String) {
         let flags = O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK
         let file = open(directory + "/" + sessionsFile, flags, 0o600)
@@ -61,9 +61,9 @@ public enum ScratchRuns {
         }
     }
 
-    /// Whether the process that claimed `directory` still runs, under whatever name. An older revid didn't write when
-    /// it started, so there the process must be called revid. A directory with no owner file is not live (a run that
-    /// was killed before claiming it, or an old one).
+    /// Whether the process that claimed `directory` still runs, under whatever name. Where the file doesn't
+    /// say when it started, the process must be called `td-review`. A directory with no owner file is not live (a run
+    /// that was killed before claiming it).
     public static func isLive(_ directory: String) -> Bool {
         let file = URL(fileURLWithPath: directory).appendingPathComponent(ownerFile)
         let fields = ((try? String(contentsOf: file, encoding: .utf8)) ?? "").split(whereSeparator: \.isWhitespace)
@@ -73,22 +73,22 @@ public enum ScratchRuns {
         if fields.count > 1 {
             return ProcessFacts.startTime(of: pid) == String(fields[1])
         }
-        return command(of: pid)?.contains("revid") ?? false
+        return command(of: pid)?.contains("td-review") ?? false
     }
 
     /// The lock files SwiftPM wrote in `temporary` for workspaces of the run `name` (its
-    /// directory name): `…_revid-arms_<name>_<arm>_workspace_….lock`.
+    /// directory name): `…_td-review-arms_<name>_<arm>_workspace_….lock`.
     public static func lockFiles(ofRun name: String, in temporary: String) -> [String] {
-        let marker = "revid-arms_\(name)_"
+        let marker = "td-review-arms_\(name)_"
         return ((try? FileManager.default.contentsOfDirectory(atPath: temporary)) ?? [])
             .filter { $0.contains(marker) && $0.hasSuffix(".lock") }
             .sorted()
             .map { URL(fileURLWithPath: temporary).appendingPathComponent($0).path }
     }
 
-    /// The run names of every revid lock file in `temporary`.
+    /// The run names of every TD-Review lock file in `temporary`.
     public static func runsWithLockFiles(in temporary: String) -> Set<String> {
-        let marker = "revid-arms_"
+        let marker = "td-review-arms_"
         var names: Set<String> = []
         let files = (try? FileManager.default.contentsOfDirectory(atPath: temporary)) ?? []
         for file in files where file.hasSuffix(".lock") {

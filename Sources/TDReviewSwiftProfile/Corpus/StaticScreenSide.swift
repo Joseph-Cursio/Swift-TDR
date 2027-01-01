@@ -11,8 +11,8 @@ public struct StaticScreenSide: Hashable, Sendable {
     public var toolsVersion: String?
     /// Whether `Package.resolved` is committed at the package root (EX-10).
     public var packageResolved: Bool
-    /// Whether `.revid.yml` is committed at the package root (CF-1). The screen never reads it.
-    public var revidConfig: Bool
+    /// Whether `.td-review.yml` is committed at the package root (CF-1). The screen never reads it.
+    public var tdReviewConfig: Bool
     /// The test targets' names, sorted: the manifest's when its targets were read, else SwiftPM's
     /// convention (`Tests/<Name>/` holding a Swift file), as the classification uses them (D19).
     public var testTargets: [String]
@@ -30,7 +30,7 @@ public struct StaticScreenSide: Hashable, Sendable {
         selectedManifest: String?,
         toolsVersion: String?,
         packageResolved: Bool,
-        revidConfig: Bool,
+        tdReviewConfig: Bool,
         testTargets: [String],
         layoutStatic: Bool,
         manifestStatic: Bool,
@@ -40,7 +40,7 @@ public struct StaticScreenSide: Hashable, Sendable {
         self.selectedManifest = selectedManifest
         self.toolsVersion = toolsVersion
         self.packageResolved = packageResolved
-        self.revidConfig = revidConfig
+        self.tdReviewConfig = tdReviewConfig
         self.testTargets = testTargets
         self.layoutStatic = layoutStatic
         self.manifestStatic = manifestStatic

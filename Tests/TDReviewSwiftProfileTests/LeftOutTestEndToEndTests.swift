@@ -55,7 +55,8 @@ struct LeftOutTestEndToEndTests {
             try fixture.write(path, text)
         }
         let new = try fixture.commit("head")
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("revid-e145-\(UUID().uuidString)")
+        let scratch = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-e145-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
         var settings = ArmSettings(scratchRoot: scratch.path)

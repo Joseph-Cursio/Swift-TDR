@@ -29,7 +29,7 @@ struct PredefinedRoots {
 
     /// `targets` are all the manifest declares; empty when they are not all known, and then no target takes a
     /// whole directory. `paths` are the revision's package-relative files; `unlisted` its submodules and the symbolic
-    /// links revid does not follow (D20), which SwiftPM sees in the directory all the same.
+    /// links TD-Review does not follow (D20), which SwiftPM sees in the directory all the same.
     init(
         targets: [(name: String, declaration: DeclaredTarget.Declaration)],
         toolsVersion: ManifestToolsVersion,

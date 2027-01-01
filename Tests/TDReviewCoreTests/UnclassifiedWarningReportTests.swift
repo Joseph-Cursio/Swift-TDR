@@ -2,9 +2,9 @@ import Foundation
 @testable import TDReviewCore
 import Testing
 
-/// E99 (amends D24): `revid pr`'s text report and Markdown comment shorten the IN-6 warning as
-/// `revid classify`'s text does, naming three paths; the JSON keeps every path.
-@Suite("E99: revid pr's text and comment shorten the IN-6 warning; the JSON keeps it whole")
+/// E99 (amends D24): `td-review pr`'s text report and Markdown comment shorten the IN-6 warning as
+/// `td-review classify`'s text does, naming three paths; the JSON keeps every path.
+@Suite("E99: td-review pr's text and comment shorten the IN-6 warning; the JSON keeps it whole")
 struct UnclassifiedWarningReportTests {
     private static let paths = [
         "Sources/Lib/Lib.docc/A.md", "Sources/Lib/Lib.docc/B.md", "Sources/Lib/Lib.docc/C.md",

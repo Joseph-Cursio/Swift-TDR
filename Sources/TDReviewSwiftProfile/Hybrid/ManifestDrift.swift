@@ -73,7 +73,7 @@ struct ManifestDrift: Hashable, Sendable {
     }
 
     /// Every hybrid cell is HARNESS-INCOMPATIBLE for `reasons`; `difference` says whether they
-    /// are differences between the manifests (SW-9) or a manifest revid cannot compare.
+    /// are differences between the manifests (SW-9) or a manifest TD-Review cannot compare.
     private mutating func setPackageLevel(_ reasons: [String], difference: Bool) {
         packageLevel = reasons
         let joined = reasons.joined(separator: ", ")

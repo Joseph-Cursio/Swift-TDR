@@ -14,8 +14,8 @@ public struct CorpusStore: Hashable, Sendable {
     public var ledgerURL: URL { root.appendingPathComponent("ledger.json") }
     /// `contamination.json`.
     public var contaminationURL: URL { root.appendingPathComponent("contamination.json") }
-    /// `revid.yml`, the configuration every corpus build passes to revid.
-    public var revidConfigURL: URL { root.appendingPathComponent("revid.yml") }
+    /// `revid.yml`, the configuration every corpus build passes to TD-Review.
+    public var tdReviewConfigURL: URL { root.appendingPathComponent("revid.yml") }
     /// `prs/`.
     public var pullRequestsDirectory: URL { root.appendingPathComponent("prs", isDirectory: true) }
     /// `draws/`.

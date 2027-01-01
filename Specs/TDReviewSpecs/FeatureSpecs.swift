@@ -2,7 +2,7 @@ import Gherkin
 import GherkinTesting
 import Testing
 
-/// Runs every scenario in Specs/Features against revid, each as a test case of its own.
+/// Runs every scenario in Specs/Features against TD-Review, each as a test case of its own.
 @Suite("Specs: every scenario in Specs/Features")
 struct FeatureSpecs {
     /// A file that doesn't parse would otherwise run none of its scenarios, and read as passing.

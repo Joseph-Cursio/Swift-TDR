@@ -27,7 +27,7 @@ struct CorpusGitFixture {
     /// A new repository in a fresh temporary directory, or at `url` when given.
     init(at url: URL? = nil) throws {
         root = url ?? FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-corpus-git-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-corpus-git-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try git("init", "--quiet", "-b", "main")
     }
@@ -43,7 +43,7 @@ struct CorpusGitFixture {
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         process.arguments = [
             "git", "-C", root.path,
-            "-c", "user.name=TDReview Tests", "-c", "user.email=revid-tests@example.invalid",
+            "-c", "user.name=TDReview Tests", "-c", "user.email=td-review-tests@example.invalid",
             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=always",
         ] + arguments
         var environment = ProcessInfo.processInfo.environment

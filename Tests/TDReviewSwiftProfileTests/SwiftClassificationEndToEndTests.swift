@@ -73,7 +73,7 @@ private enum KitPackage {
 ///
 /// Depends on `SwiftTestInventory.snapshot(of:)`, `SwiftBodyComparator` and
 /// `ChangeClassifier.classify`; expectations follow docs/classification-decisions.md.
-@Suite("revid classify end to end: a tiny SwiftPM package between two commits")
+@Suite("td-review classify end to end: a tiny SwiftPM package between two commits")
 struct SwiftClassificationEndToEndTests {
     private static let prefix = "Packages/Calc"
 

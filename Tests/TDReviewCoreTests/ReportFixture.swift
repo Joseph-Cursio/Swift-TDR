@@ -1,6 +1,6 @@
 @testable import TDReviewCore
 
-/// Builds a `revid pr` report from rows and a findings context, for tests that render it.
+/// Builds a `td-review pr` report from rows and a findings context, for tests that render it.
 enum ReportFixture {
     static let header = ClassificationHeader(
         base: "3f1c2ab", baseSelection: "merge-base", head: "7a44e10", headSelection: "HEAD", packagePath: ".",

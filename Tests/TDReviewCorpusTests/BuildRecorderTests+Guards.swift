@@ -2,7 +2,7 @@ import Foundation
 @testable import TDReviewCorpus
 import Testing
 
-/// The checks a build makes before revid runs (the binary's rule table, the sheet, the clones `--only`
+/// The checks a build makes before TD-Review runs (the binary's rule table, the sheet, the clones `--only`
 /// names, an evaluation draw's clean checkout, the configuration's pin) and the landed pair each entry
 /// records.
 extension BuildRecorderTests {
@@ -11,22 +11,22 @@ extension BuildRecorderTests {
         return TDReviewReportFixtures.output(TDReviewReportFixtures.document(arms: arms), exit: 3)
     }
 
-    @Test("A binary whose revid rules differs from the checkout's is refused before the ledger or revid pr")
+    @Test("A binary whose td-review rules differs from the checkout's is refused before the ledger or td-review pr")
     func ruleTableMismatch() throws {
         let fixture = try BuildDrawFixture(split: .evaluation)
         defer { fixture.remove() }
         try fixture.repository.commit("draw d1")
         let stale = CommandOutput(exitStatus: 0, stdout: Data("# Rules\n\nan older table\n".utf8), stderr: "")
-        let revid = FakeCommandRunner([BuildDrawFixture.version, stale, Self.builds])
+        let tdReview = FakeCommandRunner([BuildDrawFixture.version, stale, Self.builds])
         #expect {
-            try fixture.recorder(revid: revid).build(BuildRequest(name: "d1", open: true))
+            try fixture.recorder(tdReview: tdReview).build(BuildRequest(name: "d1", open: true))
         } throws: { error in
             guard case CorpusError.refusal(let message) = error else {
                 return false
             }
             return message.contains("rule table differs from this checkout's")
         }
-        #expect(revid.invocations.allSatisfy { !$0.contains("pr") })
+        #expect(tdReview.invocations.allSatisfy { !$0.contains("pr") })
         #expect(try fixture.store.readLedger().draws[0].opened == false)
         #expect(try fixture.build() == nil)
     }
@@ -38,11 +38,11 @@ extension BuildRecorderTests {
         try fixture.repository.commit("draw d1")
         var dirty = BuildDrawFixture.identity
         dirty.revidDirty = true
-        let revid = BuildDrawFixture.revid(Self.builds, Self.builds)
+        let tdReview = BuildDrawFixture.tdReview(Self.builds, Self.builds)
         #expect(throws: CorpusError.self) {
-            try fixture.recorder(revid: revid, identity: dirty).build(BuildRequest(name: "d1", open: true))
+            try fixture.recorder(tdReview: tdReview, identity: dirty).build(BuildRequest(name: "d1", open: true))
         }
-        #expect(revid.invocations.isEmpty)
+        #expect(tdReview.invocations.isEmpty)
         #expect(try fixture.store.readLedger().draws[0].opened == false)
     }
 
@@ -51,8 +51,8 @@ extension BuildRecorderTests {
         let fixture = try BuildDrawFixture(split: .evaluation)
         defer { fixture.remove() }
         try fixture.repository.commit("draw d1")
-        let revid = BuildDrawFixture.revid(Self.builds, Self.builds)
-        revid.onRun = { arguments in
+        let tdReview = BuildDrawFixture.tdReview(Self.builds, Self.builds)
+        tdReview.onRun = { arguments in
             guard arguments.last == "rules" else {
                 return
             }
@@ -61,13 +61,13 @@ extension BuildRecorderTests {
             other.name = "d2"
             try fixture.store.writeLedger(try ledger.appending(other))
         }
-        try fixture.recorder(revid: revid).build(BuildRequest(name: "d1", open: true))
+        try fixture.recorder(tdReview: tdReview).build(BuildRequest(name: "d1", open: true))
         let ledger = try fixture.store.readLedger()
         #expect(ledger.draws.map(\.name) == ["d1", "d2"])
         #expect(ledger.draws[0].opened && !ledger.draws[1].opened)
     }
 
-    @Test("A sheet that does not read is refused before the first revid pr, the record or the opening")
+    @Test("A sheet that does not read is refused before the first td-review pr, the record or the opening")
     func unreadableSheetBeforeBuild() throws {
         let fixture = try BuildDrawFixture(split: .tuning)
         defer { fixture.remove() }
@@ -76,9 +76,9 @@ extension BuildRecorderTests {
             .replacingOccurrences(of: "\t\t\t\n", with: "\t\tcaf\u{E9}\t\n")
             .data(using: .isoLatin1))
         try fixture.store.write(latin1, to: sheet)
-        let revid = BuildDrawFixture.revid(Self.builds, Self.builds)
-        #expect(throws: CorpusError.self) { try fixture.recorder(revid: revid).build(BuildRequest(name: "d1")) }
-        #expect(revid.invocations.allSatisfy { !$0.contains("pr") })
+        let tdReview = BuildDrawFixture.tdReview(Self.builds, Self.builds)
+        #expect(throws: CorpusError.self) { try fixture.recorder(tdReview: tdReview).build(BuildRequest(name: "d1")) }
+        #expect(tdReview.invocations.allSatisfy { !$0.contains("pr") })
         #expect(try fixture.build() == nil)
         #expect(try fixture.store.read(sheet) == latin1)
     }
@@ -88,16 +88,16 @@ extension BuildRecorderTests {
         let fixture = try BuildDrawFixture(split: .evaluation)
         defer { fixture.remove() }
         try fixture.repository.commit("draw d1")
-        try fixture.recorder(revid: BuildDrawFixture.revid(Self.infra, Self.builds))
+        try fixture.recorder(tdReview: BuildDrawFixture.tdReview(Self.infra, Self.builds))
             .build(BuildRequest(name: "d1", open: true))
         #expect(try fixture.build()?.prs.map(\.status) == [.infra, .builds, .notRun])
         let recorded = try fixture.store.read(fixture.store.drawFile("d1", "build.json"))
 
         let clone = fixture.clones.appendingPathComponent(String(ScreenFixtures.databaseId), isDirectory: true)
         try FileManager.default.removeItem(at: clone)
-        let retry = BuildDrawFixture.revid(Self.builds)
+        let retry = BuildDrawFixture.tdReview(Self.builds)
         #expect {
-            try fixture.recorder(revid: retry, machine: FakeCommandRunner([]))
+            try fixture.recorder(tdReview: retry, machine: FakeCommandRunner([]))
                 .build(BuildRequest(name: "d1", open: true, only: ["owner/repo#1"]))
         } throws: { error in
             guard case CorpusError.missingInput(let message) = error else {
@@ -109,8 +109,8 @@ extension BuildRecorderTests {
         #expect(try fixture.store.read(fixture.store.drawFile("d1", "build.json")) == recorded)
 
         try FileManager.default.createDirectory(at: clone, withIntermediateDirectories: true)
-        let resume = BuildDrawFixture.revid()
-        let document = try fixture.recorder(revid: resume, machine: FakeCommandRunner([]))
+        let resume = BuildDrawFixture.tdReview()
+        let document = try fixture.recorder(tdReview: resume, machine: FakeCommandRunner([]))
             .build(BuildRequest(name: "d1", open: true))
         #expect(document.prs.map(\.status) == [.infra, .builds, .notRun])
     }
@@ -119,13 +119,13 @@ extension BuildRecorderTests {
     func configurationPin() throws {
         let fixture = try BuildDrawFixture(split: .tuning)
         defer { fixture.remove() }
-        let document = try fixture.recorder(revid: BuildDrawFixture.revid(Self.builds))
+        let document = try fixture.recorder(tdReview: BuildDrawFixture.tdReview(Self.builds))
             .build(BuildRequest(name: "d1", only: ["owner/repo#1"]))
         #expect(document.revidConfigSha256.count == 64)
-        try fixture.store.write(Data("watchdog: 30\n".utf8), to: fixture.store.revidConfigURL)
-        let second = BuildDrawFixture.revid(Self.builds)
+        try fixture.store.write(Data("watchdog: 30\n".utf8), to: fixture.store.tdReviewConfigURL)
+        let second = BuildDrawFixture.tdReview(Self.builds)
         #expect {
-            try fixture.recorder(revid: second).build(BuildRequest(name: "d1"))
+            try fixture.recorder(tdReview: second).build(BuildRequest(name: "d1"))
         } throws: { error in
             guard case CorpusError.refusal(let message) = error else {
                 return false
@@ -139,7 +139,7 @@ extension BuildRecorderTests {
     func stalePairTuning() throws {
         let fixture = try BuildDrawFixture(split: .tuning)
         defer { fixture.remove() }
-        let built = try fixture.recorder(revid: BuildDrawFixture.revid(Self.builds, Self.headBroken))
+        let built = try fixture.recorder(tdReview: BuildDrawFixture.tdReview(Self.builds, Self.headBroken))
             .build(BuildRequest(name: "d1"))
         #expect(built.prs[0].landedBase == BuildDrawFixture.sha(4))
         #expect(built.prs[0].landedHead == BuildDrawFixture.sha(1))
@@ -158,8 +158,9 @@ extension BuildRecorderTests {
         let stale = CommandSummary.build(built, store: fixture.store, screen: screen)
         #expect(stale.first?.hasPrefix("stale-pair: owner/repo#1 was built on 444444444444..111111111111") == true)
 
-        let rebuild = BuildDrawFixture.revid(Self.headBroken)
-        let document = try fixture.recorder(revid: rebuild, machine: BuildDrawFixture.machineRunner(firstBatch: false))
+        let rebuild = BuildDrawFixture.tdReview(Self.headBroken)
+        let machine = BuildDrawFixture.machineRunner(firstBatch: false)
+        let document = try fixture.recorder(tdReview: rebuild, machine: machine)
             .build(BuildRequest(name: "d1"))
         #expect(rebuild.invocations.count == 3)
         #expect(rebuild.invocations[2].contains(BuildDrawFixture.sha(7)))
@@ -174,7 +175,7 @@ extension BuildRecorderTests {
     func notFetchedKeepsResult() throws {
         let fixture = try BuildDrawFixture(split: .tuning)
         defer { fixture.remove() }
-        let first = fixture.recorder(revid: BuildDrawFixture.revid(Self.builds))
+        let first = fixture.recorder(tdReview: BuildDrawFixture.tdReview(Self.builds))
         _ = try first.build(BuildRequest(name: "d1", only: ["owner/repo#1"]))
         let recorded = try #require(try fixture.build()?.prs.first)
         #expect(recorded.status == .builds)
@@ -186,7 +187,7 @@ extension BuildRecorderTests {
         #expect(!lines.joined().contains("stale-pair"))
 
         let second = fixture.recorder(
-            revid: BuildDrawFixture.revid(Self.builds), machine: BuildDrawFixture.machineRunner(firstBatch: false)
+            tdReview: BuildDrawFixture.tdReview(Self.builds), machine: BuildDrawFixture.machineRunner(firstBatch: false)
         )
         _ = try second.build(BuildRequest(name: "d1", only: ["owner/repo#2"]))
         #expect(try fixture.build()?.prs.first == recorded)
@@ -197,14 +198,14 @@ extension BuildRecorderTests {
         let fixture = try BuildDrawFixture(split: .evaluation)
         defer { fixture.remove() }
         try fixture.repository.commit("draw d1")
-        try fixture.recorder(revid: BuildDrawFixture.revid(Self.builds, Self.builds))
+        try fixture.recorder(tdReview: BuildDrawFixture.tdReview(Self.builds, Self.builds))
             .build(BuildRequest(name: "d1", open: true))
         var screen = try #require(try fixture.store.readScreen("d1"))
         screen.prs[0].landedBase = BuildDrawFixture.sha(7)
         try fixture.store.writeScreen(screen)
         try fixture.repository.commit("re-screen d1")
-        let resume = BuildDrawFixture.revid()
-        let document = try fixture.recorder(revid: resume, machine: FakeCommandRunner([]))
+        let resume = BuildDrawFixture.tdReview()
+        let document = try fixture.recorder(tdReview: resume, machine: FakeCommandRunner([]))
             .build(BuildRequest(name: "d1", open: true))
         #expect(resume.invocations.allSatisfy { !$0.contains("pr") })
         #expect(document.prs[0].status == .builds)

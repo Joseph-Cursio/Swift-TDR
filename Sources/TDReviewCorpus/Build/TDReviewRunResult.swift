@@ -1,6 +1,6 @@
 import Foundation
 
-/// One `revid pr` process: its exit code, output and wall time.
+/// One `td-review pr` process: its exit code, output and wall time.
 public struct TDReviewRunResult: Hashable, Sendable {
     /// The exit code: 0 report written, 2 usage/git/config/manifest/toolchain error, 3 an arm is
     /// INFRA (RP-8).
@@ -13,7 +13,7 @@ public struct TDReviewRunResult: Hashable, Sendable {
     public var wallSeconds: Double
     /// The seconds the machine slept while it ran (E95); nil when it did not sleep.
     public var suspendedSeconds: Double?
-    /// The signal that killed revid; nil when it exited. `exitCode` then holds the signal number, not
+    /// The signal that killed TD-Review; nil when it exited. `exitCode` then holds the signal number, not
     /// an RP-8 code.
     public var signal: Int32?
 

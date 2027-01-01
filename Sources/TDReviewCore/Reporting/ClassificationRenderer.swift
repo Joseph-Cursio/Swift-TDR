@@ -1,6 +1,6 @@
 import Foundation
 
-/// Renders a ``ClassificationResult`` as text or JSON for `revid classify`.
+/// Renders a ``ClassificationResult`` as text or JSON for `td-review classify`.
 ///
 /// RP-9: the class is always written as a word, never only as colour or a symbol.
 /// NFR-1: the same inputs always give byte-identical output. FI-9: templates carry no

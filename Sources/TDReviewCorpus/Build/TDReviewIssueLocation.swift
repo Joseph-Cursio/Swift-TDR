@@ -1,4 +1,4 @@
-/// A source location in revid's report (`IssueLocation`).
+/// A source location in TD-Review's report (`IssueLocation`).
 struct TDReviewIssueLocation: Decodable, Hashable, Sendable {
     var path: String
     var line: Int

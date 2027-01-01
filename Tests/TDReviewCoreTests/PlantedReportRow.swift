@@ -1,4 +1,4 @@
-/// One row of `revid pr --format json` as the planted harness reads it (E96).
+/// One row of `td-review pr --format json` as the planted harness reads it (E96).
 struct PlantedReportRow: CustomStringConvertible {
     /// `Module/Suite/name()`, as the answer key names rows.
     var test: String

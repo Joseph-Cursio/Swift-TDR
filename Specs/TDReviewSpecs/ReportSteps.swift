@@ -1,7 +1,7 @@
 import Gherkin
 import TDReviewCore
 
-/// The steps of Features/report: a pull request judged by its own files, and what revid writes about it.
+/// The steps of Features/report: a pull request judged by its own files, and what TD-Review writes about it.
 enum ReportSteps {
     static func define(in registry: inout StepRegistry<SpecWorld>) throws {
         try registry.define("the pull request is judged") { world, _ in

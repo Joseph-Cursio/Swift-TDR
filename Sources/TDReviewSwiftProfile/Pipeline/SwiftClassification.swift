@@ -23,7 +23,7 @@ public enum SwiftClassification {
     ///   - base: Full SHA of the base commit.
     ///   - head: Full SHA of the head commit.
     ///   - packagePrefix: The package directory relative to the repository root; `""` for the root.
-    ///   - declarations: `.revid.yml`'s test-support targets and snapshot globs (CF-1, E59).
+    ///   - declarations: `.td-review.yml`'s test-support targets and snapshot globs (CF-1, E59).
     ///   - supportScope: CL-2's support scope: `target` (default) or `callgraph` (SW-14, `narrowed`).
     /// - Returns: The classifier's result, with warnings appended for unresolved symbolic links
     ///   (D20), paths that are not UTF-8 (D22) and test sources that are not UTF-8.
@@ -46,7 +46,7 @@ public enum SwiftClassification {
     /// ``classify(repository:base:head:packagePrefix:)``, keeping each side's inventory and test
     /// sources: running an arm needs them for failure sites (NO-3) and test selection. The
     /// inventories have the assertion helpers both revisions agree on folded into their callers
-    /// (E106), unlike `revid inventory`'s.
+    /// (E106), unlike `td-review inventory`'s.
     public static func analyze(
         repository: GitRepository,
         base: String,
@@ -218,9 +218,9 @@ public enum SwiftClassification {
         )
     }
 
-    /// D26: the package-relative entries of `tree` that are in no path revid lists: submodules and the symbolic links
-    /// it does not follow (D20). A link at the package's root that leads nowhere is no directory to SwiftPM, so it is
-    /// left out.
+    /// D26: the package-relative entries of `tree` that are in no path TD-Review lists: submodules and the symbolic
+    /// links it does not follow (D20). A link at the package's root that leads nowhere is no directory to SwiftPM, so
+    /// it is left out.
     static func unlistedPaths(_ tree: TreeListing, packagePrefix prefix: String) -> [String] {
         func relative(_ paths: [String]) -> [String] {
             paths.compactMap { ChangedPathDiff.packageRelativePath($0, prefix: prefix) }

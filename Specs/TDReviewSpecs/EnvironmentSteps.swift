@@ -1,7 +1,7 @@
 import Gherkin
 import TDReviewCore
 
-/// The steps of Features/command/what_the_code_can_see: variables of the shell `revid` is run in, and which of them
+/// The steps of Features/command/what_the_code_can_see: variables of the shell `td-review` is run in, and which of them
 /// reach the builds and the tests it starts.
 enum EnvironmentSteps {
     static func define(in registry: inout StepRegistry<SpecWorld>) throws {

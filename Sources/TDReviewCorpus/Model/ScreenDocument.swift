@@ -4,7 +4,7 @@
 public struct ScreenDocument: Codable, Hashable, Sendable {
     /// The draw's name.
     public var name: String
-    /// The revid commit that screened it.
+    /// The TD-Review commit that screened it.
     public var revidCommit: String
     /// Whether that commit's tracked tree was dirty.
     public var revidDirty: Bool

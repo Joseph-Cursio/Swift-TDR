@@ -32,7 +32,7 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
     /// any member changes it while ``bodyHash`` stays. Empty when the profile did not compute it.
     public var contextHash: String
     /// E106 (CL-3): the assertion helpers counted in this test's body, set by classification only
-    /// when both revisions agree on them. Not part of ID-1: never encoded, so `revid inventory`
+    /// when both revisions agree on them. Not part of ID-1: never encoded, so `td-review inventory`
     /// output is unchanged, and ``bodyHash`` stays the declaration's own (ID-5, D6 pair on it).
     public var fold: AssertionFold?
     /// D9 (#42): the support declarations the test reaches, each name resolved from where the test is declared, sorted.

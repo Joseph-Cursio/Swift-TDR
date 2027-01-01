@@ -5,8 +5,8 @@ import Testing
 /// A temporary directory with runs, and processes that end with the test.
 final class CleanerPlace {
     let temporary = FileManager.default.temporaryDirectory
-        .appendingPathComponent("revid-clean-\(UUID().uuidString)")
-    var root: String { temporary.appendingPathComponent("revid-arms").path }
+        .appendingPathComponent("td-review-clean-\(UUID().uuidString)")
+    var root: String { temporary.appendingPathComponent("td-review-arms").path }
     private var started: [pid_t] = []
 
     deinit {
@@ -19,7 +19,7 @@ final class CleanerPlace {
         try? FileManager.default.removeItem(at: temporary)
     }
 
-    /// A run whose revid is gone.
+    /// A run whose TD-Review is gone.
     func run(_ name: String, isKept: Bool = false) throws -> String {
         let directory = root + "/" + name
         try ScratchRuns.claim(directory, isKept: isKept)
@@ -27,7 +27,7 @@ final class CleanerPlace {
         return directory
     }
 
-    /// A shell that leads a session of its own, as every command of revid's does, and runs `script` in `directory`.
+    /// A shell that leads a session of its own, as every command of TD-Review's does, and runs `script` in `directory`.
     func start(_ script: String, in directory: String) throws -> pid_t {
         var attributes: posix_spawnattr_t?
         var actions: posix_spawn_file_actions_t?
@@ -52,7 +52,7 @@ final class CleanerPlace {
 
     /// A lock file as SwiftPM makes one for the run `name`.
     func lock(_ name: String) throws -> String {
-        let path = temporary.appendingPathComponent("x_revid-arms_\(name)_R00_workspace_1.lock").path
+        let path = temporary.appendingPathComponent("x_td-review-arms_\(name)_R00_workspace_1.lock").path
         try Data().write(to: URL(fileURLWithPath: path))
         return path
     }

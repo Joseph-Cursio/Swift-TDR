@@ -6,7 +6,7 @@ import Foundation
 public struct BuildCauseRule: Sendable {
     /// Which lines of ``BuildSideEvidence`` a rule reads.
     public enum Lines: Sendable {
-        /// revid's disclosure lines only.
+        /// TD-Review's disclosure lines only.
         case disclosures
         /// Located diagnostics, unlocated errors, log lines and details.
         case build
@@ -30,7 +30,7 @@ public struct BuildCauseRule: Sendable {
     }
 
     /// The first line of `evidence` this rule matches: located diagnostics, then unlocated errors, log
-    /// lines and details, so a located line is the evidence ahead of revid's summary of it. A rule that
+    /// lines and details, so a located line is the evidence ahead of TD-Review's summary of it. A rule that
     /// takes every diagnostic takes only a located one, never an unlocated error such as "the link
     /// failed".
     public func firstMatch(in evidence: BuildSideEvidence) -> String? {

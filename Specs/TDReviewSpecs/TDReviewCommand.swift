@@ -2,8 +2,8 @@ import Foundation
 import Gherkin
 import TDReviewCore
 
-/// Runs the built `revid` in a scenario's repository, with a temporary directory of its own and the stand-in `swift`,
-/// and ends everything it started.
+/// Runs the built `td-review` in a scenario's repository, with a temporary directory of its own and the stand-in
+/// `swift`, and ends everything it started.
 struct TDReviewCommand {
     /// The signal a run is sent, and when.
     struct Stop {
@@ -14,7 +14,7 @@ struct TDReviewCommand {
     /// Longer than any command takes, also on a busy machine.
     private static let deadline = 90.0
 
-    /// What to type, such as `revid pr --tier 0`, or that after `nohup`. A shell reads it.
+    /// What to type, such as `td-review pr --tier 0`, or that after `nohup`. A shell reads it.
     let line: String
     let repository: PullRequestRepository
     let swift: StandInSwift
@@ -27,23 +27,23 @@ struct TDReviewCommand {
     ) throws {
         let words = line.split(separator: " ")
         let command = words.first == "nohup" ? words.dropFirst() : words[...]
-        try expect(command.first == "revid", "\"\(line)\" is no command of revid's.")
+        try expect(command.first == "td-review", "\"\(line)\" is no command of TD-Review's.")
         self.line = line
         self.repository = repository
         self.variables = variables
         bin = repository.folder.appendingPathComponent("bin", isDirectory: true)
         try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
-        let revid = bin.appendingPathComponent("revid")
+        let tdReview = bin.appendingPathComponent("td-review")
         // On Linux a program that a test starts has most signals blocked, SIGHUP too. A terminal blocks none.
         let script = """
             #!/usr/bin/perl
             use POSIX ();
             POSIX::sigprocmask(POSIX::SIG_SETMASK(), POSIX::SigSet->new);
-            exec '\(try Self.binary().path)', @ARGV or die "revid: $!";
+            exec '\(try Self.binary().path)', @ARGV or die "TD-Review: $!";
 
             """
-        try Data(script.utf8).write(to: revid)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: revid.path)
+        try Data(script.utf8).write(to: tdReview)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tdReview.path)
         swift = try StandInSwift(
             bin: bin, folder: repository.folder.appendingPathComponent("stand-in"), part: part,
             brokenFile: try repository.files.changedProductionFile()
@@ -53,12 +53,12 @@ struct TDReviewCommand {
     /// Runs the command to its end, or until `stop`. With `leaves`, what it started goes on, for the command after it.
     func run(stop: Stop? = nil, leaves: Bool = false) throws -> CommandResult {
         if line.split(separator: " ").contains("clean") {
-            try Self.requireOwnRuns(bin.appendingPathComponent("revid"), environment, folder: repository.folder)
+            try Self.requireOwnRuns(bin.appendingPathComponent("td-review"), environment, folder: repository.folder)
         }
         let before = repository.snapshot()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        // `exec` makes the shell's process revid's, so that the signal reaches revid.
+        // `exec` makes the shell's process TD-Review's, so that the signal reaches TD-Review.
         process.arguments = ["-c", stop == nil ? line : "exec \(line)"]
         process.currentDirectoryURL = repository.package
         process.environment = environment
@@ -77,7 +77,7 @@ struct TDReviewCommand {
         if let stop {
             try Self.wait("The run never got to the \(stop.stage.rawValue)") { swift.isWaiting || !process.isRunning }
             guard process.isRunning else {
-                throw StepFailure("revid ended before it got to the \(stop.stage.rawValue): \(try errors.text())")
+                throw StepFailure("TD-Review ended before it got to the \(stop.stage.rawValue): \(try errors.text())")
             }
             Self.send(stop.signal, to: process.processIdentifier)
             if line.hasPrefix("nohup ") {
@@ -86,7 +86,7 @@ struct TDReviewCommand {
                 try swift.release()
             }
         }
-        try Self.wait("revid didn't end") { !process.isRunning }
+        try Self.wait("TD-Review didn't end") { !process.isRunning }
         hasEnded = true
         try expect(swift.problems.isEmpty, "The stand-in for swift can't do this: \(swift.problems)")
         if line.hasPrefix("nohup ") {
@@ -99,17 +99,17 @@ struct TDReviewCommand {
             changedFiles: Self.differences(before, repository.snapshot()), stillRunning: leftovers(),
             hasStarted: !swift.started.isEmpty,
             runFolders: (try? FileManager.default.contentsOfDirectory(
-                atPath: repository.folder.appendingPathComponent("revid-arms").path
+                atPath: repository.folder.appendingPathComponent("td-review-arms").path
             )) ?? [],
             variables: swift.variables()
         )
     }
 
-    /// Fails unless `revid clean` works on the scenario's folder: anywhere else it would stop and remove the user's own
-    /// runs. Asks revid itself, which then changes nothing.
-    static func requireOwnRuns(_ revid: URL, _ environment: [String: String], folder: URL) throws {
+    /// Fails unless `td-review clean` works on the scenario's folder: anywhere else it would stop and remove the user's
+    /// own runs. Asks TD-Review itself, which then changes nothing.
+    static func requireOwnRuns(_ tdReview: URL, _ environment: [String: String], folder: URL) throws {
         let process = Process()
-        process.executableURL = revid
+        process.executableURL = tdReview
         process.arguments = ["clean", "--dry-run"]
         process.environment = environment
         let output = Pipe()
@@ -121,12 +121,13 @@ struct TDReviewCommand {
         process.waitUntilExit()
         let last = text.split(separator: "\n").last ?? ""
         try expect(
-            last.contains("\(folder.lastPathComponent)/revid-arms"), "revid clean would work on other runs: \(last)"
+            last.contains("\(folder.lastPathComponent)/td-review-arms"),
+            "td-review clean would work on other runs: \(last)"
         )
     }
 
     /// SIGHUP as a closed window sends it: the system signals the whole process group, and then the shell does so
-    /// too, while revid already ends what it started (E132). Any other signal goes to revid once.
+    /// too, while TD-Review already ends what it started (E132). Any other signal goes to TD-Review once.
     private static func send(_ signal: Int32, to pid: Int32) {
         guard signal == SIGHUP else {
             kill(pid, signal)
@@ -189,15 +190,15 @@ struct TDReviewCommand {
         return (try FileHandle(forWritingTo: url), { try String(contentsOf: url, encoding: .utf8) })
     }
 
-    /// The `revid` that was built with these tests, beside their bundle, or else in the package's `.build/debug`.
+    /// The `td-review` that was built with these tests, beside their bundle, or else in the package's `.build/debug`.
     private static func binary() throws -> URL {
         let bundle = Bundle(for: SpecWorld.self).bundleURL
         let package = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let folders = [bundle.deletingLastPathComponent(), bundle, package.appendingPathComponent(".build/debug")]
-        let binaries = folders.map { $0.appendingPathComponent("revid") }
+        let binaries = folders.map { $0.appendingPathComponent("td-review") }
         guard let binary = binaries.first(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
-            throw StepFailure("Build the revid command first (swift build).")
+            throw StepFailure("Build the TD-Review command first (swift build).")
         }
         return binary
     }

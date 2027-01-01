@@ -1,11 +1,11 @@
 import Foundation
 import TDReviewCore
 
-/// Runs the revid binary as a child process, one at a time (two arms never overlap on one machine,
+/// Runs the TD-Review binary as a child process, one at a time (two arms never overlap on one machine,
 /// PRD §16's owner decision), through a ``CommandRunner`` the tests replace. Its children inherit
 /// the environment without the variables that would point git at another repository.
 public struct TDReviewRunner {
-    /// The revid binary's absolute path.
+    /// The TD-Review binary's absolute path.
     public let binary: String
     let runner: any CommandRunner
     let clock: RunClock
@@ -18,9 +18,9 @@ public struct TDReviewRunner {
         self.clock = clock
     }
 
-    /// `revid pr`'s arguments for one pull request: the landed pair at Tier 0 (R00 and R11, the
+    /// `td-review pr`'s arguments for one pull request: the landed pair at Tier 0 (R00 and R11, the
     /// base and head builds), JSON, EX-10's cutoff at the merge day, and the corpus's own
-    /// configuration so no repository's `.revid.yml` applies.
+    /// configuration so no repository's `.td-review.yml` applies.
     public static func prArguments(
         packagePath: String,
         base: String,
@@ -34,7 +34,7 @@ public struct TDReviewRunner {
         ]
     }
 
-    /// The first line of `revid --version`.
+    /// The first line of `td-review --version`.
     public func version() throws -> String {
         let output = try runner.run([binary, "--version"], standardInput: nil, environment: [:])
         let text = String(bytes: output.stdout, encoding: .utf8) ?? ""
@@ -45,7 +45,7 @@ public struct TDReviewRunner {
         return line.trimmingCharacters(in: .whitespaces)
     }
 
-    /// `revid rules`'s output: the binary's rule document (FI-5), which the build compares with the
+    /// `td-review rules`'s output: the binary's rule document (FI-5), which the build compares with the
     /// checkout's so a binary built from another rule table is refused.
     public func rules() throws -> String {
         let output = try runner.run([binary, "rules"], standardInput: nil, environment: ["LC_ALL": "C"])
@@ -55,7 +55,7 @@ public struct TDReviewRunner {
         return text
     }
 
-    /// The rule document this checkout's rule table gives, as `revid rules` prints it; computed once
+    /// The rule document this checkout's rule table gives, as `td-review rules` prints it; computed once
     /// per process, since FI-5's enumeration takes seconds.
     public static func expectedRules() throws -> String {
         try checkoutRules.get()
@@ -71,17 +71,17 @@ public struct TDReviewRunner {
         return .success(RuleDocument.markdown(table: table, enumeration: RuleEnumeration.run(table: table)))
     }()
 
-    /// The SHA-256 of the binary's bytes (symbolic links followed): what tells two revid builds apart,
-    /// since `revid --version` is the same on every commit.
+    /// The SHA-256 of the binary's bytes (symbolic links followed): what tells two TD-Review builds apart,
+    /// since `td-review --version` is the same on every commit.
     public func binaryDigest() throws -> String {
         let url = URL(fileURLWithPath: binary).resolvingSymlinksInPath()
         guard let data = try? Data(contentsOf: url) else {
-            throw CorpusError.missingInput("the revid binary \(binary) does not read")
+            throw CorpusError.missingInput("the TD-Review binary \(binary) does not read")
         }
         return ContentHash.sha256(data)
     }
 
-    /// Runs `revid pr` on one pull request and captures its exit code, output and wall time.
+    /// Runs `td-review pr` on one pull request and captures its exit code, output and wall time.
     public func pr(packagePath: String, base: String, head: String, cutoff: String, config: String) throws
         -> TDReviewRunResult {
         let arguments = Self.prArguments(

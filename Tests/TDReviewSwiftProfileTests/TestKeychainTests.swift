@@ -8,7 +8,7 @@ import Testing
 struct TestKeychainTests {
     @Test("The commands create the home's keychain, never lock it, unlock it, and make it the default and only entry")
     func commands() {
-        let keychain = "/h/Library/Keychains/revid-test.keychain-db"
+        let keychain = "/h/Library/Keychains/td-review-test.keychain-db"
         #expect(TestKeychain.path(home: "/h") == keychain)
         #expect(TestKeychain.commands(home: "/h") == [
             ["create-keychain", "-p", "", keychain],
@@ -21,17 +21,17 @@ struct TestKeychainTests {
 
     @Test("One script runs the commands in order, names each before it, and stops at the first that fails")
     func script() {
-        let keychain = "'/h/Library/Keychains/revid-test.keychain-db'"
+        let keychain = "'/h/Library/Keychains/td-review-test.keychain-db'"
         #expect(TestKeychain.script(home: "/h") == """
-        echo 'revid-step: create-keychain'
+        echo 'td-review-step: create-keychain'
         /usr/bin/security 'create-keychain' '-p' '' \(keychain) || exit $?
-        echo 'revid-step: set-keychain-settings'
+        echo 'td-review-step: set-keychain-settings'
         /usr/bin/security 'set-keychain-settings' \(keychain) || exit $?
-        echo 'revid-step: unlock-keychain'
+        echo 'td-review-step: unlock-keychain'
         /usr/bin/security 'unlock-keychain' '-p' '' \(keychain) || exit $?
-        echo 'revid-step: list-keychains'
+        echo 'td-review-step: list-keychains'
         /usr/bin/security 'list-keychains' '-d' 'user' '-s' \(keychain) || exit $?
-        echo 'revid-step: default-keychain'
+        echo 'td-review-step: default-keychain'
         /usr/bin/security 'default-keychain' '-d' 'user' '-s' \(keychain) || exit $?
 
         """)
@@ -40,7 +40,7 @@ struct TestKeychainTests {
 
     @Test("The log's last step line names the command a warning is about")
     func lastStep() {
-        let log = "revid-step: create-keychain\nrevid-step: unlock-keychain\nsecurity: SecKeychainUnlock: no\n"
+        let log = "td-review-step: create-keychain\ntd-review-step: unlock-keychain\nsecurity: SecKeychainUnlock: no\n"
         #expect(TestKeychain.lastStep(log: log) == "`security unlock-keychain`")
         #expect(TestKeychain.lastStep(log: "") == "the shell that runs `security`")
     }
@@ -67,7 +67,8 @@ struct TestKeychainTests {
     #if os(macOS)
     @Test("Set up in a fresh home, it is the home's default and only keychain and takes new items; the account's stay")
     func setUp() throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("revid-kc-\(UUID().uuidString)")
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-kc-\(UUID().uuidString)")
         let home = directory.appendingPathComponent("home").path
         let temporary = directory.appendingPathComponent("tmp").path
         try FileManager.default.createDirectory(atPath: home, withIntermediateDirectories: true)
@@ -96,7 +97,7 @@ struct TestKeychainTests {
         let spellings = [keychain, resolved ?? keychain]
         #expect(spellings.contains { entries == ["\"\($0)\""] }, "list-keychains -d user printed: \(list)")
         // An item written with no keychain named lands in the home's default, here the new keychain.
-        let service = "revid-e109-\(UUID().uuidString)"
+        let service = "td-review-e109-\(UUID().uuidString)"
         _ = try security(["add-generic-password", "-s", service, "-a", "a", "-w", "w"], environment, directory, "add")
         #expect(try security(["find-generic-password", "-s", service, keychain], environment, directory, "find")
             .contains(service))
@@ -109,7 +110,7 @@ struct TestKeychainTests {
     @Test("A command that fails stops the setup, and the warning names it and its status; quotes in the path hold")
     func failedSetUp() throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-kc 'q' $HOME \(UUID().uuidString)")
+            .appendingPathComponent("td-review-kc 'q' $HOME \(UUID().uuidString)")
         let home = directory.appendingPathComponent("home").path
         let temporary = directory.appendingPathComponent("tmp").path
         try FileManager.default.createDirectory(atPath: home, withIntermediateDirectories: true)
@@ -125,7 +126,7 @@ struct TestKeychainTests {
         let log = directory.appendingPathComponent(TestKeychain.logName)
         let steps = try String(contentsOf: log, encoding: .utf8).split(separator: "\n")
             .filter { $0.hasPrefix(TestKeychain.stepMarker) }
-        #expect(steps == ["revid-step: create-keychain"])
+        #expect(steps == ["td-review-step: create-keychain"])
 
         let unstarted = TestKeychain.prepare(
             home: home, environment: environment, logDirectory: directory.appendingPathComponent("none").path

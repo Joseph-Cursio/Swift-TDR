@@ -131,7 +131,7 @@ struct PackageRepositoryFixture {
 
     init() throws {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-classify-tests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-classify-tests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try git("init", "--quiet", "-b", "main")
     }
@@ -147,7 +147,7 @@ struct PackageRepositoryFixture {
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         process.arguments = [
             "git", "-C", root.path,
-            "-c", "user.name=TDReview Tests", "-c", "user.email=revid-tests@example.invalid",
+            "-c", "user.name=TDReview Tests", "-c", "user.email=td-review-tests@example.invalid",
             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
         ] + arguments
         var environment = ProcessInfo.processInfo.environment

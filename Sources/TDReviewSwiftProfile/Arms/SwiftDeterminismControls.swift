@@ -13,13 +13,13 @@ public enum SwiftDeterminismControls {
         "LC_ALL": "C",
     ]
 
-    /// Variables passed through from revid's own environment: what finds the toolchain, and
+    /// Variables passed through from TD-Review's own environment: what finds the toolchain, and
     /// nothing else, so no credential reaches a test (NFR-13; a build: ``SwiftBuildEnvironment``).
     static let passedThrough = [
         "PATH", "DEVELOPER_DIR", "TOOLCHAINS", "SDKROOT", "USER", "LOGNAME",
         "SWIFTLY_HOME_DIR", "SWIFTLY_BIN_DIR", "SWIFTLY_TOOLCHAINS_DIR",
     ]
-    /// `PATH` when revid's own environment has none.
+    /// `PATH` when TD-Review's own environment has none.
     static let defaultPath = "/usr/bin:/bin:/usr/sbin:/sbin"
 
     /// The controls with what each can mask, for the header (EX-11).
@@ -51,7 +51,7 @@ public enum SwiftDeterminismControls {
         ),
     ]
 
-    /// Names `.revid.yml` may not pin (E61): the profile's own pins, what finds the toolchain,
+    /// Names `.td-review.yml` may not pin (E61): the profile's own pins, what finds the toolchain,
     /// and the fresh home, sorted.
     public static let reservedNames = Set(
         Array(pinned.keys) + passedThrough + ["HOME", "CFFIXED_USER_HOME", "TMPDIR"]
@@ -66,14 +66,14 @@ public enum SwiftDeterminismControls {
         if let name = reserved.min(by: { (lines[$0] ?? 0, $0) < (lines[$1] ?? 0, $1) }) {
             throw ConfigError(
                 origin: origin,
-                message: "`pinned` cannot set \(name): revid sets it in every test process (EX-11); "
+                message: "`pinned` cannot set \(name): TD-Review sets it in every test process (EX-11); "
                     + "reserved: \(reservedNames.joined(separator: ", "))",
                 line: lines[name]
             )
         }
     }
 
-    /// EX-11: the profile's controls, then one for the variables `.revid.yml` pins (E61).
+    /// EX-11: the profile's controls, then one for the variables `.td-review.yml` pins (E61).
     public static func controls(configured: [String: String]) -> [DeterminismControl] {
         guard !configured.isEmpty else {
             return controls
@@ -83,13 +83,13 @@ public enum SwiftDeterminismControls {
             DeterminismControl(
                 name: "configured variables (CF-1)",
                 setting: setting,
-                mayMask: "whatever these variables' other values would expose; revid does not assess it"
+                mayMask: "whatever these variables' other values would expose; TD-Review does not assess it"
             ),
         ]
     }
 
     /// The whole environment of one test process, with its own home and temporary directory, and
-    /// the variables `.revid.yml` pins (`configured`, never a reserved name: ``checkConfigured(_:origin:)``).
+    /// the variables `.td-review.yml` pins (`configured`, never a reserved name: ``checkConfigured(_:origin:)``).
     static func testEnvironment(
         home: String, temporary: String, configured: [String: String] = [:]
     ) -> [String: String] {

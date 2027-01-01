@@ -7,7 +7,7 @@
 | **Owner** | _To confirm_ |
 | **Methodology** | Test-Driven Review (TDR): let the tests, and how their outcomes moved, guide where the review looks, as far as the tests deserve that trust. It revisits test-first review, whose measured payoff in [Spadini et al. (ICSE 2019)](Spadini%20et%20al%202019.pdf) was mixed, on the author's hypothesis that test quantity and quality have improved since (§1, VA-7) |
 | **Product working name** | **Review Evidence** (placeholder, see §15.3) |
-| **CLI** | `revid` (placeholder; collision check is OQ-1) |
+| **CLI** | `td-review` (placeholder; collision check is OQ-1) |
 | **New instrument** | **Test Outcome Diff**, the per-test *behavior matrix* |
 | **First language profile** | Swift (SwiftPM; Swift Testing and XCTest) |
 
@@ -191,7 +191,7 @@ Every finding states *why it was flagged* and *why it might be benign*. The beha
 | Persona | Primary question | Primary use | Main outputs |
 |---|---|---|---|
 | **P1 Human reviewer** | "Where in this diff do I look first, and what behaviour moved?" | Reads the behavior matrix or the hunk view first, as the evidence decides (TQ-6), then the code. On a curated history (stacked-commit and Gerrit-style reviewers), reads commit review step by step instead, when CM-3 says it leads: structure steps to confirm no outcome moved over tested lines, behaviour steps closely | Terminal, Markdown comment, commit reading plan (CM-19) |
-| **P2 PR author (self-check)** | "Do my new tests demonstrate my change? Did I break, weaken or worsen anything? Is each of my commits one kind of step?" | Runs `revid pr` before pushing, with commit review to check each commit's label against what it meant to do | Terminal, JSON |
+| **P2 PR author (self-check)** | "Do my new tests demonstrate my change? Did I break, weaken or worsen anything? Is each of my commits one kind of step?" | Runs `td-review pr` before pushing, with commit review to check each commit's label against what it meant to do | Terminal, JSON |
 | **P3 Reviewer of AI-generated PRs** | "Did the agent earn green, or rig it?" | Reads M4, M6, X1, S1, S3 and N5 first, by rule ID at whatever level they ship (an unmeasured rule ships at `note`, VA-3), plus newly added lint suppressions and config changes (TK-3) | Comment, commit timeline |
 | **P4 Tech lead (audit)** | "Across the team's PRs, does 'refactor' mean refactor, and how often is a commit one kind of step?" | Commit review in audit: message mismatches (CM-12), one-kind share (CM-15), history shape (CM-20) | Commit report |
 | **P5 CI system** | "Attach this evidence to every PR cheaply, safely and reproducibly." | Sandboxed run, trusted poster | JSON, SARIF, check run |
@@ -389,10 +389,10 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
-| IN-1 | `--base` / `--head`. `--base` defaults to `merge-base(head, default branch)`, printed in the header. A warning says when the base has commits the head lacks, or when another main that revid knows of is newer than the default branch | P0 | On a branch forked from an advanced `main`, the base used is `git merge-base main HEAD` |
+| IN-1 | `--base` / `--head`. `--base` defaults to `merge-base(head, default branch)`, printed in the header. A warning says when the base has commits the head lacks, or when another main that TD-Review knows of is newer than the default branch | P0 | On a branch forked from an advanced `main`, the base used is `git merge-base main HEAD` |
 | IN-2 | Each arm's key is a **synthetic tree hash**: a hash over the sorted `(path, blob SHA)` pairs of the paths IN-6 classifies as production (or as test), plus the toolchain and environment fingerprint (EX-10) and the tool version. SHAs are recorded but are not identities | P0 | A rebase that leaves both partitions unchanged (a reword, or a reorder with the same end state) gives identical keys. A rebase onto an advanced `main` changes the base key and the header says so |
 | IN-3 | Refuse a dirty working tree unless `--include-worktree` is given | P0 | Exits non-zero and names the dirty paths |
-| IN-4 | Hosted-PR reference (`revid pr 123`) | P1 | Same arms as the explicit `--base`/`--head` |
+| IN-4 | Hosted-PR reference (`td-review pr 123`) | P1 | Same arms as the explicit `--base`/`--head` |
 | IN-5 | First-parent commit list for commit review, read from the PR branch before merge (CM-20) | P1 | Merges are handled by CM-4 |
 | IN-6 | Classify every changed path as production, test, test-support, resource/snapshot, manifest, provider config or other (profile + CF-1) | P0 | Every changed path appears with its class. An unclassified path is listed under "other" with a warning. Changed files outside the package are named in a warning, without a class (E137) |
 | IN-7 | Optional R-merge arm on a trial merge with the default-branch tip | P2 | A semantic conflict fixture shows a regression in R-merge only, reported as "conflict with main" |
@@ -705,7 +705,7 @@ A provider is an executable that the core runs once per side, inside the same sa
 | RP-7 | Check-run annotations. The conclusion is `neutral` unless `--fail-on` is configured | P2 | Sample PR |
 | RP-8 | **Exit codes:** 0 completed; 2 usage or config error; 3 partial (budget, infra, `--strict-providers`); 4 opt-in gate tripped | P0 | Findings alone never give a non-zero exit |
 | RP-9 | **Accessibility:** a level is always written as text. Colour and emoji are never the only signal. Tables keep header rows so screen readers can follow them | P0 | Template test: every level cell contains its level word |
-| CF-1 | `.revid.yml` (placeholder name) with these keys:<br>• **P0 (core):** test-support declarations; snapshot globs; known-flaky list; k; timeout; tier; pinned variables.<br>• **P1:** rule overrides; budgets; rename threshold; comment size; coverage mode; `providers:` (command, version pin, config source, rule subset, visible cap); `commit_review:` (sweep limit N, curated threshold k, squash-on-merge).<br>Unknown keys are an error. `revid config --explain` shows where each value came from | P0 (core keys) / P1 (rest) | — |
+| CF-1 | `.td-review.yml` (placeholder name) with these keys:<br>• **P0 (core):** test-support declarations; snapshot globs; known-flaky list; k; timeout; tier; pinned variables.<br>• **P1:** rule overrides; budgets; rename threshold; comment size; coverage mode; `providers:` (command, version pin, config source, rule subset, visible cap); `commit_review:` (sweep limit N, curated threshold k, squash-on-merge).<br>Unknown keys are an error. `td-review config --explain` shows where each value came from | P0 (core keys) / P1 (rest) | — |
 | CF-2 | **The known-flaky list is an input and is never inferred.** Listed tests still run, but their transitions are `known-flaky` notes. A prior never *creates* a verdict. Note: putting a property test on the list demotes its real counterexamples to notes for as long as it is listed, not only its sampled disagreement (NO-6) | P0 | A listed test that flips gives a note and no U2/U3 |
 | CF-3 | Precedence: CLI > config > profile defaults, with the source shown in the header | P0 | — |
 
@@ -717,8 +717,8 @@ A provider is an executable that the core runs once per side, inside the same sa
 
 | ID | Requirement | Acceptance |
 |---|---|---|
-| NFR-1 | `revid render <artifacts>` is **byte-identical** given identical raw result artifacts (event streams, diagnostics, provider outputs). Timing goes in a separate block | Rendering the same artifacts twice and diffing in CI |
-| NFR-2 | `revid reproduce <report.json>` re-executes the recorded arms and reports **which cells differ** from the recorded run. With flaky cells, byte-identity is not promised | Reproduce on the Appendix A fixture gives 0 differing determinate cells. FLAKY and UNCONFIRMED cells are listed, not compared (the fixture's own flake is scripted, §11.4) |
+| NFR-1 | `td-review render <artifacts>` is **byte-identical** given identical raw result artifacts (event streams, diagnostics, provider outputs). Timing goes in a separate block | Rendering the same artifacts twice and diffing in CI |
+| NFR-2 | `td-review reproduce <report.json>` re-executes the recorded arms and reports **which cells differ** from the recorded run. With flaky cells, byte-identity is not promised | Reproduce on the Appendix A fixture gives 0 differing determinate cells. FLAKY and UNCONFIRMED cells are listed, not compared (the fixture's own flake is scripted, §11.4) |
 | NFR-3 | Every native artifact is kept and referenced from the report, with an option to discard | Every evidence link resolves |
 
 ### 10.2 Hermetic runs
@@ -728,7 +728,7 @@ A provider is an executable that the core runs once per side, inside the same sa
 | NFR-4 | Each arm builds in its own worktree or overlay. The user's checkout is never modified |
 | NFR-5 | No shared mutable state: separate build, temp and home directories, with a fresh home per arm and per rerun. Dependency caches are read-only or content-addressed. Test runs of two arms never overlap on one machine (builds may), so fixed file paths and ports cannot collide between arms |
 | NFR-6 | Network is denied during test execution in CI mode. Dependency resolution is a separate, recorded step |
-| NFR-7 | Clean up on success, failure and interrupt, and provide `revid clean` |
+| NFR-7 | Clean up on success, failure and interrupt, and provide `td-review clean` |
 
 ### 10.3 Security and integrity
 
@@ -743,7 +743,7 @@ Any arm containing a head-side tree runs **untrusted code**. These steps all cou
 |---|---|
 | NFR-8 | CI mode runs every untrusted step in an ephemeral sandbox with **no secrets, no write tokens and no network by default**. A separate trusted step posts comments and reads only the artifacts |
 | NFR-9 | Head code never runs in a context holding write credentials. The docs warn against CI triggers that check out PR code with elevated permissions. **Local mode** warns that head code runs with the user's privileges |
-| NFR-10 | **macOS isolation: one throwaway macOS VM per run, with no network connected,** within Apple's two-VMs-per-host licence term. M0 named it and measured, on one loaded Mac, a median of 27 s to start and remove the VM, plus about 48 s for a slower first run (`docs/m0-measurements.md`, "macOS isolation"). `sandbox-exec` is deprecated and leaves services open, so it is at most a second layer. A GitHub-hosted macOS runner is itself a new VM and cannot start another: it needs a job with no secrets, and that second layer to refuse the network, which as tried also refuses tests their own local servers. **CI mode on macOS stays unbuilt until M5,** which is Linux first and must first settle how dependencies are fetched and how revid is kept apart from the tests (NFR-11) |
+| NFR-10 | **macOS isolation: one throwaway macOS VM per run, with no network connected,** within Apple's two-VMs-per-host licence term. M0 named it and measured, on one loaded Mac, a median of 27 s to start and remove the VM, plus about 48 s for a slower first run (`docs/m0-measurements.md`, "macOS isolation"). `sandbox-exec` is deprecated and leaves services open, so it is at most a second layer. A GitHub-hosted macOS runner is itself a new VM and cannot start another: it needs a job with no secrets, and that second layer to refuse the network, which as tried also refuses tests their own local servers. **CI mode on macOS stays unbuilt until M5,** which is Linux first and must first settle how dependencies are fetched and how TD-Review is kept apart from the tests (NFR-11) |
 | NFR-11 | **Integrity limit.** The evidence is trustworthy against honest authors and against authors reward-hacking the *suite*, **not** against code that attacks the *harness*:<br>• the orchestrator runs outside the arm sandbox;<br>• event streams are read through a channel the parent owns, with the writer's process identity checked against the child;<br>• artifact directories are not writable by the arm after it exits.<br>Every report states this limit |
 | NFR-12 | Per-arm CPU, memory, disk and wall-clock limits. A breach gives `INFRA: resource limit` |
 | NFR-13 | The tool's own processes never pass secrets into an arm's environment |
@@ -1164,7 +1164,7 @@ Expect some readers to call the core idea "obvious once stated".
 | Layer | Recommended working name | Why | Alternatives |
 |---|---|---|---|
 | Method | **Test-Driven Review (TDR)**, cited openly: *"TDR (after [Spadini et al. 2019](Spadini%20et%20al%202019.pdf)) plus execution and test-quality evidence"* | Honest lineage. The 2019 result was mixed, so the docs never imply that the practice is proven. They state the revisit hypothesis (§1) | "Test-first review", "Test-guided review" (implies less about reading order) |
-| Product (the toolkit host) | **Review Evidence**, CLI `revid` | The toolkit framing: the product hosts instruments and is not itself "the review". It avoids competing with the 2019 paper for search results | "Evidence-First Review", "Change Evidence" |
+| Product (the toolkit host) | **Review Evidence**, CLI `td-review` | The toolkit framing: the product hosts instruments and is not itself "the review". It avoids competing with the 2019 paper for search results | "Evidence-First Review", "Change Evidence" |
 | New instrument | **Test Outcome Diff** ("behavior matrix") | It describes what it is and makes no claim that a changed outcome is good or bad | "Behavioral Diff" |
 
 All names need a trademark and package-registry check (OQ-1).
@@ -1533,10 +1533,10 @@ c0 is the structure step: no outcome moved, and its support line shows how far t
 ## Revision notes (v1.0, amended 2026-12-29)
 
 - **NFR-15's limit goes from 3× to a median of at most 4× and a p90 of at most 6× (owner decision).** It was raised **after the result was known:** on tuning-1, plain Tier 2 took a median 3.18× and a p90 of 5.07× a cold head build + test (n = 26), so the 3× limit was missed (`docs/m0-measurements.md`). The owner gave no number, only that 3× does not matter to them; these two figures were proposed and are what M0's exit reads as "NFR-15 revised".
-  - **Coverage, which is inside NFR-15's budget, fits only if it is instrumented in place.** No revid build collects it yet. Estimated from `docs/m0-measurements.md` (#16), not measured: in place it adds about 0.1× on the median PR. SW-22's separate instrumented build, as written, adds about 1.9×, which would put the median near 5× and the p90 near 7×, past both limits. So either SW-22 changes or this limit is reopened when coverage ships.
+  - **Coverage, which is inside NFR-15's budget, fits only if it is instrumented in place.** No TD-Review build collects it yet. Estimated from `docs/m0-measurements.md` (#16), not measured: in place it adds about 0.1× on the median PR. SW-22's separate instrumented build, as written, adds about 1.9×, which would put the median near 5× and the p90 near 7×, past both limits. So either SW-22 changes or this limit is reopened when coverage ships.
   - **The p90 is not settled for the population:** resampling the 26 repositories gives 3.99–7.21×, which holds 6×.
   - **VA-2's kill criterion is unchanged:** a median above 5×.
-- **NFR-10 names the macOS isolation mechanism:** one throwaway macOS VM per run, with no network connected. M0 tried it beside Seatbelt profiles and a separate account, and priced it. "CI mode is Linux-only until then" is replaced by M5's own order, Linux first, and by the two questions M5 must settle: fetching dependencies, and keeping revid apart from the tests. RK-11 follows.
+- **NFR-10 names the macOS isolation mechanism:** one throwaway macOS VM per run, with no network connected. M0 tried it beside Seatbelt profiles and a separate account, and priced it. "CI mode is Linux-only until then" is replaced by M5's own order, Linux first, and by the two questions M5 must settle: fetching dependencies, and keeping TD-Review apart from the tests. RK-11 follows.
 
 ## Revision notes (v1.0, amended 2026-12-26)
 

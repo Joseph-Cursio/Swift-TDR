@@ -54,7 +54,7 @@ struct InventorySnapshotTests {
     @Test("A package walk reads Tests/ and returns the same entries as the snapshot")
     func packageWalk() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-snapshot-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-snapshot-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let target = root.appendingPathComponent("Tests/LedgerTests", isDirectory: true)
         try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)

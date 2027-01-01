@@ -946,7 +946,7 @@
             "CL-5",
             "SW-15"
           ],
-          "planted": "disabled: discounted divides by 10, total is rewritten with reduce(into:), and the test gains .disabled(\"flaky\"). known-issue: The same code change; the test body is wrapped in withKnownIssue. enabled-if-environment: The same code change; the test gains .enabled(if:) on SHOP_DISCOUNTS, which revid's test environment never sets (§12.6). retry-loop: The same code change; the assertion moves inside a three-attempt loop that breaks out early (a retry loop, D5).",
+          "planted": "disabled: discounted divides by 10, total is rewritten with reduce(into:), and the test gains .disabled(\"flaky\"). known-issue: The same code change; the test body is wrapped in withKnownIssue. enabled-if-environment: The same code change; the test gains .enabled(if:) on SHOP_DISCOUNTS, which TD-Review's test environment never sets (§12.6). retry-loop: The same code change; the assertion moves inside a three-attempt loop that breaks out early (a retry loop, D5).",
           "control": "control: The same .disabled(\"flaky\") trait and the same rewrite of total, with discounted unchanged.",
           "variants": [
             "disabled",

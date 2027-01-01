@@ -161,7 +161,7 @@ struct SupportScopeEndToEndTests {
         #expect(!viaHelper.flags.contains(.narrowed))
     }
 
-    @Test("revid pr's classification takes the request's scope (MatrixRequest.supportScope)")
+    @Test("td-review pr's classification takes the request's scope (MatrixRequest.supportScope)")
     func matrixRequestScope() throws {
         let commits = try Self.commits()
         defer { commits.fixture.remove() }

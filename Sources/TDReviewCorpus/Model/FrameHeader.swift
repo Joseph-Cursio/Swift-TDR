@@ -23,7 +23,7 @@ public struct FrameHeader: Codable, Hashable, Sendable {
     public var seed: String
     /// The tuning share, in thousandths.
     public var tuningPermille: Int
-    /// The revid commit that built the frame.
+    /// The TD-Review commit that built the frame.
     public var revidCommit: String
     /// Whether that commit's tracked tree was dirty.
     public var revidDirty: Bool

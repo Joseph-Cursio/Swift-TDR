@@ -1,7 +1,7 @@
 /// What a finding says of other declarations of the repository, such as the test that may have replaced a deleted one.
 /// The names are the repository's, so the Markdown comment shows them as code (NFR-14), and they stand apart here.
 public struct FindingRemark: Hashable, Sendable, Codable, Comparable {
-    /// revid's own words, before the names.
+    /// TD-Review's own words, before the names.
     public var label: String
     /// At least one.
     public var names: [String]

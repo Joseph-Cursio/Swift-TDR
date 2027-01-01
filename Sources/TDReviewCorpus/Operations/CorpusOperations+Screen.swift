@@ -46,7 +46,7 @@ public extension CorpusOperations {
     /// The key columns of the draw `name`'s existing `sheet.tsv` by pull request (empty when there is
     /// none), read without writing anything. A sheet that is not UTF-8 or UTF-16 text, lacks the header
     /// or a key column, holds a malformed quoted cell, or holds keys for a pull request `rows` does not
-    /// have is refused, so a build can check it before its first revid run.
+    /// have is refused, so a build can check it before its first TD-Review run.
     @discardableResult
     static func checkedSheetKeys(_ name: String, store: CorpusStore, rows: [SheetRow]) throws -> [String: [String]] {
         let sheet = store.drawFile(name, "sheet.tsv")

@@ -81,7 +81,7 @@ enum OwnTestingCaptures {
     }
 
     static func withDirectory<T>(_ body: (String) throws -> T) throws -> T {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("revid-own-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("td-review-own-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: url) }
         return try body(url.path)

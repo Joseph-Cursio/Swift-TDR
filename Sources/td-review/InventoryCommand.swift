@@ -3,7 +3,7 @@ import Foundation
 import TDReviewCore
 import TDReviewSwiftProfile
 
-/// `revid inventory`: the static test inventory of one package revision (ID-1).
+/// `td-review inventory`: the static test inventory of one package revision (ID-1).
 ///
 /// A development command: it shows what the Swift profile's `inventory`
 /// operation sees, before any arm is built or run. It reads the files on disk, and the

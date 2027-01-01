@@ -255,7 +255,7 @@ struct SkippedHybridDisclosureTests {
     }
 
     static func temporaryDirectory() throws -> String {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("revid-e92-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("td-review-e92-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url.path
     }

@@ -1,7 +1,7 @@
 Feature: Test code that several tests share
 
   Tests share code: a function that checks a value, a mock (a stand-in for a real service), or a trait, with which Swift
-  Testing runs code around each test of a suite, or skips it. When a pull request edits any of these, revid calls every
+  Testing runs code around each test of a suite, or skips it. When a pull request edits any of these, TD-Review calls every
   test that may use it support-affected (CL-2), except for a suite's own assertion helper (last rule). It runs each one
   with the old and with the new shared code, on the old and on the new production code, and compares. Data files that
   tests share are in report/red_at_head and command/data_files.
@@ -366,7 +366,7 @@ Feature: Test code that several tests share
         held: 1; whether they execute the change: unknown
         """
 
-  Rule: A test checks no more than its helper does, and revid can't see what an earlier pull request took out of it
+  Rule: A test checks no more than its helper does, and TD-Review can't see what an earlier pull request took out of it
 
     # This follows the weaker helper above. The code now leaves out the last value, and no test is left to say so.
     Scenario: A bug that arrives after its helper was weakened goes unnoticed
@@ -402,7 +402,7 @@ Feature: Test code that several tests share
 
   Rule: A helper that asserts and that only its suite's tests call is part of them: weakening it is suspicious at once
 
-    # revid reads such a helper as if it were written in the tests (E106). One that only returns a value, for the test
+    # TD-Review reads such a helper as if it were written in the tests (E106). One that only returns a value, for the test
     # to check, stays test support: weakening it reads Held, and only the first lines name its file, as above.
     Scenario: A suite's own helper that compares less strictly is suspicious before anything breaks
       Given Sources/Ledger/Ledger.swift at base is:

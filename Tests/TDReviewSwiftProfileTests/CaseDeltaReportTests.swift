@@ -3,7 +3,7 @@ import TDReviewCore
 import Testing
 
 /// ID-4: v1 gives one row per parameterised test, annotated with the static case delta, and the
-/// annotation reaches `revid classify`'s text and `revid pr`'s row (E65). No case-level outcome is
+/// annotation reaches `td-review classify`'s text and `td-review pr`'s row (E65). No case-level outcome is
 /// claimed: the row's cells are the parameterised test's.
 @Suite("ID-4: inserting a first case gives one row annotated with the static case delta")
 struct CaseDeltaReportTests {

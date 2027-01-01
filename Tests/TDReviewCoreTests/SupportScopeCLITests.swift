@@ -3,7 +3,7 @@ import TDReviewCore
 import Testing
 
 /// CL-2: `--support-scope` on `classify` and `pr`, through the built binary (E79).
-@Suite("revid --support-scope: target by default, callgraph narrowed (CL-2, SW-14)")
+@Suite("td-review --support-scope: target by default, callgraph narrowed (CL-2, SW-14)")
 struct SupportScopeCLITests {
     @Test("classify --support-scope callgraph is accepted, shows the narrowed line and narrows the rows")
     func classifyCallgraph() throws {
@@ -26,16 +26,16 @@ struct SupportScopeCLITests {
         try fixture.commit("head")
 
         let common = ["classify", "--package-path", fixture.root.path, "--base", base, "--head", "HEAD"]
-        let wide = try CLIRun.revid(common + ["--format", "json"])
+        let wide = try CLIRun.tdReview(common + ["--format", "json"])
         #expect(wide.status == ExitStatus.completed.rawValue)
         #expect(wide.stdout.contains(ClassificationDisclosures.supportScope))
 
-        let text = try CLIRun.revid(common + ["--support-scope", "callgraph", "--all"])
+        let text = try CLIRun.tdReview(common + ["--support-scope", "callgraph", "--all"])
         #expect(text.status == ExitStatus.completed.rawValue)
         #expect(text.stdout.contains(ClassificationDisclosures.supportScopeNarrowed))
         #expect(text.stdout.contains("narrowed"))
 
-        let json = try CLIRun.revid(common + ["--support-scope", "callgraph", "--format", "json"])
+        let json = try CLIRun.tdReview(common + ["--support-scope", "callgraph", "--format", "json"])
         let document = try #require(
             try JSONSerialization.jsonObject(with: Data(json.stdout.utf8)) as? [String: Any]
         )
@@ -52,14 +52,14 @@ struct SupportScopeCLITests {
 
     @Test("An unknown scope is a usage error on classify and pr", arguments: ["classify", "pr"])
     func unknownScope(command: String) throws {
-        let run = try CLIRun.revid([command, "--support-scope", "everything"])
+        let run = try CLIRun.tdReview([command, "--support-scope", "everything"])
         #expect(run.status == ExitStatus.usageOrConfigError.rawValue)
         #expect(run.stdout.isEmpty)
     }
 
     @Test("Both commands document the option", arguments: ["classify", "pr"])
     func help(command: String) throws {
-        let run = try CLIRun.revid([command, "--help"])
+        let run = try CLIRun.tdReview([command, "--help"])
         #expect(run.status == 0)
         #expect(run.stdout.contains("--support-scope"))
         #expect(run.stdout.contains("callgraph"))

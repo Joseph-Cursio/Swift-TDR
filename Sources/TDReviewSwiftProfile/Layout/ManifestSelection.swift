@@ -14,9 +14,9 @@
 ///
 /// Tools versions are read as SwiftPM reads them (``ManifestToolsVersion``). Where SwiftPM
 /// stops with an error (a malformed specification in either file, or none in the candidate),
-/// the package does not load under SwiftPM, and revid keeps the candidate.
+/// the package does not load under SwiftPM, and TD-Review keeps the candidate.
 public enum ManifestSelection {
-    /// D19: the toolchain version revid selects manifests for (Swift 6.4).
+    /// D19: the toolchain version TD-Review selects manifests for (Swift 6.4).
     public static let toolchainVersion = [6, 4, 0]
 
     /// The manifest file name SwiftPM would pick among `paths` (package-relative), or `nil`
@@ -64,7 +64,7 @@ public enum ManifestSelection {
 
     /// The version-specific manifest with the highest version not above the toolchain's; for
     /// equal versions (`5` and `5.0`), the longer spelling, then by name (SwiftPM keeps whichever
-    /// its directory listing gives last, so revid fixes an order).
+    /// its directory listing gives last, so TD-Review fixes an order).
     static func candidate(among paths: [String]) -> String? {
         let candidates = paths.compactMap { path -> (version: [Int], name: String)? in
             guard let version = version(ofManifest: path), !isAbove(version, toolchainVersion) else { return nil }

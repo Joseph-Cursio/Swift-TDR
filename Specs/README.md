@@ -1,16 +1,16 @@
 # Specs: living documentation
 
-What revid does, written as Gherkin scenarios that run as tests, so the documentation can't quietly become wrong.
-Each scenario gives a small example (one test's results in the four runs, a `.revid.yml`, a pull request's files) and
-says exactly what revid makes of it.
+What TD-Review does, written as Gherkin scenarios that run as tests, so the documentation can't quietly become wrong.
+Each scenario gives a small example (one test's results in the four runs, a `.td-review.yml`, a pull request's files) and
+says exactly what TD-Review makes of it.
 
 **Status: executed by `swift test`.** Every scenario is a test case of the `TDReviewSpecs` target, run against
-`TDReviewCore` and `TDReviewSwiftProfile`, and one with `When the command` runs the built `revid` in a git repository of its
-own. No scenario builds a package or runs a package's tests: the cells are given, and what is shown is what revid
-concludes from them. Where `revid pr` itself runs, a stand-in for the `swift` command gives the results. A file that
+`TDReviewCore` and `TDReviewSwiftProfile`, and one with `When the command` runs the built `td-review` in a git repository of its
+own. No scenario builds a package or runs a package's tests: the cells are given, and what is shown is what TD-Review
+concludes from them. Where `td-review pr` itself runs, a stand-in for the `swift` command gives the results. A file that
 doesn't parse fails the run, naming its file and line, rather than being left out.
 
-[What you can do with revid, and what is missing](OUTCOMES.md) groups the features by what they are for, and says what
+[What you can do with TD-Review, and what is missing](OUTCOMES.md) groups the features by what they are for, and says what
 to work on next.
 
 ## Running them
@@ -33,11 +33,11 @@ Specs/
   STEPS.md           the step vocabulary: every phrase a feature may use, and what it does
   Features/
     rules/           what the rule table makes of one test's results, or of a whole run's (§7.7)
-    config/          the .revid.yml file and the command line (CF-1 to CF-3)
+    config/          the .td-review.yml file and the command line (CF-1 to CF-3)
     classification/  what kind of edit a test got (§6.4)
     report/          what the report says of a pull request, in the terminal and as a comment (§9)
-    command/         the revid command: what it compares, its exit codes, and what it leaves behind
-  TDReviewSpecs/        the test target: the step definitions, their own tests, and the tests that run every feature
+    command/         the td-review command: what it compares, its exit codes, and what it leaves behind
+  TDReviewSpecs/     the test target: the step definitions, their own tests, and the tests that run every feature
 ```
 
 Codes in brackets, such as CL-8, are entries in the [design document](../docs/TDR%20PRD%20v1.0.md) or in the decision
@@ -50,33 +50,33 @@ records beside it. Letters such as U and S are groups of rules in [docs/rules.md
 | [rules/dropped_and_silenced](Features/rules/dropped_and_silenced.feature) | What becomes of one it removed or silenced: the X rules |
 | [rules/classifier_contradiction](Features/rules/classifier_contradiction.feature) | What becomes of an edit that looked structural when the results show it wasn't (CL-8) |
 | [rules/primary_finding](Features/rules/primary_finding.feature) | Which finding a row is listed under when several rules match, or one can't be decided (FI-1) |
-| [rules/whole_run](Features/rules/whole_run.feature) | What revid says about the run as a whole: C2, C3, C4 and CR1 |
+| [rules/whole_run](Features/rules/whole_run.feature) | What TD-Review says about the run as a whole: C2, C3, C4 and CR1 |
 | [rules/known_flaky](Features/rules/known_flaky.feature) | What becomes of a test the repository lists as known flaky (CF-2) |
 | [rules/headline](Features/rules/headline.feature) | What the report's first lines count: changed outcomes, held tests, what new tests show, and what to read first (RP-2) |
-| [rules/repeats](Features/rules/repeats.feature) | Which results revid runs again, and when one is `FLAKY` (EX-5) |
+| [rules/repeats](Features/rules/repeats.feature) | Which results TD-Review runs again, and when one is `FLAKY` (EX-5) |
 | [rules/shared_test_code](Features/rules/shared_test_code.feature) | What becomes of tests when a helper, a mock or a trait they share is edited: the S rules on real code (CL-2) |
 | [rules/expected_values](Features/rules/expected_values.feature) | How a new expected value reads, wherever the test keeps it: in its body, in a snapshot or in a list of cases |
 | [rules/known_issues](Features/rules/known_issues.feature) | What becomes of a test that expects a failure with `withKnownIssue` |
 | [rules/does_not_compile](Features/rules/does_not_compile.feature) | What becomes of tests that don't compile with the other commit's code, and of the others in their file (EX-4) |
-| [config/revid_yml](Features/config/revid_yml.feature) | The keys of `.revid.yml`, what wins over what, and what revid refuses |
-| [config/which_file](Features/config/which_file.feature) | Which commit's `.revid.yml` is read, and what `--config` does (E57) |
+| [config/td_review_yml](Features/config/td_review_yml.feature) | The keys of `.td-review.yml`, what wins over what, and what TD-Review refuses |
+| [config/which_file](Features/config/which_file.feature) | Which commit's `.td-review.yml` is read, and what `--config` does (E57) |
 | [classification/change_classes](Features/classification/change_classes.feature) | What makes a test unchanged, modified, new, dropped, silenced or support-affected |
 | [classification/matching](Features/classification/matching.feature) | Which test at head is which at base: renames, moves and copies (ID-5) |
 | [classification/silencing](Features/classification/silencing.feature) | When a test counts as silenced: skips, retry loops, `#if`, and tests the runner no longer finds (SW-15) |
 | [classification/assertion_helpers](Features/classification/assertion_helpers.feature) | When an edit to a helper that asserts counts as an edit to the tests that call it (E106) |
 | [classification/test_cases](Features/classification/test_cases.feature) | What the report says when a test with arguments gains or loses cases (ID-4) |
 | [report/where_to_look](Features/report/where_to_look.feature) | Which changed code to look at first, and which tests name it (WL-4) |
-| [report/evidence](Features/report/evidence.feature) | What the report shows of a failed test and of an edited one, why it was flagged, what the labels mean, and what only the JSON or `revid classify` says (NO-2, FI-6) |
+| [report/evidence](Features/report/evidence.feature) | What the report shows of a failed test and of an edited one, why it was flagged, what the labels mean, and what only the JSON or `td-review classify` says (NO-2, FI-6) |
 | [report/red_at_head](Features/report/red_at_head.feature) | How loudly the report speaks of a test that fails on the new code, when the code isn't what broke it |
 | [report/nothing_compared](Features/report/nothing_compared.feature) | What the report says when there is nothing to compare: a commit doesn't build, too many tests failed before, or both sides are the same (EX-13) |
 | [report/comment](Features/report/comment.feature) | What the comment for GitHub adds to the report, and how it treats a test's name (RP-4) |
 | [report/timing](Features/report/timing.feature) | How long each part of a run took, and how that compares with an ordinary build and test (E94) |
-| [command/what_is_compared](Features/command/what_is_compared.feature) | Which two commits revid compares, with and without `--base` (IN-1) |
-| [command/several_packages](Features/command/several_packages.feature) | What revid says of a pull request in a repository whose packages use each other (IN-6) |
-| [command/changed_files](Features/command/changed_files.feature) | What revid takes each changed file for: production code, a test, a resource or neither (IN-6) |
-| [command/data_files](Features/command/data_files.feature) | When a table or document that tests read goes with the tests, and what `snapshots` in `.revid.yml` is for (CF-1) |
-| [command/checkout](Features/command/checkout.feature) | What becomes of work you haven't committed, and that revid leaves your checkout alone (IN-3) |
-| [command/inventory](Features/command/inventory.feature) | The list of a package's tests, and the names revid knows them by (ID-1) |
+| [command/what_is_compared](Features/command/what_is_compared.feature) | Which two commits TD-Review compares, with and without `--base` (IN-1) |
+| [command/several_packages](Features/command/several_packages.feature) | What TD-Review says of a pull request in a repository whose packages use each other (IN-6) |
+| [command/changed_files](Features/command/changed_files.feature) | What TD-Review takes each changed file for: production code, a test, a resource or neither (IN-6) |
+| [command/data_files](Features/command/data_files.feature) | When a table or document that tests read goes with the tests, and what `snapshots` in `.td-review.yml` is for (CF-1) |
+| [command/checkout](Features/command/checkout.feature) | What becomes of work you haven't committed, and that TD-Review leaves your checkout alone (IN-3) |
+| [command/inventory](Features/command/inventory.feature) | The list of a package's tests, and the names TD-Review knows them by (ID-1) |
 | [command/exit_codes](Features/command/exit_codes.feature) | What a script can tell from the exit code (RP-8) |
 | [command/interruption](Features/command/interruption.feature) | What a run leaves behind when it is stopped, and when it ends by itself (NFR-7) |
 | [command/what_the_code_can_see](Features/command/what_the_code_can_see.feature) | Which variables of your shell reach the pull request's code, and the warning before it runs (NFR-9, NFR-13) |
@@ -108,5 +108,5 @@ at least one example row, and a line that looks like a step or keyword written w
   none.
 
 The specification is [docs/TDR PRD v1.0.md](../docs/TDR%20PRD%20v1.0.md), which says why each rule exists. These
-features say what revid does, and where the two differ, one of them is wrong. `swift run doc-lint` checks that the
+features say what TD-Review does, and where the two differ, one of them is wrong. `swift run doc-lint` checks that the
 requirements, decisions and sections named here and in the features exist.

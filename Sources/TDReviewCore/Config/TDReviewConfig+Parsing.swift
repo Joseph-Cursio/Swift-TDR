@@ -2,7 +2,7 @@ import Foundation
 import Yams
 
 public extension TDReviewConfig {
-    /// CF-1: reads a `.revid.yml`. An empty file sets nothing. Unknown keys, wrong types, values
+    /// CF-1: reads a `.td-review.yml`. An empty file sets nothing. Unknown keys, wrong types, values
     /// out of range and repeated keys are errors that name the line; a YAML alias reads as what it
     /// names (E57).
     ///

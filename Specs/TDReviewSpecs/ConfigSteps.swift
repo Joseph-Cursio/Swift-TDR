@@ -1,7 +1,7 @@
 import Gherkin
 import TDReviewCore
 
-/// The steps of Features/config: the copies of `.revid.yml`, the command line, and what they resolve to.
+/// The steps of Features/config: the copies of `.td-review.yml`, the command line, and what they resolve to.
 enum ConfigSteps {
     /// The columns `Then the settings are:` can have.
     enum SettingColumn: String, CaseIterable {
@@ -24,10 +24,10 @@ enum ConfigSteps {
     }
 
     private static func defineGiven(in registry: inout StepRegistry<SpecWorld>) throws {
-        try registry.define("the .revid.yml:") { world, context in
+        try registry.define("the .td-review.yml:") { world, context in
             try world.config.setFile(try context.docString().content)
         }
-        try registry.define("no .revid.yml") { world, _ in
+        try registry.define("no .td-review.yml") { world, _ in
             try world.config.setFile(nil)
         }
         try registry.define("the command line has {word} {word}") { world, context in
@@ -38,22 +38,22 @@ enum ConfigSteps {
         }
     }
 
-    /// The files that are not the base commit's `.revid.yml` (E57).
+    /// The files that are not the base commit's `.td-review.yml` (E57).
     private static func defineCopies(in registry: inout StepRegistry<SpecWorld>) throws {
-        try registry.define("the .revid.yml at head:") { world, context in
+        try registry.define("the .td-review.yml at head:") { world, context in
             try world.config.setHeadFile(try context.docString().content)
         }
-        try registry.define("no .revid.yml at head") { world, _ in
+        try registry.define("no .td-review.yml at head") { world, _ in
             try world.config.setHeadFile(nil)
         }
-        try registry.define("main has since changed the .revid.yml to:") { world, context in
+        try registry.define("main has since changed the .td-review.yml to:") { world, context in
             try world.config.setMainFile(try context.docString().content)
         }
         try registry.define("an uncommitted {word}:") { world, context in
             try world.config.addUncommitted(context.arguments[0].text, try context.docString().content)
         }
         try registry.define(
-            "the package is in {word}, and the repository root has its own .revid.yml:"
+            "the package is in {word}, and the repository root has its own .td-review.yml:"
         ) { world, context in
             try world.config.setPackage(context.arguments[0].text, rootFile: try context.docString().content)
         }
@@ -74,7 +74,7 @@ enum ConfigSteps {
                 what: "The setting", header: SettingColumn.allCases.map(\.rawValue)
             )
         }
-        try registry.define("revid refuses it at line {int}: {string}") { world, context in
+        try registry.define("TD-Review refuses it at line {int}: {string}") { world, context in
             let error = try world.config.requireError()
             let place = error.line.map(String.init) ?? "no line"
             try expectEqual(
@@ -84,30 +84,30 @@ enum ConfigSteps {
         }
     }
 
-    /// Which file was read, and what revid says about the others (E57).
+    /// Which file was read, and what TD-Review says about the others (E57).
     private static func defineSource(in registry: inout StepRegistry<SpecWorld>) throws {
         try registry.define("the configuration comes from {string}") { world, context in
             let source = try world.config.requireSource()
             try expectEqual(source, context.arguments[0].text, what: "Where the configuration comes from")
         }
-        try registry.define("revid warns {string}") { world, context in
+        try registry.define("TD-Review warns {string}") { world, context in
             let warnings = try world.config.requireWarnings()
             try expectEqual(warnings, [context.arguments[0].text], what: "The warnings")
         }
-        try registry.define("revid gives the warnings:") { world, context in
+        try registry.define("TD-Review gives the warnings:") { world, context in
             let expected = try context.docString().content.split(separator: "\n").map(String.init)
             try expectEqual(try world.config.requireWarnings(), expected, what: "The warnings")
         }
-        try registry.define("revid gives no warning") { world, _ in
+        try registry.define("TD-Review gives no warning") { world, _ in
             try expectEqual(try world.config.requireWarnings(), [], what: "The warnings")
         }
-        try registry.define("revid stops with {string}") { world, context in
+        try registry.define("TD-Review stops with {string}") { world, context in
             let error = try world.config.requireError().description
             try expectEqual(error, context.arguments[0].text, what: "The error")
         }
     }
 
-    /// A value as `revid config --explain` prints it: a list joined with commas, `none` when it is empty.
+    /// A value as `td-review config --explain` prints it: a list joined with commas, `none` when it is empty.
     static func value(of entry: ConfigEntry) -> String {
         entry.values.isEmpty ? "none" : entry.values.joined(separator: ", ")
     }

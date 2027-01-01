@@ -6,7 +6,7 @@ import Testing
 /// file:// dependency under `--resolution-cutoff`. Builds and runs three arms, so it runs only
 /// with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr resolution cutoff end to end (TD_REVIEW_E2E=1)",
+    "td-review pr resolution cutoff end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
@@ -79,7 +79,7 @@ struct ResolutionCutoffEndToEndTests {
         try fixture.write("Tests/AppTests/AppTests.swift", Self.tests + added)
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head,
             "--resolution-cutoff", "2025-03-14", "--format", "json",
         ])

@@ -2,13 +2,13 @@ import Foundation
 @testable import TDReviewCore
 import Testing
 
-/// CF-1 (E57): `.revid.yml`'s core keys, and the errors a file revid cannot use raises, each with
+/// CF-1 (E57): `.td-review.yml`'s core keys, and the errors a file TD-Review cannot use raises, each with
 /// its line.
-@Suite("CF-1: parsing .revid.yml")
+@Suite("CF-1: parsing .td-review.yml")
 struct ConfigParsingTests {
     static func error(_ text: String) -> ConfigError? {
         do {
-            _ = try TDReviewConfig.parse(text, origin: ".revid.yml at base 3f1c2ab")
+            _ = try TDReviewConfig.parse(text, origin: ".td-review.yml at base 3f1c2ab")
             return nil
         } catch let error as ConfigError {
             return error
@@ -44,7 +44,7 @@ struct ConfigParsingTests {
     }
 
     @Test("An empty file, comments only, a bare document marker or a null sets nothing", arguments: [
-        "", "# nothing yet\n", "---\n# revid configuration\n", "~\n", "null\n", "---\n...\n",
+        "", "# nothing yet\n", "---\n# TD-Review configuration\n", "~\n", "null\n", "---\n...\n",
     ])
     func empty(_ text: String) throws {
         #expect(try TDReviewConfig.parse(text, origin: "x") == TDReviewConfig())
@@ -54,7 +54,7 @@ struct ConfigParsingTests {
     func unknownKey() throws {
         let error = try #require(Self.error("tier: 1\nrepeats: 4\n"))
         #expect(error.line == 2)
-        #expect(error.description.hasPrefix(".revid.yml at base 3f1c2ab, line 2: unknown key `repeats`"))
+        #expect(error.description.hasPrefix(".td-review.yml at base 3f1c2ab, line 2: unknown key `repeats`"))
         #expect(error.description.contains("`known_flaky`, `pinned`, `repeat`"))
     }
 

@@ -8,7 +8,7 @@ enum AloneRun {
     case crashed(CellResult)
     /// The binary holds only namesakes of the test, whatever became of them: NOT-RUN (E119).
     case compiledOut
-    /// The run shows why revid cannot read the test's result, whatever it was: INFRA (E124).
+    /// The run shows why TD-Review cannot read the test's result, whatever it was: INFRA (E124).
     case unread(CellResult)
     /// The process ended normally; the test's cell, when the channel had one.
     case finished(CellResult?)

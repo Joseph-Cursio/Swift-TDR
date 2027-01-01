@@ -1,4 +1,4 @@
-/// Compares one planted variant's answer key with `revid pr`'s report (E96). Each mismatch is one
+/// Compares one planted variant's answer key with `td-review pr`'s report (E96). Each mismatch is one
 /// line; none means the report matches.
 enum PlantedCheck {
     static func problems(_ variant: PlantedVariant, _ report: PlantedReport) -> [String] {

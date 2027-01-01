@@ -1,6 +1,6 @@
 import TDReviewCore
 
-/// E124: why a Swift Testing run, first or rerun, has tests whose results revid cannot read: a test target is built
+/// E124: why a Swift Testing run, first or rerun, has tests whose results TD-Review cannot read: a test target is built
 /// with another swift-testing than the toolchain's. Running them again would write the same, so that settles them.
 struct UnreadStream: Hashable, Sendable {
     enum Cause: Hashable, Sendable {
@@ -50,7 +50,7 @@ struct UnreadStream: Hashable, Sendable {
     var reason: String {
         switch cause {
         case .otherVersions(let found):
-            Self.library + "wrote event stream version \(found.versions.joined(separator: ", ")) (revid asked for "
+            Self.library + "wrote event stream version \(found.versions.joined(separator: ", ")) (TD-Review asked for "
                 + "\(requested))" + (found.endedEarly ? earlyEnd : "")
 
         case .refused:
@@ -102,7 +102,7 @@ struct UnreadStream: Hashable, Sendable {
     }
 
     static func warning(_ count: Int, reason: String) -> String {
-        "\(count) Swift Testing \(count == 1 ? "test has" : "tests have") no result revid can read, so "
+        "\(count) Swift Testing \(count == 1 ? "test has" : "tests have") no result TD-Review can read, so "
             + "\(count == 1 ? "it reads" : "they read") INFRA: \(reason)"
     }
 }

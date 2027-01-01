@@ -4,7 +4,7 @@ import TDReviewSwiftProfile
 import Testing
 
 /// ID-1: the static inventory of the conformance fixture equals the frozen expected inventory,
-/// byte for byte, as `revid inventory --format json` prints it (E80). Every ID-1 field is
+/// byte for byte, as `td-review inventory --format json` prints it (E80). Every ID-1 field is
 /// exercised: key, file, span, body hash, context hash and members (SW-14), assertions,
 /// silence markers, config flag and parameterisation.
 @Suite("Conformance inventory (ID-1, SW-14)")
@@ -14,7 +14,7 @@ struct InventoryGoldenTests {
     static let fixture = root.appending(path: "docs/conformance/inventory-fixture")
     static let goldenPath = root.appending(path: "docs/conformance/inventory-fixture.json")
 
-    /// What `revid inventory --package-path <fixture> --format json` prints.
+    /// What `td-review inventory --package-path <fixture> --format json` prints.
     static func document() throws -> Data {
         try InventoryRenderer.json(SwiftTestInventory.entries(inPackageAt: fixture)) + Data("\n".utf8)
     }

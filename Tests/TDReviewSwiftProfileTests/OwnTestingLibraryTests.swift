@@ -3,9 +3,9 @@ import Foundation
 @testable import TDReviewSwiftProfile
 import Testing
 
-/// E124: a test target built with a swift-testing of the package's own writes no event stream revid reads. That is no
-/// crash, so nothing is rerun: its tests read INFRA with the reason, and other targets keep their results.
-@Suite("E124: a package's own swift-testing, whose results revid cannot read, causes no rerun")
+/// E124: a test target built with a swift-testing of the package's own writes no event stream TD-Review reads. That is
+/// no crash, so nothing is rerun: its tests read INFRA with the reason, and other targets keep their results.
+@Suite("E124: a package's own swift-testing, whose results TD-Review cannot read, causes no rerun")
 struct OwnTestingLibraryTests {
     @Test("Version 0 beside an XCTest target's empty run", arguments: ["own-0.12.0", "own-0.99.0", "own-6.2.4"])
     func otherVersion(name: String) throws {
@@ -42,7 +42,7 @@ struct OwnTestingLibraryTests {
         #expect(settled.processes == 0)
     }
 
-    @Test("A crash in a target revid can read is still rerun, beside one it cannot")
+    @Test("A crash in a target TD-Review can read is still rerun, beside one it cannot")
     func crashBesideOwnLibrary() throws {
         let settled = try OwnTestingRun.settle(["OwnTests", "PlainTests"]) { directory in
             let read = try OwnTestingCaptures.invocation("mixed-0.99.0", in: directory)

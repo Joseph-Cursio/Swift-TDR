@@ -7,7 +7,7 @@ public struct BuildTimingDocument: Codable, Hashable, Sendable {
     public var machine: MachineInfo
     /// Every batch, in order.
     public var batches: [BuildBatch]
-    /// One entry per pull request revid ran, in the draw's order.
+    /// One entry per pull request TD-Review ran, in the draw's order.
     public var prs: [BuildTimingEntry]
 
     /// A document of the given values.

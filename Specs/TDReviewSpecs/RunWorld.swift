@@ -134,7 +134,7 @@ struct RunWorld: JudgedRun {
     }
 
     /// `When the run is judged`: the findings engine, with the rule table and the channels' capabilities
-    /// `revid pr` uses, and the tests the configuration lists as known flaky (CF-2).
+    /// `td-review pr` uses, and the tests the configuration lists as known flaky (CF-2).
     mutating func judge(knownFlaky: [String]) throws {
         try expect(!changedPaths.isEmpty, "No change yet: say first which files the pull request changes.")
         try expect(!rows.isEmpty, "No tests yet: a run has some.")
@@ -165,7 +165,7 @@ struct RunWorld: JudgedRun {
         judged = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(joined)
     }
 
-    /// Every test revid runs again, in the order the scenario gives them, with the cells it runs again.
+    /// Every test TD-Review runs again, in the order the scenario gives them, with the cells it runs again.
     func requireRepeats() throws -> [RepeatRequest] {
         _ = try requireJudged()
         try expect(

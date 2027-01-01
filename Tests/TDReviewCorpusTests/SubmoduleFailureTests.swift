@@ -28,7 +28,7 @@ struct SubmoduleFailureTests {
             try origin.git("submodule", "add", "--quiet", "file://" + sub.path, path)
             commit = try origin.commit("add the submodule")
             clones = FileManager.default.temporaryDirectory
-                .appendingPathComponent("revid-corpus-submodule-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("td-review-corpus-submodule-\(UUID().uuidString)", isDirectory: true)
         }
 
         func clone() throws {

@@ -1,7 +1,7 @@
 Feature: Assertion helpers
 
   Tests often leave their assertions to a function of their suite. When only that suite's tests call it, it is part
-  of what each of them checks, and revid reads it as if it were written in their bodies (E106). Such a test is
+  of what each of them checks, and TD-Review reads it as if it were written in their bodies (E106). Such a test is
   flagged `folded-helper`. Any other helper is test support, and an edit to it marks every test in the target.
 
   Rule: An edit to a suite's assertion helper is an edit to the tests that call it
@@ -216,11 +216,11 @@ Feature: Assertion helpers
         | test                            | class            | flags |
         | LedgerTests.LedgerTests/total() | support-affected |       |
 
-    # revid can't tell what a function it doesn't know checks, so it doesn't take one for an assertion by its name.
+    # TD-Review can't tell what a function it doesn't know checks, so it doesn't take one for an assertion by its name.
     # Whether it should is a question for the PRD (after E106).
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
-    Scenario: Its only assertion is a function revid doesn't know
+    Scenario: Its only assertion is a function TD-Review doesn't know
       Given the test file at base:
         """swift
         struct LedgerTests {
@@ -306,7 +306,7 @@ Feature: Assertion helpers
         | test                            | class              | direction | flags | cause                                      |
         | LedgerTests.LedgerTests/total() | modified-assertive | unknown   |       | helper Tests/LedgerTests/LedgerTests.swift |
 
-  Rule: A call of any other helper that holds an assertion counts as a check, but revid doesn't read what it checks
+  Rule: A call of any other helper that holds an assertion counts as a check, but TD-Review doesn't read what it checks
 
     Such a helper is shared by several suites, stands outside them, or is there in only one of the two commits. Its name
     doesn't matter. It stays test support: when only the helper changes, the tests are support-affected.
@@ -350,7 +350,7 @@ Feature: Assertion helpers
 
   Rule: When a check gives way to a call of a helper that holds one, the report names the helper
 
-    The helper may check the same or less. revid can't tell, so the test still reads as possibly weakened.
+    The helper may check the same or less. TD-Review can't tell, so the test still reads as possibly weakened.
 
     Scenario: The check moves into a new helper
       Given Sources/Ledger/Ledger.swift at base is:

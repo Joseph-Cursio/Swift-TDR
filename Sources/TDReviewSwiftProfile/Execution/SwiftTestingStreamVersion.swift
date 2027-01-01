@@ -1,4 +1,4 @@
-/// SW-2: the event stream version revid asks each toolchain for, and the versions it reads.
+/// SW-2: the event stream version TD-Review asks each toolchain for, and the versions it reads.
 public enum SwiftTestingStreamVersion {
     /// Stable versions with `isFailure`, `severity` and `testCancelled` (verified by the M0
     /// probe on Swift 6.4, `Probes/StreamProbe`). Version 0 is unstable and not read (E4).

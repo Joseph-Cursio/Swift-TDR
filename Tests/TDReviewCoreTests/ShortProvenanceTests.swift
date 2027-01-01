@@ -48,13 +48,13 @@ struct ShortProvenanceTests {
     @Test("Only the settings that somebody chose are listed, and why a rule is off if not for want of coverage")
     func settings() throws {
         let text = try Self.text { report in
-            report.config = ConfigReport(file: ".revid.yml at base 3f1c2ab", entries: [
-                ConfigEntry(key: "repeat", values: ["5"], source: ".revid.yml at base 3f1c2ab"),
+            report.config = ConfigReport(file: ".td-review.yml at base 3f1c2ab", entries: [
+                ConfigEntry(key: "repeat", values: ["5"], source: ".td-review.yml at base 3f1c2ab"),
                 ConfigEntry(key: "watchdog", values: ["120"], source: ConfigEntry.profileDefault),
             ])
             report.findings?.disabled.append(DisabledRule(rules: [.u06], scope: "xctest rows", reason: "no skips"))
         }
-        #expect(text.contains("    repeat: 5 (.revid.yml at base 3f1c2ab)\n"))
+        #expect(text.contains("    repeat: 5 (.td-review.yml at base 3f1c2ab)\n"))
         #expect(!text.contains("watchdog: "))
         #expect(text.contains("  · disabled (xctest rows): U6: no skips\n"))
     }

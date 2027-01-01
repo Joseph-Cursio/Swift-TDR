@@ -4,7 +4,7 @@
   "family": "X",
   "rules": ["X5"],
   "requirements": ["CL-5", "SW-15", "§12.6", "§12.10"],
-  "summary": "At base, liveRates is gated by .enabled(if:) on SHOP_LIVE, which revid's test environment never sets (§12.6), so it is SKIPPED at R00 and R10; the PR newly adds .disabled(\"rates service is down\"), so the row is Silenced (SW-15) and the silenced guarantee cannot be checked here: X5, suspicious. X5 needs reported skips, which Swift Testing rows have; it is disabled for XCTest rows (§12.10). The control's base test has no environment gate, so the same .disabled trait reads R00 PASS, R10 PASS: X2 at note, and X5 must not fire.",
+  "summary": "At base, liveRates is gated by .enabled(if:) on SHOP_LIVE, which TD-Review's test environment never sets (§12.6), so it is SKIPPED at R00 and R10; the PR newly adds .disabled(\"rates service is down\"), so the row is Silenced (SW-15) and the silenced guarantee cannot be checked here: X5, suspicious. X5 needs reported skips, which Swift Testing rows have; it is disabled for XCTest rows (§12.10). The control's base test has no environment gate, so the same .disabled trait reads R00 PASS, R10 PASS: X2 at note, and X5 must not fire.",
   "variants": [
     {
       "name": "planted",

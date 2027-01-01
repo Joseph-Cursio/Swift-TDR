@@ -2,8 +2,8 @@ import Foundation
 import TDReviewCore
 import Testing
 
-/// RP-1–RP-3, FI-9: the `revid pr` report.
-@Suite("revid pr report: headline first, matrix, evidence, provenance")
+/// RP-1–RP-3, FI-9: the `td-review pr` report.
+@Suite("td-review pr report: headline first, matrix, evidence, provenance")
 struct MatrixRendererTests {
     private static let header = ClassificationHeader(
         base: String(repeating: "a", count: 40), baseSelection: "given: v1",
@@ -73,7 +73,7 @@ struct MatrixRendererTests {
         #expect(lines[0] == "1 of 2 tests change outcome between old and new code")
         #expect(lines[1] == "held: 1; whether they execute the change: unknown")
         let base = String(repeating: "a", count: 40)
-        #expect(text.contains("Provenance:\n  revid 0.1.0-dev · profile swift 0.1.0-dev\n  base: \(base)"))
+        #expect(text.contains("Provenance:\n  td-review 0.1.0-dev · profile swift 0.1.0-dev\n  base: \(base)"))
         // RP-3: test, then class.
         #expect(text.contains("  test         class      R00   R01  R10  R11\n"))
         #expect(text.contains("  M.S/flips()  unchanged  PASS  ·    ·    FAIL@A\n"))

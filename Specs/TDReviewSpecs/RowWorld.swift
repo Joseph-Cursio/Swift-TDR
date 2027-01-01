@@ -81,7 +81,7 @@ struct RowWorld {
     }
 
     /// `When the row is judged`: the findings engine, with the rule table and the channels' capabilities
-    /// `revid pr` uses.
+    /// `td-review pr` uses.
     mutating func judge() throws {
         let row = try matrixRow()
         let engine = FindingsEngine(table: try RuleTable.standard(), context: context(for: row))
@@ -181,7 +181,7 @@ struct RowWorld {
     ) throws {
         try expect(
             !baseBroken || !cells.keys.contains(where: \.isHybrid),
-            "The base is broken, so revid runs neither R01 nor R10 (E30): leave those cells out."
+            "The base is broken, so TD-Review runs neither R01 nor R10 (E30): leave those cells out."
         )
         let read = ClassReads.readSet(changeClass).filter { arm in
             tier.arms.contains(arm) && !(baseBroken && arm.isHybrid)
@@ -193,7 +193,7 @@ struct RowWorld {
         )
     }
 
-    /// `arms`, with R01 and R10 not run if the base is broken, as `revid pr` leaves them (E30).
+    /// `arms`, with R01 and R10 not run if the base is broken, as `td-review pr` leaves them (E30).
     static func arms(_ arms: [ArmResult], baseBroken: String?) -> [ArmResult] {
         guard let baseBroken else { return arms }
         return arms.map { result in
@@ -249,7 +249,7 @@ struct RowWorld {
         )
     }
 
-    /// A hybrid uses its production revision's workspace, so `revid pr` gives it that build's failure too.
+    /// A hybrid uses its production revision's workspace, so `td-review pr` gives it that build's failure too.
     private func context(for row: MatrixRow) -> FindingsContext {
         let arms = tier.arms.map { arm in
             ArmResult(arm: arm, status: buildFailed.contains(arm.production) ? .buildFailed : .ran)
@@ -286,7 +286,7 @@ struct RowWorld {
                 ),
             ],
             rows: linked,
-            // `revid pr` records a removed test that doesn't compile even when its errors name no changed code.
+            // `td-review pr` records a removed test that doesn't compile even when its errors name no changed code.
             diagnostics: cells[.r10] == .dncUnit
                 ? [RowDiagnosticHunks(key: row.key, hunks: hasErrorsNamingHunk ? [Self.hunk] : [])] : []
         )

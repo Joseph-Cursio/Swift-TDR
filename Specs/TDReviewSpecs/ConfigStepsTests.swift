@@ -9,13 +9,13 @@ struct ConfigStepsTests {
 
     static let wrongResults: [GlueCase] = [
         GlueCase(
-            "another value", fails: "the setting tier is \"2\", from \".revid.yml at base 3f1c2ab\"",
+            "another value", fails: "the setting tier is \"2\", from \".td-review.yml at base 3f1c2ab\"",
             saying: "| tier    | 1 ",
-            steps: tierOne + "    Then the setting tier is \"2\", from \".revid.yml at base 3f1c2ab\""
+            steps: tierOne + "    Then the setting tier is \"2\", from \".td-review.yml at base 3f1c2ab\""
         ),
         GlueCase(
             "another source", fails: "the setting tier is \"1\", from \"profile default\"",
-            saying: ".revid.yml at base 3f1c2ab",
+            saying: ".td-review.yml at base 3f1c2ab",
             steps: tierOne + "    Then the setting tier is \"1\", from \"profile default\""
         ),
         GlueCase(
@@ -33,44 +33,44 @@ struct ConfigStepsTests {
         ),
         GlueCase(
             "one wrong value among every setting", fails: "the settings are:", saying: "the rows differ",
-            steps: tierOne + settings(tier: "2", from: ".revid.yml at base 3f1c2ab")
+            steps: tierOne + settings(tier: "2", from: ".td-review.yml at base 3f1c2ab")
         ),
         GlueCase(
             "one wrong source among every setting", fails: "the settings are:", saying: "the rows differ",
             steps: tierOne + settings(tier: "1", from: "profile default")
         ),
         GlueCase(
-            "another line", fails: "revid refuses it at line 2: \"\(badTierMessage)\"", saying: "| 1    |",
-            steps: badTier + "    Then revid refuses it at line 2: \"\(badTierMessage)\""
+            "another line", fails: "TD-Review refuses it at line 2: \"\(badTierMessage)\"", saying: "| 1    |",
+            steps: badTier + "    Then TD-Review refuses it at line 2: \"\(badTierMessage)\""
         ),
         GlueCase(
-            "another message", fails: "revid refuses it at line 1: \"`tier` is too high\"", saying: badTierMessage,
-            steps: badTier + "    Then revid refuses it at line 1: \"`tier` is too high\""
+            "another message", fails: "TD-Review refuses it at line 1: \"`tier` is too high\"", saying: badTierMessage,
+            steps: badTier + "    Then TD-Review refuses it at line 1: \"`tier` is too high\""
         ),
         GlueCase(
-            "a line where the error has none", fails: "revid refuses it at line 1: \"x\"", saying: "| no line |",
-            steps: broken + "    Then revid refuses it at line 1: \"x\""
+            "a line where the error has none", fails: "TD-Review refuses it at line 1: \"x\"", saying: "| no line |",
+            steps: broken + "    Then TD-Review refuses it at line 1: \"x\""
         ),
         GlueCase(
-            "an error for a file that is accepted", fails: "revid refuses it at line 1: \"x\"",
-            saying: "revid accepts the file",
-            steps: tierOne + "    Then revid refuses it at line 1: \"x\""
+            "an error for a file that is accepted", fails: "TD-Review refuses it at line 1: \"x\"",
+            saying: "TD-Review accepts the file",
+            steps: tierOne + "    Then TD-Review refuses it at line 1: \"x\""
         ),
         GlueCase(
             "a setting for a file that is refused", fails: "the setting tier is \"9\", from \"profile default\"",
-            saying: "revid refuses the file",
+            saying: "TD-Review refuses the file",
             steps: badTier + "    Then the setting tier is \"9\", from \"profile default\""
         ),
     ]
 
     static let badScenarios: [GlueCase] = [
         GlueCase(
-            "no word on the file", fails: "the configuration is read", saying: "doesn't say what the .revid.yml is",
+            "no word on the file", fails: "the configuration is read", saying: "doesn't say what the .td-review.yml is",
             steps: "    When the configuration is read"
         ),
         GlueCase(
-            "two files", fails: "no .revid.yml", saying: "says twice",
-            steps: given("tier: 1") + "    And no .revid.yml"
+            "two files", fails: "no .td-review.yml", saying: "says twice",
+            steps: given("tier: 1") + "    And no .td-review.yml"
         ),
         GlueCase(
             "an option there is not", fails: "the command line has --level 1", saying: "is none of",
@@ -81,7 +81,7 @@ struct ConfigStepsTests {
             steps: "    Given the command line has --tier two"
         ),
         GlueCase(
-            "a tier revid refuses", fails: "the command line has --tier 9", saying: "is none of",
+            "a tier TD-Review refuses", fails: "the command line has --tier 9", saying: "is none of",
             steps: "    Given the command line has --tier 9"
         ),
         GlueCase(
@@ -128,6 +128,6 @@ struct ConfigStepsTests {
     }
 
     private static func given(_ yaml: String) -> String {
-        "    Given the .revid.yml:\n      \"\"\"yaml\n      \(yaml)\n      \"\"\"\n"
+        "    Given the .td-review.yml:\n      \"\"\"yaml\n      \(yaml)\n      \"\"\"\n"
     }
 }

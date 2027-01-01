@@ -5,7 +5,7 @@ import Testing
 
 /// ``PackageCheckout`` and ``CheckoutWalk`` one condition at a time: each package here lists other tests when its
 /// condition is left out.
-@Suite("revid inventory: each condition of the walk over a package's files (ID-1, D20, D26)")
+@Suite("td-review inventory: each condition of the walk over a package's files (ID-1, D20, D26)")
 struct PackageCheckoutEdgeTests {
     private typealias Layouts = LayoutWholeDirectoryTests
 

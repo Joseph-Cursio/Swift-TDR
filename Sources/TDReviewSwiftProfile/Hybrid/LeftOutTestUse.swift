@@ -1,7 +1,7 @@
 import TDReviewCore
 
-/// E145: whether an error of a later round is there only because repair left a test out. Such an error is revid's own
-/// doing, so it must not count against the code it is in.
+/// E145: whether an error of a later round is there only because repair left a test out. Such an error is TD-Review's
+/// own doing, so it must not count against the code it is in.
 enum LeftOutTestUse {
     /// The files whose left-out tests other code needs, going by `errors`: one names a left-out test, in its message
     /// or on its line (an `override` of the test, a list of tests, a `#selector`), or is in the same file and outside

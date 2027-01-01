@@ -124,7 +124,7 @@ struct ChangedPathDiffTests {
         #expect(GitError(command: ["status"], exitStatus: 1, stderr: "").description == "git status failed (exit 1)")
     }
 
-    @Test("GitError for output git printed but revid could not read claims no exit status (finding 18)")
+    @Test("GitError for output git printed but TD-Review could not read claims no exit status (finding 18)")
     func gitErrorUnreadableOutput() {
         let error = GitError(
             command: ["-C", "/r", "ls-tree", "-r", "-z", "--full-tree", "abc", "--"],

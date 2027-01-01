@@ -1,5 +1,5 @@
 /// One run of a planted fixture (§13.3, E96): the base tree plus `<name>/base/`, then
-/// `<name>/head/` and `deleteAtHead`, and the expectations on `revid pr`'s JSON for that pair.
+/// `<name>/head/` and `deleteAtHead`, and the expectations on `td-review pr`'s JSON for that pair.
 struct PlantedVariant: Decodable, Sendable {
     /// The variant's directory name inside the fixture.
     var name: String

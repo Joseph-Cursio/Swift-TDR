@@ -33,7 +33,7 @@ extension SwiftMatrixPipeline {
         }
     }
 
-    /// What the findings engine reads beside the rows, `.revid.yml`'s known-flaky list included
+    /// What the findings engine reads beside the rows, `.td-review.yml`'s known-flaky list included
     /// (CF-2, E60), and the head layout's test targets (SW-9, E100).
     static func findingsContext(
         _ report: MatrixReport,

@@ -56,7 +56,7 @@ struct ManifestSelectionTests {
               ("5.9", "5.9", "Package@swift-5.9.swift", "Package.swift"),
               // A Package.swift newer than the toolchain is unsupported: the candidate stays.
               ("6.5", "6.0", "Package@swift-6.0.swift", "Package@swift-6.0.swift"),
-              // A malformed specification stops SwiftPM; revid keeps the candidate.
+              // A malformed specification stops SwiftPM; TD-Review keeps the candidate.
               ("x", "5.9", "Package@swift-5.9.swift", "Package@swift-5.9.swift"),
               ("5.9", "x", "Package@swift-5.8.swift", "Package@swift-5.8.swift"),
               // A candidate named below 4.0 counts as 3.1, whatever it declares.

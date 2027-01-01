@@ -1,13 +1,13 @@
 import Foundation
 import TDReviewCore
 
-/// `corpus build`: runs `revid pr --tier 0` on each screened pull request of a draw, serially, and
+/// `corpus build`: runs `td-review pr --tier 0` on each screened pull request of a draw, serially, and
 /// records its buildability (§16 M0). `build.json`, `build-timing.json` and `sheet.tsv` are written
 /// after every pull request, so an interrupted build resumes with the pull requests not built yet.
-/// Each entry records the landed pair revid ran on; an entry whose pair the screen no longer names
+/// Each entry records the landed pair TD-Review ran on; an entry whose pair the screen no longer names
 /// (a re-screen moved it) is rebuilt on a tuning draw and kept, reported, on an evaluation draw.
 ///
-/// Before the first pull request runs: the binary's `revid rules` must equal this checkout's rule
+/// Before the first pull request runs: the binary's `td-review rules` must equal this checkout's rule
 /// document (so `rule_table` describes the binary, though `revid_commit` is the checkout's `HEAD`), an
 /// existing sheet must read (``CorpusOperations/checkedSheetKeys(_:store:rows:)``), and every pull
 /// request `--only` names must have its clone and landed pair.
@@ -19,32 +19,32 @@ import TDReviewCore
 /// ledger before the first pull request. It never rebuilds a settled pull request: an opened draw whose
 /// `build.json` is missing, or whose `build.json` says `not-run` for a pull request `build-timing.json`
 /// records as built (a deleted or rolled-back record), is refused, and so is a deleted `build.json` or
-/// `build-timing.json` git still tracks. Every batch of a draw must run under the toolchain line, revid
-/// version, revid binary and `revid.yml` (both by SHA-256) the first one recorded.
+/// `build-timing.json` git still tracks. Every batch of a draw must run under the toolchain line, TD-Review
+/// version, TD-Review binary and `revid.yml` (both by SHA-256) the first one recorded.
 public struct BuildRecorder {
     /// Files the build writes in the draw directory, never counted as uncommitted changes.
     static let buildFiles: Set<String> = ["build.json", "build-timing.json"]
 
     let store: CorpusStore
     let identity: ToolIdentity
-    let revid: TDReviewRunner
+    let tdReview: TDReviewRunner
     let clones: URL
     let machine: MachineReader
     let git: CorpusGit
 
-    /// A recorder writing to `store`, building the clones under `clones` with `revid`; `identity`
+    /// A recorder writing to `store`, building the clones under `clones` with `td-review`; `identity`
     /// must carry the toolchain line.
     public init(
         store: CorpusStore,
         identity: ToolIdentity,
-        revid: TDReviewRunner,
+        tdReview: TDReviewRunner,
         clones: URL,
         machine: MachineReader = MachineReader(),
         git: CorpusGit = CorpusGit()
     ) {
         self.store = store
         self.identity = identity
-        self.revid = revid
+        self.tdReview = tdReview
         self.clones = clones
         self.machine = machine
         self.git = git
@@ -75,12 +75,12 @@ public struct BuildRecorder {
                 try checkBuildRecord(draw.name)
             }
         }
-        guard store.exists(store.revidConfigURL) else {
-            throw CorpusError.missingInput("\(store.relativePath(store.revidConfigURL)) does not exist")
+        guard store.exists(store.tdReviewConfigURL) else {
+            throw CorpusError.missingInput("\(store.relativePath(store.tdReviewConfigURL)) does not exist")
         }
-        let config = ContentHash.sha256(try store.read(store.revidConfigURL))
-        let binary = try revid.binaryDigest()
-        let version = try revid.version()
+        let config = ContentHash.sha256(try store.read(store.tdReviewConfigURL))
+        let binary = try tdReview.binaryDigest()
+        let version = try tdReview.version()
         try checkRuleTable()
         let document = try startingDocument(
             draw: draw, screen: screen, toolchain: toolchain,
@@ -99,7 +99,7 @@ public struct BuildRecorder {
             // Re-read, not the ledger read at the start: a draw may have appended its entry while the
             // checks above ran (the rule table takes seconds), and writing the old ledger would drop it.
             try store.writeLedger(
-                try store.readLedger().opening(request.name, revidCommit: identity.revidCommit, revidBinary: binary)
+                try store.readLedger().opening(request.name, revidCommit: identity.revidCommit, tdReviewBinary: binary)
             )
         }
         return try runBatch(selected, draw: draw, screen: screen, document: document)
@@ -139,7 +139,7 @@ public struct BuildRecorder {
         return document
     }
 
-    /// One pull request through revid, or a `not-run` entry when its clone is missing.
+    /// One pull request through TD-Review, or a `not-run` entry when its clone is missing.
     private func run(_ drawn: DrawnPullRequest, _ screen: ScreenEntry, batch: Int) throws
         -> (BuildEntry, BuildTimingEntry?) {
         let clone = clones.appendingPathComponent(String(drawn.databaseId), isDirectory: true)
@@ -147,8 +147,8 @@ public struct BuildRecorder {
             return (BuildEntry(id: drawn.id, status: .notRun, detail: "no clone (run corpus fetch)"), nil)
         }
         let cutoff = drawn.mergedDay.description
-        let result = try revid.pr(
-            packagePath: clone.path, base: base, head: head, cutoff: cutoff, config: store.revidConfigURL.path
+        let result = try tdReview.pr(
+            packagePath: clone.path, base: base, head: head, cutoff: cutoff, config: store.tdReviewConfigURL.path
         )
         var entry = BuildEntryReader.entry(id: drawn.id, cutoff: cutoff, result: result)
         entry.landedBase = base
@@ -161,7 +161,7 @@ public struct BuildRecorder {
         return (entry, measured)
     }
 
-    /// The existing record, checked against this batch's toolchain, revid (its version and its
+    /// The existing record, checked against this batch's toolchain, TD-Review (its version and its
     /// binary's SHA-256) and `revid.yml` (its SHA-256), with one entry per drawn pull request; or a new
     /// record of `not-run` entries. On a tuning draw an entry built on another landed pair than the
     /// screen's becomes `not-run`, so it is rebuilt; an evaluation draw keeps it (never rebuilt).

@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 /// E135. Every test has folders of its own: the real ones hold the user's runs.
-@Suite("revid clean: what a killed run left is stopped and removed, and nothing else")
+@Suite("td-review clean: what a killed run left is stopped and removed, and nothing else")
 struct RunCleanerTests {
     private typealias Place = CleanerPlace
 
@@ -132,7 +132,7 @@ struct RunCleanerTests {
         #expect(RunProcesses.find(in: run, known: &known).own.isEmpty)
     }
 
-    @Test("Each command that revid starts is noted in the run's folder")
+    @Test("Each command that TD-Review starts is noted in the run's folder")
     func commandsAreNoted() throws {
         let place = Place()
         let run = try place.run("RUN")
@@ -148,7 +148,7 @@ struct RunCleanerTests {
         #expect(try #require(noted).startTime != "-")
     }
 
-    @Test("A run is live while its revid runs, whatever that is called, and not once its number is another's")
+    @Test("A run is live while its TD-Review runs, whatever that is called, and not once its number is another's")
     func liveUnderAnotherName() throws {
         let place = Place()
         let run = try place.run("RENAMED")
@@ -162,13 +162,13 @@ struct RunCleanerTests {
         ScratchRuns.record(session: command, in: run)
         let lock = try place.lock("RENAMED")
         #expect(place.cleaner().clean().lines == [
-            "RENAMED: a running revid owns it",
-            "removed 0 run directories from \(place.root); left 1 that a running revid owns",
+            "RENAMED: a running TD-Review owns it",
+            "removed 0 run directories from \(place.root); left 1 that a running TD-Review owns",
         ])
         #expect(place.exists("RENAMED"))
         #expect(ProcessFacts.isRunning(command))
         #expect(FileManager.default.fileExists(atPath: lock))
-        // Somebody else's process has the number now, even one called revid.
+        // Somebody else's process has the number now, even one called TD-Review.
         try Data("\(owner) 1.5\n".utf8).write(to: file)
         #expect(!ScratchRuns.isLive(run))
         // This very process claimed it.

@@ -2706,10 +2706,10 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:revid:schema:pr-report:1.12",
+  "$id" : "urn:td-review:schema:pr-report:1.12",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
-  "description" : "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
+  "description" : "td-review pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
   "properties" : {
     "changed_paths" : {
       "items" : {
@@ -2773,6 +2773,6 @@
     "run_findings",
     "schema_version"
   ],
-  "title" : "revid PR report",
+  "title" : "TD-Review PR report",
   "type" : "object"
 }

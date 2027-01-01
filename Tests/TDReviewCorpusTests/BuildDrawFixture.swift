@@ -3,18 +3,18 @@ import TDReviewCore
 @testable import TDReviewCorpus
 
 /// A corpus inside a throwaway git repository with one screened draw of three pull requests (two
-/// screened, one `missing-commit`), the clone directory revid would be pointed at, and fake revid and
+/// screened, one `missing-commit`), the clone directory TD-Review would be pointed at, and fake TD-Review and
 /// machine runners for ``BuildRecorder``.
 struct BuildDrawFixture {
     static let toolchain = "Apple Swift version 6.4 (swiftlang-6.4.0.34.1)"
     static let version = CommandOutput(exitStatus: 0, stdout: Data("0.1.0-dev\n".utf8), stderr: "")
-    /// `revid rules` as a binary built from this checkout prints it.
+    /// `td-review rules` as a binary built from this checkout prints it.
     static let rules = CommandOutput(
         exitStatus: 0, stdout: Data(((try? TDReviewRunner.expectedRules()) ?? "").utf8), stderr: ""
     )
 
-    /// A fake revid answering `--version`, `rules` (this checkout's), then `outputs` for each `revid pr`.
-    static func revid(_ outputs: CommandOutput...) -> FakeCommandRunner {
+    /// A fake TD-Review answering `--version`, `rules` (this checkout's), then `outputs` for each `td-review pr`.
+    static func tdReview(_ outputs: CommandOutput...) -> FakeCommandRunner {
         FakeCommandRunner([version, rules] + outputs)
     }
 
@@ -22,7 +22,7 @@ struct BuildDrawFixture {
     let store: CorpusStore
     let clones: URL
     let draw: DrawDocument
-    /// A stand-in revid binary (a file the recorder hashes; the fake runner answers for it).
+    /// A stand-in TD-Review binary (a file the recorder hashes; the fake runner answers for it).
     let binary: String
 
     static var identity: ToolIdentity {
@@ -39,17 +39,17 @@ struct BuildDrawFixture {
         repository = try CorpusGitFixture()
         store = CorpusStore(root: repository.root.appendingPathComponent("corpus", isDirectory: true))
         clones = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-corpus-build-clones-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-corpus-build-clones-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(
             at: clones.appendingPathComponent(String(ScreenFixtures.databaseId)), withIntermediateDirectories: true
         )
-        binary = clones.appendingPathComponent("revid").path
-        try Data("revid binary 1\n".utf8).write(to: URL(fileURLWithPath: binary))
+        binary = clones.appendingPathComponent("td-review").path
+        try Data("TD-Review binary 1\n".utf8).write(to: URL(fileURLWithPath: binary))
         var document = ScreenFixtures.draw("d1", prs: (1...3).map { ScreenFixtures.drawn($0, merge: Self.sha($0)) })
         document.split = split
         draw = document
         try store.writeJSON(ContaminationList(repositories: []), to: store.contaminationURL)
-        try store.write(Data("# no keys\n".utf8), to: store.revidConfigURL)
+        try store.write(Data("# no keys\n".utf8), to: store.tdReviewConfigURL)
         try store.writeDraw(draw)
         let entry = LedgerEntry(
             name: "d1", split: split, seed: "seed", repos: 1, perRepo: 3, asOf: CorpusFixtures.asOf,
@@ -81,16 +81,16 @@ struct BuildDrawFixture {
         return FakeCommandRunner(machine + [text("{ 1.00 2.00 3.00 }\n"), text("{ 1.50 2.50 3.50 }\n")])
     }
 
-    /// A recorder on fake runners: `revid` answers `--version` first, then `rules`, then each `revid pr`.
+    /// A recorder on fake runners: `td-review` answers `--version` first, then `rules`, then each `td-review pr`.
     func recorder(
-        revid: FakeCommandRunner,
+        tdReview: FakeCommandRunner,
         machine: FakeCommandRunner = machineRunner(),
         identity: ToolIdentity = identity
     ) -> BuildRecorder {
         BuildRecorder(
             store: store,
             identity: identity,
-            revid: TDReviewRunner(binary: binary, runner: revid, clock: RunClock { 0 }),
+            tdReview: TDReviewRunner(binary: binary, runner: tdReview, clock: RunClock { 0 }),
             clones: clones,
             machine: MachineReader(runner: machine),
             git: CorpusGitFixture.corpusGit

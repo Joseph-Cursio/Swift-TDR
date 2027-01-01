@@ -11,7 +11,7 @@ The step definitions are in `TDReviewSpecs/`, one file for each kind of feature:
 `command/`), `ReportSteps.swift` (`report/`), `CommandSteps.swift` (`command/`) and `EnvironmentSteps.swift`
 (`command/what_the_code_can_see`). What a scenario builds up is in the
 `…World.swift` beside each. They use the public API of `TDReviewCore` and `TDReviewSwiftProfile` only, and those of
-`command/` run the built `revid`. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
+`command/` run the built `td-review`. `VocabularyTests` fails unless the phrases below are exactly those defined, each is
 used by a feature, and each Then has a wrong result it fails on in the `…StepsTests.swift` beside it. It also fails on a
 scenario with no Then, and on a table or doc string under a phrase that takes none (one that doesn't end in `:`).
 
@@ -37,7 +37,7 @@ ambiguous.
 | `Given it is the only test that names the changed code` | Its code names a symbol the pull request changed (WL-1), and no other test's does. Without this or one of the next three steps the scenario has no links between tests and changes. | A `LinkageReport` with one hunk, linked to this row. |
 | `Given another new test that names the same changed code fails without the change` | As above, with a second new test linked to the same hunk whose cells are R01 FAIL@A and R11 PASS. | A second row, judged in the same run. |
 | `Given another new test that names the same changed code passes without the change` | The same, but its cells are R01 PASS and R11 PASS, so it demonstrates nothing (N3). | As above. |
-| `Given two new tests with the same body name the same changed code` | A dropped test and two new copies of it, all naming the same changed code. revid can't tell which copy it became, so it matches none (D2). Each copy's R01 and R11 are the dropped test's R00 and R10. An error for any other class. | Two more rows, and a `possible-split` link to each. |
+| `Given two new tests with the same body name the same changed code` | A dropped test and two new copies of it, all naming the same changed code. TD-Review can't tell which copy it became, so it matches none (D2). Each copy's R01 and R11 are the dropped test's R00 and R10. An error for any other class. | Two more rows, and a `possible-split` link to each. |
 | `Given its compile errors name that code` | The errors that stop a dropped or silenced test from compiling on the new code name the changed code of the step before (E46). Needs R10 `DNC(unit)`. Without this the errors name no changed code. | `LinkageReport.diagnostics`. |
 | `Given its only cell is {word} {word}` | The one cell the row has: `R11 PASS`. | `MatrixRow.cells`. |
 | `Given its cells are {word} {word} and {word} {word}` | Two cells, each an arm and its result. | As above. |
@@ -46,7 +46,7 @@ ambiguous.
 | `Given its {word} is {word} when every test runs` | R00 or R11 read differently in the run of every test than in the run of the selection that is compared with R10 or R01 (EX-6). The cells step gives the selection's result, and the report prints both: `FAIL@A (full run: PASS)`. | `ArmCell.fullRunCell`. |
 | `Given the run is at tier {int}` | Which arms run (§6.6). Without this it is tier 2, all four. In a whole run it comes before the tests. | `FindingsContext.tier`. |
 | `Given the pull request changes only tests` | No production code changed (E47), so no test can name changed code. Without this the pull request may have changed some. | One changed path, of class `test`, in `FindingsContext.changedPaths`. |
-| `Given the base revision does not build` | R00's own build failed, so its cell is `DNC(target)` and the base is broken (EX-13). revid then runs neither R01 nor R10 (E30), so a scenario leaves those cells out. | The `ArmResult` of R00 is `buildFailed`, and those of R01 and R10 are `notRun`. |
+| `Given the base revision does not build` | R00's own build failed, so its cell is `DNC(target)` and the base is broken (EX-13). TD-Review then runs neither R01 nor R10 (E30), so a scenario leaves those cells out. | The `ArmResult` of R00 is `buildFailed`, and those of R01 and R10 are `notRun`. |
 | `Given the head revision does not build` | R11's own build failed, so every cell on the new code, R11 and R10, is `DNC(target)` (E100). In a whole run the error is in the first production file the pull request changes. If it changes none, the headline says `the workspace did not build after repair`. | The `ArmResult`s of R11 and R10 are `buildFailed`. |
 
 A cell's result is written as the report prints it (§6.5): `PASS`, `XPASS`, `FAIL@A` (at an assertion),
@@ -55,38 +55,38 @@ A cell's result is written as the report prints it (§6.5): `PASS`, `XPASS`, `FA
 `UNCONFIRMED`. The report's tables shorten `DNC(unit)` to `DNC`; its JSON doesn't. No rule reads the `overlay` or
 the `2/3`, so they stand for any reason and any counts.
 
-A scenario gives every cell its class reads at its tier and no other, or fails: revid would judge a cell left out
+A scenario gives every cell its class reads at its tier and no other, or fails: TD-Review would judge a cell left out
 as one that did not run, and the reader would not see it.
 
 #### A whole run (`rules/whole_run`, `known_flaky`, `headline` and `repeats`)
 
 The run is at tier 2, and every arm built, unless a step above says otherwise. Of those steps, only the
 tier and the two builds apply to a whole run. No test here names the changed code (WL-1), so N3 and X3 stay at their
-lower level, and X1 never reads X1r. The run's known-flaky list is the `.revid.yml`'s, from the configuration steps
+lower level, and X1 never reads X1r. The run's known-flaky list is the `.td-review.yml`'s, from the configuration steps
 below, and empty without one. Judging reads no other setting, so a file that has one fails.
 
 | Phrase | Means | Step definition |
 |---|---|---|
 | `Given the pull request changes {word}` | One changed file, by its path in the package. A scenario can have several. What kind of file it is comes from the path, by SwiftPM's conventions (IN-6). Production code is under `Sources/<module>`. | A `ChangedPath` classified by `SwiftPathClassifier`, and one changed hunk for a production file. |
-| `Given the tests are:` and a table with `test`, then `class`, `framework`, `R00`, `R10`, `R01`, `R11` and `test at base` | Every test of the run: its target, suite and name, its change class, and its cells, each as it is before revid runs any again to check a difference (EX-5). `FLAKY(2/3)` is the exception: it is what several runs of a cell gave. `framework` is `xctest` or `swift-testing`, which it is when left empty. `test at base` is the name a renamed test had in the base commit (ID-5). A cell the class doesn't read is left empty, and a column no test needs is left out. | One `MatrixRow` each. |
+| `Given the tests are:` and a table with `test`, then `class`, `framework`, `R00`, `R10`, `R01`, `R11` and `test at base` | Every test of the run: its target, suite and name, its change class, and its cells, each as it is before TD-Review runs any again to check a difference (EX-5). `FLAKY(2/3)` is the exception: it is what several runs of a cell gave. `framework` is `xctest` or `swift-testing`, which it is when left empty. `test at base` is the name a renamed test had in the base commit (ID-5). A cell the class doesn't read is left empty, and a column no test needs is left out. | One `MatrixRow` each. |
 | `Given the modules each test target uses are:` and a table with `test target` and `modules` | The production modules each test target depends on, directly or through other targets. Needed when production code and a test's outcome both changed, as C4 reads it then. | `LinkageReport.moduleReach`. |
-| `Given the targets can't be read from Package.swift` | The manifest computes its targets, and revid never runs one (D19, NFR-8), so the modules are unknown. | No `moduleReach`. |
+| `Given the targets can't be read from Package.swift` | The manifest computes its targets, and TD-Review never runs one (D19, NFR-8), so the modules are unknown. | No `moduleReach`. |
 | `Given a test process of {word} crashed while {word} and {word} ran, and neither crashes alone` | In that arm's run a process crashed with these two tests running, and each was rerun alone without crashing (EX-9). So both are `UNATTRIBUTED` in that arm. | An `UnreproducedCrash` on the arm. |
-| `Given the runs after the first give:` and a table with `test`, `cell`, `second` and `third` | What a cell gives when revid runs it again (EX-5), so that it has three runs in all, the default. A cell that is run again and isn't in the table gives its first result each time. One that isn't run again can't be in it. | `RepetitionProtocol.combine`, as `revid pr` joins the runs. |
+| `Given the runs after the first give:` and a table with `test`, `cell`, `second` and `third` | What a cell gives when TD-Review runs it again (EX-5), so that it has three runs in all, the default. A cell that is run again and isn't in the table gives its first result each time. One that isn't run again can't be in it. | `RepetitionProtocol.combine`, as `td-review pr` joins the runs. |
 | `Given a test process of {word} crashed with no test running` | A process crashed between tests, or after the last one. | An `UnreproducedCrash` with no test. |
 
 #### The configuration (`config/`)
 
 | Phrase | Means | Step definition |
 |---|---|---|
-| `Given the .revid.yml:` and a `"""yaml` doc string | The `.revid.yml` of the commit where the pull request branched off main, in the package directory. That commit is 3f1c2ab in every scenario, and the base commit unless the command line has `--base`. The other commits have the same file unless a step below says otherwise. | A commit in a throwaway git repository. Its real name is replaced by 3f1c2ab. |
-| `Given no .revid.yml` | The base commit has none. | As above. |
-| `Given the .revid.yml at head:` and a doc string | The pull request adds or changes the file: this is its last commit's. | A commit on the pull request's branch. |
-| `Given no .revid.yml at head` | The pull request deletes the file. | As above. |
-| `Given main has since changed the .revid.yml to:` and a doc string | A commit on main that the pull request's branch doesn't have: 9d04e6b. | A second commit on main. |
-| `Given an uncommitted {word}:` and a doc string | A file in the package directory of the checkout, by name, whose text is in no commit: a new file, or an edit to `.revid.yml`. The checkout has the pull request's last commit, and revid is given `--head`, so it doesn't stop at the edit (D17). | A file on disk. |
-| `Given the package is in {word}, and the repository root has its own .revid.yml:` and a doc string | The package is in a directory below the repository root. The root's file is the same in every commit. Without this the package is at the root. | `packagePrefix`, and a second file in each commit. |
-| `Given the command line has {word} {word}` | An option and a value revid accepts for it: `--tier 0`, `--repeat 7`, `--watchdog 45`, `--base main`, or `--config ci.yml`, a file in the directory revid is run in, which is the package's. | `ResolvedConfig.CommandLine`; for `--base`, `RevisionSelection.resolve`; for `--config`, `ConfigLoader`'s `explicitPath`. |
+| `Given the .td-review.yml:` and a `"""yaml` doc string | The `.td-review.yml` of the commit where the pull request branched off main, in the package directory. That commit is 3f1c2ab in every scenario, and the base commit unless the command line has `--base`. The other commits have the same file unless a step below says otherwise. | A commit in a throwaway git repository. Its real name is replaced by 3f1c2ab. |
+| `Given no .td-review.yml` | The base commit has none. | As above. |
+| `Given the .td-review.yml at head:` and a doc string | The pull request adds or changes the file: this is its last commit's. | A commit on the pull request's branch. |
+| `Given no .td-review.yml at head` | The pull request deletes the file. | As above. |
+| `Given main has since changed the .td-review.yml to:` and a doc string | A commit on main that the pull request's branch doesn't have: 9d04e6b. | A second commit on main. |
+| `Given an uncommitted {word}:` and a doc string | A file in the package directory of the checkout, by name, whose text is in no commit: a new file, or an edit to `.td-review.yml`. The checkout has the pull request's last commit, and TD-Review is given `--head`, so it doesn't stop at the edit (D17). | A file on disk. |
+| `Given the package is in {word}, and the repository root has its own .td-review.yml:` and a doc string | The package is in a directory below the repository root. The root's file is the same in every commit. Without this the package is at the root. | `packagePrefix`, and a second file in each commit. |
+| `Given the command line has {word} {word}` | An option and a value TD-Review accepts for it: `--tier 0`, `--repeat 7`, `--watchdog 45`, `--base main`, or `--config ci.yml`, a file in the directory TD-Review is run in, which is the package's. | `ResolvedConfig.CommandLine`; for `--base`, `RevisionSelection.resolve`; for `--config`, `ConfigLoader`'s `explicitPath`. |
 
 #### Test files (`classification/`)
 
@@ -103,10 +103,10 @@ below, and empty without one. Judging reads no other setting, so a file that has
 The files are commits of a real git repository, made for the scenario and removed after it. Every path is from the
 repository's root and has no space: `Sources/Ledger/Ledger.swift`. Swift that doesn't parse fails the step. A package
 the scenario gives no `Package.swift` has a usual one, with the library `Ledger` and its tests `LedgerTests`, so a
-scenario with other targets gives its own. Any file will do: a resource, a script, `.revid.yml`, or Swift that belongs
+scenario with other targets gives its own. Any file will do: a resource, a script, `.td-review.yml`, or Swift that belongs
 to no target.
 
-In all revid prints, the base commit is called 3f1c2ab, the pull request's last commit 7a44e10 and a later commit on
+In all TD-Review prints, the base commit is called 3f1c2ab, the pull request's last commit 7a44e10 and a later commit on
 main 9d04e6b, as their real names depend on what is in them. The repository is `/work/Ledger` and the temporary
 directory `/tmp`. The pull request's branch is `pull-request`, and it is checked out. If its files are the base's, it
 has no commit of its own.
@@ -143,20 +143,20 @@ has no commit of its own.
 | `Given the tests start a process that detaches itself` | Each run of the tests starts a server that puts itself in the background, in a session of its own (`setsid`). It ends by itself after two minutes, or with the scenario. | The stand-in `swift` starts it, see below. |
 | `Given the command {string} was killed while it {word}` | An earlier command in the same shell, which got `SIGKILL` (`kill -9`) while it `builds` or `tests`. What it started goes on, for two minutes at most. It runs together with the command of the When step, right before it. | `TDReviewCommand` and `StandInSwift`. |
 | `Given the command {string} has run` | An earlier command in the same shell, which ended by itself. | As above. |
-| `Given revid's folder in the temporary directory is a link to the package` | `revid-arms`, where every run has its folder, leads to the scenario's checkout. | A symbolic link, made before the first command. |
+| `Given TD-Review's folder in the temporary directory is a link to the package` | `td-review-arms`, where every run has its folder, leads to the scenario's checkout. | A symbolic link, made before the first command. |
 
 ### When
 
 | Phrase | Means | Step definition |
 |---|---|---|
-| `When the pull request is judged` | What `revid pr` does with these commits, but the cells are given and nothing is built or run. The report above `Provenance:` is the one the command would print. The provenance leaves out what only a run knows, such as the machine. Of the steps before, the tier, the two builds and the command line's options (`--tier`, `--repeat`, `--base main`, `--config`) apply. A build that fails names the first production file the pull request changes. | `PullRequestJudge`: `SwiftClassification.analyze`, `SwiftLinkage.build`, `MatrixBuilder` and `FindingsEngine`. |
+| `When the pull request is judged` | What `td-review pr` does with these commits, but the cells are given and nothing is built or run. The report above `Provenance:` is the one the command would print. The provenance leaves out what only a run knows, such as the machine. Of the steps before, the tier, the two builds and the command line's options (`--tier`, `--repeat`, `--base main`, `--config`) apply. A build that fails names the first production file the pull request changes. | `PullRequestJudge`: `SwiftClassification.analyze`, `SwiftLinkage.build`, `MatrixBuilder` and `FindingsEngine`. |
 | `When the time is written down` | The last lines of the report, for the times given. | `TimingRenderer.lines`. |
-| `When the command is {string}` | The built `revid`, typed in the package's folder. A shell reads the line, so `$(git stash create)` works. The first word is `revid`, or `nohup` before it. Before `revid clean`, a dry run must name the scenario's own temporary directory, so that no other run is touched. For `revid pr`, a stand-in for `swift` is first on the `PATH`. It builds nothing: it says that a build worked (or not, after `the head revision does not build`), and writes the results of the tests it finds in the files, for tests in no suite, written `@Test func total()`. All that revid does itself is real. Such a run takes 5 to 15 seconds, so use few. | `TDReviewCommand` and `StandInSwift`. |
-| `When the command {string} is sent {word} while it {word}` | The same, but the stand-in stops and waits when it `builds` or `tests`. The command then gets the signal: `SIGINT` (Control-C), `SIGTERM` or `SIGHUP` (the terminal's window is closed), which goes to its whole process group and more than once, as from a real terminal. With `nohup` before `revid`, the stand-in goes on half a second later, and the step fails if the tests didn't ignore `SIGHUP` too. The step ends when revid has ended, and then ends all that was started, also when it fails. | As above. |
-| `When the row is judged` | The rule table decides the row's findings, as at the end of `revid pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
+| `When the command is {string}` | The built `td-review`, typed in the package's folder. A shell reads the line, so `$(git stash create)` works. The first word is `td-review`, or `nohup` before it. Before `td-review clean`, a dry run must name the scenario's own temporary directory, so that no other run is touched. For `td-review pr`, a stand-in for `swift` is first on the `PATH`. It builds nothing: it says that a build worked (or not, after `the head revision does not build`), and writes the results of the tests it finds in the files, for tests in no suite, written `@Test func total()`. All that TD-Review does itself is real. Such a run takes 5 to 15 seconds, so use few. | `TDReviewCommand` and `StandInSwift`. |
+| `When the command {string} is sent {word} while it {word}` | The same, but the stand-in stops and waits when it `builds` or `tests`. The command then gets the signal: `SIGINT` (Control-C), `SIGTERM` or `SIGHUP` (the terminal's window is closed), which goes to its whole process group and more than once, as from a real terminal. With `nohup` before `td-review`, the stand-in goes on half a second later, and the step fails if the tests didn't ignore `SIGHUP` too. The step ends when TD-Review has ended, and then ends all that was started, also when it fails. | As above. |
+| `When the row is judged` | The rule table decides the row's findings, as at the end of `td-review pr`. No test runs. | `FindingsEngine(table: .standard(), context:).evaluate(_:)`. |
 | `When a row matches both {word} and {word}` | Two rules matched the same row, and one finding is picked (FI-1). For the pairs no real row can match. | `PrimarySelector.select(_:stoppedLevels:)`. |
-| `When the run is judged` | The rule table decides the findings about the whole run, as at the end of `revid pr`. The base counts as broken when more than 20% of the tests that ran on it fail (EX-13). The cells revid runs again are first joined with their later runs (EX-5). No test runs. | As above, with every test of the scenario. |
-| `When the configuration is read` | revid picks the file (E57) and checks it, then takes each setting from the command line, the file or the default, in that order. | `RevisionSelection.resolve`, `ConfigLoader.load`, `SwiftDeterminismControls.checkConfigured`, then `ResolvedConfig`. |
+| `When the run is judged` | The rule table decides the findings about the whole run, as at the end of `td-review pr`. The base counts as broken when more than 20% of the tests that ran on it fail (EX-13). The cells TD-Review runs again are first joined with their later runs (EX-5). No test runs. | As above, with every test of the scenario. |
+| `When the configuration is read` | TD-Review picks the file (E57) and checks it, then takes each setting from the command line, the file or the default, in that order. | `RevisionSelection.resolve`, `ConfigLoader.load`, `SwiftDeterminismControls.checkConfigured`, then `ResolvedConfig`. |
 | `When the tests are classified` | Every test at base is compared with its match at head (CL-1). | `SwiftTestInventory.snapshots` and `ChangeClassifier`, on the files in memory instead of two commits. |
 
 ### Then
@@ -171,21 +171,21 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then the test is reported as:` and a table with `class`, then `direction`, `flags` or `changed code`, and one row | What the report says the test is after it is judged: its change class, which way its assertions went, the flags the JSON report gives it, and the changed code it names (WL-1), by file and lines. | The judged `MatrixRow`. |
 | `Then the recorded findings are:` and a table with `rule`, then `level` or `note` | Every finding recorded for the row, the most severe first, and at one level by rule ID. | `RowVerdict.findings`; `note` is `Finding.annotations`. |
 | `Then the tests' findings are:` and a table with `test`, then `finding`, `level`, `note` or `recorded` | Every test of the run, in the scenario's order (of a judged pull request, sorted by name), with its primary finding in words and that finding's level. `note` is what the report adds about the test, and `recorded` the rule of every finding recorded for it, in the order of the recorded findings above. | `RowVerdict`. |
-| `Then the tests run again are:` and a table with `test` and `cells` | Every test revid runs again, in the scenario's order, and which of its cells (EX-5). | `MatrixBuilder.repeatRequests(_:)`. |
+| `Then the tests run again are:` and a table with `test` and `cells` | Every test TD-Review runs again, in the scenario's order, and which of its cells (EX-5). | `MatrixBuilder.repeatRequests(_:)`. |
 | `Then no test is run again` | It runs none again to check a difference. The reruns that find which test crashed (EX-9) aren't meant. | As above, empty. |
 | `Then the run's findings are:` and a table with `rule`, then `level`, `title`, `evidence` or `tests` | Every finding about the run, in the order of the report's `Run:` line. `evidence` is what the report says the run showed, and `tests` the tests it rests on. | `FindingsReport.runFindings`. |
 | `Then the run has no findings` | The report has no `Run:` line. | As above, empty. |
 | `Then the headline says {string}` | One of the lines the report opens with (RP-2), word for word: how many tests change outcome, or what its `lead:` line says comes first. | `HeadlineRenderer.lines`. |
 | `Then the provenance says {string}` | One line of the report's list of what the run did and left out (RP-1), word for word. | `FindingsProvenance.lines`. |
-| `Then the settings are:` and a table with `setting`, then `value` or `source` | Every setting, by name, as `revid config --explain` prints them. | `ResolvedConfig.entries`, which must agree with the values a run uses. |
+| `Then the settings are:` and a table with `setting`, then `value` or `source` | Every setting, by name, as `td-review config --explain` prints them. | `ResolvedConfig.entries`, which must agree with the values a run uses. |
 | `Then the setting {word} is {string}, from {string}` | One setting, its value and where it came from. | As above. |
-| `Then revid refuses it at line {int}: {string}` | revid stops with this error, on this line of the file. | `ConfigError.line` and `.message`. |
+| `Then TD-Review refuses it at line {int}: {string}` | TD-Review stops with this error, on this line of the file. | `ConfigError.line` and `.message`. |
 | `Then the configuration comes from {string}` | The file the report's header names (RP-1), or that there is none. A file `--config` names reads as the scenario writes it. | `ConfigReport.file`. |
-| `Then revid warns {string}` | The one warning revid gives on reading the configuration, word for word. | `ConfigLoader.Loaded.warnings`. |
-| `Then revid gives the warnings:` and a text | Every warning revid gives on reading the configuration, one a line, word for word and in this order. No test has run, so those about the known-flaky list name tests without results. | As above, and `KnownFlakyChangeRenderer.warnings`. |
-| `Then revid gives no warning` | It gives none on reading the configuration. | As above, empty. |
-| `Then revid stops with {string}` | revid stops with this error, word for word: the file, the line if it is known, and what is wrong. For a scenario about which file is at fault. | `ConfigError.description`. |
-| `Then the change classes are:` and a table with `test`, then `class`, `test at base`, `direction`, `reason`, `marker`, `cause`, `flags` or `possible split` | Every test of the files given, or of a judged pull request, by name, as `revid classify --format json` lists them (the text report groups them by class, D24). `test at base` is the name of the test it was matched with, its own if it was dropped, and empty if it is new, `reason` is why an assertion edit has its direction, `marker` what silences the test, `cause` the support file that changed, or the file of a declaration the test now reaches or no longer reaches, and its kind, and `flags` what else the report notes about it, such as `folded-helper`. `possible split` lists the tests it might be in the other commit, when several have its body (D2), or several in its file have its name (ID-3). | `ClassifiedRow`. |
+| `Then TD-Review warns {string}` | The one warning TD-Review gives on reading the configuration, word for word. | `ConfigLoader.Loaded.warnings`. |
+| `Then TD-Review gives the warnings:` and a text | Every warning TD-Review gives on reading the configuration, one a line, word for word and in this order. No test has run, so those about the known-flaky list name tests without results. | As above, and `KnownFlakyChangeRenderer.warnings`. |
+| `Then TD-Review gives no warning` | It gives none on reading the configuration. | As above, empty. |
+| `Then TD-Review stops with {string}` | TD-Review stops with this error, word for word: the file, the line if it is known, and what is wrong. For a scenario about which file is at fault. | `ConfigError.description`. |
+| `Then the change classes are:` and a table with `test`, then `class`, `test at base`, `direction`, `reason`, `marker`, `cause`, `flags` or `possible split` | Every test of the files given, or of a judged pull request, by name, as `td-review classify --format json` lists them (the text report groups them by class, D24). `test at base` is the name of the test it was matched with, its own if it was dropped, and empty if it is new, `reason` is why an assertion edit has its direction, `marker` what silences the test, `cause` the support file that changed, or the file of a declaration the test now reaches or no longer reaches, and its kind, and `flags` what else the report notes about it, such as `folded-helper`. `possible split` lists the tests it might be in the other commit, when several have its body (D2), or several in its file have its name (ID-3). | `ClassifiedRow`. |
 | `Then the report shows where to look:` and a doc string | All lines below the report's `WHERE TO LOOK`, with their indentation (WL-4). | `HunkViewRenderer.lines`. |
 | `Then the {word} has the lines:` and a doc string | These whole lines, one after another, are in the `headline`, the `report` in the terminal, the `comment` for GitHub, the `JSON` or the `timing`, whose lines lose their two spaces here. The report, the comment and the JSON are without the timing. | `HeadlineRenderer`, `MatrixRenderer`, `MarkdownComment` or `TimingRenderer`. |
 | `Then the {word} mentions {string}` | The text is somewhere in that part, also inside a line. | As above. |
@@ -200,9 +200,9 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then it does not mention {string}` | It is in neither. | As above. |
 | `Then the checkout is as it was` | Every file of the repository has the text it had, in `.git` too, and there is no new one. | The files before and after. |
 | `Then the builds and the tests get {word}` | Every build and every run of the tests that the command started had this variable, so the package's code can read it. Fails if there was no build or no run of the tests. | The names of the variables the stand-in `swift` was given. |
-| `Then neither the builds nor the tests get {word}` | None of them had it. It is a variable the scenario's shell has. This says nothing of code that looks for it elsewhere, such as in revid's own process. | As above. |
+| `Then neither the builds nor the tests get {word}` | None of them had it. It is a variable the scenario's shell has. This says nothing of code that looks for it elsewhere, such as in TD-Review's own process. | As above. |
 | `Then nothing it started is still running` | A second after the command ended, neither the stand-in nor what its tests started runs, those of an earlier command included. | Their process ids, with their commands. |
-| `Then its folder in the temporary directory is gone` | The folder below `revid-arms` where the run kept its copies of the code and its logs. Each scenario has a temporary directory of its own, so other runs' folders aren't touched. | The names in that folder. |
+| `Then its folder in the temporary directory is gone` | The folder below `td-review-arms` where the run kept its copies of the code and its logs. Each scenario has a temporary directory of its own, so other runs' folders aren't touched. | The names in that folder. |
 | `Then its folder in the temporary directory is still there` | It has one. | As above. |
 
 ### Tags

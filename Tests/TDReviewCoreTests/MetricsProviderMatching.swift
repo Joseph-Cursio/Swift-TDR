@@ -1,5 +1,5 @@
 /// The matching steps of `docs/metrics-provider-contract.md`, small enough to check the document's example and its hard
-/// cases. It is not revid's implementation, which is M2's (TK-5).
+/// cases. It is not TD-Review's implementation, which is M2's (TK-5).
 struct MetricsProviderMatching {
     /// `<step>: <base symbol> → <head symbol> <scores>`, in head order within each step.
     private(set) var deltas: [String] = []

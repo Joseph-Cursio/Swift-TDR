@@ -1,8 +1,8 @@
 import SwiftSyntax
 import TDReviewCore
 
-/// E139: the functions of a test target that hold an assertion revid recognises by its form, at file scope or in any
-/// type, by name. A statement that calls one is a check of the test that calls it, whatever the function is called.
+/// E139: the functions of a test target that hold an assertion TD-Review recognises by its form, at file scope or in
+/// any type, by name. A statement that calls one is a check of the test that calls it, whatever the function is called.
 struct AssertingFunctions {
     private var byName: [String: AssertingFunction] = [:]
 

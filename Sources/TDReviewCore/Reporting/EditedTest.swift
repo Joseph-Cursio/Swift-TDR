@@ -2,7 +2,7 @@ import Foundation
 
 /// E143: one edited test of the report's table: where it is, and what the classifier read of the edit (CL-3).
 struct EditedTest {
-    /// At most this many reasons are shown for one test; `revid classify` and the JSON have every one.
+    /// At most this many reasons are shown for one test; `td-review classify` and the JSON have every one.
     static let reasonCap = 5
     /// At most this many scalars of a reason, or of each side of its arrow.
     static let lengthCap = 160, sideCap = 80

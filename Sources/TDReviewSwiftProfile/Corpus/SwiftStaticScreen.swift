@@ -3,7 +3,7 @@ import TDReviewCore
 
 /// §13.3's static diff screen for one pull request of the random-sample corpus: the
 /// classification of the root package between two commits (``SwiftClassification``, with no
-/// `.revid.yml` declarations so every repository is screened alike), each side's manifest
+/// `.td-review.yml` declarations so every repository is screened alike), each side's manifest
 /// facts, and SW-9's static manifest comparison (E91, the approximation of `dump-package`).
 ///
 /// Everything is read from committed objects; no manifest, plugin or package code is run (D19,
@@ -78,7 +78,7 @@ public enum SwiftStaticScreen {
             selectedManifest: text == nil ? nil : package.manifestName,
             toolsVersion: text.map(toolsVersion),
             packageResolved: package.paths.contains("Package.resolved"),
-            revidConfig: package.paths.contains(".revid.yml"),
+            tdReviewConfig: package.paths.contains(".td-review.yml"),
             testTargets: package.layout.testModules,
             layoutStatic: package.layout.targets != nil,
             manifestStatic: text.map { ManifestDigest($0).isStatic } ?? false,

@@ -27,7 +27,7 @@ struct FetchDrawTests {
 
     private static func temporaryDirectory(_ label: String) -> URL {
         FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-corpus-\(label)-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-corpus-\(label)-\(UUID().uuidString)", isDirectory: true)
     }
 
     @Test("Clones, fetches the pull ref, then fetches again on a second run")
@@ -79,7 +79,7 @@ struct FetchDrawTests {
         let second = try sub.commitFile("Sub.swift", "let sub = 2\n")
         let gone = String(repeating: "4", count: 40)
         try origin.git("config", "-f", ".gitmodules", "submodule.Gone.path", "Vendor/Gone")
-        try origin.git("config", "-f", ".gitmodules", "submodule.Gone.url", "/nonexistent/revid-corpus-gone")
+        try origin.git("config", "-f", ".gitmodules", "submodule.Gone.url", "/nonexistent/td-review-corpus-gone")
         try origin.git("add", ".gitmodules")
         try origin.git("update-index", "--cacheinfo", "160000,\(second),Vendor/Sub")
         try origin.git("update-index", "--add", "--cacheinfo", "160000,\(gone),Vendor/Gone")
@@ -184,7 +184,7 @@ struct FetchDrawTests {
         defer { origin.remove() }
         try origin.commitFile("README.md", "base\n")
         let marker = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-corpus-ext-\(UUID().uuidString)").path
+            .appendingPathComponent("td-review-corpus-ext-\(UUID().uuidString)").path
         try origin.git("config", "-f", ".gitmodules", "submodule.Local.path", "Vendor/Local")
         try origin.git("config", "-f", ".gitmodules", "submodule.Local.url", local.path)
         try origin.git("config", "-f", ".gitmodules", "submodule.Ext.path", "Vendor/Ext")

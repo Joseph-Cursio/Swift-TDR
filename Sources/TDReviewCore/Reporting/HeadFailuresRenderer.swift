@@ -1,5 +1,5 @@
 /// E126: the headline's line on the tests that fail on the new code. It states a fact and judges nothing, and there is
-/// none when no test fails: that revid saw no failure doesn't mean that every test ran.
+/// none when no test fails: that TD-Review saw no failure doesn't mean that every test ran.
 enum HeadFailuresRenderer {
     /// At most this many tests are named; `--all` and the JSON have every one.
     static let cap = 3

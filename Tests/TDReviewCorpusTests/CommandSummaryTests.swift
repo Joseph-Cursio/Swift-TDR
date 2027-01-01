@@ -49,7 +49,7 @@ struct CommandSummaryTests {
         #expect(lines == [
             "name    split   m  k  prs  opened",
             "b-draw  tuning  2  3  1    no",
-            "a-eval  tuning  2  3  -    yes (revid ffffffffffff)",
+            "a-eval  tuning  2  3  -    yes (TD-Review ffffffffffff)",
         ])
         #expect(try CommandSummary.ledger(Ledger(), store: store) == ["no draws in \(store.ledgerURL.path)"])
     }
@@ -200,7 +200,7 @@ struct CommandSummaryTests {
     @Test("Outside any git repository there is no default corpus")
     func noRepository() throws {
         let outside = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-corpus-norepo-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-corpus-norepo-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: outside) }
         guard (try? GitRepository.discover(containing: outside.path)) == nil else {

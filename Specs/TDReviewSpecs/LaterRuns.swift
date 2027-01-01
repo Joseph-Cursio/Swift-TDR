@@ -1,7 +1,7 @@
 import Gherkin
 import TDReviewCore
 
-/// What the runs after the first gave, for the cells revid runs again (EX-5). `revid pr` runs such a cell three
+/// What the runs after the first gave, for the cells TD-Review runs again (EX-5). `td-review pr` runs such a cell three
 /// times unless it is told otherwise.
 struct LaterRuns {
     /// The columns `Given the runs after the first give:` has.
@@ -53,7 +53,7 @@ struct LaterRuns {
         return CellResult(outcome: outcome)
     }
 
-    /// `rows` with each cell of `requests` joined with its later runs, as `revid pr` joins them. A cell this has no
+    /// `rows` with each cell of `requests` joined with its later runs, as `td-review pr` joins them. A cell this has no
     /// results for gives its first result again. Results for a cell that isn't run again fail: nothing reads them.
     func joined(
         to rows: [MatrixRow], requests: [RepeatRequest], tier: Tier, runs: Int = Column.allCases.count - 1

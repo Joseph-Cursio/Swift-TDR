@@ -2,7 +2,7 @@ import Foundation
 import TDReviewCore
 
 /// The format checks every committed planted fixture must pass (§13.3, E96), without running
-/// `revid`: the answer key parses with no unknown key, names only rules the §7.7 table has, never
+/// `td-review`: the answer key parses with no unknown key, names only rules the §7.7 table has, never
 /// expects a rule M1 disables (or one XCTest rows lose), and is falsifying: each rule it targets
 /// fires in one variant and is forbidden in another.
 enum PlantedFixtureLint {

@@ -1,6 +1,6 @@
 Feature: A test the pull request did not edit
 
-  revid runs a test against the old code and the new code, and the rule table (§7.7) turns the results
+  TD-Review runs a test against the old code and the new code, and the rule table (§7.7) turns the results
   into a finding. An unchanged test has two cells: R00, the test at base on the code at base, and R11,
   the test at head on the code at head. A support-affected test has the same body at both, but something
   it may use changed, such as a helper in its test target (CL-2), so it has four: R10 is the old support

@@ -2,7 +2,7 @@ import Foundation
 import TDReviewCore
 import Testing
 
-/// E128 on a real package, through `revid pr`. Runs only with `TD_REVIEW_E2E=1`.
+/// E128 on a real package, through `td-review pr`. Runs only with `TD_REVIEW_E2E=1`.
 @Suite(
     "The known-flaky list end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
@@ -15,14 +15,14 @@ struct KnownFlakyListEndToEndTests {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         _ = try PRCommandFindingsEndToEndTests.commitBase(fixture)
-        try fixture.write(".revid.yml", "tier: 0\nknown_flaky: [LedgerTests/formatsZero()]\n")
+        try fixture.write(".td-review.yml", "tier: 0\nknown_flaky: [LedgerTests/formatsZero()]\n")
         let base = try fixture.commit("config")
         try fixture.write("Sources/Ledger/Formatter.swift", PRCommandFindingsEndToEndTests.headFormatter)
         try fixture.write(
-            ".revid.yml", "tier: 0\nknown_flaky: [LedgerTests/formatsZero(), LedgerTests/truncatesHalf()]\n"
+            ".td-review.yml", "tier: 0\nknown_flaky: [LedgerTests/formatsZero(), LedgerTests/truncatesHalf()]\n"
         )
         let head = try fixture.commit("head")
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)

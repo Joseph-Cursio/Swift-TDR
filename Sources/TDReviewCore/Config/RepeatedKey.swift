@@ -1,6 +1,6 @@
 import Yams
 
-/// The first key a `.revid.yml` sets again, with the line of the repeat (E57).
+/// The first key a `.td-review.yml` sets again, with the line of the repeat (E57).
 ///
 /// Yams refuses a mapping with a repeated key before it builds it, and marks the key's first use. So each
 /// use it marks is renamed in a copy of the text, which moves no line, until the copy parses. The copy's
@@ -27,7 +27,7 @@ struct RepeatedKey: Hashable {
                 guard let used = names.first, let start = nameStart(used, at: context.mark, in: scalars) else {
                     return nil
                 }
-                let prefix = "revid-use-\(originals.count)-"
+                let prefix = "td-review-use-\(originals.count)-"
                 originals[prefix + used] = used
                 scalars.insert(contentsOf: prefix.unicodeScalars, at: start)
             } catch {

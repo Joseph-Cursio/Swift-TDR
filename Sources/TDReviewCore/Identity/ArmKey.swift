@@ -26,9 +26,9 @@ public struct ArmKey: Hashable, Sendable, Codable {
     }
 
     /// The key of an arm built from `production` and `test` under `fingerprint` by `tool` (e.g.
-    /// `revid 0.1.0 · profile swift 0.1.0-dev`).
+    /// `td-review 0.1.0 · profile swift 0.1.0-dev`).
     public init(production: String, test: String, fingerprint: EnvironmentFingerprint, tool: String) {
-        var lines = ["revid-arm-key 1", "production\u{0}\(production)", "test\u{0}\(test)"]
+        var lines = ["td-review-arm-key 1", "production\u{0}\(production)", "test\u{0}\(test)"]
         let fields = fingerprint.fields
             .filter { !Self.excludedFingerprintFields.contains($0.name) }
             .sorted { $0.name < $1.name }

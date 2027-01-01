@@ -7,7 +7,7 @@ struct BuildCauseClassifierTests {
         BuildCauseClassifier.classify(evidence)
     }
 
-    @Test("E81: revid's unmet cutoff is cutoff-failed, ahead of every other rule; a built side records either")
+    @Test("E81: TD-Review's unmet cutoff is cutoff-failed, ahead of every other rule; a built side records either")
     func cutoffFailed() {
         let unmet = "head: cutoff 2025-03-14 could not be met for swift-nio: no version tagged by then satisfied the "
             + "manifests within 3 rounds, so they keep the version SwiftPM chose (EX-10)"
@@ -179,7 +179,7 @@ struct BuildCauseClassifierTests {
         #expect(unlocated == BuildCauseReading(cause: .other, evidence: "the link failed"))
     }
 
-    @Test("NFR-1: evidence loses escapes and absolute paths, keeps URLs and revid's placeholders, and is bounded")
+    @Test("NFR-1: evidence loses escapes and absolute paths, keeps URLs and TD-Review's placeholders, and is bounded")
     func scrubbing() {
         let colored = "\u{1B}[1;31merror: \u{1B}[1;39mbad\u{1B}[0;0m at /Users/someone/x/File.swift:3"
         #expect(EvidenceScrubber.scrub(colored) == "error: bad at <abs>/File.swift:3")

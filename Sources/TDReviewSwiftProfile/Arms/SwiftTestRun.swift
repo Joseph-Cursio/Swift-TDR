@@ -10,7 +10,7 @@ struct SwiftTestRun {
     var warnings: [String]
     /// XCTest failures the console says nothing about, by runner ID.
     var unexplained: Set<String> = []
-    /// E124: a target's swift-testing wrote nothing revid reads, whether or not a process also died or was stopped.
+    /// E124: a target's swift-testing wrote nothing TD-Review reads, whether or not a process also died or was stopped.
     var unread: UnreadStream?
 
     /// E111: the results that stand, and the tests whose process the watchdog may have stopped, to be rerun

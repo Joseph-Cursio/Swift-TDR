@@ -10,7 +10,7 @@ struct ReportedTestStepsTests {
 
         """
 
-    /// A structural edit after which the test fails on the old code: revid corrects its class (CL-8).
+    /// A structural edit after which the test fails on the old code: TD-Review corrects its class (CL-8).
     private static let corrected = """
             Given a modified-structural test
             And its cells are R00 PASS, R10 PASS, R01 FAIL@A and R11 PASS

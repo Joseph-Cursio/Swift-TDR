@@ -28,7 +28,7 @@ fires or keeps quiet. The Given sentences are checked by reading, not by the tes
   X2, among others, reads differently.
 - **A scenario whose test fails on the base (R00) needs at least four passing tests for each failing one.** With more than
   20% of the base failing, B1 replaces every finding (EX-13).
-- Results are compared as JSON (`docs/schema/revid-pr.schema.json`), never as rendered text.
+- Results are compared as JSON (`docs/schema/td-review-pr.schema.json`), never as rendered text.
 
 A profile implements a scenario as a small repository with a base and a head, and commits its expected JSON **before** its
 implementation. A flaky outcome is scripted, so that the fixture decides each repetition's result. For Swift the

@@ -8,7 +8,8 @@ struct SupervisedProcessTests {
     private static func request(
         _ script: String, timeout: Double? = nil, activity: [String] = []
     ) -> ProcessRequest {
-        let log = FileManager.default.temporaryDirectory.appendingPathComponent("revid-proc-\(UUID().uuidString).log")
+        let log = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-proc-\(UUID().uuidString).log")
         return ProcessRequest(
             executable: "/bin/sh",
             arguments: ["-c", script],
@@ -42,7 +43,7 @@ struct SupervisedProcessTests {
 
     #if canImport(Darwin)
     /// SIGHUP is not among them when the tests themselves run under `nohup` (E132).
-    @Test("E103: a command gets the signals revid handles at their defaults, nothing blocked, though revid ignores all")
+    @Test("E103: a command gets the signals TD-Review handles at their defaults, none blocked, though it ignores all")
     func signalDefaults() throws {
         CleanupRegistry.shared.installSignalHandlers()
         let handled = CleanupRegistry.handledSignals
@@ -51,7 +52,7 @@ struct SupervisedProcessTests {
             var current = sigaction()
             sigaction(signalNumber, nil, &current)
             let handler = unsafeBitCast(current.__sigaction_u.__sa_handler, to: Int.self)
-            #expect(handler == unsafeBitCast(SIG_IGN, to: Int.self), "revid ignores signal \(signalNumber)")
+            #expect(handler == unsafeBitCast(SIG_IGN, to: Int.self), "TD-Review ignores signal \(signalNumber)")
         }
         for (name, number) in [("TERM", SIGTERM), ("INT", SIGINT), ("HUP", SIGHUP)] where handled.contains(number) {
             let outcome = try SupervisedProcess.run(Self.request("kill -\(name) $$; echo survived"))
@@ -147,7 +148,7 @@ struct SupervisedProcessTests {
     @Test("A command that is not found is an error, not a crash")
     func notFound() {
         var request = Self.request("true")
-        request.executable = "revid-no-such-tool"
+        request.executable = "td-review-no-such-tool"
         #expect(throws: ProcessError.self) {
             try SupervisedProcess.run(request)
         }
@@ -166,7 +167,7 @@ struct SupervisedProcessTests {
     }
 
     #if canImport(Darwin)
-    @Test("E108: a command gets standard input, output and error and none of revid's other descriptors")
+    @Test("E108: a command gets standard input, output and error and none of TD-Review's other descriptors")
     func noInheritedDescriptors() throws {
         let null = open("/dev/null", O_RDONLY)
         try #require(null >= 0)
@@ -183,7 +184,8 @@ struct SupervisedProcessTests {
 
     @Test("E16: growth of an activity file keeps the watchdog from firing when the console is silent")
     func activityFile() throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("revid-act-\(UUID().uuidString)").path
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-act-\(UUID().uuidString)").path
         defer { try? FileManager.default.removeItem(atPath: file) }
         let script = "for i in 1 2 3 4 5 6; do printf x >> '\(file)'; /bin/sleep 0.5; done"
         let outcome = try SupervisedProcess.run(Self.request(script, timeout: 1.5, activity: [file]))
@@ -194,7 +196,8 @@ struct SupervisedProcessTests {
     /// A single long-lived process (perl) appending to `relative` under a new root every 0.5 s for 3 s, so the
     /// session's processes do not change and only the file's growth can count as activity.
     private static func directoryRun(_ relative: String, timeout: Double) throws -> ProcessOutcome {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("revid-actdir-\(UUID().uuidString)")
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-actdir-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         let file = root.appendingPathComponent(relative)
         try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)

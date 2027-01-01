@@ -43,7 +43,8 @@ struct CrashRerunEndToEndTests {
         let base = try fixture.commit("base")
         try fixture.write("Tests/LibTests/Traps.swift", trap)
         let head = try fixture.commit("head")
-        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("revid-e101-\(UUID().uuidString)")
+        let scratch = FileManager.default.temporaryDirectory
+            .appendingPathComponent("td-review-e101-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
         let request = MatrixRequest(

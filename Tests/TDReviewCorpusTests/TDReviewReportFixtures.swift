@@ -1,8 +1,8 @@
 import Foundation
 @testable import TDReviewCorpus
 
-/// Minimal `revid pr --format json` documents written by hand with the real wire names
-/// (docs/schema/revid-pr.schema.json, `PRReportDocument`): only the fields buildability reads, plus
+/// Minimal `td-review pr --format json` documents written by hand with the real wire names
+/// (docs/schema/td-review-pr.schema.json, `PRReportDocument`): only the fields buildability reads, plus
 /// the required top-level arrays.
 enum TDReviewReportFixtures {
     static func quoted(_ text: String) -> String {
@@ -45,7 +45,7 @@ enum TDReviewReportFixtures {
             + "\"message\": \(quoted(message)), \"details\": [], \"provenance\": \"tool-generated\"}"
     }
 
-    /// A `build_diagnostics` item without a location, as revid writes SwiftPM's unlocated `error:` lines
+    /// A `build_diagnostics` item without a location, as TD-Review writes SwiftPM's unlocated `error:` lines
     /// and its synthetic "the link failed".
     static func unlocated(_ message: String) -> String {
         "{\"message\": \(quoted(message)), \"details\": [], \"provenance\": \"tool-generated\"}"

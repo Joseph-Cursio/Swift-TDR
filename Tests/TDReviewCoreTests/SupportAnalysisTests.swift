@@ -194,7 +194,7 @@ struct SupportAnalysisTests {
         let result = classify(changedPaths: [
             Fixture.path("Sources/Ledger/Ledger.swift", .production, module: "Ledger"),
             Fixture.path("Tests/LedgerTests/A.swift", .test, module: Fixture.module),
-            Fixture.path(".revid.yml", .providerConfig),
+            Fixture.path(".td-review.yml", .providerConfig),
         ])
         #expect(result.rows.allSatisfy { $0.changeClass == .unchanged })
     }

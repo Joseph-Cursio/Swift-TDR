@@ -101,8 +101,8 @@ struct ReportStepsTests {
             steps: change + "    Given the pull request changes \(code)\n" + judged
         ),
         GlueCase(
-            "a .revid.yml of the config steps", fails: "the pull request is judged",
-            saying: "a file of the pull request", steps: change + "    Given no .revid.yml\n" + judged
+            "a .td-review.yml of the config steps", fails: "the pull request is judged",
+            saying: "a file of the pull request", steps: change + "    Given no .td-review.yml\n" + judged
         ),
         GlueCase(
             "a variable that nothing would read", fails: "the pull request is judged", saying: "Nothing runs here",

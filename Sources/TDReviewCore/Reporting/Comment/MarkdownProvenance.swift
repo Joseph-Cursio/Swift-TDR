@@ -10,7 +10,7 @@ enum MarkdownProvenance {
         return [MarkdownComment.details(summary: "Provenance", body: body), [footer(report)]]
     }
 
-    /// `base <sha> → head <sha> · revid … · tier 2 · …`: the versions, the protocol and where the
+    /// `base <sha> → head <sha> · td-review … · tier 2 · …`: the versions, the protocol and where the
     /// full report is.
     static func footer(_ report: MatrixReport) -> String {
         let header = report.header
@@ -25,7 +25,7 @@ enum MarkdownProvenance {
             parts.append("every rule unmeasured (NZ-4)")
         }
         parts.append("evidence does not hold against code attacking the harness (NFR-11)")
-        parts.append("full report: \(MarkdownText.code("revid pr --format json"))")
+        parts.append("full report: \(MarkdownText.code("td-review pr --format json"))")
         return "<sub>" + parts.joined(separator: " · ") + "</sub>"
     }
 

@@ -11,7 +11,7 @@ enum GitDiffOracle {
 
     static func changedLines(old: String, new: String) -> ChangedLines? {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-linediff-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("td-review-linediff-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let oldURL = directory.appendingPathComponent("old.txt")
         let newURL = directory.appendingPathComponent("new.txt")

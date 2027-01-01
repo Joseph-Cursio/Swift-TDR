@@ -156,7 +156,8 @@ public enum CommandSummary {
         for entry in ledger.draws {
             let prs = store.exists(store.drawFile(entry.name, "draw.json"))
                 ? String(try store.readDraw(entry.name).prs.count) : "-"
-            let opened = entry.opened ? "yes (revid \(entry.openedRevidCommit.map { String($0.prefix(12)) } ?? "-"))"
+            let commit = entry.openedRevidCommit.map { String($0.prefix(12)) } ?? "-"
+            let opened = entry.opened ? "yes (TD-Review \(commit))"
                 : "no"
             rows.append([entry.name, entry.split.rawValue, String(entry.repos), String(entry.perRepo), prs, opened])
         }

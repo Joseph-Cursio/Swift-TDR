@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a `revid` command left when it had ended: everything a scenario's Then steps ask about.
+/// What a `td-review` command left when it had ended: everything a scenario's Then steps ask about.
 struct CommandResult {
     /// The exit code, or 128 and the signal's number when a signal ended it, as a shell gives it.
     var status: Int
@@ -12,7 +12,7 @@ struct CommandResult {
     var stillRunning: Int
     /// Whether it started a build or the tests. Otherwise there is nothing it could have left.
     var hasStarted: Bool
-    /// The run folders below `revid-arms` in the temporary directory.
+    /// The run folders below `td-review-arms` in the temporary directory.
     var runFolders: [String]
     /// The names of the variables that each build and each run of the tests had.
     var variables: [StandInSwift.Stage: [Set<String>]]

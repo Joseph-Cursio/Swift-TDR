@@ -10,7 +10,7 @@ struct LocalRunWarningTests {
             head: String(repeating: "b", count: 40), headSelection: "HEAD"
         )
         let text = LocalRunWarning.text(selection)
-        #expect(text.hasPrefix("warning: revid pr builds and runs the code of both commits "))
+        #expect(text.hasPrefix("warning: td-review pr builds and runs the code of both commits "))
         #expect(text.contains("(base aaaaaaaaaaaa, head bbbbbbbbbbbb)"))
         #expect(text.contains("without a sandbox"))
         #expect(text.contains("read and change your files and use your network access"))

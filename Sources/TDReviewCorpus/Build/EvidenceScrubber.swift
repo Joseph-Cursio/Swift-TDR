@@ -1,7 +1,7 @@
 import Foundation
 
 /// Makes a deciding line fit for `build.json` (NFR-1): terminal escape sequences removed, every
-/// absolute path cut to `<abs>/` plus its last component, one revid already writes under `<home>` (E114)
+/// absolute path cut to `<abs>/` plus its last component, one TD-Review already writes under `<home>` (E114)
 /// included (its run directory stays `<run>` and the temporary root `<tmp>`), and the line kept to
 /// ``limit`` characters.
 public enum EvidenceScrubber {

@@ -36,7 +36,7 @@ struct ConfigDeclarationsTests {
         #expect(layout.classify("Sources/Fakes/F.swift") == SwiftPathClassification(
             pathClass: .testSupport, module: "Fakes", dependentTestModules: ["LibTests"]
         ))
-        #expect(layout.disclosures.contains("test support declared in .revid.yml (CF-1): Fakes"))
+        #expect(layout.disclosures.contains("test support declared in .td-review.yml (CF-1): Fakes"))
     }
 
     @Test("A declared target no test target reaches marks every test target (CL-2 over-approximates)")
@@ -71,7 +71,7 @@ struct ConfigDeclarationsTests {
         ))
         #expect(layout.classify("Sources/Lib/data.json").pathClass == .other)
         #expect(layout.disclosures.last
-            == "test support declared in .revid.yml (CF-1): Fakes; by convention, so each marks every test target")
+            == "test support declared in .td-review.yml (CF-1): Fakes; by convention, so each marks every test target")
     }
 
     @Test("A declared snapshot outside the test tree marks every test target; Swift and test paths keep their class")
@@ -133,7 +133,7 @@ struct ConfigDeclarationsTests {
         #expect(OverlayPlan(production: side, tests: side, gated: [:]).swapRoots.contains("Source/Fakes"))
     }
 
-    @Test("revid pr's pipeline hands the declarations to the classification and the list to the findings")
+    @Test("td-review pr's pipeline hands the declarations to the classification and the list to the findings")
     func pipelineWiring() throws {
         let fixture = try PackageRepositoryFixture()
         defer { try? FileManager.default.removeItem(at: fixture.root) }
@@ -192,10 +192,11 @@ struct ConfigDeclarationsTests {
         #expect(SwiftDeterminismControls.controls(configured: [:]) == SwiftDeterminismControls.controls)
         for name in ["TZ", "HOME", "PATH", "TMPDIR", "SWIFT_DETERMINISTIC_HASHING"] {
             #expect(throws: ConfigError.self) {
-                try SwiftDeterminismControls.checkConfigured(TDReviewConfig(pinned: [name: "x"]), origin: ".revid.yml")
+                let config = TDReviewConfig(pinned: [name: "x"])
+                try SwiftDeterminismControls.checkConfigured(config, origin: ".td-review.yml")
             }
         }
-        try SwiftDeterminismControls.checkConfigured(TDReviewConfig(pinned: configured), origin: ".revid.yml")
+        try SwiftDeterminismControls.checkConfigured(TDReviewConfig(pinned: configured), origin: ".td-review.yml")
     }
 
     @Test("A reserved variable's error names the line of the first one in the file (E57, E61)", arguments: [
@@ -204,12 +205,12 @@ struct ConfigDeclarationsTests {
         ("pinned: {HOME: /h, TZ: Europe/Paris}\n", "HOME", 1),
     ])
     func reservedLine(_ text: String, _ name: String, _ line: Int) throws {
-        let config = try TDReviewConfig.parse(text, origin: ".revid.yml")
+        let config = try TDReviewConfig.parse(text, origin: ".td-review.yml")
         let error = try #require(throws: ConfigError.self) {
-            try SwiftDeterminismControls.checkConfigured(config, origin: ".revid.yml")
+            try SwiftDeterminismControls.checkConfigured(config, origin: ".td-review.yml")
         }
         #expect(error.line == line)
         #expect(error.message.hasPrefix("`pinned` cannot set \(name): "))
-        #expect(error.description.hasPrefix(".revid.yml, line \(line): "))
+        #expect(error.description.hasPrefix(".td-review.yml, line \(line): "))
     }
 }

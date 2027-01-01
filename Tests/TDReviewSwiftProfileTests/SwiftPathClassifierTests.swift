@@ -35,7 +35,7 @@ struct SwiftPathClassifierTests {
         ".swiftprojectlint.yml",
         ".swift-format",
         ".swiftformat",
-        ".revid.yml",
+        ".td-review.yml",
         "Sources/Lib/.swiftlint.yml",
         "Tests/LibTests/.swiftformat",
     ])
@@ -46,7 +46,7 @@ struct SwiftPathClassifierTests {
     }
 
     @Test("Root-only provider files elsewhere are not provider config", arguments: [
-        ("Docs/.revid.yml", PathClass.other),
+        ("Docs/.td-review.yml", PathClass.other),
         ("Sources/Lib/.swiftprojectlint.yml", PathClass.other),
         (".swiftlint", PathClass.other),
         ("Docs/.swiftlint/rules.yml", PathClass.other),
@@ -109,7 +109,7 @@ struct SwiftPathClassifierTests {
         #expect(classified.module == nil)
     }
 
-    @Test("E99: revid also builds C-family textual includes, which SwiftPM calls unhandled", arguments: [
+    @Test("E99: TD-Review also builds C-family textual includes, which SwiftPM calls unhandled", arguments: [
         "Sources/CCrypto/crypto/fipsmodule/bn.c.inc",
         "Sources/CCrypto/crypto/table.cc.inc",
         "Sources/CxxLib/include/Vector.inl",

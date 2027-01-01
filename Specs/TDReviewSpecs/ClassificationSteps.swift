@@ -3,7 +3,7 @@ import TDReviewCore
 
 /// The steps of Features/classification: test files at base and at head, and each test's change class.
 enum ClassificationSteps {
-    /// The columns `Then the change classes are:` can have, each a part of a row of `revid classify`.
+    /// The columns `Then the change classes are:` can have, each a part of a row of `td-review classify`.
     enum ClassColumn: String, CaseIterable {
         case test
         case changeClass = "class"

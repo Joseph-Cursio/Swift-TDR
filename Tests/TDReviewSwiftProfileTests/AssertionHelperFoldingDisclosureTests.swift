@@ -3,11 +3,11 @@ import TDReviewCore
 import TDReviewSwiftProfile
 import Testing
 
-/// E106: what folding leaves alone (`revid inventory`, the inventory JSON), its disclosures, and
+/// E106: what folding leaves alone (`td-review inventory`, the inventory JSON), its disclosures, and
 /// NFR-1's determinism of the fold.
 @Suite("Assertion helpers: unchanged pieces and determinism (E106)")
 struct AssertionHelperFoldingDisclosureTests {
-    @Test("revid inventory never folds: no fold, the helper stays a support item, no note, no fold key in JSON")
+    @Test("td-review inventory never folds: no fold, the helper stays a support item, no note, no fold key in JSON")
     func inventoryDoesNotFold() throws {
         let sources = [SourceFile(path: FoldFixture.mathPath, contents: FoldFixture.mathTests())]
         let plain = SwiftTestInventory.snapshot(of: sources)

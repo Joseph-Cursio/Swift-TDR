@@ -1,10 +1,10 @@
 /// Where a run's configuration came from (E57).
 public enum ConfigFile: Hashable, Sendable {
-    /// `.revid.yml` in the base commit's tree, at the package root.
+    /// `.td-review.yml` in the base commit's tree, at the package root.
     case base(path: String, commit: String)
     /// A file named with `--config`.
     case explicit(path: String)
-    /// The base commit has no `.revid.yml`.
+    /// The base commit has no `.td-review.yml`.
     case none(path: String, commit: String)
 
     /// What a key set by this file names as its source: `--config` for an explicit file, whose

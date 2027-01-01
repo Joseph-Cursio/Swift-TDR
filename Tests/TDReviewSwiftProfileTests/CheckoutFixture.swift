@@ -33,7 +33,7 @@ struct CheckoutFixture {
         try PackageCheckout(at: fixture.root).snapshot().entries.map { "\($0.key.module) \($0.file)" }
     }
 
-    /// The same for the package committed: what `revid classify` reads.
+    /// The same for the package committed: what `td-review classify` reads.
     func committed() throws -> (tests: [String], disclosures: [String]) {
         let head = try fixture.commit("package")
         let side = try SwiftClassification.analyze(

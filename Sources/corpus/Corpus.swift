@@ -18,7 +18,7 @@ struct Corpus: ParsableCommand {
         ]
     )
 
-    /// RP-8's mapping, as `revid` has it: usage and validation errors exit 2
+    /// RP-8's mapping, as `td-review` has it: usage and validation errors exit 2
     /// (``ExitStatus/usageOrConfigError``), not ArgumentParser's 64; `--help` and `--version` exit 0,
     /// and an explicit `ExitCode` thrown by a command is kept.
     static func main() {

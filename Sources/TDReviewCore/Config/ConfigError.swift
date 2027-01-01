@@ -1,7 +1,7 @@
-/// CF-1: a configuration file revid cannot use (RP-8: exit 2). It names the file and, when the
+/// CF-1: a configuration file TD-Review cannot use (RP-8: exit 2). It names the file and, when the
 /// parser knows it, the line.
 public struct ConfigError: Error, Hashable, Sendable, CustomStringConvertible {
-    /// Where the file came from, as the header names it (`.revid.yml at base 3f1c2ab`).
+    /// Where the file came from, as the header names it (`.td-review.yml at base 3f1c2ab`).
     public var origin: String
     /// 1-based line, when known.
     public var line: Int?

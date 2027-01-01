@@ -76,17 +76,17 @@ struct SwiftArmEvidenceTests {
 
     @Test("NFR-1: the run's scratch path, in either spelling, reads <run> in details, logs and evidence")
     func runPathScrub() {
-        let scrubber = RunPathScrubber(scratch: "/var/T/revid-arms/ABC")
+        let scrubber = RunPathScrubber(scratch: "/var/T/td-review-arms/ABC")
         let cell = CellResult(
-            outcome: .infra(raw: "git -C /private/var/T/revid-arms/ABC/R00/workspace failed"),
-            issues: [IssueEvidence(location: nil, message: "at /var/T/revid-arms/ABC/R00")],
-            log: "-working-directory /private/var/T/revid-arms/ABC/R11"
+            outcome: .infra(raw: "git -C /private/var/T/td-review-arms/ABC/R00/workspace failed"),
+            issues: [IssueEvidence(location: nil, message: "at /var/T/td-review-arms/ABC/R00")],
+            log: "-working-directory /private/var/T/td-review-arms/ABC/R11"
         )
         let scrubbed = scrubber.scrub(cell)
         #expect(scrubbed.outcome == .infra(raw: "git -C <run>/R00/workspace failed"))
         #expect(scrubbed.issues.first?.message == "at <run>/R00")
         #expect(scrubbed.log == "-working-directory <run>/R11")
-        let arm = scrubber.scrub(ArmResult(arm: .r00, status: .infra, statusDetail: "/var/T/revid-arms/ABC/x"))
+        let arm = scrubber.scrub(ArmResult(arm: .r00, status: .infra, statusDetail: "/var/T/td-review-arms/ABC/x"))
         #expect(arm.statusDetail == "<run>/x")
     }
 }

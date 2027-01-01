@@ -90,7 +90,7 @@ enum LayoutBuilder {
         })
     }
 
-    /// CF-1, SW-10, OQ-2 (E59): the targets `.revid.yml` declares test support, each with the
+    /// CF-1, SW-10, OQ-2 (E59): the targets `.td-review.yml` declares test support, each with the
     /// test targets that reach it through dependencies (inferred support targets and the other
     /// declared ones count as links); one no test target reaches marks every test target (CL-2
     /// over-approximates). Only a regular or system-library target can be declared; any other
@@ -128,7 +128,7 @@ enum LayoutBuilder {
             result[name] = (reached.isEmpty ? testNames : reached).sorted()
         }
         if !result.isEmpty {
-            disclosures.append("test support declared in .revid.yml (CF-1): "
+            disclosures.append("test support declared in .td-review.yml (CF-1): "
                 + result.keys.sorted().joined(separator: ", "))
         }
         return (result, disclosures)

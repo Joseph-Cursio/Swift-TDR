@@ -1,15 +1,15 @@
-/// One pull request's measurements in `build-timing.json`: wall seconds of the revid process, the
-/// seconds the machine slept inside them (E95), and revid's own timing block verbatim (E94).
+/// One pull request's measurements in `build-timing.json`: wall seconds of the TD-Review process, the
+/// seconds the machine slept inside them (E95), and TD-Review's own timing block verbatim (E94).
 public struct BuildTimingEntry: Codable, Hashable, Sendable {
     /// `owner/name#N`.
     public var id: String
     /// The batch that built it.
     public var batch: Int
-    /// The revid process's wall seconds, to the millisecond.
+    /// The TD-Review process's wall seconds, to the millisecond.
     public var wallSeconds: Double
-    /// The seconds the machine slept while revid ran; absent when it did not sleep.
+    /// The seconds the machine slept while TD-Review ran; absent when it did not sleep.
     public var suspendedSeconds: Double?
-    /// The report's `timing` block, as revid wrote it; absent when the report had none.
+    /// The report's `timing` block, as TD-Review wrote it; absent when the report had none.
     public var timing: JSONValue?
 
     /// An entry of the given values.

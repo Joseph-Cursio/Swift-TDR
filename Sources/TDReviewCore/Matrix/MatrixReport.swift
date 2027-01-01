@@ -1,4 +1,4 @@
-/// Everything `revid pr` reports (RP-1, RP-2, RP-3), for the tier that ran.
+/// Everything `td-review pr` reports (RP-1, RP-2, RP-3), for the tier that ran.
 public struct MatrixReport: Hashable, Sendable, Codable {
     public var header: ClassificationHeader
     public var tier: Tier

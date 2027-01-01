@@ -6,7 +6,7 @@ import Testing
 /// drift, so R10 is blocked by R11's failed build. Builds both commits, so it runs only with
 /// `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr end to end: a head that does not build (TD_REVIEW_E2E=1)",
+    "td-review pr end to end: a head that does not build (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
@@ -61,7 +61,7 @@ struct HeadBuildFailureEndToEndTests {
         let head = try fixture.commit("head")
         let arguments = ["pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head]
 
-        let run = try CLIRun.revid(arguments)
+        let run = try CLIRun.tdReview(arguments)
         #expect(run.status == ExitStatus.completed.rawValue, "\(run.stderr)")
         let lines = run.stdout.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         #expect(lines.first == "Head build failed (R10, R11 build-failed): Sources/Calc/Calc.swift does not build; "
@@ -73,7 +73,7 @@ struct HeadBuildFailureEndToEndTests {
         #expect(run.stdout.contains("  R10: build-failed (R11 is build-failed, and R10 uses its workspace)"))
         #expect(DenyList.violations(in: run.stdout).isEmpty)
 
-        let json = try CLIRun.revid(arguments + ["--format", "json"])
+        let json = try CLIRun.tdReview(arguments + ["--format", "json"])
         #expect(json.status == ExitStatus.completed.rawValue, "\(json.stderr)")
         let document = try #require(
             try JSONSerialization.jsonObject(with: Data(json.stdout.utf8)) as? [String: Any]

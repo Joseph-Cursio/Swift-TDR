@@ -11,7 +11,7 @@ public enum SwiftPathClassifier {
     /// IN-6 rules, first match wins:
     /// - `Package.swift`, `Package@swift-*.swift`, `Package.resolved` at the root: `manifest`.
     /// - `.swiftlint.yml`, `.swift-format`, `.swiftformat` (any depth), `.swiftprojectlint.yml`,
-    ///   `.revid.yml` (root) and anything under `.swiftlint/`: `provider config`.
+    ///   `.td-review.yml` (root) and anything under `.swiftlint/`: `provider config`.
     /// - a file under `Sources/**`, `Source/**`, `src/**`, `srcs/**` or `Plugins/**` that SwiftPM
     ///   builds or processes by its path alone (``SwiftPMFileRules``, E99): `production`; any
     ///   other file there: `other`.

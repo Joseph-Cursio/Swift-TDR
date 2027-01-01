@@ -1,16 +1,17 @@
 import Foundation
 
 /// RP-5 (E53): the JSON Schema of ``PRReportDocument``, generated from code so its enums are the
-/// Swift cases. `docs/schema/revid-pr.schema.json` is this document, checked byte for byte by a
-/// test; `revid schema` prints it.
+/// Swift cases. `docs/schema/td-review-pr.schema.json` is this document, checked byte for byte by a
+/// test; `td-review schema` prints it.
 public enum PRReportSchema {
     /// The schema's identifier, carrying the document's schema version.
-    public static let id = "urn:revid:schema:pr-report:\(PRReportDocument.currentSchemaVersion)"
+    public static let id = "urn:td-review:schema:pr-report:\(PRReportDocument.currentSchemaVersion)"
 
     /// The schema document.
     public static var document: JSONValue {
         var root = Schema.object(
-            "revid pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
+            "td-review pr --format json (RP-5). Breaking changes bump the major schema_version; "
+                + "additions bump the minor.",
             [
                 "schema_version": SchemaProperty.required(.object([
                     "type": .string("string"), "enum": .array([.string(PRReportDocument.currentSchemaVersion)]),
@@ -33,7 +34,7 @@ public enum PRReportSchema {
         }
         members["$schema"] = .string("https://json-schema.org/draft/2020-12/schema")
         members["$id"] = .string(id)
-        members["title"] = .string("revid PR report")
+        members["title"] = .string("TD-Review PR report")
         members["$defs"] = .object(definitions)
         root = .object(members)
         return root

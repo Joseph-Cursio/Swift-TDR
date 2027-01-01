@@ -2,10 +2,10 @@ import Foundation
 import Gherkin
 import TDReviewCore
 
-/// A pull request judged by its own files and the results its tests gave, and what revid writes about it (RP-1 to
+/// A pull request judged by its own files and the results its tests gave, and what TD-Review writes about it (RP-1 to
 /// RP-5). ``PullRequestJudge`` judges it.
 struct ReviewWorld: JudgedRun {
-    /// The parts of what revid writes that a step can name.
+    /// The parts of what TD-Review writes that a step can name.
     enum Part: String, CaseIterable {
         case headline, report, comment
         case json = "JSON"
@@ -13,7 +13,7 @@ struct ReviewWorld: JudgedRun {
     }
 
     private var report: MatrixReport?
-    /// Every test with its change class, as `revid classify` lists it.
+    /// Every test with its change class, as `td-review classify` lists it.
     private(set) var classes: [ClassifiedRow] = []
     /// ``PullRequestRepository/shown(_:)`` of the repository that was judged, which is gone by then.
     private var shown: (String) -> String = \.self

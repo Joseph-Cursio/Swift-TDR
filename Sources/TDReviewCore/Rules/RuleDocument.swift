@@ -1,14 +1,14 @@
 import Foundation
 
 /// FI-5 and NZ-4 (E50): the rule document, generated from the table and FI-5's enumeration.
-/// `docs/rules.md` is this text; a test keeps it current, and `revid rules` prints it.
+/// `docs/rules.md` is this text; a test keeps it current, and `td-review rules` prints it.
 public enum RuleDocument {
     /// FI-5, NZ-4: the whole of `docs/rules.md`, ending in a newline.
     public static func markdown(table: RuleTable, enumeration: EnumerationReport) -> String {
         var lines = [
             "# Rule table (generated)",
             "",
-            "Generated from `Sources/TDReviewCore/Rules/` by `revid rules`. `RuleDocumentTests` checks that this",
+            "Generated from `Sources/TDReviewCore/Rules/` by `td-review rules`. `RuleDocumentTests` checks that this",
             "file is current; rewrite it with `TD_REVIEW_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.",
             "Decisions E34–E50, E127, E133, E144 and E147 in `docs/execution-decisions.md` explain the semantics.",
             "",

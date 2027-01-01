@@ -267,7 +267,7 @@ struct FilterBatchTests {
     }
 
     private static func temporaryDirectory() throws -> String {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("revid-batch-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("td-review-batch-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url.path
     }

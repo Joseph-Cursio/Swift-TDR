@@ -8,7 +8,7 @@ enum StaticScreenFixture {
             selectedManifest: "Package.swift",
             toolsVersion: "6.0.0",
             packageResolved: false,
-            revidConfig: false,
+            tdReviewConfig: false,
             testTargets: testTargets,
             layoutStatic: true,
             manifestStatic: true,

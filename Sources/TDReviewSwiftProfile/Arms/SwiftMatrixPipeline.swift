@@ -1,7 +1,7 @@
 import Foundation
 import TDReviewCore
 
-/// `revid pr`: classifies the package between two commits, builds and runs the tier's arms in
+/// `td-review pr`: classifies the package between two commits, builds and runs the tier's arms in
 /// scratch workspaces, repeats the cells that flipped and joins everything into the matrix
 /// (EX-1–EX-6, EX-9, EX-10, EX-13, SW-8, SW-9, SW-11, NFR-4, NFR-7).
 ///
@@ -115,7 +115,7 @@ public enum SwiftMatrixPipeline {
         )
     }
 
-    /// The classification `request` runs on, with `.revid.yml`'s declarations (CF-1, E59) and
+    /// The classification `request` runs on, with `.td-review.yml`'s declarations (CF-1, E59) and
     /// the support scope (CL-2, SW-14).
     static func analysis(_ request: MatrixRequest) throws -> SwiftRevisionAnalysis {
         try SwiftClassification.analyze(
@@ -190,7 +190,7 @@ public enum SwiftMatrixPipeline {
     }
 
     /// IN-2: `arm` with its key, from its revisions' partition hashes, its fingerprint as run and
-    /// `tool`, the header's version line (revid's and the profile's versions).
+    /// `tool`, the header's version line (TD-Review's and the profile's versions).
     static func keyed(_ arm: ArmResult, analysis: SwiftRevisionAnalysis, tool: String) -> ArmResult {
         var keyed = arm
         keyed.key = ArmKey(
@@ -219,7 +219,7 @@ public enum SwiftMatrixPipeline {
         return line.map { [$0] } ?? []
     }
 
-    /// The classification's "not built" line, as `revid pr` reads it: the findings engine applies
+    /// The classification's "not built" line, as `td-review pr` reads it: the findings engine applies
     /// CL-8 and builds CL-7's hunks.
     static func prDisclosure(_ line: String) -> String {
         line == ClassificationDisclosures.notBuilt ? ClassificationDisclosures.notBuiltForPR : line

@@ -1,4 +1,4 @@
-/// An issue in revid's report: an arm's `build_diagnostics` item or a cell's issue (NO-2).
+/// An issue in TD-Review's report: an arm's `build_diagnostics` item or a cell's issue (NO-2).
 struct TDReviewIssue: Decodable, Hashable, Sendable {
     var location: TDReviewIssueLocation?
     var message: String

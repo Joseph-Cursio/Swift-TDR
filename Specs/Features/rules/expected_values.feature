@@ -48,7 +48,7 @@ Feature: Where a test keeps the value it expects
     # A snapshot that was saved again with a bug in it gives the same results as this honest one. To judge a snapshot
     # as an edited assertion (§6.4, CL-4), which would make this M3, isn't built.
     Scenario: A new snapshot is to be confirmed, like a new value in the test
-      Given .revid.yml, the same at base and head, is:
+      Given .td-review.yml, the same at base and head, is:
         """yaml
         snapshots: ["**/__Snapshots__/**"]
         """
@@ -141,7 +141,7 @@ Feature: Where a test keeps the value it expects
 
   Rule: When a test only names its list of cases, a new list that passes on the old code and the new is most suspicious
 
-    revid takes such a list for test support, as it does a helper. A list written out in `@Test(arguments: [...])` is
+    TD-Review takes such a list for test support, as it does a helper. A list written out in `@Test(arguments: [...])` is
     part of the test, and an edit to it reads milder (classification/test_cases).
 
     # The new list passes on the old code too (R01), so it expects nothing new. It only no longer asks for the case that

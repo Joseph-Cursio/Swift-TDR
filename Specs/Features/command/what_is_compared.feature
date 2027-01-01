@@ -1,8 +1,8 @@
 Feature: Which two commits are compared
 
-  Without `--base`, revid compares the last commit of the branch you are on with the commit where the branch left the
+  Without `--base`, TD-Review compares the last commit of the branch you are on with the commit where the branch left the
   default branch (IN-1). So what other people changed on main since then doesn't count as yours. The first lines of
-  `revid classify`, and the provenance of `revid pr`, say which two commits were compared and why. With `--base`, it
+  `td-review classify`, and the provenance of `td-review pr`, say which two commits were compared and why. With `--base`, it
   compares with exactly the commit you name. A warning says when that shows other people's changes as the branch's, and
   names a better base. It knows a main that is out of date by a newer one, such as upstream's (E134).
 
@@ -30,7 +30,7 @@ Feature: Which two commits are compared
         """swift
         public let euro = 1.08
         """
-      When the command is "revid classify"
+      When the command is "td-review classify"
       Then it exits with 0
       And it prints the lines:
         """
@@ -52,7 +52,7 @@ Feature: Which two commits are compared
         """swift
         public let euro = 1.08
         """
-      When the command is "revid classify --base main"
+      When the command is "td-review classify --base main"
       Then it exits with 0
       And it prints the lines:
         """
@@ -98,7 +98,7 @@ Feature: Which two commits are compared
       And in the report, "warning: `main` has 1 commit that `HEAD` doesn't have" comes before "1 most-suspicious"
       And in the comment, "`main` has 1 commit that `HEAD` doesn't have" comes before "1 most"
 
-    # revid takes the default branch from origin, which is the fork here. Its main is old, so the colleague's file reads
+    # TD-Review takes the default branch from origin, which is the fork here. Its main is old, so the colleague's file reads
     # as this branch's work.
     Scenario: In a fork whose main is behind, a warning names the commit where the branch started
       Given Sources/Ledger/Rates.swift on main is now:
@@ -106,7 +106,7 @@ Feature: Which two commits are compared
         public let euro = 1.08
         """
       And origin is a fork that is behind, and the branch was made from upstream's main
-      When the command is "revid classify"
+      When the command is "td-review classify"
       Then it exits with 0
       And it prints the lines:
         """
@@ -125,7 +125,7 @@ Feature: Which two commits are compared
         public let euro = 1.08
         """
       And origin is a fork that is behind, and the branch was made from upstream's main
-      When the command is "revid classify --base upstream/main"
+      When the command is "td-review classify --base upstream/main"
       Then it does not mention "warning"
       And it prints the lines:
         """
@@ -133,12 +133,12 @@ Feature: Which two commits are compared
           production  modified  Sources/Ledger/Ledger.swift
         """
 
-  Rule: Without a default branch to compare with, revid stops and says what to do
+  Rule: Without a default branch to compare with, TD-Review stops and says what to do
 
     # An automatic check on a server usually starts with such a clone.
     Scenario: A clone with one commit only
       Given the checkout is a clone with one commit only
-      When the command is "revid classify"
+      When the command is "td-review classify"
       Then it exits with 2
       And its errors have the lines:
         """
@@ -148,7 +148,7 @@ Feature: Which two commits are compared
 
     Scenario: The main branch has a name of its own, and there is no remote
       Given the main branch is called develop
-      When the command is "revid classify"
+      When the command is "td-review classify"
       Then it exits with 2
       And its errors have the lines:
         """
@@ -157,7 +157,7 @@ Feature: Which two commits are compared
 
     Scenario: The main branch has a name of its own, so --base names it
       Given the main branch is called develop
-      When the command is "revid classify --base develop"
+      When the command is "td-review classify --base develop"
       Then it exits with 0
       And it prints the lines:
         """
@@ -165,10 +165,10 @@ Feature: Which two commits are compared
           production  modified  Sources/Ledger/Ledger.swift
         """
 
-  Rule: With nothing to compare, revid says so
+  Rule: With nothing to compare, TD-Review says so
 
-    Scenario: On the default branch, revid classify warns that nothing was compared
-      When the command is "revid classify --head main"
+    Scenario: On the default branch, td-review classify warns that nothing was compared
+      When the command is "td-review classify --head main"
       Then it exits with 0
       And it prints the lines:
         """
@@ -176,7 +176,7 @@ Feature: Which two commits are compared
         """
 
     Scenario: There is no package in the folder
-      When the command is "revid classify --package-path Tests"
+      When the command is "td-review classify --package-path Tests"
       Then it exits with 2
       And its errors have the lines:
         """

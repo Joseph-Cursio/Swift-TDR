@@ -88,7 +88,7 @@ extension SwiftArmRunner {
     }
 
     /// The candidates `reading` does not hold of test modules no process of it listed in full. E124: a target built
-    /// with a swift-testing of its own lists nothing revid reads. E111: after a stopped run, a test process SwiftPM
+    /// with a swift-testing of its own lists nothing TD-Review reads. E111: after a stopped run, a test process SwiftPM
     /// started after the watchdog fired can be killed before or while it lists its tests, so they had not started and
     /// wait in the pool, as tests missing from a stopped rerun do. A process that reached
     /// `runStarted` had listed all its tests (E5), so its modules keep their unlisted entries out (an entry the binary
@@ -109,7 +109,8 @@ extension SwiftArmRunner {
     static let noSwiftTestingResults = "no Swift Testing results: every Swift Testing test is left for EX-9's "
         + "reruns, and CR1 is not evaluated for that run"
 
-    /// The same for `count` tests of targets that wrote nothing, beside one whose version revid does not read (E124).
+    /// The same for `count` tests of targets that wrote nothing, beside one whose version TD-Review does not read
+    /// (E124).
     static func noResults(besideUnread count: Int) -> String {
         "no results for \(count) other Swift Testing \(count == 1 ? "test" : "tests"): left for EX-9's reruns, and CR1 "
             + "is not evaluated for that run"
@@ -185,7 +186,7 @@ extension SwiftArmRunner {
     }
 
     /// What `run`, of `test` alone, shows. A stop says something of the test itself; that the process failed says
-    /// nothing when the test's target wrote nothing revid reads (E124).
+    /// nothing when the test's target wrote nothing TD-Review reads (E124).
     func aloneRun(_ run: SwiftTestRun, of test: PendingTest) -> AloneRun {
         if run.isCompiledOut(test) {
             return .compiledOut

@@ -52,7 +52,7 @@ struct ProcessSession: Hashable, Sendable {
     /// Every process on the machine with its parent, from `ps -A`.
     ///
     /// E132: asked again when `ps` was cut off, since an empty answer reads as "nothing runs". When a terminal
-    /// closes, the shell signals revid's process group too, and a `ps` that is just starting is still in it.
+    /// closes, the shell signals TD-Review's process group too, and a `ps` that is just starting is still in it.
     static func processTable(
         attempts: Int = 10, pause: Double = 0.05, read: () -> [Member]? = { readProcessTable() }
     ) -> [Member] {

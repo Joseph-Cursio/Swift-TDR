@@ -1,4 +1,4 @@
-/// NFR-1, NFR-15, SM-8 (E94): the monotonic clock `revid pr` times its phases with. Its readings
+/// NFR-1, NFR-15, SM-8 (E94): the monotonic clock `td-review pr` times its phases with. Its readings
 /// go only into ``RunTiming``, the report's separate timing block, never into a structure the
 /// byte-identical report is built from; tests inject a fixed clock.
 public struct RunClock: Sendable {

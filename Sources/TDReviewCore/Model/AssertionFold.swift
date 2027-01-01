@@ -1,6 +1,6 @@
 /// E106 (CL-3): the assertion helpers a test's body includes for its modification class, and
 /// the facts and hash of that composite body. Set only by classification, which decides the fold
-/// from both revisions; ID-1's inventory (`revid inventory`) never carries it.
+/// from both revisions; ID-1's inventory (`td-review inventory`) never carries it.
 public struct AssertionFold: Hashable, Sendable, Codable {
     /// Sorted by name (NFR-1), each helper once however often the test calls it.
     public var helpers: [FoldedHelper]

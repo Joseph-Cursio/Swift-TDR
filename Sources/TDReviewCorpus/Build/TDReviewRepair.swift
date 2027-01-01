@@ -1,4 +1,4 @@
-/// An arm's EX-4 repair in revid's report (`repair`).
+/// An arm's EX-4 repair in TD-Review's report (`repair`).
 struct TDReviewRepair: Decodable, Hashable, Sendable {
     var rounds: [TDReviewRepairRound]
     var failedTargets: [TDReviewTargetFailure]

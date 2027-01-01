@@ -32,7 +32,7 @@ enum GitProcess {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         // A configured fsmonitor hook and the repository's own hooks are programs git would run, with
-        // revid's whole environment: `core.hooksPath` may name a directory of the checkout (NFR-13).
+        // TD-Review's whole environment: `core.hooksPath` may name a directory of the checkout (NFR-13).
         process.arguments = ["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"] + arguments
         var environment = environment()
         // A private index file, never the repository's own (NFR-4).
@@ -40,7 +40,7 @@ enum GitProcess {
         process.environment = environment
 
         let stderrURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("revid-git-stderr-\(UUID().uuidString)")
+            .appendingPathComponent("td-review-git-stderr-\(UUID().uuidString)")
         guard FileManager.default.createFile(atPath: stderrURL.path, contents: nil) else {
             throw GitError(command: arguments, exitStatus: -1, stderr: "could not create \(stderrURL.path)")
         }

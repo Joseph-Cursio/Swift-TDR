@@ -1,4 +1,4 @@
-/// Any JSON value, decoded and encoded as it is: how `build-timing.json` keeps revid's timing block
+/// Any JSON value, decoded and encoded as it is: how `build-timing.json` keeps TD-Review's timing block
 /// verbatim without a second model of it. Objects encode with sorted keys (NFR-1).
 public enum JSONValue: Codable, Hashable, Sendable {
     case null

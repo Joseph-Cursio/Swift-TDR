@@ -5,7 +5,7 @@ import Testing
 
 /// E124 after a stop or beside a crash: tests that the first run did not name wait for EX-9's reruns, and those show
 /// why they have no result.
-@Suite("E124: a rerun whose results revid cannot read settles its tests")
+@Suite("E124: a rerun whose results TD-Review cannot read settles its tests")
 struct OwnTestingRerunTests {
     private static let infra = Outcome.infra(raw: OwnTestingRun.anotherVersion)
     private static let refused = Outcome.infra(raw: OwnTestingRun.refused)

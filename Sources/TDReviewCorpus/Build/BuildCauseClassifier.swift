@@ -1,9 +1,9 @@
 import Foundation
 
-/// §16 M0's buildability cause for one side, from what revid's report says about it: ordered rules,
+/// §16 M0's buildability cause for one side, from what TD-Review's report says about it: ordered rules,
 /// the first rule that matches any line wins, and the line it matched is the evidence.
 ///
-/// 1. `cutoff-failed`: revid's own EX-10 disclosure for the side says the cutoff "could not be met"
+/// 1. `cutoff-failed`: TD-Review's own EX-10 disclosure for the side says the cutoff "could not be met"
 ///    (E81: the pins resolved, some newer than the merge day).
 /// 2. `dependency-resolution`: SwiftPM's resolution and fetch errors ("Dependencies could not be
 ///    resolved", "Failed to clone repository", "Could not resolve host", a binary target's archive
@@ -13,12 +13,12 @@ import Foundation
 ///    target names outside a platform condition (`cannot find type 'UIImage' in scope`), a binary
 ///    framework with no macOS slice, an API marked unavailable on or newer than the platform, a
 ///    dependency's higher platform requirement, or a missing SDK.
-/// 4. `compiler-or-language`: a compiler diagnostic revid located (`build_diagnostics`, a repaired
-///    file's diagnostics), a log line `path:line:col: error:`, revid's "<path> does not build", or a
+/// 4. `compiler-or-language`: a compiler diagnostic TD-Review located (`build_diagnostics`, a repaired
+///    file's diagnostics), a log line `path:line:col: error:`, TD-Review's "<path> does not build", or a
 ///    tools-version, language-version or invalid-manifest error. docs/m0-real-repo-run.md's cases
 ///    read here: a region-isolation `sending` error, and `treatAllWarnings(as:)` unavailable to an
 ///    older PackageDescription (a located error in `Package.swift`).
-/// 5. `cutoff-failed`: revid's disclosure says the side has no `Package.resolved` and the cutoff was
+/// 5. `cutoff-failed`: TD-Review's disclosure says the side has no `Package.resolved` and the cutoff was
 ///    "not applied" because `swift package resolve` failed on the cutoff pins (§16 M0's "no
 ///    Package.resolved and the cutoff fails"). The build then resolves the same manifest itself, so
 ///    that failure is usually one the build's own SwiftPM error names (a package that cannot be
@@ -119,7 +119,7 @@ public enum BuildCauseClassifier {
         return BuildCauseReading(cause: .other, evidence: line.map(EvidenceScrubber.scrub))
     }
 
-    /// The cause of a side that built without repair: `cutoff-failed` when revid disclosed that the
+    /// The cause of a side that built without repair: `cutoff-failed` when TD-Review disclosed that the
     /// cutoff could not be met or was not applied, whatever resolve failed (E81 counts the case as a
     /// cause: the side's dependencies were not resolved per EX-10), else none.
     public static func cutoffReading(_ disclosures: [String]) -> BuildCauseReading? {

@@ -4,7 +4,7 @@ import Testing
 
 /// The text header's version line, C-quoting of control characters and trial budgets
 /// (findings 22, 30, 33).
-@Suite("revid classify report: version line, quoting and trial budgets (RP-1, D16)")
+@Suite("td-review classify report: version line, quoting and trial budgets (RP-1, D16)")
 struct ClassificationRendererDetailTests {
     private static let versionedHeader = ClassificationHeader(
         base: String(repeating: "a", count: 40),
@@ -44,14 +44,14 @@ struct ClassificationRendererDetailTests {
     @Test("RP-1: the text header names the tool and profile versions; unknown parts are left out (finding 33)")
     func versionLine() throws {
         let empty = ClassificationResult(rows: [], changedPaths: [], disclosures: [], warnings: [])
-        #expect(Self.lines(empty).first == "revid 0.1.0-dev · profile swift 0.2.0-test")
+        #expect(Self.lines(empty).first == "td-review 0.1.0-dev · profile swift 0.2.0-test")
         var noProfile = Self.versionedHeader
         noProfile.profile = nil
         noProfile.profileVersion = nil
-        #expect(noProfile.versionLine == "revid 0.1.0-dev")
+        #expect(noProfile.versionLine == "td-review 0.1.0-dev")
         let selection = RevisionSelection(base: "1", baseSelection: "given: v1", head: "2", headSelection: "HEAD")
         let selected = ClassificationHeader(selection: selection, packagePath: "", toolVersion: "1.0", profile: "swift")
-        #expect(selected.versionLine == "revid 1.0 · profile swift")
+        #expect(selected.versionLine == "td-review 1.0 · profile swift")
 
         let json = #"{"base": "a", "baseSelection": "b", "head": "c", "headSelection": "d", "packagePath": ".", "#
             + #""toolVersion": "1"}"#
@@ -123,7 +123,7 @@ struct ClassificationRendererDetailTests {
     }
 }
 
-@Suite("revid classify report: text and JSON (RP-9, NFR-1, FI-9)")
+@Suite("td-review classify report: text and JSON (RP-9, NFR-1, FI-9)")
 struct ClassificationRendererTests {
     private static let baseSHA = String(repeating: "a", count: 40)
     private static let headSHA = String(repeating: "b", count: 40)
@@ -242,7 +242,7 @@ struct ClassificationRendererTests {
         + "1 modified-assertive · 1 modified-input · 2 new · 1 dropped · 1 silenced)"
 
     private static let headerLines = [
-        "revid 0.1.0-dev · profile swift 0.2.0-test",
+        "td-review 0.1.0-dev · profile swift 0.2.0-test",
         "base: \(baseSHA) (merge-base of HEAD and main)",
         "head: \(headSHA) (HEAD)",
         "package: .",

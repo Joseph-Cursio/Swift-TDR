@@ -14,7 +14,7 @@ struct TogetherRun {
     var listed: Set<String>
     /// The test modules a process of it listed, in full or in part.
     var read: Set<String>
-    /// E124: a target's swift-testing wrote nothing revid reads, whether or not a process also died or was stopped.
+    /// E124: a target's swift-testing wrote nothing TD-Review reads, whether or not a process also died or was stopped.
     var unread: UnreadStream?
 
     init(
@@ -43,7 +43,7 @@ struct TogetherRun {
     }
 
     /// Each test's result (``SwiftTestRun/matcher(_:)``), NOT-RUN for one the binary does not hold (E119), INFRA for
-    /// one whose target wrote nothing revid reads (E124); `nil` when the run read none and does not say why.
+    /// one whose target wrote nothing TD-Review reads (E124); `nil` when the run read none and does not say why.
     func matcher() -> ((PendingTest) -> TestRunResult?)? {
         guard tests != nil || unread != nil else {
             return nil

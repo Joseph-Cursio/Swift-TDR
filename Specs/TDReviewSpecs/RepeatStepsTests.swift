@@ -175,7 +175,7 @@ struct RepeatStepsTests {
                 """
         ),
         GlueCase(
-            "a flaky result beside a broken base", fails: "the run is judged", saying: "so no cell is FLAKY",
+            "a flaky result beside a broken base", fails: "the run is judged", saying: "so none is FLAKY",
             steps: """
                     Given the pull request changes Sources/Ledger/Ledger.swift
                     And the tests are:

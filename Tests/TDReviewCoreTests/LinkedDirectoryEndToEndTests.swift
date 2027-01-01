@@ -6,7 +6,7 @@ import Testing
 /// the compiler report as the file system pleases. It builds and runs four arms, so it runs only with
 /// `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr reads tests in linked directories end to end (TD_REVIEW_E2E=1)",
+    "td-review pr reads tests in linked directories end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1")
 )
 struct LinkedDirectoryEndToEndTests {

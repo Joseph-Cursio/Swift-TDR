@@ -22,7 +22,7 @@ Feature: What a whole run says
         | file                                  |
         | Tests/LedgerTests/LedgerTests.swift   |
         | Tests/LedgerTests/Fixtures/rates.json |
-        | .revid.yml                            |
+        | .td-review.yml                        |
 
     # A README, a CHANGELOG or a LICENSE at the package's root says something about the code and is no part of it
     # (E131). The mark says so, in case a test does read it.
@@ -43,7 +43,7 @@ Feature: What a whole run says
         | CHANGELOG.md | CHANGELOG |
         | LICENSE      | LICENSE   |
 
-    # The manifest, the lock file and any other file revid can't place may change what the production code does, so they
+    # The manifest, the lock file and any other file TD-Review can't place may change what the production code does, so they
     # count as a production change (E47). Tests do read documents such as docs/rules.md.
     Scenario Outline: <file> changed too
       Given the pull request changes Tests/LedgerTests/LedgerTests.swift
@@ -117,7 +117,7 @@ Feature: What a whole run says
         | SKIPPED | PASS       |
 
     # When more than 20% of the tests that ran on the base fail there, nothing is compared with it (EX-13), so
-    # total() says nothing here, and revid doesn't run R10 or R01. In the first scenario of this rule the share is
+    # total() says nothing here, and TD-Review doesn't run R10 or R01. In the first scenario of this rule the share is
     # exactly 20%.
     Scenario: The base is broken
       Given the pull request changes Tests/LedgerTests/Helpers.swift
@@ -189,8 +189,8 @@ Feature: What a whole run says
         | a third whose target uses the changed module    | LedgerTests/total()  | FAIL@A     |
         | a third whose target uses it and another module | ReportTests/pages()  | FAIL@A     |
 
-    # revid reads the targets from the text of Package.swift and never runs it for that (NFR-8). Only the build runs
-    # it. When revid can't read them, it doesn't know what each test target uses, and the report says that the rule
+    # TD-Review reads the targets from the text of Package.swift and never runs it for that (NFR-8). Only the build runs
+    # it. When TD-Review can't read them, it doesn't know what each test target uses, and the report says that the rule
     # was left out.
     Scenario: The targets can't be read
       Given the pull request changes Sources/Ledger/Ledger.swift
@@ -206,7 +206,7 @@ Feature: What a whole run says
 
   Rule: A crash that no test causes on its own is a finding about the run
 
-    After a test process crashes, revid reruns the tests that were running in it (EX-9). If one crashes alone, the
+    After a test process crashes, TD-Review reruns the tests that were running in it (EX-9). If one crashes alone, the
     crash is its result. If none does, the crash belongs to the run (CR1): two tests may crash only together. They
     stay UNATTRIBUTED, because passing alone doesn't say what they did in that process. These scenarios start
     after the reruns.

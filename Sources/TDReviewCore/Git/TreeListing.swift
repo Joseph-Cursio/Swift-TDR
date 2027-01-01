@@ -1,4 +1,4 @@
-/// The files of one committed tree under a directory, as revid reads them (IN-6, D20, D22).
+/// The files of one committed tree under a directory, as TD-Review reads them (IN-6, D20, D22).
 public struct TreeListing: Hashable, Sendable {
     /// Blob SHAs keyed by path relative to the repository root. A symbolic link that resolves
     /// within the tree maps to its target's blob, under the link's own path; a link to a

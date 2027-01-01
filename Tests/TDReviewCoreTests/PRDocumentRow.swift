@@ -1,4 +1,4 @@
-/// One row of `revid pr`'s JSON as the acceptance tests read it: verdict, cells and links.
+/// One row of `td-review pr`'s JSON as the acceptance tests read it: verdict, cells and links.
 struct PRDocumentRow: CustomStringConvertible {
     /// A link of the row's verdict: the hunk's path and how it links.
     struct Link {

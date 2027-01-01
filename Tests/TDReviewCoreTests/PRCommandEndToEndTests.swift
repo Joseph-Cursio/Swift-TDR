@@ -5,7 +5,7 @@ import Testing
 /// EX-1, EX-5, EX-9, FI-10 on a real package: builds and runs both commits, so it takes about
 /// a minute and runs only with `TD_REVIEW_E2E=1`.
 @Suite(
-    "revid pr end to end (TD_REVIEW_E2E=1)",
+    "td-review pr end to end (TD_REVIEW_E2E=1)",
     .enabled(if: ProcessInfo.processInfo.environment["TD_REVIEW_E2E"] == "1"),
     .serialized
 )
@@ -79,7 +79,7 @@ struct PRCommandEndToEndTests {
         try fixture.write("Tests/CalcTests/CalcTests.swift", Self.tests + added)
         let head = try fixture.commit("head")
 
-        let run = try CLIRun.revid([
+        let run = try CLIRun.tdReview([
             "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
         ])
         #expect(run.status == ExitStatus.completed.rawValue)
@@ -95,7 +95,7 @@ struct PRCommandEndToEndTests {
         #expect(row("uninformative CalcTests/doubles() new — DNC — PASS N2 New API covered"))
         #expect(run.stdout.contains("[static]"))
         #expect(!run.stdout.contains(fixture.root.path))
-        #expect(!run.stdout.contains("revid-arms/"))
+        #expect(!run.stdout.contains("td-review-arms/"))
         #expect(!run.stdout.contains("R11: R11:"))
         // Every repeated row is run alone each time, so the crash takes no other row's repeat.
         #expect(run.stdout.contains("are run 3 times, each run alone in a fresh process (3 rows)"))

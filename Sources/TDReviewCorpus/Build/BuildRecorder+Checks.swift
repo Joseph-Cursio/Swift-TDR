@@ -1,11 +1,11 @@
 import Foundation
 
-/// The refusals ``BuildRecorder`` makes before revid runs: the pins a draw's batches share, the
+/// The refusals ``BuildRecorder`` makes before TD-Review runs: the pins a draw's batches share, the
 /// binary's rule table, and §13.3's evaluation guards.
 extension BuildRecorder {
-    /// Refuses a batch whose toolchain line, revid version, revid binary or `revid.yml` differs from
+    /// Refuses a batch whose toolchain line, TD-Review version, TD-Review binary or `revid.yml` differs from
     /// the ones `existing` recorded.
-    func checkPins(_ existing: BuildDocument, toolchain: String, pins revid: TDReviewPins) throws {
+    func checkPins(_ existing: BuildDocument, toolchain: String, pins tdReview: TDReviewPins) throws {
         let name = existing.name
         if existing.toolchainLine != toolchain {
             throw CorpusError.refusal(
@@ -13,32 +13,32 @@ extension BuildRecorder {
                     + "under one toolchain"
             )
         }
-        if existing.revidVersion != revid.version {
+        if existing.revidVersion != tdReview.version {
             throw CorpusError.refusal(
-                "\(name) was built by revid \(existing.revidVersion), not \(revid.version); one draw is built by "
-                    + "one revid"
+                "\(name) was built by TD-Review \(existing.revidVersion), not \(tdReview.version); one draw is built "
+                    + "by one TD-Review"
             )
         }
-        if existing.revidBinarySha256 != revid.binary {
+        if existing.revidBinarySha256 != tdReview.binary {
             throw CorpusError.refusal(
-                "\(name) was built by the revid binary of SHA-256 \(existing.revidBinarySha256.prefix(12)), not "
-                    + "\(revid.binary.prefix(12)); one draw is built by one revid"
+                "\(name) was built by the TD-Review binary of SHA-256 \(existing.revidBinarySha256.prefix(12)), not "
+                    + "\(tdReview.binary.prefix(12)); one draw is built by one TD-Review"
             )
         }
-        if existing.revidConfigSha256 != revid.config {
+        if existing.revidConfigSha256 != tdReview.config {
             throw CorpusError.refusal(
                 "\(name) was built under a revid.yml of SHA-256 \(existing.revidConfigSha256.prefix(12)), not "
-                    + "\(revid.config.prefix(12)); one draw is built under one configuration"
+                    + "\(tdReview.config.prefix(12)); one draw is built under one configuration"
             )
         }
     }
 
-    /// Refuses a revid binary whose `revid rules` differs from this checkout's rule document: the
+    /// Refuses a TD-Review binary whose `td-review rules` differs from this checkout's rule document: the
     /// recorded rule table is the checkout's, so it must be the binary's too.
     func checkRuleTable() throws {
-        guard try revid.rules() == TDReviewRunner.expectedRules() else {
+        guard try tdReview.rules() == TDReviewRunner.expectedRules() else {
             throw CorpusError.refusal(
-                "the --revid binary's rule table differs from this checkout's; rebuild revid from this checkout "
+                "the --td-review binary's rule table differs from this checkout's; rebuild TD-Review from it "
                     + "(swift build -c release) before corpus build"
             )
         }

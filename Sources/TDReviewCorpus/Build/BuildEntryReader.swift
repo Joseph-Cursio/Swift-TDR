@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads one `revid pr --tier 0` run into a ``BuildEntry`` (pure): a revid killed by a signal is
+/// Reads one `td-review pr --tier 0` run into a ``BuildEntry`` (pure): a TD-Review killed by a signal is
 /// `tool-error` with no exit code (its termination status is the signal number, never an RP-8 code);
 /// exit 2 is `tool-error` with standard error's deciding line as evidence, exit 3 is `infra` (RP-8);
 /// otherwise R00's and R11's statuses decide the status and ``BuildCauseClassifier`` each side's cause.
@@ -16,7 +16,7 @@ enum BuildEntryReader {
         if let signal = result.signal {
             var entry = BuildEntry(id: id, status: .toolError, exitCode: nil, cutoff: cutoff)
             let line = EvidenceScrubber.scrub(
-                "revid was killed by signal \(signal)" + (stderrLine.map { ": " + $0 } ?? "")
+                "TD-Review was killed by signal \(signal)" + (stderrLine.map { ": " + $0 } ?? "")
             )
             entry.evidenceBase = line
             entry.evidenceHead = line
@@ -33,14 +33,14 @@ enum BuildEntryReader {
             report = try TDReviewReport.read(result.stdout)
         } catch {
             entry.status = result.exitCode == 3 ? .infra : .toolError
-            let fallback = "revid exited \(result.exitCode) and its JSON report did not read"
+            let fallback = "TD-Review exited \(result.exitCode) and its JSON report did not read"
             entry.evidenceBase = stderrLine ?? fallback
             entry.evidenceHead = stderrLine ?? fallback
             return entry
         }
         entry.resolutionDisclosures = resolutionDisclosures(report.disclosures)
         guard result.exitCode == 0 || result.exitCode == 3 else {
-            let line = stderrLine ?? "revid exited \(result.exitCode)"
+            let line = stderrLine ?? "TD-Review exited \(result.exitCode)"
             entry.evidenceBase = line
             entry.evidenceHead = line
             return entry
@@ -49,7 +49,7 @@ enum BuildEntryReader {
         return entry
     }
 
-    /// The first `error:` line, else the first line that is not a `warning:`: `revid pr` warns on
+    /// The first `error:` line, else the first line that is not a `warning:`: `td-review pr` warns on
     /// standard error before it builds anything (NFR-9, E116).
     static func decidingLine(_ stderr: String) -> String? {
         let lines = BuildSideEvidence.lines(stderr)
@@ -154,7 +154,7 @@ enum BuildEntryReader {
         return EvidenceScrubber.scrub("arm \(name) read \(arm.status)\(detail)")
     }
 
-    /// The header lines about EX-10's cutoff or a missing `Package.resolved`, in revid's order.
+    /// The header lines about EX-10's cutoff or a missing `Package.resolved`, in TD-Review's order.
     static func resolutionDisclosures(_ disclosures: [String]) -> [String] {
         disclosures.filter { line in
             ["base", "head"].contains { line.hasPrefix($0 + " ") || line.hasPrefix($0 + ":") }

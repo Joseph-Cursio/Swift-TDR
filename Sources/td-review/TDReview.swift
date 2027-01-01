@@ -5,7 +5,7 @@ import TDReviewCore
 @main
 struct TDReview: ParsableCommand {
     static let configuration = CommandConfiguration(
-        commandName: "revid",
+        commandName: "td-review",
         abstract: """
             Test-Driven Review: what behaviour moved between old and new code, \
             and how far the tests can be trusted.

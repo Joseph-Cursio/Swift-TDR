@@ -5,14 +5,14 @@ final class SpecWorld {
     var row = RowWorld()
     /// Features/rules/whole_run and known_flaky: every test of a run, and what is found about each and the run.
     var run = RunWorld()
-    /// Features/config: a `.revid.yml`, the command line, and what they resolve to.
+    /// Features/config: a `.td-review.yml`, the command line, and what they resolve to.
     var config = ConfigWorld()
     /// Features/classification: test files at base and at head, and each test's change class.
     var tests = ClassificationWorld()
     /// Features/report and Features/command: the files of a pull request, and the results its tests give.
     var pullRequest = PullRequestFiles()
     var results = GivenResults()
-    /// Features/report: the pull request judged, and what revid writes about it.
+    /// Features/report: the pull request judged, and what TD-Review writes about it.
     var review = ReviewWorld()
     /// Features/report/timing: how long a run took.
     var timing = TimingWorld()

@@ -1,6 +1,6 @@
 import Foundation
 
-/// D22: how revid spells a path git prints as raw bytes.
+/// D22: how TD-Review spells a path git prints as raw bytes.
 ///
 /// Valid UTF-8 is used as is. Otherwise, like git's `core.quotePath`, every byte that is not
 /// part of a valid UTF-8 sequence becomes a three-digit octal escape (`\376`) and a backslash

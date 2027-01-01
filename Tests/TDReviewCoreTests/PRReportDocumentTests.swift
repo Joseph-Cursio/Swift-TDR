@@ -2,7 +2,7 @@ import Foundation
 @testable import TDReviewCore
 import Testing
 
-/// RP-5 (E53): `revid pr --format json` is a versioned document with a published schema; every
+/// RP-5 (E53): `td-review pr --format json` is a versioned document with a published schema; every
 /// output validates, the schema is generated and committed, and Appendix A's document is golden.
 @Suite("RP-5: the PR report document and its schema")
 struct PRReportDocumentTests {
@@ -10,14 +10,14 @@ struct PRReportDocumentTests {
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .deletingLastPathComponent()
-    static let schemaPath = root.appending(path: "docs/schema/revid-pr.schema.json")
+    static let schemaPath = root.appending(path: "docs/schema/td-review-pr.schema.json")
     static let goldenPath = root.appending(path: "docs/conformance/ledger-pr42-m1.json")
 
     static func json(_ data: Data) throws -> [String: Any] {
         try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    @Test("docs/schema/revid-pr.schema.json is current (rewrite: TD_REVIEW_WRITE_SCHEMA=1)")
+    @Test("docs/schema/td-review-pr.schema.json is current (rewrite: TD_REVIEW_WRITE_SCHEMA=1)")
     func schemaFile() throws {
         let data = try PRReportSchema.json()
         if ProcessInfo.processInfo.environment["TD_REVIEW_WRITE_SCHEMA"] == "1" {
@@ -36,7 +36,7 @@ struct PRReportDocumentTests {
         let validator = try SchemaValidator.standard()
         #expect(validator.schemaProblems().isEmpty, "\(validator.schemaProblems())")
         let schema = try Self.json(try PRReportSchema.json())
-        #expect(schema["$id"] as? String == "urn:revid:schema:pr-report:\(PRReportDocument.currentSchemaVersion)")
+        #expect(schema["$id"] as? String == "urn:td-review:schema:pr-report:\(PRReportDocument.currentSchemaVersion)")
     }
 
     @Test("Every report validates: the golden, the kitchen sink, no findings and each FI-9 variant", arguments: 0..<32)

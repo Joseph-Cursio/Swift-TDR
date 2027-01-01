@@ -3,7 +3,7 @@ import TDReviewCore
 @testable import TDReviewSwiftProfile
 import Testing
 
-/// SW-1's note, §12.10: the pin a pure arm's workspace resolved reaches `revid pr`'s report.
+/// SW-1's note, §12.10: the pin a pure arm's workspace resolved reaches `td-review pr`'s report.
 @Suite("swift-property-based disclosure in the pipeline report (SW-1, §12.10)")
 struct PropertyBasedPipelineTests {
     private static let toolchain = "Apple Swift version 6.4.1 (swiftlang-6.4.1.0.1 clang-1700.0.0.1)"
@@ -67,7 +67,7 @@ struct PropertyBasedPipelineTests {
     }
 
     private static func temporaryDirectory() throws -> String {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("revid-pbt-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("td-review-pbt-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url.path
     }
