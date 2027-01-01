@@ -21,7 +21,8 @@ enum PossibleReplacements {
             guard !checked.isEmpty else {
                 return []
             }
-            let keys = candidates.filter { checked.isSubset(of: $0.checked) }.map(\.key)
+            // A test declared again in another branch of an `#if` has the same key, which tells the reader nothing.
+            let keys = candidates.filter { $0.key != old.key && checked.isSubset(of: $0.checked) }.map(\.key)
             let sameName = keys.filter { plainName($0) == plainName(old.key) }
             let named = Set(sameName.isEmpty ? keys : sameName)
             return named.count > limit ? [] : named.sorted()

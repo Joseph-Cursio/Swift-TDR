@@ -23,15 +23,13 @@ public enum CrossRowAnalysis {
         })
         let diff = context.productionDiff
         let passing = Set(rows.filter { $0.outcome(.r11) == .pass }.compactMap(\.headKey))
-        let redundant = zip(rows, firstPass)
-            .filter { $0.changeClass == .dropped && $1.matches(.x02) }
-            .map(\.0)
-            .sorted { $0.key < $1.key }
-        return rows.map { row in
+        let replaced = replacedTests(rows, firstPass: firstPass)
+        let unproven = unprovenTests(rows, linkage: linkage)
+        return zip(rows, firstPass).map { row, evaluation in
             var facts = CrossRowFacts()
             let hunks = linkage.links(of: row.identity, changeClass: row.changeClass).map(\.hunk)
             if row.changeClass == .new {
-                facts.mayReplace = redundant.filter { $0.facts.possibleReplacements.contains(row.key) }.map(\.key)
+                facts.mayReplace = replaced[row.key] ?? []
                 facts.escalations[.linksUnclaimedHunk] = unclaimed(hunks.filter { claimedBy[$0] == nil })
             }
             guard [.dropped, .silenced].contains(row.changeClass) else {
@@ -42,8 +40,8 @@ public enum CrossRowAnalysis {
             facts.replacement = replacement(
                 row, hunks: hunks, claimedBy: claimedBy, linkage: linkage, except: withNewKnownIssue
             )
-            if row.changeClass == .dropped {
-                facts.unprovenTests = unprovenTests(rows, hunks: Set(hunks), linkage: linkage)
+            if row.changeClass == .dropped, evaluation.matches(.x01) {
+                facts.unprovenTests = Set(hunks.flatMap { unproven[$0] ?? [] }).sorted()
             }
             if diff.testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
@@ -101,14 +99,26 @@ public enum CrossRowAnalysis {
         return links.isEmpty ? nil : links
     }
 
-    /// E140: the New rows that link one of `hunks` and pass on the old code (R01) and on the new (R11).
-    private static func unprovenTests(_ rows: [MatrixRow], hunks: Set<HunkID>, linkage: LinkageReport) -> [TestKey] {
-        rows.filter { row in
-            row.changeClass == .new && row.outcome(.r01) == .pass && row.outcome(.r11) == .pass
-                && linkage.links(of: row.identity, changeClass: .new).contains { hunks.contains($0.hunk) }
+    /// E140: by hunk, the New rows that link it and pass on the old code (R01) and on the new (R11).
+    private static func unprovenTests(_ rows: [MatrixRow], linkage: LinkageReport) -> [HunkID: [TestKey]] {
+        var tests: [HunkID: [TestKey]] = [:]
+        for row in rows where row.changeClass == .new && row.outcome(.r01) == .pass && row.outcome(.r11) == .pass {
+            for link in linkage.links(of: row.identity, changeClass: .new) {
+                tests[link.hunk, default: []].append(row.key)
+            }
         }
-        .map(\.key)
-        .sorted()
+        return tests
+    }
+
+    /// E142: by the key of a new test, the dropped tests that read X2 and that it may replace, sorted.
+    private static func replacedTests(_ rows: [MatrixRow], firstPass: [RowEvaluation]) -> [TestKey: [TestKey]] {
+        var tests: [TestKey: [TestKey]] = [:]
+        for (row, evaluation) in zip(rows, firstPass) where row.changeClass == .dropped && evaluation.matches(.x02) {
+            for replacement in row.facts.possibleReplacements {
+                tests[replacement, default: []].append(row.key)
+            }
+        }
+        return tests.mapValues { $0.sorted() }
     }
 
     /// Whether `entry` is a New row that `split` names, by its lines where both sides give them.

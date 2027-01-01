@@ -73,6 +73,18 @@ struct PossibleReplacementTests {
         #expect(Self.replacements(old, tests(["a", "b", "c", "d"], 2)) == ["test_adds_two()": []])
     }
 
+    @Test("A test declared again in another branch of an #if doesn't replace itself")
+    func sameKey() {
+        let head = """
+        #if os(Linux)
+        @Test func old() { #expect(total([7]) == 7 + 0) }
+        #else
+        @Test func old() { #expect(total([7, 0]) == 7) }
+        #endif
+        """
+        #expect(Self.replacements("@Test func old() { #expect(total([7]) == 7) }", head) == ["old()": []])
+    }
+
     @Test("XCTest methods that became steps of a new test, and not one that the new test doesn't call")
     func steps() throws {
         func suite(_ members: String) -> String { "final class KioskTests: XCTestCase {\n\(members)\n}" }

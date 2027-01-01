@@ -51,6 +51,23 @@ struct SwitchedOffTests {
         #expect(nested.isSwitchedOff)
     }
 
+    @Test("A suite declared in each branch of an #if is off only when it is off in every branch that is compiled")
+    func conditionalSuite() throws {
+        let test = "extension S { @Test func price() { #expect(f(1) == 2) } }"
+        func isOff(_ condition: String, _ first: String, _ second: String) throws -> Bool {
+            let head = "#if \(condition)\n\(first) struct S {}\n#else\n\(second) struct S {}\n#endif\n\(test)"
+            let row = try Self.row("struct S {}\n\(test)", head)
+            #expect(row.changeClass == .silenced)
+            return row.isSwitchedOff
+        }
+        let off = "@Suite(.disabled())"
+        #expect(try !isOff("os(Linux)", off, ""))
+        #expect(try !isOff("os(Linux)", "", off))
+        #expect(try isOff("os(Linux)", off, off))
+        #expect(try !isOff("false", off, ""))
+        #expect(try isOff("false", "", off))
+    }
+
     @Test("A test that was off before isn't switched off by another marker")
     func alreadyOff() throws {
         let row = try Self.row(Self.suite("@Test(.disabled())"), Self.suite("@Test(.disabled(), .enabled(if: isCI))"))
@@ -66,5 +83,8 @@ struct SwitchedOffTests {
         let head = source("#if false\n\(subclass)\n#endif")
         let row = try Self.row(source(subclass), head, test: "AppTests.Sub/testPrice")
         #expect(row.changeClass == .silenced && row.isSwitchedOff)
+        // Compiled in the other branch.
+        let both = source("#if false\n\(subclass)\n#else\n\(subclass)\n#endif")
+        #expect(try !Self.row(source(subclass), both, test: "AppTests.Sub/testPrice").isSwitchedOff)
     }
 }

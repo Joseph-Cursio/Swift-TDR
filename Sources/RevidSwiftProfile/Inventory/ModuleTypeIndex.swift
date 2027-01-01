@@ -25,6 +25,10 @@ struct ModuleTypeIndex {
         var scope: [String]
         /// D9 (#42): `private` or `fileprivate`, so that only its own file sees the type.
         var isFilePrivate = false
+        /// E141: its `@Suite` traits keep its tests from ever running.
+        var isSwitchedOff = false
+
+        var isCompiledOut: Bool { placement.clauses.contains(where: \.isCompiledOut) }
     }
 
     /// D4: where a declaration sits: its file and the `#if` clauses around it, outermost first.
@@ -64,7 +68,7 @@ struct ModuleTypeIndex {
 
     var declarations: [String: [Declaration]] = [:]
     /// D4: `@Suite` silencing traits of each type's primary declaration.
-    var suiteSilence: [String: SuiteSilence] = [:]
+    var suiteMarkers: [String: [SilenceMarker]] = [:]
     /// D15: types whose primary declaration has `@available`.
     var availabilityPaths: Set<String> = []
     /// D6: types with an `@Suite` attribute or `@Test` members in any declaration or extension.
@@ -203,11 +207,6 @@ struct ModuleTypeIndex {
         return ancestry
     }
 
-    /// D4: `@Suite` silencing traits of the type and every enclosing type, outermost first.
-    func suiteSilence(for path: [String]) -> SuiteSilence {
-        prefixes(of: path).compactMap { suiteSilence[$0] }.reduce(into: SuiteSilence()) { $0.add($1) }
-    }
-
     /// D15: the type or an enclosing type has `@available` on its primary declaration.
     func hasAvailability(_ path: [String]) -> Bool {
         prefixes(of: path).contains(where: availabilityPaths.contains)
@@ -220,7 +219,8 @@ struct ModuleTypeIndex {
 
     /// D4: the `#if` clauses around an inherited XCTest identity: those of the declaring
     /// method, then of the concrete subclass and every intermediate class down to the
-    /// declaring ancestor, each clause once (the same clause chain in the same file is one).
+    /// declaring ancestor, each clause once (the same clause chain in the same file is one). A class declared
+    /// several times counts where it can be compiled.
     func inheritedClauses(
         method: Placement,
         subclass classPath: String,
@@ -228,7 +228,8 @@ struct ModuleTypeIndex {
     ) -> [EnclosingIfClause] {
         let chain = [classPath] + ancestors(of: classPath).prefix { $0 != ancestor }
         let placements = [method] + chain.compactMap { path in
-            declarations[path]?.first(where: \.isClass)?.placement
+            let classes = (declarations[path] ?? []).filter(\.isClass)
+            return (classes.first { !$0.isCompiledOut } ?? classes.first)?.placement
         }
         var seen: Set<[String]> = []
         var clauses: [EnclosingIfClause] = []
@@ -352,7 +353,7 @@ struct ModuleTypeIndex {
         return result.filter { !$0.isWhitespace }
     }
 
-    private func prefixes(of path: [String]) -> [String] {
+    func prefixes(of path: [String]) -> [String] {
         path.indices.map { Self.key(Array(path.prefix($0 + 1))) }
     }
 }

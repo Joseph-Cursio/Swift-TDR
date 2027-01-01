@@ -4006,9 +4006,9 @@ E35, E40 and E106, #60).**
 **E141. A passing test that is plainly switched off is suspicious, whatever else changes (X2, SW-15, NZ-1; amends E46, E48 and E129, #87).**
 - *The rule.* A silenced row that reads X2 is suspicious when the source alone shows that the test never runs:
   `.disabled()` or `.disabled("flaky")` on the test or a suite around it, `.disabled(if: true)`, `.enabled(if: false)`,
-  or code that is never compiled (`#if false`). It says "switched off, though it passes on the new code". That pass
-  shows that the change is no reason to switch it off; a flaky or slow test deserves one question from the reviewer.
-  Until now X2 was a note whenever code changed too.
+  or code that is never compiled (`#if false`). A suite declared in several branches of an `#if` counts when it is off in
+  each that can be compiled. The report says "switched off, though it passes on the new code". That pass shows that the
+  change is no reason to switch it off; a flaky or slow test deserves one question from the reviewer. Until now X2 was a note whenever code changed too.
 - *Unchanged.* A deleted test, since merging and moving tests is normal in a refactor. A real condition, `XCTSkip`, a
   known issue or a retry loop, since the test may still check something. And "no longer discoverable", which revid also
   reads from a related name alone.

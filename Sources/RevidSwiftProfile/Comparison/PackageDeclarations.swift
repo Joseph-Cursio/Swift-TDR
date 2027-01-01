@@ -70,6 +70,7 @@ final class PackageDeclarations: Sendable {
         var failure: (any Error)?
         var standings: [Question: Standing] = [:]
         var names: [File: [DeclaredName]] = [:]
+        var productionMembers: [String: [DeclaredName]] = [:]
     }
 
     private let load: @Sendable () throws -> Sources
@@ -108,13 +109,9 @@ final class PackageDeclarations: Sendable {
     /// enum case that the use can mean.
     func productionMembers(in names: CalledNames) -> Set<String> {
         state.withLock { state in
-            let files = files(&state)
-            let production = (files.unchanged + files.base + files.head).filter { !$0.isTestCode }
-            return Set(names.uses.filter { name, uses in
-                production.contains { file in
-                    declared(name, in: file, state: &state).contains { declaration in
-                        declaration.kind != .type && uses.contains { declaration.canBe($0, isTestCode: false) }
-                    }
+            Set(names.uses.filter { name, uses in
+                productionMembers(named: name, state: &state).contains { member in
+                    uses.contains { member.canBe($0, isTestCode: false) }
                 }
             }
             .keys)
@@ -137,6 +134,20 @@ final class PackageDeclarations: Sendable {
         let names = state.names[file] ?? DeclaredName.all(in: file.source.contents)
         state.names[file] = names
         return names.filter { $0.name == name }
+    }
+
+    /// Searched once for each name: many tests name the same few.
+    private func productionMembers(named name: String, state: inout State) -> [DeclaredName] {
+        if let known = state.productionMembers[name] {
+            return known
+        }
+        let files = files(&state)
+        var members: [DeclaredName] = []
+        for file in files.unchanged + files.base + files.head where !file.isTestCode {
+            members += declared(name, in: file, state: &state).filter { $0.kind != .type }
+        }
+        state.productionMembers[name] = members
+        return members
     }
 
     private func standing(of question: Question, state: inout State) -> Standing {
