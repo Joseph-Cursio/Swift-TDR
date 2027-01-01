@@ -54,10 +54,14 @@ public struct FindingBuilder: Sendable {
         }
     }
 
-    /// N3 on a randomised row names its trial budgets: "(n shown)" (TQ-1, §7.7).
+    /// N3 on a randomised row names its trial budgets: "(n shown)" (TQ-1, §7.7). On any other, what the rule says of
+    /// a property is left out (E136).
     private func whyBenign(_ spec: RuleSpec) -> String {
-        guard spec.id == .n03, context.row.facts.isRandomised else {
+        guard spec.id == .n03 else {
             return spec.text.whyBenign
+        }
+        guard context.row.facts.isRandomised else {
+            return String(spec.text.whyBenign.prefix { $0 != "," })
         }
         let budgets = TrialBudgets.text(context.row.facts.trialBudgets)
         return spec.text.whyBenign.replacingOccurrences(of: "n trials (n shown)", with: "\(budgets) trials")

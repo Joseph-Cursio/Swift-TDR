@@ -146,10 +146,9 @@ public enum SwiftMatrixPipeline {
         let arms = request.tier.arms.compactMap { builder.arms[$0] }
         let selection = request.selection
         let analysis = context.analysis
-        let header = Self.header(request)
         let armWarnings = arms.flatMap { arm in arm.warnings.map { "\(arm.arm.rawValue): \($0)" } }
-        return MatrixReport(
-            header: header, tier: request.tier,
+        let report = MatrixReport(
+            header: header(request), tier: request.tier,
             headline: builder.headline(rows),
             rows: rows,
             arms: arms,
@@ -176,6 +175,7 @@ public enum SwiftMatrixPipeline {
                 .compactMap(\.self),
             baseWarnings: selection.baseWarnings
         )
+        return RoutineDisclosures.marked(report)
     }
 
     /// RP-1: the report's header: commits, package, tool and profile versions.

@@ -73,9 +73,9 @@ Feature: The report as a pull request comment
         | LedgerTests/euros()   | R11  | Expectation failed: label(3, currency) == "\(currency) 3" |
         | LedgerTests/pounds()  | R11  | Expectation failed: label(3, currency) == "\(currency) 3" |
       When the pull request is judged
-      Then the comment mentions "| SUSPICIOUS | `LedgerTests/dollars() (repeated)` +2 more |"
+      Then the comment mentions "| SUSPICIOUS | `LedgerTests/dollars()` +2 more |"
       And the comment mentions "**U2 ×3 Regression**"
-      And the comment does not mention "euros() (repeated)"
+      And the comment does not mention "euros()` +"
       And the headline says "3 tests fail on the new code: LedgerTests/dollars(), LedgerTests/euros(), LedgerTests/pounds()"
 
   Rule: A test's name is written as code, so it can't notify anybody or bring its own HTML

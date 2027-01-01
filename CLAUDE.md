@@ -217,7 +217,9 @@ built in code (`PRReportSchema`, E54), committed as `docs/schema/revid-pr.schema
 in the tests by `SchemaValidator`; a new field or enum case needs the schema updated and both files
 regenerated. `docs/conformance/ledger-pr42-m1.json` is Appendix A's document (E55). `LedgerGoldenTests` holds Appendix A's
 M1-variant golden. `--format markdown` is `MarkdownComment` (RP-4, E56, `Reporting/Comment/`): it reuses the
-terminal's entries, hunk view and provenance lines. Anything a test, runner or repository supplies goes through
+terminal's entries, hunk view, legend and provenance lines. The terminal prints `ShortProvenance` unless `--provenance`:
+it leaves out only what it knows to be the same in every ordinary run (`RoutineDisclosures`), so a new line shows up.
+`ReportLegend` explains the labels a report uses; a new outcome, level or class needs its meaning there (E136). Anything a test, runner or repository supplies goes through
 `MarkdownText.code` / `htmlCode` / `fenced`, never `prose` (NFR-14; the hostile-input test enforces it).
 Appendix A's comment and terminal report are golden too (`ledger-pr42-m1.md`, `.txt`).
 

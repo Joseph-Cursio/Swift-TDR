@@ -4,6 +4,22 @@ Generated from `Sources/RevidCore/Rules/` by `revid rules`. `RuleDocumentTests` 
 current; rewrite it with `REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.
 Decisions E34–E50, E127 and E133 in `docs/execution-decisions.md` explain the semantics.
 
+## How to read this
+
+- **R00, R01, R10, R11** are the four runs, or cells. The first digit is the code and the second the tests:
+  0 is old, 1 is new. So R01 is the old code with the new tests.
+- **P** is a pass, **R** (red) a failure of any kind, **R@A** one at a check in the test itself, and **D** a
+  test that doesn't compile there. **any** is P or R. Other results have their own names, such as SKIPPED.
+- **→** goes from the old code to the new: `P→R` passed on the old code and fails on the new.
+- **;** separates the two versions of an edited test, the old one first. With `P→R; R→P` the old version
+  passes on the old code and fails on the new (R00→R10), and the new version does the reverse (R01→R11).
+  What follows a second **;** is how the test was edited.
+- **Level** says how much attention a finding needs, from `most-suspicious` to `neutral`.
+- **Requires** is what a run must be able to tell for the rule to be used. **TQ-1 bucket** is where the
+  report's "Test quality" line counts the test. **Group cell** is the run whose result decides which
+  findings are alike enough to share one line. **M1** says whether the rule is on in this version.
+- Codes such as FI-1, §7.7 and E36 point to the design document and the decisions.
+
 ## Cells each class reads (§7.7)
 
 | Class | Cells | New-code cells (U7) |
@@ -119,7 +135,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **M10 Behaviour change; new spec unverifiable on old code.** Why flagged: The old spec fails on the new code, and the new spec needs new API Why benign: The most common shape of an intended change
 - **M11 Extended to new API.** Why flagged: No before-evidence for the new version Why benign: —
 - **N1 Demonstrates change.** Why flagged: — Why benign: —
-- **N1i Fails on old code for an incidental reason.** Why flagged: Red in setup, not at the claimed assertion Why benign: The setup really depends on the new behaviour
+- **N1i Fails on old code for an incidental reason.** Why flagged: It fails on the old code, but not at a check in the test itself: in its setup, in a helper, or by an error Why benign: The setup or the helper really depends on the new behaviour
 - **N2 New API covered.** Why flagged: No evidence it tells old from new Why benign: A new API cannot be called on old code. Ablation (M6) can supply evidence
 - **N3 Does not discriminate.** Why flagged: It passes without the change Why benign: A characterisation or edge-case test, or a property whose generator did not reach the failing region in n trials (n shown)
 - **N4 Red new test.** Why flagged: It ships failing Why benign: A TDD red step

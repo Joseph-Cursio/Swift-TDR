@@ -12,6 +12,8 @@ public struct MatrixReport: Hashable, Sendable, Codable {
     public var changedPaths: [ChangedPath]
     /// RP-1 disclosure lines: the classification's, then the run's.
     public var disclosures: [String]
+    /// Those of ``disclosures`` that every ordinary run has, which the shortened provenance leaves out (E136).
+    public var routineDisclosures: Set<String> = []
     public var warnings: [String]
     /// E134: that the base isn't where the branch started, so others' changes read as its own. It changes how to read
     /// every finding, so the report opens with it; the JSON lists it first among the warnings.

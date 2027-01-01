@@ -63,9 +63,9 @@ struct LedgerGoldenTests {
         ])
         #expect(body == [
             "suspicious LedgerTests.LegacyTests/testTruncatesNegative() dropped PASS — FAIL@A — X1r Replaced; confirm "
-                + "intent · unconfirmed (parallel) Money.swift:41-58 [static] ↔ roundsNegativeHalfAwayFromZero()",
-            "suspicious LedgerTests.FormatterTests/formatsZeroAmount() unchanged PASS · · FAIL@A U2 Regression · "
-                + "unconfirmed (parallel) Formatter.swift:88-95 [static]",
+                + "intent Money.swift:41-58 [static] ↔ roundsNegativeHalfAwayFromZero()",
+            "suspicious LedgerTests.FormatterTests/formatsZeroAmount() unchanged PASS · · FAIL@A U2 Regression "
+                + "Formatter.swift:88-95 [static]",
             "suspicious LedgerTests.MoneyTests/totalOfEmptyIsZero() modified-assertive PASS PASS PASS PASS M2 Possibly "
                 + "weakened (looser) Money.swift:12-19 [static]",
             "note LedgerTests.MoneyTests/parsesCurrencyCode() new — PASS — PASS N3 Does not discriminate no changed "
@@ -74,7 +74,7 @@ struct LedgerGoldenTests {
             "uninformative LedgerTests.ExchangeTests/convertsWithRate(rate:) new — DNC — PASS N2 New API covered "
                 + "Exchange.swift:1-30 [static]",
             "expected LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero() new — FAIL@A — PASS N1 Demonstrates "
-                + "change · unconfirmed (parallel) Money.swift:41-58 [static]",
+                + "change Money.swift:41-58 [static]",
         ])
     }
 
@@ -98,12 +98,14 @@ struct LedgerGoldenTests {
         ])
     }
 
-    @Test("TQ-6: the table leads, so the report reads headline, table, hunk view, provenance (RP-2, RP-3)")
+    @Test("TQ-6: the table leads, so the order is headline, table, reasons, hunk view, evidence, legend, provenance")
     func sectionOrder() throws {
         // Whole lines only: the table's header row also ends in a WHERE TO LOOK column.
         let lines = MatrixRenderer.text(try Self.report(), all: false).components(separatedBy: "\n")
-        let headings = lines.filter { ["Tests (215):", "WHERE TO LOOK", "Provenance:"].contains($0) }
-        #expect(headings == ["Tests (215):", "WHERE TO LOOK", "Provenance:"])
+        let all = [
+            "Tests (215):", "Why flagged:", "WHERE TO LOOK", "Evidence:", "How to read it:", ShortProvenance.heading,
+        ]
+        #expect(lines.filter(all.contains) == all)
         let blank = try #require(lines.firstIndex(of: ""))
         #expect(lines[blank - 1].hasPrefix("lead: "))
     }

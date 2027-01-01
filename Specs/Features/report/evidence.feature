@@ -1,8 +1,8 @@
 Feature: What stands behind a finding
 
   Under its tables the report lists what the test framework said of each failure, and where it was (NO-2). That is what
-  you need to agree with a finding, or to dismiss it. Some of what revid knows is only in the comment for GitHub, in the
-  JSON or in what `revid classify` prints.
+  you need to agree with a finding, or to dismiss it. Some of what revid knows is only in the JSON or in what
+  `revid classify` prints.
 
   Rule: A failure is shown with the framework's message and with the value the code gave
 
@@ -159,15 +159,12 @@ Feature: What stands behind a finding
       And the report does not mention "150 → 0"
       And the report does not mention "DiscountTests.swift"
 
-  Rule: The comment gives the reasons for the suspicious findings, and the JSON for every finding (FI-6)
+  Rule: The report says why each finding was made, why it may be harmless, and what its labels mean (FI-6, E136)
 
-    They say why the finding was made, and why it may be harmless. The comment stops after the five worst.
+    The terminal has the reasons once for each rule, below the table. The comment has them for the five worst findings,
+    and the JSON for every one.
 
-    # The terminal has the rule's ID and title only. "Does not discriminate" means that the test passes without the
-    # change as well. `revid rules` prints that reason, for all rules at once. Should the report give it?
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/65
-    @undecided
-    Scenario: Only the comment and the JSON say why a new test that passes without the change is suspicious
+    Scenario: A new test that passes without the change as well
       Given Sources/Ledger/Discount.swift at base is:
         """swift
         public func reduced(_ price: Int, by percent: Int) -> Int { price - price * percent / 100 }
@@ -199,6 +196,76 @@ Feature: What stands behind a finding
       And the comment mentions "**Why this might be benign:** A characterisation or edge-case test"
       And the JSON mentions "It passes without the change"
       And the JSON mentions "A characterisation or edge-case test"
-      And the report mentions "N3 Does not discriminate"
-      And the report does not mention "It passes without the change"
-      And the report does not mention "edge-case test"
+      And the report has the lines:
+        """
+        Why flagged:
+          N3: It passes without the change
+            may be harmless: A characterisation or edge-case test
+        """
+      And the report mentions "R01 = old code, new tests"
+      And the report mentions "suspicious = the change or its tests may be wrong"
+      And the comment mentions "`R01` old code, new tests"
+
+    Scenario: The report explains only the labels it uses
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(1, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Ledger
+        import Testing
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R11    |
+        | LedgerTests/totals() | PASS | FAIL@A |
+      When the pull request is judged
+      Then the report mentions "FAIL@A = a check in the test itself failed"
+      And the report mentions "suspicious = the change or its tests may be wrong"
+      And the report does not mention "FLAKY"
+      And the report does not mention "expected ="
+      And the report does not mention "held ="
+
+  Rule: The report ends with a short account of the run, and with "--provenance" a full one (RP-1, E136)
+
+    Background:
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total() -> Int { 3 }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total() -> Int { 1 + 2 }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+        @Test func totals() { #expect(total() == 3) }
+        """
+
+    Scenario: The short one has the commits, the limits and what was unusual
+      When the command is "revid pr"
+      Then it exits with 0
+      And it mentions "Provenance: shortened (--provenance prints all of it)"
+      And it mentions "integrity (NFR-11)"
+      And it does not mention "cache hits"
+      And it does not mention "watchdog: 120"
+
+    Scenario: A setting that was changed is named in the short one too
+      When the command is "revid pr --watchdog 60"
+      Then it mentions "watchdog: 60 (command line (--watchdog))"
+      And it does not mention "known_flaky: none"
+
+    Scenario: The full one
+      When the command is "revid pr --provenance"
+      Then it exits with 0
+      And it mentions "cache hits"
+      And it mentions "watchdog: 120"
+      And it mentions "Timing (wall clock"

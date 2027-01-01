@@ -83,7 +83,7 @@ enum MarkdownFindingTable {
     /// the new code's cells; the words carry the meaning either way (RP-9).
     static func cells(_ entry: FindingTableEntry, emphasis: Bool, shortPath: ShortPather) -> [String] {
         let row = entry.lead
-        var test = MarkdownText.code(row.key.description + (row.repeated ? " (repeated)" : ""))
+        var test = MarkdownText.code(row.key.description)
         var finding = ""
         if let verdict = row.verdict {
             if case .group(let group, _, _) = entry {
@@ -98,7 +98,8 @@ enum MarkdownFindingTable {
         }
         if case .row = entry {
             // ID-4: revid's own template with a count, so prose (NFR-14 covers supplied text).
-            finding = ([finding] + FindingTableRenderer.rowNotes(row).map(MarkdownText.prose))
+            let notes = [FindingTableRenderer.repeats(row)].compactMap(\.self) + FindingTableRenderer.rowNotes(row)
+            finding = ([finding] + notes.map(MarkdownText.prose))
                 .filter { !$0.isEmpty }.joined(separator: " · ")
         }
         let bold = emphasis && row.verdict?.countsInK == true
@@ -156,7 +157,8 @@ enum MarkdownFindingTable {
         } else if let split = primary.links.split.first {
             head += " (split: \(MarkdownText.code(split.name)))"
         }
-        return ([head] + (verdict.annotations + primary.annotations).map(MarkdownText.prose)).joined(separator: " · ")
+        let notes = (verdict.shownAnnotations + primary.annotations).map(MarkdownText.prose)
+        return ([head] + notes).joined(separator: " · ")
     }
 
     /// NZ-1, as the terminal's group text: `U2 ×5 Regression · <hunks> · <annotations>`, or `×n`
@@ -182,7 +184,8 @@ enum MarkdownFindingTable {
         let raised = primary.escalation.map { " (\(MarkdownText.code($0)))" } ?? ""
         let title = MarkdownText.prose("\(primary.rule.rawValue) ×\(group.count) \(primary.title)")
         let head = (emphasis ? "**\(title)**" : title) + raised + " · " + key
-        return ([head] + (verdict.annotations + primary.annotations).map(MarkdownText.prose)).joined(separator: " · ")
+        let notes = (verdict.shownAnnotations + primary.annotations).map(MarkdownText.prose)
+        return ([head] + notes).joined(separator: " · ")
     }
 
     /// The entry's places, paths as code spans, then `+n more`.

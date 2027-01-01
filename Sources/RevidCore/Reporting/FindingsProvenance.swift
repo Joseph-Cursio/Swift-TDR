@@ -3,10 +3,7 @@ public enum FindingsProvenance {
     /// RP-1: the coverage, disabled-rule, linkage and rule-table lines, in display order.
     public static func lines(_ findings: FindingsReport, linkage: LinkageReport?) -> [String] {
         var lines = ["coverage: none"]
-        lines += findings.disabled.map { disabled in
-            let scope = disabled.scope == "all" ? "" : " (\(disabled.scope))"
-            return "disabled\(scope): \(disabled.rules.map(\.rawValue).joined(separator: ", ")): \(disabled.reason)"
-        }
+        lines += findings.disabled.map(disabledLine)
         lines.append(linkageLine(linkage))
         lines += linkage?.disclosures ?? []
         lines += knownFlakyLines(findings.knownFlaky)
@@ -16,6 +13,20 @@ public enum FindingsProvenance {
                 + "assertion helper reads N1i, not N1",
             "C4 threshold: more than 2 changed outcomes outside the touched modules (illustrative, CF-1 later)",
         ]
+        lines += exceptionLines(findings)
+        lines.append("\(RowVerdict.unconfirmed): EX-7's serial confirmation is not built, so no flip is confirmed")
+        lines.append("rule table: sha256 \(findings.tableFingerprint) · every rule unmeasured (SM-1 not run, NZ-4)")
+        return lines
+    }
+
+    static func disabledLine(_ disabled: DisabledRule) -> String {
+        let scope = disabled.scope == "all" ? "" : " (\(disabled.scope))"
+        return "disabled\(scope): \(disabled.rules.map(\.rawValue).joined(separator: ", ")): \(disabled.reason)"
+    }
+
+    /// What the engine couldn't judge as usual in this run.
+    static func exceptionLines(_ findings: FindingsReport) -> [String] {
+        var lines: [String] = []
         if findings.removedTargetRows > 0 {
             lines.append("deleted test targets: their \(findings.removedTargetRows) dropped test(s) read "
                 + "HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, not an X-rule, judges them")
@@ -23,8 +34,6 @@ public enum FindingsProvenance {
         if findings.s4Excluded > 0 {
             lines.append("S4 excluded on \(findings.s4Excluded) randomised row(s) (§12.6)")
         }
-        lines.append("unconfirmed (parallel): EX-7's serial confirmation is not built, so no flip is confirmed")
-        lines.append("rule table: sha256 \(findings.tableFingerprint) · every rule unmeasured (SM-1 not run, NZ-4)")
         return lines
     }
 

@@ -87,7 +87,7 @@ public enum HunkViewRenderer {
         }
         let primary = verdict.primaryFinding
         let more = row.count > 1 ? " +\(row.count - 1) more" : ""
-        let test = row.lead.key.description + (row.lead.repeated ? " (repeated)" : "") + more
+        let test = row.lead.key.description + more
         let methods = "[\(row.methods.joined(separator: ", "))]"
         guard !primary.rule.isGateType else {
             return [test, primary.label, methods].joined(separator: "  ")

@@ -71,7 +71,10 @@ struct BuildEnvironmentEndToEndTests {
         )
 
         let run = try CLIRun.revid(
-            ["pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0", "--all"]
+            [
+                "pr", "--provenance", "--package-path", fixture.root.path,
+                "--base", base, "--head", head, "--tier", "0", "--all",
+            ]
                 + (requested ? ["--pass-env", "REVID_PLANTED_SECRET"] : []),
             adding: ["PATH": "\(tools.path):\(path)", "REVID_PLANTED_SECRET": "planted-secret"],
             stderrURL: warnings
@@ -120,7 +123,9 @@ struct BuildEnvironmentEndToEndTests {
         let base = try fixture.commit("base")
         try fixture.write("Sources/Calc/Calc.swift", "public let one = 2\n")
         let head = try fixture.commit("head")
-        let arguments = ["pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0"]
+        let arguments = [
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0"
+        ]
 
         for format in ["text", "json", "markdown"] {
             let run = try CLIRun.revid(

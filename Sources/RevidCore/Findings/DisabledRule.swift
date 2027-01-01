@@ -1,5 +1,8 @@
 /// Rules the run cannot evaluate, and why (NO-4, EX-1, RP-1). The header lists them.
 public struct DisabledRule: Hashable, Sendable, Codable, Comparable {
+    /// Why every rule that reads coverage is off.
+    public static let noCoverage = "coverage not collected (M1)"
+
     /// Sorted.
     public var rules: [RuleID]
     /// Which rows: `all`, a framework, or a class list.

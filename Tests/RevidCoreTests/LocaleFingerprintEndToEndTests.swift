@@ -88,7 +88,7 @@ struct LocaleFingerprintEndToEndTests {
         let head = try fixture.commit("head")
 
         let run = try CLIRun.revid([
-            "pr", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0",
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head, "--tier", "0",
             "--format", "json",
         ])
         let json = try #require(

@@ -66,7 +66,7 @@ records beside it. Letters such as U and S are groups of rules in [docs/rules.md
 | [classification/assertion_helpers](Features/classification/assertion_helpers.feature) | When an edit to a helper that asserts counts as an edit to the tests that call it (E106) |
 | [classification/test_cases](Features/classification/test_cases.feature) | What the report says when a test with arguments gains or loses cases (ID-4) |
 | [report/where_to_look](Features/report/where_to_look.feature) | Which changed code to look at first, and which tests name it (WL-4) |
-| [report/evidence](Features/report/evidence.feature) | What the report shows of a failed test and of an edited one, and what only the comment, the JSON or `revid classify` says (NO-2, FI-6) |
+| [report/evidence](Features/report/evidence.feature) | What the report shows of a failed test and of an edited one, why it was flagged, what the labels mean, and what only the JSON or `revid classify` says (NO-2, FI-6) |
 | [report/red_at_head](Features/report/red_at_head.feature) | How loudly the report speaks of a test that fails on the new code, when the code isn't what broke it |
 | [report/nothing_compared](Features/report/nothing_compared.feature) | What the report says when there is nothing to compare: a commit doesn't build, too many tests failed before, or both sides are the same (EX-13) |
 | [report/comment](Features/report/comment.feature) | What the comment for GitHub adds to the report, and how it treats a test's name (RP-4) |

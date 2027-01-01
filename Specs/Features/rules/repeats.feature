@@ -4,8 +4,8 @@ Feature: Which results are run again
   each time alone in a process of its own, before it calls the difference a finding. Each of the
   two results then comes from three runs, unless `repeat` or `--repeat` says otherwise (`--repeat-hybrid` for R01 and
   R10 alone). This checks a difference that was seen. It doesn't look for flaky tests, and three equal results don't
-  prove that a test is stable, so the report still marks the difference `unconfirmed (parallel)`: revid doesn't yet
-  run the same tests again one after another (EX-7).
+  prove that a test is stable, so the report says that no difference is confirmed: revid doesn't yet run the same tests
+  again one after another (EX-7).
 
   Rule: A result is run again when the test passes on one code and fails on the other
 

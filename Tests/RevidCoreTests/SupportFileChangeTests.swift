@@ -127,7 +127,7 @@ struct SupportFileChangeTests {
         let grouped = try Self.report([row, other], [Self.path(file)])
         #expect(grouped.findings?.groups.count == 1)
         let line = try #require(FindingTableRenderer.lines(grouped, all: false).last)
-        #expect(line.contains("S3 ×2 Regression masked by a support change · \(quoted) · "))
+        #expect(line.contains("S3 ×2 Regression masked by a support change · \(quoted)  "))
         #expect(!MatrixRenderer.text(grouped, all: true).contains("\n0 of 8 tests change outcome"))
     }
 
@@ -191,9 +191,9 @@ struct SupportFileChangeTests {
         #expect(report.findings?.groups.count == 1)
         let group = "S3 ×2 Regression masked by a support change"
         #expect(FindingTableRenderer.lines(report, all: false).last?
-            .contains("\(group) · A.swift, B.swift, C.swift, D.swift · ") == true)
+            .contains("\(group) · A.swift, B.swift, C.swift, D.swift  ") == true)
         #expect(MarkdownComment.render(report)
-            .contains("**\(group)** · `A.swift`, `B.swift`, `C.swift`, `D.swift` · "))
+            .contains("**\(group)** · `A.swift`, `B.swift`, `C.swift`, `D.swift` | "))
         #expect(FindingTableRenderer.lines(report, all: false).last?.hasSuffix(
             "  A.swift [support], B.swift [support], C.swift [support], no changed symbol referenced +1 more"
         ) == true)

@@ -100,6 +100,12 @@ struct PRCommand: ParsableCommand {
     )
     var all = false
 
+    @Flag(
+        name: .long,
+        help: "Text only: print all of the provenance and timing (the JSON and the Markdown comment always have it)."
+    )
+    var provenance = false
+
     @Flag(name: .long, help: "Keep the arms' workspaces, logs and homes for inspection.")
     var keepWorkspaces = false
 
@@ -147,7 +153,7 @@ struct PRCommand: ParsableCommand {
 
         switch format {
         case .text:
-            print(MatrixRenderer.text(report, all: all), terminator: "")
+            print(MatrixRenderer.text(report, all: all, fullProvenance: provenance), terminator: "")
 
         case .json:
             print(String(bytes: try MatrixRenderer.json(report), encoding: .utf8) ?? "")

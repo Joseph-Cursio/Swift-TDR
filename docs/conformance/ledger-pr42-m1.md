@@ -9,8 +9,8 @@ Lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first
 
 | Level | Test | Class | old code | new code | Finding | Where to look |
 |---|---|---|---|---|---|---|
-| SUSPICIOUS | `LedgerTests.LegacyTests/testTruncatesNegative()` | dropped | PASS | **FAIL@A** | **X1r Replaced; confirm intent** (replacement: `roundsNegativeHalfAwayFromZero()`) · unconfirmed (parallel) | `Money.swift:41-58` [static] |
-| SUSPICIOUS | `LedgerTests.FormatterTests/formatsZeroAmount()` | unchanged | PASS | **FAIL@A** | **U2 Regression** · unconfirmed (parallel) | `Formatter.swift:88-95` [static] |
+| SUSPICIOUS | `LedgerTests.LegacyTests/testTruncatesNegative()` | dropped | PASS | **FAIL@A** | **X1r Replaced; confirm intent** (replacement: `roundsNegativeHalfAwayFromZero()`) | `Money.swift:41-58` [static] |
+| SUSPICIOUS | `LedgerTests.FormatterTests/formatsZeroAmount()` | unchanged | PASS | **FAIL@A** | **U2 Regression** | `Formatter.swift:88-95` [static] |
 | SUSPICIOUS | `LedgerTests.MoneyTests/totalOfEmptyIsZero()` | modified-assertive | PASS / PASS | PASS / PASS | **M2 Possibly weakened (looser)** | `Money.swift:12-19` [static] |
 
 <details><summary>X1r · Replaced; confirm intent · <code>LedgerTests.LegacyTests/testTruncatesNegative()</code>: why flagged / why benign</summary>
@@ -85,11 +85,21 @@ Money.swift:102-110  formatted(locale:)
 
 | Level | Test | Class | old code | new code | Finding | Where to look |
 |---|---|---|---|---|---|---|
-| EXPECTED | `LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()` | new | FAIL@A | PASS | N1 Demonstrates change · unconfirmed (parallel) | `Money.swift:41-58` [static] |
+| EXPECTED | `LedgerTests.MoneyTests/roundsNegativeHalfAwayFromZero()` | new | FAIL@A | PASS | N1 Demonstrates change | `Money.swift:41-58` [static] |
 
 </details>
 
 208 held rows are not listed: `revid pr --all` and the JSON list them
+
+<details><summary>How to read this</summary>
+
+- columns: `R00` old code, old tests; `R01` old code, new tests; `R10` new code, old tests; `R11` new code, new tests
+- results: `—` the test doesn't exist there; `FAIL@A` a check in the test itself failed; `·` not run: not needed, or the finding says why; `FLAKY(2/3)` failed in 2 of 3 runs; `DNC` doesn't compile there
+- levels: `suspicious` the change or its tests may be wrong; `note` worth a glance; `indeterminate` can't be compared, for the reason given; `uninformative` fits the change, but can't tell new code from old; `expected` evidence for the change
+- tests: `modified-assertive` what it checks was edited; `dropped` deleted
+- words: `discriminates` a check in the test tells the old code from the new; `held` not edited, and passes on the old code and on the new; `[static]` linked by the names in the source, which can link too much; `X1r and the like` revid's rules, listed by revid rules
+
+</details>
 
 <details><summary>Provenance</summary>
 
@@ -140,7 +150,7 @@ config (CF-1, CF-3): no .revid.yml at base 3f1c2ab; command line > config > prof
 · failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an assertion helper reads N1i, not N1
 · C4 threshold: more than 2 changed outcomes outside the touched modules (illustrative, CF-1 later)
 · unconfirmed (parallel): EX-7's serial confirmation is not built, so no flip is confirmed
-· rule table: sha256 1c97ef3a4345 · every rule unmeasured (SM-1 not run, NZ-4)
+· rule table: sha256 fb8739d38c43 · every rule unmeasured (SM-1 not run, NZ-4)
 ```
 
 </details>

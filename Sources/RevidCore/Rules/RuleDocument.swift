@@ -1,3 +1,5 @@
+import Foundation
+
 /// FI-5 and NZ-4 (E50): the rule document, generated from the table and FI-5's enumeration.
 /// `docs/rules.md` is this text; a test keeps it current, and `revid rules` prints it.
 public enum RuleDocument {
@@ -11,9 +13,32 @@ public enum RuleDocument {
             "Decisions E34–E50, E127 and E133 in `docs/execution-decisions.md` explain the semantics.",
             "",
         ]
-        lines += readSets() + evaluation() + catalogue(table) + texts(table)
+        lines += key() + readSets() + evaluation() + catalogue(table) + texts(table)
         lines += enumerationSection(enumeration)
         return lines.joined(separator: "\n") + "\n"
+    }
+
+    /// E136: the notation, for a reader who looks up one rule.
+    static func key() -> [String] {
+        let text = """
+            ## How to read this
+
+            - **R00, R01, R10, R11** are the four runs, or cells. The first digit is the code and the second the tests:
+              0 is old, 1 is new. So R01 is the old code with the new tests.
+            - **P** is a pass, **R** (red) a failure of any kind, **R@A** one at a check in the test itself, and **D** a
+              test that doesn't compile there. **any** is P or R. Other results have their own names, such as SKIPPED.
+            - **→** goes from the old code to the new: `P→R` passed on the old code and fails on the new.
+            - **;** separates the two versions of an edited test, the old one first. With `P→R; R→P` the old version
+              passes on the old code and fails on the new (R00→R10), and the new version does the reverse (R01→R11).
+              What follows a second **;** is how the test was edited.
+            - **Level** says how much attention a finding needs, from `most-suspicious` to `neutral`.
+            - **Requires** is what a run must be able to tell for the rule to be used. **TQ-1 bucket** is where the
+              report's "Test quality" line counts the test. **Group cell** is the run whose result decides which
+              findings are alike enough to share one line. **M1** says whether the rule is on in this version.
+            - Codes such as FI-1, §7.7 and E36 point to the design document and the decisions.
+
+            """
+        return text.components(separatedBy: "\n")
     }
 
     static func readSets() -> [String] {

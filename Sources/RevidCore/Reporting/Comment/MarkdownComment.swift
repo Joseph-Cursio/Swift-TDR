@@ -25,6 +25,7 @@ public enum MarkdownComment {
             // D24, E99: the IN-6 warning shortened as in the terminal; the paths stay in code (NFR-14).
             blocks.append(MarkdownText.fenced(MatrixRenderer.shownWarnings(report)))
         }
+        blocks += legend(report)
         blocks += MarkdownProvenance.blocks(report)
         // NFR-1 (E94): the timing block comes last, so everything above it is byte-identical across runs.
         if let timing = report.timing {
@@ -59,6 +60,19 @@ public enum MarkdownComment {
         )
         blocks.append(MarkdownFindingTable.collapsedLine(report))
         return blocks
+    }
+
+    /// E136: what the labels mean, collapsed: one list entry per kind.
+    static func legend(_ report: MatrixReport) -> [[String]] {
+        let topics = ReportLegend.topics(report, entries: MarkdownFindingTable.entries(report))
+        guard !topics.isEmpty else {
+            return []
+        }
+        let lines = topics.map { topic in
+            let items = topic.items.map { "\(MarkdownText.code($0.label)) \(MarkdownText.prose($0.meaning))" }
+            return "- \(topic.name): " + items.joined(separator: "; ")
+        }
+        return [details(summary: "How to read this", body: lines)]
     }
 
     /// WL-4's hunk view (E51) as the terminal prints it, in a fenced block: open under a bold

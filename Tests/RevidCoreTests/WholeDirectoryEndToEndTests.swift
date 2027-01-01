@@ -102,11 +102,13 @@ struct WholeDirectoryEndToEndTests {
         let fixture = try GitFixture()
         defer { fixture.remove() }
         let (base, head) = try Self.commits(fixture, dynamic: dynamic)
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         let rows = run.stdout.split(separator: "\n").map { $0.split(separator: " ").joined(separator: " ") }
         #expect(run.stdout.hasPrefix("1 of 3 tests change outcome between old and new code (1 expected).\n"))
-        #expect(rows.contains { $0.contains("CalcTests/oddHalfRoundsUp() (repeated) new — FAIL@A — PASS N1") })
+        #expect(rows.contains { $0.contains("CalcTests/oddHalfRoundsUp() new — FAIL@A — PASS N1") })
         #expect(!run.stdout.contains("HARNESS-INCOMPATIBLE"))
         #expect(!run.stdout.contains("no inventory entry"))
     }
@@ -127,7 +129,9 @@ struct WholeDirectoryEndToEndTests {
             try fixture.git("mv", "Tests/\(path)", "Tests/CalcTests/\(path)")
         }
         let head = try fixture.commit("move the tests")
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         #expect(run.stdout.hasPrefix("1 of 3 tests change outcome between old and new code (1 expected).\n"))
         #expect(run.stdout.contains("tests swapped in: Tests\n"))

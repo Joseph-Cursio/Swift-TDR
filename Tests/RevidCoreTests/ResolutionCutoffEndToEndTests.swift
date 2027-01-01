@@ -80,7 +80,7 @@ struct ResolutionCutoffEndToEndTests {
         let head = try fixture.commit("head")
 
         let run = try CLIRun.revid([
-            "pr", "--package-path", fixture.root.path, "--base", base, "--head", head,
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head,
             "--resolution-cutoff", "2025-03-14", "--format", "json",
         ])
         #expect(run.status == ExitStatus.completed.rawValue, "\(run.stderr)")

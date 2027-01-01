@@ -16,8 +16,10 @@ public enum NewRules {
         RuleSpec(
             .n1i, .note,
             RuleText(
-                "Fails on old code for an incidental reason", flagged: "Red in setup, not at the claimed assertion",
-                benign: "The setup really depends on the new behaviour"
+                "Fails on old code for an incidental reason",
+                flagged: "It fails on the old code, but not at a check in the test itself: in its setup, in a helper, "
+                    + "or by an error",
+                benign: "The setup or the helper really depends on the new behaviour"
             ),
             scope: scope, pattern: .cells(CellConstraint(.old, .rNotAtAssertion), CellConstraint(.new, .pass))
         ).bucket(.noBeforeEvidence).grouped(by: .old).withoutKnownIssues().prd("R (not @A)→P"),

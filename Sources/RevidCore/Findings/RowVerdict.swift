@@ -13,6 +13,15 @@ public struct RowVerdict: Hashable, Sendable, Codable {
     /// Row-level annotations, sorted: `unconfirmed (parallel)`, `S4 excluded: …`.
     public var annotations: [String]
 
+    /// FI-10, EX-7: the annotation of every row counted in k until a serial run can confirm it.
+    public static let unconfirmed = "unconfirmed (parallel)"
+
+    /// The annotations a row prints. ``unconfirmed`` is on every row counted in k, so it tells no row from another, and
+    /// the provenance says it once (E136). The JSON has it on each row.
+    var shownAnnotations: [String] {
+        annotations.filter { $0 != Self.unconfirmed }
+    }
+
     public init(findings: [Finding], primary: RuleID, links: [HunkLink] = [], countsInK: Bool = false) {
         self.findings = findings.sorted(by: Finding.precedes)
         self.primary = primary

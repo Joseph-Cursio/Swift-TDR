@@ -262,8 +262,20 @@ struct CLIExitCodeTests {
 
     @Test("revid clean exits 0 and says how many run directories it removed (NFR-7)")
     func clean() throws {
-        let run = try CLIRun.revid(["clean"])
-        #expect(run.status == ExitStatus.completed.rawValue)
-        #expect(run.stdout.hasPrefix("removed "))
+        // A temporary directory of its own: in the real one it would stop and remove the user's runs (E135).
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("revid-cli-clean-\(UUID().uuidString)")
+        let run = folder.appendingPathComponent("revid-arms/DEAD")
+        try FileManager.default.createDirectory(at: run, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let environment = ["DIRHELPER_USER_DIR_SUFFIX": folder.lastPathComponent, "TMPDIR": folder.path + "/"]
+        let dry = try CLIRun.revid(["clean", "--dry-run"], adding: environment)
+        try #require(dry.stdout.contains("\(folder.lastPathComponent)/revid-arms"), "\(dry.stdout)")
+        #expect(dry.stdout.contains("would remove 1 run directory from "))
+
+        let cleaned = try CLIRun.revid(["clean"], adding: environment)
+        #expect(cleaned.status == ExitStatus.completed.rawValue)
+        #expect(cleaned.stdout.contains("\nremoved 1 run directory from "))
+        #expect(!FileManager.default.fileExists(atPath: run.path))
     }
 }

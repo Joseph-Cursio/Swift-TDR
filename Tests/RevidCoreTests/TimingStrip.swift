@@ -4,9 +4,10 @@ import Foundation
 /// NFR-1, E94: a report with its timing block taken out, so two runs of the same commits compare
 /// byte for byte on everything else. Every test that compares runs goes through this and says so.
 enum TimingStrip {
-    /// The text report up to the blank line before ``TimingRenderer/heading``.
+    /// The text report up to the blank line before ``TimingRenderer/heading``, or before the total that stands alone.
     static func text(_ report: String) -> String {
-        guard let range = report.range(of: "\n\n" + TimingRenderer.heading + "\n") else {
+        let short = report.range(of: "\n\n" + TimingRenderer.shortHeading)
+        guard let range = report.range(of: "\n\n" + TimingRenderer.heading + "\n") ?? short else {
             return report
         }
         return String(report[..<range.lowerBound]) + "\n"

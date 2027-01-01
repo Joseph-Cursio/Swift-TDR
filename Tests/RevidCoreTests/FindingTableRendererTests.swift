@@ -16,7 +16,7 @@ struct FindingTableRendererTests {
             return []
         }
         let rest = text[start.upperBound...]
-        let block = rest.components(separatedBy: "\n\nProvenance:")[0]
+        let block = rest.components(separatedBy: "\n\nHow to read it:")[0]
         return block.split(separator: "\n").map(String.init)
     }
 
@@ -60,7 +60,7 @@ struct FindingTableRendererTests {
         #expect(Self.evidence(MatrixRenderer.text(report, all: true)).count == 120)
     }
 
-    @Test("NZ-1: a hunks-key U2 group reads its title, the short hunk and the parallel badge")
+    @Test("NZ-1: a hunks-key U2 group reads its title, and the short hunk; the badge that all such rows have is not")
     func hunkGroupText() throws {
         let hunk = Fixture.hunk("Sources/Lib/F.swift", 10, 20)
         let names = (0..<5).map { "t\($0)()" }
@@ -72,7 +72,8 @@ struct FindingTableRendererTests {
         #expect(lines.count == 2)
         let line = try #require(lines.last)
         #expect(line.contains("LibTests.S/t0() +4 more"))
-        #expect(line.contains("U2 ×5 Regression · F.swift:10-20 · unconfirmed (parallel)"))
+        #expect(line.contains("U2 ×5 Regression · F.swift:10-20  "))
+        #expect(!line.contains(RowVerdict.unconfirmed))
         #expect(!line.contains("Sources/Lib/F.swift"))
     }
 

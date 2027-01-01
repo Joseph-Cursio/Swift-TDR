@@ -22,7 +22,9 @@ struct KnownFlakyListEndToEndTests {
             ".revid.yml", "tier: 0\nknown_flaky: [LedgerTests/formatsZero(), LedgerTests/truncatesHalf()]\n"
         )
         let head = try fixture.commit("head")
-        let run = try CLIRun.revid(["pr", "--package-path", fixture.root.path, "--base", base, "--head", head])
+        let run = try CLIRun.revid([
+            "pr", "--provenance", "--package-path", fixture.root.path, "--base", base, "--head", head
+        ])
         #expect(run.status == ExitStatus.completed.rawValue)
         #expect(run.stdout.hasPrefix("0 of 3 tests change outcome between old and new code.\n"))
         #expect(run.stdout.contains("\n1 test on the known-flaky list would otherwise be suspicious or above: "
