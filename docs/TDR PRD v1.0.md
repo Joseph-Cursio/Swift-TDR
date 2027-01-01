@@ -775,7 +775,7 @@ Any arm containing a head-side tree runs **untrusted code**. These steps all cou
 
 | ID | Requirement |
 |---|---|
-| NFR-27 | Distribution: a Homebrew formula and build from source. A SwiftPM command plugin is to be investigated [U]. The licence is OQ-17 |
+| NFR-27 | Distribution: a Homebrew formula and build from source. A SwiftPM command plugin is to be investigated [U]. The licence is MIT (E151) |
 | NFR-28 | **No telemetry.** Feedback (NZ-3) stays in the PR thread or a local file |
 | NFR-29 | Supported toolchains are an explicit matrix (§12.8). An unsupported toolchain exits 2 with the supported list |
 
@@ -1211,7 +1211,7 @@ Dates are set at M0 exit. Owners are named per milestone; they are still open at
 | OQ-14 | Which SwiftProjectLint rules are on by default, and who owns their measured precision? | SW-29, RK-14 |
 | OQ-15 | Metrics-tool contract: symbol identity, which metrics, display thresholds. Drafted in `docs/metrics-provider-contract.md`; which program hosts it, and the threshold, are the owner's to settle | SW-30 |
 | OQ-16 | Overlap between SwiftLint's complexity rule and the metrics tool: dedupe, or show both? | RK-15 |
-| OQ-17 | Licence and business model | NFR-27 |
+| OQ-17 | Business model | NFR-27. The licence is MIT (E151) |
 | OQ-18 | Base config by default (TK-3): does it make a PR that legitimately adds a rule too noisy? | Measure on the random arm |
 | OQ-19 | Pin property-test seeds across arms through an upstream environment seed hook, or accept randomised rows as disclosed Indeterminate? Is an exploration pass, whose finds must then be replayed, worth its cost? | §12.6, VA-9, NO-6. Caveats:<br>• A pinned seed gives the same inputs only when the generator and everything it reads are identical. Generators derived from production types (a `CaseIterable` enum gaining a case, generators derived from a type's `init` (for example by SwiftPropertyLaws), a `.filter` that calls production code) draw differently on old and new code. Pinning would then turn sampling into **stable**, gate-passing disagreement, and possibly a false U2 "regression".<br>• Generators that call the system RNG directly bypass the seed.<br>• Replay must not go through `.fixedSeed`: it forces one trial, turns warnings into failures and records an issue on a pass.<br>• Value-level replay needs a serialisable counterexample upstream; today it is printed text.<br>• A trial that traps loses its seed.<br>Prior art: Hypothesis (Appendix B) |
 | OQ-20 | Should S4 rows ("support discriminates") count in the FI-10 headline, and if so how? Proposed, not adopted: keep them out of k and out of TQ-1's discriminate set, and add a separate clause, "k of n tests change outcome between old and new code · j more only with this PR's support changes (S4)" | FI-10, TQ-1, S4, SM-1. Why S4 rows stay out of k for now:<br>• One S4 matrix fits two readings: support strengthened so that the test now tells old code from new, or a fixture written to fit the new behaviour (S1 seen from the other side). The headline is the line a reviewer trusts in order to read less (G-10), so counting an ambiguous row there flatters the PR in exactly the case that needs care.<br>• S4 is `note` until SM-1 measures it, and FI-10 is a P0 golden.<br>• TQ-1 counts new and modified tests; an S4 test's body is unchanged, so adding S4 rows to k without changing n mixes the two populations being counted.<br>Rule for moving S4 into k: SM-1 shows that strengthened support dominates S4 rows. Randomised rows are already excluded from S4 while seeds are unpinned (OQ-19) |
@@ -1529,6 +1529,7 @@ c0 is the structure step: no outcome moved, and its support line shows how far t
 ## Revision notes (v1.0, amended 2027-01-01)
 
 - **The product is called TD-Review and its command `td-review` (owner decision; E150 in `docs/execution-decisions.md`).** "Review Evidence" and `revid` were placeholders. §15.3, OQ-1, the header and Appendix A's samples follow. No requirement, rule or outcome changes.
+- **The licence is MIT (owner decision; E151).** OQ-17 keeps the business model.
 
 ## Revision notes (v1.0, amended 2026-12-31)
 

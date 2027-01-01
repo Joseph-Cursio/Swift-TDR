@@ -1,12 +1,102 @@
 # TD-Review
 
-Test-Driven Review (TDR): use the tests, and how their outcomes moved between
-old and new code, to decide where a review looks, as far as the tests deserve
-that trust. The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md).
-The tool was called `revid` until 2027-01-01 (E150 in [docs/execution-decisions.md](docs/execution-decisions.md)):
-rename a `.revid.yml` to `.td-review.yml`.
+TD-Review helps you review a pull request of a Swift package. It runs the tests from before and after the pull request
+against the code from before and after it, and shows what that says about the change: which results moved, which new
+tests really check the new code, and which edited or deleted tests hide that something broke. It prepares a review
+and doesn't approve anything.
 
-## Layout
+The name stands for Test-Driven Review. The tool was called `revid` until 2027-01-01
+(E150 in [docs/execution-decisions.md](docs/execution-decisions.md)): rename a `.revid.yml` to `.td-review.yml`.
+
+## Getting started
+
+You need a Mac with macOS 15 or later, git, and Swift 6.4 (`swift --version` shows yours). Swift 6.3 and versions after
+6.4 are accepted, but not tested. TD-Review works on Swift packages, not on Xcode projects: if `swift test` works in your
+package, TD-Review should too.
+
+### Install
+
+There is no ready-made download yet, so build it from the source. That takes a few minutes:
+
+```bash
+git clone https://github.com/Joseph-Cursio/Swift-TDR.git
+cd Swift-TDR
+swift build -c release --product td-review
+mkdir -p ~/bin
+cp .build/release/td-review ~/bin/
+```
+
+Any folder on your `PATH` will do in place of `~/bin`. Check it with `td-review --version`. If the shell doesn't find it, add
+the folder with `export PATH="$HOME/bin:$PATH"`, and put that line in `~/.zshrc` to keep it.
+
+### Check a pull request
+
+**`td-review pr` builds and runs the pull request's code on your Mac, without a sandbox.** Use it only for code that you
+would run yourself.
+
+In your own clone of the package, check the pull request out first. With GitHub's command line tool:
+
+```bash
+cd path/to/your/package
+git fetch origin
+gh pr checkout 12
+td-review pr
+```
+
+`git switch main` takes you back to where you were.
+
+Without it:
+
+```bash
+git fetch origin
+git fetch origin pull/12/head:pr-12
+td-review pr --head pr-12
+```
+
+TD-Review prints a warning, then nothing until it has finished. A very small package takes about a minute. For others,
+expect about three times as long as a clean build and test of the package, and sometimes five. TD-Review works on copies
+and doesn't touch your checkout itself.
+
+- **Your own branch:** commit your work, then run `td-review pr` on the branch.
+- **A pull request into another branch** than the default one, such as a release branch: name the commit that it started
+  from, or other people's commits on that branch are judged too:
+  `td-review pr --base "$(git merge-base origin/<that branch> HEAD)"`. With `--head pr-12`, write `pr-12` in place of `HEAD`.
+- **A merged pull request,** whose page names the commit that merged it: `td-review pr --base <commit>~1 --head <commit>`.
+  The commands above find nothing to compare then. The report starts with "0 of 3 tests change outcome", and only a line
+  near its end says "base and head are the same commit"
+  ([issue 76](https://github.com/Joseph-Cursio/Swift-TDR/issues/76)).
+- **Tests that need a variable of your shell:** `td-review pr --pass-env NAME`.
+
+### Read the report
+
+Read it beside the diff: it says what changed in behaviour, and where to look, but doesn't show the changed code. Start at
+the top, with the warnings if there are any. Then a line says how many tests give another result with the new code. The
+next few lines sum up the table below them, and "unknown" or "not run" there is normal. The table shows each test that
+matters in up to four runs:
+
+| | Old tests | New tests |
+|---|---|---|
+| **Old code** | R00: how things were | R01: do the new tests notice that the change is missing? |
+| **New code** | R10: does the change break what was tested before? | R11: how things are now |
+
+`FAIL@A` means that a check in the test failed. So a new test that reads `FAIL@A` under R01 and `PASS` under R11 fails
+without the change and passes with it: it really tests the change. A dash means that the test doesn't exist in that run.
+Tests that nobody edited and that pass before and after are only counted, as "held", and `--all` lists them.
+
+Under the table, each finding that needs a look says why it was made, and why it may be harmless. "How to read it" explains
+the labels. "Provenance", below that, records how the run was made, and you can skip it.
+
+[Specs](Specs/README.md) shows what TD-Review concludes in which case, by example. [docs/rules.md](docs/rules.md) has every
+finding.
+
+## Design
+
+The spec is [docs/TDR PRD v1.0.md](docs/TDR%20PRD%20v1.0.md). The rest of this page is for people who want the
+details, or to work on TD-Review. `§`, and IDs such as `EX-1`, refer to the spec, and `E1` or `D1` to the decisions in
+[docs/execution-decisions.md](docs/execution-decisions.md) and
+[docs/classification-decisions.md](docs/classification-decisions.md).
+
+### Layout
 
 | Target | Role | PRD |
 |---|---|---|
@@ -19,13 +109,13 @@ rename a `.revid.yml` to `.td-review.yml`.
 | `Probes/StreamProbe` | The M0 probe package (not built by the root package) and what Swift 6.4 reported for it | §16 M0 |
 | `Probes/OwnTestingProbe` | What `swift test` writes for a package with a swift-testing release of its own, whose tests read INFRA (E124) | §12.1 |
 
-## Build and test
+### Build and test
 
 ```bash
 swift build
 swift test
 swiftlint lint
-swift run doc-lint    # every requirement, decision and § reference resolves, and quoted goldens match
+swift run doc-lint
 ```
 
 `doc-lint` (the PRD's M0 doc-lint) checks that every requirement ID, decision and § or Appendix
@@ -39,16 +129,21 @@ scenario in `Specs/Features` gives an example and its answer, and runs as a test
 
 ## Running the matrix
 
-```bash
-swift run td-review pr --package-path <pkg>               # base: merge-base of HEAD and the default branch
-swift run td-review pr --base <rev> --head <rev> --all    # --all also lists held rows
-swift run td-review pr --tier 0                           # only R00 and R11 (what CI already shows)
-swift run td-review pr --format markdown                  # the PR comment (GitHub-flavoured Markdown)
-swift run td-review config --explain                      # the settings td-review pr would use, and where each came from
-swift run td-review rules                                 # the §7.7 rule table (docs/rules.md)
-swift run td-review schema                                # the JSON Schema of td-review pr --format json
-swift run td-review clean                                 # stops and removes what killed runs left; --dry-run only says what
-```
+Type these in your package's folder, or add `--package-path <folder>`:
+
+| Command | What it does |
+|---|---|
+| `td-review pr` | The report. The base is the merge-base of `HEAD` and the default branch |
+| `td-review pr --base <rev> --head <rev> --all` | The same for two commits. `--all` also lists held rows |
+| `td-review pr --tier 0` | Runs only R00 and R11, which is what CI already shows |
+| `td-review pr --format markdown` | The pull request comment, in GitHub-flavoured Markdown |
+| `td-review config --explain` | The settings that `td-review pr` would use, and where each came from |
+| `td-review rules` | The §7.7 rule table ([docs/rules.md](docs/rules.md)) |
+| `td-review schema` | The JSON Schema of `td-review pr --format json` |
+| `td-review clean` | Stops and removes what killed runs left. `--dry-run` only says what that would be |
+
+To try a change to TD-Review itself, type `swift run td-review` in this repository, with `--package-path` for the package to
+judge: without it TD-Review judges its own code.
 
 **`td-review pr` runs the code of both commits on your machine without a sandbox** (manifests, plugins, macros and
 tests), so that code can read and change your files and use your network access. Run it only on code you would
@@ -158,11 +253,11 @@ rerun. The mapping and the M0 findings behind it are in
 [docs/execution-decisions.md](docs/execution-decisions.md) (E1–E12; Linux's XCTest console, E112). `run.sh` and `run-linux.sh` in `Probes/StreamProbe` and
 `Probes/XCTestConsoleProbe` recapture the evidence on a new toolchain.
 
-## Try it
+## Without running anything
 
 ```bash
-swift run td-review inventory --package-path ../SomePackage
-swift run td-review inventory --format json
+td-review inventory
+td-review inventory --format json
 ```
 
 `inventory` lists the tests a SwiftPM package declares, with their location-free keys
@@ -171,9 +266,9 @@ not, and finds the test targets in `Package.swift` without running it, as `class
 found them goes to standard error. No arm is built or run.
 
 ```bash
-swift run td-review classify --package-path ../SomePackage
-swift run td-review classify --base main~3 --head HEAD --all
-swift run td-review classify --format json
+td-review classify
+td-review classify --base main~3 --head HEAD --all
+td-review classify --format json
 ```
 
 `classify` gives every test between two commits exactly one change class (§6.4): unchanged,
@@ -214,3 +309,7 @@ Exit codes (RP-8): 0 when the report was written, whatever it found; 2 for a usa
 (including a `--base` / `--head` that is empty or names no commit; the message names the
 option), no base to compare with (as in a copy made with `git clone --depth 1`), a git error, a dirty tree with the default head, or a package path with no
 `Package.swift` at either revision (D23). `--help` and `--version` exit 0.
+
+## Licence
+
+[MIT](LICENSE).

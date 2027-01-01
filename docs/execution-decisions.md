@@ -4266,3 +4266,15 @@ E35, E40 and E106, #60).**
   (IN-2), so a key can't be compared with one from a `revid` report.
 - *Limit.* `td-review clean` doesn't see what a killed `revid` left in `revid-arms` in the temporary directory.
 - *Tests.* `ConfigLoaderTests`; `Specs/Features/config/td_review_yml.feature`.
+
+**E151. The licence is MIT, and the README starts with how to use TD-Review (NFR-27, OQ-17, #70).**
+- *The licence.* MIT, by the owner's decision, in `LICENSE`. Without one nobody else was allowed to use the code.
+- *The README* leads from nothing to the first report: what is needed, building it, checking a pull request, reading the
+  report. Its examples are typed in the package's folder. They began with `swift run`, which works only in this
+  repository and, without `--package-path`, judged TD-Review's own code.
+- *Swift 6.4* is the version that is named, as it is the one that is tested. 6.3 and versions after 6.4 run (SW-2).
+- *`td-review pr 12`* is the obvious thing to type for pull request 12, and its error says how to check one out. So does
+  `#12`, a web address, and the same after `classify`; a mistyped option is still named first. Reading one from GitHub
+  is IN-4, not built.
+- *Not done.* A Homebrew formula and a release to download.
+- *Tests.* `CLIExitCodeTests`; `Specs/Features/command/exit_codes.feature`.

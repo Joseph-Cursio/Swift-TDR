@@ -23,7 +23,6 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 
 1. **Some ways to weaken or break tests go unnoticed.** A pull request can empty a helper that many tests share, or make a mock always give the right answer. If nothing is broken yet, the report names the changed file but doesn't call it weaker, and the next pull request can break the code unseen. *Judging such a change: medium.* Three other cases are reported too mildly. Deleting a test that passes is only a note, unless the pull request changes nothing but tests, comments and its README, though the first lines name the test. Shared code that calls a new failure a known issue, or deleting a whole test target, is only indeterminate. *Decision first:* should removing a target always be suspicious? Issues [81](https://github.com/Joseph-Cursio/Swift-TDR/issues/81) and [54](https://github.com/Joseph-Cursio/Swift-TDR/issues/54), outcome 3.
 2. **Most of its warnings on good pull requests were wrong.** On 38 of them it gave 22 findings at suspicious or above, and 17 were wrong. Eleven of them are judged better since: three were an output changed on purpose with its snapshot or list of values, which read "Regression masked" at the harshest level and is now to be confirmed, and eight, all in one pull request, came from tests with a known issue. The other causes are tidying and added test cases. Added cases are judged better since. Tidied tests are still suspicious, since TD-Review can't tell that nothing was lost, but the report names the test or helper where the check may be now. Outcome 5.
-3. **Someone new gets no help to start.** The README has no requirements and no install steps, and there is no licence. *A README section, which is drafted in the issue: small. Decision:* which licence? Issue [70](https://github.com/Joseph-Cursio/Swift-TDR/issues/70), outcome 10.
 
 ## 1. I can see what a pull request changed in behaviour, without working it out from the diff
 
@@ -129,9 +128,9 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 
 - **Features:** [the settings file](Features/config/td_review_yml.feature) and [the list of a package's tests](Features/command/inventory.feature).
 - **Works:** it needs no settings to start. A mistake in the settings file stops TD-Review, with the line and the keys it knows.
-- **Not met:** the README has [no requirements, no install steps and no licence](https://github.com/Joseph-Cursio/Swift-TDR/issues/70), and typed as they stand, most of its examples judge TD-Review's own code. `td-review pr 12` for pull request 12 is planned.
+- **Not met:** there is nothing ready-made to install, so TD-Review has to be built from its source. `td-review pr 12` for pull request 12 is planned, and until then [its error](Features/command/exit_codes.feature) says how to check one out.
 - **Gap:** no scenario shows that variables under [`pinned`](../README.md#running-the-matrix) in the settings file reach the tests.
-- **Met when:** someone who finds the project has a report on their own package within a quarter of an hour, from the README alone. Building it took under 3 minutes in a trial, once the steps were known.
+- **Met when:** someone who finds the project has a report on their own package within a quarter of an hour, from the [README](../README.md#getting-started) alone. Building it took under 3 minutes in one trial, and 8 on a slower Mac that was busy.
 
 ## 11. I get the answer soon enough to use it in a review
 
