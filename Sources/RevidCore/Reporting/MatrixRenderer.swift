@@ -69,12 +69,14 @@ public enum MatrixRenderer {
     /// D24, E99: the report's warnings as the text and the Markdown comment print them: the IN-6
     /// warning names its first three paths, and those about the known-flaky list their first ten tests (E128); each
     /// counts the rest, which the JSON lists
-    /// (``MatrixReport/warnings`` keeps every warning whole).
+    /// (``MatrixReport/warnings`` keeps every warning whole). One that names a path with a control character is quoted
+    /// (D22).
     static func shownWarnings(_ report: MatrixReport) -> [String] {
-        KnownFlakyChangeRenderer.shown(report.warnings, of: report).map {
-            ClassificationDisclosures.shownWarning(
-                $0, changedPaths: report.changedPaths, whereListed: ClassificationDisclosures.listedInJSON
-            )
+        KnownFlakyChangeRenderer.shown(report.warnings, of: report).map { warning in
+            ClassificationTextQuoting.quotedLine(ClassificationDisclosures.shownWarning(
+                warning, changedPaths: report.changedPaths, outsidePaths: report.outsidePaths,
+                whereListed: ClassificationDisclosures.listedInJSON
+            ))
         }
     }
 
@@ -189,16 +191,17 @@ public enum MatrixRenderer {
     /// key; each arm's fingerprint and channels; the repetition protocol; the pinned controls; the
     /// disclosures; the cache hits; the integrity limit.
     static func provenance(_ report: MatrixReport) -> [String] {
+        let outside = !report.outsidePaths.isEmpty
         var lines = ["  \(report.header.versionLine)"]
         lines.append("  base: \(report.header.base) (\(ClassificationTextQuoting.quoted(report.header.baseSelection)))")
-        lines += ArmKeyLines.trees(.base, arms: report.arms)
+        lines += ArmKeyLines.trees(.base, arms: report.arms, outside: outside)
         lines.append("  head: \(report.header.head) (\(ClassificationTextQuoting.quoted(report.header.headSelection)))")
-        lines += ArmKeyLines.trees(.head, arms: report.arms)
+        lines += ArmKeyLines.trees(.head, arms: report.arms, outside: outside)
         lines.append("  package: \(ClassificationTextQuoting.quoted(report.header.packagePath))")
         lines.append("  tier \(report.tier.rawValue): " + report.tier.arms.map(\.rawValue).joined(separator: ", "))
         for arm in report.arms {
             lines += armStatusLines(arm)
-            lines += ArmKeyLines.key(of: arm, among: report.arms)
+            lines += ArmKeyLines.key(of: arm, among: report.arms, outside: outside)
             lines += armDetailLines(arm)
         }
         lines += fingerprintLines(report.arms)

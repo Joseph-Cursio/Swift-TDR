@@ -4,6 +4,9 @@ public struct ClassificationResult: Hashable, Sendable, Codable {
     public var rows: [ClassifiedRow]
     /// Every changed path with its class, sorted by path (IN-6).
     public var changedPaths: [ChangedPath]
+    /// E137: the changed files outside the package, relative to the repository root, in the order a report names them.
+    /// They have no class: the package's layout says nothing of them.
+    public var outsidePaths: [String] = []
     /// Header disclosure lines about classification (RP-1, NFR-23), in a fixed order.
     public var disclosures: [String]
     /// Warnings, e.g. unclassified paths (IN-6) or unresolved key collisions.

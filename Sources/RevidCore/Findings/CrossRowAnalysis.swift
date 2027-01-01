@@ -40,6 +40,7 @@ public enum CrossRowAnalysis {
             )
             if diff.testOnly {
                 facts.escalations[.testOnlyPR] = "the PR has no production diff"
+                    + (context.outsidePaths.isEmpty ? "" : " in this package")
                     + (diff.uncountedNote.map { ": \($0)" } ?? "")
             }
             facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)

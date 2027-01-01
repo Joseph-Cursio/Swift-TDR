@@ -17,4 +17,16 @@ struct MatrixRendererHeaderTests {
         #expect(classified.contains("(\"given: x\\302\\23331m\\342\\200\\256y\")\n"))
         #expect(!text.contains("\u{9B}") && !classified.contains("\u{9B}"))
     }
+
+    @Test("So can the name of a changed file in a warning, here and in the comment")
+    func pathInWarning() throws {
+        var report = try LedgerGoldenTests.report()
+        let paths = [ChangedPath(path: "a\u{202E}\nb", change: .added, pathClass: .other, module: nil)]
+        report.changedPaths = paths
+        report.warnings = [ClassificationDisclosures.unclassifiedWarning(["a\u{202E}\nb"]), "it names \"x\\ty\""]
+        for text in [MatrixRenderer.text(report, all: false), MarkdownComment.render(report)] {
+            #expect(text.contains("\"1 changed path(s) not classified (IN-6): a\\342\\200\\256\\nb\"\n"))
+            #expect(!text.contains("\u{202E}") && text.contains("it names \"x\\ty\"\n"))
+        }
+    }
 }

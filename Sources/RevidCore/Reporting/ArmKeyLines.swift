@@ -4,27 +4,29 @@
 enum ArmKeyLines {
     /// `    trees (IN-2): production <hash>, tests <hash>` for `revision`, read from the arms built
     /// from it; for the head, a partition equal to the base's says `(same as base)`. Nothing when
-    /// no arm carries a key.
-    static func trees(_ revision: Revision, arms: [ArmResult]) -> [String] {
+    /// no arm carries a key. The hashes are of the package's own files, so the lines say so when others changed
+    /// (`outside`, E137).
+    static func trees(_ revision: Revision, arms: [ArmResult], outside: Bool = false) -> [String] {
         guard let production = hash(.production, of: revision, arms: arms),
               let test = hash(.test, of: revision, arms: arms) else {
             return []
         }
         func label(_ partition: TreePartition, _ value: String) -> String {
             let same = revision == .head && hash(partition, of: .base, arms: arms) == value
-            return ArmKey.short(value) + (same ? " (same as base)" : "")
+            return ArmKey.short(value) + (same ? " (same as base\(outside ? " in this package" : ""))" : "")
         }
         return ["    trees (IN-2): production \(label(.production, production)), tests \(label(.test, test))"]
     }
 
     /// `    key (IN-2): <hash>`, naming the first earlier arm with the same key (same trees,
     /// fingerprint and tool: CM-18's R01 = R00 when the test tree is unchanged).
-    static func key(of arm: ArmResult, among arms: [ArmResult]) -> [String] {
+    static func key(of arm: ArmResult, among arms: [ArmResult], outside: Bool = false) -> [String] {
         guard let key = arm.key else {
             return []
         }
         let twin = arms.first { $0.arm < arm.arm && $0.key?.key == key.key }
-        let same = twin.map { " (same as \($0.arm.rawValue): same trees, fingerprint and tool)" } ?? ""
+        let trees = outside ? "same trees in this package" : "same trees"
+        let same = twin.map { " (same as \($0.arm.rawValue): \(trees), fingerprint and tool)" } ?? ""
         return ["    key (IN-2): \(ArmKey.short(key.key))\(same)"]
     }
 

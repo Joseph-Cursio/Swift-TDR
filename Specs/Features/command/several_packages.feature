@@ -1,8 +1,8 @@
 Feature: A repository with several packages
 
   revid judges one package at a time: the one in the folder you run it in, or the one `--package-path` names. It writes
-  out the whole repository, so a package can use the one next to it, as Ledger uses Money here. But the report speaks
-  only of the files in the package's own folder.
+  out the whole repository, so a package can use the one next to it, as Ledger uses Money here. The report judges only
+  the files in the package's own folder, and names the changed files outside it.
 
   Background:
     Given the package is in Packages/Ledger
@@ -83,11 +83,8 @@ Feature: A repository with several packages
 
   Rule: The report says when the pull request also changes a package next to this one
 
-    # The new Money is built and tested, but the report never names it, and says "no production hunks" under WHERE TO
-    # LOOK. The report also says that both sides had the "same trees". A test that fails while nothing seems to have
-    # changed looks like a flaky one. IN-6 promises that every changed path is listed.
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/84
-    @wip
+    # The new Money is built and tested, so without its name a test that fails while nothing seems to have changed would
+    # look like a flaky one.
     Scenario: A change to Money breaks a test of Ledger, and the report names Money's folder
       Given Packages/Money/Sources/Money/Money.swift at base is:
         """swift
@@ -101,12 +98,14 @@ Feature: A repository with several packages
         | test                         | R00  | R11    |
         | LedgerTests/writesTheTotal() | PASS | FAIL@A |
       When the pull request is judged
-      Then the report mentions "Packages/Money"
+      Then the report mentions "1 changed file is outside this package"
+      And the report shows where to look:
+        """
+          no production hunks in this package
+          changed outside this package: Packages/Money/Sources/Money/Money.swift
+        """
 
-    # Money's code changes too, so this is no "Test-only PR". revid says so all the same, and adds the suspicious
-    # finding "Test-only change moved outcomes", which blames the new test.
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/84
-    @wip
+    # Money's code changes too, so this is no "Test-only PR" (C3), and the new test needn't be what broke the other (C2).
     Scenario: With a new test in Ledger, it isn't called a test-only pull request
       Given Packages/Money/Sources/Money/Money.swift at base is:
         """swift
@@ -129,3 +128,24 @@ Feature: A repository with several packages
         | LedgerTests/writesTheTotal()  | PASS |      | FAIL@A |
       When the pull request is judged
       Then the report does not mention "Test-only"
+      And the run's findings are:
+        | rule | level      | title                                                  | evidence                                                                           | tests                        |
+        | C2   | suspicious | Only tests changed in this package, yet outcomes moved | 1 test(s) read differently in R00 and R11; 1 file outside this package changed too | LedgerTests/writesTheTotal() |
+        | C3   | neutral    | Only tests changed in this package                     | 1 file outside this package changed too                                            |                              |
+
+    Scenario: The list of changed files names them too
+      Given Packages/Money/Sources/Money/Money.swift at base is:
+        """swift
+        public func written(cents: Int) -> String { "\(cents / 100).\(cents % 100)" }
+        """
+      And Packages/Money/Sources/Money/Money.swift at head is:
+        """swift
+        public func written(cents: Int) -> String { "\(cents / 100),\(cents % 100)" }
+        """
+      When the command is "revid classify"
+      Then it prints the lines:
+        """
+        warning: 1 changed file is outside this package, whose tests may run it; only the package's own are judged (IN-6): Packages/Money/Sources/Money/Money.swift
+
+        Changed paths (0):
+        """

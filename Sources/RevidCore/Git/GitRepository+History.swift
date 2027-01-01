@@ -29,6 +29,37 @@ extension GitRepository {
         return try changedPaths(base, head).contains(where: changed.contains)
     }
 
+    /// The files and submodules outside `prefix` whose contents differ between two commits, relative to ``root`` and
+    /// sorted (E137). As in ``ChangedPathDiff``, a renamed file has both its names here, and one whose mode alone
+    /// changed isn't listed, unless a file became a symbolic link or the reverse.
+    /// Nothing for the repository root, which has no outside.
+    public func changedPaths(_ first: String, _ second: String, outside prefix: String) throws -> [String] {
+        let directory = ChangedPathDiff.normalisedPrefix(prefix)
+        guard !directory.isEmpty else {
+            return []
+        }
+        // Without the last option git leaves out a submodule that `.gitmodules` says to ignore, though it is built.
+        let command = [
+            "-C", root, "diff-tree", "-r", "-z", "--raw", "--no-abbrev", "--no-renames", "--ignore-submodules=none",
+            first, second,
+        ]
+        var records = GitProcess.pathRecords(try GitProcess.checked(command))[...]
+        var paths: [String] = []
+        // `-z` writes `:<mode> <mode> <object> <object> <status>\0<path>\0`.
+        while let record = records.popFirst(), let path = records.popFirst() {
+            let fields = record.split(separator: " ")
+            guard fields.count == 5, path != directory,
+                  ChangedPathDiff.packageRelativePath(path, prefix: directory) == nil else {
+                continue
+            }
+            // The first three digits of a mode say what the entry is: 100 a file, 120 a link, 160 a submodule.
+            if fields[2] != fields[3] || fields[0].dropFirst().prefix(3) != fields[1].prefix(3) {
+                paths.append(path)
+            }
+        }
+        return paths.sorted()
+    }
+
     /// As raw bytes, since a path needn't be UTF-8.
     private func changedPaths(_ first: String, _ second: String) throws -> [Data] {
         try GitProcess.checked(["-C", root, "diff-tree", "-r", "-z", "--name-only", "--no-renames", first, second])

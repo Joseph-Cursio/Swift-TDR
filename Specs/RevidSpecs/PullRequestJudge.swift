@@ -43,6 +43,7 @@ struct PullRequestJudge {
         )
         context.linkage = linkage
         context.changedPaths = report.changedPaths
+        context.outsidePaths = report.outsidePaths
         context.knownFlaky = config.knownFlaky
         context.headTestModules = analysis.head.package.layout.testModules
         let judged = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(report.rows)
@@ -88,7 +89,7 @@ struct PullRequestJudge {
                 line == ClassificationDisclosures.notBuilt ? ClassificationDisclosures.notBuiltForPR : line
             },
             warnings: ClassificationDisclosures.selectionWarnings(selection) + analysis.result.warnings,
-            baseWarnings: selection.baseWarnings
+            baseWarnings: selection.baseWarnings, outsidePaths: analysis.result.outsidePaths
         )
     }
 

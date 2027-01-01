@@ -31,6 +31,9 @@ struct ArmKeyLinesTests {
             "    trees (IN-2): production \(short(ArmKeyFixture.base.production)) (same as base), "
                 + "tests \(short(ArmKeyFixture.head.test))",
         ])
+        #expect(ArmKeyLines.trees(.head, arms: arms, outside: true).first?.contains(
+            "(same as base in this package), tests"
+        ) == true)
     }
 
     @Test("CM-18: an arm whose key equals an earlier arm's names it; arms without keys print nothing")
@@ -41,6 +44,9 @@ struct ArmKeyLinesTests {
         let r00Key = try #require(arms.first?.key?.key)
         #expect(ArmKeyLines.key(of: r01, among: arms) == [
             "    key (IN-2): \(r00Key.prefix(12)) (same as R00: same trees, fingerprint and tool)",
+        ])
+        #expect(ArmKeyLines.key(of: r01, among: arms, outside: true) == [
+            "    key (IN-2): \(r00Key.prefix(12)) (same as R00: same trees in this package, fingerprint and tool)",
         ])
         let keyless = ArmResult(arm: .r00, status: .ran)
         #expect(ArmKeyLines.key(of: keyless, among: [keyless]).isEmpty)

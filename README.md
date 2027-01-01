@@ -188,7 +188,8 @@ The text report lists rows by class, most reviewable first: silenced, dropped,
 modified-assertive, modified-input, modified-structural, new, then support-affected (D24).
 Support-affected rows are collapsed to one line per test target, with the count and a summary of
 causes, followed once by that target's cause list; other rows in that target name its causes by
-count instead of repeating them. The IN-6 warning names the first three unclassified paths.
+count instead of repeating them. The IN-6 warning names the first three unclassified paths,
+and another one the first three changed files outside the package (E137).
 `--all` affects the text report only: it lists support-affected rows one by one and adds the
 unchanged rows. The JSON report always carries every row and the full warning text.
 

@@ -18,7 +18,9 @@ public enum DisabledRules {
         } else if context.linkage.moduleReach == nil {
             disabled.append(DisabledRule(rules: [.c04], scope: "static arm", reason: "no static manifest layout"))
         } else if context.linkage.hunks.allSatisfy({ $0.module == nil }) {
-            disabled.append(DisabledRule(rules: [.c04], scope: "static arm", reason: "no production module touched"))
+            let place = context.outsidePaths.isEmpty ? "" : " in this package"
+            let reason = "no production module touched" + place
+            disabled.append(DisabledRule(rules: [.c04], scope: "static arm", reason: reason))
         }
         let frameworks = Array(Set(rows.map(\.framework))).sorted()
         for framework in frameworks {

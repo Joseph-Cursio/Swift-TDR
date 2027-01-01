@@ -31,6 +31,12 @@ enum ClassificationTextQuoting {
         return result + "\""
     }
 
+    /// `text`, a line that may name paths and may have quoted some of them itself: quoted only when it still holds a
+    /// character that a terminal or a reader wouldn't show as it is.
+    static func quotedLine(_ text: String) -> String {
+        text.unicodeScalars.contains { needsEscape($0) && $0 != "\"" && $0 != "\\" } ? quoted(text) : text
+    }
+
     /// D22: C0 controls, DEL, C1 controls, U+2028 / U+2029, `"`, `\`, and the bidirectional
     /// controls U+200E, U+200F, U+202A–U+202E and U+2066–U+2069.
     private static func needsEscape(_ scalar: Unicode.Scalar) -> Bool {

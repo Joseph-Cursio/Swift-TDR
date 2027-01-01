@@ -2,6 +2,8 @@
 /// its test revision's test partition, the EX-10 fingerprint and the tool version. Two arms (or two
 /// runs) with equal keys built the same trees under the same environment with the same tool, so a
 /// rebase that leaves both partitions unchanged keeps every key; a later cache (EX-15) keys on it.
+/// Both partitions are of the package's own files. One beside it in the repository that its tests run isn't in the key
+/// (E137), so a cache needs more than this.
 public struct ArmKey: Hashable, Sendable, Codable {
     /// The arm's key.
     public var key: String

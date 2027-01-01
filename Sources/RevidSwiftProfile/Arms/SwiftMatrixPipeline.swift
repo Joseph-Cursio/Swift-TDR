@@ -173,7 +173,7 @@ public enum SwiftMatrixPipeline {
                     ),
                 ]
                 .compactMap(\.self),
-            baseWarnings: selection.baseWarnings
+            baseWarnings: selection.baseWarnings, outsidePaths: analysis.result.outsidePaths
         )
         return RoutineDisclosures.marked(report)
     }
