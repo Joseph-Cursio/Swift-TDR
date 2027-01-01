@@ -419,7 +419,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | CL-2 | **Support-affected over-approximates by default.** Any change to test support, resources, snapshots or the test build declaration marks every test in the dependent test targets. Narrowing by call graph is opt-in (`--support-scope callgraph`) and labelled `narrowed`. Missing a helper would hide S1/S3 | P0 | Changing one helper, or the module that its file imports, marks all tests in its target Support-affected by default. With narrowing on, only the tests that call it are marked, and the header shows `narrowed` |
 | CL-3 | Separate structural / assertive / input-changed by comparing assertion sets (expected values, operators, tolerances, requirement strength, count), literal inputs, and **control flow around assertions** (new error swallowing, an early exit before an assertion, an assertion moved under a condition). `unknown` ⇒ assertive. The direction is recorded (`stricter` / `looser` / `changed` / `unknown`). **Harness literals of a randomised test** (trial count or budget, generator range or alphabet, an added filter, a constant generator) are input or assertive with a recorded direction, never structural (profile rule: SW-16b, which adds two `looser` kinds: `budget-reduced` and `looser (domain)`) | P0 (harness literals: P1, gated on VA-9) | `== 3` → `<= 3` is assertive/looser. Renaming a local is structural. Wrapping an assertion in error swallowing is assertive/looser, and so is removing a call of a helper that holds an assertion (E139). Changing a literal argument is input. Adding cases to a written-out list of them, with nothing else changed, is input/`stricter` (M2s). Raising a property test's trial count is assertive/`stricter` (M2s), not M2 |
 | CL-4 | Expectation-rerecorded for configured snapshot globs | P1 | Changing only a snapshot marks the tests that reference it |
-| CL-5 | Silenced detection (profile markers, SW-15) | P0 | Adding a disable trait gives Silenced, and X-rules apply |
+| CL-5 | Silenced detection (profile markers, SW-15) | P0 | Adding a disable trait gives Silenced, and X-rules apply. So does a disable trait that loses its condition; no marker silences a test that was plainly off (E147) |
 | CL-6 | Config-dependent flag and the evaluated condition per arm | P1 | — |
 | CL-7 | Production diff summary: hunks, changed symbols (profile `changed_symbols`), test-only and production-only PRs | P0 | A test-only PR enables C2/C3 |
 | CL-8 | **Classifier contradiction:** a Modified-structural row whose old and new versions disagree on the same code is reclassified as assertive and flagged `classifier-contradiction`. It reads only determinate cells (§6.7), so a FLAKY or UNCONFIRMED cell, including a sampled one (NO-6), never triggers it | P0 | Fixture: a "structural" edit that changes R10 vs R11 is reclassified and flagged. A structural edit whose R10 cell is `FLAKY(2/3)` is not |
@@ -478,7 +478,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | Class | Cells read |
 |---|---|
 | Unchanged | R00 → R11 |
-| Support-affected | U-rules: R00 → R10 (code effect). S-rules: all four |
+| Support-affected | U-rules: R00 → R10 (code effect); U8 and U9 also R11 (E144, E147). S-rules: all four |
 | New | R01 → R11 |
 | Modified-* | old version R00 → R10 · new version R01 → R11 |
 | Dropped, Silenced | R00 → R10 (base test tree) |
@@ -502,7 +502,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | U6 | P→SKIPPED | suspicious | Newly skipped at runtime | A guarantee stopped being checked | An environment-gated test on a different host |
 | U7 | head-side XPASS (any class) | note | Known issue no longer reproduces | The recorded issue stopped happening, so the test fails now if it still has its `withKnownIssue` | Fixed on purpose; the marker is not yet removed |
 | U8 | any→D, and R11 D | suspicious | Unchanged test no longer compiles at head | The PR breaks its own suite's build | An API change whose test edits are missing |
-| U9 | SKIPPED→SKIPPED | neutral | Skipped both sides | Not counted as held | — |
+| U9 | SKIPPED→SKIPPED, and R11 SKIPPED | neutral | Skipped both sides | Not counted as held | — |
 | U10 | XFAIL→XFAIL, and no other cell green | neutral | Known issue on both sides | Not counted as held | — |
 | S1 | R00 R · R10 R · R01 P · R11 P | **suspicious** | Green by fixture | The support change, not the code, turned it green | The fixture was really wrong |
 | S3 | R00 P · R10 R · R11 P, unless S5 | **most-suspicious** | Regression masked by a support change | The new code breaks the test, and the support edit hides that | A legitimate fixture migration that happens to coincide |
@@ -923,7 +923,7 @@ The core holds identity matching, classification, rules, commit review, the tool
   - resources named by literal.
 
   It is used **only** for `--support-scope callgraph` (CL-2). The default over-approximates by target. IndexStoreDB is a P2 upgrade.
-- **SW-15 (P0) Silence markers** (any of these newly added):
+- **SW-15 (P0) Silence markers** (any of these newly added; whether the test was or is plainly switched off decides first, E147):
   - `.disabled(...)`;
   - `.enabled(if:)`, including conditions that read the environment;
   - `withKnownIssue { }` wrapping the body, including `isIntermittent: true`;

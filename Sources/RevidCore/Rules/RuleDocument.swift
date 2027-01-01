@@ -10,7 +10,7 @@ public enum RuleDocument {
             "",
             "Generated from `Sources/RevidCore/Rules/` by `revid rules`. `RuleDocumentTests` checks that this file is",
             "current; rewrite it with `REVID_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.",
-            "Decisions E34–E50, E127, E133 and E144 in `docs/execution-decisions.md` explain the semantics.",
+            "Decisions E34–E50, E127, E133, E144 and E147 in `docs/execution-decisions.md` explain the semantics.",
             "",
         ]
         lines += key() + readSets() + evaluation() + catalogue(table) + texts(table)

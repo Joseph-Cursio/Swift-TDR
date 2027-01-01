@@ -369,6 +369,66 @@ Feature: A test the pull request removed or silenced
         | @Test(.disabled(if: isSlow)) | note  |
         | @Test(.enabled(if: !isSlow)) | note  |
 
+    # The marker is the one that it had, but where the condition let it run it now never does (E147).
+    Scenario: A test that ran on a condition and is now plainly off is a removed test
+      Given Sources/Ledger/Ledger.swift, the same at base and head, is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        let isSlow = false
+        @Test(.disabled(if: isSlow)) func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        let isSlow = false
+        @Test(.disabled("flaky")) func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R10  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding              | level      |
+        | LedgerTests/totals() | X2 Redundant removal | suspicious |
+
+    # It can only run more than it did, so nothing was taken away (E147).
+    Scenario: A test that was plainly off and now has a condition is not silenced
+      Given Sources/Ledger/Ledger.swift, the same at base and head, is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        let isSlow = true
+        @Test(.disabled("flaky")) func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        let isSlow = true
+        @Test(.enabled(if: !isSlow)) func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00     | R01     | R10     | R11     |
+        | LedgerTests/totals() | SKIPPED | SKIPPED | SKIPPED | SKIPPED |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding               | level   |
+        | LedgerTests/totals() | U9 Skipped both sides | neutral |
+
     Scenario: A whole suite is one line of the report
       Given Sources/Ledger/Ledger.swift at base is:
         """swift

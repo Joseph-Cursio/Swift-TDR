@@ -196,6 +196,41 @@ Feature: When a test counts as silenced
         | gets another reason  | @Test(.disabled("flaky")) func total() { #expect(ledger.total == 3) } | support-affected   | trait Tests/LedgerTests/LedgerTests.swift |
         | has its check loosened | @Test(.disabled("slow")) func total() { #expect(ledger.total <= 3) }  | modified-assertive |                                           |
 
+    # It never ran, so nothing can silence it, also when the new trait has a marker that the old one didn't (E147).
+    Scenario: A test that was switched off now runs on a condition
+      Given the test file at base:
+        """swift
+        @Test(.disabled("slow")) func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test(.enabled(if: isNightly)) func total() { #expect(ledger.total == 3) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class            | marker | cause                                     |
+        | LedgerTests/total() | support-affected |        | trait Tests/LedgerTests/LedgerTests.swift |
+
+    # The marker was there before, but the test ran where the condition let it, and now it runs nowhere (E147).
+    Scenario Outline: A test that ran on a condition is <change>
+      Given the test file at base:
+        """swift
+        @Test(.disabled(if: isLinux)) func total() { #expect(ledger.total == 3) }
+        """
+      And the test file at head:
+        """swift
+        @Test(<trait>) func total() { #expect(ledger.total == 3) }
+        """
+      When the tests are classified
+      Then the change classes are:
+        | test                | class   | marker   | cause                                     |
+        | LedgerTests/total() | <class> | <marker> | trait Tests/LedgerTests/LedgerTests.swift |
+
+      Examples:
+        | change                      | trait                | class            | marker   |
+        | switched off for good       | .disabled("flaky")   | silenced         | disabled |
+        | switched off on another one | .disabled(if: isMac) | support-affected |          |
+
     # Each one is counted, so a second hides something the first didn't (D4).
     Scenario: A test with a known issue gets a second one
       Given the test file at base:

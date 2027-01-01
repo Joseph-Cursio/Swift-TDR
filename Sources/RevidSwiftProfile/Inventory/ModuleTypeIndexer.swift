@@ -146,7 +146,8 @@ final class ModuleTypeIndexer: SyntaxVisitor {
             superclassText: superclass,
             scope: scope,
             isFilePrivate: TestSyntax.isFilePrivate(node.modifiers),
-            isSwitchedOff: traits.isSwitchedOff
+            switchedOffBy: traits.switchedOffBy,
+            mayBeSwitchedOff: traits.mayBeSwitchedOff
         ))
         inherit(node.inheritanceClause, to: path, scope: scope)
         index.widenAccess(DeclarationAccess(node), of: typePath)

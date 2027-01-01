@@ -4019,8 +4019,8 @@ E35, E40 and E106, #60).**
   a test-only pull request X2 says what it did before.
 - *Groups.* Such rows share a group per file, before their hunks, so one disabled suite is one line.
 - *What it misses.* `.enabled(if: 1 > 2)` and other conditions that are false without being written so, `XCTSkip` at the
-  top of a test, and a test that was already silenced by a marker of the same kind (`.disabled(if: isCI)` to
-  `.disabled()`), which isn't Silenced at all. They read as before.
+  top of a test. They read as before. A test that was already silenced by a marker of the same kind
+  (`.disabled(if: isCI)` to `.disabled()`) was missed too, until E147.
 - *Tests.* `SwitchedOffTests`, `SwitchedOffFindingTests`; `Specs/Features/rules/dropped_and_silenced.feature`; planted
   `x1-silenced/control` and `x5-silenced-not-executable/control`.
 
@@ -4171,3 +4171,23 @@ E35, E40 and E106, #60).**
   (`struct Item: Priced {}`) whose protocol or superclass comes from the other module, as D9 doesn't compare those.
 - *Schema.* 1.12: the cause `imports`.
 - *Tests.* `ImportChangeTests`; `Specs/Features/rules/shared_test_code.feature`; the planted `s3-swapped-import`.
+
+**E147. Switching a test off is silencing it, and switching it on isn't, whatever the marker (D4, D7, SW-15, X2, X5; amends E141, #109).**
+- *The problem.* D4 went by the names of the markers alone. `.disabled(if: isCI)` and `.disabled("off")` have the same one,
+  so a test that lost its condition and never runs any more wasn't silenced. `.disabled("off")` and `.enabled(if: isCI)`
+  have different ones, so a test that runs again was, and read X5, suspicious.
+- *Now.* E141's fact is compared. A test that is plainly off and wasn't is silenced, and the marker that does it is named.
+  No marker silences a test that was plainly off: whatever is added, it can't run less than never. It is support-affected
+  by its trait (D7), or modified when its body changed. One whose function is no test any more (D6) is still silenced.
+- *Not known.* `.disabled(why)` is off when `why` is the comment, and has a condition when it is a function's name. Only an
+  added marker silences such a test, so a reworded reason doesn't. And where the base has two tests of one name in the
+  branches of an `#if`, one of them live, an added marker silences as before, since either may have been the one that ran.
+  Where the head has two, one of them live, the other is silenced by an added marker, but not called switched off (X2).
+- *A test that is switched on again* is skipped with the old test code (R00, R10) and runs with the new (R01, R11). U9
+  read only the first two and said "Skipped both sides", neutral, also when the test fails on the new code. It asks for
+  R11 too now, so such a row is Indeterminate, as one that leaves `#if false` already was.
+- *Unchanged.* One condition for another: `.disabled(if: isCI)` → `.disabled(if: isMac)` is a trait change, and
+  `.disabled(if: isCI)` → `.enabled(if: isMac)` adds a marker and is silenced, as nobody can say from the source which
+  is stricter.
+- *Tests.* `SwitchedOffTests`, `SilencingTraitChangeTests`; `Specs/Features/classification/silencing.feature`,
+  `Specs/Features/rules/dropped_and_silenced.feature`, `Specs/Features/rules/unchanged.feature`.

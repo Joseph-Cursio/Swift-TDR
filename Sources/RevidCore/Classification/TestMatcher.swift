@@ -20,6 +20,11 @@ struct TestMatcher {
         var match: TestMatch
         /// E106: the entries are read without a fold one of them had (``ChangeClassifier``).
         var isUnfolded = false
+        /// E147: the base has another test of this name that isn't plainly off, as in the other branch of an `#if`:
+        /// which of the two ran isn't known.
+        var hasOtherLiveBase = false
+        /// E147: so has the head, where this one is plainly off.
+        var hasOtherLiveHead = false
     }
 
     /// A test left unmatched on one side, with links to the tests it might have become
@@ -74,6 +79,13 @@ struct TestMatcher {
         }
         leftovers.base = leftovers.base.indices.filter { silenced[$0] == nil }.map { leftovers.base[$0] }
         Self.linkCollisionLeftovers(ambiguousKeys, base: &leftovers.base, head: &leftovers.head)
+        let liveBase = Set(resolvedBase.filter { !$0.isSwitchedOff }.map(\.key))
+        let liveHead = Set(resolvedHead.filter { !$0.isSwitchedOff }.map(\.key))
+        for index in pairs.indices {
+            let (old, new) = (pairs[index].base, pairs[index].head)
+            pairs[index].hasOtherLiveBase = old.isSwitchedOff && liveBase.contains(old.key)
+            pairs[index].hasOtherLiveHead = new.isSwitchedOff && liveHead.contains(new.key)
+        }
         pairs.sort { lhs, rhs in
             if Self.precedes(lhs.base, rhs.base) { return true }
             return !Self.precedes(rhs.base, lhs.base) && Self.precedes(lhs.head, rhs.head)
