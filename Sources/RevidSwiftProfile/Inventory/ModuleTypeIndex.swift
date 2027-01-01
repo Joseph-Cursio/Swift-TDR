@@ -64,7 +64,7 @@ struct ModuleTypeIndex {
 
     var declarations: [String: [Declaration]] = [:]
     /// D4: `@Suite` silencing traits of each type's primary declaration.
-    var suiteMarkers: [String: [SilenceMarker]] = [:]
+    var suiteSilence: [String: SuiteSilence] = [:]
     /// D15: types whose primary declaration has `@available`.
     var availabilityPaths: Set<String> = []
     /// D6: types with an `@Suite` attribute or `@Test` members in any declaration or extension.
@@ -204,8 +204,8 @@ struct ModuleTypeIndex {
     }
 
     /// D4: `@Suite` silencing traits of the type and every enclosing type, outermost first.
-    func suiteMarkers(for path: [String]) -> [SilenceMarker] {
-        prefixes(of: path).flatMap { suiteMarkers[$0] ?? [] }
+    func suiteSilence(for path: [String]) -> SuiteSilence {
+        prefixes(of: path).compactMap { suiteSilence[$0] }.reduce(into: SuiteSilence()) { $0.add($1) }
     }
 
     /// D15: the type or an enclosing type has `@available` on its primary declaration.

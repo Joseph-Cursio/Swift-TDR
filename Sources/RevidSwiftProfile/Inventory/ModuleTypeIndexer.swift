@@ -148,9 +148,11 @@ final class ModuleTypeIndexer: SyntaxVisitor {
         inherit(node.inheritanceClause, to: path, scope: scope)
         index.widenAccess(DeclarationAccess(node), of: typePath)
         let suiteAttribute = TestSyntax.suiteAttribute(in: node.attributes)
-        let markers = TestAttributeReader.read(suiteAttribute).silenceMarkers
-        if !markers.isEmpty {
-            index.suiteMarkers[typePath, default: []] += markers
+        let traits = TestAttributeReader.read(suiteAttribute)
+        if !traits.silenceMarkers.isEmpty {
+            index.suiteSilence[typePath, default: SuiteSilence()].add(
+                SuiteSilence(markers: traits.silenceMarkers, isSwitchedOff: traits.isSwitchedOff)
+            )
         }
         if TestSyntax.hasAvailability(node.attributes) {
             index.availabilityPaths.insert(typePath)

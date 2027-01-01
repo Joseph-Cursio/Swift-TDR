@@ -46,14 +46,22 @@ public enum CrossRowAnalysis {
                     + (context.outsidePaths.isEmpty ? "" : " in this package")
                     + (diff.uncountedNote.map { ": \($0)" } ?? "")
             }
-            facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
-            if let named = facts.diagnosticHunks, let first = named.first,
-               named.allSatisfy({ !linkedByEdited.contains($0) }) {
-                facts.escalations[.diagnosticHunksUnlinked] = "its R10 diagnostics name \(first)"
-                    + (named.count > 1 ? " and \(named.count - 1) more" : "") + ", which no new or modified test links"
+            if row.facts.isSwitchedOff {
+                facts.escalations[.switchedOff] = "switched off, though it passes on the new code"
             }
+            facts.diagnosticHunks = linkage.diagnosticHunks(of: row.identity)
+            facts.escalations[.diagnosticHunksUnlinked] = unlinked(facts.diagnosticHunks ?? [], among: linkedByEdited)
             return facts
         }
+    }
+
+    /// X3: why `named`, the hunks the R10 diagnostics name, raise it: no new or modified row links any.
+    private static func unlinked(_ named: [HunkID], among linkedByEdited: Set<HunkID>) -> String? {
+        guard let first = named.first, named.allSatisfy({ !linkedByEdited.contains($0) }) else {
+            return nil
+        }
+        return "its R10 diagnostics name \(first)" + (named.count > 1 ? " and \(named.count - 1) more" : "")
+            + ", which no new or modified test links"
     }
 
     /// X1r: the claimed rows, and the `possible-split` partners, that share a hunk with `row`,

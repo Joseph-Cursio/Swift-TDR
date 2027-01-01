@@ -41,7 +41,7 @@
           "test": "ShopTests/liveRates()",
           "class": "silenced",
           "primary": "X2",
-          "level": "note",
+          "level": "suspicious",
           "cells": { "R00": "PASS", "R10": "PASS" },
           "fires": ["X2"],
           "must_not_fire": ["X5"]

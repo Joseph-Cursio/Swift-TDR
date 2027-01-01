@@ -145,9 +145,9 @@ struct RuleTableValidatorTests {
             }
             if parts.count > 1 {
                 let raised = parts[1].split(separator: " ").first.map(String.init)
-                #expect(raised == spec.escalation?.level.rawValue, "\(id): \(columns[3])")
+                #expect(Set(spec.escalations.map(\.level.rawValue)) == Set([raised]), "\(id): \(columns[3])")
             } else {
-                #expect(spec.escalation == nil, "\(id) escalates, but §7.7 gives one level")
+                #expect(spec.escalations.isEmpty, "\(id) escalates, but §7.7 gives one level")
             }
         }
     }

@@ -145,6 +145,7 @@ public struct ChangeClassifier: Sendable {
         if !addedMarkers.isEmpty {
             row.changeClass = .silenced
             row.silenceMarkers = addedMarkers
+            row.isSwitchedOff = head.isSwitchedOff && !base.isSwitchedOff
         } else if base.bodyHash != head.bodyHash || base.foldedBodyHash != head.foldedBodyHash
             || base.arguments?.text != head.arguments?.text {
             // E106: a folded assertion helper's edit is an edit of its callers' bodies.

@@ -3735,8 +3735,7 @@ run with no results is halved like a stopped one; tests that hang only together 
   names three, in the table's order. "guarantees removed" still counts them by rule. An Indeterminate one is named
   without the reason, which the table has.
 - *What it is.* A fact, as E126's line is: no rule changes, and the JSON's schema stays, as every row has its class.
-- *Left open.* Whether switching off a test that passes should always be suspicious: a test merged into another reads
-  the same (#87).
+- *Left open, and settled in E141.* Whether switching off a test that passes should always be suspicious.
 - *Tests.* `SwiftCodeTests`, `SameCodeFilesTests`, `RemovedTestsTests`, `RemovedTestsEndToEndTests` (`REVID_E2E=1`);
   `Specs/Features/rules/dropped_and_silenced.feature`.
 - *Question for the PRD.* RP-2 has no headline item for this line either; it comes between E128's and E125's.
@@ -3999,3 +3998,23 @@ E35, E40 and E106, #60).**
   repository's names, which the Markdown comment shows as code spans. The JSON has them in `annotations`. A group shows
   the remarks that all its rows have.
 - *Tests.* `FindingRemarkTests`; `Specs/Features/rules/dropped_and_silenced.feature`.
+
+**E141. A passing test that is plainly switched off is suspicious, whatever else changes (X2, SW-15, NZ-1; amends E46, E48 and E129, #87).**
+- *The rule.* A silenced row that reads X2 is suspicious when the source alone shows that the test never runs:
+  `.disabled()` or `.disabled("flaky")` on the test or a suite around it, `.disabled(if: true)`, `.enabled(if: false)`,
+  or code that is never compiled (`#if false`). It says "switched off, though it passes on the new code". That pass
+  shows that the change is no reason to switch it off; a flaky or slow test deserves one question from the reviewer.
+  Until now X2 was a note whenever code changed too.
+- *Unchanged.* A deleted test, since merging and moving tests is normal in a refactor. A real condition, `XCTSkip`, a
+  known issue or a retry loop, since the test may still check something. And "no longer discoverable", which revid also
+  reads from a related name alone.
+- *How it is known.* `InventoryEntry.isSwitchedOff`, not encoded. A marker of its own for `.disabled(if:)` was refused:
+  a test that goes from `.disabled()` to `.disabled(if: isCI)`, so partly back on, would read as newly silenced.
+- *The table.* A rule can have several conditions that raise it. The first that holds is the one the report gives, so in
+  a test-only pull request X2 says what it did before.
+- *Groups.* Such rows share a group per file, before their hunks, so one disabled suite is one line.
+- *What it misses.* `.enabled(if: 1 > 2)` and other conditions that are false without being written so, `XCTSkip` at the
+  top of a test, and a test that was already silenced by a marker of the same kind (`.disabled(if: isCI)` to
+  `.disabled()`), which isn't Silenced at all. They read as before.
+- *Tests.* `SwitchedOffTests`, `SwitchedOffFindingTests`; `Specs/Features/rules/dropped_and_silenced.feature`; planted
+  `x1-silenced/control` and `x5-silenced-not-executable/control`.

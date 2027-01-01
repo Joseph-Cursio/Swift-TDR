@@ -40,8 +40,8 @@ public enum EnumerationSpace {
         ClassVariant(changeClass: .silenced, direction: nil, full: true),
     ]
 
-    /// The cross-row facts a class's rules read: replacement, test-only and X3's diagnostic state
-    /// for Dropped and Silenced; a linked unclaimed hunk for New.
+    /// The cross-row facts a class's rules read: replacement, test-only, switched off and X3's diagnostic
+    /// state for Dropped and Silenced; a linked unclaimed hunk for New.
     public static func crossFacts(_ changeClass: ChangeClass) -> [CrossRowFacts] {
         let hunk = HunkID(path: "Sources/Lib/A.swift", start: 1, end: 2)
         switch changeClass {
@@ -51,10 +51,11 @@ public enum EnumerationSpace {
         case .dropped, .silenced:
             var facts: [CrossRowFacts] = []
             for replacement in [nil, FindingLinks(replacement: [TestKey(module: "M", suitePath: [], name: "r()")])] {
-                for testOnly in [false, true] {
+                for raised in [[], [.testOnlyPR], [.switchedOff]] as [[EscalationCondition]]
+                where changeClass == .silenced || raised != [.switchedOff] {
                     for diagnostics in [nil, [], [hunk]] as [[HunkID]?] {
                         var escalations: [EscalationCondition: String] = [:]
-                        if testOnly { escalations[.testOnlyPR] = "test-only" }
+                        for condition in raised { escalations[condition] = condition.rawValue }
                         if diagnostics?.isEmpty == false { escalations[.diagnosticHunksUnlinked] = "unlinked" }
                         facts.append(CrossRowFacts(
                             replacement: replacement, escalations: escalations, diagnosticHunks: diagnostics

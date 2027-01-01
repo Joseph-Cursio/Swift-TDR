@@ -99,7 +99,7 @@ public enum RuleDocument {
         ]
         for spec in table.specs {
             var level = spec.level.rawValue
-            if let escalation = spec.escalation {
+            for escalation in spec.escalations {
                 level += "; \(escalation.level.rawValue) if \(escalation.condition.rawValue)"
             }
             if spec.pendingInCommitReview {

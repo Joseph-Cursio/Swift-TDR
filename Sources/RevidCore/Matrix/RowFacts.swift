@@ -20,6 +20,8 @@ public struct RowFacts: Hashable, Sendable, Codable {
     public var isSupportReachedByMove = false
     /// E139: the functions that the test's checks may be in now. Never encoded: M2's finding names them.
     public var checksMovedInto: [String] = []
+    /// E141: the test is still there, and the source alone shows that it never runs. Never encoded: X2 says so.
+    public var isSwitchedOff = false
 
     private enum CodingKeys: String, CodingKey {
         case direction, flags, links, supportCauses, trialBudgets, silenceMarkers
@@ -56,6 +58,7 @@ public struct RowFacts: Hashable, Sendable, Codable {
         )
         isSupportReachedByMove = row.isSupportReachedByMove
         checksMovedInto = row.checksMovedInto
+        isSwitchedOff = row.isSwitchedOff
     }
 
     /// The files of ``supportCauses``, once each and sorted, as NZ-1's support key lists them.

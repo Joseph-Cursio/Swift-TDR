@@ -11,7 +11,7 @@ struct TestDeclarationContext {
     var framework: String
     /// SW-15, D4: markers from the `@Suite` traits of the test's type and its enclosing
     /// types, in any file of the target.
-    var suiteMarkers: [SilenceMarker]
+    var suiteSilence: SuiteSilence
     /// D4: `XCTSkip` / `XCTExpectFailure` occurrences in the setUp, setUpWithError or init of
     /// the test's type (and, for a class, its ancestors in the target).
     var setUpMarkers: [SilenceMarker] = []
@@ -39,7 +39,7 @@ enum TestEntryFactory {
         var attributeFacts = TestAttributeReader.read(attribute)
         attributeFacts.arguments?.parameters = BodyHasher.normalisedText(function.signature.parameterClause)
         let extracted = BodyFactsExtractor.extract(from: body, hasSyntaxErrors: function.hasError)
-        let markers = deduplicated(attributeFacts.silenceMarkers + context.suiteMarkers)
+        let markers = deduplicated(attributeFacts.silenceMarkers + context.suiteSilence.markers)
             + EnclosingIfClause.markers(for: context.enclosingClauses)
             + context.setUpMarkers
             + extracted.silenceMarkers
@@ -56,7 +56,7 @@ enum TestEntryFactory {
             flags.insert(.randomisedInputs)
         }
 
-        return InventoryEntry(
+        var entry = InventoryEntry(
             key: context.key,
             file: context.file,
             span: context.span,
@@ -69,6 +69,9 @@ enum TestEntryFactory {
             body: extracted.facts,
             flags: flags
         )
+        entry.isSwitchedOff = attributeFacts.isSwitchedOff || context.suiteSilence.isSwitchedOff
+            || context.enclosingClauses.contains(where: \.isCompiledOut)
+        return entry
     }
 
     /// ID-1, D2: no tokens between the braces.

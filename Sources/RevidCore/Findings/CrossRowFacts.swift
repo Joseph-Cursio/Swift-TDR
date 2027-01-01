@@ -24,9 +24,11 @@ public struct CrossRowFacts: Hashable, Sendable {
 
     /// The level `spec` takes on this row.
     public func level(of spec: RuleSpec) -> VerdictLevel {
-        guard let escalation = spec.escalation, escalations[escalation.condition] != nil else {
-            return spec.level
-        }
-        return escalation.level
+        raised(spec)?.level ?? spec.level
+    }
+
+    /// The first of `spec`'s escalations whose condition holds.
+    func raised(_ spec: RuleSpec) -> Escalation? {
+        spec.escalations.first { escalations[$0.condition] != nil }
     }
 }

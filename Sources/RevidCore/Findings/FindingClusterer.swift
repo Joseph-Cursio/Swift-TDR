@@ -57,6 +57,10 @@ public enum FindingClusterer {
         if row.changeClass == .supportAffected, !row.facts.supportCauses.isEmpty {
             return make("support", row.facts.supportPaths.joined(separator: ", "))
         }
+        // E141: a suite switched off is one act, whatever code its tests name.
+        if finding.rule == .x02, row.facts.isSwitchedOff {
+            return make("reason", ClassificationTextQuoting.quoted(row.file))
+        }
         if let issue = decisiveIssue(row, finding: finding, table: table) {
             return make("message", issue)
         }

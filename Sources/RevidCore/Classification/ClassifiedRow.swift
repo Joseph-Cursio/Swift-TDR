@@ -36,6 +36,9 @@ public struct ClassifiedRow: Hashable, Sendable, Codable {
     /// E139: the functions, each with its file, that calls in place of the test's assertions lead to. Set by
     /// classification and never encoded.
     public var checksMovedInto: [String] = []
+    /// E141: for a Silenced row, the head version is plainly switched off and the base version is not. Set by
+    /// classification and never encoded.
+    public var isSwitchedOff = false
 
     public init(
         key: TestKey,

@@ -330,7 +330,7 @@ final class TestDeclarationVisitor: SyntaxVisitor {
             file: file,
             span: span(of: node),
             framework: framework,
-            suiteMarkers: index.suiteMarkers(for: suitePath),
+            suiteSilence: index.suiteSilence(for: suitePath),
             setUpMarkers: index.setUpMarkers(for: suitePath),
             enclosingClauses: ifConfigClauses,
             isConfigDependentByPlacement: !ifConfigClauses.isEmpty || scopes.last?.hasAvailability == true

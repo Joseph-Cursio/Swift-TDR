@@ -32,7 +32,10 @@ public enum RemovedRules {
                 benign: "A duplicate or merged test"
             ),
             scope: scope, pattern: .cells(CellConstraint(.old, .pass), CellConstraint(.new, .pass))
-        ).escalating(.testOnlyPR, to: .suspicious).prd("P→P"),
+        )
+            .escalating(.testOnlyPR, to: .suspicious)
+            .escalating(.switchedOff, to: .suspicious)
+            .prd("P→P"),
         RuleSpec(
             .x03, .note,
             RuleText(

@@ -105,7 +105,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | U10 | neutral | unchanged, support-affected | XFAIL→XFAIL, and no other cell green | reports-expected-failure | — | — | on |
 | X1 | most-suspicious | dropped, silenced | P→R, no replacement link | — | — | R10 | on |
 | X1r | suspicious | dropped, silenced | P→R, and an N1/N6/M3/M5/M10 row (or a split link) links to a hunk the dropped test links to | linkage | — | R10 | needs static linkage (WL-1) |
-| X2 | note; suspicious if test-only-pr | dropped, silenced | P→P | — | — | — | on |
+| X2 | note; suspicious if test-only-pr; suspicious if switched-off | dropped, silenced | P→P | — | — | — | on |
 | X3 | note; suspicious if diagnostic-hunks-unlinked | dropped, silenced | P→D | — | — | R10 | raise needs static linkage (WL-1) |
 | X4 | note | dropped, silenced | R→any | — | — | R00 | on |
 | X5 | suspicious | silenced | Silenced; R00 or R10 SKIPPED in this environment | reports-skipped | — | — | on |
@@ -167,7 +167,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 
 ## FI-5 enumeration
 
-231546 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
+235866 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
 
 ### Z1 set
 

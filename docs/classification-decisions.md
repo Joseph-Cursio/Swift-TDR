@@ -48,7 +48,9 @@ suite. Markers: `.disabled`, `.enabled(if:)`, `withKnownIssue` (with
 enclosing the test declaration, so newly nesting a test in another `#if` is Silenced, even
 inside a file already wrapped in `#if canImport(Testing)`), and `compiled-out` (an enclosing
 clause can never be active: `#if false`, `#if 0`, or the `#else` of `#if true`; so changing
-`#if DEBUG` to `#if false` is Silenced). For an inherited XCTest identity (D21) the
+`#if DEBUG` to `#if false` is Silenced). A marker doesn't say whether a condition is real: `.disabled()` and
+`.disabled(if: isCI)` have the same one, and that a test is plainly switched off is a fact of its own (E141). For an
+inherited XCTest identity (D21) the
 placement is the concrete subclass's (and every intermediate class's), not only the
 ancestor method's.
 Markers are counted **per occurrence**, not deduplicated: a second `withKnownIssue` or a

@@ -9,6 +9,8 @@ struct AttributeFacts {
     var traits: [String] = []
     /// SW-15, D4: `.disabled(...)` and `.enabled(if:)` traits.
     var silenceMarkers: [SilenceMarker] = []
+    /// E141: one of the traits keeps the test from ever running.
+    var isSwitchedOff = false
     /// D8: the `arguments:` collections, when parameterised.
     var arguments: ArgumentsFacts?
 }
@@ -33,6 +35,7 @@ enum TestAttributeReader {
             } else {
                 if let marker = silenceMarker(argument.expression) {
                     facts.silenceMarkers.append(marker)
+                    facts.isSwitchedOff = facts.isSwitchedOff || isAlwaysOff(argument.expression, marker: marker)
                 }
                 facts.traits.append(BodyHasher.displayText(argument.expression))
             }
@@ -54,6 +57,22 @@ enum TestAttributeReader {
             return nil
         }
         return SilenceMarker.forTraitName(member.declName.baseName.text)
+    }
+
+    /// E141: `.disabled()` and `.disabled("flaky")`, `.disabled(if: true)` and `.enabled(if: false)`. Any other
+    /// argument may be a condition, such as a function's name or a trailing closure.
+    private static func isAlwaysOff(_ expression: ExprSyntax, marker: SilenceMarker) -> Bool {
+        guard let call = expression.as(FunctionCallExprSyntax.self), call.trailingClosure == nil else {
+            return false
+        }
+        if let condition = call.arguments.first(where: { $0.label?.text == "if" })?.expression {
+            let literal = SyntaxQueries.unwrapParentheses(condition).as(BooleanLiteralExprSyntax.self)?.literal
+            return literal?.tokenKind == .keyword(marker == .disabled ? .true : .false)
+        }
+        return marker == .disabled && call.arguments.allSatisfy { argument in
+            argument.label?.text == "sourceLocation"
+                || argument.label == nil && argument.expression.is(StringLiteralExprSyntax.self)
+        }
     }
 
     /// D8: the collections' canonical text, the static case count, and a single array

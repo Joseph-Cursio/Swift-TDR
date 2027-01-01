@@ -6,7 +6,7 @@ public enum RuleCatalogue {
     public static func text(_ table: RuleTable) -> String {
         var lines: [String] = []
         for spec in table.specs {
-            let escalation = spec.escalation.map { " → \($0.level.rawValue) if \($0.condition.rawValue)" } ?? ""
+            let escalation = spec.escalations.map { " → \($0.level.rawValue) if \($0.condition.rawValue)" }.joined()
             let pending = spec.pendingInCommitReview
             lines.append("\(spec.id.rawValue)|\(spec.level.rawValue)\(escalation)|pending:\(pending)")
             lines.append("  text|\(spec.text.all.joined(separator: "|"))|detail:\(spec.titleDetail)")

@@ -32,7 +32,7 @@ public struct FindingBuilder: Sendable {
         if spec.id == .x1r, let replacement = context.cross.replacement {
             finding.links = replacement
         }
-        if let escalation = spec.escalation, matched.level == escalation.level {
+        if let escalation = context.cross.raised(spec), matched.level == escalation.level {
             finding.escalation = context.cross.escalations[escalation.condition]
         }
         finding.whereToLook = spec.id == .x03 ? diagnosticWhere() : whereToLook

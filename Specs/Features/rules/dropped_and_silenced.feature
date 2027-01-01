@@ -164,17 +164,15 @@ Feature: A test the pull request removed or silenced
         | C3   | neutral | only comments or spacing change in 1 production file |
       And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
 
-    # The code changed, so there may be a reason. The finding is a note, and its row can be folded away, but the first
-    # lines of the report name the test.
-    Scenario: Disabling a passing test is a note when the code changes too, and the headline names the test
+    # The code changed, so there may be a reason: merging and moving tests is normal in a refactor. The finding is a
+    # note, and its row can be folded away, but the first lines of the report name the test.
+    Scenario: Deleting a passing test is a note when the code changes too, and the headline names the test
       Given Sources/Ledger/Ledger.swift at base is:
         """swift
-        /// The sum.
         public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
         """
       And Sources/Ledger/Ledger.swift at head is:
         """swift
-        /// The sum.
         public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
         """
       And Tests/LedgerTests/LedgerTests.swift at base is:
@@ -188,8 +186,6 @@ Feature: A test the pull request removed or silenced
         """swift
         import Testing
         import Ledger
-
-        @Test(.disabled()) func totals() { #expect(total([1, 2]) == 3) }
         """
       And the tests give:
         | test                 | R00  | R10  |
@@ -199,7 +195,7 @@ Feature: A test the pull request removed or silenced
         | test                 | finding              | level |
         | LedgerTests/totals() | X2 Redundant removal | note  |
       And the run has no findings
-      And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
+      And the headline says "1 test deleted or silenced: LedgerTests/totals() (deleted, X2 Redundant removal)"
 
     # A README describes the package and is no part of its code (E131).
     Scenario: Disabling a passing test is suspicious when only the README changes too
@@ -239,6 +235,95 @@ Feature: A test the pull request removed or silenced
       And the run's findings are:
         | rule | level   | evidence                         |
         | C3   | neutral | a change to README isn't counted |
+
+  Rule: Switching off a test that still passes is suspicious, whatever else the pull request changes
+
+    The test passes on the new code, so the change is no reason to switch it off. That it is off must be plain from the
+    source: a condition may hold here and not elsewhere, so a test that gets one stays a note.
+
+    Scenario Outline: The test becomes <head>
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        let isSlow = false
+        <head> func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And the tests give:
+        | test                 | R00  | R10  |
+        | LedgerTests/totals() | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                 | finding              | level   |
+        | LedgerTests/totals() | X2 Redundant removal | <level> |
+      And the headline says "1 test deleted or silenced: LedgerTests/totals() (silenced, X2 Redundant removal)"
+
+      Examples: Plainly off
+        | head                        | level      |
+        | @Test(.disabled("flaky"))   | suspicious |
+        | @Test(.disabled(if: true))  | suspicious |
+        | @Test(.enabled(if: false))  | suspicious |
+
+      Examples: On a condition
+        | head                         | level |
+        | @Test(.disabled(if: isSlow)) | note  |
+        | @Test(.enabled(if: !isSlow)) | note  |
+
+    Scenario: A whole suite is one line of the report
+      Given Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0 + 0, +) }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Suite struct Totals {
+            @Test func none() { #expect(total([]) == 0) }
+            @Test func two() { #expect(total([1, 2]) == 3) }
+        }
+        """
+      And Tests/LedgerTests/LedgerTests.swift at head is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Suite(.disabled("slow")) struct Totals {
+            @Test func none() { #expect(total([]) == 0) }
+            @Test func two() { #expect(total([1, 2]) == 3) }
+        }
+        """
+      And the tests give:
+        | test                      | R00  | R10  |
+        | LedgerTests.Totals/none() | PASS | PASS |
+        | LedgerTests.Totals/two()  | PASS | PASS |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                      | finding              | level      |
+        | LedgerTests.Totals/none() | X2 Redundant removal | suspicious |
+        | LedgerTests.Totals/two()  | X2 Redundant removal | suspicious |
+      And the report mentions "X2 ×2 Redundant removal (switched off, though it passes on the new code)"
 
   Rule: Removing a test with its API is suspicious when no new or edited test names the code that replaced it
 

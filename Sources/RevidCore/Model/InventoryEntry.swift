@@ -38,6 +38,9 @@ public struct InventoryEntry: Hashable, Sendable, Codable {
     /// D9 (#42): the support declarations the test reaches, each name resolved from where the test is declared, sorted.
     /// Read only by classification (``SupportReachChange``) and, like ``fold``, never encoded.
     public var reachedSupport: [ReachedSupport] = []
+    /// E141: the source alone shows that the test never runs: a `.disabled` with no condition, a literal condition, or
+    /// code that is never compiled. ``silenceMarkers`` doesn't tell those from a real condition. Never encoded.
+    public var isSwitchedOff = false
 
     /// Whether the test is parameterised; v1 gives it one row (ID-4).
     public var isParameterized: Bool { arguments != nil }

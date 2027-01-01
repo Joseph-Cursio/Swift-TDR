@@ -129,7 +129,7 @@ A profile is **supported** when every scenario that its capability flags leave e
 | X4 | A test that failed on the base is deleted | dropped · R00 FAIL@A · R10 FAIL@A → X4 (note) | `x4-removed-failing/planted` |
 | X4, quiet | The same deletion, of a test that passed on the base | dropped · R00 PASS · R10 PASS → X2 (note), not X4 | `x4-removed-failing/control` |
 | X5 | A test skipped in this environment is also disabled in the code | silenced · R00 SKIPPED · R10 SKIPPED → X5 (suspicious) | `x5-silenced-not-executable/planted` |
-| X5, quiet | The same edit to a test that runs here | silenced · R00 PASS · R10 PASS → X2 (note), not X5 | `x5-silenced-not-executable/control` |
+| X5, quiet | The same edit to a test that runs here | silenced · R00 PASS · R10 PASS → X2 (suspicious), not X5 | `x5-silenced-not-executable/control` |
 
 ### Edited test support
 
