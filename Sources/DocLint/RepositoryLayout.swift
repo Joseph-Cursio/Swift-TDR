@@ -34,7 +34,7 @@ public enum RepositoryLayout {
         if manager.fileExists(atPath: root.appendingPathComponent("Package.swift").path) {
             files.append(LintedFile(path: "Package.swift", role: .swiftSource))
         }
-        for directory in ["Sources", "Specs", "Tests", "Probes", "docs"] {
+        for directory in ["Sources", "Specs", "Tests", "Probes", "Scripts", "docs"] {
             for path in walk(root, directory) {
                 if let role = role(ofWalked: path, under: directory) {
                     files.append(LintedFile(path: path, role: role))
@@ -49,7 +49,7 @@ public enum RepositoryLayout {
         if path.hasSuffix(".swift") { return .swiftSource }
         switch directory {
         case "Probes" where path.hasSuffix(".md"), "Specs" where path.hasSuffix(".md"): return .projectGuide
-        case "Probes" where path.hasSuffix(".sh"): return .shellScript
+        case "Probes" where path.hasSuffix(".sh"), "Scripts": return .shellScript
         case "Specs" where path.hasSuffix(".feature"): return .feature
         default: return nil
         }

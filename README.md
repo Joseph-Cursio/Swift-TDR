@@ -32,7 +32,7 @@ the folder with `export PATH="$HOME/bin:$PATH"`, and put that line in `~/.zshrc`
 ### Check a pull request
 
 **`td-review pr` builds and runs the pull request's code on your Mac, without a sandbox.** Use it only for code that you
-would run yourself.
+would run yourself. For a stranger's or an AI agent's, see [Code you don't trust](#code-you-dont-trust).
 
 In your own clone of the package, check the pull request out first. With GitHub's command line tool:
 
@@ -64,6 +64,42 @@ and doesn't touch your checkout itself.
 - **A merged pull request,** whose page names the commit that merged it: `td-review pr --base <commit>~1 --head <commit>`.
   The commands above would find nothing to compare then, and stop with "base and head are the same commit".
 - **Tests that need a variable of your shell:** `td-review pr --pass-env NAME`.
+
+### Code you don't trust
+
+A pull request's code can do on your Mac whatever you can: read your files, use your keys, send them away. To judge one from
+someone you don't know, run it in a virtual machine that has no network and is deleted afterwards. A script in this
+repository does that with [Tart](https://tart.run), on a Mac with Apple silicon.
+
+Once, prepare the machine. This downloads an image with macOS and Xcode, about 70 GB, and takes about 100 GB on your disk:
+
+```bash
+brew install --cask tart
+Scripts/review-in-vm.sh --prepare
+```
+
+Then, in your own clone of the package, fetch the pull request but don't check it out, and give the script its name:
+
+```bash
+git fetch origin
+git fetch origin pull/12/head:pr-12
+~/path/to/Swift-TDR/Scripts/review-in-vm.sh pr-12
+```
+
+It prints the same report as `td-review pr`, and takes its options, such as `--base` and `--format markdown`, except for
+`--head`, `--package-path`, `--config`, `--pass-env` and `--keep-workspaces`. For a package in a subfolder, run it in that
+folder. For a very small package it took 85 seconds, where `td-review pr` on the Mac itself took 47.
+
+- **Packages with dependencies don't work yet.** The machine has no network to fetch them with, so the script stops and says
+  so. Git submodules stay empty.
+- **There is a limit of 60 minutes,** because harmful code may try to run forever. `LIMIT_MINUTES=120` before the command
+  gives a large package more. Control-C stops it at any time, and deletes the machine.
+- **It protects your Mac, not the report.** In the machine, the tests and TD-Review run as the same user, so code that means
+  harm could change what the report says. Still read the diff.
+- **A new Xcode needs a new machine:** `tart delete td-review-golden`, then prepare it again with `IMAGE=` and the image of
+  [that version](https://github.com/cirruslabs/macos-image-templates).
+- **To get the disk space back:** run `tart delete` with each name in `tart list` that starts with `td-review-` or with
+  `ghcr.io/cirruslabs/macos-golden-gate-xcode`. Any others aren't TD-Review's.
 
 ### Read the report
 
@@ -145,8 +181,11 @@ judge: without it TD-Review judges its own code.
 
 **`td-review pr` runs the code of both commits on your machine without a sandbox** (manifests, plugins, macros and
 tests), so that code can read and change your files and use your network access. Run it only on code you would
-run yourself (NFR-9). Builds and dependency resolution get only the toolchain, path, network and language variables of your
-environment, and tests fewer, so an access token in your shell is not handed to them (NFR-13). A package whose build needs
+run yourself (NFR-9), or [in a virtual machine](#code-you-dont-trust). Builds and dependency resolution get only the
+toolchain, path, network and language variables of your
+environment, and tests fewer, so an access token in your shell is not handed to them (NFR-13). That helps against accidents,
+not against code that looks for the token: it can read it from TD-Review's own process, or from your files, and a build can
+sign in with the keys of your SSH agent (E116). A package whose build needs
 another variable gets it with `--pass-env NAME`, as do its tests; in the report its value reads `<NAME>`.
 
 `td-review pr` runs four arms: R00 (old code, old tests), R01 (old code, new tests), R10 (new code,

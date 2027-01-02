@@ -8,6 +8,7 @@ struct RepositoryLayoutTests {
         ("docs/conformance/inventory-fixture/Package.swift", "docs", .swiftSource),
         ("Probes/HybridProbe/README.md", "Probes", .projectGuide),
         ("Probes/StreamProbe/run.sh", "Probes", .shellScript),
+        ("Scripts/review-in-vm.sh", "Scripts", .shellScript),
         ("Specs/TDReviewSpecs/RowSteps.swift", "Specs", .swiftSource),
         ("Specs/STEPS.md", "Specs", .projectGuide),
         ("Specs/Features/rules/unchanged.feature", "Specs", .feature),
