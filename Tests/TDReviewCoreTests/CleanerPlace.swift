@@ -52,13 +52,19 @@ final class CleanerPlace {
 
     /// A lock file as SwiftPM makes one for the run `name`.
     func lock(_ name: String) throws -> String {
-        let path = temporary.appendingPathComponent("x_td-review-arms_\(name)_R00_workspace_1.lock").path
+        let folder = try #require(realpath(temporary.path, nil))
+        defer { free(folder) }
+        let start = String(cString: folder).replacing("/", with: "_")
+        let lock = "\(start)_td-review-arms_\(name)_base_workspace_.build.lock"
+        let path = temporary.appendingPathComponent(lock).path
         try Data().write(to: URL(fileURLWithPath: path))
         return path
     }
 
     func cleaner(kept: Bool = false, dry: Bool = false) -> RunCleaner {
-        RunCleaner(root: root, temporary: temporary.path, includesKept: kept, isDryRun: dry)
+        RunCleaner(
+            root: root, locks: BuildLocks(root: root, directories: [temporary.path]), includesKept: kept, isDryRun: dry
+        )
     }
 
     func exists(_ name: String) -> Bool {

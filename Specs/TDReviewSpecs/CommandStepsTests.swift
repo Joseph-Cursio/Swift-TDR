@@ -66,6 +66,11 @@ struct CommandStepsTests {
             "a folder that is gone", version, "its folder in the temporary directory is still there",
             saying: "still there: 0"
         ),
+        wrong(
+            "lock files left behind",
+            "    When the command is \"td-review --version; swift build --build-tests\"\n",
+            "the lock files of its builds are gone", saying: "still there: 4"
+        ),
     ]
 
     static let badScenarios: [GlueCase] = [

@@ -62,6 +62,16 @@ extension StandInSwift {
         note('hangup', $SIG{HUP} // 'DEFAULT') if $stage eq 'tests';
         start(0) if $stage eq 'tests' || $stage eq ($wait // '');
         start(1) if $stage eq 'tests' && $detach;
+        # SwiftPM's lock files, one under a name that only the package knows, as for a binary target.
+        if ($stage eq 'builds') {
+            (my $locked = $root) =~ s{[/:]}{_}g;
+            for my $part ('', '_workspace-state.json', '_Package.resolved', '_artifacts_lint_LintBinary') {
+                (my $path = "$ENV{TMPDIR}/${locked}_.build$part.lock") =~ s{//}{/}g;
+                open my $lock, '>', $path or die "$path: $!";
+                close $lock;
+                note('locks', $path);
+            }
+        }
         if ($stage eq ($wait // '') && !-e "$folder/released") {
             note('waiting', $stage);
             # No longer than the tests that started it, which may have been stopped.

@@ -43,6 +43,14 @@ struct StandInSwift {
         return text.split(separator: "\n").compactMap { Int32($0) }
     }
 
+    /// Its lock files that are still there, as SwiftPM leaves its own.
+    var locksLeft: [String] {
+        let text = (try? String(contentsOf: folder.appendingPathComponent("locks"), encoding: .utf8)) ?? ""
+        return Set(text.split(separator: "\n").map(String.init))
+            .filter { FileManager.default.fileExists(atPath: $0) }
+            .sorted()
+    }
+
     /// Why the stand-in stopped, if it couldn't do its part; empty when it could.
     var problems: String {
         (try? String(contentsOf: folder.appendingPathComponent("problems"), encoding: .utf8)) ?? ""

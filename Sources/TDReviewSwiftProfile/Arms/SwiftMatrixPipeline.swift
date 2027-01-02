@@ -30,7 +30,7 @@ public enum SwiftMatrixPipeline {
         let scratch = FilePath.join(request.settings.scratchRoot, runName)
         CleanupRegistry.shared.installSignalHandlers()
         CleanupRegistry.shared.register(directory: scratch, isKept: request.settings.keepWorkspaces)
-        CleanupRegistry.shared.register { removeLockFiles(ofRun: runName) }
+        CleanupRegistry.shared.register { removeLocks(ofRunIn: scratch) }
         try ScratchRuns.claim(scratch, isKept: request.settings.keepWorkspaces)
         let locale = LocaleProbe.run(
             request.settings.localeProbe, directory: FilePath.join(scratch, "locale-probe"),
@@ -40,7 +40,7 @@ public enum SwiftMatrixPipeline {
             if !request.settings.keepWorkspaces {
                 try? FileManager.default.removeItem(atPath: scratch)
             }
-            removeLockFiles(ofRun: runName)
+            removeLocks(ofRunIn: scratch)
             CleanupRegistry.shared.unregister(directory: scratch)
             CleanupRegistry.shared.waitIfInterrupted()
         }
@@ -227,12 +227,10 @@ public enum SwiftMatrixPipeline {
         line == ClassificationDisclosures.notBuilt ? ClassificationDisclosures.notBuiltForPR : line
     }
 
-    /// NFR-7: SwiftPM's lock files for the run's workspaces, in the system temporary directory.
-    static func removeLockFiles(ofRun name: String) {
-        let temporary = FileManager.default.temporaryDirectory.path
-        for lock in ScratchRuns.lockFiles(ofRun: name, in: temporary) {
-            try? FileManager.default.removeItem(atPath: lock)
-        }
+    /// NFR-7: SwiftPM's lock files for the workspaces of the run whose folder `scratch` is, or was.
+    static func removeLocks(ofRunIn scratch: String) {
+        let folder = URL(fileURLWithPath: scratch)
+        BuildLocks(root: folder.deletingLastPathComponent().path).remove(ofRun: folder.lastPathComponent)
     }
 
     /// E13: what the arm's workspace could not hold exactly.

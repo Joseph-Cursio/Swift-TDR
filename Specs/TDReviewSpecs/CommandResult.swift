@@ -14,6 +14,8 @@ struct CommandResult {
     var hasStarted: Bool
     /// The run folders below `td-review-arms` in the temporary directory.
     var runFolders: [String]
+    /// The lock files that its builds left, as SwiftPM does.
+    var locks: [String]
     /// The names of the variables that each build and each run of the tests had.
     var variables: [StandInSwift.Stage: [Set<String>]]
 }

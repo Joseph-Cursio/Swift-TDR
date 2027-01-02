@@ -207,6 +207,12 @@ any other process that works in the run's folder. Runs made with `--keep-workspa
 `td-review clean --kept` (E135). It doesn't look at what a `revid` build left, which is in `revid-arms` in the
 temporary directory.
 
+One thing stays after every run: small folders called `TemporaryDirectory.` and six characters, in the temporary directory
+(25 for a package with two tests). Each holds one empty file. The Swift compiler's driver makes them in every
+`swift build` and `swift test`, also without TD-Review, and
+[doesn't remove them](https://github.com/swiftlang/swift-driver/issues/1720). TD-Review leaves them alone, as it can't tell its
+own from those of a build of yours that is still running (E157).
+
 Every row is then judged by the PRD's §7.7 rule table ([docs/rules.md](docs/rules.md)): each
 finding has a rule ID (U2 Regression, N1 Demonstrates change, X1 Deleted instead of fixed, …), a
 level from `most-suspicious` to `neutral`, why it was flagged and why it might be benign. A cell

@@ -49,10 +49,9 @@ struct PullRequestRepository {
     /// Removes the folders of runs that were stopped, once in a run: nothing else would. No scenario takes an hour.
     private static let removedOldFolders: Void = {
         let old = Date(timeIntervalSinceNow: -3_600)
-        let folders = try? FileManager.default.contentsOfDirectory(
-            at: FileManager.default.temporaryDirectory, includingPropertiesForKeys: [.contentModificationDateKey]
-        )
-        for left in folders ?? [] where left.lastPathComponent.hasPrefix("td-review-specs-") {
+        let directory = FileManager.default.temporaryDirectory
+        for name in FileNames.all(in: directory.path) where name.hasPrefix("td-review-specs-") {
+            let left = directory.appendingPathComponent(name)
             let changed = try? left.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
             if let changed, changed < old {
                 try? FileManager.default.removeItem(at: left)
