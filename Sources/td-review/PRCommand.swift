@@ -10,7 +10,7 @@ import TDReviewSwiftProfile
 /// Exit codes (RP-8): 0 when the report was written, whatever it found; 2 for usage, git and
 /// configuration errors; 3 when an arm could not run (INFRA).
 /// Before the first build it warns, on standard error, that both commits' code runs with the
-/// user's privileges (NFR-9).
+/// user's privileges (NFR-9). Then it says there when a step begins, unless `--quiet` (E156).
 struct PRCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "pr",
@@ -109,6 +109,9 @@ struct PRCommand: ParsableCommand {
     )
     var provenance = false
 
+    @Flag(name: .long, help: "Don't say on standard error which step the run is at. Warnings and errors still show.")
+    var quiet = false
+
     @Flag(name: .long, help: "Keep the arms' workspaces, logs and homes for inspection.")
     var keepWorkspaces = false
 
@@ -202,8 +205,8 @@ struct PRCommand: ParsableCommand {
             localeProbe: LocaleProbeCommand.launch
         )
         if keepWorkspaces {
-            let line = "workspaces are kept under \(CleanCommand.scratchRoot) until `td-review clean --kept`\n"
-            FileHandle.standardError.write(Data(line.utf8))
+            let line = "workspaces are kept under \(CleanCommand.scratchRoot) until `td-review clean --kept`"
+            StandardError.write(line)
         }
         var request = MatrixRequest(
             repository: repository,
@@ -215,10 +218,29 @@ struct PRCommand: ParsableCommand {
         )
         request.config = resolved
         request.supportScope = supportScope
-        FileHandle.standardError.write(Data((LocalRunWarning.text(selection) + "\n").utf8))
-        var report = try SwiftMatrixPipeline.run(request)
+        StandardError.write(LocalRunWarning.text(selection))
+        var report = try run(request)
         report.add(loaded)
         return report
+    }
+
+    /// Runs the matrix and says which step it is at, unless `--quiet` (E156). From here an interrupt is TD-Review's to
+    /// handle, and it says that there is no report. After the run a Control-C only ends the printing.
+    private func run(_ request: MatrixRequest) throws -> MatrixReport {
+        let registry = CleanupRegistry.shared
+        registry.register { StandardError.write("stopped before it was finished, so there is no report") }
+        registry.installSignalHandlers()
+        defer { registry.finish() }
+        var request = request
+        if !quiet {
+            let progress = RunProgress()
+            request.onStep = { step in
+                // What an interrupt kills reads as a crash, and isn't one.
+                registry.waitIfInterrupted()
+                StandardError.write(progress.line(step))
+            }
+        }
+        return try SwiftMatrixPipeline.run(request)
     }
 
     /// The two commits (IN-1). Before the builds: an error when they are the same one (E153), and a warning when the
@@ -228,12 +250,12 @@ struct PRCommand: ParsableCommand {
         if let error = SameCommitError(selection, bothGiven: base != nil && head != nil) {
             throw Self.usageError(error.description)
         }
-        selection.baseWarnings.forEach { FileHandle.standardError.write(Data("warning: \($0)\n".utf8)) }
+        selection.baseWarnings.forEach { StandardError.write("warning: \($0)") }
         return selection
     }
 
     private static func usageError(_ message: String) -> ExitCode {
-        FileHandle.standardError.write(Data("error: \(message)\n".utf8))
+        StandardError.write("error: \(message)")
         return ExitCode(ExitStatus.usageOrConfigError.rawValue)
     }
 }

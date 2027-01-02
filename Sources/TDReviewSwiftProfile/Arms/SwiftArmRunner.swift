@@ -28,6 +28,9 @@ struct SwiftArmRunner {
     let clock: RunClock
     /// EX-10, E102: the run's one locale reading, which the fingerprint gives.
     let locale: LocaleReading
+    /// E156: called when the runner begins a step: a run of the tests, or reruns.
+    var onStep: (@Sendable (RunStep) -> Void)?
+    var announced: RunStep?
     private(set) var invocations = 0
     /// E109: the first test keychain setup that failed in this arm, and whether the pipeline took it.
     private var keychainFailure: String?
@@ -116,8 +119,13 @@ struct SwiftArmRunner {
     /// the name of one, in another file, is (E119). Each EX-2
     /// batch's candidates are the tests its own patterns select (E104), so a batch with no readable
     /// results leaves only those pending.
-    mutating func run(selection: TestSelection?, preassigned: [TestRunResult]) -> ChannelPhase {
+    ///
+    /// - Parameter step: what the run is for, `.testing` unless given (E156).
+    mutating func run(
+        selection: TestSelection?, preassigned: [TestRunResult], step: RunStep? = nil
+    ) -> ChannelPhase {
         var phases: [ChannelPhase] = []
+        announced = nil
         rerunProcessesLeft = max(2, settings.rerunProcessLimit)
         overtimeLeft = settings.overtime
         let allEntries = side.snapshot.entries
@@ -133,6 +141,7 @@ struct SwiftArmRunner {
             let batches: [FilterBatch?] = selection.map { $0.batches(framework, limit: filterBatchLimit) } ?? [nil]
             for batch in batches {
                 let own = candidates(framework, batch)
+                announce(step ?? .testing(arm))
                 phases.append(
                     framework == Self.xctest
                         ? runXCTest(filter: batch?.filter, candidates: own)

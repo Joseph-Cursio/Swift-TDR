@@ -61,6 +61,28 @@ public final class CleanupRegistry: Sendable {
         }
     }
 
+    /// The run is over, and what it registered is done: a signal now ends TD-Review at once, as it does any program
+    /// that only prints (E156). Waits if an interrupt was first.
+    public func finish() {
+        let isInterrupted = state.withLock { state in
+            guard !state.cancelled else {
+                return true
+            }
+            state.actions = []
+            for source in state.sources {
+                source.cancel()
+            }
+            if !state.sources.isEmpty {
+                Self.handledSignals.forEach { signal($0, SIG_DFL) }
+            }
+            state.sources = []
+            return false
+        }
+        if isInterrupted {
+            Self.park()
+        }
+    }
+
     private static func park() -> Never {
         while true {
             Thread.sleep(forTimeInterval: 60)
@@ -71,13 +93,21 @@ public final class CleanupRegistry: Sendable {
         state.withLock { _ = $0.sessions.remove(session) }
     }
 
-    /// `directory` is removed on an interrupt, unless it `isKept` (`--keep-workspaces`, E135).
+    /// `directory` is removed on an interrupt, unless it `isKept` (`--keep-workspaces`, E135). Register it before
+    /// creating it: once interrupted, the caller is parked, as what it created then would stay (E156).
     public func register(directory: String, isKept: Bool = false) {
-        state.withLock { state in
+        let isInterrupted = state.withLock { state in
+            guard !state.cancelled else {
+                return true
+            }
             state.directories.insert(directory)
             if isKept {
                 state.kept.insert(directory)
             }
+            return false
+        }
+        if isInterrupted {
+            Self.park()
         }
     }
 

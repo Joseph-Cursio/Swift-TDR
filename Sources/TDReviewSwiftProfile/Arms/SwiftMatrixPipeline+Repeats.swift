@@ -48,7 +48,7 @@ extension SwiftMatrixPipeline {
                   var runner = context.runners[arm], let result = context.results[arm] else {
                 continue
             }
-            let ready = timedSwap(&workspace, to: arm, context: &context)
+            let ready = swapBack(&workspace, to: arm, context: &context)
             context.workspaces[arm.production] = workspace
             guard ready else {
                 context.disclosures.append("\(arm.rawValue)'s workspace did not rebuild as before, so its cells "
@@ -56,6 +56,7 @@ extension SwiftMatrixPipeline {
                 continue
             }
             let targets = repeatTargets(wanted, rows: rows, arm: arm, result: result)
+            context.request.onStep?(.repeating(arm, tests: targets.count))
             let runs = runner.repeated(targets.map(\.test), times: times)
             let keychain = runner.takeKeychainWarning()
             if !keychain.isEmpty {

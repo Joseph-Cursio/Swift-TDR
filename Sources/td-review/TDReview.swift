@@ -29,7 +29,7 @@ struct TDReview: ParsableCommand {
                 let message = PullRequestAdvice.added(
                     to: fullMessage(for: error), arguments: Array(CommandLine.arguments.dropFirst())
                 )
-                FileHandle.standardError.write(Data((message + "\n").utf8))
+                StandardError.write(message)
                 Foundation.exit(ExitStatus.usageOrConfigError.rawValue)
             }
             exit(withError: error)

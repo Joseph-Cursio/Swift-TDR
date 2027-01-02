@@ -31,6 +31,8 @@ public struct TDReviewRunner {
         [
             "pr", "--package-path", packagePath, "--base", base, "--head", head, "--tier", "0",
             "--format", "json", "--resolution-cutoff", cutoff, "--config", config,
+            // `BuildEntryReader` takes the first line that is no warning for the error.
+            "--quiet",
         ]
     }
 

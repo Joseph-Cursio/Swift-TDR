@@ -35,7 +35,7 @@ struct BuildRecorderTests {
         #expect(tdReview.invocations[2] == [
             fixture.binary, "pr", "--package-path", clone, "--base", BuildDrawFixture.sha(4),
             "--head", BuildDrawFixture.sha(1), "--tier", "0", "--format", "json", "--resolution-cutoff", "2026-06-01",
-            "--config", fixture.store.tdReviewConfigURL.path,
+            "--config", fixture.store.tdReviewConfigURL.path, "--quiet",
         ])
         #expect(document.prs.map(\.status) == [.builds, .headBroken, .notRun])
         #expect(document.prs[2].detail == "screen status missing-commit")

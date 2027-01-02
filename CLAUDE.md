@@ -179,7 +179,8 @@ process's `TMPDIR`, `ActivityDirectory`, since swiftbuild writes the channel fil
 processes get only `SwiftDeterminismControls.testEnvironment` (`LC_ALL=C`, E105; on macOS their fresh home's own empty
 default keychain, `TestKeychain`, E109; macOS still shares Foundation's temp dir and
 UserDefaults; E15); builds and resolution get only `SwiftBuildEnvironment`'s list (E116, NFR-13; `--pass-env NAME` adds one to builds and tests, and its value reads `<NAME>` in reports),
-and `LocalRunWarning` goes to stderr before the first build (NFR-9). EX-10's locale is `LocaleProbe` (E102): `td-review pr` runs its own hidden
+and `LocalRunWarning` goes to stderr before the first build (NFR-9). `RunStep` lines follow it there, one as each
+step begins (`MatrixRequest.onStep`, E156). EX-10's locale is `LocaleProbe` (E102): `td-review pr` runs its own hidden
 `td-review locale-probe <file>` once per run under `testEnvironment` (`ArmSettings.localeProbe`, `.notConfigured` in
 in-process tests), and `LocaleReading` gives the fingerprint's `locale` value. Report paths under the run's scratch
 directory read `<run>` and SwiftPM's `/TemporaryDirectory.XXXXXX` reads `.<tmp>` (`RunPathScrubber`, E89), the

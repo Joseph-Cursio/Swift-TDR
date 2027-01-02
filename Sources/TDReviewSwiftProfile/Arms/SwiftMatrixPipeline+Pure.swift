@@ -11,6 +11,7 @@ extension SwiftMatrixPipeline {
         let request = context.request
         let workspaceRoot = FilePath.join(context.scratch, "\(revision.rawValue)/workspace")
         let packageRoot = FilePath.join(workspaceRoot, request.packagePrefix)
+        request.onStep?(.building(arm))
         guard writeWorkspace(arm, to: workspaceRoot, context: &context) else {
             return
         }
@@ -95,7 +96,7 @@ extension SwiftMatrixPipeline {
     }
 
     static func runner(for arm: Arm, packageRoot: String, context: ArmContext) -> SwiftArmRunner {
-        SwiftArmRunner(
+        var runner = SwiftArmRunner(
             arm: arm,
             packageRoot: packageRoot,
             side: context.analysis.side(arm.tests),
@@ -107,6 +108,8 @@ extension SwiftMatrixPipeline {
             clock: context.clock,
             locale: context.locale
         )
+        runner.onStep = context.request.onStep
+        return runner
     }
 
     /// A pure arm whose production code does not build. A workspace missing a submodule says

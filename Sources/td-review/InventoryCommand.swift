@@ -55,7 +55,7 @@ struct InventoryCommand: ParsableCommand {
     }
 
     private static func writeError(_ line: String) {
-        FileHandle.standardError.write(Data((line + "\n").utf8))
+        StandardError.write(line)
     }
 
     private func printTable(_ entries: [InventoryEntry]) {

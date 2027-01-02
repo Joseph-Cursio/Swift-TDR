@@ -41,6 +41,10 @@ struct CommandStepsTests {
             "another error", refused, "its errors have the lines:", saying: "--tier must be 0, 1 or 2",
             text: "Error: --tier must be 1"
         ),
+        wrong(
+            "another step", "    When the command is \"td-review pr --tier 0\"\n", "it says step by step:",
+            saying: "old code: building", text: "writing the report"
+        ),
         wrong("a word it doesn't print", version, "it mentions \"swift 6\"", saying: "doesn't mention \"swift 6\""),
         wrong("an error it does print", refused, "it does not mention \"--tier\"", saying: "mentions \"--tier\""),
         wrong(
@@ -76,12 +80,12 @@ struct CommandStepsTests {
         ),
         GlueCase(
             "an unknown stage", fails: "the command \"td-review pr\" is sent SIGINT while it sleeps",
-            saying: "while it builds or tests", steps: files
+            saying: "while it compares, builds or tests", steps: files
                 + "    When the command \"td-review pr\" is sent SIGINT while it sleeps"
         ),
         GlueCase(
             "an unknown stage of an earlier run", fails: "the command \"td-review pr\" was killed while it sleeps",
-            saying: "while it builds or tests", steps: files
+            saying: "while it compares, builds or tests", steps: files
                 + "    Given the command \"td-review pr\" was killed while it sleeps"
         ),
         GlueCase(

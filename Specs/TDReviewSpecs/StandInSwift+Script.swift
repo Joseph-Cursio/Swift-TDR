@@ -14,11 +14,6 @@ extension StandInSwift {
 
         my $folder = 'FOLDER';
         my $line = join ' ', @ARGV;
-        if ($line eq '--version') {
-            print "VERSION\n";
-            exit 0;
-        }
-
         sub note {
             my ($name, $text) = @_;
             open my $file, '>>', "$folder/$name" or die "$name: $!";
@@ -58,8 +53,11 @@ extension StandInSwift {
         }
         close $settings;
 
+        # A test that writes to a closed pipe would go on where it ends in a terminal (E156).
+        note('problems', "$line ignores SIGPIPE") if ($SIG{PIPE} // '') eq 'IGNORE';
         my $root = Cwd::getcwd();
-        my $stage = $ARGV[0] eq 'test' ? 'tests' : $line =~ /--build-tests/ ? 'builds' : 'other';
+        my $stage = $ARGV[0] eq 'test' ? 'tests' : $line =~ /--build-tests/ ? 'builds'
+            : $line eq '--version' ? 'compares' : 'other';
         note('variables', join "\t", $stage, sort keys %ENV);
         note('hangup', $SIG{HUP} // 'DEFAULT') if $stage eq 'tests';
         start(0) if $stage eq 'tests' || $stage eq ($wait // '');
@@ -72,6 +70,10 @@ extension StandInSwift {
                 select undef, undef, undef, 0.1;
             }
             exit 1 unless -e "$folder/released";
+        }
+        if ($line eq '--version') {
+            print "VERSION\n";
+            exit 0;
         }
         if ($line =~ /--show-bin-path/) {
             print "$root/.build/debug\n";

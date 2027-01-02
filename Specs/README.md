@@ -79,6 +79,7 @@ records beside it. Letters such as U and S are groups of rules in [docs/rules.md
 | [command/inventory](Features/command/inventory.feature) | The list of a package's tests, and the names TD-Review knows them by (ID-1) |
 | [command/exit_codes](Features/command/exit_codes.feature) | What a script can tell from the exit code (RP-8) |
 | [command/interruption](Features/command/interruption.feature) | What a run leaves behind when it is stopped, and when it ends by itself (NFR-7) |
+| [command/progress](Features/command/progress.feature) | What a run says on standard error while you wait (E156) |
 | [command/what_the_code_can_see](Features/command/what_the_code_can_see.feature) | Which variables of your shell reach the pull request's code, and the warning before it runs (NFR-9, NFR-13) |
 
 Four rules have no scenario yet: C1a, C1b and C5 need coverage, which M1 doesn't collect (§16), and no combination of

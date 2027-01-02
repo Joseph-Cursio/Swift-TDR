@@ -46,17 +46,35 @@ final class StandInMachine {
     esac
     """#
 
-    /// Prints what it was asked and the branches it has to choose the base from, or what `SAY` says.
+    /// Prints what it was asked and the branches it has to choose the base from, or what `SAY` says. With `STEP` it
+    /// puts that on standard error, and goes on when somebody has read it.
     private static let tool = #"""
     #!/bin/bash
     if [[ $1 == classify ]]; then printf '{"header": {"base": "%s"}}' "$(git merge-base main HEAD)"; exit; fi
     if [[ -n ${SAY:-} ]]; then printf "$SAY"; exit; fi
+    if [[ -n ${STEP:-} ]]; then
+        echo "$STEP" >&2
+        for _ in {1..100}; do if [[ -e $STATE/seen ]]; then exit; fi; sleep 0.1; done
+        exit 3
+    fi
     echo "$*"
     git for-each-ref --format='%(refname:short)' refs/heads/main refs/remotes | paste -s -d ' ' -
     exit "${CODE:-0}"
     """#
 
-    private static let unread = #"{ trap '' PIPE; /bin/bash "$@" > >(exit 0); }"#
+    /// Who takes what the script prints.
+    enum Reader: String {
+        case file = #"/bin/bash "$@""#
+        /// Nobody, so writing the report fails as on a full disk.
+        case nobody = #"{ trap '' PIPE; /bin/bash "$@" > >(exit 0); }"#
+        /// Somebody who sees each line when it comes.
+        case watcher = #"""
+            /bin/bash "$@" 2>&1 | while IFS= read -r line; do
+                if [[ $line == "$STEP" ]]; then touch "$STATE/seen"; fi
+            done
+            exit "${PIPESTATUS[0]}"
+            """#
+    }
 
     init() throws {
         git = try GitFixture()
@@ -108,9 +126,8 @@ final class StandInMachine {
         try review(arguments, environment: environment)
     }
 
-    /// With `isRead` off, nobody takes the report, so writing it fails as on a full disk.
     func review(
-        _ arguments: [String], environment: [String: String] = [:], isRead: Bool = true
+        _ arguments: [String], environment: [String: String] = [:], reader: Reader = .file
     ) throws -> CLIRun {
         let binaries = state.root.appending(path: "bin").path
         let path = ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin"
@@ -118,7 +135,7 @@ final class StandInMachine {
             "STATE": state.root.path, "PATH": "\(binaries):\(path)", "TD_REVIEW": "\(binaries)/td-review",
             "TMPDIR": state.root.appending(path: "temporary").path, "GIT_CONFIG_GLOBAL": "/dev/null",
         ]
-        let command = #"cd "$1" && shift && "# + (isRead ? #"/bin/bash "$@""# : Self.unread)
+        let command = #"cd "$1" && shift && "# + reader.rawValue
         return try CLIRun.tdReview(
             ["-c", command, "script", git.root.path, Self.script.path] + arguments,
             binary: URL(filePath: "/bin/bash"),

@@ -39,6 +39,7 @@ struct TDReviewCommand {
             #!/usr/bin/perl
             use POSIX ();
             POSIX::sigprocmask(POSIX::SIG_SETMASK(), POSIX::SigSet->new);
+            $SIG{PIPE} = 'DEFAULT';
             exec '\(try Self.binary().path)', @ARGV or die "TD-Review: $!";
 
             """
@@ -80,11 +81,7 @@ struct TDReviewCommand {
                 throw StepFailure("TD-Review ended before it got to the \(stop.stage.rawValue): \(try errors.text())")
             }
             Self.send(stop.signal, to: process.processIdentifier)
-            if line.hasPrefix("nohup ") {
-                // A command that the signal ends has a moment to do so before the tests go on.
-                Thread.sleep(forTimeInterval: 0.5)
-                try swift.release()
-            }
+            try goOn(after: stop)
         }
         try Self.wait("TD-Review didn't end") { !process.isRunning }
         hasEnded = true
@@ -103,6 +100,17 @@ struct TDReviewCommand {
             )) ?? [],
             variables: swift.variables()
         )
+    }
+
+    /// Lets the stand-in go on after a signal where nothing ends it, so that TD-Review would go on too if it could.
+    private func goOn(after stop: Stop) throws {
+        if line.hasPrefix("nohup ") {
+            // A command that the signal ends has a moment to do so before the tests go on.
+            Thread.sleep(forTimeInterval: 0.5)
+            try swift.release()
+        } else if stop.stage == .compares {
+            try swift.release()
+        }
     }
 
     /// Fails unless `td-review clean` works on the scenario's folder: anywhere else it would stop and remove the user's

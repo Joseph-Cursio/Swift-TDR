@@ -36,7 +36,7 @@ enum CommandSteps {
 
     private static func stage(_ word: String) throws -> StandInSwift.Stage {
         guard let stage = StandInSwift.Stage(rawValue: word) else {
-            throw StepFailure("A run can be stopped while it builds or tests, not while it \(word).")
+            throw StepFailure("A run can be stopped while it compares, builds or tests, not while it \(word).")
         }
         return stage
     }
@@ -69,6 +69,13 @@ enum CommandSteps {
         try registry.define("its errors have the lines:") { world, context in
             try PrintedText(what: "Its standard error", text: try world.command.requireResult().errors)
                 .expectLines(try context.docString().content)
+        }
+        try registry.define("it says step by step:") { world, context in
+            let errors = try world.command.requireResult().errors.split(separator: "\n")
+            let steps = errors.compactMap { $0.wholeMatch(of: /\ *\d+ s {2}(.+)/)?.output.1 }.joined(separator: "\n")
+            try expect(
+                steps == (try context.docString().content), "The steps it names are:\n\(steps)"
+            )
         }
         try registry.define("it mentions {string}") { world, context in
             try everything(of: world).expectMention(of: context.arguments[0].text)

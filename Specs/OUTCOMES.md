@@ -19,10 +19,19 @@ In two features half or more isn't settled: [where to look](Features/report/wher
 
 ## What to work on next
 
-The most serious first, as judged from this page on 30 December 2026. The order is a suggestion.
+In the order agreed on 1 January 2027: first what someone who tries TD-Review on their own package meets in the first week, and then the rarer cases. Nobody from outside has tried it yet.
 
-1. **Some ways to weaken or break tests go unnoticed.** A pull request can empty a helper that many tests share, or make a mock always give the right answer. If nothing is broken yet, the report names the changed file but doesn't call it weaker, and the next pull request can break the code unseen. *Judging such a change: medium.* Two other cases are reported too mildly. Deleting a test that passes is only a note, unless the pull request changes nothing but tests, comments and its README, though the first lines name the test. Shared code that skips the tests, or calls a new failure a known issue, is only indeterminate. *Decision first:* should that be as serious as a helper that accepts the bug? Issue [81](https://github.com/Joseph-Cursio/Swift-TDR/issues/81), outcome 3.
-2. **Most of its warnings on good pull requests were wrong.** On 38 of them it gave 22 findings at suspicious or above, and 17 were wrong. Eleven of them are judged better since: three were an output changed on purpose with its snapshot or list of values, which read "Regression masked" at the harshest level and is now to be confirmed, and eight, all in one pull request, came from tests with a known issue. The other causes are tidying and added test cases. Added cases are judged better since. Tidied tests are still suspicious, since TD-Review can't tell that nothing was lost, but the report names the test or helper where the check may be now. Outcome 5.
+1. **Most of its warnings on good pull requests were wrong.** On 38 of them it gave 22 findings at suspicious or above, and 17 were wrong. Eleven of them are judged better since: three were an output changed on purpose with its snapshot or list of values, which read "Regression masked" at the harshest level and is now to be confirmed, and eight, all in one pull request, came from tests with a known issue. The other causes are tidying and added test cases. Added cases are judged better since. Tidied tests are still suspicious, since TD-Review can't tell that nothing was lost, but the report names the test or helper where the check may be now. *First* measure again, *then* see to the causes that are left. Outcome 5.
+2. **Data files outside the test target stay with the code, not with the tests.** That gave a misleading result in 2 of the 16 real pull requests. Issue [79](https://github.com/Joseph-Cursio/Swift-TDR/issues/79), outcome 1.
+3. **Settings that tests save carry over to the next run.** In 2 of the 6 pull requests that were run twice, the second run gave another answer and missed a real regression. Issue [82](https://github.com/Joseph-Cursio/Swift-TDR/issues/82), outcomes 1 and 9.
+4. **There is nothing ready-made to install.** Outcome 10.
+5. **Work that isn't committed can't be checked,** and a file that you forgot to add is left out without a word. Issues [88](https://github.com/Joseph-Cursio/Swift-TDR/issues/88) and [89](https://github.com/Joseph-Cursio/Swift-TDR/issues/89), outcome 7.
+6. **Let someone who has never seen it try it on their own package.** What confuses them decides what comes next.
+
+These can wait:
+
+- **Some ways to weaken tests go unnoticed or are reported too mildly.** A pull request can empty a helper that many tests share, or make a mock always give the right answer. If nothing is broken yet, the report names the changed file but doesn't call it weaker, and the next pull request can break the code unseen. *Judging such a change: medium.* Deleting a test that passes is only a note, unless the pull request changes nothing but tests, comments and its README, though the first lines name the test. Shared code that skips the tests, or calls a new failure a known issue, is only indeterminate. *Decision first:* should that be as serious as a helper that accepts the bug? Issue [81](https://github.com/Joseph-Cursio/Swift-TDR/issues/81), outcome 3.
+- **TD-Review doesn't know which code a test runs.** That needs coverage, which is planned and large. Outcomes 1, 2 and 4.
 
 ## 1. I can see what a pull request changed in behaviour, without working it out from the diff
 
@@ -133,10 +142,10 @@ The most serious first, as judged from this page on 30 December 2026. The order 
 
 ## 11. I get the answer soon enough to use it in a review
 
-- **Features:** [how long each part took](Features/report/timing.feature).
+- **Features:** [what a run says while you wait](Features/command/progress.feature) and [how long each part took](Features/report/timing.feature).
 - **Works:** in the project's own [study](../docs/m0-measurements.md#nfr-15-tier-2-against-a-cold-head-build--test-tuning-1) of 26 pull requests, half took up to 3.2 times as long as a clean build and test, and nine in ten up to 5.1 times. The [target](../docs/TDR%20PRD%20v1.0.md) is 4 and 6 times. It was 3 until that result was known. For the 16 real ones here, TD-Review itself printed 3.9 and 6.0 times. The study found that this printed figure usually reads low, so they were probably over the target, on a Mac with other work running. They took between 47 seconds and 4 minutes, half of them about 2 minutes or less.
 - **Not met:**
-  - [nothing is printed](https://github.com/Joseph-Cursio/Swift-TDR/issues/80) while it runs, so slow looks like stuck.
+  - it says which step it is at, but not how much is left.
   - each run starts from nothing, and so does [each other format](https://github.com/Joseph-Cursio/Swift-TDR/issues/78) of the same report.
 - **Met when:** a reviewer starts it, reads the description and the diff, and the report is there. By the times above that is so for packages of this size. Large ones weren't tried.
 

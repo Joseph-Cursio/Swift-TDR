@@ -63,6 +63,7 @@ start() {
 printable() {
     perl -MEncode -e '
         binmode STDOUT, ":utf8";
+        $| = 1;   # The lines that say what it is doing come one by one.
         my ($rest, $total) = ("", 0);
         while (sysread STDIN, $rest, 65536, length $rest) {
             my $text = decode("UTF-8", $rest, Encode::FB_DEFAULT | Encode::STOP_AT_PARTIAL);
