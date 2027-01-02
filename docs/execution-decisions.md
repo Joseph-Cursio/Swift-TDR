@@ -4323,3 +4323,30 @@ had them.
   absent, as under B1 and E100.
 - *Tests.* `NothingComparedTests`; `Specs/Features/report/nothing_compared.feature`,
   `Specs/Features/command/what_is_compared.feature`.
+
+**E154. Code that isn't trusted runs in a virtual machine, by a script (NFR-9, NFR-10, #71).** The README warned not to run
+such code, and left it there, though M0 had tried and measured a way (`docs/m0-measurements.md`, "macOS isolation").
+- *The script.* `Scripts/review-in-vm.sh` makes a throwaway copy of a prepared Tart machine for each run, with a network card
+  that is connected to nothing (`Scripts/no-network.py`) and without the Mac's clipboard, runs `td-review pr` in it and
+  deletes it. It stands beside TD-Review rather than in it: an option of its own would have to settle M5's questions first.
+- *What goes in.* A read-only folder with the `td-review` binary and a repository with only the objects that the two commits
+  and the project's main branches reach. The branches keep their names, so TD-Review chooses the base in there as it would on
+  the Mac, with the same warnings (E134). On the Mac, nothing of the pull request is run, checked out or read, other than by
+  git.
+- *What comes out.* The report on standard output, without control characters, and the exit code: 0, 2 or 3, as TD-Review's,
+  or 1 if there is no complete report, and 130 or 143 if it was stopped. Files can't be written out.
+- *When it doesn't end.* A test can stop TD-Review, and its watchdog with it. After 60 minutes (`LIMIT_MINUTES`) the script
+  stops the machine. After a `kill -9` of the script the machine goes on until then, or until the next run, which deletes it.
+- *Dependencies.* They can't be fetched in there. The report would say that the code doesn't build (#127), so the script asks
+  SwiftPM in the machine first, for both commits, and stops if it can't resolve them. A missing local package is the pull
+  request's own fault, and goes on to the report. Looking for them in the manifest's text
+  was tried and dropped: it missed binary targets and manifests for one Swift version, and was fooled by a comment.
+- *Open.* Submodules stay empty, as TD-Review fills them from the checkout on the Mac; the script warns. The machine protects the Mac and not the report, as the tests and TD-Review are one user in it (NFR-11). On Linux
+  there is no script.
+- *The token.* NFR-13 keeps a token in the shell from being handed to tests. The README says now that code can still look
+  for it in TD-Review's process, in the account's files, or through the SSH agent (E116).
+- *Tests.* `ReviewInVMScriptTests` runs the script with a stand-in for Tart, so without a machine. By hand on 2027-01-01, with
+  Tart 2.43.0, macOS 27 and Xcode 27.3: the report of a pull request was the Mac's but for its running time (85 s against 47 s,
+  n = 2). A pull request whose tests looked around, also as root, reached no network, saw none of the Mac's users or its
+  clipboard, and couldn't write to the shared folder. Its escape codes didn't reach the terminal. One that stopped TD-Review
+  was ended by the limit, and one that shut the machine down gave exit code 1. Control-C at two moments, and a `kill`, left no machine and no files.
