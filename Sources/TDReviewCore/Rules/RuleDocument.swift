@@ -10,7 +10,8 @@ public enum RuleDocument {
             "",
             "Generated from `Sources/TDReviewCore/Rules/` by `td-review rules`. `RuleDocumentTests` checks that this",
             "file is current; rewrite it with `TD_REVIEW_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.",
-            "Decisions E34–E50, E127, E133, E144 and E147 in `docs/execution-decisions.md` explain the semantics.",
+            "Decisions E34–E50, E127, E133, E144, E147 and E155 in `docs/execution-decisions.md` explain the",
+            "semantics.",
             "",
         ]
         lines += key() + readSets() + evaluation() + catalogue(table) + texts(table)
@@ -76,6 +77,9 @@ public enum RuleDocument {
             "- A rule that yields to another is not recorded where the other one matches: U2 and S3 yield to S5 "
                 + "(E133).",
             "  Where the other one is stopped, it is left out and the gate finding doesn't name its cells.",
+            "- Of the X rules, X6 alone judges a test whose whole target was removed (E155). It reads no cell, so it "
+                + "holds at",
+            "  every tier and under B1.",
             "- A capability flag that is false, a randomised row (S4, S5) or a missing run input removes the rules "
                 + "that need",
             "  it: they neither match nor stop (NO-4). Under B1, alternatives reading R00 or R01 are removed.",

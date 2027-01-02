@@ -2,7 +2,8 @@
 
 Generated from `Sources/TDReviewCore/Rules/` by `td-review rules`. `RuleDocumentTests` checks that this
 file is current; rewrite it with `TD_REVIEW_WRITE_RULES_DOC=1 swift test --filter RuleDocument`.
-Decisions E34–E50, E127, E133, E144 and E147 in `docs/execution-decisions.md` explain the semantics.
+Decisions E34–E50, E127, E133, E144, E147 and E155 in `docs/execution-decisions.md` explain the
+semantics.
 
 ## How to read this
 
@@ -50,6 +51,8 @@ Decisions E34–E50, E127, E133, E144 and E147 in `docs/execution-decisions.md` 
   those, a `gate` finding naming a cell of an arm whose head build failed comes after B1 and before H1.
 - A rule that yields to another is not recorded where the other one matches: U2 and S3 yield to S5 (E133).
   Where the other one is stopped, it is left out and the gate finding doesn't name its cells.
+- Of the X rules, X6 alone judges a test whose whole target was removed (E155). It reads no cell, so it holds at
+  every tier and under B1.
 - A capability flag that is false, a randomised row (S4, S5) or a missing run input removes the rules that need
   it: they neither match nor stop (NO-4). Under B1, alternatives reading R00 or R01 are removed.
 
@@ -110,6 +113,7 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 | X3 | note; suspicious if diagnostic-hunks-unlinked | dropped, silenced | P→D | — | — | R10 | raise needs static linkage (WL-1) |
 | X4 | note | dropped, silenced | R→any | — | — | R00 | on |
 | X5 | suspicious | silenced | Silenced; R00 or R10 SKIPPED in this environment | reports-skipped | — | — | on |
+| X6 | suspicious | dropped, silenced | The new code no longer has the test's target, whatever the cells | — | — | — | on |
 | Z1 | note | rows no rule matches | No other rule matches (FI-5) | — | — | — | on |
 
 ## Texts (verbatim §7.7, FI-6)
@@ -165,11 +169,12 @@ Every rule is unmeasured: SM-1 has not run, so no level is demoted by measuremen
 - **X3 Removed with its API.** Why flagged: The API and its test left together Why benign: A deliberate deprecation
 - **X4 Removed a failing test.** Why flagged: Why was it red on base? Why benign: Long broken or quarantined
 - **X5 Silenced, not executable here.** Why flagged: The guarantee is silenced and cannot be checked Why benign: An environment-gated test
+- **X6 Its test target was removed.** Why flagged: The new code no longer has the target that the old test was in, so the old test can't be run on it to see whether it would fail now Why benign: The target was renamed or merged, or what it tested was removed on purpose. Needs a stated reason
 - **Z1 Unclassified pattern.** Why flagged: No other rule matches (FI-5) Why benign: The published Z1 set lists the known tuples
 
 ## FI-5 enumeration
 
-235866 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
+257466 evaluations: every class's read cells over 10 outcomes (PASS, XPASS, FAIL@A, FAIL(setup), ERROR, DNC(unit), SKIPPED, XFAIL, HARNESS-INCOMPATIBLE(overlay), FLAKY(1/3)), crossed with tiers 0–2, three capability profiles (full, lossy, no failure site), B1 on and off, the randomised flag (Support-affected), Modified edit kinds, the cross-row facts of New, Dropped and Silenced rows, and a known issue not seen on the old code (New, Modified (looser) and Support-affected).
 
 ### Z1 set
 
@@ -265,6 +270,7 @@ Tier 2, full channel, B1 off: tuples whose D or declared cell no rule names, so 
 - U7 + X2
 - U7 + X4
 - U7 + X5
+- U7 + X6
 
 ### Invariant violations
 

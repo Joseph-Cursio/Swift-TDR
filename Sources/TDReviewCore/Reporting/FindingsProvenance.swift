@@ -28,8 +28,8 @@ public enum FindingsProvenance {
     static func exceptionLines(_ findings: FindingsReport) -> [String] {
         var lines: [String] = []
         if findings.removedTargetRows > 0 {
-            lines.append("deleted test targets: their \(findings.removedTargetRows) dropped test(s) read "
-                + "HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, not an X-rule, judges them")
+            lines.append("deleted test targets: their \(findings.removedTargetRows) test(s) can't be run on the new "
+                + "code (SW-9), so X6 judges them by the removal alone")
         }
         if findings.s4Excluded > 0 {
             lines.append("S4 excluded on \(findings.s4Excluded) randomised row(s) (§12.6)")

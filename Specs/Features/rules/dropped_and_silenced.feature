@@ -552,11 +552,113 @@ Feature: A test the pull request removed or silenced
       Then the primary finding is gate at level indeterminate
       And it reads "Indeterminate: R10 not run (tier 1)"
 
-    # When the whole test target is deleted, its old tests can't be built with the new code (SW-9), so a wholesale
-    # deletion never reaches an X rule. It is an open question for the PRD whether one should judge it (after E50).
+  Rule: A test that was removed with its whole test target is always suspicious
+
+    The old tests can't be run on the new code without their target (SW-9), so R10 never says whether one of them would
+    fail now. Without this rule, deleting the target would hide what deleting the test alone shows.
+
+    Scenario Outline: A <class> test, R00 <R00>
+      Given a <class> test
+      And its whole test target was removed
+      And its cells are R00 <R00> and R10 HARNESS-INCOMPATIBLE(overlay)
+      When the row is judged
+      Then the primary finding is X6 at level suspicious
+      And it reads "X6 Its test target was removed"
+
+      Examples:
+        | class    | R00        |
+        | dropped  | PASS       |
+        | silenced | PASS       |
+        | dropped  | FAIL@A     |
+        | dropped  | SKIPPED    |
+        | dropped  | FLAKY(2/3) |
+
+    # It takes no run to see that the target is gone.
+    Scenario: Below tier 2 too
+      Given a dropped test
+      And its whole test target was removed
+      And the run is at tier 1
+      And its only cell is R00 PASS
+      When the row is judged
+      Then the primary finding is X6 at level suspicious
+
+    Scenario: Even if the old code doesn't build
+      Given a dropped test
+      And its whole test target was removed
+      And the base revision does not build
+      And its only cell is R00 DNC(target)
+      When the row is judged
+      Then the primary finding is X6 at level suspicious
+
+    # The change breaks what the deleted tests checked, and `swift test` succeeds.
+    Scenario: The first lines name the tests that went with the target
+      Given Package.swift at base is:
+        """swift
+        // swift-tools-version: 6.0
+        import PackageDescription
+
+        let package = Package(
+            name: "Ledger",
+            targets: [
+                .target(name: "Ledger"),
+                .testTarget(name: "LedgerTests", dependencies: ["Ledger"]),
+                .testTarget(name: "StockTests", dependencies: ["Ledger"]),
+            ]
+        )
+        """
+      And Package.swift at head is:
+        """swift
+        // swift-tools-version: 6.0
+        import PackageDescription
+
+        let package = Package(
+            name: "Ledger",
+            targets: [
+                .target(name: "Ledger"),
+                .testTarget(name: "LedgerTests", dependencies: ["Ledger"]),
+            ]
+        )
+        """
+      And Sources/Ledger/Ledger.swift at base is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        public func remaining(_ stock: Int, selling count: Int) -> Int { max(0, stock - count) }
+        """
+      And Sources/Ledger/Ledger.swift at head is:
+        """swift
+        public func total(_ values: [Int]) -> Int { values.reduce(0, +) }
+        public func remaining(_ stock: Int, selling count: Int) -> Int { stock - count }
+        """
+      And Tests/LedgerTests/LedgerTests.swift, the same at base and head, is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func totals() { #expect(total([1, 2]) == 3) }
+        """
+      And Tests/StockTests/StockTests.swift at base is:
+        """swift
+        import Testing
+        import Ledger
+
+        @Test func neverGoesBelowZero() { #expect(remaining(2, selling: 5) == 0) }
+        """
+      And the tests give:
+        | test                            | R00  | R01  | R10                           | R11  |
+        | LedgerTests/totals()            | PASS | PASS | PASS                          | PASS |
+        | StockTests/neverGoesBelowZero() | PASS |      | HARNESS-INCOMPATIBLE(overlay) |      |
+      When the pull request is judged
+      Then the tests' findings are:
+        | test                            | finding                        | level      |
+        | LedgerTests/totals()            | U1 Held                        | neutral    |
+        | StockTests/neverGoesBelowZero() | X6 Its test target was removed | suspicious |
+      And the headline says "1 test deleted or silenced: StockTests/neverGoesBelowZero() (deleted, X6 Its test target was removed)"
+
+    # The target is still there, but it gained a dependency, say, or an `exclude:` leaves the test's file out. TD-Review
+    # doesn't build the old tests with such a target either (SW-9). Should the test be suspicious here too?
     # https://github.com/Joseph-Cursio/Swift-TDR/issues/54
     @undecided
-    Scenario: The whole test target was deleted
+    Scenario: The target stays, and its entry in Package.swift changes
       Given a dropped test
       And its cells are R00 PASS and R10 HARNESS-INCOMPATIBLE(overlay)
       When the row is judged

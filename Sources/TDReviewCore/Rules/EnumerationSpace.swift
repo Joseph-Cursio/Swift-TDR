@@ -40,8 +40,8 @@ public enum EnumerationSpace {
         ClassVariant(changeClass: .silenced, direction: nil, full: true),
     ]
 
-    /// The cross-row facts a class's rules read: replacement, test-only, switched off and X3's diagnostic
-    /// state for Dropped and Silenced; a linked unclaimed hunk for New.
+    /// The cross-row facts a class's rules read: replacement, test-only, switched off, X3's diagnostic
+    /// state and a removed target for Dropped and Silenced; a linked unclaimed hunk for New.
     public static func crossFacts(_ changeClass: ChangeClass) -> [CrossRowFacts] {
         let hunk = HunkID(path: "Sources/Lib/A.swift", start: 1, end: 2)
         switch changeClass {
@@ -63,7 +63,11 @@ public enum EnumerationSpace {
                     }
                 }
             }
-            return facts
+            return facts + facts.map { fact in
+                var removed = fact
+                removed.targetIsRemoved = true
+                return removed
+            }
 
         default:
             return [.empty]

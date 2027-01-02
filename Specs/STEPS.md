@@ -38,6 +38,7 @@ ambiguous.
 | `Given another new test that names the same changed code fails without the change` | As above, with a second new test linked to the same hunk whose cells are R01 FAIL@A and R11 PASS. | A second row, judged in the same run. |
 | `Given another new test that names the same changed code passes without the change` | The same, but its cells are R01 PASS and R11 PASS, so it demonstrates nothing (N3). | As above. |
 | `Given two new tests with the same body name the same changed code` | A dropped test and two new copies of it, all naming the same changed code. TD-Review can't tell which copy it became, so it matches none (D2). Each copy's R01 and R11 are the dropped test's R00 and R10. An error for any other class. | Two more rows, and a `possible-split` link to each. |
+| `Given its whole test target was removed` | The new code no longer has the test target that held a dropped or silenced test (E155). An error for any other class. Without this the target is still there. | `FindingsContext.headTestModules`. |
 | `Given its compile errors name that code` | The errors that stop a dropped or silenced test from compiling on the new code name the changed code of the step before (E46). Needs R10 `DNC(unit)`. Without this the errors name no changed code. | `LinkageReport.diagnostics`. |
 | `Given its only cell is {word} {word}` | The one cell the row has: `R11 PASS`. | `MatrixRow.cells`. |
 | `Given its cells are {word} {word} and {word} {word}` | Two cells, each an arm and its result. | As above. |

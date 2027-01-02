@@ -155,7 +155,8 @@ struct HeadBuildFailureFindingsTests {
     @Test("SW-9: under package-level drift a dropped row of a target that still exists is no deleted target")
     func driftIsNoDeletedTarget() throws {
         let kept = Fixture.row(.dropped, [.r00: .pass, .r10: .harnessIncompatible(reason: Head.drift)], name: "d()")
-        let context = Head.context(Head.driftArms())
+        var context = Head.context(Head.driftArms())
+        context.headTestModules = [kept.key.module]
         let report = try Fixture.evaluate([Head.driftRow("s()"), kept], context: context).report
         #expect(report.removedTargetRows == 0)
         #expect(!FindingsProvenance.lines(report, linkage: nil).contains { $0.hasPrefix("deleted test targets") })
@@ -177,8 +178,8 @@ struct HeadBuildFailureFindingsTests {
             return row
         }
         var context = Head.context(Head.driftArms())
-        // No head row names FooTests; only the head layout says the target is still there.
-        #expect(try Fixture.evaluate(emptied, context: context).report.removedTargetRows == 3)
+        // Without the head's targets nothing says that one was removed.
+        #expect(try Fixture.evaluate(emptied, context: context).report.removedTargetRows == 0)
         context.headTestModules = ["FooTests"]
         let report = try Fixture.evaluate(emptied, context: context).report
         #expect(report.removedTargetRows == 0)

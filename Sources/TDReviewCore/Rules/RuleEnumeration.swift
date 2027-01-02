@@ -8,7 +8,8 @@ import Synchronization
 public enum RuleEnumeration {
     /// Rules that read the same cells with disjoint patterns: never two on one row.
     static let partitions: [Set<RuleID>] = [
-        [.x01, .x1r], [.m01, .m02, .m2s], [.n01, .n1i, .n02, .n03, .n06, .n07], [.s01, .s02, .s03, .s05, .s06],
+        [.x01, .x1r, .x06], [.x02, .x06], [.x03, .x06], [.x04, .x06], [.x05, .x06],
+        [.m01, .m02, .m2s], [.n01, .n1i, .n02, .n03, .n06, .n07], [.s01, .s02, .s03, .s05, .s06],
         [.u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10],
     ]
 

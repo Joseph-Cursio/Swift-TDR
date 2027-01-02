@@ -36,6 +36,9 @@ public enum RuleCatalogue {
         case .replacement(let wanted):
             return "replacement=\(wanted)"
 
+        case .targetIsRemoved(let wanted):
+            return "target-removed=\(wanted)"
+
         case .knownIssuePasses:
             return "known-issue-passes"
 

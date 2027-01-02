@@ -156,7 +156,7 @@ config (CF-1, CF-3): no .td-review.yml at base 3f1c2ab; command line > config > 
 · failure sites: an issue inside a helper function reads outside (E8), so a new test that fails in an assertion helper reads N1i, not N1
 · C4 threshold: more than 2 changed outcomes outside the touched modules (illustrative, CF-1 later)
 · unconfirmed (parallel): EX-7's serial confirmation is not built, so no flip is confirmed
-· rule table: sha256 1e47e8daba5b · every rule unmeasured (SM-1 not run, NZ-4)
+· rule table: sha256 78772d96995d · every rule unmeasured (SM-1 not run, NZ-4)
 ```
 
 </details>

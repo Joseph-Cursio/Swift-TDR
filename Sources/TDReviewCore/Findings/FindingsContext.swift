@@ -15,9 +15,8 @@ public struct FindingsContext: Sendable {
     public var blastRadiusThreshold: Int
     /// CF-2: the configured known-flaky tests, as the report prints their keys.
     public var knownFlaky: [String]
-    /// SW-9, E100: the test modules the head declares, sorted, so a dropped row of a target that still
-    /// exists at head (every test of it removed) is no deleted target. `nil` when the profile does not
-    /// say; the head's rows then stand in.
+    /// SW-9, E100: the test targets the head has, sorted: one that it keeps with every test removed is no deleted
+    /// target. `nil` when the profile doesn't say, and then none counts as deleted (E155).
     public var headTestModules: [String]?
 
     public init(tier: Tier, arms: [ArmResult], capabilities: [FrameworkCapabilities], baseBroken: String?) {
@@ -50,6 +49,14 @@ public struct FindingsContext: Sendable {
             details[arm.arm] = arm.statusDetail ?? "not run"
         }
         return CellContext(tier: tier, assertionSite: flags(for: framework).assertionSite, notRunDetails: details)
+    }
+
+    /// E155: whether the pull request removed the test target of `row`, a dropped or silenced test.
+    public func targetIsRemoved(_ row: MatrixRow) -> Bool {
+        guard let headTestModules, [.dropped, .silenced].contains(row.changeClass) else {
+            return false
+        }
+        return !headTestModules.contains((row.baseKey ?? row.key).module)
     }
 
     /// E100: R11's own build failed, read from the arms.

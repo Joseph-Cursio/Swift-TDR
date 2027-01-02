@@ -27,6 +27,8 @@ struct RowWorld {
     var link: Link?
     /// The R10 compile errors name the changed hunk (X3, E46).
     var hasErrorsNamingHunk = false
+    /// The new code no longer has the test's target (SW-9, E155).
+    var isTargetRemoved = false
     /// No changed path is production code (E47).
     var isTestOnly = false
     /// The revisions whose own code does not build: the base (EX-13) or the head (E100).
@@ -166,6 +168,10 @@ struct RowWorld {
         try expect(
             link != .twoCopies || changeClass == .dropped, "Only a dropped test can have new tests with its body (D2)."
         )
+        try expect(
+            !isTargetRemoved || [.dropped, .silenced].contains(changeClass),
+            "A target that was removed leaves only dropped and silenced tests behind."
+        )
         guard hasErrorsNamingHunk else { return }
         try expect(link != nil, "\"That code\" is none: say first which tests name the changed code.")
         try expect(
@@ -259,6 +265,7 @@ struct RowWorld {
             tier: tier, arms: Self.arms(arms, baseBroken: baseBroken),
             capabilities: SwiftChannelCapabilities.byFramework(), baseBroken: baseBroken
         )
+        context.headTestModules = isTargetRemoved ? [] : [row.key.module]
         if isTestOnly {
             context.changedPaths = [
                 ChangedPath(path: Self.file(of: row.key), change: .modified, pathClass: .test, module: "LedgerTests"),

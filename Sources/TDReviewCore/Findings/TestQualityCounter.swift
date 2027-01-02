@@ -59,7 +59,7 @@ public enum TestQualityCounter {
 
     static func removed(_ rows: [MatrixRow]) -> RemovedGuarantees {
         let removedRows = rows.filter { [.dropped, .silenced].contains($0.changeClass) }
-        let xRules: Set<RuleID> = [.x01, .x1r, .x02, .x03, .x04, .x05]
+        let xRules: Set<RuleID> = [.x01, .x1r, .x02, .x03, .x04, .x05, .x06]
         var rules: Set<RuleID> = []
         var indeterminate = 0
         for row in removedRows {

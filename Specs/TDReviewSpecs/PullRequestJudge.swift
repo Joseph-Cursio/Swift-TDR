@@ -45,7 +45,7 @@ struct PullRequestJudge {
         context.changedPaths = report.changedPaths
         context.outsidePaths = report.outsidePaths
         context.knownFlaky = config.knownFlaky
-        context.headTestModules = analysis.head.package.layout.testModules
+        context.headTestModules = analysis.headTestTargets
         let judged = FindingsEngine(table: try RuleTable.standard(), context: context).evaluate(report.rows)
         report.rows = judged.rows
         report.findings = judged.report

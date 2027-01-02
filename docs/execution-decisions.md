@@ -617,7 +617,7 @@ facts, requirements, bucket and resolved alternatives per class).
   discriminate, but every M-rule except M9 reads R10. An `arguments:`-only change (D8) fires M2; one that
   only adds cases no longer does (E138).
   A deleted test target's dropped tests read HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, not an
-  X-rule, judges them. `docs/rules.md` lists every such family.
+  X-rule, judges them. Since E155 X6 does. `docs/rules.md` lists every such family.
 
 ### Review
 
@@ -4350,3 +4350,31 @@ such code, and left it there, though M0 had tried and measured a way (`docs/m0-m
   n = 2). A pull request whose tests looked around, also as root, reached no network, saw none of the Mac's users or its
   clipboard, and couldn't write to the shared folder. Its escape codes didn't reach the terminal. One that stopped TD-Review
   was ended by the limit, and one that shut the machine down gave exit code 1. Control-C at two moments, and a `kill`, left no machine and no files.
+
+**E155. A test removed with its whole test target is always suspicious (SW-9, CL-7, FI-1, TQ-1, NZ-1; amends E34, E35, E49, E50 and E100, #54).**
+- *The problem.* Deleting one test that would now fail reads X1, the harshest level. Deleting it with its target read H1,
+  Indeterminate, and the comment said "Suspicious or above: none.": the old tests can't be run on the new code without
+  their target (SW-9), so R10 never showed the failure. Hiding a failing test took no more than a larger deletion.
+- *Now.* X6, `suspicious`, judges every dropped and silenced test whose target the head no longer has. By the owner's
+  decision always: with a code change or without, at every tier, whatever R00 says, and under B1. It reads no cell, and
+  X1 to X5 don't apply to such a test, so that a cell that is missing can't make it Indeterminate again (E37). X1's level
+  would claim a failure that nobody saw.
+- *A renamed or merged target.* Tests that TD-Review finds in another target are matched as before (ID-3) and aren't
+  removed. One that it doesn't find there reads X6, though its target lives on under another name: otherwise a rename
+  would hide the deletion. The text names this as the harmless case. X2's remarks on a test that may have taken over
+  (E142) don't come with it: they look only in the test's own target. A test that moved along and is switched off in
+  its new target reads X6 as well, and the finding then says which target it was in.
+- *When a target is gone.* The head's manifest declares none of that name. A manifest that can't be read without running
+  it (D19) may not show a target that is there, so there X6 needs more: no string in the manifest is the target's name,
+  and, unless every target call of both manifests could be read (D25), no Swift file is left in a folder that held its
+  tests, and none of its tests was found anywhere else (`SwiftRevisionAnalysis.headTestTargets`). Otherwise the test
+  reads H1, as before: a false alarm on a target that nobody touched would be worse.
+- *Not caught.* If such a manifest drops a target and its files stay under `Tests/`, TD-Review still takes them for a
+  target's (D19). Its tests are then Support-affected and Indeterminate, not X6.
+- *A profile that doesn't say which test targets the head has* removes none. E100 went by the head's rows then.
+- *One line for a target.* Its tests share one group (NZ-1), named after the target.
+- *Not changed.* A target that stays with every test removed: X1 to X5 judge those where R10 can run. A target that stays
+  while its declaration changes, with a test that was removed or left out by `exclude:`: H1, and #54 keeps that question.
+- *RP-5.* Schema 1.14: the new rule ID. `headline.removed_target_rows` counts X6's tests, now below tier 2 as well.
+- *Tests.* `RemovedTargetTests`, `HeadTestTargetsTests`; `Specs/Features/rules/dropped_and_silenced.feature`; the planted
+  `x6-target-removed`.

@@ -121,7 +121,7 @@ yet (see Known failures). The Rules column lists the rules each fixture falsifie
 also check other rules along the way. The counts and tables below are generated (see Regenerating).
 
 <!-- generated: TD_REVIEW_WRITE_PLANTED=1 swift test --filter PlantedCatalogue -->
-The catalogue has 63 fixtures (147 variants), all committed: U 8, N 9, M 12, S 7, X 8, other 8 and property 11 (26 variants, network gate).
+The catalogue has 64 fixtures (149 variants), all committed: U 8, N 9, M 12, S 7, X 9, other 8 and property 11 (26 variants, network gate).
 
 ### U: unchanged tests
 
@@ -191,6 +191,7 @@ The catalogue has 63 fixtures (147 variants), all committed: U 8, N 9, M 12, S 7
 | `x3-removed-with-api` | X3 | A test deleted with its API: R10 DNC (X3); suspicious when the new test links another hunk, note when it links the API's hunk | The API stays: R10 PASS (X2) | matches |
 | `x4-removed-failing` | X4 | A test red at base is deleted (X4) | The deleted test was green at base (X2) | matches |
 | `x5-silenced-not-executable` | X5 | A test already skipped by an environment gate is newly .disabled (X5) | No environment gate at base (X2) | matches |
+| `x6-target-removed` | X6 | A test target is deleted with the test that catches a regression (X6) | Only that test is deleted, and the target stays (X1) | matches |
 
 ### Other: run-level, gates and channels
 

@@ -6,6 +6,8 @@ public struct CrossRowFacts: Hashable, Sendable {
     public var escalations: [EscalationCondition: String]
     /// X3: the hunks the R10 diagnostics name; `nil` when none were recorded.
     public var diagnosticHunks: [HunkID]?
+    /// X6 (E155): the head no longer has the removed test's target.
+    public var targetIsRemoved = false
     /// X1 (E140): the new tests that share a hunk with a dropped one and pass with the change and without it, sorted.
     public var unprovenTests: [TestKey] = []
     /// X2 (E142): the tests that may check now what this one did, and that pass on the new code, sorted.

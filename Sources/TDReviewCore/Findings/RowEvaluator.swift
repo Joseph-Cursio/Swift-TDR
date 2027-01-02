@@ -118,6 +118,9 @@ public enum RowEvaluator {
             case .replacement(let wanted):
                 (context.cross.replacement != nil) == wanted
 
+            case .targetIsRemoved(let wanted):
+                context.cross.targetIsRemoved == wanted
+
             case .knownIssuePasses:
                 context.views.values.contains(.xfail(.pass))
             }

@@ -102,6 +102,12 @@ public struct FindingBuilder: Sendable {
         return notes.sorted()
     }
 
+    /// The test target that the row's test was in, if it is in another one now.
+    private var formerModule: [String] {
+        let row = context.row
+        return [row.baseKey ?? row.key].map(\.module).filter { $0 != row.key.module }
+    }
+
     private func remarks(_ rule: RuleID) -> [FindingRemark] {
         let cross = context.cross
         func remark(_ label: String, _ tests: [TestKey]) -> FindingRemark? {
@@ -119,6 +125,10 @@ public struct FindingBuilder: Sendable {
 
         case .x02:
             [remark("may be replaced by", cross.mayBeReplacedBy), remark("its body may now run in", cross.mayRunIn)]
+
+        case .x06:
+            // A test that moved, and is switched off in its new target, is listed under that one's name.
+            [FindingRemark("it was in", formerModule)]
 
         default:
             []
