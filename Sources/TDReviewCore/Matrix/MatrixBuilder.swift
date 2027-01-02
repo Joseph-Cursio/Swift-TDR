@@ -103,27 +103,34 @@ public struct MatrixBuilder: Sendable {
         }
     }
 
-    /// RP-2 items 1, 2 and 4; E100's head line.
+    /// RP-2 items 1, 2 and 4; E100's head line; E153's.
     public func headline(_ rows: [MatrixRow]) -> MatrixHeadline {
         let broken = baseBroken(rows)
         let headBroken = headBuildFailure
+        let nothingCompared = NothingCompared(rows: rows, arms: sortedArms, tier: tier)
+        let isCounted = broken == nil && headBroken == nil && nothingCompared == nil
         let held = rows.filter { row in
             [.unchanged, .supportAffected].contains(row.changeClass)
                 && row.outcome(.r00)?.ruleSymbol == "P" && row.outcome(.r11)?.ruleSymbol == "P"
         }
         return MatrixHeadline(
             baseBroken: broken,
-            changed: broken == nil && headBroken == nil ? rows.count(where: \.changesOutcome) : nil,
+            changed: isCounted ? rows.count(where: \.changesOutcome) : nil,
             total: rows.count,
             held: held.count,
             heldPassedOrSkipped: held.count { lossyFrameworks.contains($0.framework) },
-            headBroken: headBroken
+            headBroken: headBroken,
+            nothingCompared: nothingCompared
         )
     }
 
     /// E100: R11's own build failed, read from the arms.
     public var headBuildFailure: HeadBuildFailure? {
-        HeadBuildFailure(arms.values.sorted { $0.arm < $1.arm })
+        HeadBuildFailure(sortedArms)
+    }
+
+    private var sortedArms: [ArmResult] {
+        arms.values.sorted { $0.arm < $1.arm }
     }
 
     /// EX-13: the base build failed or needed compile repair, or more than

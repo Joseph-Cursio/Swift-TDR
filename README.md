@@ -62,9 +62,7 @@ and doesn't touch your checkout itself.
   from, or other people's commits on that branch are judged too:
   `td-review pr --base "$(git merge-base origin/<that branch> HEAD)"`. With `--head pr-12`, write `pr-12` in place of `HEAD`.
 - **A merged pull request,** whose page names the commit that merged it: `td-review pr --base <commit>~1 --head <commit>`.
-  The commands above find nothing to compare then. The report starts with "0 of 3 tests change outcome", and only a line
-  near its end says "base and head are the same commit"
-  ([issue 76](https://github.com/Joseph-Cursio/Swift-TDR/issues/76)).
+  The commands above would find nothing to compare then, and stop with "base and head are the same commit".
 - **Tests that need a variable of your shell:** `td-review pr --pass-env NAME`.
 
 ### Read the report
@@ -189,10 +187,10 @@ production hunk with the tests linked to it, their levels and their old → new 
 comes first only when a new or modified test discriminates or a test changes outcome; otherwise
 the hunk view does, and the `lead:` line says why. Below the table stands what was
 edited in each edited test it shows, such as `expected 150 → 0`, with the test's file and line (E143), then why each
-kind of finding was made and why it may be harmless. The evidence follows, then a legend with only the labels this report uses,
+kind of finding was made and why it may be harmless. The evidence follows: each failure's message and place, with the author's text and the values the framework gave below it (E152). Then come a legend with only the labels this report uses,
 and a shortened provenance block: the commits, the tools, the limits every reader needs, and what was
 unusual about the run. `--provenance` prints all of it, and the full timing (E136).
-`--format json` writes a versioned document (`schema_version` 1.12) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.13) whose JSON Schema is
 [docs/schema/td-review-pr.schema.json](docs/schema/td-review-pr.schema.json) (`td-review schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Every format ends with a timing block (the terminal's has only the total without `--provenance`): per arm, the wall seconds of writing the workspace,
@@ -228,7 +226,8 @@ pinned:                      # extra variables set in every test process (EX-11)
 
 Command-line options win over the file, and the file over TD-Review's defaults; the report's
 provenance shows where each value came from (the terminal's only those that were changed, unless `--provenance` is given). Unknown keys are an error.
-Exit codes: 0 report written, 2 usage, git or configuration error, 3 an arm could not run.
+Exit codes: 0 report written, 2 usage, git or configuration error, or the same commit on both sides, 3 an arm could not run. When
+no test could be compared for that reason, the report's first line says so and why, in the place of "k of n tests change outcome" (E153).
 Decisions: [docs/execution-decisions.md](docs/execution-decisions.md) E13–E98 (E63–E81: the M1 P0 sweep; E82–E83: the doc-lint; E84–E89: the real-repository run; E90–E95: its open defects, E94 the timing block, E95 the watchdog's sleep-proof clock; E96–E98: the planted fixtures and the two defects they exposed).
 The M0 real-repository run (20 PRs of ten packages, cost, the §12 [U] probe results, and the defects
 fixed as E84–E95): [docs/m0-real-repo-run.md](docs/m0-real-repo-run.md).

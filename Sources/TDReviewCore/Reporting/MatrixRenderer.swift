@@ -111,9 +111,10 @@ public enum MatrixRenderer {
     public static let cacheLine = "cache hits: none (no cache is built; every arm is built and run from scratch, "
         + "EX-15)"
 
-    /// RP-2 items 1, 2 and 4, with E100's head line after B1.
+    /// RP-2 items 1, 2 and 4, with E100's head line and E153's after B1.
     static func headline(_ headline: MatrixHeadline) -> [String] {
-        baseBrokenLines(headline) + HeadlineRenderer.headBrokenLines(headline.headBroken) + countLines(headline)
+        baseBrokenLines(headline) + HeadlineRenderer.headBrokenLines(headline.headBroken)
+            + HeadlineRenderer.nothingComparedLines(headline.nothingCompared) + countLines(headline)
     }
 
     /// RP-2 item 1: B1's line, when the base is broken.
@@ -175,30 +176,6 @@ public enum MatrixRenderer {
             }
             return "  " + padded.joined(separator: "  ")
         }
-    }
-
-    /// NO-2 evidence of the shown rows' cells that have issues.
-    static func evidenceLines(_ rows: [MatrixRow]) -> [String] {
-        rows.flatMap { row in
-            row.cells.flatMap { armCell in
-                armCell.cell.issues.prefix(3).flatMap { issue in
-                    let place = issue.location.map { " (\($0.description))" } ?? ""
-                    let line = "  \(row.key.description) \(armCell.arm.rawValue) \(armCell.cell.outcome.label): "
-                        + "\(issue.message)\(place)"
-                    return [line] + compilerLines(issue, of: armCell.cell).map { "    \($0)" }
-                }
-            }
-        }
-    }
-
-    /// E145: the compiler's messages behind a cell that did not compile, each `path:line: message`: the first three,
-    /// and how many more there are.
-    static func compilerLines(_ issue: IssueEvidence, of cell: CellResult) -> [String] {
-        guard [.dncUnit, .dncCollateral].contains(cell.outcome) else {
-            return []
-        }
-        let more = issue.details.count - 3
-        return Array(issue.details.prefix(3)) + (more > 0 ? ["and \(more) more"] : [])
     }
 
     /// RP-1: the versions, commits and their IN-2 partition hashes, and package; tier, arm status and

@@ -5,7 +5,9 @@ public struct FindingsHeadline: Hashable, Sendable {
     public var baseBroken: Bool
     /// E100: R11's own build failed, so no change of outcome is counted either.
     public var headBroken: Bool
-    /// `nil` under B1 or a failed head build (E100).
+    /// E153: no test could be compared, so none is counted as changed.
+    public var nothingCompared: Bool
+    /// `nil` under B1, a failed head build (E100) or when nothing was compared (E153).
     public var changed: Int?
     public var total: Int
     public var changedByLevel: [LevelCount]
@@ -16,12 +18,19 @@ public struct FindingsHeadline: Hashable, Sendable {
     public var discriminating: Int
     public var s4Excluded: Int
 
-    public init(_ rows: [MatrixRow], baseBroken: Bool, headBroken: Bool = false, lossy: (String) -> Bool) {
+    public init(
+        _ rows: [MatrixRow],
+        baseBroken: Bool,
+        headBroken: Bool = false,
+        nothingCompared: Bool = false,
+        lossy: (String) -> Bool
+    ) {
         let verdicts = rows.compactMap(\.verdict)
         let changedRows = verdicts.filter(\.countsInK)
         self.baseBroken = baseBroken
         self.headBroken = headBroken
-        changed = baseBroken || headBroken ? nil : changedRows.count
+        self.nothingCompared = nothingCompared
+        changed = baseBroken || headBroken || nothingCompared ? nil : changedRows.count
         total = rows.count
         changedByLevel = LevelCount.counts(changedRows.map(\.level))
         levelCounts = LevelCount.counts(verdicts.map(\.level).filter(\.isFlagged))

@@ -21,7 +21,8 @@ Lead: 1 discriminating test (N1) · 2 flipped (X1r, U2): per-test table first
 
 **Why flagged:** The old spec fails, and a new spec covers the same code\
 Evidence: R00 PASS · R10 FAIL@A\
-R10: `Expectation failed: (Money(-2.5).rounded() → -3) == -2` at `Tests/LedgerTests/LegacyTests.swift:27`\
+R10: `Expectation failed: Money(-2.5).rounded() == -2` at `Tests/LedgerTests/LegacyTests.swift:27`\
+`Money(-2.5).rounded() → -3`\
 **Why this might be benign:** A deliberate behaviour change with its replacement spec (rows linked)
 
 </details>
@@ -30,7 +31,8 @@ R10: `Expectation failed: (Money(-2.5).rounded() → -3) == -2` at `Tests/Ledger
 
 **Why flagged:** Same spec, different result\
 Evidence: R00 PASS · R11 FAIL@A\
-R11: `Expectation failed: (formatAmount(0) → "0") == "0.00"` at `Tests/LedgerTests/FormatterTests.swift:14`\
+R11: `Expectation failed: formatAmount(0) == "0.00"` at `Tests/LedgerTests/FormatterTests.swift:14`\
+`formatAmount(0) → "0"`\
 **Why this might be benign:** An intended change whose test was not updated
 
 </details>

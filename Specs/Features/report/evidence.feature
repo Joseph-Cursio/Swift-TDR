@@ -1,8 +1,8 @@
 Feature: What stands behind a finding
 
-  Under its tables the report lists what the test framework said of each failure, and where it was (NO-2). That is what
-  you need to agree with a finding, or to dismiss it. Some of what TD-Review knows is only in the JSON or in what
-  `td-review classify` prints.
+  Under its tables the report lists what the test framework said of each failure, where it was, and the values it gave
+  (NO-2, E152). That is what you need to agree with a finding, or to dismiss it. Some of what TD-Review knows is only in
+  the JSON or in what `td-review classify` prints.
 
   Rule: A failure is shown with the framework's message and with the value the code gave
 
@@ -39,11 +39,8 @@ Feature: What stands behind a finding
           LedgerTests.DiscountTests/testQuarter R11 FAIL@A: XCTAssertEqual failed: ("195") is not equal to ("150") (Tests/LedgerTests/DiscountTests.swift:5)
         """
 
-    # Swift Testing writes the value the code gave on a line of its own. TD-Review keeps that line in the JSON only. The
-    # report and the comment print "Expectation failed: reduced(200, by: 25) == 150", which doesn't say what the code
-    # gave. To learn that it was 195, a reviewer has to run the test. NO-2 asks for the values if there are any.
-    # https://github.com/Joseph-Cursio/Swift-TDR/issues/57
-    @wip
+    # Swift Testing writes the value the code gave on a line of its own, below the check. To learn it, a reviewer doesn't
+    # have to run the test.
     Scenario: A Swift Testing expectation fails
       Given Tests/LedgerTests/DiscountTests.swift, the same at base and head, is:
         """swift
@@ -59,9 +56,17 @@ Feature: What stands behind a finding
         | test                  | cell | message                                         | detail                     |
         | LedgerTests/quarter() | R11  | Expectation failed: reduced(200, by: 25) == 150 | reduced(200, by: 25) → 195 |
       When the pull request is judged
-      Then the JSON mentions "reduced(200, by: 25) → 195"
-      And the report mentions "195"
-      And the comment mentions "195"
+      Then the report has the lines:
+        """
+        Evidence:
+          LedgerTests/quarter() R11 FAIL@A: Expectation failed: reduced(200, by: 25) == 150
+            reduced(200, by: 25) → 195
+        """
+      And the comment has the lines:
+        """
+        R11: `Expectation failed: reduced(200, by: 25) == 150`\
+        `reduced(200, by: 25) → 195`\
+        """
 
   Rule: When an expected value was changed, the failures show the old one and the new one
 

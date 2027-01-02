@@ -23,8 +23,10 @@ public struct FindingsEngine: Sendable {
         let groups = FindingClusterer.groups(judged, table: table)
         judged = FindingClusterer.assign(groups, to: judged)
         let headBroken = context.headBroken
+        let nothingCompared = NothingCompared(rows: judged, arms: context.arms, tier: context.tier)
         let headline = FindingsHeadline(
-            judged, baseBroken: context.baseBroken != nil, headBroken: headBroken != nil
+            judged, baseBroken: context.baseBroken != nil, headBroken: headBroken != nil,
+            nothingCompared: nothingCompared != nil
         ) { framework in
             !context.flags(for: framework).reportsSkipped
         }
@@ -34,10 +36,14 @@ public struct FindingsEngine: Sendable {
             groups: groups,
             runFindings: RunRuleEvaluator.findings(rows: judged, table: table, context: context),
             disabled: DisabledRules.list(rows: judged, context: context),
-            headBroken: headBroken
+            headBroken: headBroken,
+            nothingCompared: nothingCompared
         )
         report.removedTargetRows = Self.removedTargetRows(judged, headTestModules: context.headTestModules)
-        report.lead = LeadOrder(rows: judged, baseBroken: context.baseBroken != nil, headBroken: headBroken != nil)
+        report.lead = LeadOrder(
+            rows: judged, baseBroken: context.baseBroken != nil, headBroken: headBroken != nil,
+            nothingCompared: nothingCompared != nil
+        )
         report.knownFlaky = knownFlaky
         report.headFailures = HeadFailures(judged, arms: context.arms)
         report.removedTests = RemovedTest.list(judged)

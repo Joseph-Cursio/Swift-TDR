@@ -200,8 +200,10 @@ struct ConfigLoaderTests {
 
         try fixture.write(".td-review.yml", "repeat: 5\nwatchdgo: 3\n")
         let broken = try fixture.commit("typo")
+        try fixture.write("README.md", "x")
+        let head = try fixture.commit("later")
         for command in [["config"], ["classify"], ["pr"]] {
-            let run = try CLIRun.tdReview(command + ["--package-path", path, "--base", broken, "--head", broken])
+            let run = try CLIRun.tdReview(command + ["--package-path", path, "--base", broken, "--head", head])
             #expect(run.status == ExitStatus.usageOrConfigError.rawValue, "\(command): \(run.stderr)")
             #expect(run.stderr.contains("line 2: unknown key `watchdgo`"), "\(command): \(run.stderr)")
         }

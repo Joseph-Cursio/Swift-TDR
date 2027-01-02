@@ -8,7 +8,7 @@ import TDReviewCore
 /// `PASS` when the test ended. Warnings never change the outcome.
 struct SwiftTestingOutcomeMapper {
     /// NO-2: the detail line of a red issue located at the test's declaration.
-    static let declarationDetail = "location: the test's declaration; the runner gave none (NO-2)"
+    static let declarationDetail = IssueEvidence.declarationNote + "the runner gave none (NO-2)"
 
     var locator: FailureSiteLocator?
     var paths: PackagePaths

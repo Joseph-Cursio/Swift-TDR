@@ -1,5 +1,5 @@
-/// RP-2 items 1–5 after the findings engine (FI-10, E41, E49): B1, E100's failed head build, k with
-/// its breakdown by level, the level counts with held, E126's tests that fail on the new code, E128's
+/// RP-2 items 1–5 after the findings engine (FI-10, E41, E49): B1, E100's failed head build, that nothing was compared
+/// (E153), k with its breakdown by level, the level counts with held, E126's tests that fail on the new code, E128's
 /// tests that the known-flaky list quiets, E129's deleted and silenced tests, E125's changed test support, the
 /// test-quality block, the run-level findings and TQ-6's lead line.
 public enum HeadlineRenderer {
@@ -10,7 +10,7 @@ public enum HeadlineRenderer {
         if let baseBroken {
             lines.append("Base broken (B1): \(baseBroken); no change of outcome is counted")
         }
-        lines += headBrokenLines(findings.headBroken)
+        lines += headBrokenLines(findings.headBroken) + nothingComparedLines(findings.nothingCompared)
         if let changed = changedLine(findings) {
             lines.append(changed)
         }
@@ -44,7 +44,12 @@ public enum HeadlineRenderer {
         return [failure.line] + (failure.diagnosticLine.map { ["  \($0)"] } ?? [])
     }
 
-    /// FI-10's k with its breakdown by level; `nil` under B1 or a failed head build (E100).
+    /// E153: in the place of k, that nothing was compared, and why.
+    static func nothingComparedLines(_ nothing: NothingCompared?) -> [String] {
+        nothing.map { [ClassificationTextQuoting.quotedLine($0.line)] } ?? []
+    }
+
+    /// FI-10's k with its breakdown by level; `nil` under B1, a failed head build (E100) or E153.
     static func changedLine(_ findings: FindingsReport) -> String? {
         guard let changed = findings.changed else {
             return nil

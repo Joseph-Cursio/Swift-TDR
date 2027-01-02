@@ -127,6 +127,7 @@ enum DocumentFixture {
                 totalSeconds: 9, classificationSeconds: 1, findingsSeconds: 0, arms: [ArmTiming(arm: .r00)],
                 headBuildTestSeconds: nil, suspendedSeconds: 4
             ))),
+            ("nothing compared", try NothingComparedTests.report()),
         ]
         for variant in FindingsDenyListTests.variants {
             reports.append((variant.name, try ReportFixture.report(variant.rows, context: variant.context)))

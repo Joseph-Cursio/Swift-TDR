@@ -17,6 +17,7 @@ public enum MarkdownComment {
             // E100: the head line's detail and diagnostic are repository text, so they bypass prose (NFR-14).
             let headline = MatrixRenderer.baseBrokenLines(report.headline).map(MarkdownText.prose)
                 + MarkdownHeadline.headBrokenLines(report.headline.headBroken)
+                + MarkdownHeadline.nothingComparedLines(report.headline.nothingCompared)
                 + MatrixRenderer.countLines(report.headline).map(MarkdownText.prose)
             blocks.append(MarkdownText.hardBreaks(headline))
         }

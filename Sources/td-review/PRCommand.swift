@@ -181,9 +181,7 @@ struct PRCommand: ParsableCommand {
                 throw Self.usageError(lines.joined(separator: "\n"))
             }
         }
-        let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
-        // E134: before the builds, as a run with the wrong base is best stopped at once.
-        selection.baseWarnings.forEach { FileHandle.standardError.write(Data("warning: \($0)\n".utf8)) }
+        let selection = try revisions(in: repository)
         let (resolved, loaded) = try RunConfiguration.resolve(
             repository: repository, selection: selection, packagePrefix: ChangedPathDiff.normalisedPrefix(prefix),
             explicitPath: config, commandLine: ResolvedConfig.CommandLine(
@@ -221,6 +219,17 @@ struct PRCommand: ParsableCommand {
         var report = try SwiftMatrixPipeline.run(request)
         report.add(loaded)
         return report
+    }
+
+    /// The two commits (IN-1). Before the builds: an error when they are the same one (E153), and a warning when the
+    /// base isn't where the branch started (E134), as a run with the wrong base is best stopped at once.
+    private func revisions(in repository: GitRepository) throws -> RevisionSelection {
+        let selection = try RevisionSelection.resolve(in: repository, base: base, head: head)
+        if let error = SameCommitError(selection, bothGiven: base != nil && head != nil) {
+            throw Self.usageError(error.description)
+        }
+        selection.baseWarnings.forEach { FileHandle.standardError.write(Data("warning: \($0)\n".utf8)) }
+        return selection
     }
 
     private static func usageError(_ message: String) -> ExitCode {

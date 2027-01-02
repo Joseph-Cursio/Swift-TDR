@@ -1,10 +1,13 @@
 /// The findings engine's report-level output (FI-10, RP-2, TQ-1, NZ-1, NO-4, E47).
 public struct FindingsReport: Hashable, Sendable, Codable {
-    /// FI-10's k after the gate (E41); `nil` under B1 or when the head build failed (E100).
+    /// FI-10's k after the gate (E41); `nil` under B1, when the head build failed (E100) or when nothing was
+    /// compared (E153).
     public var changed: Int?
     /// E100: R11's own build failed, as the headline states it first; `nil` otherwise. The findings
     /// path's renderers read it from here, beside ``changed``.
     public var headBroken: HeadBuildFailure?
+    /// E153: no test could be compared, and why; `nil` otherwise. Read as ``headBroken`` is.
+    public var nothingCompared: NothingCompared?
     /// FI-10's n: every test row once.
     public var total: Int
     /// k by primary level, display order, zeros omitted.
@@ -50,10 +53,12 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         groups: [FindingGroup],
         runFindings: [RunFinding],
         disabled: [DisabledRule],
-        headBroken: HeadBuildFailure? = nil
+        headBroken: HeadBuildFailure? = nil,
+        nothingCompared: NothingCompared? = nil
     ) {
         changed = headline.changed
         self.headBroken = headBroken
+        self.nothingCompared = nothingCompared
         total = headline.total
         changedByLevel = headline.changedByLevel
         levelCounts = headline.levelCounts
@@ -62,7 +67,10 @@ public struct FindingsReport: Hashable, Sendable, Codable {
         otherNeutral = headline.otherNeutral
         discriminating = headline.discriminating
         // E100: `changed == nil` no longer implies B1, so the placeholder takes the flags themselves.
-        lead = LeadOrder(rows: [], baseBroken: headline.baseBroken, headBroken: headline.headBroken)
+        lead = LeadOrder(
+            rows: [], baseBroken: headline.baseBroken, headBroken: headline.headBroken,
+            nothingCompared: headline.nothingCompared
+        )
         self.testQuality = testQuality
         self.groups = groups
         self.runFindings = runFindings

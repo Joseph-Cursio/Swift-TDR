@@ -703,6 +703,7 @@
       "U2"
     ],
     "head_broken" : false,
+    "nothing_compared" : false,
     "view" : "table"
   },
   "rows" : [
@@ -1093,13 +1094,14 @@
           "issues" : [
             {
               "details" : [
-
+                "formatAmount(0) == \"0.00\" → false",
+                "formatAmount(0) → \"0\""
               ],
               "location" : {
                 "line" : 14,
                 "path" : "Tests/LedgerTests/FormatterTests.swift"
               },
-              "message" : "Expectation failed: (formatAmount(0) → \"0\") == \"0.00\"",
+              "message" : "Expectation failed: formatAmount(0) == \"0.00\"",
               "provenance" : "author",
               "site" : "assertion"
             }
@@ -33093,13 +33095,14 @@
           "issues" : [
             {
               "details" : [
-
+                "Money(-2.5).rounded() == -2 → false",
+                "Money(-2.5).rounded() → -3"
               ],
               "location" : {
                 "line" : 27,
                 "path" : "Tests/LedgerTests/LegacyTests.swift"
               },
-              "message" : "Expectation failed: (Money(-2.5).rounded() → -3) == -2",
+              "message" : "Expectation failed: Money(-2.5).rounded() == -2",
               "provenance" : "author",
               "site" : "assertion"
             }
@@ -33397,13 +33400,14 @@
           "issues" : [
             {
               "details" : [
-
+                "Money(-2.5).rounded() == -3 → false",
+                "Money(-2.5).rounded() → -2"
               ],
               "location" : {
                 "line" : 52,
                 "path" : "Tests/LedgerTests/MoneyTests.swift"
               },
-              "message" : "Expectation failed: (Money(-2.5).rounded() → -2) == -3",
+              "message" : "Expectation failed: Money(-2.5).rounded() == -3",
               "provenance" : "author",
               "site" : "assertion"
             }
@@ -33744,7 +33748,7 @@
   "run_findings" : [
 
   ],
-  "schema_version" : "1.12",
+  "schema_version" : "1.13",
   "test_quality" : {
     "buckets" : [
       {

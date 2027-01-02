@@ -27,7 +27,7 @@ enum MarkdownWhyDetails {
         return "\(name) · \(test)\(more): why flagged / why benign"
     }
 
-    /// `Evidence: R00 PASS · R10 FAIL@A`, then each evidence cell's runner messages and places.
+    /// `Evidence: R00 PASS · R10 FAIL@A`, then each evidence cell's runner messages, places and values (E152).
     static func evidence(_ finding: Finding, row: MatrixRow) -> [String] {
         guard !finding.evidence.isEmpty else {
             return []
@@ -41,8 +41,8 @@ enum MarkdownWhyDetails {
             guard let shown = row.cells.first(where: { $0.arm == cell.arm })?.cell else { continue }
             lines += shown.issues.prefix(issueCap).flatMap { issue in
                 let place = issue.location.map { " at \(MarkdownText.code($0.description))" } ?? ""
-                return ["\(cell.arm.rawValue): \(MarkdownText.code(issue.message))\(place)"]
-                    + MatrixRenderer.compilerLines(issue, of: shown).map(MarkdownText.code)
+                return ["\(cell.arm.rawValue): \(MarkdownText.code(IssueDetailLines.message(issue)))\(place)"]
+                    + MatrixRenderer.detailLines(issue, of: shown).map(MarkdownText.code)
             }
         }
         return lines

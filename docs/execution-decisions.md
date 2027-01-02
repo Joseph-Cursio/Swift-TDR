@@ -1905,7 +1905,7 @@ headline statement, not a finding.
   cover. The schema's description says so, and a consumer reads `base_broken` and `head_broken` rather
   than inferring either from the absence. A lead stored before 1.4 decodes with `head_broken` false.
 - *What does not change.* The exit status stays 0 (RP-8). R11 INFRA (exit 3, a partial run) and R00 INFRA
-  keep their current k. A head whose test targets are all given up while its production builds (R11 ran,
+  kept their k until E153. A head whose test targets are all given up while its production builds (R11 ran,
   every target DNC(target)) does not trigger the line, unlike B1, which fires on any base repair. classify
   has no arms, so it has no such line.
 - *Departures and questions for the PRD.* RP-2 has no headline item for a head that does not build; the
@@ -4278,3 +4278,48 @@ E35, E40 and E106, #60).**
   is IN-4, not built.
 - *Not done.* A Homebrew formula and a release to download.
 - *Tests.* `CLIExitCodeTests`; `Specs/Features/command/exit_codes.feature`.
+
+**E152. The report and the comment show what a failed check got (NO-2, #57).** They printed the runner's message,
+`Expectation failed: total(…) == 4`. swift-testing 6.4 writes what `total(…)` gave on lines of its own, and only the JSON
+had them.
+- *What is shown*, below the message and its place: the author's own text, then the values, `total([2, 2]) → 5`. XCTest
+  has the values in its message, and its further lines are the rest of the message. They count as text. What the test
+  prints or logs after the message follows it without a mark in XCTest's output. So a message that ends in a value ends
+  there, and no line that NSLog wrote is part of one: it differs in every run (NFR-1). The JSON has the same lines.
+- *What is left out.* The line that repeats the whole check as `false`; parts that were not evaluated or have no value;
+  and the members of a structured value (`first → 22`), which the line above already has. A member is told from a part of
+  the check by the check's own text: a part is in it as an expression of its own, not in a text, as a label, as a member
+  or within a longer name. A variable with the name of a member of a value above it isn't shown either, as its line can't
+  be told from the member's. The JSON keeps every line of Swift Testing's.
+- *Limits.* Of a longer text the first three lines and the last two are shown, and of the values the first five, with how
+  many are missing. A line has 200 characters, 80 of them for the expression, and a message 500, its start and its end.
+  Two long values start where they begin to differ. A value keeps one line, with `\n` and `\r` for its line breaks. A
+  control character makes the line quoted (D22). In the comment each line is code (NFR-14).
+- *A text* of the author's with ` → ` in it stays whole, as it comes before the check's own line.
+- *The example.* Appendix A's report had `(Money(-2.5).rounded() → -3) == -2` as a message, a form that 6.4 doesn't
+  write. Its input is now what a run gives.
+- *Known limits.* swift-testing 6.4 gives no values for a check with `try`, `await` or a closure; taking the value into a
+  `let` before the check shows it. For a parameterised test the arguments of the case that failed aren't among the lines.
+  What a test prints with `print` after an XCTest message that ends in the author's text is shown as part of it.
+- *Tests.* `IssueDetailLinesTests`, `XCTestMessageTests`, `LedgerGoldenTests`; `Specs/Features/report/evidence.feature`.
+
+**E153. When nothing was compared, that comes first (IN-1, RP-2, RP-8, FI-10, TQ-6, #76; amends E100).**
+- *The same commit on both sides.* `td-review pr` stops before it builds, with exit code 2 and how to go on: check the
+  pull request out, name the commit that merged it, or commit your own work first. It had built and tested one commit twice, and opened with
+  "0 of n tests change outcome". It stops as well when both were named. So a commit can't be compared with itself to look
+  for flaky tests, and a CI job on the default branch itself fails. By the owner's decision. `classify`, which builds
+  nothing, keeps its warning (D24).
+- *No result that can be read, on one side or on both.* When each pair of cells that FI-10 would compare
+  has one that reads INFRA, the line `Nothing was compared: …` takes the place of k, with the reason: a submodule that is
+  missing, a workspace that couldn't be written, arms that ran in different environments (EX-10), results in a form
+  that TD-Review can't read (E124), or two declarations of one test, of which the run doesn't say which one ran (ID-3).
+  Where the tests have different reasons the line says how many, and the tests give them. Where the tier compares no
+  cells of any row, as tier 0 with new and edited tests only, it stands when a side couldn't be run. E100 had kept k for these. Its own argument, that "0 of n" says nothing then, holds
+  here too. One test that could be compared is enough for a count.
+- *The wording* keeps code that could not be run apart from tests that ran without a result that can be compared.
+- *The lead* is `lead: nothing was compared: hunk view first`, after B1's reason and E100's.
+- *The exit status* is as before: 3 when an arm could not run, and 0 when the arms ran and no result could be read.
+- *RP-5.* Schema 1.13 adds `headline.nothing_compared`, the line, and `lead.nothing_compared`. `headline.changed` is then
+  absent, as under B1 and E100.
+- *Tests.* `NothingComparedTests`; `Specs/Features/report/nothing_compared.feature`,
+  `Specs/Features/command/what_is_compared.feature`.
