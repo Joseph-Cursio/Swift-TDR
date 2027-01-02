@@ -61,6 +61,10 @@ public enum FindingClusterer {
         if finding.rule == .x02, row.facts.isSwitchedOff {
             return make("reason", ClassificationTextQuoting.quoted(row.file))
         }
+        // E155: so is a target removed.
+        if finding.rule == .x06 {
+            return make("reason", ClassificationTextQuoting.quoted((row.baseKey ?? row.key).module))
+        }
         if let issue = decisiveIssue(row, finding: finding, table: table) {
             return make("message", issue)
         }

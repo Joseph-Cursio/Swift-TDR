@@ -257,6 +257,11 @@
           "note": "Swift Testing only: X5 is disabled for XCTest rows (§12.10).",
           "readme_planted": "A test already skipped by an environment gate is newly .disabled (X5)",
           "readme_control": "No environment gate at base (X2)"
+        },
+        {
+          "id": "x6-target-removed",
+          "readme_planted": "A test target is deleted with the test that catches a regression (X6)",
+          "readme_control": "Only that test is deleted, and the target stays (X1)"
         }
       ]
     },

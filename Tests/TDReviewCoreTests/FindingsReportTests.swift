@@ -102,13 +102,13 @@ struct FindingsReportTests {
         #expect(!outcome.report.runFindings.contains { $0.rule == .c03 })
     }
 
-    @Test("RP-1: dropped tests of a deleted test target are counted and the header says H1 judges them")
+    @Test("RP-1: dropped tests of a deleted test target are counted and the header says X6 judges them")
     func deletedTestTarget() throws {
         let gone = Fixture.row(.dropped, [.r00: .pass, .r10: .harnessIncompatible(reason: "target removed")])
-        let report = try Fixture.evaluate([gone]).report
+        let report = try Fixture.evaluate([gone], context: Fixture.withoutTestTargets).report
         #expect(report.removedTargetRows == 1)
-        let line = "deleted test targets: their 1 dropped test(s) read HARNESS-INCOMPATIBLE in R10 (SW-9), so H1, "
-            + "not an X-rule, judges them"
+        let line = "deleted test targets: their 1 test(s) can't be run on the new code (SW-9), so X6 judges them by "
+            + "the removal alone"
         #expect(FindingsProvenance.lines(report, linkage: nil).contains(line))
         #expect(DenyList.violations(in: line).isEmpty)
         let ordinary = try Fixture.evaluate([Fixture.row(.dropped, [.r00: .pass, .r10: .pass])]).report

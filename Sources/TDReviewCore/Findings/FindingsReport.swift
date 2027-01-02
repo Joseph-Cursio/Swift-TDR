@@ -30,11 +30,8 @@ public struct FindingsReport: Hashable, Sendable, Codable {
     public var disabled: [DisabledRule]
     /// Randomised Support-affected rows whose S4 was excluded (§12.6).
     public var s4Excluded: Int
-    /// Dropped or silenced rows whose R10 cell is HARNESS-INCOMPATIBLE and whose test target is gone
-    /// at head (SW-9; the head declares no test module of that name and no row of it has a head key),
-    /// so H1, not an X-rule, judges them. A package-level drift makes every R10 cell
-    /// HARNESS-INCOMPATIBLE without deleting a target, and a target kept with every test removed is not
-    /// deleted either: neither is counted (E100).
+    /// E155: the dropped and silenced rows whose test target the head no longer has, which X6 judges. A package-level
+    /// drift, or a target kept with every test removed, deletes none (E100).
     public var removedTargetRows: Int
     /// The rule table's fingerprint (RP-1): SHA-256 of its catalogue, first 12 hex digits.
     public var tableFingerprint: String

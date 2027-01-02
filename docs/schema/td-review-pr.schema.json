@@ -419,6 +419,7 @@
             "X3",
             "X4",
             "X5",
+            "X6",
             "Z1",
             "gate",
             "known-flaky"
@@ -569,6 +570,7 @@
             "X3",
             "X4",
             "X5",
+            "X6",
             "Z1",
             "gate",
             "known-flaky"
@@ -645,6 +647,7 @@
                   "X3",
                   "X4",
                   "X5",
+                  "X6",
                   "Z1",
                   "gate",
                   "known-flaky"
@@ -848,6 +851,7 @@
             "X3",
             "X4",
             "X5",
+            "X6",
             "Z1",
             "gate",
             "known-flaky"
@@ -1014,6 +1018,7 @@
                     "X3",
                     "X4",
                     "X5",
+                    "X6",
                     "Z1",
                     "gate",
                     "known-flaky"
@@ -1508,6 +1513,7 @@
               "X3",
               "X4",
               "X5",
+              "X6",
               "Z1",
               "gate",
               "known-flaky"
@@ -1574,6 +1580,7 @@
               "X3",
               "X4",
               "X5",
+              "X6",
               "Z1",
               "gate",
               "known-flaky"
@@ -2149,6 +2156,7 @@
             "X3",
             "X4",
             "X5",
+            "X6",
             "Z1",
             "gate",
             "known-flaky"
@@ -2386,6 +2394,7 @@
                   "X3",
                   "X4",
                   "X5",
+                  "X6",
                   "Z1",
                   "gate",
                   "known-flaky"
@@ -2661,6 +2670,7 @@
             "X3",
             "X4",
             "X5",
+            "X6",
             "Z1",
             "gate",
             "known-flaky"
@@ -2714,7 +2724,7 @@
       "type" : "object"
     }
   },
-  "$id" : "urn:td-review:schema:pr-report:1.13",
+  "$id" : "urn:td-review:schema:pr-report:1.14",
   "$schema" : "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties" : false,
   "description" : "td-review pr --format json (RP-5). Breaking changes bump the major schema_version; additions bump the minor.",
@@ -2760,7 +2770,7 @@
     },
     "schema_version" : {
       "enum" : [
-        "1.13"
+        "1.14"
       ],
       "type" : "string"
     },

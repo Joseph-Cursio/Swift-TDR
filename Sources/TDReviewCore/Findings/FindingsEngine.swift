@@ -39,7 +39,7 @@ public struct FindingsEngine: Sendable {
             headBroken: headBroken,
             nothingCompared: nothingCompared
         )
-        report.removedTargetRows = Self.removedTargetRows(judged, headTestModules: context.headTestModules)
+        report.removedTargetRows = judged.count(where: context.targetIsRemoved)
         report.lead = LeadOrder(
             rows: judged, baseBroken: context.baseBroken != nil, headBroken: headBroken != nil,
             nothingCompared: nothingCompared != nil
@@ -53,20 +53,5 @@ public struct FindingsEngine: Sendable {
         )
         report.tableFingerprint = String(ContentHash.sha256(RuleCatalogue.text(table)).prefix(12))
         return FindingsOutcome(rows: judged, report: report)
-    }
-
-    /// SW-9, E100: dropped or silenced rows whose R10 cell is HARNESS-INCOMPATIBLE because their test
-    /// target is gone at head: the head declares no test module of that name (`headTestModules`) and no
-    /// row of the module has a head key. A package-level drift (every hybrid cell HARNESS-INCOMPATIBLE)
-    /// or a gated target that still exists, even with every test of it removed, deletes nothing. Without
-    /// `headTestModules` the head's rows alone stand in.
-    static func removedTargetRows(_ rows: [MatrixRow], headTestModules: [String]?) -> Int {
-        let headModules = Set(rows.compactMap { $0.headKey?.module }).union(headTestModules ?? [])
-        return rows.count { row in
-            guard [.dropped, .silenced].contains(row.changeClass), case .harnessIncompatible = row.outcome(.r10) else {
-                return false
-            }
-            return !headModules.contains((row.baseKey ?? row.key).module)
-        }
     }
 }

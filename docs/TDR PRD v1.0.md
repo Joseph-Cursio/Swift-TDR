@@ -551,6 +551,7 @@ Priorities: **P0** = MVP (M1), **P1** = v1.0, **P2** = later or optional. Every 
 | X3 | P→D | note; **suspicious** if no new or modified test links to the hunks its diagnostics name | Removed with its API | The API and its test left together | A deliberate deprecation |
 | X4 | R→any | note | Removed a failing test | Why was it red on base? | Long broken or quarantined |
 | X5 | Silenced; R00 or R10 SKIPPED in this environment | suspicious | Silenced, not executable here | The guarantee is silenced and cannot be checked | An environment-gated test |
+| X6 | The new code no longer has the test's target, whatever the cells; X1 to X5 don't apply then (E155) | suspicious | Its test target was removed | The new code no longer has the target that the old test was in, so the old test can't be run on it to see whether it would fail now | The target was renamed or merged, or what it tested was removed on purpose. Needs a stated reason |
 
 **Cross-cutting and run-level**
 
@@ -1013,8 +1014,8 @@ Known flake sources: shared globals, `@MainActor` hops, `Date()`, `UUID()`, time
 | Per-case identity is unstable | One row per parameterised test in v1 | The report has a parameterised test row |
 | XCTest under SwiftPM loses skip and expected-failure | U6, U7, U9, U10, N5, N6, N7 and X5 disabled for XCTest rows; held reads "passed-or-skipped" | The report has XCTest rows (header `disabled:` line) |
 | Crash attribution needs isolated reruns | Cost grows with the number of tests that die. Concurrency crashes may be CR1 only | A test crashed or hung (CR1, `UNATTRIBUTED`) |
-| Manifest drift is not repaired | New test targets or dependencies, or any other change to a test or test-support target's declaration (SW-9) → HARNESS-INCOMPATIBLE | An arm is HARNESS-INCOMPATIBLE for this cause (H1) |
-| A package-level manifest change gates every hybrid cell | A change to a field every target inherits (tools version, platforms, language modes) makes R01 and R10 HARNESS-INCOMPATIBLE for every test target (SW-9). CL-2 marks every test Support-affected, so no U-rule, S-rule or X-rule is determinate in that PR (H1). M0 measures how often this happens | The declaration diff names an inherited field |
+| Manifest drift is not repaired | New test targets or dependencies, or any other change to a test or test-support target's declaration (SW-9) → HARNESS-INCOMPATIBLE. A test removed with its whole target is X6, and not Indeterminate | An arm is HARNESS-INCOMPATIBLE for this cause (H1) |
+| A package-level manifest change gates every hybrid cell | A change to a field every target inherits (tools version, platforms, language modes) makes R01 and R10 HARNESS-INCOMPATIBLE for every test target (SW-9). CL-2 marks every test Support-affected, so no U-rule, S-rule or X-rule is determinate in that PR (H1), except X6, which reads no cell (E155). M0 measures how often this happens | The declaration diff names an inherited field |
 | The event stream is partly unstable | Pinned per toolchain. The conformance kit runs on each supported toolchain | Every report (header toolchain line) |
 | Deterministic hashing is pinned | Order bugs are masked (OQ-12) | Every report (header `pinned:` line) |
 | Property-test seeds cannot be pinned without a source edit in Swift today | An outcome difference on a randomised row may come from the inputs, not the code (§12.6, OQ-19) | The report has a randomised row (§11.2) |

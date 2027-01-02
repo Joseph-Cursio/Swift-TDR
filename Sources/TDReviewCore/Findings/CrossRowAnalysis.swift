@@ -35,6 +35,7 @@ public enum CrossRowAnalysis {
             guard [.dropped, .silenced].contains(row.changeClass) else {
                 return facts
             }
+            facts.targetIsRemoved = context.targetIsRemoved(row)
             facts.mayBeReplacedBy = row.facts.possibleReplacements.filter(passing.contains)
             facts.mayRunIn = row.facts.callersOfItsBody.filter(passing.contains)
             facts.replacement = replacement(

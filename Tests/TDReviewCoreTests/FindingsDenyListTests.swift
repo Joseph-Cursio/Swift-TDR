@@ -125,8 +125,8 @@ struct FindingsDenyListTests {
             ReportVariant(
                 name: "deleted test target",
                 rows: [Fixture.row(.dropped, [.r00: .pass, .r10: .harnessIncompatible(reason: "target removed")])],
-                context: Fixture.context(),
-                markers: ["deleted test targets: their 1 dropped test(s)", "guarantees removed: 1 (1 indeterminate)"]
+                context: Fixture.withoutTestTargets,
+                markers: ["deleted test targets: their 1 test(s)", "guarantees removed: 1 (X6)"]
             ),
             ReportVariant(
                 name: "no new tests, removed guarantees",

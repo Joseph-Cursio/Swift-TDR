@@ -207,7 +207,7 @@ struct RuleFixtureTests {
     ]
 
     static let all = unchanged + support + new + modifiedCases + removed + X3RuleCases.all + KnownIssueRuleCases.all
-        + ExpectedValueRuleCases.all + OldSupportRuleCases.all
+        + ExpectedValueRuleCases.all + OldSupportRuleCases.all + RemovedTargetTests.cases
 
     @Test("Each fixture's primary, recorded and absent rules", arguments: all)
     func fixture(_ testCase: RuleCase) throws {

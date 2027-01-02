@@ -229,7 +229,7 @@ edited in each edited test it shows, such as `expected 150 → 0`, with the test
 kind of finding was made and why it may be harmless. The evidence follows: each failure's message and place, with the author's text and the values the framework gave below it (E152). Then come a legend with only the labels this report uses,
 and a shortened provenance block: the commits, the tools, the limits every reader needs, and what was
 unusual about the run. `--provenance` prints all of it, and the full timing (E136).
-`--format json` writes a versioned document (`schema_version` 1.13) whose JSON Schema is
+`--format json` writes a versioned document (`schema_version` 1.14) whose JSON Schema is
 [docs/schema/td-review-pr.schema.json](docs/schema/td-review-pr.schema.json) (`td-review schema` prints it);
 Appendix A's document is [docs/conformance/ledger-pr42-m1.json](docs/conformance/ledger-pr42-m1.json).
 Every format ends with a timing block (the terminal's has only the total without `--provenance`): per arm, the wall seconds of writing the workspace,

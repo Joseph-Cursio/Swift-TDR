@@ -71,6 +71,9 @@ enum RowSteps {
         try registry.define("two new tests with the same body name the same changed code") { world, _ in
             world.row.link = .twoCopies
         }
+        try registry.define("its whole test target was removed") { world, _ in
+            world.row.isTargetRemoved = true
+        }
         try registry.define("its compile errors name that code") { world, _ in
             world.row.hasErrorsNamingHunk = true
         }

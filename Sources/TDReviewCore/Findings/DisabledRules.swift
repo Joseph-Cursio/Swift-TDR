@@ -75,7 +75,7 @@ public enum DisabledRules {
                 "support-affected rows",
                 [.s01, .s02, .s03, .s04, .s05, .s06, .u01, .u02, .u03, .u04, .u05, .u06, .u08, .u09, .u10]
             ),
-            // X5's R00 alternative reads R00 alone, so X5 still fires below tier 2.
+            // X5's R00 alternative reads R00 alone and X6 reads no cell, so both still fire below tier 2.
             ("dropped and silenced rows", [.x01, .x1r, .x02, .x03, .x04]),
         ]
         return groups.compactMap { scope, rules in

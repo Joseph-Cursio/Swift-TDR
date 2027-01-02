@@ -52,6 +52,13 @@ enum FindingsFixture {
         return context
     }
 
+    /// A head without the rows' test target (E155).
+    static var withoutTestTargets: FindingsContext {
+        var context = context()
+        context.headTestModules = []
+        return context
+    }
+
     static func evaluate(_ rows: [MatrixRow], context: FindingsContext = context()) throws -> FindingsOutcome {
         let tiered = rows.map { row in
             var copy = row

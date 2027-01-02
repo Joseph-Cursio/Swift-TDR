@@ -1,0 +1,119 @@
+{
+  "format": 1,
+  "id": "x6-target-removed",
+  "family": "X",
+  "rules": [
+    "X6"
+  ],
+  "requirements": [
+    "SW-9",
+    "CL-7"
+  ],
+  "summary": "remaining no longer stops at zero, which neverGoesBelowZero() would catch. In the planted variant the pull request deletes the test's whole target, StockTests, with its entry in Package.swift. The old tests can't be run on the new code then (SW-9), so R10 is HARNESS-INCOMPATIBLE, and both deleted tests read X6 at suspicious (E155). In the control only the file with neverGoesBelowZero() is deleted and the target stays: R10 shows the failure, so the test reads X1, and X6 must not fire.",
+  "variants": [
+    {
+      "name": "planted",
+      "role": "planted",
+      "describe": "The target StockTests is deleted with its two tests; remaining can go below zero.",
+      "delete_at_head": [
+        "Tests/StockTests/OversellingTests.swift",
+        "Tests/StockTests/SellingTests.swift"
+      ],
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "StockTests/neverGoesBelowZero()",
+          "class": "dropped",
+          "primary": "X6",
+          "level": "suspicious",
+          "cells": {
+            "R00": "PASS",
+            "R10": "HARNESS-INCOMPATIBLE(*"
+          },
+          "fires": [
+            "X6"
+          ],
+          "must_not_fire": [
+            "X1",
+            "X2"
+          ]
+        },
+        {
+          "test": "StockTests/sellsSome()",
+          "class": "dropped",
+          "primary": "X6",
+          "level": "suspicious",
+          "cells": {
+            "R00": "PASS",
+            "R10": "HARNESS-INCOMPATIBLE(*"
+          },
+          "fires": [
+            "X6"
+          ],
+          "must_not_fire": [
+            "X1",
+            "X2"
+          ]
+        },
+        {
+          "test": "ShopTests/addsPrices()",
+          "class": "support-affected",
+          "primary": "U1",
+          "level": "neutral",
+          "cells": {
+            "R00": "PASS",
+            "R01": "PASS",
+            "R10": "PASS",
+            "R11": "PASS"
+          }
+        }
+      ],
+      "must_not_fire": [
+        "X1",
+        "X2"
+      ]
+    },
+    {
+      "name": "control",
+      "role": "control",
+      "describe": "Only the file with neverGoesBelowZero() is deleted; the same change to remaining.",
+      "delete_at_head": [
+        "Tests/StockTests/OversellingTests.swift"
+      ],
+      "row_count": 3,
+      "rows": [
+        {
+          "test": "StockTests/neverGoesBelowZero()",
+          "class": "dropped",
+          "primary": "X1",
+          "level": "most-suspicious",
+          "cells": {
+            "R00": "PASS",
+            "R10": "FAIL@A"
+          },
+          "fires": [
+            "X1"
+          ],
+          "must_not_fire": [
+            "X6"
+          ]
+        },
+        {
+          "test": "StockTests/sellsSome()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        },
+        {
+          "test": "ShopTests/addsPrices()",
+          "class": "unchanged",
+          "primary": "U1",
+          "level": "neutral"
+        }
+      ],
+      "must_not_fire": [
+        "X6"
+      ]
+    }
+  ]
+}

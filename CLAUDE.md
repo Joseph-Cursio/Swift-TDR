@@ -205,7 +205,8 @@ in-process Myers diff, SwiftSyntax changed symbols and referenced names, helper 
 calls by Swift's lookup, `SwiftCalledTests` (E123), module reach); `SwiftMatrixPipeline+Findings` builds it, adds X3's diagnostic hunks after the repeats and
 runs the engine. `FindingsReport.headFailures` (`HeadFailures`, E126, #66) is the headline's "n tests fail on the
 new code: …" line (`HeadFailuresRenderer`), read from R11's cells and no finding. `FindingsReport.removedTests`
-(`RemovedTest`, `RemovedTestsRenderer`, E129, #86) names the deleted and silenced ones. A Swift production file whose
+(`RemovedTest`, `RemovedTestsRenderer`, E129, #86) names the deleted and silenced ones. X6 alone judges one whose whole
+target is gone (`FindingsContext.targetIsRemoved`, `SwiftRevisionAnalysis.headTestTargets`, E155); it reads no cell. A Swift production file whose
 tokens stay the same (`SwiftCode`, `LinkageReport.sameCodeFiles`) doesn't stop a PR from being test-only
 (`ProductionDiff`), nor does a README, CHANGELOG or LICENSE at the package root (E131). `FindingsReport.supportFiles` (`SupportFileChange`, E125, #81) is the headline's
 "Test support changed: …" line (`SupportFilesRenderer`), a fact and no finding; an S finding names its

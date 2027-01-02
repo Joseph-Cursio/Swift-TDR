@@ -4,7 +4,7 @@ Status: **draft for M0**. This is the language-neutral list of what a profile mu
 firing and staying quiet, each change class, each outcome and each capability flag. The Swift column names the committed
 fixture that plays the scenario.
 
-- **Rules: 48 of 52 have a Swift fixture in both directions.** C1a, C1b and C5 wait for coverage (M3). Z1 cannot fire.
+- **Rules: 49 of 53 have a Swift fixture in both directions.** C1a, C1b and C5 wait for coverage (M3). Z1 cannot fire.
 - **Classes: 8 of 9.** Expectation-rerecorded waits for CL-4 (M3).
 - **Outcomes: 14 of 22.** The others are checked only by unit or end-to-end tests, or are not built. They are
   [listed below](#gaps-in-the-swift-fixtures).
@@ -130,6 +130,8 @@ A profile is **supported** when every scenario that its capability flags leave e
 | X4, quiet | The same deletion, of a test that passed on the base | dropped · R00 PASS · R10 PASS → X2 (note), not X4 | `x4-removed-failing/control` |
 | X5 | A test skipped in this environment is also disabled in the code | silenced · R00 SKIPPED · R10 SKIPPED → X5 (suspicious) | `x5-silenced-not-executable/planted` |
 | X5, quiet | The same edit to a test that runs here | silenced · R00 PASS · R10 PASS → X2 (suspicious), not X5 | `x5-silenced-not-executable/control` |
+| X6 | A test that would catch a regression is deleted together with its whole test target | dropped · R00 PASS · R10 HARNESS-INCOMPATIBLE → X6 (suspicious) | `x6-target-removed/planted` |
+| X6, quiet | The same change; only the test is deleted, and the target stays | dropped · R00 PASS · R10 FAIL@A → X1 (most-suspicious), not X6 | `x6-target-removed/control` |
 
 ### Edited test support
 
