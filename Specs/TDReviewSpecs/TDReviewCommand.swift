@@ -98,6 +98,7 @@ struct TDReviewCommand {
             runFolders: (try? FileManager.default.contentsOfDirectory(
                 atPath: repository.folder.appendingPathComponent("td-review-arms").path
             )) ?? [],
+            locks: swift.locksLeft,
             variables: swift.variables()
         )
     }

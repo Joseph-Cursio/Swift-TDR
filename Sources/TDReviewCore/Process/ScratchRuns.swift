@@ -5,8 +5,7 @@ import Darwin
 import Glibc
 #endif
 
-/// NFR-7, E13: the run directories under the scratch root, which run owns each, and the lock
-/// files SwiftPM leaves in the system temporary directory for a run's workspaces.
+/// NFR-7, E13: the run directories under the scratch root, and which run owns each.
 public enum ScratchRuns {
     /// The file in a run directory that names the process running it, and when that started.
     static let ownerFile = "owner.pid"
@@ -74,33 +73,6 @@ public enum ScratchRuns {
             return ProcessFacts.startTime(of: pid) == String(fields[1])
         }
         return command(of: pid)?.contains("td-review") ?? false
-    }
-
-    /// The lock files SwiftPM wrote in `temporary` for workspaces of the run `name` (its
-    /// directory name): `…_td-review-arms_<name>_<arm>_workspace_….lock`.
-    public static func lockFiles(ofRun name: String, in temporary: String) -> [String] {
-        let marker = "td-review-arms_\(name)_"
-        return ((try? FileManager.default.contentsOfDirectory(atPath: temporary)) ?? [])
-            .filter { $0.contains(marker) && $0.hasSuffix(".lock") }
-            .sorted()
-            .map { URL(fileURLWithPath: temporary).appendingPathComponent($0).path }
-    }
-
-    /// The run names of every TD-Review lock file in `temporary`.
-    public static func runsWithLockFiles(in temporary: String) -> Set<String> {
-        let marker = "td-review-arms_"
-        var names: Set<String> = []
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: temporary)) ?? []
-        for file in files where file.hasSuffix(".lock") {
-            guard let range = file.range(of: marker) else {
-                continue
-            }
-            let rest = file[range.upperBound...]
-            if let end = rest.firstIndex(of: "_") {
-                names.insert(String(rest[..<end]))
-            }
-        }
-        return names
     }
 
     /// Whether `path` is there and the user's own, and not a link. In a temporary directory that users share, another

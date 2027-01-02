@@ -76,6 +76,21 @@ struct RunCleanerFilesTests {
         #expect(!FileManager.default.fileExists(atPath: lock))
     }
 
+    @Test("A lock file that a run's process makes before clean has stopped it goes too")
+    func laterLock() throws {
+        let place = Place()
+        _ = try place.run("KILLED")
+        let lock = try place.lock("KILLED")
+        let later = lock.replacing("_base_", with: "_head_")
+        let outcome = place.cleaner().clean { line in
+            if line.hasPrefix("KILLED") {
+                FileManager.default.createFile(atPath: later, contents: Data())
+            }
+        }
+        #expect(outcome.lines.last?.hasSuffix(" and 2 SwiftPM lock files") == true, "\(outcome.lines)")
+        #expect(!FileManager.default.fileExists(atPath: later))
+    }
+
     @Test("A folder that a test left read-only is removed as well")
     func readOnly() throws {
         let place = Place()
@@ -111,7 +126,7 @@ struct RunCleanerFilesTests {
         #expect(said == outcome.lines)
         #expect(said.first?.hasSuffix("; could not be removed: Operation not permitted (fixed)") == true, "\(said)")
         #expect(said.dropFirst().first
-            == "x_td-review-arms_KILLED_R00_workspace_1.lock: could not be removed: Operation not permitted")
+            == "\(URL(fileURLWithPath: lock).lastPathComponent): could not be removed: Operation not permitted")
         #expect(said.last == "removed 0 run directories from \(place.root); 1 could not be removed")
     }
     #endif

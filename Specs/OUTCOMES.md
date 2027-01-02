@@ -129,7 +129,7 @@ These can wait:
 - **Not met:**
   - the pull request's code runs with your access to files and network, unless you run it [in a virtual machine](../README.md#code-you-dont-trust), which can't build a package that has dependencies. Code that looks for a token can find it in TD-Review's own process, and builds are given the address of your SSH agent, which can sign in with your keys. The README says so.
   - settings that tests save [stay in your account](https://github.com/Joseph-Cursio/Swift-TDR/issues/82), and change the next run's answer (outcome 1).
-  - each run leaves [small folders](https://github.com/Joseph-Cursio/Swift-TDR/issues/73) in the temporary folder.
+  - each run leaves small folders without data in the temporary folder. They come [from Swift itself](https://github.com/swiftlang/swift-driver/issues/1720), and TD-Review can't tell them from those of your own builds.
 - **Met when:** after any end of a run, planned or not, nothing of it is left, and a stranger's pull request can be checked without risk to your own files.
 
 ## 10. I can start using it on my own package

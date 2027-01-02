@@ -104,6 +104,11 @@ enum CommandSteps {
             let folders = try world.command.requireResult().runFolders
             try expect(folders.count == 1, "Run folders that are still there: \(folders.count)")
         }
+        try registry.define("the lock files of its builds are gone") { world, _ in
+            let locks = try world.command.requireResult().locks
+            try expect(locks.isEmpty, "Lock files that are still there: \(locks.count)")
+            try expectStarted(in: world)
+        }
     }
 
     /// A command that stopped before the first build leaves nothing, and says nothing of what a run leaves.

@@ -3,9 +3,12 @@ Feature: Stopping a run, and what it leaves behind
   A run takes minutes, so people press Control-C, which sends TD-Review the signal SIGINT. TD-Review then ends what it
   started, removes its folder in the temporary directory and writes no report (NFR-7, E13). Its exit code is the usual
   one for a command that a signal stopped: 128 and the signal's number. After `kill -9` or a crash TD-Review can't do that,
-  and `td-review clean` does it later (E135). One case doesn't work yet, and is marked. Small
-  folders without data, made by Swift's build tool, stay in the temporary directory after every run
-  (https://github.com/Joseph-Cursio/Swift-TDR/issues/73).
+  and `td-review clean` does it later (E135). One case doesn't work yet, and is marked.
+
+  Swift's build tool leaves files in the temporary directory too. The lock files for the run's own folder go with it
+  (E157). Small folders called `TemporaryDirectory.` and six characters stay after every run: every build with Swift 6
+  leaves some (https://github.com/swiftlang/swift-driver/issues/1720), and nothing tells a run's from those of a build
+  of yours that still needs them.
 
   Background:
     Given Sources/Ledger/Ledger.swift at base is:
@@ -32,6 +35,7 @@ Feature: Stopping a run, and what it leaves behind
       And it prints nothing but errors
       And nothing it started is still running
       And its folder in the temporary directory is gone
+      And the lock files of its builds are gone
       And the checkout is as it was
 
       Examples:
@@ -71,6 +75,7 @@ Feature: Stopping a run, and what it leaves behind
       Then it exits with 0
       And nothing it started is still running
       And its folder in the temporary directory is gone
+      And the lock files of its builds are gone
       And the checkout is as it was
 
     Scenario: With --keep-workspaces the folder stays, to look into
@@ -96,6 +101,7 @@ Feature: Stopping a run, and what it leaves behind
       And it mentions "stopped "
       And nothing it started is still running
       And its folder in the temporary directory is gone
+      And the lock files of its builds are gone
 
     Scenario: With --dry-run it only says what it would do
       Given the command "td-review pr" was killed while it tests

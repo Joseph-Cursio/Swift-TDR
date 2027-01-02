@@ -207,6 +207,7 @@ fails. Its first column is fixed, the others may be left out (at least one stays
 | `Then nothing it started is still running` | A second after the command ended, neither the stand-in nor what its tests started runs, those of an earlier command included. | Their process ids, with their commands. |
 | `Then its folder in the temporary directory is gone` | The folder below `td-review-arms` where the run kept its copies of the code and its logs. Each scenario has a temporary directory of its own, so other runs' folders aren't touched. | The names in that folder. |
 | `Then its folder in the temporary directory is still there` | It has one. | As above. |
+| `Then the lock files of its builds are gone` | SwiftPM leaves files in `TMPDIR` for what it locks in a package, and the stand-in `swift` makes some like them, four for each of the run's two copies of the code. None is left. Fails if there was no build. | The paths the stand-in noted down. |
 
 ### Tags
 

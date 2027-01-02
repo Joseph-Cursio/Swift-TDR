@@ -28,8 +28,7 @@ struct CleanCommand: ParsableCommand {
 
     func run() throws {
         let outcome = RunCleaner(
-            root: Self.scratchRoot, temporary: FileManager.default.temporaryDirectory.path, includesKept: kept,
-            isDryRun: dryRun
+            root: Self.scratchRoot, locks: BuildLocks(root: Self.scratchRoot), includesKept: kept, isDryRun: dryRun
         )
         .clean { FileHandle.standardOutput.write(Data("\($0)\n".utf8)) }
         if outcome.hasFailed {

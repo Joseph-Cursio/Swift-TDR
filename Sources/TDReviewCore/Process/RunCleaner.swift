@@ -26,17 +26,17 @@ public struct RunCleaner {
 
     /// The folder with the runs' folders.
     let root: String
-    /// The system's temporary directory, where SwiftPM puts its lock files.
-    let temporary: String
+    /// SwiftPM's lock files for them, which aren't in their folders.
+    let locks: BuildLocks
     /// Also removes kept runs.
     var includesKept = false
     /// Only says what it would do.
     var isDryRun = false
 
     /// A cleaner for the runs in `root`.
-    public init(root: String, temporary: String, includesKept: Bool = false, isDryRun: Bool = false) {
+    public init(root: String, locks: BuildLocks, includesKept: Bool = false, isDryRun: Bool = false) {
         self.root = root
-        self.temporary = temporary
+        self.locks = locks
         self.includesKept = includesKept
         self.isDryRun = isDryRun
     }
@@ -55,7 +55,7 @@ public struct RunCleaner {
             return outcome
         }
         // Before anything else: a run that starts from now on has lock files too.
-        let locked = ScratchRuns.runsWithLockFiles(in: temporary)
+        let locked = Set(locks.byRun().keys)
         var names: [String] = []
         do {
             names = try FileManager.default.contentsOfDirectory(atPath: root).sorted()
@@ -86,12 +86,12 @@ public struct RunCleaner {
                 say(cleanRun(name, isKept: state == .kept, now: now, outcome: &outcome))
             }
         }
-        let locks = removeLocks(of: locked.subtracting(live))
-        for line in locks.problems {
+        let unlocked = removeLocks(of: locked.subtracting(live))
+        for line in unlocked.problems {
             outcome.hasFailed = true
             say(line)
         }
-        say(summary(counts, notRemoved: outcome.notRemoved, locks: locks.removed))
+        say(summary(counts, notRemoved: outcome.notRemoved, locks: unlocked.removed))
         return outcome
     }
 
@@ -213,7 +213,9 @@ public struct RunCleaner {
     private func removeLocks(of runs: Set<String>) -> (removed: Int, problems: [String]) {
         var removed = 0
         var problems: [String] = []
-        for path in runs.sorted().flatMap({ ScratchRuns.lockFiles(ofRun: $0, in: temporary) }) {
+        // Read again, as what a run left running may have made another since.
+        let found = runs.isEmpty ? [:] : locks.byRun()
+        for path in runs.sorted().flatMap({ found[$0] ?? [] }) {
             do {
                 if !isDryRun {
                     try FileManager.default.removeItem(atPath: path)

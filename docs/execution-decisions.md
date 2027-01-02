@@ -198,7 +198,7 @@ says so, and a failed build of that arm reads INFRA, not build-failed, since the
 nothing of the revision. Workspaces live under `$TMPDIR/td-review-arms/<run>/<arm>/`; the run
 directory holds an `owner.pid`. They are removed after the run and on SIGINT, SIGTERM and SIGHUP (E132)
 (`CleanupRegistry`), together with the lock files SwiftPM writes for them in the system
-temporary directory; `td-review clean` stops and removes what a killed run left and skips runs whose owner is
+temporary directory or in `TMPDIR` (E157); `td-review clean` stops and removes what a killed run left and skips runs whose owner is
 a running TD-Review (NFR-7). `--keep-workspaces` keeps them for inspection, until `td-review clean --kept` (E135).
 
 **E14. Two invocations per arm (EX-12).** Swift Testing runs with `--disable-xctest` and the
@@ -4396,3 +4396,28 @@ a hang, and someone who stops it has to start again.
   over, a signal ends TD-Review at once, and the line, which would be wrong then, doesn't come.
 - *Not done.* How much is left, or a line that rewrites itself: a build's length isn't known, and a log would be full of it.
 - *Tests.* `Specs/Features/command/progress.feature`, `RunStepTests`, `RunnerStepTests`.
+
+**E157. SwiftPM's lock files go wherever a build put them, and a full temporary directory no longer slows a run down (NFR-7; amends E13 and E135, #73).**
+- *The problem.* SwiftPM makes lock files for a run's workspaces beside the run's folder, not in it. To find them, each run
+  listed the temporary directory when it ended, and after Control-C. Foundation took 6 to 16 s for that on a Mac with
+  212,000 entries there, after the report's times were taken. With `TMPDIR` set to another folder the files stayed: SwiftPM follows
+  `TMPDIR`, and on macOS Foundation doesn't.
+- *Now* both folders are searched (`BuildLocks`), and those of `TEMP` and `TMP`, which SwiftPM uses without `TMPDIR`, by a run and by `td-review clean`, and with the system's own call
+  (`FileNames`), which took at most 0.5 s for the same entries. From the line "writing the report" to the end, a small run took
+  4 s instead of 21 (n = 1 each).
+- *Not by name.* Working out the names would need no list. But they depend on the package: a dependency adds
+  `Package.resolved`'s lock, and each binary target one under its own name.
+- *Only this folder's runs.* A name must have the whole path of `td-review-arms` in it, or its end, as SwiftPM cuts a name of
+  more than 255 bytes at its start. Otherwise `clean` could take a lock from another user's run, or from one with another
+  temporary directory, whose folder it doesn't see and whose run may be alive.
+- *What stays.* The Swift driver leaves a `TemporaryDirectory.XXXXXX` with an empty `.keep-directory` for each time it
+  needs one (swift-driver's #1720): 25 for a small package at tier 2. Nothing in them says whose they are, and a build that still
+  runs needs its own. The README says so.
+- *Rejected.* A temporary directory of its own for the builds, inside the run's folder, would take those folders with it.
+  But two other locks are there for what all builds of an account share: `~/.swiftpm` and the cache of manifests. TD-Review's builds
+  and yours would no longer wait for each other.
+- *Limits.* `clean` searches the `TMPDIR` of the shell it is typed in, which may not be the run's. A package so deep in
+  its repository that the run's name is cut off as well keeps its lock files.
+- *Tests.* `BuildLocksTests`, `RunCleanerFilesTests`; `Specs/Features/command/interruption.feature`. Only
+  `TemporaryFilesEndToEndTests` has a `TMPDIR` of its own: on macOS the variable that gives each scenario its own temporary
+  directory also overwrites `TMPDIR`.
