@@ -16,6 +16,8 @@ public struct MatrixRequest: Sendable {
     public var supportScope: SupportScope = .target
     /// NFR-15, SM-8 (E94): the monotonic clock the run's timing block is read from; tests inject one.
     public var clock: RunClock = .monotonic
+    /// E156: called when a step of the run begins.
+    public var onStep: (@Sendable (RunStep) -> Void)?
 
     public init(
         repository: GitRepository,

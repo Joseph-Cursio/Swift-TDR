@@ -139,6 +139,6 @@ struct ClassifyCommand: ParsableCommand {
     }
 
     private static func writeError(_ line: String) {
-        FileHandle.standardError.write(Data((line + "\n").utf8))
+        StandardError.write(line)
     }
 }

@@ -27,6 +27,16 @@ extension SwiftArmRunner {
         settleSwiftTesting(swiftTestingRun(filters: filter.map { [$0] } ?? []), candidates: candidates)
     }
 
+    /// Says that `step` begins, unless it is the one that goes on: the channels and batches of a run are one step, and
+    /// so are the reruns after one of them.
+    mutating func announce(_ step: RunStep) {
+        guard step != announced else {
+            return
+        }
+        announced = step
+        onStep?(step)
+    }
+
     /// The results of `run`, with EX-9's reruns of what it left unresolved.
     mutating func settleSwiftTesting(_ run: SwiftTestRun, candidates: [InventoryEntry]) -> ChannelPhase {
         let (settled, pending) = settled(run, candidates: candidates)
@@ -36,6 +46,7 @@ extension SwiftArmRunner {
         }
         let previous = activity
         activity = .rerun
+        let rerunning = RunStep.rerunning(arm)
         var start = AttributionState(
             pending, first: TogetherRun(run), processLimit: max(2, settings.rerunProcessLimit),
             splitAbove: settings.rerunSplitAbove, left: rerunProcessesLeft
@@ -44,9 +55,14 @@ extension SwiftArmRunner {
         let attributed = CrashAttribution.attribute(
             start,
             split: { SwiftTestFilter.chunks($0) },
-            alone: { runAlone($0, framework: Self.swiftTesting) },
+            alone: {
+                announce(rerunning)
+                return runAlone($0, framework: Self.swiftTesting)
+            },
             together: { chunk in
-                TogetherRun(swiftTestingRun(filters: SwiftTestFilter.batches(chunk.map(SwiftTestFilter.swiftTesting))))
+                announce(rerunning)
+                let filters = SwiftTestFilter.batches(chunk.map(SwiftTestFilter.swiftTesting))
+                return TogetherRun(swiftTestingRun(filters: filters))
             }
         )
         activity = previous
@@ -131,6 +147,9 @@ extension SwiftArmRunner {
         }
         let previous = activity
         activity = .rerun
+        if !pending.isEmpty {
+            announce(.rerunning(arm))
+        }
         for test in pending.prefix(settings.rerunProcessLimit) {
             phase.reruns += 1
             phase.tests.append(test.result(runAlone(test, framework: Self.xctest).cell))

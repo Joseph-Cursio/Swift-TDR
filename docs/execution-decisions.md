@@ -2742,7 +2742,7 @@ and records buildability by cause (§13.3, §13.4, §16, VA-7, VA-9, EX-10, SW-9
   screen names no pair, so it makes no build entry stale.
 - *Buildability* (`corpus build`, §16 M0, EX-10): serially, one PR at a time (two arms never overlap on one
   machine, the owner decision in the v0.6 revision notes), `td-review pr --tier 0 --format json
-  --resolution-cutoff <merged_day> --config <corpus>/revid.yml` on the landed pair (E81: the merge day, one
+  --resolution-cutoff <merged_day> --config <corpus>/revid.yml --quiet` on the landed pair (E81: the merge day, one
   value for both revisions). Exit 2 reads `tool-error` (standard error's `error:` line the evidence, E116), and so does
   TD-Review killed by a signal (no exit code; the evidence names the signal); exit 3 or an `infra` arm reads
   `infra`; otherwise R00 and R11 decide `base-broken`, `head-broken` or `both-broken`, and
@@ -4378,3 +4378,21 @@ such code, and left it there, though M0 had tried and measured a way (`docs/m0-m
 - *RP-5.* Schema 1.14: the new rule ID. `headline.removed_target_rows` counts X6's tests, now below tier 2 as well.
 - *Tests.* `RemovedTargetTests`, `HeadTestTargetsTests`; `Specs/Features/rules/dropped_and_silenced.feature`; the planted
   `x6-target-removed`.
+
+**E156. A run says what it is doing (NFR-1, NFR-7, #80).** Between its warning and the report, `td-review pr` printed
+nothing: 39 seconds for three small tests, up to four minutes for the real pull requests that were tried. That looks like
+a hang, and someone who stops it has to start again.
+- *Now* each step that can take a while is a line when it begins, with the whole seconds since the start: each build, each
+  run of the tests, the reruns after a crash or a hang (EX-9), a pure arm's rerun of a hybrid's tests (EX-6) and the repeats
+  (EX-5). They use the README's words for the four runs, not R00 to R11 (`RunStep`). Swift Testing and XCTest are one step,
+  in two parts if there are reruns between them.
+- *On standard error,* never in the report, which stays the same for the same commits (NFR-1). Always, and not only in a
+  terminal: logs and coding agents wait too. `--quiet` leaves the lines out, and no warning or error. `corpus build` uses
+  it, as it reads TD-Review's errors.
+- *A line can't end a run.* If nobody reads standard error any more, as in `2>&1 | head`, or it is closed, the line is lost
+  and the run goes on. SIGPIPE would have ended it with its files left behind. So it is for warnings and errors too.
+- *After Control-C* a last line says that there is no report. It was silent too. TD-Review handles signals from the first
+  step on, not from the first build. What an interrupt kills reads as a crash, so no step is named after it. Once the run is
+  over, a signal ends TD-Review at once, and the line, which would be wrong then, doesn't come.
+- *Not done.* How much is left, or a line that rewrites itself: a build's length isn't known, and a log would be full of it.
+- *Tests.* `Specs/Features/command/progress.feature`, `RunStepTests`, `RunnerStepTests`.

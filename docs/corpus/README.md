@@ -52,7 +52,7 @@ swift run corpus ledger                                        # the draws: spli
    answer, the PR reads `not-fetched` and is named: fetch, then screen again. A PR already built on another landed pair (a
    re-screen after the pull ref was fetched moved it) is printed as `stale-pair:`.
 5. **build**: `td-review pr --tier 0` on each screened PR's landed pair, one at a time, with `--resolution-cutoff
-   <merged_day>` and `--config docs/corpus/revid.yml`. Writes `build.json`, `build-timing.json` and
+   <merged_day>`, `--config docs/corpus/revid.yml` and `--quiet`. Writes `build.json`, `build-timing.json` and
    `sheet.tsv` after each PR, so a stopped build resumes where it stopped. `--only owner/name#N,...` limits it
    to some PRs (and retries `infra` or `tool-error` ones); a PR it names with no clone or landed pair is
    refused before anything runs. One draw is built by one toolchain line, one `td-review --version`, one TD-Review

@@ -179,14 +179,20 @@ struct PipelineTimingTests {
     ]
 
     static func context(
-        root: String, clock: RunClock, repository: GitRepository? = nil, commit: String = "b"
+        root: String,
+        clock: RunClock,
+        repository: GitRepository? = nil,
+        commit: String = "b",
+        testFiles: [String: String]? = nil
     ) -> ArmContext {
-        let paths = files.keys.sorted()
+        let contents = files.filter { testFiles == nil || !$0.key.hasPrefix("Tests/") }
+            .merging(testFiles ?? [:]) { $1 }
+        let paths = contents.keys.sorted()
         let package = SwiftPackageSide(
             layout: SwiftPackageLayout.parse(manifest: manifest, paths: paths), manifest: manifest,
             manifestName: "Package.swift", paths: paths
         )
-        let sources = paths.filter { $0.hasPrefix("Tests/") }.map { SourceFile(path: $0, contents: files[$0] ?? "") }
+        let sources = paths.filter { $0.hasPrefix("Tests/") }.map { SourceFile(path: $0, contents: contents[$0] ?? "") }
         let side = SwiftRevisionAnalysis.Side(
             snapshot: SwiftTestInventory.snapshot(of: sources), sources: sources, package: package
         )

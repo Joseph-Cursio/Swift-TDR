@@ -42,6 +42,14 @@ struct ReviewInVMScriptTests {
         #expect(run.stdout == "a[31m\tb\u{FFFD}c\n\u{E9}")
     }
 
+    @Test("E156: the lines that say which step a run is at come one by one, and not when it is over")
+    func progress() throws {
+        let run = try machine.review(
+            ["topic"], environment: ["STEP": "  41 s  new code: building"], reader: .watcher
+        )
+        #expect(run.status == 0)
+    }
+
     @Test("An exit code that isn't TD-Review's reads as no complete report", arguments: [
         (2, 2), (3, 3), (1, 1), (137, 1),
     ] as [(Int, Int32)])
@@ -72,7 +80,7 @@ struct ReviewInVMScriptTests {
 
     @Test("A report that can't be written in full is no complete report")
     func unwritable() throws {
-        let run = try machine.review(["topic"], environment: ["SAY": "%0200000d"], isRead: false)
+        let run = try machine.review(["topic"], environment: ["SAY": "%0200000d"], reader: .nobody)
         #expect(run.status == 1)
         #expect(run.stderr.contains("the report could not be written"))
     }

@@ -88,6 +88,27 @@ struct SupervisedProcessTests {
         #expect(registry.beginInterrupt() == nil)
     }
 
+    @Test("E156: after an interrupt no folder is registered any more, so none is created that would stay")
+    func lateDirectory() throws {
+        let registry = CleanupRegistry()
+        _ = try #require(registry.beginInterrupt())
+        let wentOn = DispatchSemaphore(value: 0)
+        // The thread waits for TD-Review's exit, which here is the end of the tests.
+        Thread.detachNewThread {
+            registry.register(directory: "/late")
+            wentOn.signal()
+        }
+        #expect(wentOn.wait(timeout: .now() + 0.3) == .timedOut)
+    }
+
+    @Test("E156: what an interrupt would do, such as say that there is no report, is over with the run")
+    func finishedRun() throws {
+        let registry = CleanupRegistry()
+        registry.register { Issue.record("The run was over.") }
+        registry.finish()
+        #expect(try #require(registry.beginInterrupt()).actions.isEmpty)
+    }
+
     @Test("After an interrupt a kept run's folder stays, and its commands end")
     func interruptedKeptRun() {
         let registry = CleanupRegistry()

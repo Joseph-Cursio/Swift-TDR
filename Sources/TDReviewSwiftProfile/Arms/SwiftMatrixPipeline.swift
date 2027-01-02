@@ -20,6 +20,7 @@ public enum SwiftMatrixPipeline {
     public static func run(_ request: MatrixRequest) throws -> MatrixReport {
         let clock = request.clock
         let started = clock.mark()
+        request.onStep?(.comparing)
         let analysis = try analysis(request)
         let classificationSeconds = clock.elapsed(since: started.now)
         let toolchain = SwiftToolchain.versionLine(environment: ProcessInfo.processInfo.environment)
@@ -57,6 +58,7 @@ public enum SwiftMatrixPipeline {
         runHybrids(pureRows, context: &context)
 
         var matrix = matrix(request, analysis: analysis, baseBroken: baseBroken, context: &context)
+        request.onStep?(.reporting)
         let findingsStart = clock.now()
         applyFindings(
             to: &matrix, request: request, analysis: analysis, baseBroken: baseBroken, scrubber: context.scrubber

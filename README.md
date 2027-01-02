@@ -53,9 +53,10 @@ git fetch origin pull/12/head:pr-12
 td-review pr --head pr-12
 ```
 
-TD-Review prints a warning, then nothing until it has finished. A very small package takes about a minute. For others,
-expect about three times as long as a clean build and test of the package, and sometimes five. TD-Review works on copies
-and doesn't touch your checkout itself.
+TD-Review prints a warning, then a line whenever a step begins, such as `41 s  new code: building`, and the report at the
+end. `--quiet` leaves those lines out. They are on standard error, so a file with the report doesn't get them. A very
+small package takes about a minute. For others, expect about three times as long as a clean build and test of the
+package, and sometimes five. TD-Review works on copies and doesn't touch your checkout itself.
 
 - **Your own branch:** commit your work, then run `td-review pr` on the branch.
 - **A pull request into another branch** than the default one, such as a release branch: name the commit that it started

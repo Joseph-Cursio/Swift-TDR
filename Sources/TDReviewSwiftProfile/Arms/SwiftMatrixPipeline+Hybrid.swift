@@ -119,6 +119,7 @@ extension SwiftMatrixPipeline {
     static func enterOverlay(
         _ hybrid: Arm, plan: OverlayPlan, workspace: inout SwiftWorkspace, context: inout ArmContext
     ) -> Bool {
+        context.request.onStep?(.building(hybrid))
         let start = context.clock.now()
         let submodule = submoduleInOverlay(plan, context: context)
         let seconds = context.clock.elapsed(since: start)
@@ -171,7 +172,7 @@ extension SwiftMatrixPipeline {
               var workspace = context.workspaces[partner.production], var runner = context.runners[partner] else {
             return
         }
-        let ready = timedSwap(&workspace, to: partner, context: &context)
+        let ready = swapBack(&workspace, to: partner, context: &context)
         context.workspaces[partner.production] = workspace
         let summary = summary(selection, hybrid: hybrid, context: context)
         let preassigned = context.preassigned[partner] ?? []
@@ -181,7 +182,7 @@ extension SwiftMatrixPipeline {
                 TestRunResult(key: key, runnerID: key.description, file: nil, cell: cell)
             }
         } else {
-            let phase = runner.run(selection: selection, preassigned: preassigned)
+            let phase = runner.run(selection: selection, preassigned: preassigned, step: .comparingWith(partner))
             context.bookTests(partner, runner: &runner, asSelection: true)
             let selected = preassigned.filter { selection.contains($0.key) }
             result.selectionTests = (phase.tests + selected).sorted(by: TestRunResult.precedes)
@@ -196,6 +197,14 @@ extension SwiftMatrixPipeline {
         }
         result.selection = summary
         context.results[partner] = result
+    }
+
+    /// Goes back to `arm`, whose tests were on disk before, and says so when they must be built again (E156).
+    static func swapBack(_ workspace: inout SwiftWorkspace, to arm: Arm, context: inout ArmContext) -> Bool {
+        if workspace.testsOnDisk != arm.tests {
+            context.request.onStep?(.rebuilding(arm))
+        }
+        return timedSwap(&workspace, to: arm, context: &context)
     }
 
     /// ``swap(_:to:context:)``, timed (E94) and booked to `arm`, whose tree it puts on disk: the

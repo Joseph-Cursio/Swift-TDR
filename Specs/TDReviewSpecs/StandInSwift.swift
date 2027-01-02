@@ -11,7 +11,8 @@ import TDReviewCore
 struct StandInSwift {
     /// Where a run is when it waits to be stopped.
     enum Stage: String {
-        case builds, tests
+        /// TD-Review asks for the version of Swift when it has compared the commits.
+        case compares, builds, tests
     }
 
     /// What the stand-in plays in a scenario.
